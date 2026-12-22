@@ -18,7 +18,6 @@ export const NATIVE_SHOE_MAX_CENTER_HEIGHT_M=.34;
 export const NATIVE_SHOE_MAX_VERTICAL_MPS=1.5;
 export const NATIVE_SHOE_MAX_TRANSLATION_MPS=7;
 export const FOOT_CONTACT_RESTITUTION=0.12;
-export const FOOT_CONTACT_RESTITUTION_RANGE=Object.freeze({min:0,max:0.35});
 export const FOOT_CONTACT_FRICTION=0.65;
 const finite=n=>typeof n==='number'&&Number.isFinite(n);
 const STEP_TOLERANCE=1e-5;

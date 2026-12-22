@@ -209,7 +209,7 @@ test('reviewed research documentation is FAST only for documentation-only Draft 
  for(const paths of docs.map(p=>[p]).concat([docs,[...docs,'docs/ci/notes.md']])){
   assert.deepEqual(classifyImpact(paths),{mode:'fast',area:null,tests:[]});assert.equal(classifyAdminScope(paths),'fast');
  }
- for(const path of ['match-engine/research/new.md','match-engine/research/measurements.json','match-engine/src/research-shot-initial-lineup.mjs','match-engine/package.json','match-engine/tests/core.test.mjs','assets/app.js','guide/index.html','.github/workflows/match-engine-01.yml','tools/ci-run.mjs']){
+ for(const path of ['match-engine/research/new.md','match-engine/research/measurements.json','match-engine/src/core.mjs','match-engine/package.json','match-engine/tests/core.test.mjs','assets/app.js','guide/index.html','.github/workflows/match-engine-01.yml','tools/ci-run.mjs']){
   assert.equal(classifyImpact([docs[0],path]).mode,'full',path);assert.equal(classifyAdminScope([docs[0],path]),'full',path);
  }
 });

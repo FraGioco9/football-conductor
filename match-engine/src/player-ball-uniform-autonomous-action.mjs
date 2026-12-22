@@ -21,7 +21,6 @@ export function nativeActionCooldownTicks({pairedPhysicalSource=false,isolatedDr
  return !pairedPhysicalSource&&['dribble-1v1','carry-solo'].includes(isolatedDribbleContext?.situationId)?4:UNIFORM_AUTONOMOUS_ACTION_COOLDOWN_TICKS;
 }
 const ACTION_IMPULSE_NS=Object.freeze({pass:2.4,shot:3.0,cross:2.7,save:2.6,tackle:1.9,interception:2.1,clearance:2.7,carry:0.42});
-export const PROVISIONAL_PHYSICAL_CARRY_IMPULSE_NS=0.42;
 // C3.2a: a small GROUND touch is a real Rapier impulse, NOT a virtual
 // dribble or privileged possession. Only isolated autonomousCarry fixtures.
 const MAX_GAP_M=0.85;
@@ -321,53 +320,6 @@ export function chooseNativeHeaderIntent(actor,ball,velocity,players,attackPolar
 // applied impulses are tested here. Never use to authorize an action.
 export const UNIFORM_POLICY_GEOMETRY_VERSION=
  'me-p0-uniform-action-geometry-observation-v1';
-export function inspectUniformPolicyGeometry({
- tick,playerId,ballPosition,physicalPlayerPositions
-}={}){
- if(!Number.isSafeInteger(tick)||tick<1||
-    !ids.includes(playerId)||
-    !ballPosition||!finite(ballPosition.x)||!finite(ballPosition.y)||
-    !finite(ballPosition.z)||!Array.isArray(physicalPlayerPositions)||
-    !Object.isFrozen(physicalPlayerPositions)||
-    physicalPlayerPositions.length!==ids.length)
-  throw new TypeError('Same-tick physical observation shape required');
- const players=Object.freeze(physicalPlayerPositions.map((p,i)=>{
-  const expected=INITIAL_PLAYERS[i];
-  if(!p||!Object.isFrozen(p)||p.engineId!==expected.id||
-     p.team!==expected.team||p.role!==expected.role||
-     !finite(p.x)||!finite(p.y))
-   throw new TypeError('Canonical observed 22-player geometry required');
-  return Object.freeze({id:p.engineId,team:p.team,role:p.role,x:p.x,y:p.y});
- }));
- const actor=players.find(p=>p.id===playerId);
- const goalX=(actor.team==='home'?1:-1)*PLAYER_PITCH.lengthM/2;
- const toGoal=goalX-ballPosition.x;
- const lateralShotWindow=Math.abs(ballPosition.y)<=20;
- const shotRange=Math.abs(toGoal)<=SHOT_MAX_RANGE_M&&lateralShotWindow;
- const lane=shotRange?chooseLiveShotLane(
-  ballPosition,goalX,actor.team,players):null;
- const recipient=chooseRecipient(actor,ballPosition,players);
- return Object.freeze({
-  version:UNIFORM_POLICY_GEOMETRY_VERSION,physicsTick:tick,
-  playerId,team:actor.team,readOnly:true,
-  distanceToGoalLineM:Math.abs(toGoal),
-  shotRangeShortfallM:Math.max(0,Math.abs(toGoal)-SHOT_MAX_RANGE_M),
-  lateralShotWindow,
-  shotRange,shotLaneFound:lane!==null,
-  shotLaneTarget:lane?Object.freeze({...lane.target}):null,
-  shotLaneCenterlineClearanceM:lane?.clearance??null,
-  passGeometryRecipientId:recipient?.player.id??null,
-  passGeometryRecipientTarget:recipient?Object.freeze({
-   x:recipient.player.x,y:recipient.player.y}):null,
-  passGeometryLaneClearanceM:recipient?.laneClearanceM??null,
-  passGeometryOpponentGapM:recipient?.nearestOpponentM??null,
-  // Geometric candidates are NOT verified physical affordances.
-  actualShoeContactVerified:null,physicalActionAuthorized:false,
-  physicalActionExecuted:false,officialMatchAction:false,
-  authorizedAffordances:Object.freeze([])
- });
-}
-
 // P0: structural analysis of the ORIGINAL pre-impulse physical input gates.
 // Read-only; a caller-supplied object cannot authenticate genuine Rapier START.
 // Not a replacement for the action selector or an executable P1 affordance.

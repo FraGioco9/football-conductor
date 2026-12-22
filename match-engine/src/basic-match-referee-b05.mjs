@@ -72,7 +72,6 @@ const freeze=Object.freeze,finite=Number.isFinite;
 const knownIds=new Set(INITIAL_PLAYERS.map(p=>p.id));
 const halfX=PLAYER_PITCH.lengthM/2,halfY=PLAYER_PITCH.widthM/2;
 const inside=(n,min,max)=>Math.max(min,Math.min(max,n));
-const fixed=Object.freeze;
 export function resolveB05BoundaryRestart({edge,side,intersection,lastTouchTeam,attackPolarity=1}){
  validateAttackPolarity(attackPolarity);
  if(!['goal','goal-line','touchline'].includes(edge)||![1,-1].includes(side)||

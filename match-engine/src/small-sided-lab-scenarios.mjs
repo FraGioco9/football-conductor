@@ -106,7 +106,6 @@ const bounded=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
 // control. Keep the second defender in a distinct cover lane. These
 // are bounded movement proposals; the original mover still owns contact.
 
-
 // Historical names remain aliases, not separate movement implementations.
 function requireKeeperVariant(side,index){
  if(!['home','away'].includes(side)||!Number.isSafeInteger(index)||
@@ -145,7 +144,6 @@ export function keeperDuelCloseDownTarget(side,keeper,attacker,ball,velocity){
 // hand reach. Only descending points inside the keeper's own box qualify.
 // Reuse the existing 2.45 m dive height envelope; a high claim can
 // meet the underside of a descending ball rather than waiting at 2.05 m.
-
 
 export function keeperDuelGoalkeeperTarget(side,index,attacker,ball,baseline){
  requireKeeperVariant(side,index);
@@ -541,7 +539,6 @@ export function smallSidedSetup(id,side,canonicalPlayers,{
 // are considered first; if unreachable, a lower permitted surface can be
 // chosen. The physical jump/control controllers still own actual contact.
 
-
 // SE-04B.1: fixture boundary translates the accepted isolated delivery
 // setup into ordinary destination requests. A request never writes motion,
 // creates contact, or grants reception. Live reception keeps its exact
@@ -692,21 +689,13 @@ export function resolveLabBodyGuardConstructionContext(fixture,{bodyGuardEnabled
 // SE-04B.28: translate only the prevalidated fixture-specific shoe options.
 // Physical constants, research tuning and the shared Rapier queue are still
 // supplied by the existing core; contact creation and authority stay native.
-export function resolveLabShoeConstructionContext(fixture,{pairedShoeBridge=false,isolatedCarry=false,
- firstTimeShot=false,isolatedShotProfile='power',directedDribble=false,ballRadius,
- historicalCarryPhysics,soloTuning,intentDrivenSoloCarry}={}){
+export function resolveLabShoeConstructionContext(fixture,{pairedShoeBridge=false,
+ firstTimeShot=false,isolatedShotProfile='power'}={}){
  return freeze({
-  ...(pairedShoeBridge&&fixture.id==='carry-solo'?{pairedCarryReadoutId:fixture.side+'-10',...soloTuning}:{}),
+  ...(pairedShoeBridge&&fixture.id==='carry-solo'?{pairedCarryReadoutId:fixture.side+'-10'}:{}),
   ...(fixture?{activePlayerIds:fixture.activeIds,fullFieldNative:fixture.fullField===true}:{}),
-  ...(firstTimeShot&&isolatedShotProfile!=='tap-in'?{firstTimeShotReleaseId:fixture.side+'-10'}:{}),
-  ...(isolatedCarry&&!pairedShoeBridge?{
-   isolatedGroundDribbleBallCentreZ:ballRadius,historicalCarryMaterial:historicalCarryPhysics,
-   dribbleAttackerId:fixture.side+'-10',
-   ...(directedDribble?{sharedDuelStride:true}:{}),
-   soloCarry:fixture.id==='carry-solo',
-   ...(fixture.id==='carry-solo'?{...soloTuning,intentDrivenSoloCarry}:{})
-  }:{})
- });
+  ...(firstTimeShot&&isolatedShotProfile!=='tap-in'?{firstTimeShotReleaseId:fixture.side+'-10'}:{})
+});
 }
 
 // SE-04B.29: translate prevalidated fixture scope used during native execution.
@@ -787,14 +776,8 @@ export function resolveLabShotStart(side,canonicalPlayers,{variantIndex,isolated
 // SE-04B.35: exclusive source compatibility, not permission to construct a world.
  // Preserve truthiness and strict null semantics; core still owns admission
  // order, the exact error, and all prior and subsequent authority checks.
-export function labFixtureExclusiveSourceAllowed({feet,actions,bodyColliders,sharedContact,
- halftimeTick,nativeShotSide,openingKickoff,goalRestart,basicRestart,basicRestartSource,
- researchShotAttacker,researchDefensiveSide,researchControlReceiver,researchCarrySide,researchKeeperSide}){
- return !( !feet||!actions||bodyColliders||sharedContact||
-  halftimeTick!==null||nativeShotSide!==null||openingKickoff||goalRestart||
-  basicRestart||basicRestartSource!==null||researchShotAttacker!==null||
-  researchDefensiveSide!==null||researchControlReceiver||researchCarrySide!==null||
-  researchKeeperSide!==null);
+export function labFixtureExclusiveSourceAllowed({feet,actions}){
+ return !!feet&&!!actions;
 }
 
 // SE-04B.36: one immutable raw fixture request, shared by admission and
@@ -806,16 +789,6 @@ export function bindLabFixtureRequest({variantIndex,carryRunwayStart,bodyRelativ
   options:freeze({variantIndex,carryRunwayStart,bodyRelativeCarryStance,
    isolatedShotProfile,firstTimeShot,duelTackleProfile,movingGroundReceiver}),
   requiresExactShotStart:isolatedShotProfile==='tap-in'||firstTimeShot
- });
-}
-
-// SE-04B.37: isolate the legacy exercise material request from native core.
-// This is only the original admission predicate and mode selector. The core
-// retains the rejection, physical material profile, paired-shoe bridge and world.
-export function resolveLabCarryMaterialRequest(isolatedCarry,{historicalCarryPhysics,intentDrivenSoloCarry}){
- return freeze({
-  invalidHistoricalRequest:typeof historicalCarryPhysics!=='boolean'||historicalCarryPhysics&&!isolatedCarry,
-  historicalCarryPhysics:isolatedCarry&&(historicalCarryPhysics||intentDrivenSoloCarry)
  });
 }
 
@@ -850,10 +823,10 @@ export function resolveLabIsolatedExerciseAdmission({directedDribble,keeperSingl
 
 // SE-04B.41: LAB body/feedback admission metadata only. Preserve strict
 // feedback guard identity and raw source truthiness; no collision authority.
-export function resolveLabBodyAdmission({bodyGuardEligible},{feedback,guard,feet,actions,bodyColliders,sharedContact}){
+export function resolveLabBodyAdmission({bodyGuardEligible},{feedback,guard,feet,actions}){
  return freeze({
   invalidFeedback:typeof feedback!=='boolean'||(feedback&&guard!==true),
-  invalidGuard:typeof guard!=='boolean'||(guard&&(!bodyGuardEligible||!feet||!actions||bodyColliders||sharedContact))
+  invalidGuard:typeof guard!=='boolean'||(guard&&(!bodyGuardEligible||!feet||!actions))
  });
 }
 
@@ -888,68 +861,14 @@ export function resolveLabShotAdmission({isolatedShot},{firstTime,latest,profile
 // SE-04B.45: legacy pairing and Carry staging admission only. No movement,
 // fixture construction, contact authority or numerical policy is selected.
 export function resolveLabCarryStagingAdmission({ordinary,soloCarry,dribbleDuel},{
- side,runway,stance,variant,collective,guard,directed,feet,actions,historical,intent,fixed}){
+ side,runway,stance,variant,collective,guard,directed,feet,actions}){
  return freeze({
   invalidPair:ordinary!==(side===null),
   invalidRunway:typeof runway!=='boolean'||(runway&&!soloCarry),
   invalidStance:typeof stance!=='boolean'||stance&&
    (!(soloCarry&&runway||dribbleDuel&&collective&&guard&&!directed)||
-    !feet||!actions||historical||intent||fixed),
+    !feet||!actions),
   invalidVariant:ordinary&&variant!==0
- });
-}
-
-// SE-04B.46: isolated Sprint experiment admission metadata only. No
-// gait, shoe, release, movement or physical authority is selected here.
-export function resolveLabSprintResearchAdmission({soloCarry},{release,longStride,fixed,cadence,lateral,guard}){
- return freeze({
-  invalidRelease:![0,0.06,0.1].includes(release)||
-   (release!==0&&(!fixed||longStride||!soloCarry||cadence!==1||lateral!==1||guard)),
-  invalidLongStride:typeof longStride!=='boolean'||
-   (longStride&&(!fixed||!soloCarry||cadence!==0.9||lateral!==1||guard))
- });
-}
-
-// SE-04B.47: isolated fixed Carry and intent SOLO admission metadata only.
-// Preserve raw opt-ins and unit-scale constraints without selecting movement.
-export function resolveLabSoloCarryResearchAdmission({soloCarry},{
- fixed,runway,intent,feet,actions,guard,width,length,recovery,cadence,lateral}){
- return freeze({
-  invalidFixed:typeof fixed!=='boolean'||(fixed&&(!soloCarry||!runway||intent||!feet||!actions||guard)),
-  invalidIntent:typeof intent!=='boolean'||(intent&&(!soloCarry||!feet||!actions||guard||
-   width!==1||length!==1||recovery!==1||cadence!==1||lateral!==1))
- });
-}
-
-// SE-04B.48: scale admission only; no collider, gait or recovery tuning.
-// Preserve all exact values, original truthiness and the long-stride exception.
-export function resolveLabSoloScaleAdmission({soloCarry},{width,length,recovery,cadence,lateral,feet,actions,guard,longStride}){
- return freeze({
-  invalidWidth:![0.9,1,1.1].includes(width)||
-   (width!==1&&
-   (!soloCarry||
-   !feet||
-   !actions||
-   !guard)),
-  invalidLongitudinal:![0.9,1,1.05,1.075,1.1].includes(length)||
-   ![0.85,0.925,1,1.15].includes(recovery)||
-   ((length!==1||
-   recovery!==1)&&
-   (!soloCarry||
-   !feet||
-   !actions||
-   !guard)),
-  invalidGait:![0.9,1,1.1].includes(cadence)||
-   ![0.9,1,1.1].includes(lateral)||
-   ((cadence!==1||
-   lateral!==1)&&
-   (!soloCarry||
-   !feet||
-   !actions||
-   !(guard||
-   (longStride&&
-   cadence===0.9&&
-   lateral===1))))
  });
 }
 
@@ -986,13 +905,10 @@ export function resolveLabBlockWitnessMode(collective){
 // SE-04B.53: translate prevalidated legacy delivery/receiving options only.
 // Retain raw values and disabled nulls; the native executor owns validation,
 // motion, action selection, actual contact and impulse application.
-export function resolveLabExecutorDeliveryContext({lead,deceleration,control,cushion,decision,tap,side}){
+export function resolveLabExecutorDeliveryContext({lead,deceleration,control}){
  return freeze({
   groundLeadDecelerationMps2:lead?deceleration:null,
-  groundControlMode:control,
-  researchReceivingCushionSide:cushion?side:null,
-  researchReceivingDecisionSide:decision?side:null,
-  researchReceiverTapSide:tap?side:null
+  groundControlMode:control
  });
 }
 
@@ -1014,191 +930,15 @@ export function resolveLabKeeperSingleShotPhase(enabled,recordedTick){
  return !enabled?'disabled':recordedTick===null?'pending':'recorded';
 }
 
-// SE-04B.56: legacy B06b exercise interruption predicate only.
-// Native restart, sole-brake and keeper shoe-start gates remain in core.
-export function labB06bOriginalActionSuppressed(nativeShotSide,goalPending,halftimePlacement,kickoff){
- return nativeShotSide!==null&&(goalPending!==null||(halftimePlacement!==null&&kickoff===null));
-}
-
 // SE-04B.57: immutable LAB admission for the curled-shot flight exercise.
 // Force computation, actual contact/shot witnesses and mutable flight state remain native.
 export function labCurledShotFlightEnabled(shotProfile){
  return shotProfile==='curled';
 }
 
-// SE-04B.58: translate only the original private mini-match shot admission.
-// Native opening, restart, halftime validation and execution stay at their original call sites.
-export function labB06bNativeShotAdmissionInvalid({nativeShotSide,halftimeTick,goalRestart,openingKickoff,
- actions,carry,shotAttacker,blockedLane,wideCross}){
- return nativeShotSide!==null&&(
-     !['home','away'].includes(nativeShotSide)||
-     halftimeTick===null||
-     halftimeTick===162000||
-     !goalRestart||
-     openingKickoff||
-     !actions||
-     carry||
-     shotAttacker!==nativeShotSide||
-     blockedLane||wideCross);
-}
-
-// SE-04B.59: private B06b opening and goal-restart option admission only.
-// Keep these independent, in the original guard order, without native authority.
-export function labB06bOpeningAdmissionInvalid(openingKickoff,halftimeTick){
- return typeof openingKickoff!=='boolean'||(openingKickoff&&halftimeTick===null);
-}
-export function labB06bGoalRestartAdmissionInvalid(goalRestart,halftimeTick,openingKickoff){
- return typeof goalRestart!=='boolean'||(goalRestart&&(halftimeTick===null||openingKickoff));
-}
-
-// SE-04B.60: private B06b halftime option admission only; no clock or native authority.
-export function labB06bHalftimeAdmissionInvalid({halftimeTick,feet,actions,nativeShotSide,carry,basicRestart,bodies,shared,shotAttacker,controlReceiver,defensiveSide,keeperSide}){
- return (
-    !Number.isSafeInteger(halftimeTick)||
-    halftimeTick<120||
-    halftimeTick>162000||
-    !feet||
-    (actions&&
-     nativeShotSide===null)||
-    carry||
-    basicRestart||
-    bodies||
-    shared||
-    (shotAttacker!==null&&
-     shotAttacker!==nativeShotSide)||
-    controlReceiver||
-    defensiveSide!==null||
-    keeperSide!==null);
-}
-
-// SE-04B.61: private B05b authentic restart option binding only.
-// This neither grants a restart nor changes referee or physical execution.
-export function labB05bRestartSourceAdmissionInvalid(source,attackSide,enabled){
- return (source===null)!==
-     (attackSide===null)||
-     (source!==null&&(
-      !enabled||
-      !['throw-in','corner','goal-kick'].includes(source)||
-      !['home','away'].includes(attackSide)));
-}
-
-// SE-04B.62: private B05 restart option admission only; no native restart authority.
-export function labB05RestartAdmissionInvalid({enabled,feet,actions,bodies,shared,shotAttacker,controlReceiver,carrySide,defensiveSide,keeperSide}){
- return typeof enabled!=='boolean'||
-     (enabled&&(
-       !feet||
-       actions||
-       bodies||
-       shared||
-       shotAttacker!==null||
-       controlReceiver||
-       carrySide!==null||
-       defensiveSide!==null||
-       keeperSide!==null));
-}
-
 // SE-04B.63: private physical-action option admission only; no native shoe authority.
-export function labPhysicalActionAdmissionInvalid(actions,carry,feet){
- return typeof actions!=='boolean'||
-     typeof carry!=='boolean'||
-     (actions&&!feet)||
-     (carry&&!actions);
-}
-
-// SE-04B.64: private M8 body-encounter admission only; no contact authority.
-export function labM8BodyEncounterAdmissionInvalid(encounter,bodies,feet,shared,actions){
- return typeof encounter!=='boolean'||
-     (encounter&&
-      (!bodies||
-       (feet&&
-        !shared)||
-       actions));
-}
-
-// SE-04B.65: private M13 unstaged feedback admission only; no gameplay authority.
-export function labM13UnstagedBodyFeedbackAdmissionInvalid(feedback,bodies,feet,shared,encounter,actions,carry,shot,receiver,carrySide){
- return typeof feedback!=='boolean'||
-    (feedback&&(
-     !bodies||
-     !feet||
-     !shared||
-     encounter||
-     actions||
-     carry||
-     shot!==null||
-     receiver||
-     carrySide!==null));
-}
-
-// SE-04B.66: private research shot admission only; no action authority.
-export function labResearchShotAdmissionInvalid(shot,feet,actions,carry){
- return shot!==null&&(
-    !['home','away'].includes(shot)||
-    !feet||
-    !actions||
-    carry);
-}
-
-// SE-04B.67: private research shot blocked-lane admission only; no action authority.
-export function labResearchShotBlockedLaneAdmissionInvalid(blocked,shot){
- return typeof blocked!=='boolean'||
-    (blocked&&shot===null);
-}
-
-// SE-04B.68: private research shot wide-cross admission only; no action authority.
-export function labResearchShotWideCrossAdmissionInvalid(wide,shot,blocked,feet,actions){
- return typeof wide!=='boolean'||
-    (wide&&(
-     shot===null||
-     blocked||
-     !feet||
-     !actions));
-}
-
-// SE-04B.69: private B03 defensive admission only; no action authority.
-export function labResearchDefensiveAdmissionInvalid(side,kind,feet,actions,carry,shot,save,receiver,carrySide){
- return side!==null&&(
-    !['home','away'].includes(side)||
-    !['tackle','interception'].includes(kind)||
-    !feet||
-    !actions||
-    carry||
-    shot!==null||
-    save!==null||
-    receiver||
-    carrySide!==null);
-}
-
-// SE-04B.70: private B03 orphan kind admission only; no action authority.
-export function labResearchDefensiveKindAdmissionInvalid(side,kind){
- return side===null&&kind!==null;
-}
-
-// SE-04B.71: private goalkeeper SAVE admission only; no action authority.
-export function labResearchGoalkeeperSaveAdmissionInvalid(side,feet,actions,carry,shot,receiver,carrySide){
- return side!==null&&(
-    !['home','away'].includes(side)||
-    !feet||
-    !actions||
-    carry||
-    shot!==null||
-    receiver||
-    carrySide!==null);
-}
-
-// SE-04B.72: private CONTROL side admission only; no action authority.
-export function labResearchControlSideAdmissionInvalid(side,receiver,opponentFirst){
- return !['home','away'].includes(side)||
-    (side==='away'&&
-     (!receiver||
-      opponentFirst));
-}
-
-// SE-04B.73: private bounded CONTROL opponent admission only; no action authority.
-export function labResearchControlOpponentAdmissionInvalid(opponentFirst,receiver){
- return typeof opponentFirst!=='boolean'||
-    (opponentFirst&&
-     !receiver);
+export function labPhysicalActionAdmissionInvalid(actions,feet){
+ return typeof actions!=='boolean'||(actions&&!feet);
 }
 
 // Legacy fallback receipt labels are compatibility metadata only. Live
@@ -1242,9 +982,6 @@ export function hasInvalidSmallSidedMovementOptions(options,soloCarryPhases,bind
   options.researchNativeFundamentals.length===shoulderMask.length&&
   shoulderMask.every((value,index)=>options.researchNativeFundamentals[index]===value);
  return (options.researchSmallSidedSituation!==undefined&&(
-      options.researchB06bHalftimeTick!==undefined||
-      options.researchShotAttacker!==undefined||
-      options.researchBodyEncounter!==undefined||
       Reflect.ownKeys(options).length!==
        (options.researchSmallSidedVariantIndex===undefined?2:3)+
         (options.researchCollectiveApproaches===true?1:0)+
@@ -1258,12 +995,7 @@ export function hasInvalidSmallSidedMovementOptions(options,soloCarryPhases,bind
         (options.researchSoloCarryLockedPhase===undefined?0:1)+
         (options.researchSoloCarryPlayerAttributes===undefined?0:1)+
         (options.researchNativeFundamentals===undefined?0:1)+
-        (options.researchArchiveObstacleCompatibility===true?1:0)+
-        (options.researchCarryRunwayStart===true?1:0)+
-        (options.researchNativeFixedCarry===true?1:0)+
-        (options.researchHistoricalCarryMotion===true?1:0)+
-        (options.researchNativeSoleBrakeTrial===true?1:0)+
-        (options.researchSoloSprintPursuitLeadM===undefined?0:1)))||
+        (options.researchCarryRunwayStart===true?1:0)))||
     ((options.researchSmallSidedSituation===undefined)!==
      (options.researchSmallSidedSide===undefined))||
     (options.researchSoloCarryLockedPhase!==undefined&&(
@@ -1272,14 +1004,7 @@ export function hasInvalidSmallSidedMovementOptions(options,soloCarryPhases,bind
     (options.researchSoloCarryPlayerAttributes!==undefined&&
       options.researchSoloCarryLockedPhase===undefined&&!(
        options.researchSmallSidedSituation==='carry-solo'&&options.researchCarryRunwayStart===true&&
-       options.researchCollectiveApproaches===true&&options.researchSmallSidedBodyFeedback===true&&
-       options.researchNativeFixedCarry===undefined&&options.researchHistoricalCarryMotion===undefined&&
-       options.researchNativeSoleBrakeTrial===undefined))||
-    (options.researchSoloSprintPursuitLeadM!==undefined&&(
-     options.researchSoloSprintPursuitLeadM!==0.25||
-     options.researchNativeFixedCarry!==true||
-     options.researchSoloCarryLockedPhase!=='sprint'||
-     options.researchCarryRunwayStart!==true))||
+       options.researchCollectiveApproaches===true&&options.researchSmallSidedBodyFeedback===true))||
     (options.researchCollectiveApproaches!==undefined&&(options.researchCollectiveApproaches!==true||!supportsNativeOpenPlay(options.researchSmallSidedSituation)||options.researchSmallSidedBodyFeedback!==true||options.researchBlockStart!==undefined||options.researchShoulderStart!==undefined&&!commonShoulderStart||options.researchInterceptionStart!==undefined))||
     (options.researchMovingGroundReceiver!==undefined&&(options.researchMovingGroundReceiver!==true||options.researchSmallSidedSituation!=='pass-pair'||options.researchInterceptionStart!==undefined||options.researchCollectiveApproaches!==undefined))||
     (options.researchBlockStart!==undefined&&(options.researchBlockStart!==true||options.researchSmallSidedSituation!=='defender-1v1'||options.researchSmallSidedBodyFeedback!==true))||
@@ -1287,26 +1012,10 @@ export function hasInvalidSmallSidedMovementOptions(options,soloCarryPhases,bind
     (options.researchShoulderStart!==undefined&&(options.researchShoulderStart!==true||options.researchSmallSidedSituation!=='dribble-1v1'||options.researchSmallSidedBodyFeedback!==true))||
     (options.researchFirstTimeShot!==undefined&&(options.researchFirstTimeShot!==true||options.researchSmallSidedSituation!=='shot-solo'))||
     (options.researchTapInStart!==undefined&&(options.researchTapInStart!==true||options.researchSmallSidedSituation!=='shot-solo'))||
-    (options.researchArchiveObstacleCompatibility!==undefined&&(options.researchArchiveObstacleCompatibility!==true||options.researchSmallSidedSituation===undefined))||
     (options.researchSmallSidedVariantIndex!==undefined&&
      options.researchSmallSidedSituation===undefined)||
     (options.researchCarryRunwayStart!==undefined&&
      (options.researchCarryRunwayStart!==true||
-      options.researchSmallSidedSituation!=='carry-solo'))||
-    (options.researchHistoricalCarryMotion!==undefined&&(options.researchHistoricalCarryMotion!==true||options.researchSmallSidedSituation!=='carry-solo'))||
-    (options.researchNativeSoleBrakeTrial!==undefined&&(
-     options.researchNativeSoleBrakeTrial!==true||
-     options.researchSmallSidedSituation!=='carry-solo'||
-     options.researchCarryRunwayStart!==true||
-     options.researchCollectiveApproaches!==true||
-     options.researchSmallSidedBodyFeedback!==true||
-     options.researchNativeFixedCarry!==undefined||
-     options.researchHistoricalCarryMotion!==undefined||
-     options.researchSoloCarryLockedPhase!==undefined))||
-    (options.researchNativeFixedCarry!==undefined&&
-     (options.researchNativeFixedCarry!==true||
-      options.researchSoloCarryLockedPhase===undefined||
-      options.researchCarryRunwayStart!==true||
       options.researchSmallSidedSituation!=='carry-solo'))||
     (options.researchSmallSidedBodyFeedback!==undefined&&
      (options.researchSmallSidedBodyFeedback!==true||

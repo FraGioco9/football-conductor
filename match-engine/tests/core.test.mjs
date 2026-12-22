@@ -8,7 +8,7 @@ import {
 } from '../src/core.mjs';
 
 const RAPIER = await initializeRapier(moduleNamespace);
-import {measureBounceHistory,BOUNCE_TEST_DROP_HEIGHT_M,FIFA_TURF_QUALITY_PRO_REFERENCE_M} from '../src/rebound-metrics.mjs';
+import {measureBounceHistory,BOUNCE_TEST_DROP_HEIGHT_M,FIFA_TURF_QUALITY_PRO_REFERENCE_M} from './fixtures/rebound-metrics.mjs';
 
 test('ME-01 inputs are bounded, versioned, and reject invalid fields', () => {
   assert.equal(normalizeScenario({preset:'drop'}).z, 3);

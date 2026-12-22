@@ -181,8 +181,7 @@ test('C03b canonical diagnostic opt-ins preserve isolated boundaries and reject 
   ['tests/club-pages-browser.test.mjs','FC_CLUB_QA_DIR'],
   ['backend/tests/daily-progression-full-rehearsal.mts','FC_RUN_DAILY_PROGRESSION_SCALE','FC_DAILY_SCALE_CLUBS','FC_RUN_PUBLIC_PROGRESSION_READ_SCALE'],
   ['backend/tests/opening-world-full-rehearsal.mts','FC_RUN_OPENING_WORLD_FULL_REHEARSAL'],
-  ['tests/admin-world-lifecycle-runner.mts','FC_LOCAL_API_AUDIT'],
-  ['match-engine/tests/small-sided-lab.test.mjs','FC_MATCH_ENGINE_DEEP_RESEARCH']
+  ['tests/admin-world-lifecycle-runner.mts','FC_LOCAL_API_AUDIT']
  ];
  for(const [path,...flags] of consumers){
   const source=read(path);

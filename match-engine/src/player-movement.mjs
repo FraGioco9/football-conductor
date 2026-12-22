@@ -2,7 +2,7 @@ import {attackDirection,validateAttackPolarity,nativeHalfFormationReady,nativeOp
 import {observeNativeDeliveryMovement} from './native-delivery-movement.mjs';
 import {selectNativeMovementReceiptKind,resolveNativeCarryReceiptPhase} from './native-movement-receipts.mjs';
 import {planNativeFootballMovement,resolveNativeCollectiveKeeperIntent} from './native-team-movement.mjs';
-import {nativeShieldingWaypointWitness,resolveNativeDuelPriorityIntent,resolveNativeDuelChaseIntent,planNativeOpposedCarryMotion,resolveDuelActors,resolveNativeDuelActors,isDuelGettingUp,chooseDribbleDefensiveTouch,planShoulderBalanceRecovery,isShoulderCollecting,isSlideCollecting,routeDuelAroundOpponent,planDuelRecoveryApproach,planLooseDuelApproaches,planDuelPostContactAlignment,planDribbleContactRelease,dribbleReleaseApproach,planNativeDefensiveIntervention,isNativeRecoveryLocked} from './isolated-dribble-touches.mjs';
+import {nativeShieldingWaypointWitness,resolveNativeDuelPriorityIntent,resolveNativeDuelChaseIntent,planNativeOpposedCarryMotion,resolveDuelActors,resolveNativeDuelActors,isDuelGettingUp,planShoulderBalanceRecovery,isShoulderCollecting,isSlideCollecting,routeDuelAroundOpponent,planDuelRecoveryApproach,planLooseDuelApproaches,planDuelPostContactAlignment,planDribbleContactRelease,dribbleReleaseApproach,planNativeDefensiveIntervention,isNativeRecoveryLocked} from './isolated-dribble-touches.mjs';
 import {CANONICAL_BEHAVIOR_PROFILE,createNativeFundamentalMask,nativeDefensiveInterventionAllowed,resolveNativeMovementPolicy,nativeKeeperCloseChallengeAllowed} from './native-fundamental-mask.mjs';
 import {advanceSlidingTackle,planSlidingTackle,SLIDE_MAX_SPEED_MPS,SLIDE_ACCEL_MPS2,SLIDE_BRAKE_MPS2} from './sliding-tackle.mjs';
 // ME-PLAYER-01/24 — autonomous movement and current handoff-corridor safety.
@@ -10,7 +10,7 @@ import {advanceSlidingTackle,planSlidingTackle,SLIDE_MAX_SPEED_MPS,SLIDE_ACCEL_M
 // Research LAB only. No Rapier bodies, ball contact, official world or club data.
 import {advanceFreePlayerKinematics,advancePlayerOrientation,advanceContextPlayerOrientation,findActivePlayerBlocker,activePhysicalPair,resolvePlayerDestinationIntent,observeActiveMovementParticipants,selectLiveMovementDestination} from './individual-kinematics.mjs';
 import {runningLabIntent,validateRunningDestinationIntent,resolveRunningKinematicLimits,ordinaryOffBallRunningIntensity,referenceRunningCapacity,historicalRunningCapacity,createPlayerDutyKinematicResolver} from './running-capacity.mjs';
-import {validateCarryMovementIntent,resolveNativeCarryIntentActor,resolveDirectionalCarryRequest,advanceSoloCarryPhase,SOLO_CARRY_PHASES,planNativeOpenCarryMotion,nativeReferenceCarryKinematics,nativeCarryPursuitOffset,nearestNativeCarryOpponent,nativeLooseBallCarryIntent,nativeLooseCarryContinuation,planExplicitCarryLooseApproach,nativeCarryMotionHasPriority,selectNativeOpenCarryPhase,previousNativeCarryPhase} from './solo-carry-phases.mjs';
+import {validateCarryMovementIntent,resolveNativeCarryIntentActor,resolveDirectionalCarryRequest,advanceSoloCarryPhase,SOLO_CARRY_PHASES,planNativeOpenCarryMotion,nativeReferenceCarryKinematics,nearestNativeCarryOpponent,nativeLooseBallCarryIntent,nativeLooseCarryContinuation,planExplicitCarryLooseApproach,nativeCarryMotionHasPriority,selectNativeOpenCarryPhase,previousNativeCarryPhase} from './solo-carry-phases.mjs';
 import {NATIVE_WITNESSED_CARRY_SPEED_MPS} from './native-open-carry-cycle.mjs';
 import {nativeCarryActionWitnessTick} from './native-carry-contact-events.mjs';
 import {proposeNativeSoleBrakeEntry,advanceNativeSoleBrakeTrial} from './native-sole-brake-policy.mjs';
@@ -18,23 +18,8 @@ import {validateSoloCarryAttributes}
  from './solo-carry-attribute-calibration.mjs';
 import {projectNativeShoeBodyStep,projectNativeShoeBodyFacing}
  from './native-shoe-body-handoff.mjs';
-import {initialResearchShotLineup} from './research-shot-initial-lineup.mjs';
 import {resolveSmallSidedMovementSession,hasInvalidSmallSidedMovementOptions} from './small-sided-lab-scenarios.mjs';
-import {basicSourcePositiveRestartSetup}
- from './basic-restart-source-lineup-b05b.mjs';
-import {initialB06bOpeningLineup} from './basic-opening-kickoff-lineup-b06b.mjs';
-import {initialResearchDefensiveLineup}
- from './basic-defensive-physical-actions-b03.mjs';
-import {initialResearchGoalkeeperSaveLineup,chooseBasicGoalkeeperDiveTarget}
- from './goalkeeper-save-foundation-b02.mjs';
-import {initialResearchControlLineup} from './research-control-initial-lineup.mjs';
-import {initialResearchCarryLineup} from './research-carry-initial-lineup.mjs';
-import {chooseOriginalOpponentBallReachM32}
- from './original-challenger-ball-reach-m32.mjs';
-import {selectObservedSecondaryPressSupport}
- from './secondary-press-support-m20.mjs';
-import {initialResearchBodyEncounterLineup,researchBodyEncounterTarget}
- from './research-body-encounter-initial-lineup.mjs';
+import {chooseBasicGoalkeeperDiveTarget} from './goalkeeper-save-foundation-b02.mjs';
 export const PLAYER_VERSION='me-player-34-observed-duty-measured-pace-v1';
 export const PLAYER_DT=1/60;
 export const PLAYER_PITCH=Object.freeze({lengthM:105,widthM:68});
@@ -238,39 +223,6 @@ function pressingPlayer(players,team,ball,incumbentId){
  // a newly assigned presser must satisfy the narrower start threshold.
  if(bestDist>PLAYER_PRESS_START_RANGE_M)return null;
  return best;
-}
-// M12: the two ORIGINAL selected pressers may converge on the ACTUAL ball
-// when both can physically contest it from their current sampled positions.
-// Both teams' real IDs and XY are required. No tactical target is taken
-// from an artificial pair, and no ball possession is ever presumed.
-export function observedOpposingPressConvergence(players,pressers,ball,previous=null){
- if(!Array.isArray(players)||players.length!==INITIAL_PLAYERS.length||
-    !pressers||!ball||![ball.x,ball.y].every(Number.isFinite))
-  throw new TypeError('Original 22 current XY and physical ball required');
- const home=players.find(p=>p.id===pressers.home&&p.team==='home'&&
-  p.role!=='goalkeeper');
- const away=players.find(p=>p.id===pressers.away&&p.team==='away'&&
-  p.role!=='goalkeeper');
- if(!home||!away)return Object.freeze({
-  active:false,playerIds:null,opponentGapM:null,
-  homeBallGapM:null,awayBallGapM:null
- });
- const pair=Object.freeze([home.id,away.id]);
- const homeBallGapM=Math.hypot(home.x-ball.x,home.y-ball.y);
- const awayBallGapM=Math.hypot(away.x-ball.x,away.y-ball.y);
- const opponentGapM=Math.hypot(home.x-away.x,home.y-away.y);
- const same=previous?.active===true&&
-  previous.playerIds?.[0]===pair[0]&&
-  previous.playerIds?.[1]===pair[1];
- const ballRange=same?PLAYER_CONTEST_HOLD_BALL_RANGE_M:
-  PLAYER_CONTEST_START_BALL_RANGE_M;
- const pairRange=same?PLAYER_CONTEST_HOLD_OPPONENT_RANGE_M:
-  PLAYER_CONTEST_START_OPPONENT_RANGE_M;
- return Object.freeze({
-  active:homeBallGapM<=ballRange&&awayBallGapM<=ballRange&&
-   opponentGapM<=pairRange,
-  playerIds:pair,opponentGapM,homeBallGapM,awayBallGapM
- });
 }
 // A dedicated defensive screen follows the ball on the goal-facing side
 // only in the team's own third. Selection is deterministic and hysteretic;
@@ -1527,8 +1479,7 @@ export function summarizeObservedDutyTravel(timeline,history,id){
    for(const label of active)meters.set(label,meters.get(label)+d);
   }
  }
- const tolerance=1e-8;
- if(Math.abs(assignedM+unassignedM-totalM)>tolerance||
+ if(Math.abs(assignedM+unassignedM-totalM)>1e-8||
     !Number.isFinite(totalM))
   throw new RangeError('Real interval distance must reconcile without duplication');
  const duties=Object.freeze(occupancy.duties.map(d=>Object.freeze({
@@ -1703,204 +1654,20 @@ export function createPlayerMovement(options={},sessionBinding=undefined,evidenc
  if(evidenceAuthority!==null&&(typeof evidenceAuthority!=='object'||Array.isArray(evidenceAuthority)))
   throw new TypeError('Canonical movement evidence authority must be an object');
  if(!options||typeof options!=='object'||Array.isArray(options)||
-    Reflect.ownKeys(options).some(k=>k!=='researchRunningScenario'&&k!=='researchRunningSide'&&k!=='researchShotAttacker'&&
-     k!=='researchShotBall'&&k!=='researchShotBlockedLane'&&
-     k!=='researchShotWideCross'&&
-     k!=='researchGoalkeeperSaveSide'&&k!=='researchGoalkeeperSaveBall'&&
-     k!=='researchDefensiveSide'&&k!=='researchDefensiveKind'&&
-     k!=='researchDefensiveBall'&&
-     k!=='researchBasicRestartSource'&&
-     k!=='researchBasicRestartAttackSide'&&
-     k!=='researchBasicRestartBall'&&
-     k!=='researchB06bHalftimeTick'&&
-     k!=='researchB06bOpeningKickoffEnabled'&&
-     k!=='researchB06bGoalRestartEnabled'&&
-     k!=='researchB06bNativeShotSide'&&
+    Reflect.ownKeys(options).some(k=>k!=='researchRunningScenario'&&k!=='researchRunningSide'&&
      k!=='researchSmallSidedSituation'&&k!=='researchSmallSidedSide'&&
      k!=='researchSmallSidedVariantIndex'&&k!=='researchCollectiveApproaches'&&k!=='researchShoulderStart'&&k!=='researchInterceptionStart'&&k!=='researchBlockStart'&&k!=='researchMovingGroundReceiver'&&k!=='researchTapInStart'&&k!=='researchFirstTimeShot'&&
-     k!=='researchNativeFundamentals'&&k!=='researchArchiveObstacleCompatibility'&&k!=='researchCarryRunwayStart'&&
-     k!=='researchNativeFixedCarry'&&k!=='researchHistoricalCarryMotion'&&
-     k!=='researchNativeSoleBrakeTrial'&&
-     k!=='researchSoloSprintPursuitLeadM'&&
+     k!=='researchNativeFundamentals'&&k!=='researchCarryRunwayStart'&&
      k!=='researchSoloCarryLockedPhase'&&
      k!=='researchSoloCarryPlayerAttributes'&&
-      k!=='researchSmallSidedBodyFeedback'&&
-     k!=='researchControlReceiver'&&k!=='researchControlBall'&&
-     k!=='researchControlOpponentFirst'&&
-     k!=='researchControlCloseDefender'&&
-     k!=='researchControlSpaceDefender'&&
-      k!=='researchControlContestDefender'&&
-      k!=='researchControlChallengerReach'&&
-     k!=='researchControlSide'&&
-     k!=='researchCarrySide'&&k!=='researchCarryBall'&&
-     k!=='researchBodyEncounter'&&
-     k!=='researchOpposingPressConvergence'&&
-     k!=='researchUnstagedNativeBodyFeedback'&&
-     k!=='researchShoeBodyHandoff'&&
-     k!=='researchSecondaryPressSupport')||
+      k!=='researchSmallSidedBodyFeedback')||
     ((Object.hasOwn(options,'researchRunningScenario')||Object.hasOwn(options,'researchRunningSide'))&&
       (Reflect.ownKeys(options).length!==2||options.researchRunningScenario===undefined||options.researchRunningSide===undefined))||
-    ((options.researchShotAttacker??null)===null&&
-     options.researchRunningScenario===undefined&&
-     options.researchControlReceiver===undefined&&
-     options.researchCarrySide===undefined&&
-     options.researchGoalkeeperSaveSide===undefined&&
-     options.researchDefensiveSide===undefined&&
-     options.researchBasicRestartSource===undefined&&
-     options.researchB06bHalftimeTick===undefined&&
+    (options.researchRunningScenario===undefined&&
      options.researchSmallSidedSituation===undefined&&
-     options.researchBodyEncounter!==true&&
-     options.researchOpposingPressConvergence!==true&&
-     options.researchUnstagedNativeBodyFeedback!==true&&
-     options.researchShoeBodyHandoff!==true&&
-     options.researchSecondaryPressSupport!==true&&
      Reflect.ownKeys(options).length>0)||
-    (options.researchBodyEncounter!==undefined&&(
-     options.researchBodyEncounter!==true||
-     Reflect.ownKeys(options).length!==1))||
-    (options.researchOpposingPressConvergence!==undefined&&(
-     options.researchOpposingPressConvergence!==true||
-     (options.researchUnstagedNativeBodyFeedback===true?
-      Reflect.ownKeys(options).length!==
-       (options.researchShoeBodyHandoff===true?3:2)+
-       (options.researchSecondaryPressSupport===true?1:0):
-      Reflect.ownKeys(options).length!==
-       (options.researchSecondaryPressSupport===true?2:1))))||
-    (options.researchUnstagedNativeBodyFeedback!==undefined&&(
-     options.researchUnstagedNativeBodyFeedback!==true||
-     options.researchOpposingPressConvergence!==true||
-     Reflect.ownKeys(options).length!==
-      (options.researchShoeBodyHandoff===true?3:2)+
-       (options.researchSecondaryPressSupport===true?1:0)))||
-    (options.researchShoeBodyHandoff!==undefined&&(
-     options.researchShoeBodyHandoff!==true||
-     options.researchOpposingPressConvergence!==true||
-     options.researchUnstagedNativeBodyFeedback!==true||
-     Reflect.ownKeys(options).length!==
-      (options.researchSecondaryPressSupport===true?4:3)))||
-    (options.researchSecondaryPressSupport!==undefined&&(
-     options.researchSecondaryPressSupport!==true||
-     options.researchOpposingPressConvergence!==true||
-     (options.researchUnstagedNativeBodyFeedback===true&&
-      options.researchShoeBodyHandoff!==true)))||
-    (options.researchCarrySide!==undefined&&(
-     !['home','away'].includes(options.researchCarrySide)||
-     !Object.hasOwn(options,'researchCarryBall')||
-     options.researchShotAttacker!==undefined||
-     options.researchShotBall!==undefined||
-     options.researchShotBlockedLane!==undefined||
-     options.researchShotWideCross!==undefined||
-     options.researchGoalkeeperSaveSide!==undefined||
-     options.researchDefensiveSide!==undefined||
-     options.researchControlReceiver!==undefined||
-     options.researchControlBall!==undefined))||
-    (options.researchControlOpponentFirst!==undefined&&(
-     options.researchControlOpponentFirst!==true||
-     options.researchControlReceiver!==true))||
-    (options.researchControlSpaceDefender!==undefined&&(
-     options.researchControlSpaceDefender!==true||
-     options.researchControlReceiver!==true||
-     options.researchControlCloseDefender!==undefined||
-     options.researchControlContestDefender!==undefined||
-     options.researchControlOpponentFirst!==undefined))||
-    (options.researchControlChallengerReach!==undefined&&(
-     options.researchControlChallengerReach!==true||
-     options.researchControlContestDefender!==true||
-     options.researchControlReceiver!==true||
-     options.researchControlSpaceDefender!==undefined||
-     options.researchControlCloseDefender!==undefined||
-     options.researchControlOpponentFirst!==undefined))||
-    (options.researchControlContestDefender!==undefined&&(
-     options.researchControlContestDefender!==true||
-     options.researchControlReceiver!==true||
-     options.researchControlSpaceDefender!==undefined||
-     options.researchControlCloseDefender!==undefined||
-     options.researchControlOpponentFirst!==undefined))||
-    (options.researchControlCloseDefender!==undefined&&(
-     options.researchControlCloseDefender!==true||
-     options.researchControlContestDefender!==undefined||
-     options.researchControlReceiver!==true||
-     options.researchControlOpponentFirst!==undefined))||
-    (options.researchControlSide!==undefined&&(
-     !['home','away'].includes(options.researchControlSide)||
-     options.researchControlReceiver!==true||
-     (options.researchControlSide==='away'&&
-      options.researchControlOpponentFirst!==undefined)))||
-    (options.researchControlReceiver!==undefined&&(
-     options.researchControlReceiver!==true||
-     !Object.hasOwn(options,'researchControlBall')||
-     options.researchShotAttacker!==undefined||
-     options.researchShotBall!==undefined||
-     options.researchShotBlockedLane!==undefined||
-     options.researchShotWideCross!==undefined||
-     options.researchGoalkeeperSaveSide!==undefined||
-     options.researchDefensiveSide!==undefined||
-     options.researchCarrySide!==undefined||
-     options.researchCarryBall!==undefined))||
-    (options.researchShotAttacker!==undefined&&
-     !['home','away'].includes(options.researchShotAttacker))||
-    (options.researchShotAttacker!==undefined&&!Object.hasOwn(options,'researchShotBall'))||
-    (options.researchShotBlockedLane!==undefined&&
-     (options.researchShotBlockedLane!==true||
-      options.researchShotWideCross!==undefined||
-      !['home','away'].includes(options.researchShotAttacker)))||
-    (options.researchB06bHalftimeTick!==undefined&&(
-      !Number.isSafeInteger(options.researchB06bHalftimeTick)||
-      options.researchB06bHalftimeTick<120||
-      options.researchB06bHalftimeTick>162000||
-      Reflect.ownKeys(options).length!==
-       (options.researchB06bOpeningKickoffEnabled===true?2:1)+
-       (options.researchB06bGoalRestartEnabled===true?1:0)+
-       (options.researchB06bNativeShotSide!==undefined?3:0)))||
-    (options.researchB06bOpeningKickoffEnabled!==undefined&&
-      (options.researchB06bOpeningKickoffEnabled!==true||
-       options.researchB06bHalftimeTick===undefined))||
-    (options.researchB06bGoalRestartEnabled!==undefined&&
-      (options.researchB06bGoalRestartEnabled!==true||
-       options.researchB06bHalftimeTick===undefined||
-       options.researchB06bOpeningKickoffEnabled===true))||
-    (options.researchB06bNativeShotSide!==undefined&&(
-      !['home','away'].includes(options.researchB06bNativeShotSide)||
-      options.researchB06bGoalRestartEnabled!==true||
-      options.researchB06bHalftimeTick===undefined||
-      options.researchB06bHalftimeTick===162000||
-      options.researchB06bOpeningKickoffEnabled!==undefined||
-      options.researchShotAttacker!==options.researchB06bNativeShotSide||
-      !Object.hasOwn(options,'researchShotBall')||
-      options.researchShotBlockedLane!==undefined||
-      options.researchShotWideCross!==undefined))||
-    hasInvalidSmallSidedMovementOptions(options,SOLO_CARRY_PHASES,sessionBinding)||
-    (options.researchBasicRestartSource!==undefined&&(
-      !['throw-in','corner','goal-kick'].includes(options.researchBasicRestartSource)||
-      !['home','away'].includes(options.researchBasicRestartAttackSide)||
-      !Object.hasOwn(options,'researchBasicRestartBall')||
-      Reflect.ownKeys(options).length!==3))||
-    ((options.researchBasicRestartAttackSide!==undefined||
-      options.researchBasicRestartBall!==undefined)&&
-     options.researchBasicRestartSource===undefined)||
-    (options.researchDefensiveSide!==undefined&&(
-     !['home','away'].includes(options.researchDefensiveSide)||
-     !['tackle','interception'].includes(options.researchDefensiveKind)||
-     !Object.hasOwn(options,'researchDefensiveBall')||
-     Reflect.ownKeys(options).length!==3))||
-    ((options.researchDefensiveKind!==undefined||
-      options.researchDefensiveBall!==undefined)&&
-     options.researchDefensiveSide===undefined)||
-    (options.researchGoalkeeperSaveSide!==undefined&&(
-     !['home','away'].includes(options.researchGoalkeeperSaveSide)||
-     !Object.hasOwn(options,'researchGoalkeeperSaveBall')||
-     Reflect.ownKeys(options).length!==2))||
-    (options.researchGoalkeeperSaveBall!==undefined&&
-     options.researchGoalkeeperSaveSide===undefined)||
-    (options.researchShotWideCross!==undefined&&(
-      options.researchShotWideCross!==true||
-      options.researchShotBlockedLane!==undefined||
-      !['home','away'].includes(options.researchShotAttacker))))
+    hasInvalidSmallSidedMovementOptions(options,SOLO_CARRY_PHASES,sessionBinding))
   throw new TypeError('Only paired bounded research shot initial positions allowed');
- const b05bStandby=options.researchBasicRestartSource?
-   basicSourcePositiveRestartSetup(INITIAL_PLAYERS,
-    options.researchBasicRestartAttackSide,options.researchBasicRestartBall,
-    options.researchBasicRestartSource):null;
  const researchCarryAttributes=options.researchSoloCarryPlayerAttributes===
   undefined?null:validateSoloCarryAttributes(options.researchSoloCarryPlayerAttributes);
  const runningActor=options.researchRunningScenario===undefined?null:options.researchRunningSide+'-10';
@@ -1918,41 +1685,11 @@ export function createPlayerMovement(options={},sessionBinding=undefined,evidenc
  if(options.researchNativeFundamentals!==undefined&&(!smallSided||!Array.isArray(options.researchNativeFundamentals)))throw new TypeError('Native movement mask requires bounded participants');
  const boundNativeFundamentals=options.researchNativeFundamentals===undefined?null:createNativeFundamentalMask(options.researchNativeFundamentals);
  const smallActive=smallSided?new Set(smallSided.activeIds):null;
- // Modern reduced worlds retain inactive canonical IDs only as schema slots.
- // Explicit Archive comparators preserve their previous obstacle behavior.
- const archiveObstacleCompatibility=options.researchArchiveObstacleCompatibility===true;
- const activeObstacleIds=runningActor?new Set([runningActor]):
-  smallActive&&(!archiveObstacleCompatibility||worldCapabilities?.soloCarry)?smallActive:null;
+ // Reduced worlds retain inactive canonical IDs only as schema slots.
+ const activeObstacleIds=runningActor?new Set([runningActor]):smallActive;
  const initial=runningActor?INITIAL_PLAYERS.map(p=>p.id===runningActor?Object.freeze({...p,
    x:p.team==='home'?-20:20,y:0,baseX:p.team==='home'?-20:20,baseY:0}):p):smallSided?smallSided.staged:
-  options.researchB06bOpeningKickoffEnabled===true?
-  initialB06bOpeningLineup(INITIAL_PLAYERS):
-  b05bStandby?b05bStandby.players:
-  options.researchDefensiveSide?
-  initialResearchDefensiveLineup(INITIAL_PLAYERS,
-   options.researchDefensiveSide,options.researchDefensiveBall,
-   {kind:options.researchDefensiveKind}):
-  options.researchGoalkeeperSaveSide?
-  initialResearchGoalkeeperSaveLineup(INITIAL_PLAYERS,
-   options.researchGoalkeeperSaveSide,options.researchGoalkeeperSaveBall):
-  options.researchShotAttacker?
-  initialResearchShotLineup(INITIAL_PLAYERS,options.researchShotAttacker,
-   options.researchShotBall,{blockedLane:options.researchShotBlockedLane===true,
-    wideCross:options.researchShotWideCross===true}):
-  options.researchControlReceiver===true?
-   initialResearchControlLineup(INITIAL_PLAYERS,options.researchControlBall,
-    {opponentFirst:options.researchControlOpponentFirst===true,
-     closeDefender:options.researchControlCloseDefender===true,
-     spaceDefender:options.researchControlSpaceDefender===true,
-     contestDefender:options.researchControlContestDefender===true,
-     side:options.researchControlSide??'home'}):
-  options.researchCarrySide!==undefined?
-   initialResearchCarryLineup(INITIAL_PLAYERS,options.researchCarrySide,
-    options.researchCarryBall):
-  options.researchBodyEncounter===true?
-   initialResearchBodyEncounterLineup(INITIAL_PLAYERS,{
-    x:0,y:0,z:0,vx:0,vy:0,vz:0
-   }):INITIAL_PLAYERS;
+  INITIAL_PLAYERS;
  let tick=0;
  // D-01/solo carry/small-sided: the exact chosen 60Hz movement target for each ACTUAL
  // field participant, not an inferred action, result or second decision engine.
@@ -1962,55 +1699,26 @@ export function createPlayerMovement(options={},sessionBinding=undefined,evidenc
  let nativeSlides=Object.freeze({}),nativeShoulders=Object.freeze({}),nativeAttackPolarity=1,nativePeriodSwitched=false;
  let nativeHalfRoutes=null,nativeHalfFormationPhase=null;
  const players=initial.map(p=>({...p}));
- let b06bGoalKickoffTarget=null,movingGroundPassReleased=false;
- function queueB06bOriginalGoalKickoff(event){
-  const scorer=event?.scoringTeam;
-  const required=scorer==='home'?'away':scorer==='away'?'home':null;
-  if(options.researchB06bGoalRestartEnabled!==true||
-     b06bGoalKickoffTarget!==null||event?.tick!==tick||
-     event.kind!=='goal'||event.originalRapierSource!==true||
-     event.provisionalGoalScored!==true||
-     event.restart?.type!=='kickoff'||
-     event.restart?.team!==required||!required)
-   throw new TypeError('B06b goal taker requires current exact original goal ticket');
-  b06bGoalKickoffTarget=Object.freeze({team:required,sourceTick:tick});
- }
- function finishB06bOriginalGoalKickoff(take){
-  if(options.researchB06bGoalRestartEnabled!==true||
-     !b06bGoalKickoffTarget||take?.tick!==tick||
-     take.sourceEventTick!==b06bGoalKickoffTarget.sourceTick||
-     take.team!==b06bGoalKickoffTarget.team||
-     take.actorId!==take.team+'-10'||
-     take.genuineExclusiveOriginalShoeStart!==true||
-     take.originalBallImpulseApplied!==true)
-   throw new TypeError('B06b taker cannot finish without original Rapier source receipt');
-  b06bGoalKickoffTarget=null;
- }
- let physicallyAppliedResponses=0,lastPhysicalReconciliation=null;
+ let movingGroundPassReleased=false;
   let smallBodyFeedbackTick=0,smallBodyPrior=null;
   let smallSidedPhysicalFeedback=Object.freeze({
    tick:0,accepted:false,reason:'not-stepped',
    playerIds:Object.freeze([]),adjustedM:0,
    ballProtectionProven:false,successfulPossession:false,tackleWon:false
   });
- let lastFeedbackSource=null,lastFeedbackReconciledTick=0;
  // M16 keeps the physical shoe state sent to Rapier before its body solver.
  // Never replace this source with post-solver canonical coordinates.
- let lastNativeShoeFrame=(options.researchShoeBodyHandoff===true||
-   options.researchSmallSidedBodyFeedback===true)?
+ let lastNativeShoeFrame=(options.researchSmallSidedBodyFeedback===true)?
    initial.map(p=>options.researchSmallSidedBodyFeedback===true&&
     !smallActive.has(p.id)?null:Object.freeze({
      id:p.id,x:p.x,y:p.y,facingRad:p.facingRad
     })):null;
- let shoePositionClamps=0,shoeHeadingClamps=0,shoeFeedbackRejects=0;
+ let shoePositionClamps=0,shoeHeadingClamps=0;
  let lastBall={x:0,y:0};
  let goalkeeperDiveIntent=null,goalkeeperDiveIntentTicks=0;
  let pressers={home:'home-10',away:'away-10'};
  let pressSwitches={home:0,away:0};
  let opposingPressConvergence=null;
- let actualContestActiveTicks=0,actualContestStarts=0;
- let m32ChallengerReachedTick=null,m32BallReachActiveTicks=0,
-  m32ClosestTruePlayerBallGapM=null,m32BallReachLast=null;
  let secondaryPressSupport={home:null,away:null};
  let secondaryPressSwitches={home:0,away:0};
  let secondaryPressActiveTicks={home:0,away:0};
@@ -2096,28 +1804,7 @@ export function createPlayerMovement(options={},sessionBinding=undefined,evidenc
    }),
    pressers:Object.freeze({...pressers}),
    pressSwitches:Object.freeze({...pressSwitches}),
-   ...(options.researchSecondaryPressSupport===true?{
-    secondaryPressSupport:Object.freeze({...secondaryPressSupport}),
-    secondaryPressSwitches:Object.freeze({...secondaryPressSwitches}),
-    secondaryPressActiveTicks:Object.freeze({...secondaryPressActiveTicks})
-   }:{}),
-   ...(options.researchGoalkeeperSaveSide!==undefined?{
-    goalkeeperDiveIntent,goalkeeperDiveIntentTicks
-   }:{}),
-   ...(options.researchControlChallengerReach===true?{
-    realBallReachM32:Object.freeze({
-     originalPhysicalTapRequired:true,activeTicks:m32BallReachActiveTicks,
-     firstActiveTick:m32ChallengerReachedTick,
-     minObservedPlayerBallGapM:m32ClosestTruePlayerBallGapM,
-     lastRealBallTarget:m32BallReachLast,
-     verifiedOpponentShoeContact:false,
-     officialPossession:false,readOnly:true
-    })
-   }:{}),
-   ...(options.researchOpposingPressConvergence===true?{
-    originalOpposingPressConvergence:opposingPressConvergence,
-    actualContestActiveTicks,actualContestStarts
-   }:{}),
+
    coverers:Object.freeze({...coverers}),
    coverSwitches:Object.freeze({...coverSwitches}),
    screens:Object.freeze({...screens}),
@@ -2229,19 +1916,7 @@ export function createPlayerMovement(options={},sessionBinding=undefined,evidenc
    players:Object.freeze(players.map(p=>Object.freeze({...p}))),
     ...(options.researchSmallSidedBodyFeedback===true?{
      smallSidedPhysicalFeedback
-    }:{}),
-   ...((options.researchBodyEncounter===true||
-         options.researchUnstagedNativeBodyFeedback===true)?{
-    actualNativeResponseCount:physicallyAppliedResponses,
-    lastPhysicalReconciliation
-   }:{}),
-   ...(options.researchShoeBodyHandoff===true?{
-    shoeBodyHandoff:Object.freeze({
-     preSolverNativeShoes:true,positionClamps:shoePositionClamps,
-     headingClamps:shoeHeadingClamps,
-     rejectedUnsafeFeedback:shoeFeedbackRejects
-    })
-   }:{})
+    }:{})
   });
  }
  let directedContactRelease=null,directedStallTicks=0,directedBlockedTicks=0,directedLastBall=null,directedBallAnchor=null,directedAnchorTick=0;
@@ -2257,9 +1932,7 @@ export function createPlayerMovement(options={},sessionBinding=undefined,evidenc
   let requestedCarry=rawCarryRequest;
    if(researchCarryAttributes!==null&&options.researchSoloCarryLockedPhase===undefined&&!rawCarryRequest)
     throw new TypeError('Directional Carry profile requires explicit movement input');
-  if(requestedCarry&&((!modernBehavior&&soloCarryActorId===null)||
-      options.researchHistoricalCarryMotion===true||
-      options.researchNativeFixedCarry===true||options.researchSoloCarryLockedPhase!==undefined))
+  if(requestedCarry&&(!modernBehavior&&soloCarryActorId===null||options.researchSoloCarryLockedPhase!==undefined))
     throw new TypeError('Explicit Carry movement requires current unlocked canonical actor');
    // The modern actor comes from live permission and participant inputs.
    const explicitCarryActorId=modernBehavior?resolveNativeCarryIntentActor({intent:requestedCarry,
@@ -2283,9 +1956,6 @@ export function createPlayerMovement(options={},sessionBinding=undefined,evidenc
      (!restartPlacement&&!nativePeriodSwitched)))
    throw new TypeError('Reversed movement requires full-field placement or authenticated period transition');
   if(nativePeriodSwitched&&attackPolarity!==-1)throw new TypeError('Native second-half direction cannot revert');
-  if(options.researchUnstagedNativeBodyFeedback===true&&
-     lastFeedbackReconciledTick!==tick)
-   throw new TypeError('M13 requires previous same-world Rapier feedback acknowledgment');
   if(options.researchSmallSidedBodyFeedback===true&&
      smallBodyFeedbackTick!==tick)
    throw new TypeError('LAB native feedback requires the prior tick acknowledgment');
@@ -2346,24 +2016,13 @@ export function createPlayerMovement(options={},sessionBinding=undefined,evidenc
     lockedPhase:options.researchSoloCarryLockedPhase??null,
     playerAttributes:researchCarryAttributes,
      directionalAttributes:researchCarryAttributes!==null&&options.researchSoloCarryLockedPhase===undefined,
-     historicalKinematics:options.researchHistoricalCarryMotion===true,
-    historicalFixedCarry:options.researchNativeFixedCarry===true,
-    previousCycle:options.researchHistoricalCarryMotion===true?null:lastSmallSidedMovementDecisions.find(d=>d.id===actor.id&&d.tick===tick&&d.kind==='carry-ball')?.carryCycle??null
+     historicalKinematics:false,
+    historicalFixedCarry:false,
+    previousCycle:lastSmallSidedMovementDecisions.find(d=>d.id===actor.id&&d.tick===tick&&d.kind==='carry-ball')?.carryCycle??null
    });
   }
-  if(options.researchGoalkeeperSaveSide!==undefined&&(
-     !realBallVelocity||
-     !['x','y','z'].every(k=>finite(realBallVelocity[k]))))
-   throw new TypeError('Live keeper approach requires original Rapier ball velocity');
   // Exact accepted previous positions, before applying ANY new free 60Hz
   // intent. This is the only valid speed reference for an M13 correction.
-  if(options.researchUnstagedNativeBodyFeedback===true)
-   lastFeedbackSource=Object.freeze({
-    nextTick:tick+1,
-    players:Object.freeze(players.map(p=>Object.freeze({
-     id:p.id,team:p.team,x:p.x,y:p.y
-    })))
-   });
   if(options.researchSmallSidedBodyFeedback===true)
    smallBodyPrior=Object.freeze({tick:tick+1,
     players:Object.freeze(players.map(p=>Object.freeze({
@@ -2372,39 +2031,18 @@ export function createPlayerMovement(options={},sessionBinding=undefined,evidenc
   // Research-only receiver reaction, never a received-pass award.
   // A kinematic destination is still subject to acceleration, 7m/s speed,
   // turning, and 0.98m kinematic separation enforced by the original mover.
-  if(priorRealPass!==null&&(options.researchControlReceiver!==true||
-     priorRealPass.action!=='pass'||
-     priorRealPass.playerId!==(options.researchControlSide??'home')+'-10'||
-     priorRealPass.passTarget?.recipientId!==
-      (options.researchControlSide??'home')+'-9'||
-     priorRealPass.appliedByRapier!==true||
-     priorRealPass.actualPhysicsImpulseApplied!==true||
-     !Number.isInteger(priorRealPass.tick)||priorRealPass.tick<1||
-     priorRealPass.tick>tick))
+  if(priorRealPass!==null)
    throw new TypeError('Only earlier actual CONTROL research pass intent allowed');
-  if(priorRealTap!==null&&(
-     options.researchControlChallengerReach!==true||
-     !Number.isSafeInteger(priorRealTap.tick)||priorRealTap.tick>tick||
-     priorRealTap.tick<1))
+  if(priorRealTap!==null)
    throw new TypeError('M32 rejects stale/future or non-opt-in research tap');
-  const opponentFirst=options.researchControlOpponentFirst===true;
-  const receiverApproaching=priorRealPass!==null&&!opponentFirst&&
+  const receiverApproaching=priorRealPass!==null&&
    tick-priorRealPass.tick<180;
-  const opponentApproaching=priorRealPass!==null&&opponentFirst&&
-   tick-priorRealPass.tick<350;
   const home=pressingPlayer(players,'home',ball,pressers.home);
   const away=pressingPlayer(players,'away',ball,pressers.away);
   const nextPressers={home:home?.id??null,away:away?.id??null};
   // An opt-in pressure *intent*, calculated from the current positions
   // of the two independently selected real pressers, not from possession.
-  const currentOpposingContest=options.researchOpposingPressConvergence===true?
-   observedOpposingPressConvergence(players,nextPressers,ball,
-    opposingPressConvergence):null;
-  if(currentOpposingContest?.active){
-   actualContestActiveTicks++;
-   if(!opposingPressConvergence?.active)actualContestStarts++;
-  }
-  opposingPressConvergence=currentOpposingContest;
+  opposingPressConvergence=null;
   const coveringHome=coveringDefender(
    players,'home',ball,nextPressers.home,coverers.home);
   const coveringAway=coveringDefender(
@@ -2437,21 +2075,6 @@ export function createPlayerMovement(options={},sessionBinding=undefined,evidenc
      nextScreens.away,supports.away)
   };
   const nextSecondaryPress={home:null,away:null};
-  if(options.researchSecondaryPressSupport===true&&
-     currentOpposingContest?.active===true){
-   for(const team of ['home','away']){
-    const excluded=[
-     nextCoverers[team],nextScreens[team]?.defenderId,
-     nextBalances[team]?.playerId,nextSupports[team]?.playerId,
-     ...(nextRecoveries[team]?.playerIds??[])
-    ].filter(Boolean);
-    nextSecondaryPress[team]=selectObservedSecondaryPressSupport(
-     players,team,ball,nextPressers,{
-      excludedIds:excluded,
-      incumbentId:secondaryPressSupport[team]?.playerId??null
-     });
-   }
-  }
   // Real teammate positions from the start of this tick; all 22 targets
   // see the same immutable line sample regardless of player update order.
   const cohesion={
@@ -2599,9 +2222,6 @@ export function createPlayerMovement(options={},sessionBinding=undefined,evidenc
    // No direct player displacement, shoe event, ball impulse or ownership.
    const sprintPursuitRunner=soloCarryActorId!==null?
     players.find(p=>p.id===soloCarryActorId):null;
-   const nativeFixedOffset=options.researchHistoricalCarryMotion===true&&options.researchNativeFixedCarry===true?
-    nativeCarryPursuitOffset({phase:currentSoloCarryPhase.phase,configuration:currentSoloCarryPhase,
-     player:sprintPursuitRunner,ball,velocity:realBallVelocity,sprintLeadM:options.researchSoloSprintPursuitLeadM??0,historicalFixedCarry:true}):null;
   const duelActors=directedDribble?(modernBehavior?
    resolveNativeDuelActors(players,directedDuelContext.activeIds,collectiveControl,duelTransition,ball):
    resolveDuelActors(players,directedDuelContext.side,duelTransition,ball)):null;
@@ -2739,7 +2359,7 @@ export function createPlayerMovement(options={},sessionBinding=undefined,evidenc
     if(opposed)opposedCarryMotion[p.id]=opposed;
    }
   };
-  if(sprintPursuitRunner&&!collectiveApproaches&&!modernBehavior&&options.researchHistoricalCarryMotion!==true){
+  if(sprintPursuitRunner&&!collectiveApproaches&&!modernBehavior){
    // Same proposal as an unopposed collective carrier. Explicit research
    // can lock pace or vary lead; no ordinary LAB-specific movement.
    const motion=planNativeOpenCarryMotion({player:sprintPursuitRunner,ball,velocity:realBallVelocity,
@@ -2751,8 +2371,7 @@ export function createPlayerMovement(options={},sessionBinding=undefined,evidenc
     // Explicit fixed/archived research keeps its original comparison.
     witnessTick:options.researchSoloCarryLockedPhase===undefined?
      nativeCarryActionWitnessTick(priorNativeAction,sprintPursuitRunner.id,tick):null,
-    ...(researchCarryAttributes===null?{}:{playerAttributes:researchCarryAttributes}),
-    ...(options.researchNativeFixedCarry===true?{sprintLeadM:options.researchSoloSprintPursuitLeadM??0,historicalFixedCarry:true}:{})});
+    ...(researchCarryAttributes===null?{}:{playerAttributes:researchCarryAttributes})});
    if(motion)openCarryMotion[sprintPursuitRunner.id]=motion;
   }
   const carryApproaches=collectiveApproaches??(modernBehavior?nativeApproaches:null);
@@ -2798,7 +2417,7 @@ export function createPlayerMovement(options={},sessionBinding=undefined,evidenc
   // canonical target/mover; a failed arrest returns to the old recovery.
   if(priorSoleBrakeObservation&&(modernBehavior?
       smallActive.has(priorSoleBrakeObservation.actorId):
-      options.researchNativeSoleBrakeTrial===true&&smallActive.size===1)){
+      false)){
    const actor=players.find(p=>p.id===priorSoleBrakeObservation.actorId);
    const prior=lastSmallSidedMovementDecisions.find(d=>d.id===actor?.id&&d.tick===tick)?.soleBrakeTrial??null;
    const motion=actor?openCarryMotion[actor.id]:null;
@@ -2922,35 +2541,18 @@ export function createPlayerMovement(options={},sessionBinding=undefined,evidenc
      looseApproaches,ball,velocity:realBallVelocity}));
     if(duelChase!==null)return duelChase;
     const fallback=movementSession.fallback(p,{ball,velocity:realBallVelocity,
-     rebound:priorKeeperRebound,carryOffset:nativeFixedOffset??currentSoloCarryPhase?.ballTargetOffsetM,
+     rebound:priorKeeperRebound,carryOffset:currentSoloCarryPhase?.ballTargetOffsetM,
      nativeApproach:nativeApproaches?.[p.id],attackPolarity});
     if(modernBehavior&&fallback?.target===nativeApproaches?.[p.id]?.target&&nativeApproaches?.[p.id])
      selectedOrdinaryApproach.set(p.id,nativeApproaches[p.id]);
     return resolvePlayerDestinationIntent(p,fallback);
    }
-   if(b06bGoalKickoffTarget&&p.id===b06bGoalKickoffTarget.team+'-10')
-    return Object.freeze({x:p.team==='home'?0.15:-0.15,y:0});
    // H2b2a DEV mini-research: when the other team took an original
    // goal kickoff, its forward may otherwise occupy the centre at
    // HALF-TIME and physically block the authentic AWAY #10 shoe.
    // Vacate that lane through NORMAL original acceleration/turning and
    // player separation; never teleport or force a collision event.
-   if(options.researchB06bGoalRestartEnabled===true&&
-      options.researchB06bHalftimeTick!==undefined&&
-      tick>=Math.max(120,options.researchB06bHalftimeTick-240)&&
-      p.id==='home-10'&&!b06bGoalKickoffTarget)
-    return Object.freeze({x:-4,y:3});
-   if(options.researchB06bHalftimeTick!==undefined&&
-      tick>=options.researchB06bHalftimeTick&&p.id==='away-10')
-    return Object.freeze({x:-0.15,y:0});
-   if(b05bStandby&&p.id===b05bStandby.takerId){
-    // Before-tick-zero original #9 holds a real tactical standby
-    // destination. Kinematics and native Rapier foot contacts remain
-    // the source; no player is moved directly when play stops.
-    const original=b05bStandby.players.find(q=>q.id===p.id);
-    return Object.freeze({x:original.x,y:original.y});
-   }
-   if(options.researchGoalkeeperSaveSide===p.team&&
+   if(undefined===p.team&&
       p.role==='goalkeeper'){
     goalkeeperDiveIntent=chooseBasicGoalkeeperDiveTarget({
      keeper:p,ballPosition,ballVelocity:realBallVelocity
@@ -2964,36 +2566,9 @@ export function createPlayerMovement(options={},sessionBinding=undefined,evidenc
      });
     }
    }
-   if(options.researchControlChallengerReach===true&&
-      p.id===((options.researchControlSide??'home')==='home'?
-       'away-7':'home-7')){
-    const realReach=chooseOriginalOpponentBallReachM32({
-     challenger:p,ball,actualReceiverTap:priorRealTap,
-     actualPass:priorRealPass,
-     receiverTeam:options.researchControlSide??'home',
-     active:m32BallReachLast!==null
-    });
-    m32BallReachLast=realReach;
-    if(realReach){
-     m32BallReachActiveTicks++;
-     if(m32ChallengerReachedTick===null)m32ChallengerReachedTick=tick+1;
-     const measuredGap=Math.hypot(p.x-ball.x,p.y-ball.y);
-     m32ClosestTruePlayerBallGapM=m32ClosestTruePlayerBallGapM===null?
-      measuredGap:Math.min(measuredGap,m32ClosestTruePlayerBallGapM);
-     // Never alter actual x/y here. Original acceleration, turning, hard
-     // 0.98m body separation and Rapier shoe step remain the ONLY physics.
-     return Object.freeze({x:realReach.x,y:realReach.y});
-    }
-   }
    // M8 only: true 60Hz acceleration, orientation and separation.
-   if(options.researchBodyEncounter===true){
-    const target=researchBodyEncounterTarget(p.id);
-    if(target)return target;
-   }
    if(receiverApproaching&&
-      p.id===(options.researchControlSide??'home')+'-9')
-    return Object.freeze({x:ball.x,y:ball.y});
-   if(opponentApproaching&&p.id==='away-7')
+      p.id==='home-9')
     return Object.freeze({x:ball.x,y:ball.y});
    const screen=nextScreens[p.team];
    const observedOpponent=screen?.defenderId===p.id?
@@ -3023,7 +2598,7 @@ export function createPlayerMovement(options={},sessionBinding=undefined,evidenc
      players.find(other=>other.id===balance.opponentId):null;
    const normal=tacticalTarget(p,ball,pressing,covering,
      observedOpponent,supportTarget,balanceOpponent,
-     Boolean(pressing&&currentOpposingContest?.active));
+     Boolean(pressing&&undefined));
    if(!(p.id in lineOffsets)){
     // Free forwards also maintain space; keepers and higher-priority
     // support, pressing and covering already returned their own target.
@@ -3087,7 +2662,7 @@ export function createPlayerMovement(options={},sessionBinding=undefined,evidenc
   const selectedShieldingWaypoints=new Map();
   for(let i=0;i<players.length;i++){
    const p=players[i],target=targets[i];
-    if(runningActor&&p.id!==runningActor||smallActive&&!archiveObstacleCompatibility&&!smallActive.has(p.id))continue;
+    if(runningActor&&p.id!==runningActor||smallActive&&!smallActive.has(p.id))continue;
    const {recoveringDribbleBall,isolatedCarry,isolatedDuel,interceptionChase}=
     movementSession?.kinematicDuty(p,{collective:collectiveApproaches,duelActors,ball})??
      {recoveringDribbleBall:false,isolatedCarry:false,isolatedDuel:false};
@@ -3109,7 +2684,7 @@ export function createPlayerMovement(options={},sessionBinding=undefined,evidenc
    const carry=openCarry?{configuration:openCarry.configuration,runningPhysics:!!openCarry.cycle}:
     looseCarry?{configuration:looseCarry.configuration,runningPhysics:true}:
     isolatedCarry&&(options.researchSoloCarryLockedPhase!==undefined||!recoveringDribbleBall)?
-     {configuration:currentSoloCarryPhase,runningPhysics:options.researchHistoricalCarryMotion!==true&&options.researchNativeFixedCarry!==true}:null;
+     {configuration:currentSoloCarryPhase,runningPhysics:true}:null;
    const limits=resolveDutyKinematicLimits({
     gettingUp,balance,collecting:shoulderCollection,sliding,
     recovering:recoveringEffective||loosePursuit,
@@ -3249,16 +2824,6 @@ export function createPlayerMovement(options={},sessionBinding=undefined,evidenc
   });
   if(pressers.home!==nextPressers.home)pressSwitches.home++;
   if(pressers.away!==nextPressers.away)pressSwitches.away++;
-  if(options.researchSecondaryPressSupport===true){
-   for(const team of ['home','away']){
-    if(secondaryPressSupport[team]?.playerId!==
-       nextSecondaryPress[team]?.playerId||
-       secondaryPressSupport[team]?.opponentId!==
-       nextSecondaryPress[team]?.opponentId)
-     secondaryPressSwitches[team]++;
-    if(nextSecondaryPress[team])secondaryPressActiveTicks[team]++;
-   }
-  }
   secondaryPressSupport=nextSecondaryPress;
   if(coverers.home!==nextCoverers.home)coverSwitches.home++;
   if(coverers.away!==nextCoverers.away)coverSwitches.away++;
@@ -3327,119 +2892,6 @@ export function createPlayerMovement(options={},sessionBinding=undefined,evidenc
   screens=nextScreens;supports=nextSupports;recoveries=nextRecoveries;
   balances=nextBalances;lineResponses=nextLineResponses;
   return snapshot();
- }
- // M13: independent unstaged physical feedback, strictly opt-in and
- // completely isolated from M8's staged body-encounter authority.
- // The input must originate from the same original Rapier World and its
- // sole current event queue; no synthetic pair or stale START is accepted.
- function reconcileUnstagedNativeBodyResponse(native){
-  if(options.researchUnstagedNativeBodyFeedback!==true||
-     native?.tick!==tick||tick<=0||
-     lastFeedbackReconciledTick!==tick-1||
-     lastFeedbackSource?.nextTick!==tick||
-     native.sameOriginalRapierBallWorld!==true||
-     native.unstagedFeedbackEnabled!==true||
-     native.controlledEncounter!==false||
-     native.collisionColliderRadiusM!==PLAYER_MIN_SEPARATION_M/2||
-     !Array.isArray(native.physicalActors)||
-     native.physicalActors.length!==INITIAL_PLAYERS.length||
-     !Array.isArray(native.activePairs)||!Array.isArray(native.events)||
-     !Number.isSafeInteger(native.actualNativeStarts)||
-     !Number.isSafeInteger(native.appliedMoverResponses)||
-     native.appliedMoverResponses!==physicallyAppliedResponses||
-     lastFeedbackSource.players.length!==INITIAL_PLAYERS.length)
-   throw new TypeError('M13 requires unacknowledged same-tick original native 22-body source');
-  const ids=new Set(),seen=new Set();
-  for(const label of native.activePairs){
-   const duo=typeof label==='string'?label.split('|'):[];
-   if(duo.length!==2||duo[0]>=duo[1]||
-      seen.has(label)||duo.some(id=>
-       !INITIAL_PLAYERS.some(p=>p.id===id)))
-    throw new TypeError('M13 rejects synthetic, repeated or invalid native pairs');
-   seen.add(label);
-   // The LAST event for a still-active native pair must be its genuine
-   // Rapier START, with no later native END. If history is unavailable,
-   // fail CLOSED; contact-free frames remain unaffected.
-   const last=[...native.events].reverse().find(e=>e.pair===label);
-   if(!last||last.type!=='rapier-body-start'||
-      last.source!=='native-rapier-collision-event'||
-      !Number.isSafeInteger(last.tick)||last.tick<1||
-      last.tick>tick||native.actualNativeStarts<1)
-    throw new TypeError('M13 active pair lacks authenticated Rapier START');
-   duo.forEach(id=>ids.add(id));
-  }
-  const candidate=players.map((p,i)=>{
-   const source=lastFeedbackSource.players[i];
-   const body=native.physicalActors[i];
-   if(source.id!==p.id||source.team!==p.team||
-      p.id!==INITIAL_PLAYERS[i].id||
-      body?.id!==p.id||body.team!==p.team||
-      ![p.x,p.y,p.vx,p.vy,source.x,source.y,
-        body.position?.x,body.position?.y].every(finite))
-    throw new TypeError('M13 current canonical and original Rapier IDs must match');
-   return Object.freeze({
-    x:ids.has(p.id)?body.position.x:p.x,
-    y:ids.has(p.id)?body.position.y:p.y
-   });
-  });
-  const reject=reason=>{
-   lastPhysicalReconciliation=Object.freeze({
-    tick,accepted:false,reason,
-    playerIds:Object.freeze([...ids].sort())
-   });
-   lastFeedbackReconciledTick=tick;
-   return lastPhysicalReconciliation;
-  };
-  if(ids.size===0)return reject('no-native-active-pair');
-  let minGapM=Infinity;
-  for(let i=0;i<players.length;i++){
-   const n=candidate[i],prior=lastFeedbackSource.players[i];
-   if(Math.abs(n.x)>PLAYER_KINEMATIC_LIMITS.maxX+1e-8||
-      Math.abs(n.y)>PLAYER_KINEMATIC_LIMITS.maxY+1e-8||
-      Math.hypot(n.x-prior.x,n.y-prior.y)>
-       PLAYER_MAX_SPEED_MPS*PLAYER_DT+1e-7)
-    return reject('physical-boundary-or-speed');
-   for(let j=i+1;j<players.length;j++)
-    minGapM=Math.min(minGapM,
-     Math.hypot(n.x-candidate[j].x,n.y-candidate[j].y));
-  }
-  if(minGapM<PLAYER_MIN_SEPARATION_M-1e-8)
-   return reject('canonical-separation');
-  if(options.researchShoeBodyHandoff===true){
-   for(let i=0;i<candidate.length;i++){
-    const shoe=lastNativeShoeFrame[i],next=candidate[i];
-    if(shoe.id!==players[i].id)
-     throw new TypeError('M16 native shoe source ID mismatch');
-    if(Math.hypot(next.x-shoe.x,next.y-shoe.y)>
-       PLAYER_MAX_SPEED_MPS*PLAYER_DT+1e-8){
-     shoeFeedbackRejects++;
-     return reject('original-shoe-handoff-unreachable');
-    }
-   }
-  }
-  // Every rejection must be fully atomic: even a native contact with
-  // zero solver XY correction cannot alter canonical velocities/facing.
-  const adjustedM=players.reduce((sum,p,i)=>sum+(
-   ids.has(p.id)?Math.hypot(candidate[i].x-p.x,candidate[i].y-p.y):0
-  ),0);
-  if(adjustedM<=1e-9)return reject('native-contact-no-xy-correction');
-  for(let i=0;i<players.length;i++){
-   const p=players[i];
-   if(!ids.has(p.id))continue;
-   const n=candidate[i],prior=lastFeedbackSource.players[i];
-   p.x=n.x;p.y=n.y;
-   p.vx=(n.x-prior.x)/PLAYER_DT;
-   p.vy=(n.y-prior.y)/PLAYER_DT;
-   p.facingRad=advancePlayerOrientation(
-    p.facingRad,p.vx,p.vy,PLAYER_KINEMATIC_LIMITS);
-  }
-  physicallyAppliedResponses++;
-  lastPhysicalReconciliation=Object.freeze({
-   tick,accepted:true,reason:'genuine-unstaged-rapier-body-response',
-   playerIds:Object.freeze([...ids].sort()),minGapM,adjustedM
-  });
-  lastFeedbackReconciledTick=tick;
-  return lastPhysicalReconciliation;
  }
  // LAB-VAR-02B/2a: only actual selected-body solver responses may
  // change canonical XY. All-or-nothing validation uses original 22-player
@@ -3544,79 +2996,17 @@ export function createPlayerMovement(options={},sessionBinding=undefined,evidenc
   });
   return smallSidedPhysicalFeedback;
  }
- // M8 controlled feedback: one real native pair and one same-tick
- // physical XY solution. The canonical minimum gap and speed always win.
- function reconcileNativeBodyResponse(native){
-  if(options.researchBodyEncounter!==true||
-     native?.tick!==tick||native.sameOriginalRapierBallWorld!==true||
-     native.physicalActors?.length!==22||!Array.isArray(native.activePairs))
-   throw new TypeError('Original same-world current body response required');
-  const ids=new Set();
-  for(const pair of native.activePairs){
-   if(pair!=='away-10|home-10')
-    throw new TypeError('Only genuine staged native body pair can be reconciled');
-   ids.add('home-10');ids.add('away-10');
-  }
-  const candidate=players.map((p,i)=>{
-   const body=native.physicalActors[i];
-   if(!body||body.id!==p.id||body.team!==p.team)
-    throw new TypeError('Ordered original native identity required');
-   const x=ids.has(p.id)?body.position?.x:p.x;
-   const y=ids.has(p.id)?body.position?.y:p.y;
-   if(!finite(x)||!finite(y))throw new TypeError('Finite native XY required');
-   return Object.freeze({x,y});
-  });
-  if(ids.size===0){
-   lastPhysicalReconciliation=Object.freeze({tick,accepted:false,
-    reason:'no-native-contact'});
-   return lastPhysicalReconciliation;
-  }
-  let minGap=Infinity;
-  for(let i=0;i<22;i++){
-   const p=players[i],n=candidate[i];
-   const oldX=p.x-p.vx*PLAYER_DT,oldY=p.y-p.vy*PLAYER_DT;
-   if(Math.abs(n.x)>PLAYER_KINEMATIC_LIMITS.maxX||
-      Math.abs(n.y)>PLAYER_KINEMATIC_LIMITS.maxY||
-      Math.hypot(n.x-oldX,n.y-oldY)>PLAYER_MAX_SPEED_MPS*PLAYER_DT+1e-7){
-    lastPhysicalReconciliation=Object.freeze({tick,accepted:false,
-     reason:'physical-boundary-or-speed'});
-    return lastPhysicalReconciliation;
-   }
-   for(let j=i+1;j<22;j++)
-    minGap=Math.min(minGap,Math.hypot(
-     n.x-candidate[j].x,n.y-candidate[j].y));
-  }
-  if(minGap<PLAYER_MIN_SEPARATION_M-1e-8){
-   lastPhysicalReconciliation=Object.freeze({tick,accepted:false,
-    reason:'canonical-separation'});
-   return lastPhysicalReconciliation;
-  }
-  for(let i=0;i<22;i++){
-   const p=players[i];if(!ids.has(p.id))continue;
-   const oldX=p.x-p.vx*PLAYER_DT,oldY=p.y-p.vy*PLAYER_DT;
-   const n=candidate[i];
-   p.x=n.x;p.y=n.y;p.vx=(n.x-oldX)/PLAYER_DT;
-   p.vy=(n.y-oldY)/PLAYER_DT;
-   p.facingRad=advancePlayerOrientation(p.facingRad,p.vx,p.vy,
-    PLAYER_KINEMATIC_LIMITS);
-  }
-  physicallyAppliedResponses++;
-  lastPhysicalReconciliation=Object.freeze({tick,accepted:true,
-   reason:'native-rapier-body-solution',
-   playerIds:Object.freeze([...ids].sort()),minGapM:minGap});
-  return lastPhysicalReconciliation;
- }
  const readFutureState=()=>structuredClone({tick,players,configuration:options,
    activeIds:activeObstacleIds===null?null:[...activeObstacleIds],
    nativeFundamentals:boundNativeFundamentals,
    canonicalBehaviorProfile:movementSession?.canonicalBehaviorProfile??null,
    lastSmallSidedMovementDecisions,currentSoloCarryPhase,
    duelSlide,duelShoulder,duelInterception,blockApproach,defensiveDecision,nativeSlides,nativeShoulders,nativeAttackPolarity,
-   nativePeriodSwitched,nativeHalfRoutes,nativeHalfFormationPhase,b06bGoalKickoffTarget,movingGroundPassReleased,
-   physicallyAppliedResponses,lastPhysicalReconciliation,smallBodyFeedbackTick,smallBodyPrior,smallSidedPhysicalFeedback,
-   lastFeedbackSource,lastFeedbackReconciledTick,lastNativeShoeFrame,shoePositionClamps,shoeHeadingClamps,shoeFeedbackRejects,
+   nativePeriodSwitched,nativeHalfRoutes,nativeHalfFormationPhase,b06bGoalKickoffTarget:null,movingGroundPassReleased,
+   physicallyAppliedResponses:0,lastPhysicalReconciliation:null,smallBodyFeedbackTick,smallBodyPrior,smallSidedPhysicalFeedback,
+   lastFeedbackSource:null,lastFeedbackReconciledTick:0,lastNativeShoeFrame,shoePositionClamps,shoeHeadingClamps,shoeFeedbackRejects:0,
    lastBall,goalkeeperDiveIntent,goalkeeperDiveIntentTicks,pressers,pressSwitches,opposingPressConvergence,
-   actualContestActiveTicks,actualContestStarts,m32ChallengerReachedTick,m32BallReachActiveTicks,m32ClosestTruePlayerBallGapM,m32BallReachLast,
+   actualContestActiveTicks:0,actualContestStarts:0,m32ChallengerReachedTick:null,m32BallReachActiveTicks:0,m32ClosestTruePlayerBallGapM:null,m32BallReachLast:null,
    secondaryPressSupport,secondaryPressSwitches,secondaryPressActiveTicks,coverers,coverSwitches,screens,screenSwitches,
    supports,supportSwitches,recoveries,recoverySwitches,balances,balanceSwitches,lineResponses,clearanceNeighbors,clearanceSwitches,
    stallEvidence,detourBlockers,detourSides,detourProgress,detourLastMovement,detourBackwardTicks,detourCompletions,
@@ -3627,16 +3017,10 @@ export function createPlayerMovement(options={},sessionBinding=undefined,evidenc
  const mover=Object.freeze({
   snapshot,step,reset:()=>createPlayerMovement(boundNativeFundamentals===null?options:{...options,researchNativeFundamentals:boundNativeFundamentals}),
   ...(boundNativeFundamentals!==null?{nativeFundamentalsSnapshot:()=>boundNativeFundamentals}:{}),
-  ...(options.researchB06bGoalRestartEnabled===true?{
-   queueB06bOriginalGoalKickoff,finishB06bOriginalGoalKickoff
-  }:{}),
-  ...(options.researchBodyEncounter===true?{reconcileNativeBodyResponse}:{}) ,
+
    ...(options.researchSmallSidedBodyFeedback===true?{
     reconcileSmallSidedNativeBodyResponse
-   }:{}),
-  ...(options.researchUnstagedNativeBodyFeedback===true?{
-   reconcileUnstagedNativeBodyResponse
-  }:{})
+   }:{})
  });
  if(evidenceAuthority!==null)canonicalMovementEvidence.set(mover,{authority:evidenceAuthority,read:readFutureState});
  return mover;

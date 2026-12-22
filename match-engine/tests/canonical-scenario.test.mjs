@@ -56,8 +56,9 @@ test('SE-03A exact modern catalog and immutable validated inputs; no physics swi
 
 test('SE-03A visible catalog and launch use the shared descriptor boundary, not the research route',()=>{
  const ui=readFileSync(new URL('../src/lab.mjs',import.meta.url),'utf8');
- assert.ok(ui.includes('ARCHIVE_LAB_GROUPS:MODERN_LAB_GROUPS;'));
- assert.ok(ui.includes('const next=!archiveMode?createCanonicalScenarioSession(rapier,'));
+ assert.ok(ui.includes('MODERN_LAB_GROUPS'));
+ assert.doesNotMatch(ui,/archive/i);
+ assert.ok(ui.includes('const next=createCanonicalScenarioSession(rapier,'));
  assert.ok(ui.includes('describeModernScenario(activeScene.selection,'));
  const descriptor=readFileSync(new URL('../src/canonical-scenario.mjs',import.meta.url),'utf8');
  assert.doesNotMatch(descriptor,/\.applyImpulse\(|\.setTranslation\(|\.setLinvel\(|\.step\(|createEngine\(/);
@@ -116,9 +117,8 @@ function previousInline(R,key,side,variantIndex,carryRating,canonicalPhysicalPro
  return createControlledActionLab(R,id,{
   canonicalPhysicalProfile,canonicalBehaviorProfile,shotSide:side,variantIndex,shotProfile:id==='shot-solo'?(profile??'power'):'power',
   firstTimeShot:mode==='first-time',movingGroundReceiver:id==='pass-pair'&&profile==='moving',
-  ...resolveInlineActionLabOptions(id,{archiveMode:false,duelTackleProfile:defense}),
-  carryRunwayStart:id==='carry-solo',bodyRelativeCarryStance:exercise!==null,
-  nativeSoleBrakeTrial:canonicalBehaviorProfile===null&&exercise==='brake',soloCarryLockedPhase:locked,
+  ...resolveInlineActionLabOptions(id,{duelTackleProfile:defense}),
+  carryRunwayStart:id==='carry-solo',bodyRelativeCarryStance:exercise!==null,soloCarryLockedPhase:locked,
   soloCarryPlayerAttributes:locked?uniformSoloCarryAttributes(carryRating??50):null
  });
 }
@@ -667,10 +667,10 @@ test('UNI-05 native Brake retains paired shoe behavior without the dedicated LAB
   const a=createModernSessionFromSelection(R,'action:carry-solo:brake',{side});
   const b=createControlledActionLab(R,'carry-solo',{canonicalPhysicalProfile:CANONICAL_PHYSICS_PROFILE,
    canonicalBehaviorProfile:CANONICAL_BEHAVIOR_PROFILE,shotSide:side,carryRunwayStart:true,
-   bodyRelativeCarryStance:true,nativeSoleBrakeTrial:true,...resolveInlineActionLabOptions('carry-solo')});
+   bodyRelativeCarryStance:true,...resolveInlineActionLabOptions('carry-solo')});
   try{
    assert.equal(Object.hasOwn(a.canonicalRuntimeEvidenceSnapshot().futureMovement.configuration,'researchNativeSoleBrakeTrial'),false);
-   assert.equal(b.canonicalRuntimeEvidenceSnapshot().futureMovement.configuration.researchNativeSoleBrakeTrial,true);
+   assert.equal(Object.hasOwn(b.canonicalRuntimeEvidenceSnapshot().futureMovement.configuration,'researchNativeSoleBrakeTrial'),false);
    let dispatches=0;
    for(let i=0;i<540;i++){
     const intent=carryMovementLabIntent('brake',side,i);
