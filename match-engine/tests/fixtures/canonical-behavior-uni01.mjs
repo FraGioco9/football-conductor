@@ -13,10 +13,9 @@ export function createUNI01ScenarioSession(RAPIER,descriptor){
   canonicalPhysicalProfile:CANONICAL_PHYSICS_PROFILE,
   shotSide:side,variantIndex,shotProfile:intent.shotProfile??'power',
   firstTimeShot:intent.firstTime,movingGroundReceiver:intent.movingReceiver,
-  ...resolveInlineActionLabOptions(fixtureId,{archiveMode:false,duelTackleProfile:intent.defensiveProfile}),
+  ...resolveInlineActionLabOptions(fixtureId,{duelTackleProfile:intent.defensiveProfile}),
   carryRunwayStart:fixtureId==='carry-solo',
   bodyRelativeCarryStance:intent.carryMovement!==null,
-  nativeSoleBrakeTrial:intent.carryMovement==='brake',
   soloCarryLockedPhase:intent.carryPhase,soloCarryPlayerAttributes:attributes
  });
 }

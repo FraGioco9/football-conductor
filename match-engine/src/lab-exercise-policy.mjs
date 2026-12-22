@@ -43,10 +43,10 @@ export function carryMovementLabIntent(id,side,tick){
  throw new TypeError('Known Carry movement LAB required');
 }
 
-export function keeperSingleShotFinished(frame,{archiveMode,fixtureId}){
+export function keeperSingleShotFinished(frame,{fixtureId}){
  const audit=frame?.keeperShotAudit;
- if(!archiveMode&&frame?.blockAudit?.shotTick!=null)return frame.physicsTick-frame.blockAudit.shotTick>=240;
- if(archiveMode||fixtureId!=='keeper-1v1'||!audit)return false;
+ if(frame?.blockAudit?.shotTick!=null)return frame.physicsTick-frame.blockAudit.shotTick>=240;
+ if(fixtureId!=='keeper-1v1'||!audit)return false;
  if(frame.keeperDive?.catchState?.active&&frame.keeperDive.catchState.confirmedTick!==null)return true;
  return audit.shotTick!==null&&(
   (audit.reboundTick!==null&&frame.physicsTick-audit.reboundTick>=24)||frame.physicsTick-audit.shotTick>=240);

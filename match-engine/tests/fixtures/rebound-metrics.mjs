@@ -2,7 +2,7 @@
 // A 2m underside-to-surface drop mirrors the FIFA 2024-01 turf test setup.
 // Reference 0.60–0.85 m is FIFA Quality Pro for certified *artificial turf*,
 // not a certification of Football Conductor's experimental natural-grass proxy.
-import {toGroundClearance} from './core.mjs';
+import {toGroundClearance} from '../../src/core.mjs';
 
 export const BOUNCE_TEST_DROP_HEIGHT_M = 2;
 export const FIFA_TURF_QUALITY_PRO_REFERENCE_M = Object.freeze({min:0.60,max:0.85});
