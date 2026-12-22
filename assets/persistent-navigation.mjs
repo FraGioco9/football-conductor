@@ -162,7 +162,7 @@ const logoPath=/^[MmZzLlHhVvCcSsQqTtAaEe\d\s.,+\-]+$/;
 const whitespaceOnly=node=>[...node.childNodes].every(child=>child.nodeType===1||(child.nodeType===3&&!child.textContent.trim()));
 function validatedLogoGeometry(svg,secondary){
  if(!svg||svg.localName!=='svg'||svg.namespaceURI!=='http://www.w3.org/2000/svg'||
-    svg.getAttribute('viewBox')!=='0 0 1024 1024'||svg.getAttribute('width')!=='1024'||svg.getAttribute('height')!=='1024'||
+    svg.getAttribute('viewBox')!=='0 0 100 100'||svg.getAttribute('width')!=='100'||svg.getAttribute('height')!=='100'||
     svg.getAttribute('xmlns')!=='http://www.w3.org/2000/svg')throw Error('Unexpected competition logo canvas');
  const inks=new Set();let paths=0;
  function visit(el,inherited=null){

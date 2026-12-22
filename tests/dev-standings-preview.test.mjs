@@ -1390,3 +1390,18 @@ test('DEV cup History settles only after an accepted current fictional source',a
   readiness.length=0;enabled=false;events['fc:source-change']();pending.shift()();await new Promise(resolve=>setImmediate(resolve));assert.deepEqual(readiness,[]);
  }
 });
+
+test("DEV server keeps answering while the Debug match dataset is first built",async()=>{
+  // A fresh module instance guarantees a cold cache whatever ran before.
+  const {embedCanonicalDebugDatasetAsync}=await import("../tools/dev-match-dataset-build.mjs?cold");
+  const source=read("tools/dev-standings-preview-data.mjs");
+  let settled=false;
+  const builds=Promise.all([1,2].map(()=>embedCanonicalDebugDatasetAsync(source,ROOT_PATH))).finally(()=>{settled=true;});
+  await new Promise(resolve=>setImmediate(resolve));
+  assert.equal(settled,false,"the build must not block the event loop");
+  const [first,second]=await builds;
+  assert.ok(first.equals(second));
+  assert.ok(first.includes('"version":"debug-match-dataset-v3"'));
+  assert.ok(serverSource.includes("await embedCanonicalDebugDatasetAsync(body,ROOT)"));
+  assert.ok(!/\bembedCanonicalDebugDataset\(/.test(serverSource),"the server must never use the blocking build");
+});

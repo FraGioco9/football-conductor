@@ -436,13 +436,15 @@ export async function verifyMatchesDirectory(browser){
    const eventMarkOffsets=await dense.locator('.md-event').evaluateAll(events=>events.map(event=>{
     const svg=event.querySelector('.md-event-mark>svg'),shape=svg.firstElementChild,b=shape.getBBox(),matrix=shape.getScreenCTM();
     const paintedCenter=new DOMPoint(b.x+b.width/2,b.y+b.height/2).matrixTransform(matrix).y;
-    const labels=[...event.querySelectorAll('.md-event-player,.md-event-minute')];
+    // Probe inside the text boxes: a probe added to the flex .md-event-player
+    // becomes a flex item, which WebKit places on a rounded baseline.
+    const labels=[...event.querySelectorAll('.md-event-player>span,.md-event-minute')].filter(e=>e.getClientRects().length);
     const textCenters=labels.map(e=>{const probe=document.createElement('span');probe.style.cssText='display:inline-block;width:0;height:1cap';e.append(probe);const r=probe.getBoundingClientRect();probe.remove();return (r.top+r.bottom)/2});
     const side=event.closest('.md-side'),home=side.classList.contains('md-side-home'),crest=side.querySelector('.md-team>.md-logo').getBoundingClientRect(),mark=svg.getBoundingClientRect();
     const inset=home?crest.right-mark.right:mark.left-crest.left;
-    return {count:labels.length,offset:Math.max(...textCenters.map(y=>Math.abs(y-paintedCenter))),inset};
+    return {names:labels.filter(e=>e.matches('.md-event-player>span:not(.md-event-suffix)')).length,minutes:labels.filter(e=>e.matches('.md-event-minute')).length,offset:Math.max(...textCenters.map(y=>Math.abs(y-paintedCenter))),inset};
    }));
-   assert.ok(eventMarkOffsets.length===5&&eventMarkOffsets.every(e=>e.count===2&&e.offset<.75&&[6,12].some(n=>Math.abs(n-e.inset)<1)),'painted marks are centred on the event text and events are inset '+width);
+   assert.ok(eventMarkOffsets.length===5&&eventMarkOffsets.every(e=>e.names===1&&e.minutes===1&&e.offset<.75&&[6,12].some(n=>Math.abs(n-e.inset)<1)),'painted marks are centred on the event text and events are inset '+width);
    assert.ok(!eventGeometry[0].hasEvents&&!eventGeometry[2].hasEvents&&!eventGeometry[3].hasEvents,'0–0, scheduled and legacy missing events are all compact '+width);
    const geometry=await dense.locator('#md-list h2 > .md-logo').evaluateAll(slots=>slots.map(slot=>{
     const image=slot.querySelector('img'),frame=slot.getBoundingClientRect(),art=image.getBoundingClientRect();

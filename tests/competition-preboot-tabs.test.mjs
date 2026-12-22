@@ -187,3 +187,13 @@ test('NAV-PERSIST-01 warm competition first-paint has one canonical disposable o
  assert.ok(runtime.includes('cleanup(detailRoot.fcDisposeCompetitionFirstPaint)'));
  assert.doesNotMatch(runtime,/\bfaDisposeCompetitionFirstPaint\b/);
 });
+
+test('persistent navigation accepts the canvas of every generated competition logo',()=>{
+ const read=path=>readFileSync(new URL('../'+path,import.meta.url),'utf8');
+ const canvas=read('assets/persistent-navigation.mjs').match(/getAttribute\('viewBox'\)!=='([^']+)'\|\|svg\.getAttribute\('width'\)!=='([^']+)'\|\|svg\.getAttribute\('height'\)!=='([^']+)'/);
+ assert.ok(canvas,'the logo validator must keep an explicit canvas');
+ const logos=[...read('competitions/index.html').matchAll(/<span class="fc-logo-(?:light|dark)"><svg ([^>]*)>/g)];
+ assert.equal(logos.length,36,'eighteen competitions, light and dark');
+ const attribute=(tag,name)=>tag.match(new RegExp('(?:^| )'+name+'="([^"]*)"'))?.[1];
+ for(const [,tag] of logos)assert.deepEqual(['viewBox','width','height'].map(name=>attribute(tag,name)),canvas.slice(1),tag);
+});

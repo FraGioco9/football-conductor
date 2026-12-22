@@ -1,7 +1,7 @@
 import {proxyAdminApi} from './dev-admin-api-proxy.mjs';
 import {addDevelopmentToAppHtml,renderMatchEngineLab,labFirstPaintBootstrap} from '../match-engine/src/sidebar-shell.mjs';
 import {readSharedPublicWorld} from './shared-nonproduction-proxy.mjs';
-import {embedCanonicalDebugDataset} from './dev-match-dataset-build.mjs';
+import {embedCanonicalDebugDatasetAsync} from './dev-match-dataset-build.mjs';
 import {request as httpRequest} from 'node:http';
 import {createRequire} from 'node:module';
 const require=createRequire(import.meta.url);
@@ -388,7 +388,7 @@ export function createPreviewServer({ root = ROOT, subdomains = false, devPrevie
           const {DEBUG_PROGRESSION_HISTORY}=await import("./dev-progression-history.mjs");
           body=Buffer.from("export const DEBUG_PROGRESSION_HISTORY="+JSON.stringify(DEBUG_PROGRESSION_HISTORY)+";\n","utf8");
         }else body = await safeFile(HERE, virtual);
-        if(virtual==='dev-standings-preview-data.mjs')body=embedCanonicalDebugDataset(body,ROOT);
+        if(virtual==='dev-standings-preview-data.mjs')body=await embedCanonicalDebugDatasetAsync(body,ROOT);
         if(raw==="/__fc_dev__/navigation-preview.js"){
           const clubs=JSON.parse((await safeFile(root,"data/clubs.json")).toString("utf8"));
           const {catalog:crests}=clubCrestAssets(root);
