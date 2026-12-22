@@ -330,10 +330,6 @@ export async function verifyMatchesDirectory(browser){
   await match.waitFor();
   assert.equal(requests,4,'refresh after world invalidation');
   assert.equal(worldRequests,2,'shared world invalidation triggers one canonical read');
-  // Compact names shown on small screens are searchable, accents ignored.
-  await page.locator('#md-q').fill('capitolina');
-  await page.waitForFunction(()=>new URLSearchParams(location.search).get('q')==='capitolina');
-  assert(await page.locator('#md-list .md-row').count()>0,'search finds a club by its compact name');
   await page.locator('#md-q').fill('xxxx');
   await page.getByText('No matching fixtures.').waitFor();
   assert.deepEqual(errors,[]);
@@ -397,6 +393,7 @@ export async function verifyMatchesDirectory(browser){
   denseFixtures[3].eventSummary={home:{goalsRecorded:false,redCardsRecorded:false,events:[]},away:{goalsRecorded:false,redCardsRecorded:false,events:[]}};
   denseFixtures[4].result={homeGoals:0,awayGoals:0};
   denseFixtures[4].eventSummary={home:recorded([{type:'red',minute:66,name:'Dismissed in goalless match',playerId:105,reason:'direct'}]),away:recorded([])};
+  denseFixtures[7].awayClubId='ES-30'; // Cabo de la Huerta, whose compact name is not part of the full one.
   let denseRequests=0;
   await dense.route('**/api/world',route=>route.fulfill({json:{world}}));
   await dense.route('**/api/matches?*',route=>{
@@ -468,8 +465,8 @@ export async function verifyMatchesDirectory(browser){
   assert.equal(await eventRow.locator('.md-events-home .md-event').count(),3);
   assert.equal(await eventRow.locator('.md-events-away .md-event').count(),1);
   assert.deepEqual(await eventRow.locator('.md-events-home .md-event-minute').allTextContents(),['8′','62′','77′']);
-  assert.ok((await eventRow.locator('.md-events-home').innerText()).includes('Second Test Player (P)'));
-  assert.ok((await eventRow.locator('.md-events-away').innerText()).includes('Own Goal Test Player (OG)'));
+  assert.ok((await eventRow.locator('.md-events-home').innerText()).replace(/\s+/g,' ').includes('Second Test Player (P)'));
+  assert.ok((await eventRow.locator('.md-events-away').innerText()).replace(/\s+/g,' ').includes('Own Goal Test Player (OG)'));
   assert.deepEqual(await eventRow.locator('.md-event-player').evaluateAll(nodes=>nodes.map(n=>n.getAttribute('href'))),['/players/101','/players/102','/players/103','/players/104']);
   // Small screens abbreviate instead of wrapping: one line per team, event and heading.
   await dense.setViewportSize({width:390,height:800});
@@ -498,8 +495,13 @@ export async function verifyMatchesDirectory(browser){
    assert.notEqual(markers[0].color,markers[2].color);
    await dense.waitForFunction(theme=>[...document.querySelectorAll('#md-list h2>.md-logo img')].length===16&&[...document.querySelectorAll('#md-list h2>.md-logo img')].every(img=>img.getAttribute('src').endsWith(theme==='dark'?'/compact-dark.svg':'/compact.svg')),theme);
   }
+  // Compact names shown on small screens are searchable, without accents or case.
+  for(const [text,count] of [['EL CABO',1],['Charqueadas',128],['estadio',0],['',128]]){
+   await dense.locator('#md-q').fill(text);
+   await dense.waitForFunction(count=>document.querySelectorAll('#md-list .md-row').length===count,count);
+  }
   // A folded group stays folded after a language change; the day bar stays in reach.
-  const group=dense.locator('#md-list section').first(),fold=group.locator('.md-group-toggle');
+  const group=dense.locator('#md-list section:has(h2 a[href^="/competitions/br-1/"])'),fold=group.locator('.md-group-toggle');
   assert.equal(await fold.getAttribute('aria-expanded'),'true');
   await fold.click();
   assert.equal(await group.locator('.md-row:visible').count(),0);
