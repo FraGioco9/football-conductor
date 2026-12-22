@@ -182,7 +182,7 @@ function clubCoverage(club,division,wageForecast,prizes){
 const MAX_PAID=4;
 // C1 conservative salary plan: one salary at the tier ceiling and top factor.
 const ceilingSalary=tier=>C.salaryRequest({suitability:String(ECON.tierBounds[tier-1][1]),factor:'1.15',term:3,kind:'academy',age:16});
-// Release penalties falling due this season (contractExits arm; none in the baseline).
+// Release penalties falling due this season (contractExits; part of the baseline).
 const penaltiesDue=(club,season)=>(club.penalties??[]).reduce((t,x)=>x.season===season?t+x.amount:t,0n);
 async function academyYoungster(state,club,tier,seed,numericId,slot){
  // Certified triangular intra-band draw (mirror of runtime.mjs academyPrepared):
@@ -260,7 +260,7 @@ async function academyIntake(state,club,roster,target,seed,{allowUpgrades=true,p
 // player it can release, whatever the sporting loss, until its cash plus expected prizes
 // cover its debt and wages for the season; then its normal floor applies again.
 //
-// Two arms under test, both off in the baseline:
+// Also baseline since the 50-season contract-rules trial (owner decision, 22 Dec 2026):
 // replacementSales: a club forced to sell may do it at its roster minimum when it signs an
 // own-tier Academy player at once. The sale, net of the fee, must pay the Academy price
 // and any extra salary; the signing counts as one of its MAX_PAID introductions.
@@ -271,7 +271,7 @@ async function academyIntake(state,club,roster,target,seed,{allowUpgrades=true,p
 // horizon exceeds the penalty and the prizes lost, best saving first, keeping the formation
 // roles; never in a contract's last season, which simply lapses (C1).
 //
-// fixedContracts (needed by contractExits; off in the baseline, which reprices every salary
+// fixedContracts (also baseline; needed by contractExits; when off, every salary is repriced
 // every season): the C1 contract rules. A signed salary holds until expiry or renewal.
 //  - Renewal: only the owner, in the last season, at C.salaryRequest 'renewal' (never below
 //    the old salary). It is signed at the season's close, so it runs from the next opening.
@@ -510,14 +510,16 @@ function newPlayerFromCanonical(raw,club,numericId,tier){
 
 // ---- top-level: run N seasons over a loaded S0 state, return per-season metrics ----
 // The defaults are the calibration baseline: prize curve B, the transfer market priced
-// with the shared calculator, and forced sales for clubs in debt.
+// with the shared calculator, forced sales for clubs in debt, the C1 contract rules,
+// replacement sales and contract exits.
 // Comparison arms: allowUpgrades:false (R4 upgrade rule off), prudentUpgrades:true
-// (three-season cover for upgrades), forcedSales:false (free market only),
-// fixedContracts:true, replacementSales:true and contractExits:true (rules under test, see the market),
-// transfers:false (static market, which also turns forced sales off) and
+// (three-season cover for upgrades), forcedSales:false (free market;
+// also turns replacement sales and contract exits off), fixedContracts:false with
+// replacementSales:false (the baseline before the contract rules; also turns contract
+// exits off), transfers:false (static market, which turns all of these off) and
 // prizes:'C1-split' (former C1-shaped split of the same pools; static market, because
 // transfer prices are measured on curve B).
-export async function runForward(state0,seasons,{onSeason,allowUpgrades=true,prudentUpgrades=false,prizes='B',transfers=prizes==='B',forcedSales=transfers,replacementSales=false,contractExits=false,fixedContracts=contractExits}={}){
+export async function runForward(state0,seasons,{onSeason,allowUpgrades=true,prudentUpgrades=false,prizes='B',transfers=prizes==='B',forcedSales=transfers,replacementSales=forcedSales,fixedContracts=transfers,contractExits=forcedSales&&fixedContracts}={}){
  if(fixedContracts&&!transfers)throw Error('contract rules need the transfer market');
  if(contractExits&&!fixedContracts)throw Error('contract exits need the contract rules');
  if((replacementSales||contractExits)&&!forcedSales)throw Error('rules for clubs in debt need forced sales');
@@ -557,7 +559,7 @@ export async function runForward(state0,seasons,{onSeason,allowUpgrades=true,pru
    rosters.set(club.id,roster);
    intake+=added.length;
   }
-  // 4) wages: the signed salary with fixedContracts; otherwise the baseline's yearly
+  // 4) wages: the signed salary with fixedContracts; otherwise the former baseline's yearly
   // recompute (R2 growth feeds salary; renewal ratchets upward)
   let wageSink=0n;const wageByClub=new Map();
   for(const p of state.players){

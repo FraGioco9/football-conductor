@@ -1,6 +1,6 @@
 # ECOV2 Phase B — transfer market and forced sales
 
-Diagnostic evidence for Phase C: not certification, not parameter approval. On 22 Dec 2026 the owner made the transfer market with forced sales part of the calibration baseline.
+Diagnostic evidence for Phase C: not certification, not parameter approval. On 22 Dec 2026 the owner made the transfer market with forced sales part of the calibration baseline. Later that day, after the fifty-season trial below, the C1 contract rules, replacement sales, shorter contracts and the release penalty joined it; "baseline" in the tables of this file means the one before that second decision.
 
 - Three arms, all with prize curve B, the same four S0 states and 50 seasons: **static** (no transfers), **free market** (engine `ad166bd`), **forced sales** (engine `63df3b9`). 12/12 runs completed.
 - In every season issuance is exactly 4.880bn and the cash and debt identities hold.
@@ -71,7 +71,7 @@ Limits:
 
 ## Trial: C1 contract rules, replacement, shorter contracts, release penalty
 
-Ten seasons on the four seeds, engine `ac3b3c6`. All rules are off in the baseline. The baseline reprices every salary every season; both arms below keep the signed salary until expiry or renewal and apply the C1 free-agent rules (`fixedContracts`, described in `forward-calibration.mjs`). The last arm adds `replacementSales` and `contractExits`.
+Ten seasons on the four seeds, engine `ac3b3c6`. All rules were off in the baseline of the time, which repriced every salary every season; both arms below keep the signed salary until expiry or renewal and apply the C1 free-agent rules (`fixedContracts`, described in `forward-calibration.mjs`). The last arm adds `replacementSales` and `contractExits`.
 
 Means per seed, season 10:
 
@@ -104,7 +104,7 @@ Checks: cash, debt and issuance identities hold in every season; with the rules 
 
 ### Fifty seasons
 
-C1 contracts plus the three rules, same engine and seeds, 4/4 runs completed. The first ten seasons match the ten-season trial on the metrics compared. Means per seed; not adopted in the baseline.
+C1 contracts plus the three rules, same engine and seeds, 4/4 runs completed. The first ten seasons are byte-identical to the ten-season trial. Means per seed. **Calibration baseline since 22 Dec 2026 (owner decision)**; the engine defaults reproduce the first three seasons on seeds 52841542 and 1268400334.
 
 | | Baseline | C1 contracts + three rules |
 |---|---:|---:|
@@ -126,6 +126,8 @@ C1 contracts plus the three rules, same engine and seeds, 4/4 runs completed. Th
 
 ## Open points for Phase C
 
+- With the current baseline: rosters too short for a starting eleven, more tier 5 clubs in debt, debt waves and late unsigned free agents (see Fifty seasons). A roster floor for clubs in debt needs an owner decision.
+- The two points below were measured before the contract rules.
 - About two in three club-seasons that look under pressure end with no forced sale (3,430 of 5,232, estimated from season-end data). The cause is the roster minimum, see above. Changing that rule needs an owner decision.
 - Total debt still rises slightly in the second half, and some debts last for decades.
 - Neutral seeded results, not the certified match adapter.
