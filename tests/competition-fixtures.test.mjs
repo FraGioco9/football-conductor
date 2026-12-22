@@ -857,11 +857,7 @@ test('published domestic Fixtures appear at day 2, before worldwide calendar pub
  assert.match(styles,/\.app-fixture-match\.is-match-link \.app-fixture-name,[\s\S]*?\.app-fixture-score-link\{position:relative;z-index:2\}/);
 });
 
-for(const cupId of ['int-1','int-2'])test('#605 official published '+cupId+' draw renders six rounds before the season projection',async()=>{
- const manifest=JSON.parse(read('competitions/_shared/manifest.json'));
- const cup=definitions.find(d=>d.id===cupId);
- const source={source:'authoritative',worldStatus:'ready',
-  world:{generation:'550e8400-e29b-41d4-a716-446655440000',revision:10,seasonNumber:1,day:3,phase:'active'}};
+function publishedCupDraw(manifest,cupId){
  const countries=[...new Set(manifest.divisions.filter(d=>d.tier===1).map(d=>d.countryId))];
  assert.equal(countries.length,8,'official INT24 draws span eight nations');
  const clubsByCountry=new Map(countries.map(id=>[id,manifest.divisions.find(d=>d.tier===1&&d.countryId===id).clubs.slice(0,3)]));
@@ -875,6 +871,14 @@ for(const cupId of ['int-1','int-2'])test('#605 official published '+cupId+' dra
   }
   order.splice(1,0,order.pop());
  }
+ return committed;
+}
+for(const cupId of ['int-1','int-2'])test('#605 official published '+cupId+' draw renders six rounds before the season projection',async()=>{
+ const manifest=JSON.parse(read('competitions/_shared/manifest.json'));
+ const cup=definitions.find(d=>d.id===cupId);
+ const source={source:'authoritative',worldStatus:'ready',
+  world:{generation:'550e8400-e29b-41d4-a716-446655440000',revision:10,seasonNumber:1,day:3,phase:'active'}};
+ const committed=publishedCupDraw(manifest,cupId);
  let requests=0;
  const view=setup(cup,routeRegistry,{source,fetchImpl:async path=>{
   requests++;assert.equal(path,'/api/matches/seasons/1/competitions/'+cupId);
@@ -1382,4 +1386,54 @@ test('NAV-PERSIST-01 Fixtures disposal aborts pending official reads and fences 
  requests[0].resolve({status:404,ok:false});await new Promise(resolve=>setImmediate(resolve));
  assert.equal(s.window.fcFixtures,freshApi);assert.equal(s.emitted.length,before);assert.equal(requests[1].signal.aborted,false);
  fresh();assert.equal(requests[1].signal.aborted,true);assert.equal(s.sourceListeners.length,0);assert.equal(s.listeners.length,0);
+});
+
+for(const cupId of ['int-1','int-2'])test('Neutral '+cupId+' final shows a neutral venue, never a club stadium or home/away labels',async()=>{
+ const cup=definitions.find(d=>d.id===cupId);
+ const visit=n=>[n,...n.children.flatMap(visit)];
+ const rows=r=>r.fields.get('app-fixtures-list').children.filter(n=>n.dataset.fixtureMatch);
+ const assertNeutral=(row,label)=>{
+  const nodes=visit(row),venue=nodes.filter(n=>String(n.className).split(' ').includes('app-fixture-stadium'));
+  assert.equal(venue.length,1,label);
+  assert.equal(venue[0].textContent,'Neutral venue',label);
+  assert.equal(venue[0].dataset.appI18n,'postseasonNeutralVenue',label);
+  assert.equal(nodes.some(n=>['fixturesHome','fixturesAway'].includes(n.dataset.appI18n)),false,label);
+ };
+ const manifest=JSON.parse(read('competitions/_shared/manifest.json')),draw=publishedCupDraw(manifest,cupId);
+ // Unknown finalists: the published slot already has a neutral venue.
+ const ties=cup.rules.phases.filter(p=>p.type==='knockout').flatMap(phase=>phase.ties.map(tie=>({phase,tie})));
+ const final=ties.find(({tie})=>tie.homePolicy==='neutral');
+ assert.ok(final,'the competition rules declare a neutral final');
+ const source={source:'authoritative',worldStatus:'ready',
+  world:{generation:'550e8400-e29b-41d4-a716-446655440000',revision:10,seasonNumber:1,day:3,phase:'active'}};
+ const pending=setup(cup,routeRegistry,{source,fetchImpl:async()=>({ok:true,status:200,json:async()=>({
+  schemaVersion:1,providerId:'authoritative-world',status:'published',season:1,competitionId:cupId,
+  provenance:{kind:'authoritative'},fixtures:[...draw,...ties.flatMap(({phase,tie})=>Array.from({length:tie.legs},(_,i)=>i+1).map(leg=>({phase,tie,leg})))
+   .map(({phase,tie,leg},i)=>({matchId:String(draw.length+i+1),sourceFixtureId:null,phaseId:phase.id,tieId:tie.id,leg,
+    marker:'K',round:null,day:52,homeClubId:null,awayClubId:null}))]})})});
+ pending.window.fcCompetitionManifestPromise=Promise.resolve(manifest);
+ await new Promise(resolve=>setImmediate(resolve));
+ pending.route.set({matchday:'final:1'});
+ assert.equal(rows(pending).length,1);
+ assertNeutral(rows(pending)[0],'pending final');
+ pending.route.set({matchday:'semifinals:1'});
+ assert.ok(rows(pending).length>1);
+ assert.ok(rows(pending).every(row=>!contents(row).includes('Neutral venue')),'two-legged ties are not neutral');
+ // Known finalists: the first listed club's stadium must not leak in.
+ const participants=Array.from({length:24},(_,i)=>({countryId:['IT','ENG','ES'][Math.floor(i/8)],clubId:i%8+1,
+  primaryName:'Club '+i,stadiumName:'Stadium '+i}));
+ const id=i=>rules.clubKey(participants[i]);
+ const known=setup(cup);
+ // Resolve the whole bracket with the better-ranked club winning every earlier tie.
+ const winners={},seed=ref=>ref.tieId?winners[ref.tieId]:ref.rank-1;
+ for(const {tie} of ties)if(tie!==final.tie)winners[tie.id]=Math.min(...tie.participants.map(seed));
+ const [home,away]=final.tie.participants.map(seed);
+ known.window.fcCompetitionContext={definition:cup,selectedSeason:1,seasonData:{participants,
+  fixtures:[{phaseId:final.phase.id,tieId:final.tie.id,leg:1,homeId:id(home),awayId:id(away),homeGoals:null,awayGoals:null,kickoff:null}],
+  results:Object.entries(winners).map(([tieId,winner])=>({id:tieId,winnerId:id(winner)})),
+  statistics:{standings:participants.map(club=>({club,played:6}))}}};
+ known.events['fc:competition-context-change']();known.route.set({matchday:'final:1'});
+ assert.equal(rows(known).length,1);
+ assert.ok(contents(rows(known)[0]).includes('Club '+home));
+ assertNeutral(rows(known)[0],'known final');
 });
