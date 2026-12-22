@@ -1,4 +1,4 @@
-import { PATTERNS, SLEEVES, createState, hasCount, hasWidth, languageNames, languages, neutrals, palette, sleevesStyle, toRender, translate } from './model.mjs';
+import { PATTERNS, SLEEVES, createState, hasCount, hasSleevesChoice, hasWidth, languageNames, languages, neutrals, palette, sleevesStyle, toRender, translate } from './model.mjs';
 /* global portraitKitEngine */
 const $ = id => document.getElementById(id);
 const { clubs, crests, photos } = JSON.parse($('kit-data').textContent);
@@ -174,7 +174,7 @@ function buildFields() {
       else { const row = element('div', { class: 'field' }); row.append(element('span', {}, t('crest')), element('p', { class: 'hint' }, t('noCrest'))); box.append(row); }
     },
     trims(box) {
-      if (kit.pattern !== 'solid') field(box, 'sleevesStyle', 'sleeves');
+      if (hasSleevesChoice(kit.pattern)) field(box, 'sleevesStyle', 'sleeves');
       if (sleevesStyle(kit) === 'solid') field(box, 'sleeves', 'color');
       field(box, 'cuffs', 'color'); field(box, 'collar', 'color'); field(box, 'hem', 'boolean');
       if (kit.hem) field(box, 'hemColor', 'color');

@@ -77,7 +77,7 @@ test('every pattern can go on over both sleeves or leave them plain',()=>{
   for(const pattern of Object.keys(patterns).filter(p=>p!=='solid')){
     const tones=sleeves=>{ const out=renderKit(photo,{ ...kit,primary:'#ffffff',secondary:'#000000',pattern,width:35,sleeves }),found={ '-1':new Set(),1:new Set() };for(let i=0;i<w*h;i++)if(sleeve(i))found[part[i]].add(out[i*4]>128);return found; };
     const follow=tones('pattern'),plain=tones('#ffffff');
-    for(const arm of [-1,1]){ assert.deepEqual([...plain[arm]],[true],pattern);if(['halves','quarters'].includes(pattern))assert.equal(follow[arm].size,1,pattern);else assert.equal(follow[arm].size,2,pattern); }
+    for(const arm of [-1,1]){ assert.deepEqual([...plain[arm]],[true],pattern);if(['halves','quarters','sash','central'].includes(pattern))assert.equal(follow[arm].size,1,pattern);else assert.equal(follow[arm].size,2,pattern); }
   }
 });
 test('a hand over the shorts does not bend the side bands',()=>{

@@ -382,14 +382,10 @@ export const patterns = Object.freeze({
   },
   sash: (s, { width }, soft) => {
     const x0 = -s.half * 0.66, dx = s.half * 1.62, dy = s.length, size = Math.hypot(dx, dy), reach = s.half * width / 200;
-    // On a sleeve the sash keeps its direction, from the top of the shoulder to the cuff.
-    const arm = s.sleeves.map(k => ({ x: k.half * 2.2, y: k.length, size: Math.hypot(k.half * 2.2, k.length) }));
-    return (u, v, part) => {
-      if (!part) return soft(reach - Math.abs((u - x0) * dy - (v + s.length) * dx) / size);
-      const k = arm[part < 0 ? 0 : 1]; return soft(reach * 0.7 - Math.abs((u + k.x / 2) * k.y - (v + k.y) * k.x) / k.size);
-    };
+    // The sash crosses the chest only: sleeves stay plain.
+    return (u, v, part) => part ? 0 : soft(reach - Math.abs((u - x0) * dy - (v + s.length) * dx) / size);
   },
-  central: (s, { width }, soft) => (u, v, part) => soft((part ? s.sleeves[part < 0 ? 0 : 1].half : s.half) * 1.12 * width / 100 - Math.abs(u)),
+  central: (s, { width }, soft) => (u, v, part) => part ? 0 : soft(s.half * 1.12 * width / 100 - Math.abs(u)),
   band: (s, { width }, soft) => {
     const reach = s.length * width / 400, narrow = Math.min(reach, s.length * 0.09);
     // Its upper edge meets the upper edge of the chest band at the seam.

@@ -49,7 +49,9 @@ export const neutrals = Object.freeze({ '#FFFFFF': 'white', '#C0C0C0': 'silver',
 export const SLEEVES = Object.freeze(['solid', 'follow']);
 // Until the user chooses, only these patterns go on over the sleeves, as on most real shirts.
 const onSleeves = pattern => ['vertical', 'horizontal', 'halves', 'quarters'].includes(pattern);
-export const sleevesStyle = kit => kit.pattern === 'solid' ? 'solid' : kit.sleevesStyle ?? (onSleeves(kit.pattern) ? 'follow' : 'solid');
+// A solid shirt, a sash and a central band always have plain sleeves, so there is nothing to choose.
+export const hasSleevesChoice = pattern => !['solid', 'sash', 'central'].includes(pattern);
+export const sleevesStyle = kit => !hasSleevesChoice(kit.pattern) ? 'solid' : kit.sleevesStyle ?? (onSleeves(kit.pattern) ? 'follow' : 'solid');
 export const hasCount = pattern => ['vertical', 'horizontal'].includes(pattern);
 export const hasWidth = pattern => !['solid', 'halves', 'quarters'].includes(pattern);
 const suggestedWidth = pattern => ['sash', 'central'].includes(pattern) ? 35 : 50;
