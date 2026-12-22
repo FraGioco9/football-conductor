@@ -50,6 +50,8 @@ function logo(src,competitionId){
   img.alt='';
   img.addEventListener('load',()=>slot.replaceChildren(img),{once:true});
   img.addEventListener('error',showPlaceholder,{once:true});
+  // The few competition logos must not queue behind the many club crests.
+  if(competitionId)img.fetchPriority='high';
   img.src='/'+src;
  }else showPlaceholder();
  return slot;

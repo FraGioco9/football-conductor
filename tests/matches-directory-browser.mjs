@@ -452,6 +452,7 @@ export async function verifyMatchesDirectory(browser){
    }));
    const frameSize=width<=540?28:32,artSize=width<=540?24:28;
    assert.equal(geometry.length,16,'all sixteen domestic logos loaded at '+width+'px');
+   assert.ok(await dense.evaluate(()=>[...document.querySelectorAll('#md-list h2>.md-logo img')].every(i=>i.fetchPriority==='high')&&[...document.querySelectorAll('.md-team>.md-logo img')].every(i=>i.fetchPriority==='auto')),'competition logos load ahead of the club crests');
    assert(geometry.every(logo=>logo.frame.every(v=>Math.abs(v-frameSize)<.1)&&
     logo.art.every(v=>Math.abs(v-artSize)<.1)&&
     logo.inset.every(v=>Math.abs(v-2)<.1)&&logo.overflow==='visible'&&logo.fit==='contain'),
