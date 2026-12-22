@@ -69,6 +69,39 @@ Limits:
 - The upper bounds use the low price less about 10% for the seller fee, plus the salary saved. They ignore formation roles and buyers competing for the same money.
 - Seasons 15–50 were not probed. The estimated share of clubs that do not sell is stable there (66–68%), and 65 of the 94 clubs in debt after season 50 have 19 players or fewer before the next retirements.
 
+## Trial: C1 contract rules, replacement, shorter contracts, release penalty
+
+Ten seasons on the four seeds, engine `ac3b3c6`. All rules are off in the baseline. The baseline reprices every salary every season; both arms below keep the signed salary until expiry or renewal and apply the C1 free-agent rules (`fixedContracts`, described in `forward-calibration.mjs`). The last arm adds `replacementSales` and `contractExits`.
+
+Means per seed, season 10:
+
+| | Baseline | C1 contracts | C1 contracts + three rules |
+|---|---:|---:|---:|
+| Clubs in debt | 31.8 | 22.3 | 13.5 |
+| Total debt (M) | 247.3 | 131.1 | 94.5 |
+| Season wages (M) | 4,599 | 4,322 | 4,339 |
+| Total cash (M) | 4,870 | 6,402 | 6,343 |
+| Tier 3 clubs in debt | 21.9% | 14.8% | 8.6% |
+| Tier 4 clubs in debt | 15.4% | 10.9% | 7.6% |
+| Mean suitability | 73.47 | 73.93 | 73.83 |
+
+Debt by seed at season 10 (M):
+
+| Seed | Baseline | C1 contracts | C1 contracts + three rules |
+|---|---:|---:|---:|
+| 52841542 | 241 | 64 | 129 |
+| 3943702941 | 171 | 136 | 57 |
+| 1268400334 | 302 | 183 | 108 |
+| 1100082976 | 276 | 142 | 85 |
+
+- In ten seasons per seed the last arm has 39 replacement sales and 1.75 releases with the penalty.
+- About 1,300 contracts lapse per seed and nearly all those players sign again; about five are free at the end of season 10.
+- Debt still rises in most seasons, so ten seasons do not show whether it settles.
+- Fewer clubs are in debt on every seed; on 52841542 the three rules leave more total debt than C1 contracts alone.
+- Simplifications: renewals are all signed at the season's close, the 24-hour auction is a sequence of club turns, and the test of whether a salary is worth paying approximates the C1 AI score.
+
+Checks: cash, debt and issuance identities hold in every season; with the rules off, four seasons on seed 52841542 are byte-identical to the baseline.
+
 ## Open points for Phase C
 
 - About two in three club-seasons that look under pressure end with no forced sale (3,430 of 5,232, estimated from season-end data). The cause is the roster minimum, see above. Changing that rule needs an owner decision.
