@@ -4,9 +4,9 @@
 
 **General CI** (`ci-general.yml`) runs on every PR to `main` and on every push to `main`. It uses a two-level approach:
 
-### Level 1 — PR checks (targeted)
+### Level 1 — draft PR checks (targeted)
 
-On each PR push (`opened`, `synchronize`, `reopened`), the workflow detects which files changed relative to the base branch and runs only the relevant lanes:
+On each push to a **draft** PR, the workflow detects which files changed relative to the base branch and runs only the relevant lanes:
 
 | Changed files | Lanes triggered |
 |---|---|
@@ -22,15 +22,15 @@ On each PR push (`opened`, `synchronize`, `reopened`), the workflow detects whic
 
 ### Level 2 — pre-merge gate (full)
 
-When a PR transitions from draft to ready-for-review (`ready_for_review` event), all lanes run unconditionally. This is the full verification gate before merge. Push to `main` and `workflow_dispatch` also trigger full runs.
+Every ready (non-draft) PR with any non-docs change runs all lanes, on each push. Marking a draft ready (`ready_for_review` event) also runs them all. This is the full verification gate before merge. Push to `main` and `workflow_dispatch` also trigger full runs.
 
 ### Lane inventory
 
 | Lane | Job name | What it tests |
 |---|---|---|
-| **source** | General source and site | Frontend syntax, generated pages, all ~210 site Node tests |
+| **source** | General source and site (1/4 … 4/4) | Every site Node test, split into four parallel groups; group 1 also checks frontend syntax and generated pages |
 | **backend** | General backend contracts and migrations | TypeScript typecheck, pure contracts, import graph, Python migrations, RF-04 |
-| **runtime** | General local Worker and data integrity | Worker/D1 runtime tests via Vitest, GEN-04 formation backfill |
+| **runtime** | General local Worker and data integrity | Every Worker/D1 runtime test via Vitest except the ongoing-world lifecycle (~14 min, FULL only), GEN-04 formation backfill |
 | **engine** | General match engine | Full match engine suite (~70 files), physics, replays |
 | **browser** | General desktop browser | Playwright Chromium: navigation, rendering, accounts, crests, SB23 |
 | **result** | CI Result | Aggregator: validates that every required lane succeeded and every skipped lane is correctly skipped |
@@ -44,7 +44,7 @@ Branch protection requires **CI Result**. It passes when:
 
 ### FULL Regression
 
-`ci-periodic-full.yml` runs Sunday 02:17 UTC or on manual dispatch. It executes all exhaustive local suites, both browser engines, and optional visual parity. It is not a PR gate.
+`ci-periodic-full.yml` runs every night at 02:17 UTC on `main` or on manual dispatch. It executes all exhaustive local suites, both browser engines, and optional visual parity. It is not a PR gate.
 
 ### Diagnostics
 

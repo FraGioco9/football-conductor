@@ -20,7 +20,7 @@ These rules apply to any AI agent working in this repository. They are **boundar
 
 ## CI — two-level architecture
 
-CI runs on every PR to main (`ci-general.yml`). It detects which files changed and runs only the relevant lanes.
+CI runs on every PR to main (`ci-general.yml`). A **draft** PR runs only the lanes for the files it changes:
 
 | Changed files | Lanes triggered |
 |---|---|
@@ -32,9 +32,9 @@ CI runs on every PR to main (`ci-general.yml`). It detects which files changed a
 | `.github/workflows/`, `tools/ci-*` | All lanes (conservative) |
 | Mixed or unknown paths | All lanes (conservative) |
 
-**Pre-merge gate**: when a PR moves from draft to ready-for-review, all lanes run unconditionally. Push to main and manual dispatch also run everything.
+**Pre-merge gate**: every ready (non-draft) PR with any non-docs change runs all lanes on every push. Marking a draft ready, pushes to main and manual dispatch also run everything. The gate runs every site test (four parallel groups) and every Worker test except the ongoing-world lifecycle, which stays in FULL.
 
-**FULL Regression** (`ci-periodic-full.yml`): unchanged, runs Sunday 02:17 UTC.
+**FULL Regression** (`ci-periodic-full.yml`): runs nightly at 02:17 UTC on `main`; it adds the ongoing-world lifecycle and the heaviest browser proofs.
 
 The required branch-protection check is **CI Result**. It passes when every triggered lane succeeds and every skipped lane is correctly skipped.
 
