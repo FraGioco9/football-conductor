@@ -690,10 +690,6 @@ html[data-competition-season-unavailable="true"] .app-competition-panel{display:
 .app-history-dev [hidden]{display:none!important}
 .app-history-dev-section{display:grid;gap:12px;min-width:0;scroll-margin-top:90px}
 .app-history-dev-section>h3{margin:0;font-size:.95rem;font-weight:700}
-/* Competition History is the season archive only. Keep the underlying record
-   evidence and Club Records untouched, including during source transitions. */
-#competition-panel-history #app-history-records,
-#competition-panel-history .app-history-dev-section:has(>.app-history-record-controls){display:none!important}
 .app-history-record-group{display:grid;gap:12px;min-width:0}
 .app-history-record-group>h4{margin:0;font-size:.9rem;font-weight:650}
 /* Stats and History use one shared card label slot, padding and typography. */

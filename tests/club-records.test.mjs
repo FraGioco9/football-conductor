@@ -48,11 +48,14 @@ test('career team records use final league tier, match margin and cumulative tot
  assert.equal(records.select([first,lower],'verified').records[0].value,4);
  const winning=render({recordPeriod:'verified'});
  assert.match(winning,/href="\/matches\/15">3–0<\/a>/);
- assert.match(winning,/@ IT-2/);
+ assert.match(winning,/@ <a class="app-world-standing-club-link" href="\/clubs\/it\/2\/overview">IT-2<\/a>/);
+ const indexed=render({recordPeriod:'verified',index:{clubs:new Map([['IT-2',{abbr:'ABC',primaryName:'Full Club Name'}]]),divisions:new Map()}});
+ assert.match(indexed,/href="\/clubs\/it\/2\/overview">ABC<\/a>/);
+ assert.doesNotMatch(indexed,/Full Club Name/);
  const tied={...last,matches:[{matchId:28,venue:'home',scored:4,conceded:1,opponent:'IT-3'}]};
  const ties=render({recordPeriod:'verified',historySnapshot:{...snapshot,seasons:[first,tied]}});
  assert.match(ties,/href="\/matches\/28">4–1<\/a>/);
- assert.match(ties,/vs IT-3/);
+ assert.match(ties,/vs <a class="app-world-standing-club-link" href="\/clubs\/it\/3\/overview">IT-3<\/a>/);
 });
 test('season leaders retain ties, career leaders combine spells under the frozen player ID',()=>{
  const season=records.select(snapshot.seasons,'season').players;
@@ -109,7 +112,11 @@ test('CLUB-RECORDS-01 linked evidence preserves season, all-time and tie context
  assert.match(verified,/href="\/competitions\/it-1\/standings\?season=1">4th<\/a>/);
  assert.match(verified,/href="\/competitions\/it-1\/standings\?season=1">IT-1<\/a>/);
  assert.doesNotMatch(verified,/href="\/clubs\/it\/17\/history">Season 1, 2<\/a>/,'cumulative team totals do not repeat their season list');
- assert.match(verified,/href="\/players\/1\?view=stats">Season 1, 2<\/a>/);
+ assert.doesNotMatch(verified,/href="\/players\/1\?view=stats">Season 1, 2<\/a>/);
+ const goalsCard=verified.match(/<article[^>]*data-club-player-card[^>]*><h5[^>]*><span data-record-label="playerGoals"[\s\S]*?<\/article>/)?.[0];
+ assert.ok(goalsCard);
+ assert.match(goalsCard,/href="\/players\/1\?view=stats">One<\/a>/);
+ assert.doesNotMatch(goalsCard,/app-records-season-link|data-club-record-detail|Season [12]/);
  assert.match(verified,/href="\/matches\/15">3–0<\/a>/);
  const holders=records.playerHolders(records.select(snapshot.seasons,'verified').players[0].sources,'IT-17');
  assert.deepEqual(holders[0].clubs,[{clubId:'IT-17',season:1},{clubId:'IT-17',season:2}]);
@@ -128,7 +135,8 @@ test('CLUB-RECORDS-01: Season links share one text-only underline style across r
  const season=render(),career=render({recordPeriod:'verified'});
  assert.match(season,/class="app-world-standing-club-link app-history-season app-records-season-link"/);
  assert.match(season,/class="app-history-season app-world-standing-club-link app-records-season-link"/);
- assert.match(career,/class="app-world-standing-club-link app-records-season-link" href="\/clubs\/it\/17\/history"/);
+ assert.match(career,/class="app-world-standing-club-link app-history-season app-records-season-link" href="\/clubs\/it\/17\/history#club-history-season-1"/);
+ assert.doesNotMatch(career,/href="\/clubs\/it\/17\/history">Season/);
  const css=readFileSync(new URL('../assets/club-page.css',import.meta.url),'utf8');
  const dialog=readFileSync(new URL('../assets/competition-history.js',import.meta.url),'utf8');
  assert.match(css,/:is\(\.club-records,\.app-history-player-dialog\) a\.app-records-season-link:is\(:hover,:focus-visible\)/);

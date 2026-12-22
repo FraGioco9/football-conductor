@@ -162,7 +162,7 @@ let historyManifest=null;
 function clearHistoryPreview(){
  historyRenderVersion++;
  const panel=document.getElementById("competition-panel-history");if(!panel)return;
- panel.querySelector(':scope > .app-history-dev')?.remove();
+ clearPreviewHistoryRoot(panel);
  const empty=panel.querySelector('[data-history-empty]');
  if(empty)empty.hidden=false;
  const error=panel.querySelector('[data-history-error]');if(error)error.hidden=true;
@@ -170,13 +170,13 @@ function clearHistoryPreview(){
  window.fcAppRenderLanguage?.();
 }
 // Records are derived from complete final tables, keyed by canonical club identity.
-function historyRecords(seasons,played=seasons){
+function historyRecords(seasons,played=seasons,{international=false}={}){
  const clubs=new Map();let previous=null,previousSeason=null,run=0;
  for(const {season,rows} of [...seasons].sort((a,b)=>a.season-b.season)){
   rows.forEach(({club},index)=>{
    const id=club.countryId+"-"+club.clubId;
    if(!clubs.has(id))clubs.set(id,{club,titles:0,podiums:0,streak:0,totalWins:0,totalGoals:0,totalPoints:0});
-   const entry=clubs.get(id);if(index===0)entry.titles++;if(index<3)entry.podiums++;
+   const entry=clubs.get(id);if(index===0)entry.titles++;if(!international&&index<3)entry.podiums++;
   });
   const winner=rows[0]?.club;if(!winner)continue;
   const id=winner.countryId+"-"+winner.clubId;
@@ -193,7 +193,7 @@ function historyRecords(seasons,played=seasons){
   if(Number.isFinite(pts))entry.totalPoints+=pts;
  }
  const record=key=>{
-  if(!clubs.size||(!seasons.length&&["titles","podiums","streak"].includes(key)))return {value:null,clubs:[]};
+  if(!clubs.size||international&&key==="podiums"||(!seasons.length&&["titles","podiums","streak"].includes(key)))return {value:null,clubs:[]};
   const value=Math.max(0,...[...clubs.values()].map(entry=>entry[key]));
   return {value,clubs:[...clubs.values()].filter(entry=>entry[key]===value).map(entry=>entry.club)};
  };
@@ -204,7 +204,7 @@ function historyRecords(seasons,played=seasons){
   const value=extreme(...entries.map(entry=>entry.value));
   return {value,entries:entries.filter(entry=>entry.value===value).map(({club,season})=>({club,season}))};
  };
- const margins=seasons.map(({season,rows})=>({season,rows:Number.isFinite(rows[0]?.pts)&&Number.isFinite(rows[1]?.pts)?[{club:rows[0].club,margin:rows[0].pts-rows[1].pts}]:[]}));
+ const margins=international?[]:seasons.map(({season,rows})=>({season,rows:Number.isFinite(rows[0]?.pts)&&Number.isFinite(rows[1]?.pts)?[{club:rows[0].club,margin:rows[0].pts-rows[1].pts}]:[]}));
  return {titles:record("titles"),podiums:record("podiums"),streak:record("streak"),attack:seasonalRecord("gf",Math.max),defence:seasonalRecord("ga",Math.min,seasons),wins:seasonalRecord("won",Math.max),totalWins:record("totalWins"),totalGoals:record("totalGoals"),points:seasonalRecord("pts",Math.max),goalDifference:seasonalRecord("gd",Math.max),margin:seasonalRecord("margin",Math.max,margins),totalPoints:record("totalPoints")};
 }
 function historyRecordValue(metric,value){
@@ -222,7 +222,7 @@ function historyIdentity(club,linked=true){
  const identity=historyNode("span","app-world-club-identity");
  const crest=historyNode("span","app-world-club-crest-placeholder");
  crest.dataset.clubCrest=club.countryId+"-"+club.clubId;crest.setAttribute("aria-hidden","true");
- const name=historyNode(linked?"a":"span",linked?"app-world-club-name app-world-standing-club-link":"app-world-club-name",club.abbr||club.compactName||club.primaryName);
+ const name=historyNode(linked?"a":"span",linked?"app-world-club-name app-world-standing-club-link":"app-world-club-name",club.primaryName);
  if(linked)name.href="/clubs/"+club.countryId.toLowerCase()+"/"+club.clubId+"/overview";
  identity.append(crest,name);return identity;
 }
@@ -272,6 +272,59 @@ function historyExpandableHolders(card,holders,metric,result){
   clubName.replaceWith(line);
   line.append(clubName,trigger);
  }else first.append(trigger);
+}
+function appendHistoryRecordSections(records,panel,values,competitionId){
+  const grid=historyNode("div","app-competition-stat-grid app-history-dev-records");
+  const controls=panel.querySelector('[data-history-record-controls]').cloneNode(true);records.append(controls);
+  const teams=historyNode("section","app-history-record-group");teams.dataset.historyTeamRecords="";
+  teams.append(historyLabel("historyTeamRecords","h4"),grid);records.append(teams);
+  const shown={season:0,"all-time":0};
+  for(const [key,metric] of [["historyBestAttack","attack"],["historyBestDefence","defence"],["historyMostSeasonWins","wins"],["historyMostSeasonPoints","points"],["historyBestGoalDifference","goalDifference"],["historyLargestTitleMargin","margin"],["historyMostTitles","titles"],["historyMostPodiums","podiums"],["historyLongestTitleStreak","streak"],["historyMostTotalWins","totalWins"],["historyMostTotalGoals","totalGoals"],["historyMostTotalPoints","totalPoints"]]){
+   const result=values[metric];
+   // Omit empty metric tiles; one empty message per scope is more meaningful.
+   if(result.value===null)continue;
+   const scope=result.entries?"season":"all-time";
+   shown[scope]++;
+   const card=historyNode("article","app-competition-stat-card app-history-dev-record");
+   card.dataset.historyRecord=metric;card.dataset.historyScope=scope;
+   card.hidden=scope!==(panel.dataset.historyRecordScope||"season");
+   const label=historyLabel(key,"h5");label.className="app-competition-stat-label";
+   card.append(label,historyNode("strong","app-competition-stat-value",historyRecordValue(metric,result.value)));
+   const holders=historyNode("div","app-history-record-holders");
+   if(result.entries){
+    for(const {club,season} of result.entries){
+     const entry=historyNode("div","app-history-dev-record-entry");entry.dataset.historyRecordSeason=String(season);
+     const seasonLink=historyNode("a","app-history-dev-season-link app-world-standing-club-link");
+      const divisionId=competitionId;
+      seasonLink.href="/competitions/"+String(divisionId).toLowerCase()+"/standings?season="+encodeURIComponent(season);
+      seasonLink.append(historySeasonLabel(season));
+      entry.append(historyIdentity(club),seasonLink);holders.append(entry);
+    }
+   }else for(const club of result.clubs){
+    const entry=historyNode("div","app-history-dev-record-entry");
+    entry.append(historyIdentity(club));holders.append(entry);
+   }
+   card.append(holders);
+   historyExpandableHolders(card,holders,metric,result);
+   grid.append(card);
+  }
+  for(const scope of ["season","all-time"])if(shown[scope]===0){
+   const empty=historyLabel("historyNoData","p");
+   empty.className="app-competition-status app-history-records-empty";
+   empty.dataset.historyScope=scope;empty.hidden=scope!==(panel.dataset.historyRecordScope||"season");
+   grid.append(empty);
+  }
+  records.append(panel.querySelector('[data-history-player-records]').cloneNode(true));
+}
+function applyPreviewHistoryPlayers(items){
+ window.fcHistoryPlayerRecords?.applyRecordSeasons(items.map(({season,teams,statistics})=>({
+  season,teams,playerCoverage:true,
+  players:statistics.players.map(row=>({...row,archivedName:row.name}))
+ })));
+}
+function clearPreviewHistoryRoot(panel){
+ const preview=panel.querySelector(':scope > .app-history-dev');
+ if(preview){preview.remove();window.fcHistoryPlayerRecords?.clear();}
 }
 async function renderHistoryPreview(){
  const version=++historyRenderVersion,route=window.fcCompetitionRoute?.get?.(),progressDay=matchdays,progressSeason=debugSeason;
@@ -330,57 +383,19 @@ async function renderHistoryPreview(){
    });
    li.append(row);list.append(li);
   }
-  const records=section(null,"app-history-records"),grid=historyNode("div","app-competition-stat-grid app-history-dev-records");
-  const controls=panel.querySelector('[data-history-record-controls]').cloneNode(true);records.append(controls);
-  const teams=historyNode("section","app-history-record-group");teams.dataset.historyTeamRecords="";
-  teams.append(historyLabel("historyTeamRecords","h4"),grid);records.append(teams);
-  const values=historyRecords(seasons,played);
-  const shown={season:0,"all-time":0};
-  for(const [key,metric] of [["historyBestAttack","attack"],["historyBestDefence","defence"],["historyMostSeasonWins","wins"],["historyMostSeasonPoints","points"],["historyBestGoalDifference","goalDifference"],["historyLargestTitleMargin","margin"],["historyMostTitles","titles"],["historyMostPodiums","podiums"],["historyLongestTitleStreak","streak"],["historyMostTotalWins","totalWins"],["historyMostTotalGoals","totalGoals"],["historyMostTotalPoints","totalPoints"]]){
-   const result=values[metric];
-   // Omit empty metric tiles; one empty message per scope is more meaningful.
-   if(result.value===null)continue;
-   const scope=result.entries?"season":"all-time";
-   shown[scope]++;
-   const card=historyNode("article","app-competition-stat-card app-history-dev-record");
-   card.dataset.historyRecord=metric;card.dataset.historyScope=scope;
-   card.hidden=scope!==(panel.dataset.historyRecordScope||"season");
-   const label=historyLabel(key,"h5");label.className="app-competition-stat-label";
-   card.append(label,historyNode("strong","app-competition-stat-value",historyRecordValue(metric,result.value)));
-   const holders=historyNode("div","app-history-record-holders");
-   if(result.entries){
-    for(const {club,season} of result.entries){
-     const entry=historyNode("div","app-history-dev-record-entry");entry.dataset.historyRecordSeason=String(season);
-     const seasonLink=historyNode("a","app-history-dev-season-link app-world-standing-club-link");
-      const divisionId=window.fcCompetitionDivision?.id||division?.id;
-      seasonLink.href="/competitions/"+String(divisionId).toLowerCase()+"/standings?season="+encodeURIComponent(season);
-      seasonLink.append(historySeasonLabel(season));
-      entry.append(historyIdentity(club),seasonLink);holders.append(entry);
-    }
-   }else for(const club of result.clubs){
-    const entry=historyNode("div","app-history-dev-record-entry");
-    entry.append(historyIdentity(club));holders.append(entry);
-   }
-   card.append(holders);
-   historyExpandableHolders(card,holders,metric,result);
-   grid.append(card);
-  }
-  for(const scope of ["season","all-time"])if(shown[scope]===0){
-   const empty=historyLabel("historyNoData","p");
-   empty.className="app-competition-status app-history-records-empty";
-   empty.dataset.historyScope=scope;empty.hidden=scope!==(panel.dataset.historyRecordScope||"season");
-   grid.append(empty);
-  }
-  records.append(panel.querySelector('[data-history-player-records]').cloneNode(true));
+  const records=section(null,"app-history-records");
+  appendHistoryRecordSections(records,panel,historyRecords(seasons,played),division.id);
+  const progress={...readDebugMatchProgress(sessionStorage),season:progressSeason,matchdays:progressDay};
+  const playerSeasons=played.map(item=>({season:item.season,teams:item.rows,statistics:readDebugCompetitionStatistics(item.season,division.id,progress)}));
   // History order: historical records first, completed-season archive below.
   root.append(archive);
   if(!current())return;
-  panel.querySelector(':scope > .app-history-dev')?.remove();if(status)status.hidden=true;panel.append(root);window.fcSyncHistoryRecords?.();window.fcAppRenderLanguage?.();
+  panel.querySelector(':scope > .app-history-dev')?.remove();if(status)status.hidden=true;panel.append(root);applyPreviewHistoryPlayers(playerSeasons);window.fcSyncHistoryRecords?.();window.fcAppRenderLanguage?.();
   window.fcHistorySetReady?.(true);
 
  }catch(error){
   if(!current())return;
-  console.error("DEV History preview unavailable:",error);panel.querySelector(':scope > .app-history-dev')?.remove();
+  console.error("DEV History preview unavailable:",error);clearPreviewHistoryRoot(panel);
   if(status)status.hidden=false;
   if(errorMessage)errorMessage.hidden=false;
   window.fcAppRenderLanguage?.();
@@ -509,12 +524,24 @@ if(cupPath){
   archive.append(historyLabel('historySeasonArchive','h3'));
   const box=historyNode('div','app-world-standings'),head=historyNode('div','app-history-dev-archive-head');
   for(const name of ['historySeasonLabel','historyChampionLabel','historyRunnerUp'])head.append(historyLabel(name));
-  const list=historyNode('ol','app-history-dev-archive');
+  const list=historyNode('ol','app-history-dev-archive'),completed=[],played=[],playerSeasons=[];
   for(let season=clock.season;season>=1;season--){
    const cup=createPreviewCupSeasonData(cupCatalogue,cupPath[1],season,season===clock.season?clock.day:56);
    const final=cup.results.find(t=>t.id==='final'),leg=final?.legs?.[0];
-   if(!final?.winnerId||!leg)continue;
    const byId=new Map(cup.participants.map(c=>[c.countryId+'-'+c.clubId,c]));
+   const stats=cup.statistics;
+   if(stats?.overview.matchesPlayed>0){
+    const standings=new Map(stats.standings.map(row=>[row.club.countryId+'-'+row.club.clubId,row]));
+    const rows=stats.teams.map(team=>({club:byId.get(team.clubKey),won:team.w,gf:team.gf,ga:team.ga,gd:team.gd,pts:standings.get(team.clubKey)?.pts}));
+    const entry={season,rows};played.push(entry);
+    playerSeasons.push({season,teams:rows,statistics:stats});
+    if(final?.winnerId&&leg){
+     const winner=rows.findIndex(row=>row.club.countryId+'-'+row.club.clubId===final.winnerId);
+     if(winner<0)throw Error('Missing completed cup history champion');
+     completed.push({season,rows:[rows[winner],...rows.filter((_,i)=>i!==winner)]});
+    }
+   }
+   if(!final?.winnerId||!leg)continue;
    const runner=[leg.homeId,leg.awayId].find(id=>id!==final.winnerId);
    if(!byId.has(final.winnerId)||!byId.has(runner))throw Error('Invalid DEV cup history final');
    const li=historyNode('li'),row=historyNode('div','app-history-dev-season-button');
@@ -527,13 +554,17 @@ if(cupPath){
    }
    li.append(row);list.append(li);
   }
-  if(!list.children.length){
+  if(!played.length&&!list.children.length){
    const empty=panel.querySelector('[data-history-empty]');if(empty)empty.hidden=false;
-   window.fcHistorySetReady?.(true);return;
+   window.fcHistoryPlayerRecords?.clear();window.fcHistorySetReady?.(true);return;
   }
-  box.append(head,list);
-  archive.append(box);root.append(archive);panel.append(root);
+  if(list.children.length)box.append(head,list);
+  else{const message=historyLabel('competitionHistoryEmpty','p');message.className='app-competition-empty-row';box.append(message);}
+  const records=historyNode('section','app-history-dev-section');records.id='app-history-records';
+  appendHistoryRecordSections(records,panel,historyRecords(completed,played,{international:true}),cupPath[1]);
+  archive.append(box);root.append(records,archive);panel.append(root);
   const empty=panel.querySelector('[data-history-empty]');if(empty)empty.hidden=true;
+  applyPreviewHistoryPlayers(playerSeasons);window.fcSyncHistoryRecords?.();
   window.fcAppRenderLanguage?.();window.fcHistorySetReady?.(true);
  }
  async function refreshCup(){
