@@ -155,6 +155,9 @@ function calm(field, w, h) {
   return field.map((v, i) => v * keep[i]);
 }
 
+// How far folds bend the pattern (1 = strongest) and how wide the bends are, as a share of the width.
+const BEND = 0.2, BEND_WIDTH = 0.017;
+
 // Body geometry: a torso cylinder, two sleeve cylinders and the folds read from the photo's own light.
 function surface({ w, h, shirtMask, shirt, shirtLight: light, core1, hem }) {
   const n = w * h, row = new Float32Array(h).fill(NaN), left = new Float32Array(h), right = new Float32Array(h);
@@ -224,7 +227,7 @@ function surface({ w, h, shirtMask, shirt, shirtLight: light, core1, hem }) {
     slideX[i] = safe * unit * (24 * relief * 2 * jxy[i] / energy + clamp(slope[i] * 6, -14, 14));
     slideY[i] = safe * unit * 17 * relief * (0.25 + 0.75 * jyy[i] / energy);
   }
-  [slideX, slideY] = [slideX, slideY].map(field => calm(blur(field, w, h, Math.max(1, Math.round(w * 0.0065))), w, h));
+  [slideX, slideY] = [slideX, slideY].map(field => calm(blur(field.map(v => v * BEND), w, h, Math.max(1, Math.round(w * BEND_WIDTH))), w, h));
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
     const i = y * w + x; if (!shirt[i]) continue;
     const sx = slideX[i], sy = slideY[i];
@@ -253,7 +256,11 @@ const parse = hex => { if (!/^#[0-9a-f]{6}$/i.test(hex)) throw Error('Invalid co
 export const patterns = Object.freeze({
   solid: () => 0,
   stripes: (u, v, s, soft) => { const p = s.half * 1.12 * 2 / 3.3, d = Math.abs(((u / p) % 1 + 1.5) % 1 - 0.5) * p; return soft(p / 4 - d); },
-  hoops: (u, v, s, soft) => { const p = s.length / 4.5, d = Math.abs((v / p % 1 + 1.72) % 1 - 0.5) * p; return soft(p / 4 - d); },
+  // One band per sleeve and none behind the neck, so no thin leftovers show at cuffs, shoulders or collar.
+  hoops: (u, v, s, soft, part) => {
+    const p = s.length / 4.5, t = v / p;
+    return soft(p / 4 - (part ? Math.abs(t + 0.55) : t < -3.75 ? 1 : Math.abs((t % 1 + 1.72) % 1 - 0.5)) * p);
+  },
   halves: (u, v, s, soft, part) => part ? (part > 0 ? 1 : 0) : soft(u),
   sash: (u, v, s, soft, part) => part ? 0 : soft(s.half * 0.3 - Math.abs(v + s.length * 0.5 - u * 1.15) * 0.66)
 });
@@ -266,13 +273,17 @@ export function renderKit(photo, { pattern = 'solid', primary, secondary = prima
   const pantsLight = pants && luminance(...pants) / 255;
   const mixes = new Float32Array(w * h);
   for (let i = 0; i < w * h; i++) if (photo.shirt[i]) mixes[i] = draw(s.U[i], s.V[i], s, soft, s.part[i]);
-  // The pattern breaks at the shoulder seam; average across it so the join is not jagged.
-  const mixAt = i => [i - 1, i + 1].some(j => photo.shirt[j] && s.part[j] !== s.part[i])
-    ? (mixes[i] * 2 + (photo.shirt[i - 1] ? mixes[i - 1] : mixes[i]) + (photo.shirt[i + 1] ? mixes[i + 1] : mixes[i])) / 4 : mixes[i];
+  // The pattern breaks at the shoulder seam: blend the two sides by how much of the pixel each one covers.
+  for (let y = 0; y < s.pit + h * 0.04; y++) for (const seamAt of s.seam) {
+    const line = seamAt(y), x0 = Math.floor(line), row = y * w, a = row + x0 - 2, b = row + x0 + 3;
+    if (!photo.shirt[a] || !photo.shirt[b] || s.part[a] === s.part[b]) continue;
+    const from = mixes[a], to = mixes[b];
+    for (let x = x0 - 1; x <= x0 + 2; x++) { const t = smooth(-1.5, 1.5, x - line); mixes[row + x] = from * (1 - t) + to * t; }
+  }
   for (let i = 0; i < w * h; i++) {
     const a = photo.shirt[i], b = photo.shorts[i];
     if (!a && !(b && pants)) continue;
-    const mix = a ? mixAt(i) : 0, rest = clamp(1 - a - b), keep = photo.skinNear[i] > 1e-3 && rest < 0.98;
+    const mix = mixes[i], rest = clamp(1 - a - b), keep = photo.skinNear[i] > 1e-3 && rest < 0.98;
     // Shading: soft body light, rounder sides, and stronger folds than the washed-out white cloth shows.
     const shade = a ? clamp((s.base[i] / s.white) ** 1.25 * (0.72 + 0.28 * s.round[i]) * (1 + 2.1 * s.fold[i]), 0.1, 1.15) : 1;
     const gloss = a ? clamp(s.fold[i] * 2.2 + 0.1, 0, 0.5) * s.round[i] : 0;
