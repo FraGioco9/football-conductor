@@ -10,6 +10,7 @@
 .md-day-navigation .md-day-arrow{display:inline-grid;grid-template:1fr / 1fr;place-items:center;place-content:center;gap:0;flex:none;width:var(--fc-control-height-regular);padding:0}
 .md-field>[data-word]{cursor:default;user-select:none;-webkit-user-select:none}
 .md-controls .language-menu{width:max-content;min-width:100%;inset-inline-start:0;inset-inline-end:auto;max-width:min(19rem,90vw);max-height:16rem;overflow-y:auto}
+/* An open picker stays above its neighbours; the bars below set the page order. */
 .md-controls .md-field:has([aria-expanded="true"]){position:relative;z-index:50}
 .md-controls button:disabled{opacity:.5}
 #md-status{min-height:1.6em;margin:.6rem 0}#md-list{min-height:26rem}
@@ -20,7 +21,13 @@
 #md-list :is(a,button){scroll-margin-top:6rem}
 .md-group-toggle{align-self:center;flex:none;margin-inline-start:auto;display:inline-grid;place-items:center;width:2.25rem;height:2.25rem;margin-block:-.3rem;padding:0;border:0;border-radius:var(--fc-radius-control);background:transparent;color:var(--muted,currentColor);cursor:pointer}
 .md-group-toggle:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
+.md-group-toggle>.language-chevron{transition:transform .2s ease}
 .md-group-toggle[aria-expanded="true"]>.language-chevron{transform:rotate(180deg)}
+.md-group-rows{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:1fr;transition:grid-template-rows .2s ease,visibility .2s}
+.md-group-rows>div{min-width:0;min-height:0;overflow:hidden}
+/* Hidden rows leave the tab order and the accessibility tree too. */
+.md-group-rows.is-folded{grid-template-rows:0fr;visibility:hidden}
+@media(prefers-reduced-motion:reduce){.md-group-rows,.md-group-toggle>.language-chevron{transition:none}}
 #md-list a{color:inherit;text-decoration:none}#md-list :is(.md-team,.md-event,h2) a:hover{text-decoration:underline}
 /* The artwork sits inside a fixed, padded square at every breakpoint. SVG
    viewBoxes differ by country: never clip the original paths to the slot. */
@@ -44,7 +51,10 @@
  #md-list h2>.md-logo img,#md-list h2>.md-logo svg{width:20px;height:20px}}
 
 .matches-directory{container-type:inline-size}
-.md-filters{display:grid;grid-template-columns:9rem 15rem minmax(0,25rem);margin-block-end:.35rem}
+/* Below the sticky day bar, so the filters and their menus scroll underneath it.
+   Only a menu that opens upwards has to cover the bar. */
+.md-filters{position:relative;z-index:9;display:grid;grid-template-columns:9rem 15rem minmax(0,25rem);margin-block-end:.35rem}
+.md-filters:has(.language-menu[data-menu-placement="above"]:not([hidden])){z-index:11}
 /* The day stays reachable while a long day scrolls underneath. */
 .md-day-bar{position:sticky;top:0;z-index:10;margin-block:.35rem;padding-block:.4rem;background:var(--background)}
 .md-day-bar [data-word]{white-space:nowrap}

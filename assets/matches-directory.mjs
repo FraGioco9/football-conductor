@@ -11,6 +11,8 @@ const existing=mountedMatches.get(root);if(existing)return existing;
 const lifetime=new AbortController(),signal=lifetime.signal;
 const active=()=>!signal.aborted&&location.pathname.replace(/\/+$/,'')==='/matches';
 const el=id=>root.querySelector('#md-'+id);
+// On double days international cups play before the domestic leagues.
+const playingOrder=ids=>[...ids].sort((a,b)=>b.id.startsWith('int-')-a.id.startsWith('int-'));
 const countries=['IT','ENG','ES','DE','FR','PT','NL','BR','int'];
 const competitions=countries.flatMap(c=>[1,2].map(n=>matchPublicContext({competitionId:c+'-'+n}).competitions[0]));
 const competitionIds=new Set(competitions.map(c=>c.id));
@@ -248,10 +250,10 @@ const chevron='<svg class="language-chevron" viewBox="0 0 20 20" width="16" heig
 function groupToggle(body,key,label,forceOpen){
  const button=node('button',null,'md-group-toggle');
  button.type='button';button.innerHTML=chevron;button.setAttribute('aria-label',label);
- const show=open=>{body.hidden=!open;button.setAttribute('aria-expanded',String(open))};
+ const show=open=>{body.classList.toggle('is-folded',!open);button.setAttribute('aria-expanded',String(open))};
  show(forceOpen||!collapsed.has(key));
  button.onclick=()=>{
-  const open=body.hidden;
+  const open=body.classList.contains('is-folded');
   if(open)collapsed.delete(key);else collapsed.add(key);
   show(open);
  };
@@ -298,7 +300,7 @@ function render(){
  const needle=fold(s.q);
  // One score width per day keeps every row aligned when a shootout needs more room.
  list.classList.toggle('md-has-shootout',rows.some(f=>f.result?.penalties));
- for(const c of s.ids){
+ for(const c of playingOrder(s.ids)){
   if(s.competition&&c.id!==s.competition)continue;
   const filtered=rows.filter(f=>f.competitionId===c.id&&(!needle||[f.homeClubId,f.awayClubId].some(id=>searchNames.get(id)?.includes(needle))));
   if(!filtered.length)continue;
@@ -319,8 +321,8 @@ function render(){
    const phaseLabel=node('small',caption);
    if(leg!=null&&!(round==='final'&&fixtures.every(f=>f.leg===1)))phaseLabel.append(node('span',' · '+words.leg+' '+leg,'md-leg'));
    if(fixtures.every(f=>f.neutral))phaseLabel.append(node('span',' · '+words.neutral,'md-leg'));
-   const body=node('div',null,'md-group-rows');
-   body.append(...fixtures.map(fixture));
+   const body=node('div',null,'md-group-rows'),content=node('div');
+   content.append(...fixtures.map(fixture));body.append(content);
    const toggle=groupToggle(body,c.id+':'+headingIndex,c.name+' '+caption,Boolean(needle||s.competition));
    heading.append(competitionLogo(c,headingIndex++),link(href,c.name),phaseLabel,toggle);
    heading.addEventListener('click',event=>{if(!event.target.closest('a,button')&&!window.getSelection()?.toString())toggle.click()});

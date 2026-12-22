@@ -197,8 +197,8 @@ export async function verifyMatchesDirectory(browser){
   await page.getByText('No matches on this day.').waitFor();
   assert(await page.locator('#md-current').isEnabled());
   await page.locator('#md-next').click();await match.waitFor();
-  const headingDesktop=['Round 2','Playoffs · Leg 1','Playoffs · Leg 2','Playoffs · Leg 1','Quarter-finals · Leg 1','Quarter-finals · Leg 2','Semi-finals · Leg 1','Semi-finals · Leg 2','Final · Neutral venue'];
-  const headingMobile=['Round 2','Playoffs','Playoffs','Playoffs','Quarter-finals','Quarter-finals','Semi-finals','Semi-finals','Final'];
+  const headingDesktop=['Quarter-finals · Leg 1','Quarter-finals · Leg 2','Semi-finals · Leg 1','Semi-finals · Leg 2','Final · Neutral venue','Round 2','Playoffs · Leg 1','Playoffs · Leg 2','Playoffs · Leg 1'];
+  const headingMobile=['Quarter-finals','Quarter-finals','Semi-finals','Semi-finals','Final','Round 2','Playoffs','Playoffs','Playoffs'];
   assert.deepEqual(await page.locator('#md-list h2 small').allInnerTexts(),headingDesktop,'two-leg knockout headers retain leg labels but a single-leg final does not');
   await verifyHeadingBaselines(1440);
   const deepLinks=await page.locator('#md-list h2 a').evaluateAll(links=>links.map(a=>{
@@ -206,15 +206,15 @@ export async function verifyMatchesDirectory(browser){
    return [url.pathname,url.searchParams.get('season'),url.searchParams.get('matchday')];
   }));
   assert.deepEqual(deepLinks,[
+   ['/competitions/int-1/fixtures','1','quarterfinals'],
+   ['/competitions/int-1/fixtures','1','quarterfinals'],
+   ['/competitions/int-1/fixtures','1','semifinals'],
+   ['/competitions/int-1/fixtures','1','semifinals'],
+   ['/competitions/int-1/fixtures','1','final'],
    ['/competitions/it-1/fixtures','1','2'],
    ['/competitions/it-2/fixtures','1','playoffs'],
    ['/competitions/it-2/fixtures','1','playoffs'],
-   ['/competitions/it-2/fixtures','1','playoffs'],
-   ['/competitions/int-1/fixtures','1','quarterfinals'],
-   ['/competitions/int-1/fixtures','1','quarterfinals'],
-   ['/competitions/int-1/fixtures','1','semifinals'],
-   ['/competitions/int-1/fixtures','1','semifinals'],
-   ['/competitions/int-1/fixtures','1','final']
+   ['/competitions/it-2/fixtures','1','playoffs']
   ],'competition links use the public fixture-picker tokens for every knockout stage');
   const playoffPairs=[[8,9],[5,12],[6,11],[7,10]];
   for(const [higher,lower] of playoffPairs){
@@ -264,7 +264,7 @@ export async function verifyMatchesDirectory(browser){
   assert(!/playoff (89|512|611|710)\b/i.test(await page.locator('#md-list').innerText()),'never display encoded tie IDs');
   assert(!/\b(?:p512|p611|p710|p89|q[1-4]|s[1-2]|semi36|semi45)\b/i.test(await page.locator('#md-list').innerText()),'all bracket IDs are presentation-only and never shown');
   assert.equal(await page.locator('#md-list [title]').count(),0,'no tooltips on unresolved participants or fixture details');
-  const scoreLink=page.locator('#md-list a.md-score').first();
+  const scoreLink=page.locator('#md-list a.md-score[href="/matches/18"]');
   await scoreLink.focus();
   assert(await scoreLink.evaluate(a=>a===document.activeElement),'match detail remains keyboard-focusable');
   assert.equal(await scoreLink.getAttribute('aria-label'),'AC Meneghina — US Capitolina','score link has both club names for screen readers');
@@ -318,8 +318,8 @@ export async function verifyMatchesDirectory(browser){
   await page.locator('#md-list .md-team-label[aria-label="Winner of playoff 8 vs 9"]').first().waitFor();
   assert.equal(await page.locator('#md-list .md-row small').filter({hasText:/Leg [12]/}).count(),0,'do not repeat Leg per fixture');
   const href=new URL(await page.locator('#md-list h2 a').first().getAttribute('href'),page.url());
-  assert.equal(href.pathname,'/competitions/it-1/fixtures');
-  assert.equal(href.searchParams.get('matchday'),'2');
+  assert.equal(href.pathname,'/competitions/int-1/fixtures');
+  assert.equal(href.searchParams.get('matchday'),'quarterfinals');
   assert.equal(href.searchParams.get('season'),'1');
   await page.goBack();await page.getByText('No matches on this day.').waitFor();
   await page.goForward();await match.waitFor();
@@ -341,10 +341,10 @@ export async function verifyMatchesDirectory(browser){
   await page.locator('#md-list h2 a').nth(8).waitFor();
   const matchesDirectoryUrl=page.url();
   const navigationCases=[
-   {index:0,id:'it-1',round:2},
-   {index:1,id:'it-2',round:'playoffs'},
-   {index:4,id:'int-1',round:'quarterfinals:1'},
-   {index:8,id:'int-1',round:'final:1'}
+   {index:5,id:'it-1',round:2},
+   {index:6,id:'it-2',round:'playoffs'},
+   {index:0,id:'int-1',round:'quarterfinals:1'},
+   {index:4,id:'int-1',round:'final:1'}
   ];
   for(const target of navigationCases){
    await page.locator('#md-list h2 a').nth(target.index).click();
@@ -510,19 +510,67 @@ export async function verifyMatchesDirectory(browser){
   // A folded group stays folded after a language change; the day bar stays in reach.
   const group=dense.locator('#md-list section:has(h2 a[href^="/competitions/br-1/"])'),fold=group.locator('.md-group-toggle');
   assert.equal(await fold.getAttribute('aria-expanded'),'true');
+  const groupRows=group.locator('.md-group-rows'),openHeight=(await groupRows.boundingBox()).height;
+  assert.match(await groupRows.evaluate(n=>getComputedStyle(n).transitionProperty),/grid-template-rows/,'folding is animated');
   await fold.click();
+  await dense.waitForFunction(n=>n.getBoundingClientRect().height===0&&getComputedStyle(n).visibility==='hidden',await groupRows.elementHandle());
   assert.equal(await group.locator('.md-row:visible').count(),0);
   await dense.evaluate(()=>{document.documentElement.lang='it'});
   await dense.waitForFunction(()=>document.querySelector('#md-title').textContent==='Partite');
   assert.equal(await fold.getAttribute('aria-expanded'),'false');
   assert.equal(await group.locator('.md-row:visible').count(),0);
   await group.locator('h2').click({position:{x:600,y:10}});
+  await dense.waitForFunction(([n,height])=>Math.abs(n.getBoundingClientRect().height-height)<1,[await groupRows.elementHandle(),openHeight]);
   assert.equal(await group.locator('.md-row:visible').count(),8,'the empty heading area also unfolds the group');
+  await dense.emulateMedia({reducedMotion:'reduce'});
+  assert.equal(await groupRows.evaluate(n=>getComputedStyle(n).transitionProperty),'none','reduced motion folds at once');
+  await dense.emulateMedia({reducedMotion:null});
   await dense.evaluate(()=>{document.documentElement.lang='en'});
   await dense.locator('.fc-shell-content-scroll').evaluate(n=>{n.scrollTop=n.scrollHeight});
   const [scroller,dayBar]=await Promise.all(['.fc-shell-content-scroll','.md-day-bar'].map(q=>dense.locator(q).boundingBox()));
   assert(dayBar.y>=scroller.y-1&&dayBar.y<scroller.y+30,'day navigation stays visible at the end of a long day');
   assert.equal(await dense.locator('#md-list .md-row').last().count(),1,'last fixture survives scrolling');
+  // Every point of the topmost layer must belong to it: open menus over the filters, filters under the day bar.
+  const covered=selector=>dense.locator(selector).evaluate(n=>{
+   const r=n.getBoundingClientRect(),hits=[];
+   for(let x=.04;x<.97;x+=.08)for(const y of [.1,.3,.5,.7,.9]){
+    const hit=document.elementFromPoint(r.x+r.width*x,r.y+r.height*y);
+    if(!n.contains(hit))hits.push(hit?.id||hit?.className||hit?.tagName);
+   }
+   return hits;
+  });
+  for(const width of [320,390,768,1440]){
+   await dense.setViewportSize({width,height:800});
+   const scroller=dense.locator('.fc-shell-content-scroll');
+   await scroller.evaluate(n=>{n.scrollTop=0});
+   await openFilters(dense);
+   for(const id of ['day','country','competition']){
+    await dense.locator('#md-'+id).click();
+    assert.deepEqual(await covered('#md-'+id+'-menu'),[],id+' menu is never covered '+width);
+    await dense.keyboard.press('Escape');
+   }
+   for(const id of ['country','competition']){
+    // Bring the filters halfway behind the day bar, closed and then with a menu open.
+    await scroller.evaluate(n=>{
+     const bar=n.querySelector('.md-day-bar').getBoundingClientRect(),field=n.querySelector('#md-country').getBoundingClientRect();
+     n.scrollTop=0;n.scrollTop=field.y+field.height/2-n.getBoundingClientRect().y-bar.height;
+    });
+    assert.deepEqual(await covered('.md-day-bar'),[],'filters scroll underneath the day bar '+width);
+    await scroller.evaluate(n=>{n.scrollTop=0});
+    await dense.locator('#md-'+id).click();
+    await scroller.evaluate(n=>{n.scrollTop=n.querySelector('.md-filters').getBoundingClientRect().y-n.getBoundingClientRect().y-20});
+    assert.deepEqual(await covered('.md-day-bar'),[],'an open '+id+' menu scrolls underneath the day bar '+width);
+    await scroller.evaluate(n=>{n.scrollTop=0});
+    await dense.keyboard.press('Escape');
+   }
+  }
+  // A short window opens the filter menus upwards, over the day bar.
+  await dense.setViewportSize({width:1440,height:360});
+  await dense.locator('#md-country').click();
+  if(await dense.locator('#md-country-menu').getAttribute('data-menu-placement')==='above')
+   assert.deepEqual(await covered('#md-country-menu'),[],'an upward menu covers the day bar');
+  await dense.keyboard.press('Escape');
+  await dense.setViewportSize({width:1440,height:800});
   await dense.locator('#md-country').click();
   await dense.locator('#md-country-menu [data-menu-value="BR"]').click();
   assert.equal(await dense.locator('#md-list .md-row').count(),16,'country filtering stays local');
@@ -534,9 +582,13 @@ export async function verifyMatchesDirectory(browser){
   // Shootouts and extra time are readable on the score itself, on aligned columns.
   denseFixtures[5].result={homeGoals:0,awayGoals:0,extraTime:true,penalties:{home:5,away:6}};
   denseFixtures[6].result={homeGoals:2,awayGoals:1,extraTime:true};
+  // On a double day the cups play first, although the payload lists them last.
+  for(const [i,competitionId] of ['int-1','int-2'].entries())denseFixtures.push({...denseFixtures[0],matchId:String(2000+i),competitionId});
   await dense.reload({waitUntil:'domcontentloaded'});
   const shootout=dense.locator('.md-score[href="/matches/1005"]'),extra=dense.locator('.md-score[href="/matches/1006"]');
   await shootout.waitFor();
+  assert.deepEqual((await dense.locator('#md-list h2>a').evaluateAll(links=>links.map(a=>a.getAttribute('href').split('/')[2]))),
+   ['int-1','int-2',...scopes.map(id=>id.toLowerCase())],'international cups come before the domestic leagues');
   assert.equal(await shootout.textContent(),'0 (5) – (6) 0');
   assert.match(await shootout.getAttribute('aria-label'),/ 0 – 0 /);
   assert.match(await shootout.getAttribute('aria-description'),/Penalties 5 – 6/);
