@@ -1074,11 +1074,12 @@ test('#822 Contract salary shows effective and actually paid amounts in all loca
  const labels={en:['Salary per season','Paid this season'],it:['Ingaggio per stagione','Pagato in stagione'],de:['Gehalt pro Saison','Diese Saison gezahlt'],es:['Salario por temporada','Pagado esta temporada'],fr:['Salaire par saison','Payé cette saison']};
  for(const [locale,expected] of Object.entries(labels)){
   const words=contractCopies[locale].split('|');
-  assert.equal(words.length,25);
-  assert.equal(words[contractKeys.indexOf('currentSalary')+3],expected[0]);
-  assert.equal(words[contractKeys.indexOf('paid')+3],expected[1]);
+  assert.equal(words.length,21);
+  assert.equal(words[contractKeys.indexOf('currentSalary')+2],expected[0]);
+  assert.equal(words[contractKeys.indexOf('paid')+2],expected[1]);
   assert.equal(contractKeys.includes('signedSalary'),false);
   assert.equal(contractKeys.includes('earned'),false);
+  assert.equal(contractKeys.includes('agent'),false);
  }
  const salaryLines=js.split('\n').filter(line=>line.includes('values.currentSalary=')||line.includes('values.paid=')).join('\n');
  const values=runInNewContext(salaryLines+'\nvalues',{values:{},c:{salaryPerSeasonCc:40,paidThisSeasonCc:15},money:n=>n});
@@ -1093,8 +1094,8 @@ test('#822 signed pending contracts use a concise localized start status',()=>{
  const start=js.indexOf(' const contractCopies='),end=js.indexOf(' const contractInteger=',start);
  const {contractCopies}=runInNewContext(js.slice(start,end)+'\n({contractCopies})');
  const expected={"en":"Pending start","it":"In attesa di decorrenza","de":"Beginn ausstehend","es":"Pendiente de inicio","fr":"En attente de début"};
- for(const [locale,label] of Object.entries(expected))assert.equal(contractCopies[locale].split('|')[14],label);
- assert.match(js,/signed_pending:w\[14\]/);
+ for(const [locale,label] of Object.entries(expected))assert.equal(contractCopies[locale].split('|')[12],label);
+ assert.match(js,/signed_pending:w\[12\]/);
 });
 
 
