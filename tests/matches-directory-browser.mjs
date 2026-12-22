@@ -526,6 +526,28 @@ export async function verifyMatchesDirectory(browser){
   assert.equal(await groupRows.evaluate(n=>getComputedStyle(n).transitionProperty),'none','reduced motion folds at once');
   await dense.emulateMedia({reducedMotion:null});
   await dense.evaluate(()=>{document.documentElement.lang='en'});
+  // One button folds or unfolds every competition and follows the single headings.
+  const foldAll=dense.locator('#md-fold-all'),openGroups=()=>dense.locator('.md-group-toggle[aria-expanded="true"]').count();
+  assert.equal((await foldAll.textContent()).trim(),'Collapse all');
+  await foldAll.click();
+  assert.equal(await openGroups(),0);
+  assert.equal((await foldAll.textContent()).trim(),'Expand all');
+  await dense.waitForFunction(()=>[...document.querySelectorAll('.md-group-rows')].every(n=>n.getBoundingClientRect().height===0));
+  await fold.click();
+  assert.equal((await foldAll.textContent()).trim(),'Collapse all','one open competition can be closed again');
+  await foldAll.click();
+  await dense.evaluate(()=>{document.documentElement.lang='it'});
+  await dense.waitForFunction(()=>document.querySelector('#md-fold-all').textContent.trim()==='Apri tutte');
+  assert.equal(await openGroups(),0,'folded competitions survive a language change');
+  await dense.locator('#md-q').fill('Charqueadas');
+  await dense.waitForFunction(()=>document.querySelector('#md-fold-all').hidden);
+  assert.equal(await dense.locator('#md-list .md-row:visible').count(),128,'a search always opens its results');
+  await dense.locator('#md-q').fill('');
+  await dense.waitForFunction(()=>!document.querySelector('#md-fold-all').hidden);
+  await dense.evaluate(()=>{document.documentElement.lang='en'});
+  await foldAll.click();
+  assert.equal(await openGroups(),16);
+  await dense.waitForFunction(([n,height])=>Math.abs(n.getBoundingClientRect().height-height)<1,[await groupRows.elementHandle(),openHeight]);
   await dense.locator('.fc-shell-content-scroll').evaluate(n=>{n.scrollTop=n.scrollHeight});
   const [scroller,dayBar]=await Promise.all(['.fc-shell-content-scroll','.md-day-bar'].map(q=>dense.locator(q).boundingBox()));
   assert(dayBar.y>=scroller.y-1&&dayBar.y<scroller.y+30,'day navigation stays visible at the end of a long day');

@@ -22,13 +22,13 @@ const fold=value=>value.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().tri
 // Search accepts both the full and the compact club name shown on small screens.
 const searchNames=new Map([...teams].map(([id,c])=>[id,fold(c.primaryName+'\n'+c.compactName)]));
 const vocabulary={
- en:'Matches|Season|Sporting day|Current day|Country|Competition|Search team|All|International|England|Previous day|Next day|No matches on this day.|No matching fixtures.|Fixtures have not been published.|Publication in progress.|The world has not started.|Matches unavailable.|Retry|To be confirmed|Rank|Round|Leg|Neutral venue|League|Playoffs|Playout|Quarter-finals|Semi-finals|Final|Winner of playoff|Winner|Winner of semifinal|Winner of quarter-final|QF|SF|Filters|Penalties|After extra time|AET',
- it:'Partite|Stagione|Giorno sportivo|Giorno corrente|Paese|Competizione|Cerca squadra|Tutti|Internazionale|Inghilterra|Giorno precedente|Giorno successivo|Nessuna partita in questo giorno.|Nessuna partita corrispondente.|Incontri non ancora pubblicati.|Pubblicazione in corso.|Il mondo non è ancora iniziato.|Partite non disponibili.|Riprova|Da definire|Posizione|Turno|Gara|Campo neutro|Campionato|Playoff|Playout|Quarti di finale|Semifinali|Finale|Vincente playoff|Vincente|Vincente semifinale|Vincente quarto di finale|QF|SF|Filtri|Rigori|Dopo i supplementari|d.t.s.',
- de:'Spiele|Saison|Spieltag|Aktueller Tag|Land|Wettbewerb|Team suchen|Alle|International|England|Vorheriger Tag|Nächster Tag|Keine Spiele an diesem Tag.|Keine passenden Spiele.|Spiele noch nicht veröffentlicht.|Veröffentlichung läuft.|Die Saison hat noch nicht begonnen.|Spiele nicht verfügbar.|Erneut versuchen|Noch offen|Rang|Runde|Spiel|Neutraler Platz|Liga|Playoffs|Playout|Viertelfinale|Halbfinale|Finale|Sieger aus Playoff|Sieger|Sieger des Halbfinals|Sieger des Viertelfinals|VF|HF|Filter|Elfmeterschießen|Nach Verlängerung|n. V.',
- es:'Partidos|Temporada|Día deportivo|Día actual|País|Competición|Buscar equipo|Todos|Internacional|Inglaterra|Día anterior|Día siguiente|No hay partidos este día.|Ningún partido coincide.|Partidos aún sin publicar.|Publicación en curso.|El mundo aún no ha comenzado.|Partidos no disponibles.|Reintentar|Por confirmar|Puesto|Ronda|Partido|Campo neutral|Liga|Playoffs|Permanencia|Cuartos de final|Semifinales|Final|Ganador del playoff|Ganador|Ganador de semifinal|Ganador de cuarto de final|CF|SF|Filtros|Penaltis|Tras la prórroga|t. pró.',
- fr:'Matchs|Saison|Journée sportive|Jour actuel|Pays|Compétition|Rechercher une équipe|Tous|International|Angleterre|Jour précédent|Jour suivant|Aucun match ce jour.|Aucun match correspondant.|Matchs pas encore publiés.|Publication en cours.|Le monde n’a pas encore démarré.|Matchs indisponibles.|Réessayer|À déterminer|Rang|Tour|Manche|Terrain neutre|Championnat|Barrages|Maintien|Quarts de finale|Demi-finales|Finale|Vainqueur du barrage|Vainqueur|Vainqueur de demi-finale|Vainqueur du quart de finale|QF|DF|Filtres|Tirs au but|Après prolongation|a. p.'
+ en:'Matches|Season|Sporting day|Current day|Country|Competition|Search team|All|International|England|Previous day|Next day|No matches on this day.|No matching fixtures.|Fixtures have not been published.|Publication in progress.|The world has not started.|Matches unavailable.|Retry|To be confirmed|Rank|Round|Leg|Neutral venue|League|Playoffs|Playout|Quarter-finals|Semi-finals|Final|Winner of playoff|Winner|Winner of semifinal|Winner of quarter-final|QF|SF|Filters|Penalties|After extra time|AET|Collapse all|Expand all',
+ it:'Partite|Stagione|Giorno sportivo|Giorno corrente|Paese|Competizione|Cerca squadra|Tutti|Internazionale|Inghilterra|Giorno precedente|Giorno successivo|Nessuna partita in questo giorno.|Nessuna partita corrispondente.|Incontri non ancora pubblicati.|Pubblicazione in corso.|Il mondo non è ancora iniziato.|Partite non disponibili.|Riprova|Da definire|Posizione|Turno|Gara|Campo neutro|Campionato|Playoff|Playout|Quarti di finale|Semifinali|Finale|Vincente playoff|Vincente|Vincente semifinale|Vincente quarto di finale|QF|SF|Filtri|Rigori|Dopo i supplementari|d.t.s.|Chiudi tutte|Apri tutte',
+ de:'Spiele|Saison|Spieltag|Aktueller Tag|Land|Wettbewerb|Team suchen|Alle|International|England|Vorheriger Tag|Nächster Tag|Keine Spiele an diesem Tag.|Keine passenden Spiele.|Spiele noch nicht veröffentlicht.|Veröffentlichung läuft.|Die Saison hat noch nicht begonnen.|Spiele nicht verfügbar.|Erneut versuchen|Noch offen|Rang|Runde|Spiel|Neutraler Platz|Liga|Playoffs|Playout|Viertelfinale|Halbfinale|Finale|Sieger aus Playoff|Sieger|Sieger des Halbfinals|Sieger des Viertelfinals|VF|HF|Filter|Elfmeterschießen|Nach Verlängerung|n. V.|Alle schließen|Alle öffnen',
+ es:'Partidos|Temporada|Día deportivo|Día actual|País|Competición|Buscar equipo|Todos|Internacional|Inglaterra|Día anterior|Día siguiente|No hay partidos este día.|Ningún partido coincide.|Partidos aún sin publicar.|Publicación en curso.|El mundo aún no ha comenzado.|Partidos no disponibles.|Reintentar|Por confirmar|Puesto|Ronda|Partido|Campo neutral|Liga|Playoffs|Permanencia|Cuartos de final|Semifinales|Final|Ganador del playoff|Ganador|Ganador de semifinal|Ganador de cuarto de final|CF|SF|Filtros|Penaltis|Tras la prórroga|t. pró.|Cerrar todas|Abrir todas',
+ fr:'Matchs|Saison|Journée sportive|Jour actuel|Pays|Compétition|Rechercher une équipe|Tous|International|Angleterre|Jour précédent|Jour suivant|Aucun match ce jour.|Aucun match correspondant.|Matchs pas encore publiés.|Publication en cours.|Le monde n’a pas encore démarré.|Matchs indisponibles.|Réessayer|À déterminer|Rang|Tour|Manche|Terrain neutre|Championnat|Barrages|Maintien|Quarts de finale|Demi-finales|Finale|Vainqueur du barrage|Vainqueur|Vainqueur de demi-finale|Vainqueur du quart de finale|QF|DF|Filtres|Tirs au but|Après prolongation|a. p.|Tout fermer|Tout ouvrir'
 };
-const keys='title season day current country competition search all international england prev next empty filtered unpublished partial zero unavailable retry tbd rank round leg neutral league playoffs playout quarterfinals semifinals final playoffWinner playoffSlot semifinalWinner quarterfinalWinner quarterfinalShort semifinalShort filters penalties extraTime extraTimeShort'.split(' ');
+const keys='title season day current country competition search all international england prev next empty filtered unpublished partial zero unavailable retry tbd rank round leg neutral league playoffs playout quarterfinals semifinals final playoffWinner playoffSlot semifinalWinner quarterfinalWinner quarterfinalShort semifinalShort filters penalties extraTime extraTimeShort collapseAll expandAll'.split(' ');
 const eventVocabulary={
  en:{ownGoal:'Own goal',penaltySuffix:'P',ownGoalSuffix:'OG',goal:'Goal',penalty:'Penalty goal',red:'Red card',second:'Second yellow card',unknown:'Unknown player',missing:'Events not recorded',missingRed:'Red cards not recorded'},
  it:{ownGoal:'Autogol',penaltySuffix:'R',ownGoalSuffix:'AG',goal:'Gol',penalty:'Gol su rigore',red:'Cartellino rosso',second:'Secondo giallo',unknown:'Giocatore non registrato',missing:'Eventi non registrati',missingRed:'Espulsioni non registrate'},
@@ -40,6 +40,7 @@ const firstSeasonNotStarted={en:'Season 1 has not started.',it:'La stagione 1 no
 let words,locale,world=null,rows=[],state='loading',epoch=0,loaded='',pending='';
 let searchTimer=0;
 const collapsed=new Set(); // Group headings the reader folded; kept while the page stays mounted.
+let groupFolds=[]; // Fold setters of the competitions currently on the page.
 let dayCache=new Map(),cacheWorld=null,devSlotsPromise=null;
 const debugMode=()=>window.fcDevPreviewMode===true&&window.fcDebugEnabled===true;
 function node(tag,text,className){
@@ -251,13 +252,18 @@ function groupToggle(body,key,label,forceOpen){
  const button=node('button',null,'md-group-toggle');
  button.type='button';button.innerHTML=chevron;button.setAttribute('aria-label',label);
  const show=open=>{body.classList.toggle('is-folded',!open);button.setAttribute('aria-expanded',String(open))};
+ const isOpen=()=>!body.classList.contains('is-folded');
+ const setOpen=open=>{if(open)collapsed.delete(key);else collapsed.add(key);show(open)};
  show(forceOpen||!collapsed.has(key));
- button.onclick=()=>{
-  const open=body.classList.contains('is-folded');
-  if(open)collapsed.delete(key);else collapsed.add(key);
-  show(open);
- };
+ button.onclick=()=>{setOpen(!isOpen());syncFoldAll()};
+ groupFolds.push({isOpen,setOpen});
  return button;
+}
+// One open competition is enough for the shared button to offer closing them all.
+function syncFoldAll(){
+ const button=el('fold-all'),anyOpen=groupFolds.some(fold=>fold.isOpen());
+ button.firstElementChild.textContent=anyOpen?words.collapseAll:words.expandAll;
+ button.classList.toggle('is-open',anyOpen);
 }
 function showFilters(open){
  root.toggleAttribute('data-filters-open',open);
@@ -295,6 +301,7 @@ function render(){
  list.setAttribute('aria-busy',String(state==='loading'));
  if(state==='loading'){list.replaceChildren();status.textContent='';return}
  list.replaceChildren();status.textContent='';
+ groupFolds=[];el('fold-all').hidden=true;
  if(state==='error'){const retry=node('button',words.retry);retry.onclick=()=>start();status.append(words.unavailable+' ',retry);return}
  if(['zero','unpublished','unavailable'].includes(state)){status.textContent=compact?firstSeasonNotStarted[locale]:words[state];return}
  const needle=fold(s.q);
@@ -329,6 +336,8 @@ function render(){
    group.append(heading,body);list.append(group);
   }
  }
+ // A search or a chosen competition keeps its results open, so there is nothing to fold together.
+ el('fold-all').hidden=groupFolds.length<2||Boolean(needle||s.competition);syncFoldAll();
  if(state==='partial')status.textContent=words.partial;
  if(!list.childElementCount&&(state!=='partial'||s.country||s.q||s.competition))
   status.append(' '+(s.country||s.q||s.competition?words.filtered:words.empty));
@@ -501,6 +510,11 @@ window.addEventListener('pointermove',event=>{
 },{passive:true,signal});
 el('q').oninput=()=>{clearTimeout(searchTimer);searchTimer=setTimeout(()=>updateURL({},true),150)};
 el('filter-toggle').onclick=()=>showFilters(!root.hasAttribute('data-filters-open'));
+el('fold-all').onclick=()=>{
+ const open=!groupFolds.some(fold=>fold.isOpen());
+ for(const fold of groupFolds)fold.setOpen(open);
+ syncFoldAll();
+};
 el('prev').onclick=()=>updateURL({day:selection().day-1});
 el('next').onclick=()=>updateURL({day:selection().day+1});
 el('current').onclick=el('current-compact').onclick=()=>updateURL({season:'',day:''});
@@ -519,7 +533,7 @@ function dispose(){
  menus.clear();
  clearTimeout(searchTimer);showFilters(false);
  el('q').oninput=null;
- for(const id of ['prev','next','current','current-compact','filter-toggle'])el(id).onclick=null;
+ for(const id of ['prev','next','current','current-compact','filter-toggle','fold-all'])el(id).onclick=null;
  delete root.dataset.matchesInauguralEmpty;
  mountedMatches.delete(root);
 }

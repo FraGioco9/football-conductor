@@ -20,14 +20,16 @@
 #md-list section+section{margin-top:.25rem}
 #md-list :is(a,button){scroll-margin-top:6rem}
 .md-group-toggle{align-self:center;flex:none;margin-inline-start:auto;display:inline-grid;place-items:center;width:2.25rem;height:2.25rem;margin-block:-.3rem;padding:0;border:0;border-radius:var(--fc-radius-control);background:transparent;color:var(--muted,currentColor);cursor:pointer}
-.md-group-toggle:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
-.md-group-toggle>.language-chevron{transition:transform .2s ease}
-.md-group-toggle[aria-expanded="true"]>.language-chevron{transform:rotate(180deg)}
+.md-fold-all:not([hidden]){display:flex;align-items:center;gap:.4rem;width:max-content;min-height:2.25rem;margin-inline:auto .35rem;padding:0 10px;border:0;border-radius:var(--fc-radius-control);background:transparent;color:var(--muted,currentColor);font:inherit;font-size:.8rem;cursor:pointer}
+@media(hover:hover) and (pointer:fine){.md-fold-all:hover{color:var(--text,currentColor)}}
+:is(.md-group-toggle,.md-fold-all):focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
+:is(.md-group-toggle,.md-fold-all)>.language-chevron{transition:transform .2s ease}
+:is(.md-group-toggle[aria-expanded="true"],.md-fold-all.is-open)>.language-chevron{transform:rotate(180deg)}
 .md-group-rows{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:1fr;transition:grid-template-rows .2s ease,visibility .2s}
 .md-group-rows>div{min-width:0;min-height:0;overflow:hidden}
 /* Hidden rows leave the tab order and the accessibility tree too. */
 .md-group-rows.is-folded{grid-template-rows:0fr;visibility:hidden}
-@media(prefers-reduced-motion:reduce){.md-group-rows,.md-group-toggle>.language-chevron{transition:none}}
+@media(prefers-reduced-motion:reduce){.md-group-rows,:is(.md-group-toggle,.md-fold-all)>.language-chevron{transition:none}}
 #md-list a{color:inherit;text-decoration:none}#md-list :is(.md-team,.md-event,h2) a:hover{text-decoration:underline}
 /* The artwork sits inside a fixed, padded square at every breakpoint. SVG
    viewBoxes differ by country: never clip the original paths to the slot. */
@@ -87,6 +89,7 @@
  #md-list.md-has-shootout{--md-score-width:4.4rem}
  .md-row{--md-team-line-height:1.18em;--md-padding-start:6px;--md-padding-end:9px;font-size:.84rem;column-gap:.15rem;padding-inline:0}
  #md-list h2{padding-inline:0}
+ .md-fold-all:not([hidden]){margin-inline-end:0}
  .md-team{gap:.2rem}
  .md-filters{grid-template-columns:minmax(0,2fr) minmax(0,3fr)}
  .md-filters .md-search{grid-column:1/-1}
