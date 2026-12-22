@@ -5,6 +5,7 @@ import {simulateMatchV1,LINEUP_SIMULATOR_VERSION} from '../backend/src/temporary
 
 import {planRecordedMatchTimelineV2,MATCH_EVENT_MODEL_VERSION} from '../backend/src/match-recorded-events-v1.mjs';
 import {validateRecordedMatchTimelineV1} from '../backend/src/match-event-validation-v1.mjs';
+import {frozenMatchPlayerStatistics} from '../backend/src/match-player-statistics.mjs';
 import {projectDirectoryEvents} from '../backend/src/match-directory-events.mjs';
 
 export const DEBUG_MATCH_DATASET_VERSION='debug-match-dataset-v3';
@@ -50,6 +51,7 @@ export async function simulateDebugMatch({datasetSeed,season,competitionId,fixtu
  validateRecordedMatchTimelineV1(enriched);
  return {
   eventSummary:projectDirectoryEvents(enriched),
+  recordedTimeline:timeline.events,playerStatistics:frozenMatchPlayerStatistics(enriched),
   source:'debug',datasetVersion:DEBUG_MATCH_DATASET_VERSION,
   simulatorVersion:LINEUP_SIMULATOR_VERSION,season,competitionId,fixtureId,
   matchKey,sourceSeedHash:result.sourceSeedHash,homeClubId,awayClubId,

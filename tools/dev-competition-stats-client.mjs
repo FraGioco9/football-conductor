@@ -1,5 +1,4 @@
-import {readPreviewProgress,previewSeasonMatchdays,competitionModel,createPreviewClubSummary,createPreviewClubHistory,readPreviewClubProgress,createPreviewClubFixtures,previewClubCups} from "./dev-standings-preview-data.mjs";
-import {aggregatePreviewStats} from "./stats-data.mjs";
+import {readPreviewProgress,previewSeasonMatchdays,competitionModel,createPreviewClubSummary,createPreviewClubHistory,readPreviewClubProgress,createPreviewClubFixtures,previewClubCups,readDebugCompetitionStatistics,readDebugMatchProgress} from "./dev-standings-preview-data.mjs";
 
 async function startClubSummary(){
 const enabled=()=>{try{return window.fcDebugEnabled===true&&sessionStorage.getItem('football-conductor:standings-dev-preview')==='on'}catch{return false}};
@@ -26,14 +25,16 @@ async function refresh(){
   const data=await catalogue;
   if(version!==revision||!enabled()||identity!==JSON.stringify([location.pathname,viewedSeason(),readPreviewClubProgress(sessionStorage),Number(sessionStorage.getItem('football-conductor:calendar-dev-world-day'))||1]))return;
   const division=data.divisions.find(d=>d.countryId===route.countryId&&d.clubs.some(c=>c.clubId===route.clubId));
-  const summary=division?createPreviewClubSummary(division,route.clubId,progress):null;
+  const selected=viewedSeason();
+  const summaryProgress=selected>=1&&selected<progress.season?{season:selected,matchdays:33}:progress;
+  const summary=division&&selected<=progress.season?createPreviewClubSummary(division,route.clubId,summaryProgress):null;
   const history=division?createPreviewClubHistory(division,route.clubId,progress,{manifest:data,day}):null;
   if(version!==revision||!enabled()||identity!==JSON.stringify([location.pathname,viewedSeason(),readPreviewClubProgress(sessionStorage),Number(sessionStorage.getItem('football-conductor:calendar-dev-world-day'))||1]))return;
-  if(summary)summary.international=previewClubCups(data,route.countryId+'-'+route.clubId,progress.season,day);
+  if(summary)summary.international=previewClubCups(data,route.countryId+'-'+route.clubId,summary.season,summary.season<progress.season?56:day);
   publish(summary);
   const clock=window.fcWorldState?.get?.();
   publishHistory(history?{...history,worldDay:clock?.source==='dev'?clock.current?.day:null}:null);
-  publishFixtures(division?createPreviewClubFixtures(division,route.clubId,progress,viewedSeason(),clock?.source==='dev'?clock.current?.day:0):{source:'dev',clubKey:route.countryId+'-'+route.clubId,season:viewedSeason(),currentSeason:progress.season,day:clock?.current?.day,coverage:progress.season===0?'unstarted':'complete',rows:[],competitions:[],provenance:{kind:'fictional',sourceRef:'dev-fictional-preview',approved:false}});
+  publishFixtures(division?createPreviewClubFixtures(division,route.clubId,progress,viewedSeason(),clock?.source==='dev'?clock.current?.day:0,data):{source:'dev',clubKey:route.countryId+'-'+route.clubId,season:viewedSeason(),currentSeason:progress.season,day:clock?.current?.day,coverage:progress.season===0?'unstarted':'complete',rows:[],competitions:[],provenance:{kind:'fictional',sourceRef:'dev-fictional-preview',approved:false}});
  }catch{if(version===revision){publish(null);publishHistory(null);publishFixtures(null);}}
 }
 await new Promise(resolve=>{
@@ -70,12 +71,7 @@ function createStatsPreviewProvider(){
     !Array.isArray(data.results)||data.results.length!==days*definition.metrics.phases[league.id].matchesPerRound)return false;
   const finishStats=window.fcStandingsLoading?.beginView?.('stats')||(()=>{});
   try{
-  const aggregate=await aggregatePreviewStats({...division,rules:definition.rules},days,context.selectedSeason);
-  const statistics={
-   overview:{matchesPlayed:aggregate.overview.matchesPlayed,totalGoals:aggregate.overview.totalGoals,goalsPerMatch:aggregate.overview.goalsPerMatch},
-   teams:aggregate.teams.map(team=>({clubKey:definition.countryId+'-'+team.clubId,clubName:team.clubName,mp:team.mp,gf:team.gf,ga:team.ga,w:team.w,cs:team.cs,ppg:team.ppg,gd:team.gd,unbeatenStreak:team.unbeatenStreak})),
-   players:[]
-  };
+  const statistics=readDebugCompetitionStatistics(context.selectedSeason,definition.id,readDebugMatchProgress(sessionStorage));
   const current=window.fcCompetitionContext;
   if(destroyed||token!==epoch||!enabled()||current?.revision!==context.revision||current.selectedSeason!==context.selectedSeason||
     readPreviewProgress(sessionStorage).season===0||document.documentElement.dataset.fcDevCurrentSeason==='0')return false;

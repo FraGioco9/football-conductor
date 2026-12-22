@@ -719,3 +719,55 @@ test('NAV-PERSIST-01 Competition History disposal releases dialogs, listeners an
  assert.equal(portal.length,2);assert.equal(scroll.style.overflow,'hidden');assert.equal(focused.length,count);
  next();assert.equal(scroll.style.overflow,'auto');assert.equal(listeners.size,0);
 });
+
+ test('DEBUG-SEASON-02: Competition History restores both record groups and the archive',()=>{
+  const css=readFileSync(new URL('../assets/app.css',import.meta.url),'utf8');
+  assert.doesNotMatch(css,/#competition-panel-history #app-history-records,\s*#competition-panel-history \.app-history-dev-section:has\(>\.app-history-record-controls\)\{display:none!important\}/);
+  assert.match(client,/appendHistoryRecordSections\(records,panel,historyRecords\(seasons,played\),division.id\)/);
+  assert.match(client,/appendHistoryRecordSections\(records,panel,historyRecords\(completed,played,\{international:true\}\),cupPath\[1\]\)/);
+  assert.match(client,/root.append\(records,archive\)/);
+ });
+
+ test('DEBUG-SEASON-02: domestic standings publish the same progress and player statistics atomically',()=>{
+  const start=client.indexOf('const statistics=readDebugCompetitionStatistics(season,definition.id,');
+  assert.ok(start>=0);
+  const end=client.indexOf('},contextRevision);',start);
+  assert.ok(end>start);
+  const publisher=client.slice(start,end);
+  assert.match(publisher,/\.\.\.progress/);
+  assert.match(publisher,/participants:division\.clubs,fixtures:fixtureData/);
+  assert.match(publisher,/statistics,status:"partial"/);
+  assert.doesNotMatch(publisher,/statistics:null/);
+ });
+
+test('DEBUG-SEASON-02: historical player rows are projections of the real progress-masked ledger',()=>{
+ const progress={season:2,day:56,matchdays:33};
+ const start=client.indexOf('function applyPreviewHistoryPlayers('),end=client.indexOf('function clearPreviewHistoryRoot(',start);
+ assert.ok(start>=0&&end>start);
+ let applied;
+ const window={fcHistoryPlayerRecords:{applyRecordSeasons:items=>{applied=items}}};
+ const apply=runInNewContext(client.slice(start,end)+';applyPreviewHistoryPlayers',{window});
+ for(const id of ['IT-1','int-1','int-2']){
+  const statistics=previewData.readDebugCompetitionStatistics(1,id,progress);
+  assert.ok(statistics.overview.matchesPlayed>0&&statistics.players.length>0);
+  apply([{season:1,teams:[],statistics}]);
+  assert.equal(applied[0].playerCoverage,true);
+  assert.equal(applied[0].players.length,statistics.players.length);
+  for(const row of applied[0].players){
+   const original=statistics.players.find(p=>p.playerId===row.playerId);
+   assert.equal(row.archivedName,original.name);
+   for(const field of ['goals','assists','yellowCards','redCards','appearances','minutes','mvpAwards'])assert.equal(row[field],original[field]);
+  }
+ }
+});
+
+test('DEBUG-SEASON-02: cup records preserve final winners and do not invent podiums or league-title margins',()=>{
+ const start=client.indexOf('function historyRecords('),end=client.indexOf('\nfunction historyNode',start);
+ const build=runInNewContext(client.slice(start,end)+';historyRecords',{});
+ const a={countryId:'IT',clubId:1,primaryName:'Winner'},b={countryId:'IT',clubId:2,primaryName:'Runner'};
+ const completed=[{season:1,rows:[{club:a,won:4,gf:8,ga:2,gd:6,pts:8},{club:b,won:5,gf:10,ga:3,gd:7,pts:15}]}];
+ const records=build(completed,completed,{international:true});
+ assert.equal(records.titles.value,1);assert.equal(records.titles.clubs[0].clubId,1);
+ assert.equal(records.podiums.value,null);assert.equal(records.margin.value,null);
+ assert.equal(records.attack.value,10);assert.equal(records.totalGoals.value,10);
+});

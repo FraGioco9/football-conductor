@@ -11,11 +11,11 @@
  const competitionIds=ids.flatMap(c=>[1,2].map(t=>c+'-'+t)).concat('int-1','int-2');
  const clubPattern=/^(?:IT|ENG|ES|DE|FR|PT|NL|BR)-(?:[1-9]|[1-3][0-9]|40)$/;
  const copy={
-  en:{debugUnstarted:'Debug is at Season 0. No completed seasons.',debugEmpty:'No completed Debug seasons yet. Advance to a later season or the final sporting day.',debugError:'Debug history is unavailable. No winners were substituted.',title:'World History',season:'Season',country:'Champion country',competition:'Competition',allSeasons:'All seasons',allCountries:'All countries',allCompetitions:'All competitions',unstarted:'The world has not started. No seasons have been completed.',empty:'No completed seasons are available yet.',filtered:'No champions match these filters.',error:'Verified history is unavailable. No results were substituted.',retry:'Retry',first:'First division',second:'Second division',sovereign:'Sovereign Cup',federation:'Federation Cup',countries:['Italy','England','Spain','Germany','France','Portugal','Netherlands','Brazil']},
-  de:{debugUnstarted:'Debug steht auf Saison 0. Keine abgeschlossenen Saisons.',debugEmpty:'Noch keine abgeschlossenen Debug-Saisons.',debugError:'Debug-Historie nicht verfügbar. Keine erfundenen Ersatzdaten.',title:'Weltgeschichte',season:'Saison',country:'Land des Meisters',competition:'Wettbewerb',allSeasons:'Alle Saisons',allCountries:'Alle Länder',allCompetitions:'Alle Wettbewerbe',unstarted:'Die Welt hat noch nicht begonnen. Es gibt keine abgeschlossenen Saisons.',empty:'Noch keine abgeschlossenen Saisons verfügbar.',filtered:'Keine Meister entsprechen diesen Filtern.',error:'Bestätigte Historie ist nicht verfügbar. Keine Ersatzresultate.',retry:'Erneut versuchen',first:'Erste Liga',second:'Zweite Liga',sovereign:'Sovereign Cup',federation:'Federation Cup',countries:['Italien','England','Spanien','Deutschland','Frankreich','Portugal','Niederlande','Brasilien']},
-  es:{debugUnstarted:'Debug está en la temporada 0. No hay temporadas completadas.',debugEmpty:'Todavía no hay temporadas Debug completadas.',debugError:'Historial Debug no disponible.',title:'Historia mundial',season:'Temporada',country:'País del campeón',competition:'Competición',allSeasons:'Todas las temporadas',allCountries:'Todos los países',allCompetitions:'Todas las competiciones',unstarted:'El mundo aún no ha comenzado. No hay temporadas completadas.',empty:'Todavía no hay temporadas completadas.',filtered:'Ningún campeón coincide con estos filtros.',error:'El historial verificado no está disponible. No se han sustituido resultados.',retry:'Reintentar',first:'Primera división',second:'Segunda división',sovereign:'Sovereign Cup',federation:'Federation Cup',countries:['Italia','Inglaterra','España','Alemania','Francia','Portugal','Países Bajos','Brasil']},
-  fr:{debugUnstarted:'Debug est à la saison 0. Aucune saison terminée.',debugEmpty:'Aucune saison Debug terminée pour le moment.',debugError:'Historique Debug indisponible.',title:'Histoire mondiale',season:'Saison',country:'Pays du champion',competition:'Compétition',allSeasons:'Toutes les saisons',allCountries:'Tous les pays',allCompetitions:'Toutes les compétitions',unstarted:'Le monde n’a pas encore commencé. Aucune saison terminée.',empty:'Aucune saison terminée disponible.',filtered:'Aucun champion ne correspond à ces filtres.',error:'Historique vérifié indisponible. Aucun résultat de substitution.',retry:'Réessayer',first:'Première division',second:'Deuxième division',sovereign:'Sovereign Cup',federation:'Federation Cup',countries:['Italie','Angleterre','Espagne','Allemagne','France','Portugal','Pays-Bas','Brésil']},
-  it:{debugUnstarted:'Debug è alla Stagione 0. Nessuna stagione completata.',debugEmpty:'Nessuna stagione Debug completata. Avanza alla stagione successiva o all’ultimo giorno sportivo.',debugError:'Storico Debug non disponibile. Nessun vincitore sostitutivo.',title:'Storia mondiale',season:'Stagione',country:'Paese del campione',competition:'Competizione',allSeasons:'Tutte le stagioni',allCountries:'Tutti i paesi',allCompetitions:'Tutte le competizioni',unstarted:'Il mondo non è ancora iniziato. Nessuna stagione completata.',empty:'Non ci sono ancora stagioni completate.',filtered:'Nessun campione corrisponde ai filtri.',error:'Archivio verificato non disponibile. Nessun risultato sostitutivo.',retry:'Riprova',first:'Prima divisione',second:'Seconda divisione',sovereign:'Sovereign Cup',federation:'Federation Cup',countries:['Italia','Inghilterra','Spagna','Germania','Francia','Portogallo','Paesi Bassi','Brasile']}
+  en:{title:'World History',season:'Season',country:'Champion country',competition:'Competition',allSeasons:'All seasons',allCountries:'All countries',allCompetitions:'All competitions',unstarted:'The world has not started. No seasons have been completed.',empty:'No completed seasons are available yet.',filtered:'No champions match these filters.',error:'Verified history is unavailable. No results were substituted.',retry:'Retry',first:'First division',second:'Second division',sovereign:'Sovereign Cup',federation:'Federation Cup',countries:['Italy','England','Spain','Germany','France','Portugal','Netherlands','Brazil']},
+  de:{title:'Weltgeschichte',season:'Saison',country:'Land des Meisters',competition:'Wettbewerb',allSeasons:'Alle Saisons',allCountries:'Alle Länder',allCompetitions:'Alle Wettbewerbe',unstarted:'Die Welt hat noch nicht begonnen. Es gibt keine abgeschlossenen Saisons.',empty:'Noch keine abgeschlossenen Saisons verfügbar.',filtered:'Keine Meister entsprechen diesen Filtern.',error:'Bestätigte Historie ist nicht verfügbar. Keine Ersatzresultate.',retry:'Erneut versuchen',first:'Erste Liga',second:'Zweite Liga',sovereign:'Sovereign Cup',federation:'Federation Cup',countries:['Italien','England','Spanien','Deutschland','Frankreich','Portugal','Niederlande','Brasilien']},
+  es:{title:'Historia mundial',season:'Temporada',country:'País del campeón',competition:'Competición',allSeasons:'Todas las temporadas',allCountries:'Todos los países',allCompetitions:'Todas las competiciones',unstarted:'El mundo aún no ha comenzado. No hay temporadas completadas.',empty:'Todavía no hay temporadas completadas.',filtered:'Ningún campeón coincide con estos filtros.',error:'El historial verificado no está disponible. No se han sustituido resultados.',retry:'Reintentar',first:'Primera división',second:'Segunda división',sovereign:'Sovereign Cup',federation:'Federation Cup',countries:['Italia','Inglaterra','España','Alemania','Francia','Portugal','Países Bajos','Brasil']},
+  fr:{title:'Histoire mondiale',season:'Saison',country:'Pays du champion',competition:'Compétition',allSeasons:'Toutes les saisons',allCountries:'Tous les pays',allCompetitions:'Toutes les compétitions',unstarted:'Le monde n’a pas encore commencé. Aucune saison terminée.',empty:'Aucune saison terminée disponible.',filtered:'Aucun champion ne correspond à ces filtres.',error:'Historique vérifié indisponible. Aucun résultat de substitution.',retry:'Réessayer',first:'Première division',second:'Deuxième division',sovereign:'Sovereign Cup',federation:'Federation Cup',countries:['Italie','Angleterre','Espagne','Allemagne','France','Portugal','Pays-Bas','Brésil']},
+  it:{title:'Storia mondiale',season:'Stagione',country:'Paese del campione',competition:'Competizione',allSeasons:'Tutte le stagioni',allCountries:'Tutti i paesi',allCompetitions:'Tutte le competizioni',unstarted:'Il mondo non è ancora iniziato. Nessuna stagione completata.',empty:'Non ci sono ancora stagioni completate.',filtered:'Nessun campione corrisponde ai filtri.',error:'Archivio verificato non disponibile. Nessun risultato sostitutivo.',retry:'Riprova',first:'Prima divisione',second:'Seconda divisione',sovereign:'Sovereign Cup',federation:'Federation Cup',countries:['Italia','Inghilterra','Spagna','Germania','Francia','Portogallo','Paesi Bassi','Brasile']}
  };
  const locale=()=>copy[document.documentElement.lang]||copy.en;
  const seasons=root.querySelector('#world-history-season'),countries=root.querySelector('#world-history-country'),comps=root.querySelector('#world-history-competition');
@@ -52,15 +52,17 @@
  }
  const safeDebugPayload=p=>p&&p.schemaVersion===1&&p.providerId==='dev-world-history'&&
   p.provenance?.kind==='fictional'&&p.provenance?.sourceRef==='dev-fictional-preview'&&
-  p.provenance?.approved===false&&p.coverage==='domestic-only'&&
+  p.provenance?.approved===false&&p.coverage==='all-competitions'&&
   ['empty','available'].includes(p.status)&&p.world&&
-  Number.isSafeInteger(p.world.seasonNumber)&&p.world.seasonNumber>=0&&
+  Number.isSafeInteger(p.world.seasonNumber)&&p.world.seasonNumber>=0&&p.world.seasonNumber<=6&&
   Array.isArray(p.seasons)&&p.seasons.every(s=>Number.isSafeInteger(s.seasonNumber)&&
-   s.seasonNumber>=1&&s.seasonNumber<=4&&
-   Array.isArray(s.champions)&&s.champions.length===16&&
-   new Set(s.champions.map(c=>c.competitionId)).size===16&&
-   s.champions.every(c=>competitionIds.slice(0,16).includes(c.competitionId)&&
-    clubPattern.test(c.championClubId)&&c.championClubId.startsWith(c.competitionId.split('-')[0]+'-')))&&
+   s.seasonNumber>=1&&s.seasonNumber<=p.world.seasonNumber&&s.seasonNumber<=6&&
+   Array.isArray(s.champions)&&s.champions.length===18&&
+   new Set(s.champions.map(c=>c.competitionId)).size===18&&
+   s.champions.every(c=>competitionIds.includes(c.competitionId)&&
+    clubPattern.test(c.championClubId)&&(c.competitionId.startsWith('int-')||c.championClubId.startsWith(c.competitionId.split('-')[0]+'-')))&&
+   Array.isArray(s.movements)&&s.movements.length===8&&new Set(s.movements.map(m=>m.countryId)).size===8&&
+   s.movements.every(m=>ids.includes(m.countryId)&&[m.promoted,m.relegated].every(a=>Array.isArray(a)&&a.length===3&&a.every(id=>clubPattern.test(id)&&id.startsWith(m.countryId+'-')))&&new Set([...m.promoted,...m.relegated]).size===6))&&
   new Set(p.seasons.map(s=>s.seasonNumber)).size===p.seasons.length&&
   (p.status==='empty')===(p.seasons.length===0);
  const safePayload=p=>p&&p.schemaVersion===1&&p.providerId==='authoritative-world-history'&&
@@ -146,7 +148,7 @@
   text(retry,w.retry);
   choose(filterControls[0],(payload?.seasons||[]).map(s=>[String(s.seasonNumber),w.season+' '+s.seasonNumber]),w.allSeasons);
   choose(filterControls[1],ids.map((code,i)=>[code,w.countries[i]]),w.allCountries);
-  choose(filterControls[2],(debugActive()?competitionIds.slice(0,16):competitionIds).map(id=>[id,compLabel(id,w)]),w.allCompetitions);
+  choose(filterControls[2],competitionIds.map(id=>[id,compLabel(id,w)]),w.allCompetitions);
   root.querySelector('.fc-world-history-controls').setAttribute('aria-label',w.title+' — '+w.competition);
  }
  function render(){
@@ -156,7 +158,7 @@
   filterGroup.hidden=!loading&&!error&&!debugActive()&&payload?.status==='empty'&&payload.seasons.length===0;
   if(loading){status.textContent='';status.hidden=true;return;}
   archive.setAttribute('aria-busy','false');
-  if(error){status.textContent=debugActive()?w.debugError:w.error;status.hidden=false;archive.replaceChildren();return;}
+  if(error){status.textContent=w.error;status.hidden=false;archive.replaceChildren();return;}
   if(!payload)return;
   const wanted=payload.seasons.filter(s=>!seasons.value||String(s.seasonNumber)===seasons.value)
    .map(s=>({...s,champions:s.champions.filter(c=>
@@ -236,12 +238,36 @@
     club.href='/clubs/'+country.toLowerCase()+'/'+id+'/history#club-history-season-'+season.seasonNumber;
     holder.append(club);row.append(competition,holder);list.append(row);
    }
+   if(debugActive()&&season.movements){
+    const labels={en:['Promoted','Relegated'],it:['Promosse','Retrocesse'],de:['Aufgestiegen','Abgestiegen'],es:['Ascendidos','Descendidos'],fr:['Promus','Relégués']}[document.documentElement.lang]||['Promoted','Relegated'];
+    for(const movement of season.movements){
+     if(countries.value&&movement.countryId!==countries.value)continue;
+     if(comps.value&&![movement.countryId+'-1',movement.countryId+'-2'].includes(comps.value))continue;
+     for(const [index,key] of ['promoted','relegated'].entries()){
+      const competitionId=movement.countryId+(key==='promoted'?'-2':'-1');
+      if(comps.value&&comps.value!==competitionId)continue;
+      const row=make('li','fc-world-history-row fc-world-history-movement');
+      const competition=make('span','fc-world-history-competition');
+      const title=make('a','fc-world-history-competition-name',compLabel(competitionId,w)+' · '+labels[index]);
+      title.href='/competitions/'+competitionId.toLowerCase()+'/standings?season='+season.seasonNumber;
+      competition.append(competitionMark(competitionId),title);
+      const holder=make('span','fc-world-history-club');
+      for(const [i,id] of movement[key].entries()){
+       if(i)holder.append(document.createTextNode(', '));
+       const [country,clubId]=id.split('-');
+       const link=make('a','',clubNames.get(id)||id);
+       link.href='/clubs/'+country.toLowerCase()+'/'+clubId+'/history#club-history-season-'+season.seasonNumber;
+       holder.append(link);
+      }
+      row.append(competition,holder);list.append(row);
+     }
+    }
+   }
    section.append(list);archive.append(section);
   }
   status.hidden=wanted.length>0;
   if(!wanted.length)status.textContent=payload.seasons.length===0?
-   (debugActive()?payload.world.seasonNumber===0?w.debugUnstarted:w.debugEmpty:
-    w.empty):w.filtered;
+   (payload.world.seasonNumber===0?w.unstarted:w.empty):w.filtered;
  }
  let competitionRequest=null;
  function loadCompetitionMetadata(){

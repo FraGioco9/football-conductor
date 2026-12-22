@@ -5,13 +5,13 @@ import {pathToFileURL} from 'node:url';
 import {promisify} from 'node:util';
 const marker='const EMBEDDED_DEBUG_MATCH_DATASET = null;';
 const script='const {debugMatchDataset}=await import(process.argv[1]);process.stdout.write(JSON.stringify(debugMatchDataset));';
-const options={encoding:'utf8',maxBuffer:16*1024*1024,timeout:120000};
+const options={encoding:'utf8',maxBuffer:48*1024*1024,timeout:120000};
 const cache=new Map(),pending=new Map();
 const command=root=>['--input-type=module','-e',script,pathToFileURL(join(root,'tools/dev-standings-preview-data.mjs')).href];
 function remember(root,json){
  const data=JSON.parse(json);
  if(data.version!=='debug-match-dataset-v3'||data.simulator!=='temporary-lineup-v1'||
-    data.rosterMode!=='xi_vs_xi'||data.seasons!==6||Object.keys(data.outcomes).length!==24492||Object.keys(data.profiles??{}).length!==2816)
+    data.rosterMode!=='xi_vs_xi'||data.seasons!==6||data.membershipVersion!==1||data.eventStatisticsVersion!==1||Object.keys(data.cupEntrants??{}).length!==6||Object.keys(data.memberships??{}).length!==6||Object.keys(data.outcomes).length!==24492||Object.keys(data.profiles??{}).length!==2816)
   throw Error('Incomplete protected canonical Debug dataset');
  cache.set(root,json);
  return json;

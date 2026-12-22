@@ -376,7 +376,8 @@
   const index=getIndex(manifest),c=index.clubs.get(selected.countryId+'-'+selected.clubId);
   if(!c)throw Error('Unknown club identity');
   const country=countryNames[lang][countries.indexOf(c.countryId)];
-  const division=index.divisions.get(c.divisionId);
+  const debugDivision=snapshot?.source==='dev'&&snapshot.clubId===c.clubId&&snapshot.divisionId?.startsWith(c.countryId+'-')?index.divisions.get(snapshot.divisionId):null;
+  const division=debugDivision||index.divisions.get(c.divisionId);
   // Reuse generated competition artwork, scoping SVG IDs for both placements.
   const flag=placement=>manifest.countryFlags[c.countryId]
    .replace('class="app-world-flag"','class="app-world-flag club-country-flag"')
@@ -422,9 +423,9 @@
     :division?'<a class="app-link" data-club-division-link href="'+competitionLink+'">'+escape(division.name)+'</a>':escape(t.outside);
   const next=summary?.nextMatch;
   const homeCandidate=next&&index.clubs.get(c.countryId+'-'+next.homeId);
-  const home=homeCandidate&&homeCandidate.divisionId===c.divisionId?homeCandidate:null;
+  const home=homeCandidate&&(debugDivision||homeCandidate.divisionId===c.divisionId)?homeCandidate:null;
   const awayCandidate=next&&index.clubs.get(c.countryId+'-'+next.awayId);
-  const away=awayCandidate&&awayCandidate.divisionId===c.divisionId?awayCandidate:null;
+  const away=awayCandidate&&(debugDivision||awayCandidate.divisionId===c.divisionId)?awayCandidate:null;
   const validNext=home&&away&&home.clubId!==away.clubId&&[home.clubId,away.clubId].includes(c.clubId)&&Number.isInteger(next.round)&&next.round>=1&&next.round<=33;
   const fixtureLink=validNext?seasonLink(routes.buildRoute({kind:'competition',id:division.id.toLowerCase(),view:'fixtures'})+'?matchday='+(next.round<=30?next.round:division.tier===1?'playout':'playoffs'),summary.season):null;
   const rank=summary?.position===null||!summary?'—':ordinal(summary.position,lang);
