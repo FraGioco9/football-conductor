@@ -1,0 +1,51 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import './config.js';
+import './core.js';
+import './player-price.js';
+
+const {config,playerPrice,expectedLater}=globalThis.ECOV2_PRICE;
+const price=(age,...suitabilities)=>playerPrice({age,suitabilities});
+
+test('a 16-year-old costs the C1 Academy cost of the tier',()=>{
+ const costs=globalThis.ECOV2.config.economy.academyCosts,bounds=globalThis.ECOV2.config.economy.tierBounds;
+ assert.deepEqual(config.anchors.map(x=>x[1]).reverse(),[...costs]);
+ config.anchors.forEach(([s,p],i)=>{
+  assert.equal(s,(bounds[4-i][0]+bounds[4-i][1])/2);assert.equal(price(16,s).value,p);
+ });
+});
+test('price rises with suitability and falls with age',()=>{
+ for(let age=16;age<=39;age++)for(let s=40;s<=99;s+=.5){
+  const p=price(age,s);
+  assert.ok(Number.isSafeInteger(p.value)&&p.low<p.value&&p.value<p.high&&p.low>0);
+  if(s<99)assert.ok(price(age,s+.5).value>p.value,`suitability ${s} age ${age}`);
+  if(age<39)assert.ok(price(age+1,s).value<p.value,`age ${age} suitability ${s}`);
+ }
+});
+test('extra roles add a bounded bonus that fades with the suitability gap',()=>{
+ assert.equal(price(22,75).bonus,0);
+ assert.ok(price(22,75,75).value>price(22,75,70).value&&price(22,75,70).value>price(22,75).value);
+ assert.equal(price(22,75,65).value,price(22,75).value);
+ assert.ok(Math.abs(price(22,...Array(9).fill(75)).bonus-.1)<1e-12);
+ assert.deepEqual(price(22,70,75),price(22,75,70));
+});
+test('the range narrows from 16 to 25 and then stays constant',()=>{
+ assert.ok(Math.abs(price(16,75).width-.30)<1e-12);
+ assert.ok(price(20,75).width<price(18,75).width);
+ assert.equal(price(25,75).width,.15);assert.equal(price(38,75).width,.15);
+});
+test('expected later player and invalid inputs',()=>{
+ assert.deepEqual(expectedLater({age:16,suitabilities:[80]},1),{age:17,suitabilities:[80.7098]});
+ assert.equal(expectedLater({age:38,suitabilities:[80]},2),null);
+ for(const bad of [{age:15,suitabilities:[70]},{age:40,suitabilities:[70]},{age:20.5,suitabilities:[70]},{age:20,suitabilities:[]},{age:20,suitabilities:[100]},{age:20,suitabilities:[NaN]}])
+  assert.throws(()=>playerPrice(bad));
+});
+test('shared career values match the current game calculator; page embeds these sources',()=>{
+ // Read as text: the evidence runner admits only pinned modules.
+ const current=readFileSync(new URL('../../backend/src/player-market-value.mjs',import.meta.url),'utf8');
+ const literal=key=>JSON.parse(new RegExp(key+String.raw`:Object\.freeze\(([^)]*)\)`).exec(current)[1].replace(/(\d+):/g,'"$1":').replace(/([:,[])\./g,'$10.'));
+ for(const key of ['growth','retirement','versatility'])assert.deepEqual(config[key],literal(key));
+ const page=readFileSync(new URL('./index.html',import.meta.url),'utf8');
+ for(const file of ['player-price.js','player-price-ui.js'])assert.ok(page.includes(readFileSync(new URL('./'+file,import.meta.url),'utf8')));
+});

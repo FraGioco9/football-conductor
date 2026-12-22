@@ -37,8 +37,8 @@ const ROOT=new URL('../../',import.meta.url);
 const S=p=>import(new URL('tools/economy-v2-standalone/'+p,ROOT).href);
 const B=p=>import(new URL('backend/src/'+p,ROOT).href);
 
-await S('config.js');await S('core.js');
-const C=globalThis.ECOV2;
+await S('config.js');await S('core.js');await S('player-price.js');
+const C=globalThis.ECOV2,PRICE=globalThis.ECOV2_PRICE;
 const CFG=JSON.parse(globalThis.ECOV2_CONFIG_JSON);
 const ECON=CFG.economy;
 const {calculatePositionSuitability,ATTRIBUTES}=await B('players-generator-core.mjs');
@@ -224,14 +224,17 @@ async function academyIntake(state,club,roster,target,seed,{allowUpgrades=true,p
 
 // ---- transfer market (diagnostic arm, off by default; needs prizes:'B') ----
 // Runs once a season after retirements and before Academy intake.
-// Price: a player is worth the extra prizes they bring to a club. MARKET_SLOPE is the
-// measured three-season prize gain (million CC) for +1 point of mean best-XI
-// suitability, by division and gap from the mean strength of the country's D1. It was
-// measured with paired simulations (same draws, one club at +1 and -1, prize curve B).
-//  - buyer's ceiling: prize gain minus the new salary and the agent fee;
-//  - seller's floor: prize loss minus the salary saved, plus the Academy cost of the
-//    replacement when it is not free, grossed up for C.sellerFee, never below zero;
-//  - they trade when the ceiling reaches the floor, at the midpoint.
+// Price: every sale closes inside the low-high range of the shared calculator
+// (economy-v2-standalone/player-price.js: suitability, age, extra roles). MARKET_SLOPE,
+// the measured three-season prize gain (million CC) for +1 point of mean best-XI
+// suitability by division and gap from the mean strength of the country's D1, decides
+// who gains from the sale (paired simulations: same draws, one club at +1 and -1, prize
+// curve B). Resale = the calculator's central value of the player expected at the end
+// of the contract, net of C.sellerFee: the buyer gets it, the seller gives it up.
+//  - buyer's ceiling: prize gain plus resale, minus the new salary and the agent fee;
+//  - seller's floor: prize loss plus resale minus the salary saved, plus the Academy
+//    cost of the replacement when it is not free, grossed up for C.sellerFee;
+//  - they trade when max(floor, low) <= min(ceiling, high), at the midpoint of the two.
 // Gains and salaries count over the three-season contract, weighted by the public
 // retirement hazard. Salary, agent fee and seller fee are C1 terms.
 // A buyer has no debt, its mean prizes cover its wages also after the purchase, the
@@ -257,6 +260,13 @@ function expectedSeasons(age){
  let alive=1,sum=1;
  for(let k=1;k<TRANSFER_TERM;k++){alive*=1-(age+k>40?1:HAZARD[age+k]??0);sum+=alive;}
  return sum;
+}
+// Calculator input: suitability in every role the player can cover.
+const priceInput=p=>({age:p.age,suitabilities:[...new Set([p.primaryRole,...(p.secondaryRoles??[])])].map(role=>calculatePositionSuitability(p.attributes,role,'70-30'))});
+// Chance of having retired before the end of the contract.
+function expectedRetired(age){
+ let alive=1;for(let k=1;k<=TRANSFER_TERM;k++)alive*=1-(age+k>40?1:HAZARD[age+k]??0);
+ return 1-alive;
 }
 async function transferMarket(state,rosters,target,seed,prizes){
  const moves=[];let fees=0n;
@@ -285,8 +295,10 @@ async function transferMarket(state,rosters,target,seed,prizes){
   if(!p.contract)continue;
   const factor=p.salaryFactor??await seasonalFactor(seed,p.id,state.season),old=BigInt(p.contract.annual);
   const annual=C.salaryRequest({suitability:String(q.get(p).toFixed(3)),factor:String(factor),term:TRANSFER_TERM,kind:'transfer',previous:old});
+  const input=priceInput(p),later=PRICE.expectedLater(input,TRANSFER_TERM);
+  const resale=later?PRICE.playerPrice(later).value*(1-Number(C.sellerFee(1_000_000n,false))/1e6)*(1-expectedRetired(p.age)):0;
   const start=p.academy?.firstSignSeason,early=Number.isSafeInteger(start)&&state.season<start+3;
-  quotes.set(p,{old,annual,agent:C.agentFee(annual,55,TRANSFER_TERM),early,rate:Number(C.sellerFee(1_000_000n,early))/1e6,years:expectedSeasons(p.age)});
+  quotes.set(p,{old,annual,agent:C.agentFee(annual,55,TRANSFER_TERM),early,rate:Number(C.sellerFee(1_000_000n,early))/1e6,years:expectedSeasons(p.age),range:PRICE.playerPrice(input),resale});
  }
  const market=[...quotes.keys()].sort(best),moved=new Set();
  // Seller's floor (gross price, CC), or null when the player cannot leave.
@@ -295,7 +307,7 @@ async function transferMarket(state,rosters,target,seed,prizes){
   if(moved.has(p)||s.roster.length<=s.size-1-MAX_PAID||s.roles.get(p.primaryRole).length<=(ROLE_SLOTS.get(p.primaryRole)??0))return null;
   const loss=q.get(p)>(s.top[11]??0)?-gain(s,((s.top[11]??0)-q.get(p))/11):0;
   const replacement=s.roster.length>=s.size?0:Number(ECON.academyCosts[s.club.status]);
-  return Math.max(0,(loss*x.years/TRANSFER_TERM-Number(x.old)*x.years+replacement)/(1-x.rate));
+  return Math.max(x.range.low,(loss*x.years/TRANSFER_TERM-Number(x.old)*x.years+replacement+x.resale)/(1-x.rate));
  };
  const floors=new Map(market.map(p=>[p,floorOf(p)]));
  for(let traded=true;traded;){
@@ -312,8 +324,8 @@ async function transferMarket(state,rosters,target,seed,prizes){
     if(floor===null||p.sportingClub===b.club.id)continue;
     const holder=b.roles.get(p.primaryRole)?.[(ROLE_SLOTS.get(p.primaryRole)??1)-1];
     if(holder&&q.get(holder)>=v)continue;
-    const x=quotes.get(p),ceiling=gain(b,(v-last)/11)*x.years/TRANSFER_TERM-Number(x.annual)*x.years-Number(x.agent);
-    if(ceiling<=0||ceiling-floor<=surplus)continue;
+    const x=quotes.get(p),ceiling=Math.min(x.range.high,gain(b,(v-last)/11)*x.years/TRANSFER_TERM+x.resale-Number(x.annual)*x.years-Number(x.agent));
+    if(ceiling-floor<=surplus)continue;
     const at=BigInt(Math.round((ceiling+floor)/2));
     if(at+x.agent+x.annual>limit||b.expected!==null&&b.wages+x.annual>b.expected)continue;
     pick=p;surplus=ceiling-floor;price=at;
@@ -325,7 +337,7 @@ async function transferMarket(state,rosters,target,seed,prizes){
    b.club.cash-=price+x.agent;s.club.cash+=price-fee;fees+=fee+x.agent;
    b.wages+=x.annual;s.wages-=x.old;b.committed+=price+x.agent+x.annual;
    s.roster.splice(s.roster.indexOf(pick),1);b.roster.push(pick);
-   moves.push({player:pick.numericId,seller:s.club.id,buyer:b.club.id,price,starter,suitability:q.get(pick),age:pick.age,floor:BigInt(Math.round(floors.get(pick)))});
+   moves.push({player:pick.numericId,seller:s.club.id,buyer:b.club.id,price,low:x.range.low,high:x.range.high,starter,suitability:q.get(pick),age:pick.age,floor:BigInt(Math.round(floors.get(pick)))});
    pick.sportingClub=pick.owner=b.club.id;pick.contract={annual:x.annual,term:TRANSFER_TERM,startSeason:state.season};
    moved.add(pick);traded=true;refresh(s);refresh(b);
    for(const p of [...s.roster,...b.roster])if(quotes.has(p))floors.set(p,floorOf(p));
@@ -352,7 +364,7 @@ function newPlayerFromCanonical(raw,club,numericId,tier){
 // ---- top-level: run N seasons over a loaded S0 state, return per-season metrics ----
 // Diagnostic arms, off by default: allowUpgrades:false (R4 upgrade rule off),
 // prudentUpgrades:true (three-season cover for upgrades), prizes:'B' (trial prize curve),
-// transfers:true (transfer market priced on prizes; needs prizes:'B').
+// transfers:true (transfer market priced with the shared calculator; needs prizes:'B').
 export async function runForward(state0,seasons,{onSeason,allowUpgrades=true,prudentUpgrades=false,prizes,transfers=false}={}){
  if(prizes!==undefined&&prizes!=='B')throw Error('unknown prize curve '+prizes);
  if(transfers&&prizes!=='B')throw Error('transfer prices are measured on prize curve B');

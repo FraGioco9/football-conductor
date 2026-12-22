@@ -1,4 +1,6 @@
 import {decodeReplayJson,makeReplayReport} from './replay-report.mjs';
+import './player-price.js';
+import './player-price-ui.js';
 
 const C=globalThis.ECOV2,E=globalThis.ECOV2_EXT;
 const revision=ECOV2_BUILD_REVISION;
