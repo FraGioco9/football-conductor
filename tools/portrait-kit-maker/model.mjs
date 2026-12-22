@@ -17,7 +17,7 @@ const rows = {
   stripes: ['Numero strisce', 'Stripe count', 'Streifenanzahl', 'Nombre de bandes', 'Número de rayas'], width: ['Larghezza (%)', 'Width (%)', 'Breite (%)', 'Largeur (%)', 'Anchura (%)'],
   crest: ['Stemma', 'Club crest', 'Vereinswappen', 'Écusson', 'Escudo'], noCrest: ['Stemma non disponibile', 'Crest not available', 'Wappen nicht verfügbar', 'Écusson indisponible', 'Escudo no disponible'],
   sleevesStyle: ['Maniche', 'Sleeves', 'Ärmel', 'Manches', 'Mangas'], follow: ['Segui il motivo della maglia', 'Follow the shirt pattern', 'Muster des Trikots', 'Suivre le motif du maillot', 'Seguir el diseño de la camiseta'],
-  sleeves: ['Colore maniche', 'Sleeve color', 'Ärmelfarbe', 'Couleur des manches', 'Color de las mangas'], cuffs: ['Bordi maniche', 'Cuffs', 'Ärmelbündchen', 'Bords des manches', 'Bordes de mangas'],
+  sleeves: ['Maniche e colletto', 'Sleeves and collar', 'Ärmel und Kragen', 'Manches et col', 'Mangas y cuello'], cuffs: ['Bordi maniche', 'Cuffs', 'Ärmelbündchen', 'Bords des manches', 'Bordes de mangas'],
   collar: ['Colletto', 'Collar', 'Kragen', 'Col', 'Cuello'], hem: ['Bordo inferiore', 'Bottom hem', 'Saum', 'Ourlet', 'Dobladillo'],
   hemColor: ['Colore bordo', 'Hem color', 'Saumfarbe', 'Couleur de l’ourlet', 'Color del dobladillo'],
   shortsColor: ['Colore', 'Color', 'Farbe', 'Couleur', 'Color'], side: ['Bande laterali', 'Side stripes', 'Seitenstreifen', 'Bandes latérales', 'Bandas laterales'],
@@ -49,15 +49,15 @@ export const neutrals = Object.freeze({ '#FFFFFF': 'white', '#C0C0C0': 'silver',
 export const SLEEVES = Object.freeze(['solid', 'follow']);
 // Until the user chooses, only these patterns go on over the sleeves, as on most real shirts.
 const onSleeves = pattern => ['vertical', 'horizontal', 'halves', 'quarters'].includes(pattern);
-// A solid shirt, a sash and a central band always have plain sleeves, so there is nothing to choose.
-export const hasSleevesChoice = pattern => !['solid', 'sash', 'central'].includes(pattern);
+// These always have plain sleeves, so there is nothing to choose (a chevron still runs on over the shoulder).
+export const hasSleevesChoice = pattern => !['solid', 'sash', 'central', 'chevron'].includes(pattern);
 export const sleevesStyle = kit => !hasSleevesChoice(kit.pattern) ? 'solid' : kit.sleevesStyle ?? (onSleeves(kit.pattern) ? 'follow' : 'solid');
 export const hasCount = pattern => ['vertical', 'horizontal'].includes(pattern);
 export const hasWidth = pattern => !['solid', 'halves', 'quarters'].includes(pattern);
 const suggestedWidth = pattern => ['sash', 'central'].includes(pattern) ? 35 : 50;
 export const palette = club => [...new Set([club.primaryColor.toUpperCase(), club.secondaryColor.toUpperCase(), ...Object.keys(neutrals)])];
 
-const make = (a, b, crest) => ({ pattern: 'solid', primary: a, secondary: b, stripes: 5, width: 50, crest, sleevesStyle: null, sleeves: a, cuffs: b, collar: b, hem: false, hemColor: b, shortsColor: a, side: false, sideColor: b });
+const make = (a, b, crest) => ({ pattern: 'solid', primary: a, secondary: b, stripes: 5, width: 50, crest, sleevesStyle: null, sleeves: a, cuffs: b, hem: false, hemColor: b, shortsColor: a, side: false, sideColor: b });
 export function createState(club, crest = false) {
   const [p, s] = [club.primaryColor.toUpperCase(), club.secondaryColor.toUpperCase()];
   const initial = slot => slot === 'away' ? make(s, p, crest) : slot === 'goalkeeper' ? make('#808080', '#000000', crest) : make(p, s, crest);
@@ -80,6 +80,6 @@ export function createState(club, crest = false) {
 // Editor fields -> the options understood by renderKit (the crest image is added by the page).
 export const toRender = kit => ({
   pattern: kit.pattern, primary: kit.primary, secondary: kit.secondary, stripes: kit.stripes, width: kit.width,
-  sleeves: sleevesStyle(kit) === 'follow' ? 'pattern' : kit.sleeves, collar: kit.collar, cuffs: kit.cuffs,
+  sleeves: sleevesStyle(kit) === 'follow' ? 'pattern' : kit.sleeves, collar: kit.sleeves, cuffs: kit.cuffs,
   hem: kit.hem ? kit.hemColor : null, shorts: kit.shortsColor, shortsSide: kit.side ? kit.sideColor : null
 });

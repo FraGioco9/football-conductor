@@ -33,8 +33,9 @@ test('editor fields become renderer options', () => {
   assert.equal(toRender({ ...kit, pattern: 'vertical' }).sleeves, 'pattern');
   for (const pattern of PATTERNS.filter(p => p !== 'solid')) {
     assert.equal(toRender({ ...kit, pattern, sleevesStyle: 'solid' }).sleeves, '#A52332', pattern);
-    assert.equal(toRender({ ...kit, pattern, sleevesStyle: 'follow' }).sleeves, ['sash', 'central'].includes(pattern) ? '#A52332' : 'pattern', pattern);
+    assert.equal(toRender({ ...kit, pattern, sleevesStyle: 'follow' }).sleeves, ['sash', 'central', 'chevron'].includes(pattern) ? '#A52332' : 'pattern', pattern);
   }
+  assert.deepEqual([toRender({ ...kit, sleeves: '#000000' }).sleeves, toRender({ ...kit, sleeves: '#000000' }).collar], ['#000000', '#000000']);
   assert.equal(toRender({ ...kit, hem: true, hemColor: '#000000' }).hem, '#000000');
   assert.ok(palette(club).includes('#FFFFFF'));
 });

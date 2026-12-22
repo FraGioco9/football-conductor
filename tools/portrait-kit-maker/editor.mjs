@@ -147,9 +147,9 @@ function buildFields() {
   closeDropdown();
   const root = $('sections'), kit = state.kit(slot); root.replaceChildren();
   if (!kit) return;
-  const field = (parent, key, type, range) => {
+  const field = (parent, key, type, range, label = key) => {
     const id = 'field-' + key, labelId = id + '-label', row = element('div', { class: 'field' }), native = type === 'range' || type === 'boolean';
-    row.append(element(native ? 'label' : 'span', native ? { id: labelId, for: id } : { id: labelId }, t(key)));
+    row.append(element(native ? 'label' : 'span', native ? { id: labelId, for: id } : { id: labelId }, t(label)));
     const change = v => {
       state.change(slot, key, v); refresh();
       if (['pattern', 'hem', 'side', 'sleevesStyle', 'primary'].includes(key)) { const at = document.activeElement?.getAttribute('aria-label'); buildFields(); const node = $(id); (type === 'color' ? [...node.children].find(b => b.getAttribute('aria-label') === at) : node)?.focus({ preventScroll: true }); }
@@ -175,8 +175,9 @@ function buildFields() {
     },
     trims(box) {
       if (hasSleevesChoice(kit.pattern)) field(box, 'sleevesStyle', 'sleeves');
-      if (sleevesStyle(kit) === 'solid') field(box, 'sleeves', 'color');
-      field(box, 'cuffs', 'color'); field(box, 'collar', 'color'); field(box, 'hem', 'boolean');
+      // One colour for sleeves and collar; when the sleeves follow the pattern only the collar is left to colour.
+      field(box, 'sleeves', 'color', null, sleevesStyle(kit) === 'solid' ? 'sleeves' : 'collar');
+      field(box, 'cuffs', 'color'); field(box, 'hem', 'boolean');
       if (kit.hem) field(box, 'hemColor', 'color');
     },
     shorts(box) { field(box, 'shortsColor', 'color'); field(box, 'side', 'boolean'); if (kit.side) field(box, 'sideColor', 'color'); }

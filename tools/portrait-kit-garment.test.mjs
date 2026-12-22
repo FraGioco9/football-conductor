@@ -77,7 +77,17 @@ test('every pattern can go on over both sleeves or leave them plain',()=>{
   for(const pattern of Object.keys(patterns).filter(p=>p!=='solid')){
     const tones=sleeves=>{ const out=renderKit(photo,{ ...kit,primary:'#ffffff',secondary:'#000000',pattern,width:35,sleeves }),found={ '-1':new Set(),1:new Set() };for(let i=0;i<w*h;i++)if(sleeve(i))found[part[i]].add(out[i*4]>128);return found; };
     const follow=tones('pattern'),plain=tones('#ffffff');
-    for(const arm of [-1,1]){ assert.deepEqual([...plain[arm]],[true],pattern);if(['halves','quarters','sash','central'].includes(pattern))assert.equal(follow[arm].size,1,pattern);else assert.equal(follow[arm].size,2,pattern); }
+    for(const arm of [-1,1]){ if(pattern==='chevron')assert.equal(plain[arm].size,2);else assert.deepEqual([...plain[arm]],[true],pattern);if(['halves','quarters','sash','central'].includes(pattern))assert.equal(follow[arm].size,1,pattern);else assert.equal(follow[arm].size,2,pattern); }
+  }
+});
+test('a chevron crosses the shoulder seam without a break',()=>{
+  const photo=segment(figure()),{ seam,pit,top }=photo.surface,out=renderKit(photo,{ ...kit,pattern:'chevron',primary:'#ffffff',secondary:'#000000',sleeves:'#ffffff',width:50 });
+  // Follow the outer edge of the V down across the seam: it must move evenly, with no jump where sleeve and chest meet.
+  for(const side of [0,1]){
+    const dir=side?-1:1,edge=[];
+    for(let y=top+26;y<pit-10;y++)for(let x=side?w-61:60,k=0;k<130;k++,x+=dir){ const i=y*w+x;if(photo.shirt[i]===1&&out[i*4]<128){ edge.push([y,(x-seam[side](y))*dir,x]);break; } }
+    assert.ok(edge.some(e=>e[1]<-4)&&edge.some(e=>e[1]>4),'the V runs on both sides of the seam');
+    for(let k=1;k<edge.length;k++)assert.ok(Math.abs(edge[k][2]-edge[k-1][2])<=3,`jump at row ${edge[k][0]}`);
   }
 });
 test('a hand over the shorts does not bend the side bands',()=>{

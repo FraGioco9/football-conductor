@@ -283,7 +283,7 @@ function surface({ w, h, data, shirtMask, shirt, shirtLight: light, core1, hem }
   }
   const grain = Float32Array.from(light, (v, i) => core1[i] ? (v - fine[i]) / base[i] : 0);
   const trims = borders({ w, h, data, shirt, shirtMask, hem, part, U, V, top, middle, sleeves: [sl, sr] });
-  return { U, V, part, round, fold, grain, base, white, half, length: hemY - top, seam: [seamL, seamR], seamRow, pit, unit, sleeves: [sl, sr], top, hemY, ...trims };
+  return { w, U, V, part, round, fold, grain, base, white, half, length: hemY - top, seam: [seamL, seamR], seamRow, pit, unit, sleeves: [sl, sr], top, hemY, ...trims };
 }
 
 // Distance in pixels from the neck opening, the cuff and the hem, for ribbed collars and coloured edges.
@@ -348,6 +348,28 @@ const across = (s, side, y) => {
 };
 // A band around each sleeve, always clear of the cuff.
 const hoop = (s, centre, reach) => { const at = [0, 1].map(side => Math.min(centre(side), -reach - s.half * 0.12)); return (v, part) => reach - Math.abs(v - at[part < 0 ? 0 : 1]); };
+// Carries a chest measure on past a shoulder seam: the slope it has on the cloth just inside the seam.
+const beyond = (s, side, measure, near) => {
+  const points = [], dir = side ? -1 : 1, deep = Math.round(s.half * 0.3);
+  for (let y = s.top; y < s.pit; y++) for (let k = 3; k < deep; k++) {
+    const x = Math.round(s.seam[side](y)) + dir * k, i = y * s.w + x; if (s.part[i] || !(s.round[i] > 0)) continue;
+    const m = measure(s.U[i], s.V[i]); if (Math.abs(m) < near) points.push([x, y, m]);
+  }
+  if (points.length < 20) return () => Infinity;
+  const mean = [0, 1, 2].map(c => points.reduce((t, p) => t + p[c], 0) / points.length), sum = (a, b) => points.reduce((t, p) => t + (p[a] - mean[a]) * (p[b] - mean[b]), 0);
+  const xx = sum(0, 0), xy = sum(0, 1), yy = sum(1, 1), xm = sum(0, 2), ym = sum(1, 2), det = xx * yy - xy * xy || 1;
+  const a = (xm * yy - ym * xy) / det, b = (ym * xx - xm * xy) / det;
+  const plane = (x, y) => mean[2] + a * (x - mean[0]) + b * (y - mean[1]);
+  // Row by row, start from the value the chest really has at the seam, so the two sides always meet.
+  const gap = []; let first = -1, last = -1;
+  for (let y = s.top; y < s.pit; y++) {
+    let total = 0, count = 0;
+    for (let k = 3; k < 9; k++) { const x = Math.round(s.seam[side](y)) + dir * k, i = y * s.w + x; if (!s.part[i] && s.round[i] > 0) { total += measure(s.U[i], s.V[i]) - plane(x, y); count++; } }
+    if (count > 3) { gap[y] = total / count; if (first < 0) first = y; last = y; }
+  }
+  const at = y => { y = clamp(y, first, last); while (gap[y] === undefined) y--; return gap[y]; };
+  return (x, y) => first < 0 ? plane(x, y) : plane(x, y) + (at(y - 3) + at(y) + at(y + 3)) / 3;
+};
 const alternate = (x, share) => share - Math.abs(((x % 2) + 2) % 2 - 1);
 export const patterns = Object.freeze({
   solid: () => () => 0,
@@ -393,8 +415,10 @@ export const patterns = Object.freeze({
     return (u, v, part) => soft(part ? arm(v, part) : reach - Math.abs(v + s.length * 0.62));
   },
   chevron: (s, { width }, soft) => {
-    const reach = s.length * width * 0.0016, arm = hoop(s, side => -s.sleeves[side].length * 0.45, Math.min(reach, s.length * 0.09) * 0.7);
-    return (u, v, part) => part ? soft(arm(v, part)) : soft((reach - Math.abs(v + s.length * (0.8 - 0.26 * (1 - Math.abs(u) / s.half)))) * 0.8);
+    const reach = s.length * width * 0.0016, off = (u, v) => v + s.length * (0.8 - 0.26 * (1 - Math.abs(u) / s.half));
+    // Sleeves stay plain, but the arms of the V run on in a straight line over the seam until they leave the shoulder.
+    const arm = [0, 1].map(side => beyond(s, side, off, reach * 1.5));
+    return (u, v, part, i) => soft((reach - Math.abs(part ? arm[part < 0 ? 0 : 1](i % s.w, Math.floor(i / s.w)) : off(u, v))) * 0.8);
   }
 });
 
@@ -448,14 +472,19 @@ export function renderKit(photo, kit) {
     if (!(share > 0)) return;
     i *= 3; paint[i] += (colour[0] - paint[i]) * share; paint[i + 1] += (colour[1] - paint[i + 1]) * share; paint[i + 2] += (colour[2] - paint[i + 2]) * share;
   };
+  const over = kit.pattern === 'chevron'; // drawn on top of the plain sleeves, so it crosses the seam unbroken
   for (const i of cloth) {
     const part = s.part[i];
-    if (part && arms) { lay(i, arms, 1); continue; }
-    const mix = draw(s.U[i], s.V[i], part);
-    for (let c = 0; c < 3; c++) paint[i * 3 + c] = one[c] + (two[c] - one[c]) * mix;
+    if (part && arms && !over) { lay(i, arms, 1); continue; }
+    const mix = draw(s.U[i], s.V[i], part, i); let from = one;
+    if (over && arms) {
+      const x = i % w, y = Math.floor(i / w), t = y > s.pit + h * 0.04 ? +!!part : Math.max(smooth(-1.5, 1.5, s.seam[0](y) - x), smooth(-1.5, 1.5, x - s.seam[1](y)));
+      from = t <= 0 ? one : t >= 1 ? arms : one.map((v, c) => v + (arms[c] - v) * t);
+    }
+    for (let c = 0; c < 3; c++) paint[i * 3 + c] = from[c] + (two[c] - from[c]) * mix;
   }
   // The pattern breaks at the shoulder seam: blend the two sides by how much of the pixel each one covers.
-  for (let y = 0; y < s.pit + h * 0.04; y++) for (const seamAt of s.seam) {
+  if (!over) for (let y = 0; y < s.pit + h * 0.04; y++) for (const seamAt of s.seam) {
     const line = seamAt(y), x0 = Math.floor(line), row = y * w, a = row + x0 - 2, b = row + x0 + 3;
     if (!photo.shirt[a] || !photo.shirt[b] || s.part[a] === s.part[b]) continue;
     for (let c = 0; c < 3; c++) { const from = paint[a * 3 + c], to = paint[b * 3 + c]; for (let x = x0 - 1; x <= x0 + 2; x++) { const t = smooth(-1.5, 1.5, x - line); paint[(row + x) * 3 + c] = from * (1 - t) + to * t; } }
