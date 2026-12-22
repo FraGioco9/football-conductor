@@ -16,11 +16,10 @@ import {FOOT_CONTACT_VERSION,FOOT_CONTACT_HALF_LENGTH_M,
  FOOT_CONTACT_RESTITUTION,initialFootPositions,footProxyTransform,
  validateFootContactFrame,boundNativeShoeCenterStep,boundNativeShoeElevationStep,
  NATIVE_SHOE_MAX_CENTER_HEIGHT_M,NATIVE_SHOE_MAX_VERTICAL_MPS} from '../src/player-foot-contact.mjs';
-import {createControlledActionLab} from '../src/action-labs.mjs';
 import {advanceFreePlayerKinematics,advancePlayerOrientation} from '../src/individual-kinematics.mjs';
 import {referenceRunningLimits} from '../src/running-capacity.mjs';
 import {createSmallSidedNativeBodyGuard} from '../src/small-sided-native-body-guard.mjs';
-import {createPrivateRapierFootContactBridge,usesNativePairedShoeBridge,hasExclusiveNativeShoeStart,soloCarryTwoFootPositions,nativeNeutralShoePositions,nativeCarryStartsWithNeutralStance,nativeLowDeliveryShoeTarget,nativeLowDeliverySupportStance,nativeReceivingSupportRecovery,nativeWidenedReceivingSupport,planNativeFirstTimeFootRecovery,nativeFirstTimeRecoveryTarget,nativePassShoeRecoveryTarget,nativeShoeContactProfile,nativePairedCarryReadout} from '../src/rapier-foot-contact-bridge.mjs';
+import {createPrivateRapierFootContactBridge,usesNativePairedShoeBridge,hasExclusiveNativeShoeStart,nativeNeutralShoePositions,nativeCarryStartsWithNeutralStance,nativeLowDeliveryShoeTarget,nativeLowDeliverySupportStance,nativeReceivingSupportRecovery,nativeWidenedReceivingSupport,planNativeFirstTimeFootRecovery,nativeFirstTimeRecoveryTarget,nativePassShoeRecoveryTarget,nativeShoeContactProfile,nativePairedCarryReadout} from '../src/rapier-foot-contact-bridge.mjs';
 import {createFootContactTimeline,FOOT_CONTACT_TIMELINE_VERSION}
  from '../src/player-foot-contact-timeline.mjs';
 import {summarizeFootSolverEvidence,FOOT_SOLVER_EVIDENCE_VERSION}
@@ -258,7 +257,6 @@ test('ME-01-QA U-01E3: paired bridge eligibility and physical foot authorization
  for(const team of ['home','away']){
   const id=team+'-10',ids=[id],pair={actorId:id,independentColliders:2,exclusivePhysicalStart:true,started:['right'],active:['right']};
   assert.equal(usesNativePairedShoeBridge({activePlayerIds:ids}),true);
-  assert.equal(usesNativePairedShoeBridge({activePlayerIds:ids,legacyGroundCarry:true}),false);
   assert.equal(usesNativePairedShoeBridge({activePlayerIds:ids,soloCarryAdapter:true}),true);
   assert.equal(usesNativePairedShoeBridge({activePlayerIds:ids,firstTimeShot:true}),true);
   assert.equal(usesNativePairedShoeBridge({activePlayerIds:[]}),false);
@@ -313,37 +311,10 @@ test('ME-01-QA U-01E4: first-time recovery follows only the authenticated physic
  }
 });
 
-test('ME-01-QA U-01E5a: common native material with explicit archived carry exception',()=>{
- const normal=nativeBallGroundContactProfile(),archived=nativeBallGroundContactProfile(true);
+test('ME-01-QA U-01E5a: one common native ball, ground and shoe material',()=>{
+ const normal=nativeBallGroundContactProfile();
  assert.deepEqual(normal,{groundRestitution:.62,ballRestitution:.62,groundFriction:.65,ballFriction:.45});
- assert.deepEqual(archived,{...normal,groundRestitution:0,ballRestitution:0});
- assert.throws(()=>nativeBallGroundContactProfile('carry-solo'),/Boolean/);
- const standard=nativeShoeContactProfile();
- assert.deepEqual(nativeShoeContactProfile({researchScale:true}),standard);
- const old=nativeShoeContactProfile({legacyGround:true});
- assert.equal(old.restitution,0);assert.equal(old.halfHeightM,.015);
- for(const widthScale of [.9,1,1.1])for(const lengthScale of [.9,1,1.05,1.075,1.1]){
-  const scaled=nativeShoeContactProfile({researchScale:true,widthScale,lengthScale});
-  assert.deepEqual(scaled,{...standard,halfWidthM:standard.halfWidthM*widthScale,halfLengthM:standard.halfLengthM*lengthScale});
- }
- assert.throws(()=>nativeShoeContactProfile({widthScale:1.1}),/geometry/);
-});
-
-test('ME-01-QA U-01E5b: current isolated duels use paired shoes; archive is explicit', {timeout:30000},async()=>{
- const R=await initializeRapier(rapier);
- for(const shotSide of ['home','away'])for(const directedDribble of [false,true])for(const historicalCarryPhysics of [false,true]){
-  const lab=createControlledActionLab(R,'dribble-1v1',{shotSide,directedDribble,bodyGuardEnabled:directedDribble,historicalCarryPhysics});
-  try{
-   const first=lab.snapshot(),next=lab.step();
-   for(const frame of [first,next]){
-    assert.equal(frame.physicalShoeColliderCount,historicalCarryPhysics?2:4);
-    assert.equal(frame.nativeContactMaterial.historicalCarryPhysics,historicalCarryPhysics);
-    assert.equal(frame.nativeContactMaterial.ballRestitution,historicalCarryPhysics?0:.62);
-    assert.equal(frame.nativeContactMaterial.shoe.restitution,historicalCarryPhysics?0:.12);
-    assert.equal(frame.smallSidedParticipants.length,2);
-   }
-  }finally{lab.dispose();}
- }
+ assert.deepEqual(nativeShoeContactProfile(),{halfLengthM:.105,halfWidthM:.052,halfHeightM:.035,roundingM:.020,friction:.65,restitution:.12});
 });
 
 test('ME-01-QA U-01F7: paired carry diagnostic is a read-only projection of actual foot evidence',()=>{
@@ -483,7 +454,6 @@ test('ME-01 shared carry begins from planted stance only for a close stationary 
  assert.equal(nativeCarryStartsWithNeutralStance(null),false);
 });
 
-
 test('ME-01 neutral support clears measured close-start geometry in both directions',()=>{
  const profile=nativeShoeContactProfile(),radius=.11;
  for(const dir of [1,-1]){
@@ -501,7 +471,6 @@ test('ME-01 neutral support clears measured close-start geometry in both directi
  }
 });
 
-
 test('ME-01 fast descending reception widens only the support shoe in advance',()=>{
  for(const dir of [1,-1]){
   const actor={x:dir*42,y:4,facingRad:dir===1?2.1112158270654806:Math.PI-2.1112158270654806};
@@ -518,7 +487,6 @@ test('ME-01 fast descending reception widens only the support shoe in advance',(
  }
 });
 
-
 test('ME-01 receiving support recovers only while the outgoing low ball remains nearby',()=>{
  for(const dir of [1,-1]){
   const player={x:dir*42,y:4},ball={position:{x:player.x+dir*.4,y:4,z:.24}};
@@ -529,7 +497,6 @@ test('ME-01 receiving support recovers only while the outgoing low ball remains 
   assert.equal(nativeReceivingSupportRecovery({...args,ball:{position:{...ball.position,z:1.2}}}),false);
  }
 });
-
 
 test('ME-01 receiving recovery chooses a support step away from the outgoing path',()=>{
  for(const dir of [1,-1]){
@@ -1129,7 +1096,6 @@ test('#893 causal sole lift approach release and grounded withdrawal feasibility
   assert.deepEqual(measureRaisedSoleBrake(R,dir,args),trial,'deterministic causal native body/feet replay');
  }
 });
-
 
 // A conservative pre-contact projection anticipates the observed earlier
 // START and subsequent endpoint contraction. Compare two provisional

@@ -156,11 +156,37 @@ test('FULL fails when either FE-02 engine fails; both engines are awaited',()=>{
  }
 });
 test('Site Chrome readiness polling keeps the nominal ten-second budget',()=>{
- for(const name of ['club-pages-browser.test.mjs','theme-browser.test.mjs']){
+ for(const name of ['club-pages-browser.test.mjs']){
   const s=readFileSync(new URL('../tests/'+name,import.meta.url),'utf8');
   assert.ok(s.includes('for(let i=0;i<500;i++){try{if(await run(expr))return;}catch{}await delay(20);}'),name);
   assert.ok(s.includes('same nominal 10-second readiness budget'),name);
  }
+ const theme=readFileSync(new URL('theme-browser.test.mjs',import.meta.url),'utf8');
+ const helper=readFileSync(new URL('fixtures/chrome-profile.mjs',import.meta.url),'utf8');
+ assert.match(theme,/waitChromeReadiness\(expr,\{evaluate:run,scriptsDisabled:scriptExecutionDisabled,batchMs:400,sleep:ms=>delay\(ms,undefined,\{signal\}\)\}\)/);
+ assert.match(theme,/\}\)\)\{signal\.throwIfAborted\(\);return;\}/,'late readiness cannot bypass abort');
+ assert.match(helper,/scriptsDisabled=false,batchMs=100,/,'unmodified default for other callers');
+ assert.match(helper,/!Number\.isInteger\(batchMs\)\|\|batchMs<20\|\|batchMs>400/,'bounded integer opt-in');
+ assert.match(helper,/budget=Math\.min\(batchMs,remaining\(\)\)/,'a batch cannot extend the remaining budget');
+ assert.match(helper,/return clock\(\)<=deadline/,'late success is rejected');
+ assert.match(theme,/setScriptExecutionDisabled",\{value:true\}\);scriptExecutionDisabled=true/);
+ assert.match(theme,/setScriptExecutionDisabled",\{value:false\}\);scriptExecutionDisabled=false/);
+ assert.match(helper,/deadline=clock\(\)\+10000/);
+ // Check the mutually exclusive branches, not the retired guard literal.
+ const disabledStart=helper.indexOf('if(scriptsDisabled){');
+ const enabledStart=helper.indexOf('}else if(clock()<deadline){',disabledStart);
+ const branchEnd=helper.indexOf('\n  }catch{',enabledStart);
+ assert.ok(disabledStart>=0&&enabledStart>disabledStart&&branchEnd>enabledStart,'bounded direct/else-batch branches');
+ const disabled=helper.slice(disabledStart,enabledStart),enabled=helper.slice(enabledStart,branchEnd);
+ assert.match(disabled,/if\(await evaluate\(expr,\{awaitPromise:false,timeoutMs:remaining\(\)\}\)\)return clock\(\)<=deadline;/);
+ assert.doesNotMatch(disabled,/awaitPromise:true/);
+ assert.match(enabled,/budget=Math\.min\(batchMs,remaining\(\)\)/);
+ assert.match(enabled,/if\(await evaluate\(batch,\{awaitPromise:true,timeoutMs:remaining\(\)\}\)\)return clock\(\)<=deadline;/);
+ assert.doesNotMatch(enabled,/awaitPromise:false/);
+ assert.equal((helper.match(/\bawait evaluate\(/g)||[]).length,2,'one evaluate per mutually exclusive branch');
+ assert.match(enabled,/setTimeout\(poll,20\)/);
+ assert.ok(enabled.includes(';poll()})'),'batch samples immediately');
+ assert.match(helper,/sleep\(Math\.min\(20,left\)\)/);
 });
 test('extra TARGETED browser preflight is not repeated for unrelated workflow edits',()=>temporary(root=>{
  git(root,'init','-q');

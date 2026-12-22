@@ -13,7 +13,7 @@
   "pins": [
     {
       "path": "AGENTS.md",
-      "gitObject": "83374e093549914e0f2d9ccfde64e56b395b4be7",
+      "gitObject": "4e80f9e4e2f193e1924833af1d3d44a677bcf76c",
       "type": "blob"
     },
     {
@@ -38,7 +38,7 @@
     },
     {
       "path": "backend/catalogues",
-      "gitObject": "94a42acea418458ae5ac2f6cbb6db397b75f06a1",
+      "gitObject": "023ff74f16dfef40393defe3758e4d86083d642e",
       "type": "tree"
     },
     {

@@ -71,7 +71,7 @@ const heavyPolicyFiles=new Set(['tools/ci-opt-01-node-runner.mjs','tools/ci-opt-
  'tests/ci-opt-01-node-runner.test.mjs','docs/ci/README.md']);
 // External operator controls are reserved by purpose, regardless of namespace.
 const forbiddenHeavyEnv=/^(?:[A-Z][A-Z0-9]*_(?:ADMIN_API_TARGET|ADMIN_API_POOL|DEV_LAN|DEV_LAN_HOST|DEV_OPERATOR_SOURCE|CLUB_QA_DIR)|CLUB_FIXTURES_QA_DIR)$/;
-const hasHeavyEnv=(env,eligibility=false)=>Object.keys(env).some(key=>Boolean(env[key])&&(forbiddenHeavyEnv.test(key)||(eligibility&&key!=='FC_CI_SERIAL_CHROME'&&/^[A-Z][A-Z0-9]*_CI_SERIAL_CHROME$/.test(key))));
+export const hasHeavyEnv=(env,eligibility=false)=>Object.keys(env).some(key=>Boolean(env[key])&&(forbiddenHeavyEnv.test(key)||(eligibility&&key!=='FC_CI_SERIAL_CHROME'&&/^[A-Z][A-Z0-9]*_CI_SERIAL_CHROME$/.test(key))));
 export function heavyTreeFingerprint(tree){
  const rows=tree.split('\0').filter(Boolean);
  const seen=new Set(),kept=[];

@@ -64,6 +64,7 @@ test("Admin geography controls",async()=>{
    });
    await page.goto('http://fc.test/admin/players');
    await page.addScriptTag({path:'assets/admin-birthplace-catalog.js'});
+   await page.addScriptTag({path:'assets/admin-player-replay.js'});
    await page.addScriptTag({path:'assets/admin-players.js'});
    const field=k=>page.locator('select[data-players-option="'+k+'"]');
    const trigger=k=>page.locator('[data-players-dropdown="'+k+'"] .language-trigger');
@@ -108,12 +109,29 @@ test("Admin geography controls",async()=>{
    await page.reload();
    await page.evaluate(()=>history.replaceState({fcAdminGeneratorOptions:{club:{countryId:'IT',clubId:1},birthplaceCountry:'ITA',birthplaceRegion:'ITA-05',birthplaceCity:0}},''));
    await page.addScriptTag({path:'assets/admin-birthplace-catalog.js'});
+   await page.addScriptTag({path:'assets/admin-player-replay.js'});
+   assert.equal(await page.evaluate(()=>window.fcPlayerReplay.handoff(history.state).status),'blocked');
    await page.evaluate(city=>history.replaceState({fcAdminGeneratorOptions:{club:{countryId:'IT',clubId:1},birthplaceCountry:'ITA',birthplaceRegion:city[2],birthplaceCity:city[0]}},''),city);
    await page.addScriptTag({path:'assets/admin-players.js'});
    assert.equal(await field('club').inputValue(),'IT-1');
    assert.equal(await field('birthplaceCountry').inputValue(),'ITA');
    assert.equal(await field('birthplaceRegion').inputValue(),city[2]);
    assert.equal(await field('birthplaceCity').inputValue(),String(city[0]));
+   // Restore the current replay envelope too; exercise the real decoder, not a bypass.
+   await page.reload();
+   await page.addScriptTag({path:'assets/admin-birthplace-catalog.js'});
+   await page.addScriptTag({path:'assets/admin-player-replay.js'});
+   await page.evaluate(city=>{
+    const replayOptions={club:{countryId:'IT',clubId:1},birthplaceCountry:'ITA',birthplaceRegion:city[2],birthplaceCity:city[0],seed:'geography-restore'};
+    history.replaceState({fcAdminGeneratorReplay:window.fcPlayerReplay.fromRequest(replayOptions)},'');
+   },city);
+   await page.addScriptTag({path:'assets/admin-players.js'});
+   assert.equal(await field('club').inputValue(),'IT-1');
+   assert.equal(await field('birthplaceCountry').inputValue(),'ITA');
+   assert.equal(await field('birthplaceRegion').inputValue(),city[2]);
+   assert.equal(await field('birthplaceCity').inputValue(),String(city[0]));
+   assert.equal(await page.locator('[data-players-option="seed"]').inputValue(),'geography-restore');
+   assert.equal(await page.evaluate(()=>window.fcPlayerReplay.decode({version:1,seedMode:'automatic',replayOptions:{club:{countryId:'IT',clubId:1},private_token:'forbidden'}}).status),'blocked');
    console.log('Chromium geography dependencies, localization, keyboard search and restoration PASS');
  }finally{await browser.close()}
 });

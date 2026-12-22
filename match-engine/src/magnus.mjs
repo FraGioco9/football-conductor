@@ -5,11 +5,8 @@
 // NASA: https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/lift-of-a-soccer-ball/
 // Measurements: https://www.mdpi.com/2504-3900/49/1/88
 export const MAGNUS_SPIN_RPS = 6;
-export const MAGNUS_SPIN_RAD_S = MAGNUS_SPIN_RPS * 2 * Math.PI;
-export const MAGNUS_SPIN_LIMIT_RAD_S = 80;
 export const MAGNUS_CL_SLOPE = 0.6; // hypothesis, not an experimental fit
 export const MAGNUS_CL_CAP = 0.25; // illustrative safety cap
-export const MAGNUS_SOURCE = 'https://www.mdpi.com/2504-3900/49/1/88';
 
 // Axis policy: +X forward, +Y across the field, +Z up.
 // F_M points along omega x velocity. Thus +Z spin bends toward +Y;

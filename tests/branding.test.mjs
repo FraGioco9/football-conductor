@@ -282,7 +282,7 @@ if(process.env.GITHUB_ACTIONS==='true')test('BRAND-CLEANUP-01 exact checkout nam
  // Uppercase tilde tokens denote the historical uppercase namespace.
  const reviewedCiTestRecords=[
   ["tests/ci-opt-01-node-runner.test.mjs","rejected legacy scheduler overrides",[["~U_ADMIN_API_TARGET",1],["~U_CI_SERIAL_CHROME",1],["~U_CLUB_QA_DIR",1]]],
-  ["tests/ci-opt-02-workflow-contract.test.mjs","Phase 3 workflow contracts",[]],
+  ["tests/ci-opt-02-workflow-contract.test.mjs","Phase 3 workflow contracts; C03b rejected legacy environment probes",[["~U_ADMIN_API_POOL",1],["~U_CI_SERIAL_CHROME",1],["~U_CLUB_QA_DIR",1]]],
   ["tests/publication-gate.test.mjs","negative publication assertions",[["__~_dev__",3]]],
   ["tests/ci-opt-04-05.test.mjs","legacy route transition and trusted checkout negative assertion",[["__~_match_engine__",2],["~-candidate",1]]],
   ["tests/ci-opt-01-workflow-events.test.mjs","synthetic workflow harness",[]],
@@ -554,10 +554,8 @@ if(process.env.GITHUB_ACTIONS==='true')test('BRAND-CLEANUP-01 exact checkout nam
   ["backend/tests/training-foundation.test.ts","Phase 4 versioned progression domain",[["~L-progression-baseline-v1",1]]],
   ["backend/tests/training-persistence-runtime.test.ts","Phase 4 authenticated Training persistence fixtures",[["~L_player_local",7]]],
   ["backend/tests/worker-runtime.test.ts","Phase 4 security or preview transport",[["~L_player_local",1]]],
-  ["match-engine/src/universal-ball-readiness.mjs","Phase 3 operator or deterministic seed review",[["~L-universal-ball-research",1]]],
   ["match-engine/tests/core.test.mjs","Phase 3 operator or deterministic seed review",[]],
-  ["match-engine/tests/lab-route.test.mjs","Phase 3 protected route or storage compatibility",[["__~L_match_engine__",4],["~L-nav01-expanded",1]]],
-  ["match-engine/tests/small-sided-lab.test.mjs","retired research opt-in rejection",[["~U_MATCH_ENGINE_DEEP_RESEARCH",1]]]
+  ["match-engine/tests/lab-route.test.mjs","Phase 3 protected route or storage compatibility",[["__~L_match_engine__",4],["~L-nav01-expanded",1]]]
  ];
  const phase2bFrontend=path=>path.startsWith('assets/')||path.startsWith('templates/')||(!path.startsWith('tests/')&&!path.startsWith('docs/')&&path.endsWith('.html'));
  assertReviewedScope(symbols,reviewedOtherCodeRecords,path=>!phase2bFrontend(path)&&!path.startsWith('tests/')&&!path.startsWith('tools/'),'remaining code');

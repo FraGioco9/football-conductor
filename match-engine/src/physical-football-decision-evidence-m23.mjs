@@ -141,5 +141,7 @@ export function createPhysicalFootballDecisionObserver(){
    verifiedReception:false
   });
  }
- return freeze({observe,snapshot});
+ return freeze({observe,snapshot,canonicalFutureStateSnapshot:()=>structuredClone({lastTick,active:[...active],
+  originalVerifiedPass,firstOpponentInterruption,firstRecipientContact,nativeShoeStarts,exclusiveShoeStarts,ambiguousStarts,
+  candidateReceives,candidateOpponentInterruptions,firstPassWitness,lastEvidence})});
 }

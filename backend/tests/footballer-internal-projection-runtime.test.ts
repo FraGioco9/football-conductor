@@ -24,10 +24,18 @@ const source={
 test('internal stored player is a strict allowlist of gameplay state',()=>{
  const internal=projectInternalFootballerRecord(source);
  assert.deepEqual(Object.keys(internal),[
-  'first_name','last_name','nationality','secondary_nationality',
+  'first_name','last_name','nationality','secondary_nationality','birthplace',
   'initial_age','height_cm','preferred_foot','primary_position',
   'secondary_positions','attributes','development_aptitude','career_status'
  ]);
+ assert.equal(internal.birthplace,null);
+ const birthplace={id:1,city:'Bologna',region_id:'ITA-05',region:'Emilia-Romagna',country:'ITA'};
+ const located=projectInternalFootballerRecord({...source,birthplace:{...birthplace,private_token:'never expose',future_private_field:{secret:true}}});
+ assert.deepEqual(located.birthplace,birthplace);
+ assert.equal(Object.isFrozen(located.birthplace),true);
+ assert.deepEqual(Object.keys(located),Object.keys(internal));
+ for(const bad of [{...birthplace,id:0},{...birthplace,country:'GER'},{...birthplace,city:' Bologna'},[],42])
+  assert.throws(()=>projectInternalFootballerRecord({...source,birthplace:bad}),/invalid_birthplace/);
  assert.equal(internal.first_name,'Joao');
  assert.equal(internal.last_name,'da Silva');
  assert.equal(internal.development_aptitude,83);

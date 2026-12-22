@@ -9,8 +9,7 @@ import {FOOT_SOLVER_EVIDENCE_VERSION} from './player-foot-contact-solver.mjs';
 import {validateAttackPolarity,teamAttackingEnd,oppositeTeam} from './match-directions.mjs';
 import {FOOT_CONTACT_VERSION} from './player-foot-contact.mjs';
 import {UNIFORM_AUTONOMOUS_ACTION_VERSION} from './player-ball-uniform-autonomous-action.mjs';
-import {B05_REFEREE_VERSION,detectFirstFullyOutBallB05,
- B05_GOAL_WIDTH_M,B05_GOAL_HEIGHT_M}
+import {B05_REFEREE_VERSION,detectFirstFullyOutBallB05}
  from './basic-match-referee-b05.mjs';
 export const B06_TIMELINE_VERSION='me-628-b06-native-match-timeline-v1';
 export const B06_HALF_TICKS=45*60*60;
@@ -503,6 +502,9 @@ export function createBasicMatchTimelineB06({b06bRealHalftimePause=false,nativeH
   return snapshot();
  }
  return freeze({observe,recordRestart,recordNativeLiveShot,
+  canonicalFutureStateSnapshot:()=>structuredClone({attackPolarity,tick,lastBall,lastEvent,lastRestart,lastSetPiece,lastGoalKickoff,
+   lastNativeShot,nativeOpeningPlacement,nativeOpeningTake,nativeHalfPlacement,nativeHalfTake,nativeFullTime,
+   diagnosticFirstEnd,diagnosticEnd,cancelledEventTick,events,score,eventTicks:[...eventTicks]}),
   recordGoalKickoff,recordSetPiece,recordNativeHalfPlacement,recordNativeHalfTake,recordNativeFullTime,
   ...(nativeOpeningRequired?{recordNativeOpeningPlacement,recordNativeOpeningTake}:{}),
   ...(diagnosticPeriodAuthority?{recordDiagnosticPeriodEnd}:{}),snapshot});

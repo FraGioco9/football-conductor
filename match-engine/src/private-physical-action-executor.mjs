@@ -1,19 +1,17 @@
 import {validateAttackPolarity} from './match-directions.mjs';
+import {PLAYER_KINEMATIC_LIMITS} from './player-movement.mjs';
+import {nativeGroundPassDistanceScale} from './native-ground-lead-pass.mjs';
 import {planNativeAerialCushion,NATIVE_AERIAL_CONTROL_VERSION,exclusiveNativeAerialStart} from './small-sided-native-body-guard.mjs';
 // Extracted #481 A4.2b.1 physical impulse boundary.
 // A private, opt-in adapter for the SAME Rapier ball body and canonical
 // 22-shoe event source. No world, policy/mover override or official results.
 import {inspectPhysicalActionRejection,selectUniformAutonomousContactAction,chooseNativeHeaderIntent,chooseNativeVolleyIntent,
- UNIFORM_AUTONOMOUS_ACTION_COOLDOWN_TICKS}
+ UNIFORM_AUTONOMOUS_ACTION_COOLDOWN_TICKS,refineNativeGroundPassTarget}
  from './player-ball-uniform-autonomous-action.mjs';
 import {FOOT_CONTACT_VERSION,FOOT_CONTACT_CENTER_HEIGHT_M,footProxyTransform} from './player-foot-contact.mjs';
 import {hasExclusiveNativeShoeStart} from './rapier-foot-contact-bridge.mjs';
-import {createNativeFundamentalMask,nativeFundamentalAllowed,nativePhysicalActionAllowed,nativeSequenceDeliveryAllowed,nativeSequenceAerialAllowed,nativeSequenceGroundMask,selectNativeCrossProfile,nativeCrossTargetHeight,nativePendingDeliveryValid,nativeDeliveryFlight,nativeDeliveryGroundReceptionEligible,nativeKeeperDistributionAllowed} from './native-fundamental-mask.mjs';
-import {chooseIntentSoloCarryTouch} from './intent-driven-solo-carry.mjs';
-import {chooseNativeFixedCarryImpulse}
- from './native-fixed-carry-impulse.mjs';
-import {calculateRealReceivingCushion,calculateOrientedReceivingCushion,calculateLowCrossSpinCushion,CURRENT_LAB_DYNAMICS_VERSION}
- from './physical-receiving-cushion-m25.mjs';
+import {CANONICAL_BEHAVIOR_PROFILE,createNativeContestRequest,createNativeCarryRequest,createNativeTerminalActionBudget,createNativeActionRestriction,evaluateNativeActionRestriction,createNativeFundamentalMask,nativeFundamentalAllowed,nativePhysicalActionAllowed,nativeSequenceDeliveryAllowed,nativeSequenceAerialAllowed,nativeSequenceGroundMask,selectNativeCrossProfile,nativeCrossTargetHeight,nativePendingDeliveryValid,nativeDeliveryFlight,nativeDeliveryGroundReceptionEligible,nativeKeeperDistributionAllowed} from './native-fundamental-mask.mjs';
+import {calculateNativeDeliveryFirstTouch,calculateLowCrossSpinCushion,inspectGroundReceivingOrientation,CURRENT_LAB_DYNAMICS_VERSION} from './physical-receiving-cushion-m25.mjs';
 import {calculateCurrentLabShotCalibration,LAB_SHOT_PROFILES} from './lab-shot-calibration.mjs';
 import {choosePhysicalReceiverSecondTouch}
  from './physical-receiver-choice-m27.mjs';
@@ -178,74 +176,41 @@ export function nativeExplicitCarryDirectionAllowed({choice,contact,ballPosition
  const gap=Math.hypot(dx,dy),magnitude=Math.hypot(j.x,j.y);
  return gap>1e-8&&magnitude>=.025&&dx*j.x+dy*j.y>.1*gap*magnitude;
 }
-export const PRIVATE_PHYSICAL_ACTION_EXECUTOR_VERSION=
- 'me-action-foundation-real-shoe-impulse-v1';
 
-// UME-05E: an experiment may restrict an existing decision, never create
-// one. The restriction is generic actor/action/recipient/trajectory data;
-// it neither knows a fixture ID nor grants native contact authority.
-export function createNativeActionRestriction({action,actorId,recipientId=null,vertical='any',maxActions=1}={}){
- if(!['pass','cross','shot'].includes(action)||
-    typeof actorId!=='string'||!actorId||
-    !(recipientId===null||typeof recipientId==='string'&&recipientId&&recipientId!==actorId)||
-    (action==='shot'?recipientId!==null:recipientId===null)||
-    !['any','ground','lofted'].includes(vertical)||maxActions!==1)
-  throw new TypeError('Bounded single native action restriction required');
- return Object.freeze({action,actorId,recipientId,vertical,maxActions});
-}
-export function evaluateNativeActionRestriction(restriction,choice,appliedActions){
- if(restriction===null)return true;
- if(!Number.isSafeInteger(appliedActions)||appliedActions<0||appliedActions>=restriction.maxActions||
-    !choice||choice.action!==restriction.action||choice.playerId!==restriction.actorId)return false;
- if(restriction.recipientId!==null){
-  const target=choice.action==='pass'?choice.passTarget:choice.crossTarget;
-  if(target?.recipientId!==restriction.recipientId)return false;
- }
- if(restriction.vertical==='ground'&&choice.impulseNs?.z!==0)return false;
- if(restriction.vertical==='lofted'&&!(choice.impulseNs?.z>0))return false;
- return true;
-}
+// Preserve original research imports; one generic restriction owner.
+export {createNativeActionRestriction,evaluateNativeActionRestriction} from './native-fundamental-mask.mjs';
 export function createPrivatePhysicalActionExecutor({
  ballBody,shoeBridge,ballRadiusM,allowPhysicalCarry=false,
- researchReceivingCushionSide=null,researchReceivingDecisionSide=null,
- researchReceiverTapSide=null,activePlayerIds=null,
+ activePlayerIds=null,
  smallSidedDecisionContext=null,isolatedDribbleContext=null,isolatedPassSide=null,interceptionPassSide=null,isolatedCrossSide=null,isolatedShotSide=null,isolatedShotProfile='power',firstTimeShot=false,
- physicalBodyGuardEnabled=false,intentDrivenSoloCarry=false,keeperSingleShotSide=null,blockShotSide=null,
- nativeFixedCarryResearch=false,nativeFixedSprintLongStride=false,latestLabDynamics=false,nativeActionPolicy=false,allowedFundamentals=null,aerialSequence=null
+ physicalBodyGuardEnabled=false,canonicalBodyContacts=false,keeperSingleShotSide=null,blockShotSide=null,
+ latestLabDynamics=false,nativeActionPolicy=false,allowedFundamentals=null,aerialSequence=null,
+ groundLeadDecelerationMps2=null,groundControlMode='legacy',canonicalBehaviorProfile=null,canonicalGroundLeadDecelerationMps2=null
 }={}){
  const fundamentalMask=createNativeFundamentalMask(allowedFundamentals);
  const permits=kind=>nativeFundamentalAllowed(fundamentalMask,kind);
- if(typeof nativeActionPolicy!=='boolean'||(nativeActionPolicy&&(!allowPhysicalCarry||!physicalBodyGuardEnabled||!Array.isArray(activePlayerIds)||smallSidedDecisionContext!==null||isolatedDribbleContext!==null||isolatedPassSide!==null||isolatedCrossSide!==null||isolatedShotSide!==null||keeperSingleShotSide!==null||blockShotSide!==null||interceptionPassSide!==null||researchReceivingCushionSide!==null||researchReceivingDecisionSide!==null||researchReceiverTapSide!==null)))throw new TypeError('Native action policy requires guarded physical participants without isolated overrides');
- if(typeof nativeFixedSprintLongStride!=='boolean'||
-     (nativeFixedSprintLongStride&&!nativeFixedCarryResearch))
-  throw new TypeError('Long stride requires isolated real-shoe calibration');
- if(typeof nativeFixedCarryResearch!=='boolean'||
-    (nativeFixedCarryResearch&&(
-     intentDrivenSoloCarry||
-     isolatedDribbleContext?.situationId!=='carry-solo'||
-     physicalBodyGuardEnabled)))
-  throw new TypeError('Native fixed Carry is limited to genuine isolated shoe input');
- if(typeof intentDrivenSoloCarry!=='boolean'||
-    (intentDrivenSoloCarry&&(
-     isolatedDribbleContext?.situationId!=='carry-solo'||
-     physicalBodyGuardEnabled||researchReceivingCushionSide!==null||
-     researchReceivingDecisionSide!==null||researchReceiverTapSide!==null)))
-  throw new TypeError('Intent gameplay touch is exclusive to unopposed DEV Carry Solo');
+ if(typeof canonicalBodyContacts!=='boolean'||canonicalBodyContacts&&
+    (!physicalBodyGuardEnabled||!Array.isArray(activePlayerIds)||!activePlayerIds.length||
+     !Array.isArray(shoeBridge?.physicalColliderIds)||
+     shoeBridge.physicalColliderIds.length!==activePlayerIds.length||
+     activePlayerIds.some(id=>!shoeBridge.physicalColliderIds.includes(id))||
+     shoeBridge.physicalShoeColliderCount!==2*activePlayerIds.length))
+  throw new TypeError('Canonical action contacts require the actual paired native participant source');
+ if(typeof nativeActionPolicy!=='boolean'||(nativeActionPolicy&&(!allowPhysicalCarry||!physicalBodyGuardEnabled||!Array.isArray(activePlayerIds)||smallSidedDecisionContext!==null||isolatedDribbleContext!==null||isolatedPassSide!==null||isolatedCrossSide!==null||isolatedShotSide!==null||keeperSingleShotSide!==null||blockShotSide!==null||interceptionPassSide!==null)))throw new TypeError('Native action policy requires guarded physical participants without isolated overrides');
  if(activePlayerIds!==null&&(!Array.isArray(activePlayerIds)||
     activePlayerIds.length<1||(activePlayerIds.length>7&&!(nativeActionPolicy&&activePlayerIds.length===22))||
     new Set(activePlayerIds).size!==activePlayerIds.length))
   throw new TypeError('Small-sided active physical shoe set is invalid');
  if(interceptionPassSide!==null&&(!['home','away'].includes(interceptionPassSide)||activePlayerIds?.length!==3||
    !activePlayerIds.includes(interceptionPassSide+'-10')||!activePlayerIds.includes(interceptionPassSide+'-9')||
-   !activePlayerIds.includes((interceptionPassSide==='home'?'away':'home')+'-2')||isolatedPassSide!==null||isolatedCrossSide!==null||isolatedShotSide!==null||isolatedDribbleContext!==null||smallSidedDecisionContext!==null||allowPhysicalCarry||physicalBodyGuardEnabled||researchReceivingCushionSide!==null||researchReceivingDecisionSide!==null||researchReceiverTapSide!==null))throw new TypeError('Interception pass requires exactly two teammates and one opponent');
+   !activePlayerIds.includes((interceptionPassSide==='home'?'away':'home')+'-2')||isolatedPassSide!==null||isolatedCrossSide!==null||isolatedShotSide!==null||isolatedDribbleContext!==null||smallSidedDecisionContext!==null||allowPhysicalCarry||(physicalBodyGuardEnabled&&!canonicalBodyContacts)))throw new TypeError('Interception pass requires exactly two teammates and one opponent');
  if(isolatedPassSide!==null&&(
     !['home','away'].includes(isolatedPassSide)||
     activePlayerIds?.length!==2||
     !activePlayerIds.includes(isolatedPassSide+'-10')||
     !activePlayerIds.includes(isolatedPassSide+'-9')||
     allowPhysicalCarry||smallSidedDecisionContext!==null||
-    isolatedDribbleContext!==null||researchReceivingCushionSide!==null||
-    researchReceivingDecisionSide!==null||researchReceiverTapSide!==null))
+    isolatedDribbleContext!==null))
   throw new TypeError('Isolated pass requires exactly two original teammates');
  if(typeof firstTimeShot!=='boolean'||(firstTimeShot&&isolatedShotSide===null))
   throw new TypeError('First-time shot requires native isolated shooter');
@@ -255,17 +220,15 @@ export function createPrivatePhysicalActionExecutor({
     !['home','away'].includes(isolatedShotSide)||activePlayerIds?.length!==1||
     !activePlayerIds.includes(isolatedShotSide+'-10')||isolatedPassSide!==null||
     isolatedCrossSide!==null||allowPhysicalCarry||smallSidedDecisionContext!==null||
-    isolatedDribbleContext!==null||researchReceivingCushionSide!==null||
-    researchReceivingDecisionSide!==null||researchReceiverTapSide!==null||physicalBodyGuardEnabled))
+    isolatedDribbleContext!==null||(physicalBodyGuardEnabled&&!canonicalBodyContacts)))
   throw new TypeError('Isolated shot requires one original shooter and no opponents');
  if(isolatedCrossSide!==null&&(
     !['home','away'].includes(isolatedCrossSide)||activePlayerIds?.length!==2||
     !activePlayerIds.includes(isolatedCrossSide+'-10')||
     !activePlayerIds.includes(isolatedCrossSide+'-9')||
     isolatedPassSide!==null||allowPhysicalCarry||smallSidedDecisionContext!==null||
-    isolatedDribbleContext!==null||researchReceivingCushionSide!==null||
-    researchReceivingDecisionSide!==null||researchReceiverTapSide!==null||
-    physicalBodyGuardEnabled))
+    isolatedDribbleContext!==null||
+    (physicalBodyGuardEnabled&&!canonicalBodyContacts)))
   throw new TypeError('Isolated cross requires exactly two original teammates');
  if(blockShotSide!==null&&(!['home','away'].includes(blockShotSide)||!physicalBodyGuardEnabled||activePlayerIds?.length!==3||!activePlayerIds.includes(blockShotSide+'-10')||!activePlayerIds.includes((blockShotSide==='home'?'away':'home')+'-2')||!activePlayerIds.includes((blockShotSide==='home'?'away':'home')+'-1')||keeperSingleShotSide!==null||isolatedPassSide!==null||interceptionPassSide!==null||isolatedDribbleContext!==null||smallSidedDecisionContext!==null||isolatedShotSide!==null||isolatedCrossSide!==null))throw new TypeError('Block exercise requires original guarded shooter, defender and keeper');
  if(keeperSingleShotSide!==null&&(!['home','away'].includes(keeperSingleShotSide)||
@@ -300,16 +263,7 @@ export function createPrivatePhysicalActionExecutor({
     !shoeBridge||typeof shoeBridge.snapshot!=='function'||
     typeof ballRadiusM!=='number'||!Number.isFinite(ballRadiusM)||
     ballRadiusM<0.05||ballRadiusM>0.2||
-    typeof allowPhysicalCarry!=='boolean'||
-    (researchReceivingCushionSide!==null&&
-     !['home','away'].includes(researchReceivingCushionSide))||
-    (researchReceivingCushionSide!==null&&allowPhysicalCarry)||
-    (researchReceivingDecisionSide!==null&&(
-     !['home','away'].includes(researchReceivingDecisionSide)||
-     researchReceivingDecisionSide!==researchReceivingCushionSide))||
-    (researchReceiverTapSide!==null&&(
-     !['home','away'].includes(researchReceiverTapSide)||
-     researchReceiverTapSide!==researchReceivingDecisionSide)))
+    typeof allowPhysicalCarry!=='boolean')
   throw new TypeError('Private Rapier body and live shoe source required');
  // Legacy fixture options are validated above and translated once into
  // a common constraint. Calibration, receiving cushion, and the original
@@ -319,14 +273,41 @@ export function createPrivatePhysicalActionExecutor({
   isolatedShotSide!==null?createNativeActionRestriction({action:'shot',actorId:isolatedShotSide+'-10'}):null;
  let tick=0,lastActionTick=-UNIFORM_AUTONOMOUS_ACTION_COOLDOWN_TICKS;
  let action=null,audit=null,closed=false,lastSharedCarry=null;
- let actualPriorPass=null,interrupted=false,firstCushion=null;
+ let firstCushion=null;
  if(typeof latestLabDynamics!=='boolean')throw new TypeError('Boolean current LAB dynamics required');
  const sharedDynamics=latestLabDynamics||interceptionPassSide!==null||isolatedPassSide!==null||isolatedCrossSide!==null||isolatedShotSide!==null;
+ // Internal staged integration gate. The core will supply its actual grass
+ // resistance once native receiving movement is wired; no archived path.
+ if(groundLeadDecelerationMps2!==null&&(!Number.isFinite(groundLeadDecelerationMps2)||groundLeadDecelerationMps2<=0||!sharedDynamics||interceptionPassSide!==null||(!nativeActionPolicy&&isolatedPassSide===null)))throw new TypeError('Current native ground lead context required');
+ if(!['legacy','motion','cushion'].includes(groundControlMode)||
+    groundControlMode!=='legacy'&&groundLeadDecelerationMps2===null)
+  throw new TypeError('Graded ground control requires current native ground lead context');
+ // Preserve the original historical admission checks above. Modern delivery
+ // needs the paired physical source and no research control override.
+ if(canonicalBehaviorProfile===null?canonicalGroundLeadDecelerationMps2!==null:
+    canonicalBehaviorProfile!==CANONICAL_BEHAVIOR_PROFILE||!canonicalBodyContacts||!sharedDynamics||
+    !Number.isFinite(canonicalGroundLeadDecelerationMps2)||canonicalGroundLeadDecelerationMps2<=0||
+    groundControlMode!=='legacy')
+  throw new TypeError('Canonical delivery requires original physical source and no historical control override');
+ const effectiveGroundLeadDecelerationMps2=canonicalBehaviorProfile===CANONICAL_BEHAVIOR_PROFILE?
+  canonicalGroundLeadDecelerationMps2:groundLeadDecelerationMps2;
+ const terminalBudget=canonicalBehaviorProfile===CANONICAL_BEHAVIOR_PROFILE&&keeperSingleShotSide!==null?
+  createNativeTerminalActionBudget({actorId:keeperSingleShotSide+'-10'}):null;
+ const modernBehavior=canonicalBehaviorProfile===CANONICAL_BEHAVIOR_PROFILE;
+ const contestScope=!modernBehavior?null:blockShotSide!==null?Object.freeze({kind:'shot',
+  actorId:blockShotSide+'-10',defenderId:(blockShotSide==='home'?'away':'home')+'-2',
+  keeperId:(blockShotSide==='home'?'away':'home')+'-1'}):interceptionPassSide!==null?Object.freeze({kind:'pass',
+  actorId:interceptionPassSide+'-10',defenderId:(interceptionPassSide==='home'?'away':'home')+'-2',
+  recipientId:interceptionPassSide+'-9'}):null;
+ const carryScope=!modernBehavior||isolatedDribbleContext===null?null:createNativeCarryRequest({
+  actorId:isolatedDribbleContext.attackingSide+'-10',
+  opponentId:isolatedDribbleContext.situationId==='carry-solo'?null:(isolatedDribbleContext.attackingSide==='home'?'away':'home')+'-2',
+  directed:isolatedDribbleContext.directed===true});
  let pendingDelivery=null,latestCushion=null,interceptionPhase='ready',blockShotTaken=false,sequenceDeliveryApplied=false;
  let firstReceiverChoice=null,firstReceiverTap=null;
  const ensureOpen=()=>{if(closed)throw new Error('Physical action executor disposed');};
  function apply(nextTick,playerFrame,{
-  suppressOriginalAction=false,suppressPhysicalBodyContact=false,priorNativeBallVelocity=null,priorNativeBall=null,duelTransition=null,collectiveControl=null,keeperDistribution=null,attackPolarity=1,aerialEvidence=null,aerialConflict=false
+  suppressOriginalAction=false,suppressPhysicalBodyContact=false,priorNativeBallVelocity=null,priorNativeBall=null,duelTransition=null,collectiveControl=null,canonicalControl=null,keeperDistribution=null,attackPolarity=1,aerialEvidence=null,aerialConflict=false
  }={}){
   ensureOpen();
   validateAttackPolarity(attackPolarity);
@@ -343,51 +324,15 @@ export function createPrivatePhysicalActionExecutor({
      !contact||contact.version!==FOOT_CONTACT_VERSION||
      contact.tick!==nextTick)
    throw new RangeError('Current genuine shoe event tick required');
+  if(modernBehavior?(!canonicalControl||canonicalControl.tick!==nextTick-1||canonicalControl.officialPossession!==false||
+    !['controlled','loose'].includes(canonicalControl.kind)||canonicalControl.kind==='controlled'&&!activePlayerIds.includes(canonicalControl.playerId)||
+    (nativeActionPolicy&&canonicalControl!==collectiveControl)):canonicalControl!==null)
+   throw new TypeError('Current original native control receipt required by executor');
+  const terminalBudgetDenied=terminalBudget!==null&&contact.started.some(id=>!terminalBudget.permitsActor(id));
+  if(terminalBudgetDenied)suppressOriginalAction=true;
   // This is called solely by the core after its single Rapier world.step().
   // In the optional GAMEPLAY intent mode, the football remains dynamic but
   // native shoe colliders are non-interacting and cannot masquerade as START.
-  if(intentDrivenSoloCarry){
-   if(contact.started.length!==0||contact.active.length!==0||
-      contact.nativeSoloFeet?.started.length!==0||
-      contact.nativeSoloFeet?.active.length!==0||
-      suppressPhysicalBodyContact)
-    throw new Error('Intent-driven Solo Carry must not count native shoe contacts');
-   const actor=playerFrame?.players?.find(p=>
-    p.id===isolatedDribbleContext.attackingSide+'-10');
-   if(playerFrame?.tick!==nextTick)
-    throw new TypeError('Same-tick original canonical movement required');
-   const proposed=suppressOriginalAction||!permits('carry')?null:chooseIntentSoloCarryTouch({
-    tick:nextTick,lastTouchTick:lastActionTick,
-    attackingSide:isolatedDribbleContext.attackingSide,
-    phase:playerFrame.soloCarryPhase?.phase,
-    fixedPhaseLab:playerFrame.soloCarryPhase?.lockedPhase!==undefined,
-    playerAttributes:playerFrame.soloCarryPhase?.carryPlayerAttributes??null,
-    player:actor,
-    ballPosition:ballBody.translation(),ballVelocity:ballBody.linvel(),
-    ballRadiusM
-   });
-   let result=null;
-   if(proposed){
-    ballBody.applyImpulse(proposed.impulseNs,true);
-    result=Object.freeze({...proposed,appliedByRapier:true,
-     actualPhysicsImpulseApplied:true,
-     actionSource:'internal-solo-gameplay-intent',
-     physicalTrigger:'live-player-ball-gap-no-shoe-claim',
-     decisionContext:Object.freeze({
-      intentDrivenSoloCarry:true,nativeShoeStart:false,
-      officialMatchAction:false
-     })});
-    lastActionTick=nextTick;
-   }
-   tick=nextTick;action=result;
-   audit=Object.freeze({
-    tick:nextTick,intentDrivenSoloCarry:true,
-    originalRapierBall:true,authenticNativeShoeStarts:0,
-    selectedIntent:result!==null,officialMatchAction:false,
-    noActionReason:result?null:'not-close-or-not-time-for-next-push'
-   });
-   return Object.freeze({tick,action,audit});
-  }
   if(pendingDelivery&&priorNativeBall)pendingDelivery=nativeDeliveryFlight(pendingDelivery,priorNativeBall,ballRadiusM);
   // Same private executor, same original ball. The core supplies actual
   // post-step head evidence from the guarded body source; never a caller
@@ -477,13 +422,12 @@ export function createPrivatePhysicalActionExecutor({
    (contact.nativePairedFeet?.[soloActorId]??contact.nativeSoloFeet)?.independentColliders===2&&
    hasExclusiveNativeShoeStart(contact,soloActorId));
   const pairedSourceValid=contact.nativePairedFeet===undefined||hasExclusiveNativeShoeStart(contact,contact.started[0]);
-  const originalChoice=suppressOriginalAction||suppressPhysicalBodyContact||
+  const selectedChoice=suppressOriginalAction||suppressPhysicalBodyContact||
    !isolatedNativeShoeSourceValid||!pairedSourceValid?null:
    selectUniformAutonomousContactAction({...input,activePlayerIds,allowedFundamentals:nativeSequenceGroundMask(fundamentalMask,aerialSequence,contact.started[0],sequenceDeliveryApplied),requiredLoftedProfile:aerialSequence?.profile??null,
     nativeCarryParameters:contact.nativePairedFeet!==undefined?{
      ...(playerFrame.soloCarryPhase?.lockedPhase?{
-      playerAttributes:playerFrame.soloCarryPhase.carryPlayerAttributes,
-      ...(nativeFixedCarryResearch?{phase:playerFrame.soloCarryPhase.lockedPhase,nativeFixedSprintLongStride,historicalFixedCarry:true}:{})
+      playerAttributes:playerFrame.soloCarryPhase.carryPlayerAttributes
      }:{}),
       // Current collective Solo Carry has no isolatedDribbleContext.
       // Scope the unlocked profile to the sole active native participant;
@@ -495,10 +439,23 @@ export function createPrivatePhysicalActionExecutor({
      // The independent final post-solver direction gate is unchanged.
      contactShoe:contact.nativePairedFeet[contact.started[0]]?.exclusiveFootPosition??null
     }:null,
-    smallSidedDecisionContext,isolatedDribbleContext,keeperSingleShotSide,duelTransition,collectiveControl,nativeActionPolicy,attackPolarity,
-    interceptionContext:interceptionPassSide===null?null:{side:interceptionPassSide,phase:interceptionPhase},
-    blockContext:blockShotSide===null?null:{side:blockShotSide,shotTaken:blockShotTaken}});
-  let orientedCandidate=null,orientedDelivery=null;
+    smallSidedDecisionContext:canonicalBehaviorProfile===CANONICAL_BEHAVIOR_PROFILE?null:smallSidedDecisionContext,
+    isolatedDribbleContext:modernBehavior?null:isolatedDribbleContext,
+    keeperSingleShotSide:modernBehavior?null:keeperSingleShotSide,duelTransition,collectiveControl,nativeActionPolicy,attackPolarity,
+    ...(modernBehavior?{canonicalControl,carryRequest:carryScope,
+     contestRequest:contestScope===null?null:createNativeContestRequest({...contestScope,
+      phase:contestScope.kind==='shot'?(blockShotTaken?'flight':'ready'):interceptionPhase})}:{}),
+    interceptionContext:modernBehavior||interceptionPassSide===null?null:{side:interceptionPassSide,phase:interceptionPhase},
+    blockContext:modernBehavior||blockShotSide===null?null:{side:blockShotSide,shotTaken:blockShotTaken},
+     ...(canonicalBehaviorProfile===CANONICAL_BEHAVIOR_PROFILE&&restriction!==null?
+      {actionRestriction:restriction,restrictionAppliedActions:lastActionTick>=0?1:0}:{})});
+  const originalChoice=effectiveGroundLeadDecelerationMps2!==null&&selectedChoice?.action==='pass'&&selectedChoice.passTarget?.deliveryProfile!=='lofted'&&
+   !(canonicalBehaviorProfile===CANONICAL_BEHAVIOR_PROFILE&&selectedChoice.decisionContext?.rule==='native-permitted-contested-pass')&&
+   contact.nativePairedFeet!==undefined&&Math.abs(input.ballPosition.z-ballRadiusM)<=0.02&&Math.abs(input.ballVelocity.z)<=0.25?
+   refineNativeGroundPassTarget(selectedChoice,{players:playerFrame.players.filter(p=>activePlayerIds.includes(p.id)),
+    ball:input.ballPosition,velocity:input.ballVelocity,spin:ballBody.angvel(),limits:PLAYER_KINEMATIC_LIMITS,
+    deceleration:effectiveGroundLeadDecelerationMps2,ballMassKg:ballBody.mass(),ballRadiusM,ballInertiaKgM2:ballBody.principalInertia().x,attackPolarity}):selectedChoice;
+  let orientedCandidate=null,orientedDelivery=null,groundReceivingOrientation=null,groundReceivingOrientationRejected=false;
   if(pendingDelivery&&!nativePendingDeliveryValid(pendingDelivery,nextTick,{shoeStarts:contact.started,shoeActive:contact.active,conflict:suppressPhysicalBodyContact||suppressOriginalAction}))pendingDelivery=null;
   if(sharedDynamics&&pendingDelivery&&nextTick>pendingDelivery.tick){
    const d=pendingDelivery,pos=ballBody.translation(),v=ballBody.linvel();
@@ -513,65 +470,44 @@ export function createPrivatePhysicalActionExecutor({
      const p=playerFrame.players.find(x=>x.id===d.recipientId);
      const opponents=playerFrame.players.filter(x=>x.team!==p.team&&
       (activePlayerIds===null||activePlayerIds.includes(x.id)));
-     orientedCandidate=calculateOrientedReceivingCushion({
-      ballVelocity:v,playerVelocity:{x:p.vx,y:p.vy},ballCentreZ:pos.z,
-      ballRadiusM,ballMassKg:ballBody.mass(),
-      realBallPlayerGapM:Math.hypot(pos.x-p.x,pos.y-p.y),
-      ballPosition:pos,receiverPosition:p,shoePosition:contact.nativePairedFeet?.[p.id]?.exclusiveFootPosition??footProxyTransform(p),
-      attackingSide:p.team,deliveryKind:d.kind,opponents
-     });
+     // Authenticate the actual body facing at the native shoe START.
+     // A rear contact still belongs to the solver, never to an assisted trap.
+     const groundPass=d.kind==='pass'&&!d.lofted;
+     if(groundPass){
+      groundReceivingOrientation=inspectGroundReceivingOrientation(p,pos);
+      groundReceivingOrientationRejected=groundReceivingOrientation?.allowed!==true;
+     }
+     if(!groundReceivingOrientationRejected){
+      const measured={
+       ballVelocity:v,playerVelocity:{x:p.vx,y:p.vy},ballCentreZ:pos.z,
+       ballRadiusM,ballMassKg:ballBody.mass(),
+       realBallPlayerGapM:Math.hypot(pos.x-p.x,pos.y-p.y),
+       ballPosition:pos,receiverPosition:p,shoePosition:contact.nativePairedFeet?.[p.id]?.exclusiveFootPosition??footProxyTransform(p),
+       attackingSide:p.team,deliveryKind:d.kind,opponents
+      };
+      orientedCandidate=calculateNativeDeliveryFirstTouch(measured,{
+        groundPass,mode:canonicalBehaviorProfile===CANONICAL_BEHAVIOR_PROFILE?'contextual':groundControlMode});
+     }
      if(orientedCandidate)orientedDelivery=d;
     }
    }else{
     pendingDelivery=nativeDeliveryFlight(d,{position:pos,velocity:v},ballRadiusM);
    }
   }
-  let researchCandidate=null;
-  const side=researchReceivingCushionSide;
-  const receiverId=side===null?null:side+'-9';
-  if(side!==null&&!sharedDynamics){
-   const opposite=side==='home'?'away':'home';
-   // An earlier real shoe touch by ANY other player interrupts the original
-   // physical pass before this receiver may try a first-touch cushion.
-   if(actualPriorPass&&nextTick>actualPriorPass.tick&&
-      contact.started.some(id=>id!==receiverId))
-    interrupted=true;
-   if(permits('reception')&&pairedSourceValid&&actualPriorPass&&!interrupted&&!firstCushion&&
-      nextTick>actualPriorPass.tick&&
-      contact.started.length===1&&contact.active.length===1&&
-      contact.started[0]===receiverId&&
-      contact.active[0]===receiverId&&
-      (originalChoice===null||originalChoice.playerId===receiverId)){
-    const p=playerFrame?.players?.find(x=>x.id===receiverId);
-    const opponents=playerFrame?.players?.filter(x=>x.team===opposite);
-    if(!p||p.team!==side||!Array.isArray(opponents)||
-       opponents.length!==11||![p.x,p.y,p.vx,p.vy].every(Number.isFinite)||
-       opponents.some(x=>![x.x,x.y].every(Number.isFinite)))
-     throw new TypeError('M25 requires original 22-player current source');
-    const position=ballBody.translation(),velocity=ballBody.linvel();
-    researchCandidate=calculateRealReceivingCushion({
-     ballVelocity:velocity,playerVelocity:p,
-     ballCentreZ:position.z,ballRadiusM,
-     realBallPlayerGapM:Math.hypot(position.x-p.x,position.y-p.y),
-     nearestOpponentM:Math.min(...opponents.map(x=>
-      Math.hypot(x.x-p.x,x.y-p.y)))
-    });
-   }
-  }
   // M27 is triggered ONLY on an existing genuine second shoe START with
   // an existing original clearance selected by the unchanged policy.
   // It changes whether to APPLY that impulse; never manufactures one.
-  if(pairedSourceValid&&!orientedCandidate&&researchReceivingDecisionSide===side&&
+  if(pairedSourceValid&&!orientedCandidate&&
      firstCushion&&!firstReceiverChoice&&
      nextTick>firstCushion.tick&&
      originalChoice?.action==='clearance'&&
-     originalChoice.playerId===receiverId&&
+     originalChoice.playerId===null&&
      contact.started.length===1&&contact.active.length===1&&
-     contact.started[0]===receiverId&&contact.active[0]===receiverId){
-   const receiver=playerFrame?.players?.find(p=>p.id===receiverId);
-   const opposition=playerFrame?.players?.filter(p=>p.team!==side);
+     contact.started[0]===null&&contact.active[0]===null){
+   const receiver=playerFrame?.players?.find(p=>p.id===null);
+   const opposition=playerFrame?.players?.filter(p=>p.team!==null);
    firstReceiverChoice=choosePhysicalReceiverSecondTouch({
-    tick:nextTick,actorId:receiverId,originalChoice,
+    tick:nextTick,actorId:null,originalChoice,
     realNativeStarts:contact.started,realNativeActive:contact.active,
     ballPosition:ballBody.translation(),ballVelocity:ballBody.linvel(),
     receiver,realOpponents:opposition,verifiedEarlierCushion:firstCushion
@@ -580,13 +516,13 @@ export function createPrivatePhysicalActionExecutor({
   const deferOriginal=firstReceiverChoice?.tick===nextTick&&
    firstReceiverChoice.decision==='defer-clearance-to-keep-ball-near';
   // M30 exclusively uses this real second Rapier START after M27 defers.
-  const tapCandidate=permits('carry')&&researchReceiverTapSide===side&&deferOriginal?
+  const tapCandidate=permits('carry')&&deferOriginal?
    calculatePhysicalReceiverReleaseTap({
     choice:firstReceiverChoice,earlierCushion:firstCushion,
     nativeStarts:contact.started,nativeActive:contact.active,
     ballPosition:ballBody.translation(),ballVelocity:ballBody.linvel(),
-    receiver:playerFrame?.players?.find(p=>p.id===receiverId),
-    opponents:playerFrame?.players?.filter(p=>p.team!==side),
+    receiver:playerFrame?.players?.find(p=>p.id===null),
+    opponents:playerFrame?.players?.filter(p=>p.team!==null),
     ballRadiusM
    }):null;
   // M25 preempts same-tick action for cushioning. M27 may instead
@@ -594,7 +530,7 @@ export function createPrivatePhysicalActionExecutor({
   // Filter existing action authority; never invent a contact or impulse.
   const restrictionRejected=!evaluateNativeActionRestriction(restriction,originalChoice,lastActionTick>=0?1:0);
   const fundamentalRejected=originalChoice!==null&&(!nativePhysicalActionAllowed(fundamentalMask,originalChoice)||!nativeSequenceDeliveryAllowed(aerialSequence,originalChoice));
-  const carrySpacingRejected=contact.nativePairedFeet!==undefined&&!nativeFixedCarryResearch&&
+  const carrySpacingRejected=contact.nativePairedFeet!==undefined&&
    !nativeOpenCarrySpacingAllowed({choice:originalChoice,lastCarry:lastSharedCarry,lastActionTick,tick:nextTick});
   const passContactDirectionRejected=!nativeGroundPassContactDirectionAllowed({
    choice:originalChoice,contact,ballPosition:ballBody.translation(),ballRadiusM});
@@ -615,24 +551,10 @@ export function createPrivatePhysicalActionExecutor({
     impulse:originalChoice.impulseNs??null,ballMassKg:brakeSample.ballMassKg,ballRadiusM}):null;
   const carryDirectionRejected=!nativeExplicitCarryDirectionAllowed({choice:originalChoice,contact,
    ballPosition:ballBody.translation(),ballRadiusM});
-  const originalChosen=orientedCandidate||researchCandidate||deferOriginal||restrictionRejected||fundamentalRejected||carrySpacingRejected||passContactDirectionRejected||loftedContactDirectionRejected||carryBrakeRejected||carryDirectionRejected?null:originalChoice;
-  // The *existing* uniform policy and Rapier exclusive shoe START remain
-  // the only action authority. Native phase calibration can adjust that
-  // action's impulse or decline it, never generate an extra contact/action.
-  const commonPhase=originalChosen?.decisionContext?.nativeCarryTouch?.phaseProposal;
-  const nativeTune=nativeFixedCarryResearch&&originalChosen?.action==='carry'?
-   contact.nativePairedFeet!==undefined?(commonPhase?Object.freeze({source:'authentic-native-two-shoe-calibrated-impulse',...commonPhase,nativeShoeContactVerified:true,originalFootEventOnly:commonPhase.impulseNs===null,noExtraShoeEvent:true,officialPossession:false,originalRapierBall:true}):null):chooseNativeFixedCarryImpulse({
-    phase:playerFrame.soloCarryPhase?.lockedPhase,
-    playerAttributes:playerFrame.soloCarryPhase?.carryPlayerAttributes,
-    player:playerFrame.players.find(p=>p.id===originalChosen.playerId),
-    attackingSide:isolatedDribbleContext.attackingSide,
-    ballVelocity:ballBody.linvel(),
-    verifiedNativeExclusiveShoeStart:
-     hasExclusiveNativeShoeStart(contact,soloActorId),
-    contactActorId:contact.started[0],
-    nativeFixedSprintLongStride,historicalFixedCarry:true
-   }):null;
-  const chosen=nativeTune?.impulseNs===null?null:originalChosen;
+  const originalChosen=orientedCandidate||deferOriginal||restrictionRejected||fundamentalRejected||carrySpacingRejected||passContactDirectionRejected||loftedContactDirectionRejected||carryBrakeRejected||carryDirectionRejected?null:originalChoice;
+  const chosen=originalChosen;
+  if(chosen&&terminalBudget!==null&&!terminalBudget.permitsActor(chosen.playerId))
+   throw new Error('Native terminal action budget exhausted before physical application');
   if(chosen&&(!gates.passedInputGates||!pairedSourceValid||
      gates.actorId!==chosen.playerId||
      !contact.started.includes(chosen.playerId)||
@@ -642,24 +564,22 @@ export function createPrivatePhysicalActionExecutor({
   const currentAudit=Object.freeze({
    ...gates,actionSelected:chosen!==null,
    ...(brakeEvidence?{carryBrakeContactEvidence:brakeEvidence}:{}),
+   ...(groundReceivingOrientation||groundReceivingOrientationRejected?{groundReceivingOrientation,groundReceivingOrientationRejected}:{}),
    noActionReason:chosen?null:suppressPhysicalBodyContact?
     'small-sided-native-body-ball-contact-no-extra-shoe-impulse':
-    suppressOriginalAction?
+    terminalBudgetDenied?'native-terminal-action-budget-exhausted':suppressOriginalAction?
     'b06b-referee-physical-dead-ball-original-action-suppressed':
     !isolatedNativeShoeSourceValid?'solo-ambiguous-real-foot-contact':
-    !pairedSourceValid&&contact.started.length?'native-paired-foot-contact-not-exclusive':orientedCandidate?
-    'current-lab-oriented-first-touch-preempts-uniform-action':researchCandidate?
-    'experimental-receiving-cushion-preempts-uniform-action':
-    deferOriginal?'m27-native-decision-defers-original-clearance':
+    !pairedSourceValid&&contact.started.length?'native-paired-foot-contact-not-exclusive':groundReceivingOrientationRejected?
+    'native-ground-reception-rear-orientation':orientedCandidate?
+    'current-lab-oriented-first-touch-preempts-uniform-action':(deferOriginal?'m27-native-decision-defers-original-clearance':
     fundamentalRejected?'native-fundamental-not-permitted':restrictionRejected?(restriction.action==='pass'?'isolated-pass-one-original-ground-pass-only':
      restriction.action==='cross'?'isolated-cross-one-original-lofted-cross-only':'isolated-shot-one-original-shot-only'):
     carrySpacingRejected?'native-open-carry-shared-spacing':
      passContactDirectionRejected?'native-ground-pass-ray-through-contact-shoe':
      loftedContactDirectionRejected?'native-lofted-pass-launch-into-contact-manifold':
      carryBrakeRejected?'native-carry-brake-contact-direction-unavailable':
-     carryDirectionRejected?'native-carry-explicit-heading-contact-direction-unavailable':nativeTune?.impulseNs===null?
-     'native-shoe-contact-no-extra-ball-impulse-needed':
-    (gates.firstFailedGate??'not-selected-after-input-gates')
+     carryDirectionRejected?'native-carry-explicit-heading-contact-direction-unavailable':(gates.firstFailedGate??'not-selected-after-input-gates'))
   });
   let applied=null;
   if(chosen){
@@ -673,9 +593,9 @@ export function createPrivatePhysicalActionExecutor({
    const loftedCalibration=chosen.action==='pass'&&chosen.passTarget?.deliveryProfile==='lofted'?proposedLoftedCalibration:null;
    if(chosen.passTarget?.deliveryProfile==='lofted'&&!loftedCalibration)throw new Error('Lofted pass outside bounded physical launch envelope');
    const passCalibration=sharedDynamics&&chosen.action==='pass'&&chosen.passTarget&&!loftedCalibration?Object.freeze({
-    source:'isolated-ground-pass-distance-candidate-v3',
-    distanceM:chosen.passTarget.distanceM,
-    scale:Math.max(1.25,Math.min(3.30,1.25+0.10*chosen.passTarget.distanceM)),
+    source:chosen.passTarget.leadTarget?'shared-ground-lead-distance-candidate-v1':'isolated-ground-pass-distance-candidate-v3',
+    distanceM:chosen.passTarget.leadTarget?.distanceM??chosen.passTarget.distanceM,
+    scale:nativeGroundPassDistanceScale(chosen.passTarget.leadTarget?.distanceM??chosen.passTarget.distanceM),
     originalImpulseNs:chosen.impulseNs,
     officialMatchAction:false
    }):null;
@@ -691,10 +611,15 @@ export function createPrivatePhysicalActionExecutor({
        profile:blockShotSide===chosen.team?'low':isolatedShotProfile,
        ...(chosen.shotTarget.keeperDuelMinimumLaneClearanceM!==undefined?
         {minimumPowerLaneClearanceM:chosen.shotTarget.keeperDuelMinimumLaneClearanceM}:{}),
+       ...(canonicalBehaviorProfile===CANONICAL_BEHAVIOR_PROFILE&&
+        chosen.decisionContext?.rule==='native-permitted-contested-shot'?
+        {requestedTargetY:chosen.shotTarget.targetY}:{}),
        opponents:playerFrame.players.filter(p=>p.team!==chosen.team&&
          (activePlayerIds===null||activePlayerIds.includes(p.id))&&
-         (blockShotSide!==chosen.team||p.role==='goalkeeper'))}):null;
+         (canonicalBehaviorProfile===CANONICAL_BEHAVIOR_PROFILE||blockShotSide!==chosen.team||p.role==='goalkeeper'))}):null;
     if(isolatedShotProfile==='tap-in'&&!shotCalibration)throw new Error('Tap-in contact outside calibrated low finishing envelope');
+    if(canonicalBehaviorProfile===CANONICAL_BEHAVIOR_PROFILE&&chosen.decisionContext?.rule==='native-permitted-contested-shot'&&!shotCalibration)
+     throw new Error('Contested low shot requires its original admitted aim and measured geometry');
      const impulse=loftedCalibration?loftedCalibration.impulseNs:shotCalibration?shotCalibration.impulseNs:crossCalibration?Object.freeze({
     x:chosen.impulseNs.x*crossCalibration.scale,
     y:chosen.impulseNs.y*crossCalibration.scale,
@@ -702,11 +627,10 @@ export function createPrivatePhysicalActionExecutor({
    }):passCalibration?Object.freeze({
     x:chosen.impulseNs.x*passCalibration.scale,
     y:chosen.impulseNs.y*passCalibration.scale,z:0
-   }):contact.nativePairedFeet!==undefined?chosen.impulseNs:nativeTune?.impulseNs??chosen.impulseNs;
+   }):contact.nativePairedFeet!==undefined?chosen.impulseNs:chosen.impulseNs;
    ballBody.applyImpulse(impulse,true);
    let carrySpin=null;
-    if(chosen.action==='carry'&&contact.nativePairedFeet!==undefined&&
-       !nativeFixedCarryResearch&&chosen.decisionContext?.nativeCarryTouch?.rollingContact===true){
+    if(chosen.action==='carry'&&contact.nativePairedFeet!==undefined&&chosen.decisionContext?.nativeCarryTouch?.rollingContact===true){
      const before=Object.freeze({...ballBody.angvel()});
      const plan=planNativeCarryRollingTorque({impulseNs:impulse,position:ballBody.translation(),
       velocity:ballBody.linvel(),angularVelocity:before,principalInertia:ballBody.principalInertia(),ballRadiusM,
@@ -742,28 +666,9 @@ export function createPrivatePhysicalActionExecutor({
       ...(contact.nativePairedFeet?{contactFoot:contact.nativePairedFeet[chosen.playerId].started[0],contactFootPosition:contact.nativePairedFeet[chosen.playerId].exclusiveFootPosition}:{})
      })}:{}),
     ...(chosen.action==='carry'&&contact.nativePairedFeet!==undefined?{nativeShoeContactVerified:true}:{}),
-    ...(nativeTune?{
-     nativeShoeContactVerified:true,
-     nativeFixedPhaseCalibration:nativeTune,
-     originalNativeActionImpulseNs:chosen.impulseNs,
-     carryTarget:Object.freeze({
-      ...chosen.carryTarget,
-      source:'original-real-shoe-phase-calibrated-impulse',
-      impulseMagnitudeNs:Math.hypot(impulse.x,impulse.y,impulse.z),
-      nativeShoeContactVerified:true
-     }),
-     decisionContext:Object.freeze({
-      ...chosen.decisionContext,
-      nativeRealShoeVerified:true,
-      nativeFixedPhaseResearch:playerFrame.soloCarryPhase.lockedPhase,
-      noSyntheticContact:true,
-      officialMatchAction:false
-     })
-    }:{}),
+
     appliedByRapier:true,
-    actionSource:nativeTune?
-     'native-original-shoe-start-phase-calibration':
-     'internal-uniform-22-player-ai',
+    actionSource:'internal-uniform-22-player-ai',
     actualPhysicsImpulseApplied:true
    });
    lastActionTick=nextTick;
@@ -785,57 +690,34 @@ export function createPrivatePhysicalActionExecutor({
      {originalCrossTick:d.tick,originalCrossActorId:d.actorId}),
     spinCushion,realPreAngularVelocity:preSpin,realPostAngularVelocity:Object.freeze({...ballBody.angvel()}),
     nativeExclusiveShoeStart:true,originalRapierBallBody:true,
+    ...(groundReceivingOrientation?{groundReceivingOrientation}:{}),
     actualPhysicsImpulseApplied:true,realPreBallVelocity:before,
     realPostBallVelocity:Object.freeze({...ballBody.linvel()}),
     officialMatchAction:false,officialPossession:false,
     verifiedReception:false,verifiedBallControl:false});
    if(!firstCushion&&(isolatedPassSide!==null||isolatedCrossSide!==null||
-      (side===d.team&&d.kind==='pass'&&d.actorId===side+'-10'&&d.recipientId===side+'-9')))
+      (null===d.team&&d.kind==='pass'&&d.actorId===null+'-10'&&d.recipientId===null+'-9')))
     firstCushion=latestCushion;
   }
   if(sharedDynamics&&applied&&['pass','cross'].includes(applied.action)){
    const target=applied.action==='pass'?applied.passTarget:applied.crossTarget;
    if(target?.recipientId){pendingDelivery={kind:applied.action,tick:nextTick,
     actorId:applied.playerId,recipientId:target.recipientId,team:applied.team,
-    airborne:false,descending:false,lofted:target.deliveryProfile==='lofted',profile:target.loftedProfile??null,actualPhysicsImpulseApplied:applied.actualPhysicsImpulseApplied===true};
+    airborne:false,descending:false,lofted:target.deliveryProfile==='lofted',profile:target.loftedProfile??null,actualPhysicsImpulseApplied:applied.actualPhysicsImpulseApplied===true,
+    ...(target.leadTarget?{leadTarget:target.leadTarget}: {})};
     if(aerialSequence!==null)sequenceDeliveryApplied=true;
    }
   }
   if(keeperDistribution!==null){
    const d=keeperDistribution;
-   if(!nativeActionPolicy||!suppressPhysicalBodyContact||applied||!nativeKeeperDistributionAllowed(fundamentalMask,d,{tick:nextTick,priorHold:collectiveControl?.keeperHold,players:playerFrame.players,activeIds:activePlayerIds}))throw new TypeError('Current authorized confirmed native keeper release required');
+   if((!nativeActionPolicy&&canonicalBehaviorProfile!==CANONICAL_BEHAVIOR_PROFILE)||!suppressPhysicalBodyContact||applied||!nativeKeeperDistributionAllowed(fundamentalMask,d,{tick:nextTick,priorHold:(canonicalControl??collectiveControl)?.keeperHold,players:playerFrame.players,activeIds:activePlayerIds}))throw new TypeError('Current authorized confirmed native keeper release required');
    pendingDelivery=null;
    if(d.kind==='pass')pendingDelivery={kind:'pass',tick:nextTick,actorId:d.keeperId,recipientId:d.recipientId,team:d.team,airborne:true,descending:false,lofted:true,source:'native-keeper-grip-release',actualPhysicsImpulseApplied:true};
   }
-  if(side!==null&&!sharedDynamics){
-   if(researchCandidate!==null){
-    const before=Object.freeze({...ballBody.linvel()});
-    // Exactly one bounded REAL counter-impulse on existing Rapier ball.
-    // Original uniform response was not applied this tick.
-    ballBody.applyImpulse(researchCandidate.impulseNs,true);
-    firstCushion=Object.freeze({
-     version:'m25-research-first-touch-impulse-v1',
-     tick:nextTick,actorId:receiverId,team:side,
-     originalPassTick:actualPriorPass.tick,
-     originalPassActorId:actualPriorPass.playerId,
-     nativeExclusiveShoeStart:true,originalRapierBallBody:true,
-     uniformActionSuppressedForSameRealContact:originalChoice!==null,
-     actualPhysicsImpulseApplied:true,...researchCandidate,
-     realPreBallVelocity:before,
-     realPostBallVelocity:Object.freeze({...ballBody.linvel()}),
-     officialMatchAction:false,officialPossession:false,
-     verifiedReception:false,verifiedBallControl:false
-    });
-   }
-   if(applied?.action==='pass'&&applied.team===side&&
-      applied.playerId===side+'-10'&&
-      applied.passTarget?.recipientId===receiverId&&!actualPriorPass)
-    actualPriorPass=Object.freeze({tick:nextTick,playerId:applied.playerId});
-  }
   if(tapCandidate){
-   if(applied!==null||researchCandidate!==null||firstReceiverTap||
+   if(applied!==null||firstReceiverTap||
       !deferOriginal||!gates.passedInputGates||
-      gates.actorId!==receiverId)
+      gates.actorId!==null)
     throw new TypeError('M30 cannot double-apply an original physical action');
    const before=Object.freeze({...ballBody.linvel()});
    ballBody.applyImpulse(tapCandidate.impulseNs,true);
@@ -843,7 +725,7 @@ export function createPrivatePhysicalActionExecutor({
    firstReceiverTap=Object.freeze({
     version:'m30-research-native-release-tap-v1',
     tick:nextTick,originalDecisionTick:firstReceiverChoice.tick,
-    actorId:receiverId,team:side,priorCushionTick:firstCushion.tick,
+    actorId:null,team:null,priorCushionTick:firstCushion.tick,
     nativeExclusiveShoeStart:true,actualPhysicsImpulseApplied:true,
     originalClearanceSuppressed:true,...tapCandidate,
     impulseMagnitudeNs:Math.hypot(
@@ -853,6 +735,7 @@ export function createPrivatePhysicalActionExecutor({
     verifiedControl:false,officialPossession:false,matchAuthority:false
    });
   }
+  terminalBudget?.observe(applied,nextTick);
   if(blockShotSide!==null&&applied?.action==='shot')blockShotTaken=true;
   if(interceptionPassSide!==null){
    if(applied?.action==='pass'&&interceptionPhase==='ready')interceptionPhase='flight';
@@ -872,7 +755,15 @@ export function createPrivatePhysicalActionExecutor({
  }
  return Object.freeze({
   apply,clearForDeadBall,
+  canonicalFutureStateSnapshot:()=>{ensureOpen();return structuredClone({tick,lastActionTick,action,audit,lastSharedCarry,
+   actualPriorPass:null,interrupted:false,firstCushion,pendingDelivery,latestCushion,interceptionPhase,blockShotTaken,
+   restriction,contestScope,carryScope,effectiveGroundLeadDecelerationMps2,
+   sequenceDeliveryApplied,firstReceiverChoice,firstReceiverTap,terminalBudget:terminalBudget?.snapshot()??null});},
   actionSnapshot:()=>{ensureOpen();return action;},
+  groundLeadDeliverySnapshot:()=>{ensureOpen();const d=pendingDelivery;
+   if(effectiveGroundLeadDecelerationMps2===null||!d?.leadTarget||d.kind!=='pass'||d.lofted||d.airborne||d.actualPhysicsImpulseApplied!==true)return null;
+   return Object.freeze({...d,source:'native-executor-pending-ground-lead',observationTick:tick,ballRadiusM,decelerationMps2:effectiveGroundLeadDecelerationMps2});
+  },
   rejectionSnapshot:()=>{ensureOpen();return audit;},
   cushionSnapshot:()=>{ensureOpen();return firstCushion;},
   latestReceptionSnapshot:()=>{ensureOpen();return latestCushion;},

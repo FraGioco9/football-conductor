@@ -764,11 +764,15 @@ try{
   });
   await visit(profile,"/clubs/it/1/overview",async page=>{
    await page.waitForFunction(()=>document.documentElement.dataset.clubReady==="true");
-   const league=page.locator(".club-competition-name a[data-club-division-link]");
+   const links=page.locator(".club-competition-name a[data-club-division-link]");
+   const league=links.and(page.locator('a[href="/competitions/it-1/standings"]'));
    // clubReady marks the identity shell, not the asynchronously hydrated
    // competition summary. Wait for the actual link before testing its count.
    await league.waitFor({state:"visible"});
    assert.equal(await league.count(),1);
+   const targets=await links.evaluateAll(nodes=>nodes.map(node=>new URL(node.href).pathname).sort());
+   assert.deepEqual(targets,['/competitions/int-1/standings','/competitions/it-1/standings']);
+   assert.equal(await links.and(page.locator('a[href="/competitions/int-1/standings"]')).isVisible(),true);
    await league.click();await page.waitForURL("**/competitions/it-1/standings**");
   });
  }

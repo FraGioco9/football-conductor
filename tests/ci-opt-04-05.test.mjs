@@ -853,8 +853,10 @@ test('ME-01 runs one complete outcome-independent suite and retains physical goa
  assert.match(source,/must independently observe a real touchline exit/);
  assert.match(source,/assert\.equal\(a\.provisionalScore\.home\+a\.provisionalScore\.away,boundary\.goal\?1:0\)/);
  assert.match(source,/ME_628_UME06_OUTCOMES/);
- const referee=readFileSync('match-engine/tests/basic-match-referee-b05.test.mjs','utf8');
- assert.match(referee,/B05 HOME\/AWAY original physics verified full-ball exits and native same-world GOAL→KICKOFF/);
+ assert.match(source,/assert\.deepEqual\(kinds,\['corner','goal-kick','kickoff','throw-in'\]\)/,'the real 11v11 must take a kickoff after a physical goal');
+ assert.match(scripts.test,/tests\/basic-match-clock-score-b06\.test\.mjs/);
+ const goals=readFileSync('match-engine/tests/basic-match-clock-score-b06.test.mjs','utf8');
+ assert.match(goals,/UME-06D4A opposite physical goal belongs to correct reversed team on original Rapier flight and independent ledger/);
  const workflow=readFileSync('docs/ci/legacy-workflow-fixtures/match-engine-01.yml.txt','utf8');
  assert.match(workflow,/- name: Focused core and route security tests\n        run: npm --prefix match-engine test/);
  assert.doesNotMatch(workflow,/engine_scope|test:locomotion|continue-on-error|test-skip-pattern/);

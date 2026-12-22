@@ -108,7 +108,9 @@ test('#581 Debug: league champions come from exactly the same deterministic stan
   {progress:{season:2,matchdays:0},years:[1]},
   {progress:{season:2,matchdays:30},years:[1]},
   {progress:{season:2,matchdays:33},years:[2,1]},
-  {progress:{season:4,matchdays:0},years:[3,2,1]}
+  {progress:{season:4,matchdays:0},years:[3,2,1]},
+  {progress:{season:5,matchdays:0},years:[4,3,2,1]},
+  {progress:{season:6,matchdays:33},years:[6,5,4,3,2,1]}
  ];
  for(const {progress,years} of cases){
   const projection=createPreviewWorldHistory(manifest,progress);
@@ -129,7 +131,7 @@ test('#581 Debug: league champions come from exactly the same deterministic stan
    }
   }
  }
- assert.throws(()=>createPreviewWorldHistory(manifest,{season:5,matchdays:0}),/Invalid DEV/);
+ assert.throws(()=>createPreviewWorldHistory(manifest,{season:7,matchdays:0}),/Invalid DEV/);
  assert.throws(()=>createPreviewWorldHistory(manifest,{season:2,matchdays:34}),/Invalid DEV/);
  assert.throws(()=>createPreviewWorldHistory({...manifest,divisions:[]},{season:2,matchdays:0}),/Invalid DEV|Missing DEV/);
 });

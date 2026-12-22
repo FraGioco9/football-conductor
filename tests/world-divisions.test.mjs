@@ -261,7 +261,9 @@ test("COMPETITIONS-08 removes all provisional standings filters and highlights p
   assert.ok(!app.includes(key+":"),key);
  }
  assert.ok(page.includes('data-app-i18n="standingsPoints">Pts</th>'));
- assert.ok(css.includes(".app-world-standing-table tr>*:nth-child(10){background:#26473e"));
+ assert.ok(css.includes(".app-world-standing-table tr>*:is(:nth-child(10),.coefficient-active){background:#26473e"));
+ assert.ok(css.includes('html[data-theme="light"] .app-world-standing-table tr>*:is(:nth-child(10),.coefficient-active){background:#D4EBDD'));
+ assert.ok(css.includes('.app-world-standing-table tbody tr:nth-child(even)>*:not(:is(:nth-child(10),.coefficient-active))'));
  assert.equal((page.match(/role="tab"/g)||[]).length,8);
  assert.equal((page.match(/<table class="app-world-standing-table">([\s\S]*?)<\/table>/)?.[1].match(/<th scope="col"/g)||[]).length,11);
 });

@@ -18,6 +18,8 @@ On each PR push (`opened`, `synchronize`, `reopened`), the workflow detects whic
 | `.github/workflows/`, `tools/ci-*` | All lanes |
 | Mixed or unknown paths | All lanes |
 
+**Economy V2 evidence:** the change-detection job verifies the exact Git tree and canonical manifest pins even on a docs-only run; a pinned file such as AGENTS.md must remain synchronized with its manifest entry. The existing browser job runs the standalone offline replay when the standalone tree or General workflow changes, or on every Level 2 run. Unchanged dependencies are explicitly reported as `NOT_RUN_UNCHANGED_DEPENDENCIES`, never as a replay PASS. The ordinary site/browser tests are still selected by the original path filter. The aggregate requires the exact-head receipt whenever replay is required; the sole historical exact SHA/tree exception remains unchanged. No old PR-number-specific S0 dispatches are restored.
+
 ### Level 2 — pre-merge gate (full)
 
 When a PR transitions from draft to ready-for-review (`ready_for_review` event), all lanes run unconditionally. This is the full verification gate before merge. Push to `main` and `workflow_dispatch` also trigger full runs.

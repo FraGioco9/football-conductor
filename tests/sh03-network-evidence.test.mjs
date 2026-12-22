@@ -29,6 +29,14 @@ test('#748 records the origin, phase, status and failure type without leaking a 
  assert.equal(rows[1].stage,'historical-season-race-complete');
  assert.equal(rows[1].ms,25);
  assert.ok(!JSON.stringify(rows).includes('PRIVATE'));
+ const coefficient=request('http://127.0.0.1:2001/api/competitions/coefficients?mode=live&scope=clubs&club=IT-1');
+ evidence.request('response',coefficient,{status:200});
+ evidence.pageError('/127.0.0.1:2001/api/competitions/coefficients?mode=live due to access control checks.');
+ const coefficientRows=evidence.snapshot().slice(-2);
+ assert.deepEqual(coefficientRows.map(row=>row.path),['/api/competitions/coefficients','/api/competitions/coefficients']);
+ assert.equal(coefficientRows[0].status,200);
+ assert.equal(coefficientRows[1].errorCategory,'access-control');
+ assert.ok(!JSON.stringify(coefficientRows).includes('club=IT-1'));
 });
 
 test('#748 preserves statuses, cross-origin isolation and bounded event history',()=>{

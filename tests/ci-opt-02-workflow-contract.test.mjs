@@ -3,6 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
+import {hasHeavyEnv} from '../tools/ci-opt-01-node-runner.mjs';
 
 const workflow=readFileSync(new URL('../docs/ci/legacy-workflow-fixtures/admin-world-checks.yml.txt',import.meta.url),'utf8');
 const count=(needle)=>workflow.split(needle).length-1;
@@ -180,8 +181,7 @@ test('C03b canonical diagnostic opt-ins preserve isolated boundaries and reject 
   ['tests/club-pages-browser.test.mjs','FC_CLUB_QA_DIR'],
   ['backend/tests/daily-progression-full-rehearsal.mts','FC_RUN_DAILY_PROGRESSION_SCALE','FC_DAILY_SCALE_CLUBS','FC_RUN_PUBLIC_PROGRESSION_READ_SCALE'],
   ['backend/tests/opening-world-full-rehearsal.mts','FC_RUN_OPENING_WORLD_FULL_REHEARSAL'],
-  ['tests/admin-world-lifecycle-runner.mts','FC_LOCAL_API_AUDIT'],
-  ['match-engine/tests/small-sided-lab.test.mjs','FC_MATCH_ENGINE_DEEP_RESEARCH']
+  ['tests/admin-world-lifecycle-runner.mts','FC_LOCAL_API_AUDIT']
  ];
  for(const [path,...flags] of consumers){
   const source=read(path);
@@ -221,6 +221,15 @@ test('C03b canonical diagnostic opt-ins preserve isolated boundaries and reject 
   assert.ok(forbiddenHeavyEnv.test(flag),'heavy-env guard rejects '+flag);
  for(const benign of ['FC_CI_REPORT_DIR','FC_CI_SERIAL_CHROME','GITHUB_ACTIONS','RUNNER_TEMP','PATH','CLUB_QA_DIR'])
   assert.ok(!forbiddenHeavyEnv.test(benign),'heavy-env guard allows '+benign);
+ // Keep UNI-04's actual execution witnesses in addition to the main pattern checks.
+ for(const flag of [...canonicalFlags,...canonicalFlags.map(retired),'FA_CLUB_QA_DIR','FA_ADMIN_API_POOL','CLUB_FIXTURES_QA_DIR','FUTURE_CLUB_QA_DIR','FUTURE_DEV_LAN']){
+  for(const eligibility of [false,true])assert.equal(hasHeavyEnv({[flag]:'external'},eligibility),true,flag);
+ }
+ assert.equal(hasHeavyEnv({},false),false);
+ assert.equal(hasHeavyEnv({FC_CI_SERIAL_CHROME:'1'},true),false);
+ assert.equal(hasHeavyEnv({FA_CI_SERIAL_CHROME:'1'},true),true);
+ assert.equal(hasHeavyEnv({FUTURE_CI_SERIAL_CHROME:'1'},true),true);
+ assert.match(runner,/if\(hasHeavyEnv\(process\.env\)\)throw Error/);
  for(const site of ['hasHeavyEnv(env,true)','hasHeavyEnv(process.env)'])
   assert.ok(runner.includes(site),'both guard sites share the pattern: '+site);
 });
@@ -265,6 +274,7 @@ test('C03c separates private runner paths from retained evidence protocols',()=>
   const source=read(path);
   assert.ok(!source.includes(directory),path+' live file free of retired diagnostic directory');
   assert.ok(source.split(canonical).length-1>=floor,path+' retained canonical diagnostic directory');
+  assert.equal(source.split(canonical).length-1,floor,path+' exact UNI-04 diagnostic directory inventory');
  }
  assert.equal(read('.github/workflows/ci-diagnostics.yml').split(legacy+'official-trial-01').length-1,8,'retained deterministic trial seed');
  assert.ok(read('tools/ci-run.mjs').includes('process.env.FC_CI_REPORT_DIR||'));

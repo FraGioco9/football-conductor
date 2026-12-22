@@ -8,6 +8,7 @@ import {verifyCrestUniformity} from './club-crest-uniformity-browser.mjs';
 import {verifyScoreboardSB23} from './scoreboard-sb23-browser.mjs';
 import {createPreviewServer} from './dev-standings-preview.mjs';
 import {areaRoutes,verifyArea} from '../tests/ci-opt-01-browser-cases.mjs';
+import {verifyUNI03BrowserSessionRecovery} from '../match-engine/tests/fixtures/uni03-browser-session-recovery.mjs';
 const origin='http://app.localhost:2000';
 const browser=await chromium.launch({headless:true});
 const config={width:1440,theme:'light',language:'en',touch:false};
@@ -792,6 +793,24 @@ try{
   await scenario('account-authenticated',{authenticated:true},async page=>{
    await navigate(page,'/account');await page.locator('#protected[aria-busy=false]').waitFor({state:'visible'});
    assert.equal(await page.locator('#identity').textContent(),'synthetic@example.invalid');
+  });
+ });
+ // Real local DEV route; use the same fail-closed witness as the historical
+ // Chrome suite, without adding a browser suite to the engine schedule.
+ await preview(true,async()=>{
+  await scenario('uni03-session-recovery',{},async page=>{
+   const modern=await page.goto(origin+'/dev/match-engine',{waitUntil:'domcontentloaded'});
+   assert.equal(modern?.status(),200);
+   await page.waitForFunction(()=>document.querySelector('#status')?.textContent==='Ready'&&
+    document.querySelectorAll('#preset-options [role=option][data-value]').length===50&&
+    !document.querySelector('.me-main-panel').hasAttribute('data-loading'));
+   const recovery=await verifyUNI03BrowserSessionRecovery(expression=>page.evaluate(expression));
+   // The retired Archive URL has no separate mode: it is the same LAB.
+   const retired=await page.goto(origin+'/dev/match-engine?lab=archive',{waitUntil:'domcontentloaded'});
+   assert.equal(retired?.status(),200);
+   await page.waitForFunction(()=>document.querySelector('#status')?.textContent==='Ready'&&
+    document.querySelectorAll('#preset-options [role=option][data-value]').length===50);
+   console.log('UNI03_BROWSER_SESSION_RECOVERY '+JSON.stringify(recovery));
   });
  });
  await verifyRealPlayerReset(browser);

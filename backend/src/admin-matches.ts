@@ -11,6 +11,7 @@ import {canonicalHash} from './catalogue-snapshot.ts';
 import {confirmedPublication,validKnockoutSlot,type MatchRow,type ReservedKnockout} from './public-match-read-lineup-v1.ts';
 import {buildKnockoutSlotReservations} from './domain/calendar/knockout-slot-reservations.ts';
 import {matchIdForSlot} from './domain/calendar/match-slot-identity.ts';
+import {readDeterministicGenerationDomains} from './deterministic-generation-domains.mjs';
 import {readPlayerSeasonInventory} from './closed-player-receipt-read.ts';
 import {readPublicSeasonReceiptBundle} from './public-sporting-read-lineup-v1.ts';
 import {readSeasonKnockoutTies} from './season-evidence-repository.ts';
@@ -157,7 +158,8 @@ async function readAdminMatchesPage(db:Database,world:WorldV1,filter:ReturnType<
    if(days.size!==completedDays.length)return invalid();
   }
   const proofs=new Map<string,Promise<unknown>>();
-  const reservations=knockout.results.length?await buildKnockoutSlotReservations(world.generation,season,'calendar'):null;
+  const {matchSlotVersion}=await readDeterministicGenerationDomains(db,world.generation);
+  const reservations=knockout.results.length?await buildKnockoutSlotReservations(world.generation,season,'calendar',matchSlotVersion):null;
   const throughDay=season<world.seasonNumber?56:world.day;
   for(const candidate of candidates){
    const slot=slots.get(candidate.slot_id);
@@ -168,7 +170,7 @@ async function readAdminMatchesPage(db:Database,world:WorldV1,filter:ReturnType<
     slot.source_kind==='domestic'&&slot.competition_id.startsWith('int-')||
     slot.source_kind==='international'&&!slot.competition_id.startsWith('int-')||
     !hex.test(slot.source_hash)||!Number.isSafeInteger(slot.published_at)||slot.published_at<=0||
-    await matchIdForSlot({generation:world.generation,season,competitionId:slot.competition_id,phaseId:slot.phase_id,slotId:slot.slot_id})!==slot.match_id)return invalid();
+    await matchIdForSlot({generation:world.generation,season,competitionId:slot.competition_id,phaseId:slot.phase_id,slotId:slot.slot_id},matchSlotVersion)!==slot.match_id)return invalid();
    const proof=[slot.source_kind,slot.source_kind==='international'?slot.competition_id:'',slot.source_hash,slot.published_at].join(':');
    if(!proofs.has(proof))proofs.set(proof,confirmedPublication(db,slot));
    await proofs.get(proof);

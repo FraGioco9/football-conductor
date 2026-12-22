@@ -57,14 +57,13 @@ const input=`SELECT json_extract(value,'$.id') AS id,json_extract(value,'$.batch
  json_extract(value,'$.created_at') AS created_at,json_extract(value,'$.currentClubKey') AS currentClubKey,
  json_extract(value,'$.formationClubId') AS formationClubId,json_extract(value,'$.beforePayloadJson') AS beforePayloadJson,
  json_extract(value,'$.afterPayloadJson') AS afterPayloadJson FROM json_each(?)`;
-function matchCondition(which:'before'|'after',scope:FormationScope){
- const join=scope==='remote-dev'?'':`LEFT JOIN ${CURRENT_PLAYER_CONTRACTS_SQL} a ON a.player_id=j.id`;
- const clubMismatch=scope==='remote-dev'
-  ? `(SELECT json_array(COUNT(*),MIN(a.club_key)) FROM ${CURRENT_PLAYER_CONTRACTS_SQL} a WHERE a.player_id=j.id) IS NOT json_array(CASE WHEN j.currentClubKey IS NULL THEN 0 ELSE 1 END,j.currentClubKey)`
-  : 'a.club_key IS NOT j.currentClubKey';
+function matchCondition(which:'before'|'after'){
+ // Keep the canonical relation indexed by player for both scopes. A global
+ // LEFT JOIN can materialize all effective contracts for every small group;
+ // the existing remote guard also rejects unexpected contract cardinality.
+ const clubMismatch=`(SELECT json_array(COUNT(*),MIN(a.club_key)) FROM ${CURRENT_PLAYER_CONTRACTS_SQL} a WHERE a.player_id=j.id) IS NOT json_array(CASE WHEN j.currentClubKey IS NULL THEN 0 ELSE 1 END,j.currentClubKey)`;
  return `SELECT 1 WHERE NOT EXISTS(
  SELECT 1 FROM (${input}) j LEFT JOIN generated_players p ON p.id=j.id
- ${join}
  WHERE p.id IS NULL OR p.batch_id IS NOT j.batch_id OR p.world_generation IS NOT j.world_generation
  OR p.entry_season IS NOT j.entry_season OR p.created_at IS NOT j.created_at OR ${clubMismatch}
  OR p.payload_json IS NOT j.${which}PayloadJson
@@ -80,12 +79,12 @@ async function matches(db:Database,p:Plan,which:'before'|'after',scope:Formation
   // One read-only request for the entire exact-state comparison. It is not
   // the write fence: all these guards are repeated inside the atomic batch.
   const statements=[db.prepare(stateCondition).bind(...stateArgs(p)),
-   ...chunks(p.records,scope).map(g=>db.prepare(matchCondition(which,scope)).bind(g))];
+   ...chunks(p.records,scope).map(g=>db.prepare(matchCondition(which)).bind(g))];
   const results=await db.batch(statements);
   return results.length===statements.length&&results.every(r=>r.results.length===1);
  }
  if(!await db.prepare(stateCondition).bind(...stateArgs(p)).first())return false;
- for(const group of chunks(p.records,scope))if(!await db.prepare(matchCondition(which,scope)).bind(group).first())return false;
+ for(const group of chunks(p.records,scope))if(!await db.prepare(matchCondition(which)).bind(group).first())return false;
  return true;
 }
 export async function inspectFormationApplication(db:Database,value:unknown,scope:FormationScope='local'){
@@ -103,7 +102,7 @@ export async function applyFormationBackfillPlan(db:Database,value:unknown,scope
  const p=validateFormationPlan(value,scope),status=await inspectFormationApplication(db,p,scope);
  const groups=chunks(p.records,scope);
  if(status==='alreadyApplied'){
-  await db.batch([abortUnless(db,stateCondition,stateArgs(p)),...groups.map(g=>abortUnless(db,matchCondition('after',scope),[g]))]);
+  await db.batch([abortUnless(db,stateCondition,stateArgs(p)),...groups.map(g=>abortUnless(db,matchCondition('after'),[g]))]);
   return {total:p.total,updated:0,alreadyApplied:true,unrelatedFieldsUnchanged:true};
  }
  const updates=groups.map(g=>db.prepare(`WITH input AS (${input})
@@ -111,9 +110,9 @@ export async function applyFormationBackfillPlan(db:Database,value:unknown,scope
  WHERE id IN (SELECT id FROM input WHERE beforePayloadJson IS NOT afterPayloadJson)`).bind(g));
  await db.batch([
   abortUnless(db,stateCondition,stateArgs(p)),
-  ...groups.map(g=>abortUnless(db,matchCondition('before',scope),[g])),
+  ...groups.map(g=>abortUnless(db,matchCondition('before'),[g])),
   ...updates,
-  ...groups.map(g=>abortUnless(db,matchCondition('after',scope),[g])),
+  ...groups.map(g=>abortUnless(db,matchCondition('after'),[g])),
   abortUnless(db,stateCondition,stateArgs(p))
  ]);
  return {total:p.total,updated:p.total-p.counts.preserved,alreadyApplied:false,unrelatedFieldsUnchanged:true};
