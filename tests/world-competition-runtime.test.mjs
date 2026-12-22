@@ -624,7 +624,12 @@ test("POSTSEASON: final participants appear only after 30 rounds and reset acros
   r.window.fcPostseason.prepare(before)();
   assert.ok(r.postseasonSlots.every(slot=>!slot.children.some(c=>c.dataset.clubCrest)));
   const reset=r.window.fcPostseason.snapshot();
+  r.window.fcDevPreviewMode=true;
+  assert.equal(r.window.fcCompetitionContextApi.setDebugSeason(2),true,'later seasons need DEV authority');
   for(const season of [1,2]){
+   // The page selects the season before its participants are prepared.
+   r.window.fcCompetitionContextApi.selectSeason(season);
+   assert.equal(r.window.fcCompetitionContext.selectedSeason,season);
    const final=createPreviewStandings(division,30,season).rows;
    r.window.fcPostseason.prepare(final)();
    assert.equal(bracket.dataset.postseasonQualified,'true');
