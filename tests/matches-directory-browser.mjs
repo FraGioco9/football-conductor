@@ -51,16 +51,25 @@ export async function verifyMatchesDirectory(browser){
    const {top,bottom}=row.getBoundingClientRect();
    return [top,bottom];
   }));
-  // The competition name and its round share the vertical centre of the logo.
-  const headingCentres=()=>page.locator('#md-list h2:has(a):has(small)').evaluateAll(headings=>headings.map(heading=>{
-   const centre=node=>{const {top,height}=node.getBoundingClientRect();return top+height/2};
-   const logo=centre(heading.querySelector('.md-logo'));
-   return ['a','small'].map(part=>centre(heading.querySelector(part))-logo);
-  }));
-  const verifyHeadingCentres=async width=>{
-   const measured=await headingCentres();
-   assert(measured.length>0&&measured.flat().every(gap=>Math.abs(gap)<=.5),
-    'competition and round centre on the logo at '+width+'px: '+JSON.stringify(measured));
+  // Name and round share a baseline; together they centre on the logo.
+  const verifyHeadingAlignment=async width=>{
+   const measured=await page.locator('#md-list h2:has(a):has(small)').evaluateAll(headings=>headings.map(heading=>{
+    const centre=node=>{const {top,height}=node.getBoundingClientRect();return top+height/2};
+    // A zero-size inline box sits exactly on the baseline of its own text.
+    const baseline=node=>{
+     const probe=document.createElement('span');
+     probe.style.cssText='display:inline-block;width:0;height:0';
+     node.append(probe);
+     const {bottom}=probe.getBoundingClientRect();
+     probe.remove();
+     return bottom;
+    };
+    const text=heading.querySelector('.md-heading-text');
+    return {centre:centre(text)-centre(heading.querySelector('.md-logo')),
+     baseline:baseline(text.querySelector('a'))-baseline(text.querySelector('small'))};
+   }));
+   assert(measured.length>0&&measured.every(({centre,baseline})=>Math.abs(centre)<=1&&Math.abs(baseline)<=.5),
+    'round on the name baseline, both centred on the logo at '+width+'px: '+JSON.stringify(measured));
   };
   // Small screens keep the three filters behind one button beside the title.
   const openFilters=async target=>{
@@ -110,7 +119,7 @@ export async function verifyMatchesDirectory(browser){
    settled.forEach((rect,i)=>rect.forEach((v,j)=>assert.ok(Math.abs(v-loading.get(width)[i][j])<1,'fixed filter geometry '+width+' '+i+':'+j)));
    const edges=await rowEdges();assert.equal(edges.length,8);
    assert.ok(edges.every(([top,bottom])=>Math.abs((bottom-top)-(edges[0][1]-edges[0][0]))<1),'uniform verified rows '+width);
-   await verifyHeadingCentres(width);
+   await verifyHeadingAlignment(width);
    const searchBox=await page.locator('#md-q').boundingBox(),filterBox=await page.locator('#md-country').boundingBox();
    const [prev,day,next]=await Promise.all(['prev','day','next'].map(id=>page.locator('#md-'+id).boundingBox()));
    for(const arrow of [prev,next]){
@@ -194,7 +203,7 @@ export async function verifyMatchesDirectory(browser){
   const headingDesktop=['Quarter-finals · Leg 1','Quarter-finals · Leg 2','Semi-finals · Leg 1','Semi-finals · Leg 2','Final · Neutral venue','Round 2','Playoffs · Leg 1','Playoffs · Leg 2','Playoffs · Leg 1'];
   const headingMobile=['Quarter-finals','Quarter-finals','Semi-finals','Semi-finals','Final','Round 2','Playoffs','Playoffs','Playoffs'];
   assert.deepEqual(await page.locator('#md-list h2 small').allInnerTexts(),headingDesktop,'two-leg knockout headers retain leg labels but a single-leg final does not');
-  await verifyHeadingCentres(1440);
+  await verifyHeadingAlignment(1440);
   const deepLinks=await page.locator('#md-list h2 a').evaluateAll(links=>links.map(a=>{
    const url=new URL(a.href);
    return [url.pathname,url.searchParams.get('season'),url.searchParams.get('matchday')];
@@ -265,7 +274,7 @@ export async function verifyMatchesDirectory(browser){
   for(const width of [320,375,390,540]){
    await page.setViewportSize({width,height:800});
    assert.deepEqual(await page.locator('#md-list h2 small').allInnerTexts(),headingMobile,'hide Leg text only on small screens '+width);
-   await verifyHeadingCentres(width);
+   await verifyHeadingAlignment(width);
    assert.equal(await page.locator('#md-list h2 .md-leg:visible').count(),0,'hide every Leg label at '+width);
    for(const [higher,lower] of playoffPairs){
     const slot=page.locator('#md-list .md-team-label[aria-label="Winner of playoff '+higher+' vs '+lower+'"]').first();
@@ -441,7 +450,7 @@ export async function verifyMatchesDirectory(browser){
      inset:[art.left-frame.left,art.top-frame.top,frame.right-art.right,frame.bottom-art.bottom],
      overflow:getComputedStyle(slot).overflow,fit:getComputedStyle(image).objectFit};
    }));
-   const frameSize=width<=540?24:28,artSize=width<=540?20:24;
+   const frameSize=width<=540?28:32,artSize=width<=540?24:28;
    assert.equal(geometry.length,16,'all sixteen domestic logos loaded at '+width+'px');
    assert(geometry.every(logo=>logo.frame.every(v=>Math.abs(v-frameSize)<.1)&&
     logo.art.every(v=>Math.abs(v-artSize)<.1)&&
@@ -469,7 +478,7 @@ export async function verifyMatchesDirectory(browser){
   assert.equal(await eventRow.locator('.md-event-player').nth(1).getAttribute('aria-label'),'Second Test Player (P)');
   for(const width of [320,390,540,768,1440]){
    await dense.setViewportSize({width,height:800});
-   const wrapped=await dense.locator('#md-list :is(.md-team-label,.md-event,.md-score,h2>a,h2>small)').evaluateAll(nodes=>nodes.filter(n=>n.getBoundingClientRect().height>2*parseFloat(getComputedStyle(n).fontSize)&&!n.matches('.md-score')||n.matches('.md-score')&&getComputedStyle(n).whiteSpace!=='pre').map(n=>n.className||n.textContent));
+   const wrapped=await dense.locator('#md-list :is(.md-team-label,.md-event,.md-score,h2 a,h2 small)').evaluateAll(nodes=>nodes.filter(n=>n.getBoundingClientRect().height>2*parseFloat(getComputedStyle(n).fontSize)&&!n.matches('.md-score')||n.matches('.md-score')&&getComputedStyle(n).whiteSpace!=='pre').map(n=>n.className||n.textContent));
    assert.deepEqual(wrapped,[],'nothing wraps '+width);
   }
   for(const [lang,red,penalty] of [
@@ -509,6 +518,8 @@ export async function verifyMatchesDirectory(browser){
   await fold.click();
   await dense.waitForFunction(n=>n.getBoundingClientRect().height===0&&getComputedStyle(n).visibility==='hidden',await groupRows.elementHandle());
   assert.equal(await group.locator('.md-row:visible').count(),0);
+  const separators=await dense.locator('#md-list section').evaluateAll(nodes=>nodes.map(n=>{const c=getComputedStyle(n);return c.borderTopStyle==='solid'&&parseFloat(c.borderTopWidth)>0&&n.getBoundingClientRect().height>0}));
+  assert.ok(!separators[0]&&separators.slice(1).every(Boolean),'a line separates every pair of competitions, folded or open');
   await dense.evaluate(()=>{document.documentElement.lang='it'});
   await dense.waitForFunction(()=>document.querySelector('#md-title').textContent==='Partite');
   assert.equal(await fold.getAttribute('aria-expanded'),'false');
@@ -603,7 +614,7 @@ export async function verifyMatchesDirectory(browser){
   await dense.reload({waitUntil:'domcontentloaded'});
   const shootout=dense.locator('.md-score[href="/matches/1005"]'),extra=dense.locator('.md-score[href="/matches/1006"]');
   await shootout.waitFor();
-  assert.deepEqual((await dense.locator('#md-list h2>a').evaluateAll(links=>links.map(a=>a.getAttribute('href').split('/')[2]))),
+  assert.deepEqual((await dense.locator('#md-list h2 a').evaluateAll(links=>links.map(a=>a.getAttribute('href').split('/')[2]))),
    ['int-1','int-2',...scopes.map(id=>id.toLowerCase())],'international cups come before the domestic leagues');
   assert.equal(await shootout.textContent(),'0 (5) – (6) 0');
   assert.match(await shootout.getAttribute('aria-label'),/ 0 – 0 /);

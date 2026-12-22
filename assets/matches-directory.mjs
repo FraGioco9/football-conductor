@@ -317,7 +317,8 @@ function render(){
    const body=node('div',null,'md-group-rows'),content=node('div');
    content.append(...fixtures.map(fixture));body.append(content);
    const toggle=groupToggle(body,c.id+':'+headingIndex,c.name+' '+caption,Boolean(needle||s.competition));
-   heading.append(competitionLogo(c,headingIndex++),link(href,c.name),phaseLabel,toggle);
+   const text=node('span',null,'md-heading-text');text.append(link(href,c.name),phaseLabel);
+   heading.append(competitionLogo(c,headingIndex++),text,toggle);
    heading.addEventListener('click',event=>{if(!event.target.closest('a,button')&&!window.getSelection()?.toString())toggle.click()});
    group.append(heading,body);list.append(group);
   }

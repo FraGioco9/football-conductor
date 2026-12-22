@@ -14,10 +14,13 @@
 .md-controls .md-field:has([aria-expanded="true"]){position:relative;z-index:50}
 .md-controls button:disabled{opacity:.5}
 #md-status{min-height:1.6em;margin:.6rem 0}#md-list{min-height:26rem}
-#md-list h2{display:flex;align-items:center;gap:.45rem;font-size:.92rem;line-height:20px;white-space:nowrap;padding:4px .35rem;margin:0;min-height:2.25rem;cursor:pointer}
-#md-list h2>a{min-width:0;overflow:hidden;text-overflow:ellipsis}
-#md-list h2>small{flex:none;font-size:.8rem;line-height:16px}
-#md-list section+section{margin-top:.25rem}
+#md-list h2{display:flex;align-items:center;gap:.5rem;font-size:1rem;line-height:20px;white-space:nowrap;padding:2px .35rem;margin:0;min-height:2.25rem;cursor:pointer}
+/* Name and round share a baseline; together they centre on the logo. */
+.md-heading-text{display:flex;align-items:baseline;gap:.45rem;min-width:0}
+#md-list h2 a{min-width:0;overflow:hidden;text-overflow:ellipsis}
+#md-list h2 small{flex:none;font-size:.85rem}
+/* A line between competitions, stronger than the one between matches, stays when they are folded. */
+#md-list section+section{margin-top:4px;padding-top:4px;border-top:1px solid color-mix(in srgb,currentColor 34%,transparent)}
 #md-list :is(a,button){scroll-margin-top:6rem}
 .md-group-toggle{flex:none;margin-inline-start:auto;display:inline-grid;place-items:center;width:2.25rem;height:2.25rem;margin-block:-.3rem;padding:0;border:0;border-radius:var(--fc-radius-control);background:transparent;color:var(--muted,currentColor);cursor:pointer}
 .md-fold-all:not([hidden]){display:flex;align-items:center;gap:.4rem;width:max-content;min-height:2.25rem;margin-inline:auto .35rem;padding:0 10px;border:0;border-radius:var(--fc-radius-control);background:transparent;color:var(--muted,currentColor);font:inherit;font-size:.8rem;cursor:pointer}
@@ -33,8 +36,8 @@
 #md-list a{color:inherit;text-decoration:none}#md-list :is(.md-team,.md-event,h2) a:hover{text-decoration:underline}
 /* The artwork sits inside a fixed, padded square at every breakpoint. SVG
    viewBoxes differ by country: never clip the original paths to the slot. */
-#md-list h2>.md-logo{width:28px;height:28px;box-sizing:border-box;overflow:visible}
-#md-list h2>.md-logo img,#md-list h2>.md-logo svg{display:block;width:24px;height:24px;max-width:none;object-fit:contain}
+#md-list h2>.md-logo{width:32px;height:32px;box-sizing:border-box;overflow:visible}
+#md-list h2>.md-logo img,#md-list h2>.md-logo svg{display:block;width:28px;height:28px;max-width:none;object-fit:contain}
 #md-list h2>.md-logo.app-competition-logo-placeholder{border:0;background:transparent;color:inherit}
 .md-team{display:flex;align-items:center;gap:.45rem;min-width:0}
 .md-side-home .md-team,.md-row>.md-team:first-child{justify-content:flex-end;text-align:right}.md-team-name-compact{display:none}.md-team-label{min-width:0;line-height:var(--md-team-line-height,1.25em);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -49,8 +52,12 @@
 .md-row:has(.md-score:focus-visible){background:color-mix(in srgb,var(--fc-shell-accent) 11%,var(--surface));outline:2px solid var(--focus);outline-offset:-2px}
 .md-score{text-align:center;font-weight:700;font-variant-numeric:tabular-nums;line-height:var(--md-team-line-height)}
 @media(max-width:540px){.md-controls{gap:.35rem}.md-controls .md-field{max-width:100%}#md-list .md-logo{width:20px;height:20px}
- #md-list h2>.md-logo{width:24px;height:24px}
- #md-list h2>.md-logo img,#md-list h2>.md-logo svg{width:20px;height:20px}}
+ #md-list h2{gap:.35rem;font-size:.95rem}#md-list h2 small{font-size:.82rem}
+ .md-heading-text{gap:.35rem}
+ #md-list h2>.md-logo{width:28px;height:28px}
+ #md-list h2>.md-logo img,#md-list h2>.md-logo svg{width:24px;height:24px}}
+/* The narrowest phones keep the longest competition names whole. */
+@media(max-width:360px){#md-list h2{font-size:.88rem}#md-list h2 small{font-size:.78rem}}
 
 .matches-directory{container-type:inline-size}
 /* Below the sticky day bar, so the filters and their menus scroll underneath it.
