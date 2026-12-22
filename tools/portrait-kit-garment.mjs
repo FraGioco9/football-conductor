@@ -561,9 +561,9 @@ export function renderKit(photo, kit) {
   }
   // Wide and tall crests cover the same area, as on real shirts.
   if (crest) badge(s, cloth, lay, 0, crest, s.half * 0.52, -s.length * 0.72, s.half * 0.5 * Math.sqrt(crest.width / crest.height));
-  // Sewn on the outer side of the arm: from the front its far edge is already out of sight.
+  // Sewn on the outer side of the arm: its far edge lies right where the arm turns out of sight.
   const across = s.half * 0.28;
-  if (patch) badge(s, cloth, lay, -1, patch, across * 0.34, -s.sleeves[0].length * 0.44, across, outerSide);
+  if (patch) badge(s, cloth, lay, -1, patch, across * 0.47, -s.sleeves[0].length * 0.44, across, outerSide);
   if (collar || cuffs || hem) for (const i of cloth) {
     if (hem) lay(i, hem, soft(s.hemBand - s.lower[i]));
     if (cuffs) lay(i, cuffs, soft(w * 0.022 - s.cuff[i]));
