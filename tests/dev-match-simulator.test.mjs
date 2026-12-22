@@ -290,3 +290,16 @@ test('SB-V7.2: all 24,492 canonical Debug matches bind score, state and knockout
  assert.equal(identities.size,18);
  console.log('DEBUG_BROADCAST_ELITE_AUDIT '+JSON.stringify({...counts,identities:identities.size}));
 });
+
+test('protected Node event hash path is byte-equivalent to WebCrypto across event kinds and seeds',async()=>{
+ const [homeRoster,awayRoster]=await Promise.all([debugRoster('IT-1'),debugRoster('IT-2')]);
+ let goals=0,penalties=0,ownGoals=0,reds=0;
+ for(let i=0;i<80;i++){
+  const result=await checkParity({...base,homeRoster,awayRoster,fixtureId:'hash-parity:'+i,context:contexts[i%contexts.length]});
+  for(const event of [...result.eventSummary.home.events,...result.eventSummary.away.events]){
+   if(event.type==='goal'){goals++;if(event.penalty)penalties++;if(event.ownGoal)ownGoals++;}
+   else reds++;
+  }
+ }
+ assert.ok(goals&&penalties&&ownGoals&&reds,JSON.stringify({goals,penalties,ownGoals,reds}));
+});

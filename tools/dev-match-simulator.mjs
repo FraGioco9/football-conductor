@@ -1,8 +1,9 @@
 // Protected Debug only. This module never reads or writes the authoritative world.
 // The score/ET/penalty authority remains the existing official simulator.
+import {createHash} from 'node:crypto';
 import {simulateMatchV1,LINEUP_SIMULATOR_VERSION} from '../backend/src/temporary-lineup-v1.mjs';
 
-import {planRecordedMatchTimelineV2} from '../backend/src/match-recorded-events-v1.mjs';
+import {planRecordedMatchTimelineV2,MATCH_EVENT_MODEL_VERSION} from '../backend/src/match-recorded-events-v1.mjs';
 import {validateRecordedMatchTimelineV1} from '../backend/src/match-event-validation-v1.mjs';
 import {projectDirectoryEvents} from '../backend/src/match-directory-events.mjs';
 
@@ -31,12 +32,18 @@ export function debugMatchIdentity({datasetSeed,season,competitionId,fixtureId,h
  * Synthetic participants are supplied by the isolated Debug corpus builder;
  * their reserved IDs are exposed only inside protected Debug; no official IDs or full simulation are published.
  */
+// Identical SHA-256 namespace, UTF-8 bytes and big-endian unit as the shared
+// WebCrypto planner. Node-only corpus generation avoids a worker-pool hop
+// for every event; official recording and its validator remain unchanged.
+const drawDebugEventUnit=(seed,key)=>createHash('sha256')
+ .update(JSON.stringify([MATCH_EVENT_MODEL_VERSION,seed,key]),'utf8').digest()
+ .readUInt32BE(0)/4294967296;
 export async function simulateDebugMatch({datasetSeed,season,competitionId,fixtureId,
  homeClubId,awayClubId,homeRoster,awayRoster,context}){
  if(!Array.isArray(homeRoster)||!Array.isArray(awayRoster))fail('explicit roster snapshots required');
  const {matchKey,seed}=debugMatchIdentity({datasetSeed,season,competitionId,fixtureId,homeClubId,awayClubId});
  const result=await simulateMatchV1({matchKey,seed,homeClubId,awayClubId,homeRoster,awayRoster,context});
- const timeline=await planRecordedMatchTimelineV2({result,homeRoster,awayRoster},'debug');
+ const timeline=await planRecordedMatchTimelineV2({result,homeRoster,awayRoster},'debug',drawDebugEventUnit);
  const enriched={...result,...timeline,home:{...result.home,...timeline.home},away:{...result.away,...timeline.away},
   playerIdentityVersion:'player-identity-v1',
   playerIdentities:[...homeRoster,...awayRoster].map(p=>({playerId:p.id,name:p.name??null}))};

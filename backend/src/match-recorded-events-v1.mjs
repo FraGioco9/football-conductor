@@ -117,11 +117,12 @@ function slots(count,extra){
 export function planRecordedMatchTimelineV1(input){
  return planRecordedMatchTimeline(input,null);
 }
-export function planRecordedMatchTimelineV2(input,mode='official'){
- if(!Object.hasOwn(GOAL_CREATION_RATES,mode))fail('goal creation policy');
- return planRecordedMatchTimeline(input,GOAL_CREATION_RATES[mode]);
+export function planRecordedMatchTimelineV2(input,mode='official',drawUnit=draw){
+ if(!Object.hasOwn(GOAL_CREATION_RATES,mode)||typeof drawUnit!=='function'||
+    (mode!=='debug'&&drawUnit!==draw))fail('goal creation policy');
+ return planRecordedMatchTimeline(input,GOAL_CREATION_RATES[mode],drawUnit);
 }
-async function planRecordedMatchTimeline({result,homeRoster,awayRoster},rates){
+async function planRecordedMatchTimeline({result,homeRoster,awayRoster},rates,drawUnit=draw){
  if(!result||result.algorithmVersion!=='temporary-lineup-v1'||!Array.isArray(result.events)||
   typeof result.sourceSeedHash!=='string'||!result.matchKey)fail('canonical score');
  const duration=result.extraTime===null?90:120,states={
@@ -132,7 +133,7 @@ async function planRecordedMatchTimeline({result,homeRoster,awayRoster},rates){
  const agenda=[];
  for(const name of ['home','away']){
   const state=states[name];if(state.fallback)continue;
-  const d=async label=>draw(seed,name+':'+label);
+  const d=async label=>drawUnit(seed,name+':'+label);
   const count=Math.min(state.bench.length,Math.floor((await d('sub-count'))*6));
   const extra=duration===120&&state.bench.length>count&&(await d('extra-sub'))<.5;
   for(const [idx,minute] of slots(count,extra).entries())
@@ -159,7 +160,7 @@ async function planRecordedMatchTimeline({result,homeRoster,awayRoster},rates){
   const state=states[item.side],side=result[item.side];
   if(state.fallback){if(item.kind!=='goal')fail('fallback player event');continue}
   advance(state,item.minute);
-  const d=async label=>draw(seed,item.side+':'+item.kind+':'+item.minute+':'+(item.idx??0)+':'+label);
+  const d=async label=>drawUnit(seed,item.side+':'+item.kind+':'+item.minute+':'+(item.idx??0)+':'+label);
   const active=()=>[...state.on.keys()].sort((a,b)=>a-b);
   const push=(event)=>events.push({...event,side:item.side,minute:item.minute,period:period(item.minute)});
   if(item.kind==='sub'){

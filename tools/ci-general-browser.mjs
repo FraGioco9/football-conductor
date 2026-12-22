@@ -234,8 +234,40 @@ try{
   });
   for(const path of ['/dashboard','/players','/clubs','/competitions','/matches','/settings']){
    await scenario('route-'+path.slice(1),{debug:true},async page=>{
-    await navigate(page,path);await page.locator('#main-content').waitFor({state:'visible'});
+    if(path==='/matches'){
+     await page.addInitScript(()=>{
+      sessionStorage.setItem('football-conductor:standings-dev-season','6');
+      sessionStorage.setItem('football-conductor:calendar-dev-world-day','56');
+      sessionStorage.setItem('football-conductor:standings-dev-matchdays','33');
+     });
+    }
+    await navigate(page,path==='/matches'?'/matches?season=1&day=13':path);
+    await page.locator('#main-content').waitFor({state:'visible'});
     await page.locator('.app-brand').first().waitFor({state:'visible'});
+    if(path==='/matches'){
+     const eventLink=page.locator('.md-event-player[href*="debugPlayer=1"]').first();
+     await eventLink.waitFor({state:'visible'});
+     const geometry=await page.locator('.md-row').evaluateAll(rows=>rows.map(row=>{
+      const center=node=>{const r=node.getBoundingClientRect();return r.top+r.height/2};
+      const score=center(row.querySelector('.md-score'));
+      return [...row.querySelectorAll('.md-side')].map(block=>Math.abs(center(block)-score));
+     }));
+     assert.ok(geometry.length>0&&geometry.every(g=>g.length===2&&g.every(y=>y<1.5)),'MATCHES-02 centered team/event blocks');
+     const dimensions=await page.locator('.md-event-mark').evaluateAll(nodes=>nodes.map(n=>[n.offsetWidth,n.offsetHeight]));
+     assert.ok(dimensions.length>0&&dimensions.every(([w,h])=>w===16&&h===16),'MATCHES-02 equal marker slots');
+     const href=await eventLink.getAttribute('href');
+     const id=/\/players\/(\d+)/.exec(href)?.[1];
+     assert.ok(id&&Number(id)>=1000000000000);
+     const requests=[];
+     page.on('request',r=>{if(new URL(r.url()).pathname.includes('/api/players/'+id))requests.push(r.url())});
+     await eventLink.click();
+     await page.waitForURL(url=>url.pathname==='/players/'+id&&url.searchParams.get('debugPlayer')==='1');
+     await page.waitForFunction(()=>document.querySelector('[data-player-detail] h2')?.textContent.endsWith(' · Debug'));
+     await page.reload({waitUntil:'domcontentloaded'});
+     await page.waitForFunction(()=>document.querySelector('[data-player-detail] h2')?.textContent.endsWith(' · Debug'));
+     assert.deepEqual(requests,[],'Debug profile never reads the authoritative player API, including direct refresh');
+     console.log('MATCHES_02_DEBUG_PROFILE_AND_GEOMETRY PASS');
+    }
    });
   }
  });

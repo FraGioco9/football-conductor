@@ -13,6 +13,13 @@ export const DEBUG_SEASON_BOOTSTRAP='<script>'+'document.documentElement.dataset
 export const DEBUG_MATCH_BOOTSTRAP='<script>'+ 
  'if(window.fcDebugEnabled===true)document.documentElement.dataset.fcDebugMatch="true";'+
  'window.fcDevMatchLoader=()=>import("/__fc_dev__/dev-standings-preview-data.mjs");</script>';
+// Only reserved synthetic player routes initialize the protected source.
+export const DEBUG_PLAYER_BOOTSTRAP='<script>(()=>{'+
+ 'const id=Number(/^\\/players\\/([1-9][0-9]*)\\/?$/.exec(location.pathname)?.[1]);'+
+ 'if(!Number.isSafeInteger(id)||id<1000000000000||id>=1000000003520)return;'+
+ 'window.fcDevPreviewMode=true;try{window.fcDebugEnabled=sessionStorage.getItem("football-conductor:debug-enabled")==="on"}catch{window.fcDebugEnabled=false}'+
+ 'window.fcDevMatchLoader=()=>import("/__fc_dev__/dev-standings-preview-data.mjs");'+
+ '})()</script>';
 const MANIFEST="__fc_dev__/artifact-manifest.json";
 // Injected only into DEV responses/artifacts, before the body can paint.
 export const DEBUG_FIRST_PAINT="<style>html[data-fc-debug-pending=\"true\"] .app-world-standings{visibility:hidden}</style><script>"+"(()=>{let timer;const release=()=>{delete document.documentElement.dataset.fcDebugPending;clearTimeout(timer)};window.fcDebugFirstPaintRelease=release;try{if(sessionStorage.getItem('football-conductor:debug-enabled')==='on'&&/^\\/competitions\\/(?:it|eng|es|de|fr|pt|nl|br)-[12](?:\\/(?:index\\.html)?)?$/.test(location.pathname)){document.documentElement.dataset.fcDebugPending=\"true\";timer=setTimeout(release,10000)}}catch{release()}})();</script>";
@@ -52,10 +59,15 @@ function safeDebugBytes(root,path) {
 }
 
 function debugHtml(bytes,path) {
- // Player detail shells remain byte-identical in public and protected Debug
- // staging: player identity is read-only and Training is an authenticated,
- // authoritative surface, never a simulated sporting projection.
- if(path==='players/_shared/index.html'||path==='admin/players/preview/player/index.html'||path==='clubs/_training/index.html')return bytes;
+ // The protected player shell initializes Debug only on the reserved
+ // synthetic player namespace. Ordinary and Admin identities remain authoritative.
+ // Training remains an authenticated, non-simulated surface.
+ if(path==='admin/players/preview/player/index.html'||path==='clubs/_training/index.html')return bytes;
+ if(path==='players/_shared/index.html'){
+  const html=bytes.toString('utf8');
+  if(html.split('</head>').length!==2||/\/__f[ac]_dev__\//.test(html))throw Error('Unsafe protected player HTML');
+  return Buffer.from(html.replace('</head>',DEBUG_PLAYER_BOOTSTRAP+'\n</head>'),'utf8');
+ }
  if(path==='clubs/_shared/index.html'){
   const html=bytes.toString('utf8');
   if(html.split('</head>').length!==2||/\/__f[ac]_dev__\//.test(html))throw Error('Unsafe protected club HTML');

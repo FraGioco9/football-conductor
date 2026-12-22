@@ -17,7 +17,7 @@ import { networkInterfaces } from "node:os";
 import { isAllowlistedPublicPath, publicRequestFile } from "./publication-guard.mjs";
 import { approvedPortraitPaths } from "./portrait-release-gate.mjs";
 import {clubCrestAssets} from "./club-crest-assets.mjs";
-import { DEBUG_MODE_BOOTSTRAP, DEBUG_FIRST_PAINT, DEBUG_SEASONS, DEBUG_SEASON_BOOTSTRAP, CLUB_SUMMARY_INJECTION, DEBUG_MATCH_BOOTSTRAP } from "./dev-preview-artifact.mjs";
+import { DEBUG_MODE_BOOTSTRAP, DEBUG_FIRST_PAINT, DEBUG_SEASONS, DEBUG_SEASON_BOOTSTRAP, CLUB_SUMMARY_INJECTION, DEBUG_MATCH_BOOTSTRAP, DEBUG_PLAYER_BOOTSTRAP } from "./dev-preview-artifact.mjs";
 
 const ROOT = fileURLToPath(new URL("../", import.meta.url));
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -436,7 +436,7 @@ export function createPreviewServer({ root = ROOT, subdomains = false, devPrevie
         if (!type) return respondMissingDocument(req,res,root,raw,{devPreview,sharedBackend,subdomains,remote:req.socket.remoteAddress});
         // Isolated DEV only: loopback or the existing explicit private LAN opt-in.
         // Public/protected artifacts and shared D1 remain unchanged.
-        if(file==="players/_shared/index.html"&&allowsNavigationPreview({devPreview,subdomains,remote,host:req.headers.host}))body=Buffer.from(body.toString("utf8").replace("</head>",DEBUG_MODE_BOOTSTRAP+PLAYER_PROGRESSION_DEBUG_BOOTSTRAP+'<script type="module" src="/__fc_dev__/debug-settings.mjs"></script>\n</head>'),"utf8");
+        if(file==="players/_shared/index.html"&&allowsNavigationPreview({devPreview,subdomains,remote,host:req.headers.host}))body=Buffer.from(body.toString("utf8").replace("</head>",DEBUG_MODE_BOOTSTRAP+PLAYER_PROGRESSION_DEBUG_BOOTSTRAP+DEBUG_PLAYER_BOOTSTRAP+'<script type="module" src="/__fc_dev__/debug-settings.mjs"></script>\n</head>'),"utf8");
         if(devPreview&&file==="clubs/_shared/index.html")body=Buffer.from(body.toString('utf8').replace('</head>',CLUB_SUMMARY_INJECTION+'\n</head>'),'utf8');
         if(devPreview&&file==="history/index.html"){
           // Protected Debug controls and fictional History projection only.

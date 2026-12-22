@@ -8,7 +8,7 @@ import {join} from "node:path";
 import {runInNewContext} from "node:vm";
 import {tmpdir} from "node:os";
 import {repositoryRoot,planPublicFiles,stagePublicArtifact,assertPublicArtifact,isAllowlistedPublicPath,listFiles} from "../tools/publication-guard.mjs";
-import {ARTIFACT_CONTRACTS,DEBUG_SEASONS,assertArtifactContract,planProtectedDebugFiles,
+import {ARTIFACT_CONTRACTS,DEBUG_SEASONS,DEBUG_PLAYER_BOOTSTRAP,assertArtifactContract,planProtectedDebugFiles,
  assertProtectedDebugArtifact,stageProtectedDebugArtifact} from "../tools/dev-preview-artifact.mjs";
 
 function sandbox() {
@@ -380,4 +380,19 @@ test('protected Debug bootstrap ignores retired preferences',async()=>{
  assert.equal(window.fcDebugEnabled,false);assert.equal(dataset.fcDevCurrentSeason,'1');assert.equal(window.fcFixturesInitialProgress,undefined);assert.equal(values.has(key+'standings-dev-preview'),false);
  values.set(key+'debug-enabled','off');values.set(old+'debug-enabled','on');runInNewContext(script(DEBUG_MODE_BOOTSTRAP),{window,sessionStorage});assert.equal(window.fcDebugEnabled,false);
  values.delete(key+'debug-enabled');values.set(old+'debug-enabled','on');runInNewContext(script(DEBUG_MODE_BOOTSTRAP),{window,sessionStorage:{...sessionStorage,setItem(){throw Error('blocked')}}});assert.equal(window.fcDebugEnabled,false);assert.equal(values.get(old+'debug-enabled'),'on');
+});
+
+test('MATCHES-02 protected player bootstrap is restricted to the isolated ID namespace',()=>{
+ const {protectedPath,publicPath}=readOnlyArtifactPair();
+ const path='players/_shared/index.html';
+ const protectedHTML=readFileSync(join(protectedPath,path),'utf8'),publicHTML=readFileSync(join(publicPath,path),'utf8');
+ assert.ok(protectedHTML.includes(DEBUG_PLAYER_BOOTSTRAP));
+ assert.doesNotMatch(publicHTML,/\/__fc_dev__\/dev-standings-preview-data\.mjs/);
+ const script=DEBUG_PLAYER_BOOTSTRAP.replace(/^<script>|<\/script>$/g,'');
+ for(const [pathname,expected] of [['/players/42',false],['/players/1000000000000',true],['/players/1000000003520',false]]){
+  const window={};
+  runInNewContext(script,{window,location:{pathname},sessionStorage:{getItem:()=> 'on'}});
+  assert.equal(typeof window.fcDevMatchLoader==='function',expected);
+  assert.equal(window.fcDevPreviewMode===true,expected);
+ }
 });
