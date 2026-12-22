@@ -1,18 +1,19 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {readFileSync,readdirSync} from "node:fs";
+import {readFileSync,readdirSync,existsSync} from "node:fs";
 import {execFileSync} from "node:child_process";
 import {fileURLToPath} from "node:url";
-test("Every supplied competition source has only master and source SVGs",()=>{
+test("Every competition has exactly four runtime SVGs and no source copies",()=>{
  const registry=JSON.parse(readFileSync(new URL("../data/competition-identities.json",import.meta.url),"utf8"));
- for(const {id,masterAvailable} of registry.competitions)if(masterAvailable){
-  assert.deepEqual(readdirSync(new URL("../docs/divisions/sources/"+id+"/",import.meta.url)).sort(),["master.svg","source.svg"],id);
+ assert.equal(existsSync(new URL("../docs/divisions/sources/",import.meta.url)),false);
+ for(const {id} of registry.competitions){
+  assert.deepEqual(readdirSync(new URL("../assets/competitions/"+id+"/",import.meta.url)).sort(),["compact-dark.svg","compact.svg","primary-dark.svg","primary.svg"],id);
  }
 });
 
-test("All 18 canonical masters and 72 variants regenerate byte-for-byte",()=>{
+test("All 18 canonical Light Primaries and 54 derived variants verify byte-for-byte",()=>{
  const tool=fileURLToPath(new URL("../tools/generate-competition-identity-variants.mjs",import.meta.url));
- assert.match(execFileSync(process.execPath,[tool,"--check"],{encoding:"utf8"}),/18 pinned sources \/ 18 canonical masters \/ 72 canonical runtime variants verified/);
+ assert.match(execFileSync(process.execPath,[tool,"--check"],{encoding:"utf8"}),/18 pinned Light Primaries \/ 54 derived variants \/ 72 canonical runtime SVGs verified/);
 });
 
 test("#1113 approved patch identities retain the exact four canonical variants",()=>{
