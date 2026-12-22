@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Football Conductor — Portrait Kit Prototype</title>
+<style>
+:root{color-scheme:light dark;font:15px system-ui;background:#f2f4f7;color:#15212b}*{box-sizing:border-box}body{max-width:1260px;margin:auto;padding:28px}h1{font-size:26px;margin:0 0 8px}p{line-height:1.55;max-width:75ch}label{display:block;font-weight:600;margin-bottom:6px}select,button{font:inherit;padding:9px 13px;border:1px solid #8a929b;border-radius:7px;background:#fff;color:#15212b}button{cursor:pointer}header{margin-bottom:20px}.toolbar{display:flex;flex-wrap:wrap;gap:14px;align-items:end;padding:16px;background:#fff;border:1px solid #d6dbe0;border-radius:12px}.swatch{display:inline-block;width:20px;height:20px;border:1px solid #888;border-radius:4px;vertical-align:middle}.gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin:18px 0}.card{background:#fff;border:1px solid #d6dbe0;border-radius:10px;padding:10px}.pair{display:grid;grid-template-columns:1fr 1fr;gap:4px}.portrait{width:100%;height:auto;display:block;background:#dce1e8;border-radius:6px}.dark .portrait{background:#242b33}.label{font-size:12px;color:#485766;margin:4px 0}.card strong{display:block;margin-bottom:8px}#status{font-size:14px}@media(prefers-color-scheme:dark){:root{background:#151a20;color:#e5e9ef}.toolbar,.card{background:#202730;border-color:#48525d}select,button{background:#303943;color:#eee}.label{color:#bac6d0}}
+</style></head>
+<body><header><h1>Portrait kit prototype</h1><p>20 existing player portraits, recoloured without image generation. Only the shirt is targeted; the estimated mask boundaries are subject to visual approval. No changes to player identities or original files.</p></header>
+<div class="toolbar"><div><label for="club">Club palette</label><select id="club" disabled></select></div><div><label for="color">Shirt colour</label><select id="color"><option value="primary">Primary</option><option value="secondary">Secondary</option><option value="original">Original</option></select></div><div><label>Selected colour</label><span class="swatch" id="swatch"></span> <span id="hex"></span></div><button id="background" type="button" aria-pressed="false">Dark background</button><button id="mask" type="button" aria-pressed="false">Show mask</button></div>
+<p id="status" role="status">Loading originals…</p><main id="gallery" class="gallery"></main>
+<script type="module">
+import { samples,makeMask,recolor } from './portrait-kit-prototype.mjs';
+const gallery=document.querySelector('#gallery'),club=document.querySelector('#club'),col=document.querySelector('#color'),status=document.querySelector('#status'),maskBtn=document.querySelector('#mask'),bg=document.querySelector('#background');
+const canvases=[], failures=[];let clubs=[],showMask=false;
+function makeCanvas(){const c=document.createElement('canvas');c.width=320;c.height=362;c.className='portrait';return c;}
+function imageData(bytes){return new ImageData(new Uint8ClampedArray(bytes),320,362);}
+function draw(){
+ if(!clubs.length)return;
+ const item=clubs[Number(club.value)],color=col.value==='original'?'#FFFFFF':col.value==='secondary'?item.secondaryColor:item.primaryColor;
+ document.querySelector('#swatch').style.background=color;document.querySelector('#hex').textContent=col.value==='original'?'Original':color;
+ for(const {canvas,raw,mask} of canvases){
+  let data=col.value==='original'?raw:recolor(raw,mask,color);
+  if(showMask){data=new Uint8ClampedArray(raw);for(let i=0;i<mask.length;i++)if(mask[i]){const k=mask[i]/255,p=i*4;data[p]=Math.round(data[p]*(1-k));data[p+1]=Math.round(data[p+1]*(1-k)+255*k);data[p+2]=Math.round(data[p+2]*(1-k));}}
+  canvas.getContext('2d').putImageData(imageData(data),0,0);
+ }
+}
+try{
+ const response=await fetch('../data/clubs.json');if(!response.ok)throw Error('Club catalogue unavailable');clubs=await response.json();
+ if(clubs.length!==320||clubs.some(c=>!/^#[0-9a-f]{6}$/i.test(c.primaryColor)||!/^#[0-9a-f]{6}$/i.test(c.secondaryColor)))throw Error('Invalid club catalogue');
+ clubs.forEach((c,i)=>club.add(new Option(c.primaryName+' ('+c.countryId+')',i)));club.disabled=false;
+ for(const id of samples){
+  const card=document.createElement('article');card.className='card';const head=document.createElement('strong');head.textContent='Player '+id;card.append(head);
+  const pair=document.createElement('div');pair.className='pair';card.append(pair);gallery.append(card);
+  const left=document.createElement('div'),right=document.createElement('div'),original=makeCanvas(),canvas=makeCanvas();
+  original.setAttribute('aria-label','Original player '+id);canvas.setAttribute('aria-label','Recoloured player '+id);
+  for(const [el,c,text] of [[left,original,'Original'],[right,canvas,'Preview']]){el.append(c);const label=document.createElement('div');label.className='label';label.textContent=text;el.append(label);pair.append(el);}
+  try{const img=new Image();img.src='../assets/players/portraits/'+id+'.webp';await img.decode();
+   if(img.naturalWidth!==320||img.naturalHeight!==362)throw Error('Unexpected image size');
+   const ctx=original.getContext('2d',{willReadFrequently:true});ctx.drawImage(img,0,0);const raw=ctx.getImageData(0,0,320,362).data,mask=makeMask(raw,320,362,id);
+   if(!mask.some(Boolean))throw Error('Empty mask');canvases.push({canvas,raw,mask});
+  }catch(e){failures.push(id);const msg=document.createElement('p');msg.textContent='Could not load preview.';card.append(msg);}
+ }
+ draw();status.textContent=canvases.length+' / '+samples.length+' images loaded'+(failures.length?' — failures: '+failures.join(', '):' — select any of the 320 club palettes.');
+}catch(e){status.textContent=e.message;}
+club.addEventListener('change',draw);col.addEventListener('change',draw);
+bg.addEventListener('click',()=>{const on=gallery.classList.toggle('dark');bg.setAttribute('aria-pressed',String(on));bg.textContent=on?'Light background':'Dark background';});
+maskBtn.addEventListener('click',()=>{showMask=!showMask;maskBtn.setAttribute('aria-pressed',String(showMask));maskBtn.textContent=showMask?'Hide mask':'Show mask';draw();});
+</script></body></html>
