@@ -317,7 +317,7 @@ test('PERF-API-657: compact manifest is a required public asset at its canonical
 });
 
 
-test('#733: DEV reuses exactly the 26 already approved V4.2 WebPs; Production stays fenced',()=>{
+test('#733: DEV reuses exactly the 51 owner-approved V4.2 WebPs; Production stays fenced',()=>{
  const path='assets/players/portraits/44.webp';
  assert.ok(existsSync(join(repositoryRoot,path)),'accepted DEV WebP exists');
  assert.equal(isAllowlistedPublicPath(path),false,'file existence alone is never approval');
@@ -325,7 +325,8 @@ test('#733: DEV reuses exactly the 26 already approved V4.2 WebPs; Production st
  assert.equal(planPublicFiles(repositoryRoot,{target:'production'}).includes(path),false);
  assert.throws(()=>planPublicFiles(repositoryRoot,{target:'production',portraitReleaseSha256:'0'.repeat(64)}),
   /manifest missing or unsafe/,'DEV approval never authorizes Production');
- const expected=[...Array.from({length:20},(_,i)=>44+i),93,98,141,145,148,190]
+ const expected=[...Array.from({length:20},(_,i)=>44+i),93,98,141,145,148,190,
+  68,101,132,150,195,204,248,290,366,424,511,585,632,638,711,731,787,868,902,946,1067,1270,1635,1896,2234]
   .map(id=>'assets/players/portraits/'+id+'.webp').sort();
  const dev=planPublicFiles(repositoryRoot,{target:'dev-preview'}).filter(p=>p.startsWith('assets/players/portraits/'));
  assert.deepEqual(dev,expected);
