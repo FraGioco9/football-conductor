@@ -17,15 +17,15 @@ export function nativeKeeperCloseChallengeAllowed(mask){
 // Translate exercise setup into capabilities at the configuration boundary.
 // Open play and remaining unconstrained legacy exercises retain the full
 // vocabulary. Per-actor, count, trajectory and contact gates still apply.
-export function nativeLabFundamentalMask({id=null,collective=false,interceptionStart=false,blockStart=false,keeperSingleShot=false,directedDribble=false,duelTackleProfile='mixed',commonRestrictedDuel=false}={}){
+export function nativeLabFundamentalMask({id=null,collective=false,interceptionStart=false,blockStart=false,movingReceiver=false,keeperSingleShot=false,directedDribble=false,duelTackleProfile='mixed',commonRestrictedDuel=false}={}){
  // Aerial exercises share collective decision/movement, not unrestricted
  // actions. Delivery and receiving/redirect permissions are separate.
  if(id==='header-pair')return createNativeFundamentalMask(['cross','header','header-shot','header-pass','header-clearance']);
- if(id==='chest-control')return createNativeFundamentalMask(['cross','aerial-control']);
- if(id==='aerial-foot-control')return createNativeFundamentalMask(['aerial-control']);
+ if(id==='chest-control')return createNativeFundamentalMask(['cross','aerial-control','carry']);
+ if(id==='aerial-foot-control')return createNativeFundamentalMask(['aerial-control','carry']);
  if(id==='aerial-duel')return createNativeFundamentalMask(['header','header-shot','header-pass','header-clearance']);
  if(id==='volley-solo')return createNativeFundamentalMask(['cross','volley']);
- if(['lofted-pass','lofted-short','lofted-switch'].includes(id))return createNativeFundamentalMask(['pass','reception','aerial-control']);
+ if(['lofted-pass','lofted-short','lofted-switch'].includes(id))return createNativeFundamentalMask(['pass','reception','aerial-control','carry']);
  if(['keeper-high-cross','keeper-high-intercept'].includes(id))return createNativeFundamentalMask(['cross','save','pass','clearance']);
  // A no-goalkeeper dribbling duel uses the common collective engine,
  // but may only perform the duel fundamentals, not unrestricted football.
@@ -34,7 +34,9 @@ export function nativeLabFundamentalMask({id=null,collective=false,interceptionS
  if(collective)return createNativeFundamentalMask();
  if(interceptionStart)return createNativeFundamentalMask(['pass','interception','carry','reception']);
  if(blockStart)return createNativeFundamentalMask(['shot','save','block']);
- if(id==='pass-pair')return createNativeFundamentalMask(['pass','reception']);
+ // A receiver running onto the pass keeps running with the ball; the
+ // standing exercise deliberately ends with the stopping touch.
+ if(id==='pass-pair')return createNativeFundamentalMask(['pass','reception',...(movingReceiver?['carry']:[])]);
  if(id==='cross-pair')return createNativeFundamentalMask(['cross','reception']);
  if(id==='shot-solo')return createNativeFundamentalMask(['shot']);
  if(id==='dribble-1v1'){
@@ -109,7 +111,17 @@ export function nativeSequenceAerialAllowed(sequence,delivery,contact,tick){
 }
 export function nativeSequenceGroundMask(mask,sequence,actorId,deliveryApplied){
  if(sequence===null)return mask;
- return !deliveryApplied&&actorId===sequence.actorId?createNativeFundamentalMask(mask.filter(k=>k===sequence.kind)):createNativeFundamentalMask([]);
+ if(deliveryApplied)return nativeFollowOnCarryMask(mask,sequence,actorId);
+ return actorId===sequence.actorId?createNativeFundamentalMask(mask.filter(k=>k===sequence.kind)):createNativeFundamentalMask([]);
+}
+// Once an exercise's single delivery has really happened, only its
+// addressed recipient may act on the ground, and only by carrying where
+// the mask already permits it. A second delivery stays impossible.
+export function nativeFollowOnCarryMask(mask,delivery,actorId){
+ return createNativeFundamentalMask(delivery?.recipientId!=null&&actorId===delivery.recipientId?mask.filter(k=>k==='carry'):[]);
+}
+export function nativeFollowOnCarryAllowed(mask,delivery,choice){
+ return choice?.action==='carry'&&nativeFollowOnCarryMask(mask,delivery,choice.playerId).includes('carry');
 }
 
 // A keeper exercise consumes a witnessed delivery, not the LAB's identity.

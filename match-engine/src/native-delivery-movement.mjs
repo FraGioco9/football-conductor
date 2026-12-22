@@ -2,8 +2,9 @@
 // roster. No LAB identity or physical authority enters this function.
 import {observePendingNativeGroundReception} from './native-ground-lead-pass.mjs';
 import {planNativeDefensiveIntervention,isNativeRecoveryLocked} from './isolated-dribble-touches.mjs';
+import {isNativeAfterControl} from './solo-carry-phases.mjs';
 import {NATIVE_AERIAL_APPROACH_HEIGHTS,selectNativeCrossProfile,nativeCrossTargetHeight} from './native-fundamental-mask.mjs';
-import {planNativeDescendingDeliveryTarget,planNativePermittedAerialContest} from './native-aerial-movement.mjs';
+import {planNativeBodyDrop,planNativeDescendingDeliveryTarget,planNativePermittedAerialContest} from './native-aerial-movement.mjs';
 
 export function observeNativeDeliveryMovement({perception,collective=false,sharedControl=false,collectiveControl=null,
  priorGroundLeadDelivery=null,tick,ball,ballPosition,realBallVelocity,defensiveMask,aerialSurfaces,
@@ -56,6 +57,10 @@ export function observeNativeDeliveryMovement({perception,collective=false,share
     }
     nativeDeliveryPlans[id]=Object.freeze({kind:receivePlan.kind,plan:receivePlan});
    }
+   for(const actor of perception.active){
+    const drop=!isNativeAfterControl(actor,collectiveControl)||isNativeRecoveryLocked(collectiveControl,actor.id,tick+1)?null:planNativeBodyDrop(actor,ballPosition,realBallVelocity);
+    if(drop)nativeDeliveryPlans[actor.id]=Object.freeze({kind:drop.kind,plan:drop});
+   }
   }
   return Object.freeze({plans:Object.freeze(nativeDeliveryPlans),facing:groundReceivingFacing});
 }
@@ -74,13 +79,18 @@ export function createNativeDeliveryRequestProvider(request=null){
  const holdBase=Object.freeze({kind:'hold-base'}),holdCurrent=Object.freeze({kind:'hold-current'});
  const destination=target=>Object.freeze({kind:'destination',target});
  const start=destination(startTarget),run=movingReceiver?destination(movingReceiver.target):null;
- return (player,{released=false,liveDelivery=null,liveCarry=null,blockPhase,interceptionPhase,
+ return (player,{released=false,deliveryPending=true,liveDelivery=null,liveCarry=null,blockPhase,interceptionPhase,
   defensiveKind,blockTarget,interceptionTarget,recover}={})=>{
   if(mode==='uncontested'){
    if(firstTime)return holdBase;
    if((liveGroundReception&&liveDelivery?.kind==='ground-receive-approach')||
       (liveAerialReception&&liveDelivery?.kind==='aerial-approach'))return destination(liveDelivery.plan.target);
-   if(movingReceiver&&player.id===movingReceiver.receiverId)return released?holdCurrent:run;
+   if(movingReceiver&&player.id===movingReceiver.receiverId){
+    // The pass duty ends when the real delivery does. Ordinary carry and
+    // loose-ball movement then apply, exactly as for any other player.
+    if(released&&!deliveryPending&&liveRecoveryCarry)return null;
+    return released?holdCurrent:run;
+   }
    return player.id===actorId?start:holdBase;
   }
   if(mode==='contested-shot'){
