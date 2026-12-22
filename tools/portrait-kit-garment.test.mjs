@@ -120,14 +120,14 @@ test('the crest stands upright although the cloth slants',()=>{
   for(let x=0;x<w;x++)for(let y=100;y<300;y++){ const a=(y*w+x)*4,b=a+w*4;if(out[a]>out[a+2]+60&&out[b+2]>out[b]+60){ line.push(y);break; } }
   assert.ok(line.length>20&&Math.max(...line)-Math.min(...line)<=2,`${line.length} columns, ${Math.min(...line)}-${Math.max(...line)}`);
 });
-test('the hem band follows the stitching up to both corners and no stripe shows under it',()=>{
+test('the hem band stands a third taller than the stitching up to both corners and no stripe shows under it',()=>{
   const photo=segment(figure({ sewn:true })),red=(out,x,y)=>out[(y*w+x)*4]>out[(y*w+x)*4+2]+60;
   assert.deepEqual(photo.problems,[]);
   const band=renderKit(photo,{ pattern:'solid',primary:'#1030a0',hem:'#ff2020',shorts:'#ffffff' });
   for(const d of [0,40,70,80,86])for(const x of [192-d-1,192+d]){
     const row=up=>Math.round(hemRow(d)-up);
-    assert.ok(red(band,x,row(7)),`band too low at ${x}`);
-    assert.ok(!red(band,x,row(13)),`band too high at ${x}`);
+    assert.ok(red(band,x,row(10)),`band too low at ${x}`);
+    assert.ok(!red(band,x,row(17)),`band too high at ${x}`);
   }
   const hoops=renderKit(photo,{ pattern:'horizontal',primary:'#ffd000',secondary:'#101a80',shorts:'#ffffff' });
   for(let x=108;x<277;x++)for(let y=385;y<h&&photo.shirt[y*w+x]>0.99;y++)assert.ok(hoops[(y*w+x)*4]>120,`stripe under the hem at ${x},${y}`);

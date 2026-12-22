@@ -326,7 +326,7 @@ function borders({ w, h, data, light, shirt, shirtMask, hem, part, U, V, top, mi
     for (let i = 0; i < n; i++) if (part[i] === arm) { V[i] = s.height(U[i], V[i]); cuff[i] = Math.max(0, -V[i]); }
   });
   for (let i = 0; i < n; i++) if (shirt[i] && !part[i]) lower[i] = Math.max(0, hem[i % w] - Math.floor(i / w));
-  return { collar, cuff, lower, hemBand: stitching(light, hem, w, h) };
+  return { collar, cuff, lower, hemBand: stitching(light, hem, w, h) * HEM_BAND };
 }
 
 // The hem as one smooth curve from side to side. The rounded corners do not count: there the lowest
@@ -342,6 +342,9 @@ function hemCurve(hem, w, h) {
   const rest = blur(Float32Array.from({ length: w }, (_, x) => { const k = clamp(x, l + corner, r - corner); return hem[k] - at(k); }), w, 1, Math.round(w * 0.012));
   return Float32Array.from({ length: w }, (_, x) => at(x) + rest[x]);
 }
+
+// The coloured hem band is a third taller than the sewn hem, by the owner's choice.
+const HEM_BAND = 1.33;
 
 // Height of the hem's own stitching: a dark groove with a bright ridge right above it, all along the shirt.
 function stitching(light, hem, w, h) {
