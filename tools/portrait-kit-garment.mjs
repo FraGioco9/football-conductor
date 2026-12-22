@@ -179,22 +179,36 @@ function surface({ w, h, shirtMask, shirt, shirtLight: light, core1, hem }) {
   let top = 0; while (top < h && !shirtMask.subarray(top * w, top * w + w).some(Boolean)) top++;
   // Shoulder seams: choose the curve that best follows the visible dark/light stitching line.
   const detail = blur(light, w, h, 2, 1), wide = blur(light, w, h, 7, 1);
-  const seam = (px, py, dir) => {
+  // Both shoulders share one shape: people stand frontally, so uneven seams are reading errors.
+  const bothSeams = sides => {
     let best = null;
     for (let spread = 1.08; spread <= 1.4; spread += 0.02) for (let bow = 0; bow <= 0.16; bow += 0.02) {
-      const at = y => { const t = clamp((py - y) / (py - top - h * 0.05), 0, 1.3); return px + dir * half * ((spread - 1) * t ** 1.5 - bow * 4 * t * (1 - Math.min(t, 1))); };
+      const lines = sides.map(([px, py, dir]) => y => { const t = clamp((py - y) / (py - top - h * 0.05), 0, 1.3); return px + dir * half * ((spread - 1) * t ** 1.5 - bow * 4 * t * (1 - Math.min(t, 1))); });
       let score = 0, count = 0;
-      for (let y = Math.round(top + h * 0.07); y < py - h * 0.04; y += 2) { const i = y * w + Math.round(at(y)); if (core1[i]) { score += Math.abs(detail[i] - wide[i]); count++; } }
+      lines.forEach((at, k) => { for (let y = Math.round(top + h * 0.07); y < sides[k][1] - h * 0.04; y += 2) { const i = y * w + Math.round(at(y)); if (core1[i]) { score += Math.abs(detail[i] - wide[i]); count++; } } });
       score = score / Math.max(count, 1) - Math.abs(spread - 1.24) * 4 - bow * 6;
-      if (!best || score > best.score) best = { score, at };
+      if (!best || score > best.score) best = { score, lines };
     }
-    return best.at;
+    return best.lines;
   };
-  const seamL = seam(pl, yl, -1), seamR = seam(pr, yr, 1);
+  const [seamL, seamR] = bothSeams([[pl, yl, -1], [pr, yr, 1]]);
   const edges = [left, right].map((edge, k) => {
     const limit = k ? yr : yl, own = Float32Array.from({ length: h }, (_, y) => y < limit + 4 ? edge[limit + 4] : edge[Math.min(y, Math.round(hem[Math.round(k ? pr - 14 : pl + 14)]) - 4)]);
     return blur(own, 1, h, Math.round(h * 0.02), 2);
   });
+  // The pattern hangs from a straight middle line, collar to hem, and its width changes evenly:
+  // printed cloth does not pinch at the chest or lean with an uneven shoulder.
+  const collar = [];
+  for (let y = top; y < h && !shirtMask[y * w + middle]; y++) {
+    let l = middle, r = middle;
+    while (l > 0 && !shirtMask[y * w + l]) l--;
+    while (r < w - 1 && !shirtMask[y * w + r]) r++;
+    if (l > 0 && r < w - 1) collar.push((l + r) / 2);
+  }
+  const low = Math.round(hemY - h * 0.05), hemMid = (edges[0][low] + edges[1][low]) / 2, hemHalf = (edges[1][low] - edges[0][low]) / 2;
+  const collarMid = collar.length ? percentile(collar, 0.5) : hemMid;
+  const axis = y => hemMid + (collarMid - hemMid) * clamp((low - y) / (low - top), 0, 1);
+  const spanAt = y => hemHalf + (half - hemHalf) * clamp((low - y) / (low - pit), 0, 1);
   // Sleeve axis: from the middle of the shoulder seam to the middle of the cuff.
   const sleeve = (px, py, dir, seamAt) => {
     let ox = middle, oy = 0;
@@ -241,8 +255,11 @@ function surface({ w, h, shirtMask, shirt, shirtLight: light, core1, hem }) {
     } else {
       const up = clamp((pit - y) / (pit - top)), l = y < pit ? edges[0][y] + (seamL(y) - edges[0][y]) * smooth(0, 0.35, up) : edges[0][y], r = y < pit ? edges[1][y] + (seamR(y) - edges[1][y]) * smooth(0, 0.35, up) : edges[1][y];
       const mid0 = (l + r) / 2, hw = (r - l) / 2, k = 0.95 - 0.25 * smooth(0, 0.5, up);
-      const c = clamp((X - mid0) / hw, -1, 1) * k, c0 = clamp((x - mid0) / hw, -1, 1) * k;
-      U[i] = Math.asin(c) / Math.asin(k) * half * 1.12;
+      const c0 = clamp((x - mid0) / hw, -1, 1) * k;
+      // Past the cylinder's side (shoulders) the last band simply carries on up to the seam.
+      const t = (X - axis(Y)) / spanAt(Y), d = Math.abs(t), K = 0.88, edge = 0.92;
+      const arc = d < edge ? Math.asin(d * K) : Math.asin(edge * K) + (d - edge) * K / Math.sqrt(1 - (edge * K) ** 2);
+      U[i] = Math.sign(t) * Math.min(arc / Math.asin(K), 1) * half * 1.12;
       const bend = (hem[middle] - hem[Math.round(clamp(x, pl + 14, pr - 14))]) * (0.35 + 0.65 * smooth(top, hemY, y));
       V[i] = Y + bend - hem[middle]; round[i] = Math.sqrt(1 - c0 * c0);
     }
