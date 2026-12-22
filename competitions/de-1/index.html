@@ -445,32 +445,10 @@ new MutationObserver(paint).observe(document.documentElement,{attributes:true,at
           <script data-fc-competition-tabs-scroll-first-paint>(function(){const tabs=document.querySelector(".app-competition-tabs");if(!tabs)return;const key="football-conductor:competition-tabs-scroll:"+location.pathname.replace(/\/(standings|postseason|fixtures|stats|history|rules|awards|rewards|overview|teams)\/?$/,"");try{const valid=raw=>raw!==null&&raw.trim()!==""&&Number.isFinite(Number(raw))&&Number(raw)>=0;const saved=sessionStorage.getItem(key);if(valid(saved))tabs.scrollLeft=Math.min(Number(saved),Math.max(0,tabs.scrollWidth-tabs.clientWidth))}catch{}const maximum=Math.max(0,tabs.scrollWidth-tabs.clientWidth);tabs.dataset.canScrollLeft=String(maximum>1&&tabs.scrollLeft>1);tabs.dataset.canScrollRight=String(maximum>1&&tabs.scrollLeft<maximum-1)})();</script>
 
           <header class="app-competition-header">
-            <div id="app-competition-badge" class="app-competition-logo-placeholder app-competition-logo-placeholder-large app-competition-logo-approved" data-division-variant="compact" aria-hidden="true"><template shadowrootmode="open"><style>:host{position:relative}svg{position:absolute;inset:0;display:block;width:100%;height:100%;overflow:visible}.fc-logo-light{display:var(--fc-logo-light-display,none)}.fc-logo-dark{display:var(--fc-logo-dark-display,block)}</style><span class="fc-logo-light"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
-  <g>
-    <g fill="#444D59">
-      <path d="M512 51.2 L578.807434944238 160.832713754647 L512 271.321933085502 L445.192565055762 160.832713754647 Z"/>
-      <path d="M416.927881040892 972.8 L416.927881040892 802.355390334572 L361.255018587361 675.592565055762 L303.869144981413 416.927881040892 L462.322676579926 223.357620817844 L384.380669144981 542.834200743494 L494.869888475836 787.794795539033 L496.582899628253 972.8 Z"/>
-      <path d="M527.417100371747 972.8 L529.130111524164 787.794795539033 L639.619330855019 542.834200743494 L561.677323420074 223.357620817844 L720.130855018587 416.927881040892 L662.744981412639 675.592565055762 L607.072118959108 802.355390334572 L607.072118959108 972.8 Z"/>
-    </g>
-    <g fill="#243039">
-      <path d="M512 294.447583643123 L618.206691449814 536.838661710037 L512 766.382156133829 L405.793308550186 536.838661710037 Z"/>
-      <path d="M399.797769516729 949.674349442379 L209.653531598513 616.493680297398 L299.586617100372 478.596282527881 L345.837918215613 698.718215613383 L398.084758364312 828.050557620818 Z"/>
-      <path d="M625.915241635688 828.050557620818 L678.162081784387 698.718215613383 L724.413382899628 478.596282527881 L814.346468401487 616.493680297398 L624.202230483271 949.674349442379 Z"/>
-    </g>
-  </g>
-</svg></span><span class="fc-logo-dark"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
-  <g>
-    <g fill="#B5C0CD">
-      <path d="M512 51.2 L578.807434944238 160.832713754647 L512 271.321933085502 L445.192565055762 160.832713754647 Z"/>
-      <path d="M416.927881040892 972.8 L416.927881040892 802.355390334572 L361.255018587361 675.592565055762 L303.869144981413 416.927881040892 L462.322676579926 223.357620817844 L384.380669144981 542.834200743494 L494.869888475836 787.794795539033 L496.582899628253 972.8 Z"/>
-      <path d="M527.417100371747 972.8 L529.130111524164 787.794795539033 L639.619330855019 542.834200743494 L561.677323420074 223.357620817844 L720.130855018587 416.927881040892 L662.744981412639 675.592565055762 L607.072118959108 802.355390334572 L607.072118959108 972.8 Z"/>
-    </g>
-    <g fill="#F5F1E8">
-      <path d="M512 294.447583643123 L618.206691449814 536.838661710037 L512 766.382156133829 L405.793308550186 536.838661710037 Z"/>
-      <path d="M399.797769516729 949.674349442379 L209.653531598513 616.493680297398 L299.586617100372 478.596282527881 L345.837918215613 698.718215613383 L398.084758364312 828.050557620818 Z"/>
-      <path d="M625.915241635688 828.050557620818 L678.162081784387 698.718215613383 L724.413382899628 478.596282527881 L814.346468401487 616.493680297398 L624.202230483271 949.674349442379 Z"/>
-    </g>
-  </g>
+            <div id="app-competition-badge" class="app-competition-logo-placeholder app-competition-logo-placeholder-large app-competition-logo-approved" data-division-variant="compact" aria-hidden="true"><template shadowrootmode="open"><style>:host{position:relative}svg{position:absolute;inset:0;display:block;width:100%;height:100%;overflow:visible}.fc-logo-light{display:var(--fc-logo-light-display,none)}.fc-logo-dark{display:var(--fc-logo-dark-display,block)}</style><span class="fc-logo-light"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100">
+  <g><g><path fill-rule="evenodd" fill="#444D59" d="M5 87L39 13 50 37 27 87Z" /><path fill-rule="evenodd" fill="#243039" d="M36 87L65.5 25 95 87H75L65.5 65 56 87Z" /></g></g>
+</svg></span><span class="fc-logo-dark"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100">
+  <g><g><path fill-rule="evenodd" fill="#B5C0CD" d="M5 87L39 13 50 37 27 87Z" /><path fill-rule="evenodd" fill="#F5F1E8" d="M36 87L65.5 25 95 87H75L65.5 65 56 87Z" /></g></g>
 </svg></span></template><span>DE-1</span></div>
             <div class="app-competition-identity">
               <h1 class="app-page-title" id="divisions-title"><span id="division-detail-name">Meisterliga</span></h1>
