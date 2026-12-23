@@ -295,10 +295,11 @@ async function checkPages(browser,origin){
   await choose('shortsPattern','checks');assert.equal(await page.locator('#kit-field-shortsStripes').isVisible(),true);assert.equal(await page.locator('#kit-field-pattern').inputValue()==='checks',false);
   assert.equal(await page.locator('[data-section="shorts"]>button').getAttribute('aria-expanded'),'true');
   await undo.click();assert.equal(await page.locator('#kit-field-shortsStripes').count(),0);
-  // The side stripes offer a style, a width and a colour, the hem of the shorts only a solid colour.
+  // The side stripes offer a style, a width and a colour, the hem of the shorts, on from the start, only a solid colour.
   const toggle=key=>page.locator('#kit-field-'+key).evaluate(input=>input.click());
   await toggle('side');await choose('sideStyle','triple');assert.equal(await page.locator('#kit-field-sideWidth').inputValue(),'35');assert.equal(await page.locator('#kit-field-sideColorOpacity').count(),1);
-  await toggle('shortsHem');assert.equal(await page.locator('#kit-field-shortsHemColorOpacity').count(),0);
+  const hemColor=page.locator('#kit-field-shortsHemColor');assert.equal(await hemColor.count(),1);assert.equal(await page.locator('#kit-field-shortsHemColorOpacity').count(),0);
+  await toggle('shortsHem');assert.equal(await hemColor.count(),0);
   assert.equal(await page.locator('[data-section="shorts"]>button').getAttribute('aria-expanded'),'true');
   for(let k=0;k<3;k++)await undo.click();assert.equal(await page.locator('#kit-field-sideStyle').count(),0);
   await page.locator('[data-section="shirt"]>button').click();
@@ -308,8 +309,8 @@ async function checkPages(browser,origin){
   await page.locator('[data-slot="away"]').click();await undo.click();
   assert.equal(await page.locator('[data-slot="third"]').getAttribute('aria-pressed'),'true');assert.equal(await page.locator('[data-kit="create"]').isVisible(),true);
   await page.locator('[data-slot="home"]').click();
-  // Every colour has its own opacity except collar, cuffs and hem; sleeves alike the shirt follow it.
-  assert.equal(await page.locator('.kit-opacity').count(),await page.locator('.kit-palette-field').count()-1);assert.equal(await page.locator('#kit-field-edgesOpacity').count(),0);
+  // Every colour has its own opacity except the edges of the shirt and the hem of the shorts; sleeves alike the shirt follow it.
+  assert.equal(await page.locator('.kit-opacity').count(),await page.locator('.kit-palette-field').count()-2);assert.equal(await page.locator('#kit-field-edgesOpacity').count(),0);
   await page.evaluate(()=>{const select=document.querySelector('#kit-field-sleevesStyle');select.value='solid';select.dispatchEvent(new Event('change',{bubbles:true}));});
   await page.locator('#kit-field-primaryOpacity-value').fill('60');await page.locator('#kit-field-primaryOpacity-value').press('Enter');
   assert.equal(await page.locator('#kit-field-sleevesOpacity').inputValue(),'60');
