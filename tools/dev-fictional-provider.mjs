@@ -1,5 +1,6 @@
 // A04-08: DEV-only adapter. Never include in public staging.
 import {createProvider} from '../assets/provider-contract.mjs';
+import {DEBUG_MAX_SEASON} from './dev-world-clock.mjs';
 
 // The existing DEV simulator remains the sole producer. This adapter neither
 // schedules fixtures nor supplies an alternative history/results source.
@@ -15,7 +16,7 @@ export function createDevFictionalProvider({getCompetition,readProgress,loadSeas
   },
   load:async request=>{
    const progress=readProgress();
-   const active=progress?.enabled===true&&Number.isInteger(progress.debugSeason)&&progress.debugSeason>=1&&progress.debugSeason<=4;
+   const active=progress?.enabled===true&&Number.isInteger(progress.debugSeason)&&progress.debugSeason>=1&&progress.debugSeason<=DEBUG_MAX_SEASON;
    const echo={...Object.fromEntries(['competitionId','selectedSeason','scope','requestId','contextRevision'].map(k=>[k,request[k]])),
     schemaVersion:1,providerId:'dev-fictional'};
    const none=(status,reason)=>({...echo,status,data:null,reason,

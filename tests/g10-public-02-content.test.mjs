@@ -54,12 +54,13 @@ test("G10-PUBLIC-02: staged Debug adds precisely nine protected-only paths",{tim
     assert.match(protectedHtml,/src="\/__fc_dev__\/debug-settings\.mjs"/,"Players Debug Settings entrypoint missing");
     assert.doesNotMatch(protectedHtml,/src="\/__f[ac]_dev__\/stats-client\.mjs"/,"Players must not load unrelated Stats Debug");
     assert.doesNotMatch(publicBytes.toString("utf8"),/\/__f[ac]_dev__\//,"Public Players page must never reference private Debug");
-   }else if(path==="players/_shared/index.html"){
+   }else if(["players/_shared/index.html","transfers/index.html","inbox/index.html","account/index.html","profile/_shared/index.html"].includes(path)){
     const injection=DEBUG_MODE_BOOTSTRAP+'<script type="module" src="/__fc_dev__/debug-settings.mjs"></script>\n';
     const protectedHtml=debugBytes.toString("utf8"),publicHtml=publicBytes.toString("utf8");
-    assert.equal(protectedHtml.split(injection).length,2,"Exactly one protected player injection");
-    assert.equal(protectedHtml.replace(injection,""),publicHtml,"All inherited player bytes are preserved");
-    assert.doesNotMatch(publicHtml,/\/__f[ac]_dev__\//,"Public player must not load Debug");
+    assert.equal(publicHtml.split("</head>").length,2,path);
+    assert.equal(protectedHtml,publicHtml.replace("</head>",injection+"</head>"),"Only the protected settings injection is allowed: "+path);
+    assert.doesNotMatch(publicHtml,/\/__f[ac]_dev__\//,"Public shell must not load Debug: "+path);
+    assert.doesNotMatch(protectedHtml,/src="\/__f[ac]_dev__\/stats-client\.mjs"/,"No unrelated Stats Debug: "+path);
    }else if(path==="matches/_shared/index.html"||path==="matches/index.html"){
     const injection=DEBUG_MODE_BOOTSTRAP+DEBUG_SEASON_BOOTSTRAP+DEBUG_MATCH_BOOTSTRAP+
      '<script type="module" src="/__fc_dev__/debug-settings.mjs"></script>\n';
