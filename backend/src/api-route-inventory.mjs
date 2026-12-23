@@ -729,7 +729,7 @@ export const DEV_ROUTE_EXCEPTIONS=Object.freeze([
   {
     "path": "/api/dev/club-kits",
     "method": "GET|POST",
-    "policy": "explicit local mode only; Admin permissions and CSRF required; never Preview/Production or a shared/LAN proxy"
+    "policy": "local or verified DEV/Preview bridge; Admin permissions and write CSRF required; never Production or LAN clients"
   },
   {
     "path": "/api/dev/environment",

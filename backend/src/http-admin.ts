@@ -58,8 +58,9 @@ export type DevOperatorHandler=(request:Request,db:Database,session:AdminSession
 export async function handleAdmin(request:Request,env:AdminEnv,devOperator?:DevOperatorHandler):Promise<Response>{
  const url=new URL(request.url);
  const path=url.pathname,method=staticRouteMethod(ADMIN_ROUTE_METHODS,path)??(devOperator&&path==='/api/dev/operator'?'GET|POST':undefined)??
-  // The Kit Editor exists only in the local version, like the Match Engine lab.
-  (env.PLAYER_MODE==='local'&&path==='/api/dev/club-kits'?'GET|POST':undefined);
+  // Kit Editor: local or explicitly marked DEV/Preview bridge, never Production.
+  (path==='/api/dev/club-kits'&&(env.PLAYER_MODE==='local'||
+   (env.PLAYER_MODE==='preview'&&request.headers.get('X-FC-Expected-Pool')==='dev-preview'))?'GET|POST':undefined);
  if(!method)return json(404,{error:{code:'not_found'}});
  const denied=method==='GET|POST'
   ?(['GET','POST'].includes(request.method)?null:json(405,{error:{code:'method_not_allowed'}},{Allow:'GET, POST'}))

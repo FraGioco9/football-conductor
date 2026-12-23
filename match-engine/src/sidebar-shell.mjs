@@ -37,14 +37,15 @@ function asideRange(markup) {
   return {start, end:end + SIDEBAR_END.length};
 }
 
-function insertOnlyDevelopment(aside) {
-  if (aside.includes('data-me-dev-link')) throw new Error('Duplicate Development entry');
+function insertOnlyDevelopment(aside, includeMatchEngine = true) {
+  if (aside.includes('data-me-dev-link') || aside.includes('data-kit-dev-link')) throw new Error('Duplicate Development entry');
   const start = aside.indexOf('<nav class="fc-shell-nav"');
   const end = aside.indexOf('</nav>', start);
   if (start < 0 || end < 0) throw new Error('Canonical navigation missing');
   const nav = aside.slice(start, end);
   if (nav.split(SECONDARY_GROUP).length !== 2) throw new Error('Canonical secondary group must be unique');
-  const newNav = nav.replace(SECONDARY_GROUP, DEV_GROUP + '\n        ' + SECONDARY_GROUP);
+  const group = includeMatchEngine ? DEV_GROUP : DEV_GROUP.replace(/    <a [^\n]*data-me-dev-link[^\n]*\n[\s\S]*?    <\/a>\n/, '');
+  const newNav = nav.replace(SECONDARY_GROUP, group + '\n        ' + SECONDARY_GROUP);
   return aside.slice(0, start) + newNav + aside.slice(end);
 }
 
@@ -58,12 +59,12 @@ export function sidebarFromAppPage(html) {
   return aside;
 }
 
-export function addDevelopmentToAppHtml(html) {
+export function addDevelopmentToAppHtml(html, includeMatchEngine = true) {
   const range = asideRange(html);
   if (!range) return html;
-  if (html.slice(range.start, range.end).includes('data-me-dev-link')) return html;
+  if (/data-(?:me|kit)-dev-link/.test(html.slice(range.start, range.end))) return html;
   const aside = html.slice(range.start, range.end);
-  return html.slice(0, range.start) + insertOnlyDevelopment(aside) + html.slice(range.end);
+  return html.slice(0, range.start) + insertOnlyDevelopment(aside, includeMatchEngine) + html.slice(range.end);
 }
 
 export function renderMatchEngineLab(html, canonicalAppPage) {
@@ -97,10 +98,10 @@ export function labFirstPaintBootstrap(canonicalSource) {
 }
 
 /** Same Development group on the local Kit Editor, whose page comes from a canonical Admin page. */
-export function renderKitEditorSidebar(html) {
+export function renderKitEditorSidebar(html, includeMatchEngine = true) {
   const range = asideRange(html);
   if (!range) throw new Error('Canonical generated sidebar unavailable');
-  let aside = insertOnlyDevelopment(sidebarFromAppPage(html));
+  let aside = insertOnlyDevelopment(sidebarFromAppPage(html), includeMatchEngine);
   if (aside.split(BOOTSTRAP_SELECTED).length !== 2) throw new Error('Canonical navigation selection contract changed');
   aside = aside.replace(BOOTSTRAP_SELECTED, KIT_SELECTED)
     .replace(/(<a class="fc-shell-link[^"]*?) is-active(?=[ "])/g, '$1')

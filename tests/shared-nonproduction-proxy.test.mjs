@@ -297,11 +297,40 @@ test('canonical API inventory covers static methods and public/private shared DE
    assert.equal(denied.status,403,route.path);assert.equal(calls,0);
   }
  }
- for(const route of DEV_ROUTE_EXCEPTIONS)for(const method of ['GET','POST','DELETE']){
+ for(const route of DEV_ROUTE_EXCEPTIONS.filter(route=>route.path!=='/api/dev/club-kits'))for(const method of ['GET','POST','DELETE']){
   let calls=0;const denied=await run(req({path:route.path,method,headers:{origin:'http://app.localhost:2000',cookie:'fc_player_local='+token}}),async()=>{calls++;throw Error('DEV exception exposed')});
   assert.equal(denied.status,404,method+' '+route.path);assert.equal(calls,0);
  }
 });
+
+test('Kit Editor bridge uses only verified Preview, with authenticated cookie, write CSRF and no LAN',async()=>{
+ const kitOrigin='https://app.preview.footballconductor.com',path='/api/dev/club-kits',seen=[];
+ const send=async(url,options)=>{
+  seen.push({url,options});
+  return url.pathname==='/api/dev/environment'
+   ?{...context(),body:Buffer.from(JSON.stringify({...JSON.parse(context().body.toString()),origin:kitOrigin}))}
+   :{status:200,headers:{},body:Buffer.from('{}')};
+ };
+ const headers={origin:'http://app.localhost:2000',cookie:'fc_player_local='+token,'x-csrf-token':'kit-csrf','content-type':'application/json'};
+ for(const [method,route] of [['GET',path],['GET',path+'?club=IT-1'],['POST',path]]){
+  const res=await run(req({method,path:route,headers,body:method==='POST'?'{}':''}),send,{target:kitOrigin});
+  assert.equal(res.status,200);assert.match(res.headers['Cache-Control'],/private/);
+  const last=seen.at(-1);assert.equal(last.url.pathname+last.url.search,route);
+  assert.equal(last.options.headers.cookie,'__Host-fc_player='+token);
+  assert.equal(last.options.headers['x-csrf-token'],'kit-csrf');
+  assert.equal(last.options.headers['x-fc-expected-pool'],'dev-preview');
+ }
+ assert.equal(seen.length,6);
+ let deniedCalls=0;
+ const blocked=async()=>{deniedCalls++;throw Error('denied kit request reached upstream')};
+ for(const entry of [req({path,method:'DELETE',headers}),req({path:path+'?club=IT-41',headers}),req({path,method:'POST',headers:{...headers,origin:'https://evil.invalid'}})]){
+  assert.ok((await run(entry,blocked,{target:kitOrigin})).status>=400);
+ }
+ assert.equal((await run(req({path,headers}),blocked)).status,404);
+ const lan=req({path,headers:{...headers,host:'192.168.1.10:2000'}});lan.socket.remoteAddress='192.168.1.20';
+ assert.equal((await run(lan,blocked,{target:kitOrigin,lanEnabled:true,lanHosts:['192.168.1.10']})).status,403);
+ assert.equal(deniedCalls,0);
+}));
 
 test('shared proxy response caps are exact, including query-bearing ordinary routes',async()=>{
  for(const [path,cap] of [

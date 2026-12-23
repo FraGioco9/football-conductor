@@ -47,8 +47,24 @@ test('Kit Editor page is identical when Windows checks files out with CRLF line 
  assert.equal(renderKitsShell(crlf),renderKitsShell(lf));
 });
 
+test('Kit Editor is served in shared DEV on loopback only; Match Engine and debug remain unavailable',()=>withServer({subdomains:true,devPreview:true,sharedBackend:true,readInitialWorld:async()=>null},async get=>{
+ for(const path of paths){
+  const result=await get(path);assert.equal(result.status,200,path);
+  assert.match(result.headers['cache-control'],/no-store/);
+ }
+ for(const page of ['/dashboard','/dev/kit-editor','/404.html']){
+  const {body}=await get(page);
+  assert.match(body,/href="\/dev\/kit-editor" data-kit-dev-link/);
+  assert.doesNotMatch(body,/href="\/dev\/match-engine" data-me-dev-link|__fc_dev__\/navigation-preview\.js/);
+ }
+ for(const path of ['/dev/match-engine','/__fc_dev__/navigation-preview.js',...paths]){
+  assert.ok([403,404].includes((await get(path,'localhost:2000')).status),path);
+ }
+ for(const path of ['/dev/match-engine','/__fc_dev__/navigation-preview.js'])assert.equal((await get(path)).status,404,path);
+}));
+
 test('Kit Editor is absent from every other server mode and host',async()=>{
- for(const [options,host] of [[{subdomains:true,devPreview:false},'app.localhost:2000'],[{subdomains:true,devPreview:true},'localhost:2000'],[{subdomains:false},'localhost:2000']])
+ for(const [options,host] of [[{subdomains:true,devPreview:false},'app.localhost:2000'],[{subdomains:true,devPreview:false,sharedBackend:true},'app.localhost:2000'],[{subdomains:true,devPreview:true},'localhost:2000'],[{subdomains:false},'localhost:2000']])
   await withServer(options,async get=>{
    for(const path of paths)assert.ok([403,404].includes((await get(path,host)).status),path);
    const page=await get('/dashboard',host);
