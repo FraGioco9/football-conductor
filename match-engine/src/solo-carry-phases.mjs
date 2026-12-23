@@ -792,7 +792,7 @@ export function slowDownWithBall({configuration,player,ball,velocity,unit}){
  const maxSpeedMps=Math.max(configuration.maxSpeedMps,Math.min(forward+closing,runner/SHARED_CARRY_GEOMETRY.cruiseFraction));
  return maxSpeedMps===configuration.maxSpeedMps?configuration:Object.freeze({...configuration,maxSpeedMps});
 }
-export function planNativeOpenCarryMotion({player,ball,velocity,tick=null,opponent=null,phase=null,previousPhase=null,attackPolarity=1,playerAttributes=uniformSoloCarryAttributes(50),sprintLeadM=0.25,historicalFixedCarry=false,previousCycle=null,witnessTick=null,carryIntent=null,priorBrakeApproach=false,pendingReversal=false}={}){
+export function planNativeOpenCarryMotion({player,ball,velocity,tick=null,opponent=null,phase=null,previousPhase=null,attackPolarity=1,playerAttributes=uniformSoloCarryAttributes(50),sprintLeadM=0.25,historicalFixedCarry=false,previousCycle=null,witnessTick=null,carryIntent=null,priorBrakeApproach=false,pendingReversal=false,runWithPassingBall=false}={}){
  const requested=validateCarryMovementIntent(carryIntent);
  if(requested&&historicalFixedCarry)throw new TypeError('Explicit Carry intent is current physics only');
  if(!player||!hasNativeOpenCarrySpace(ball,opponent))return null;
@@ -820,7 +820,7 @@ export function planNativeOpenCarryMotion({player,ball,velocity,tick=null,oppone
    previousCycle?.phase===selected&&(
     freshWitness&&previousCycle.stage==='strike'&&previousCycle.strikeReady&&sameHeading(previousCycle.directionalPreparation)||
     continuingAlignment)?requested.heading:null;
-  const cycle=planOpenCarryCycle({phase:selected,configuration,player,ball,velocity,unit,previous:previousCycle,witnessTick,tick,opposedRecovery,directionalReleaseHeading,
+  const cycle=planOpenCarryCycle({phase:selected,configuration,player,ball,velocity,unit,previous:previousCycle,witnessTick,tick,opposedRecovery,directionalReleaseHeading,runWithPassingBall,
    directed:requested&&!requested.stop?requested.heading:null});
   if(requested?.stop){
    const dx=ball.x-player.x,dy=ball.y-player.y,gap=Math.hypot(dx,dy);

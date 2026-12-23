@@ -2357,7 +2357,7 @@ export function createPlayerMovement(options={},sessionBinding=undefined,evidenc
    const planSharedCarryMotion=(p,previousCycle=lastSmallSidedMovementDecisions.find(d=>d.id===p.id&&d.tick===tick&&d.kind==='carry-ball')?.carryCycle??null)=>{
    const activePlayers=players.filter(q=>smallActive.has(q.id));
    const opponent=nearestNativeCarryOpponent(p,ball,activePlayers);
-   const motion=planNativeOpenCarryMotion({player:p,ball,tick,velocity:realBallVelocity,opponent,attackPolarity,
+   const motion=planNativeOpenCarryMotion({player:p,ball,tick,velocity:realBallVelocity,opponent,attackPolarity,runWithPassingBall:modernBehavior,
     previousPhase:previousNativeCarryPhase(lastSmallSidedMovementDecisions,p.id,tick),
     previousCycle,
     witnessTick:collectiveControl?.playerId===p.id?collectiveControl.sourceTick:null,
