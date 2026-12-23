@@ -107,8 +107,21 @@ function receive(message) {
 // Publish the identity with the matching rendered pixels, never with the next selection.
 function show(key) {
   const name = key ? '' : playerName();
-  $('name').textContent = name;
-  $('fallback').textContent = !key && !signed && player !== null ? t('fallbackPlayer') : '';
+  const heading = $('name'), fallback = $('fallback');
+  // Keep the exact occupied rows while loading, including wrapped names/notes.
+  for (const row of [heading, fallback]) {
+    if (key === 'loading') {
+      if (row.textContent) {
+        row.style.minBlockSize = row.getBoundingClientRect().height + 'px';
+        row.classList.add('is-placeholder');
+      }
+    } else {
+      row.style.removeProperty('min-block-size');
+      row.classList.remove('is-placeholder');
+    }
+  }
+  heading.textContent = name;
+  fallback.textContent = !key && !signed && player !== null ? t('fallbackPlayer') : '';
   $('message').textContent = key ? t(key) : '';
   $('portrait').setAttribute('aria-label', key ? t(key) : name + ' — ' + club.primaryName + ' — ' + t(slot));
   $('portrait').classList.toggle('is-waiting', !!key);

@@ -118,6 +118,8 @@ async function checkPages(browser,origin){
   let releaseClub;
   api.holdClub={key:'IT-2',until:new Promise(resolve=>{releaseClub=resolve})};
   const layoutBefore=await page.locator('.kit-layout').boundingBox();
+  const previewBefore=await page.locator('.kit-preview').boundingBox();
+  const stageBefore=await page.locator('.kit-stage').boundingBox();
   try{
    await chooseKitOption(page,'club','IT-2');
    await page.waitForFunction(()=>document.querySelector('[data-kit="message"]').textContent==='Preparing the photo…');
@@ -130,6 +132,8 @@ async function checkPages(browser,origin){
    assert.equal(await kit('name').textContent(),'');
    assert.equal(await kit('fallback').textContent(),'');
    const layoutDuring=await page.locator('.kit-layout').boundingBox();
+   assert.ok(Math.abs((await page.locator('.kit-preview').boundingBox()).height-previewBefore.height)<=1,'Preview box retains its height while loading');
+   assert.ok(Math.abs((await page.locator('.kit-stage').boundingBox()).y-stageBefore.y)<=1,'Photo does not move while the name is loading');
    assert.ok(Math.abs(layoutDuring.y-layoutBefore.y)<=1,'Club switching preserves the editor position');
    assert.equal(api.posts.length,0);
   }finally{releaseClub();api.holdClub=null}
@@ -173,6 +177,7 @@ async function checkPages(browser,origin){
   if(await page.locator('[data-kit="club"]').inputValue()!=='IT-1')await chooseKitOption(page,'club','IT-1');
   await kitReady(page);
   assert.equal(await page.locator('[data-kit="name"]').textContent(),'Fallback Player');
+  const fallbackPreviewHeight=(await page.locator('.kit-preview').boundingBox()).height;
   let release,requested;
   const held=new Promise(resolve=>{release=resolve}),seen=new Promise(resolve=>{requested=resolve});
   await page.route('**/assets/players/portraits/45.webp',async route=>{
@@ -187,6 +192,7 @@ async function checkPages(browser,origin){
    await Promise.race([seen,new Promise((_,reject)=>setTimeout(()=>reject(new Error('Expected delayed WebP request')),15000))]);
    assert.equal(await page.locator('[data-kit="name"]').textContent(),'');
    assert.equal(await page.locator('[data-kit="fallback"]').textContent(),'');
+   assert.ok(Math.abs((await page.locator('.kit-preview').boundingBox()).height-fallbackPreviewHeight)<=1,'Fallback notice space is preserved during loading');
   }finally{release()}
   await kitReady(page);
   assert.equal(await page.locator('[data-kit="player"] option').count(),2);
