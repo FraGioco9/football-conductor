@@ -125,7 +125,7 @@ async function resetPreview(){
  window.dispatchEvent(new CustomEvent("fc:dev-world-day-change",{detail:{day:1,season:0}}));
  return ok;
 }
-const DETAIL = /^\/competitions\/((?:it|eng|es|de|fr|pt|nl|br)-[12])(?:\/(?:overview|standings|postseason|fixtures|stats|history|rules|awards|teams|index\.html)?)?$/;
+const DETAIL = /^\/competitions\/((?:it|eng|es|de|fr|pt|nl|br)-[12])(?:\/(?:overview|standings|postseason|fixtures|stats|history|rules|awards|rewards|teams|index\.html)?)?$/;
 const LANG = {
   en: { round: "Matchday", dateUnknown: "Date TBD",
     home: "Home", away: "Away", W: "Win", D: "Draw", L: "Loss",
@@ -149,10 +149,10 @@ const LANG = {
     recent: "ultima partita" }
 };
 const validPath = location.pathname.match(DETAIL);
-const clubPath=/^\/clubs\/(?:it|eng|es|de|fr|pt|nl|br)\/(?:[1-9]|[1-3][0-9]|40)\/(?:overview|roster|fixtures|stats|history)$/.test(location.pathname);
+const clubPath=/^\/clubs\/(?:it|eng|es|de|fr|pt|nl|br)\/(?:[1-9]|[1-3][0-9]|40)\/(?:overview|roster|fixtures|records|stats|history)$/.test(location.pathname);
 // Index and cup routes use global Debug controls without domestic simulation.
 const historyPath=/^\/history(?:\/(?:index\.html)?)?$/.test(location.pathname);
-const indexPath=historyPath||/^\/competitions(?:\/(?:index\.html)?)?$/.test(location.pathname)||/^\/competitions\/(?:int-1|int-2)(?:\/(?:standings|postseason|fixtures|stats|history|rules|awards|index\.html)?)?$/.test(location.pathname);
+const indexPath=historyPath||/^\/competitions(?:\/(?:index\.html)?)?$/.test(location.pathname)||/^\/competitions\/(?:int-1|int-2)(?:\/(?:standings|postseason|fixtures|stats|history|rules|awards|rewards|index\.html)?)?$/.test(location.pathname);
 let activePreview=null;
 let previewState="OFF";
 let widgetRoot;
@@ -202,7 +202,7 @@ function historyRecords(seasons,played=seasons,{international=false}={}){
    rows.filter(row=>Number.isFinite(row[field])).map(row=>({club:row.club,season,value:row[field]})));
   if(!entries.length)return {value:null,entries:[]};
   const value=extreme(...entries.map(entry=>entry.value));
-  return {value,entries:entries.filter(entry=>entry.value===value).map(({club,season})=>({club,season}))};
+  return {value,entries:entries.filter(entry=>entry.value===value).sort((a,b)=>b.season-a.season).map(({club,season})=>({club,season}))};
  };
  const margins=international?[]:seasons.map(({season,rows})=>({season,rows:Number.isFinite(rows[0]?.pts)&&Number.isFinite(rows[1]?.pts)?[{club:rows[0].club,margin:rows[0].pts-rows[1].pts}]:[]}));
  return {titles:record("titles"),podiums:record("podiums"),streak:record("streak"),attack:seasonalRecord("gf",Math.max),defence:seasonalRecord("ga",Math.min,seasons),wins:seasonalRecord("won",Math.max),totalWins:record("totalWins"),totalGoals:record("totalGoals"),points:seasonalRecord("pts",Math.max),goalDifference:seasonalRecord("gd",Math.max),margin:seasonalRecord("margin",Math.max,margins),totalPoints:record("totalPoints")};
@@ -292,7 +292,11 @@ function appendHistoryRecordSections(records,panel,values,competitionId){
    card.append(label,historyNode("strong","app-competition-stat-value",historyRecordValue(metric,result.value)));
    const holders=historyNode("div","app-history-record-holders");
    if(result.entries){
+    const displayed=new Set();
     for(const {club,season} of result.entries){
+     const id=club.countryId+'-'+club.clubId;
+     if(displayed.has(id))continue;
+     displayed.add(id);
      const entry=historyNode("div","app-history-dev-record-entry");entry.dataset.historyRecordSeason=String(season);
      const seasonLink=historyNode("a","app-history-dev-season-link app-world-standing-club-link");
       const divisionId=competitionId;
@@ -609,8 +613,10 @@ if(cupPath){
 }
 
 const localProgressionDebug=window.fcDevPreviewMode===true&&window.fcDevPlayerProgression===true;
-const sharedPath=/^\/(?:dashboard|settings|calendar|clubs|players|matches)(?:\/index\.html|\/)?$/.test(location.pathname)||
- /^\/matches\/[1-9]\d*\/?$/.test(location.pathname)||(localProgressionDebug&&/^\/players\/[1-9]\d*\/?$/.test(location.pathname));
+const sharedPath=/^\/(?:dashboard|settings|calendar|clubs|players|matches|transfers|inbox|account|admin)(?:\/index\.html|\/)?$/.test(location.pathname)||
+ /^\/(?:matches|players)\/[1-9]\d*\/?$/.test(location.pathname)||
+ /^\/profile\/[A-Za-z0-9_]{3,24}\/?$/.test(location.pathname)||
+ /^\/admin\/(?:calendar|players|contracts|licenses|rewards|economy|reset|monitoring|matches|audit|players\/preview)(?:\/index\.html|\/)?$/.test(location.pathname);
 if(validPath||indexPath||clubPath||sharedPath){
  if(debugSeason===0){try{sessionStorage.removeItem(FLAG)}catch{}}
  if(clubPath&&debugEnabled()&&debugSeason>0){try{sessionStorage.setItem(FLAG,'on')}catch{}window.dispatchEvent(new Event('fc:fictional-standings-change'))}

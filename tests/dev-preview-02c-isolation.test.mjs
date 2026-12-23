@@ -5,7 +5,7 @@ import {tmpdir} from "node:os";
 import {join,dirname} from "node:path";
 import {createHash} from "node:crypto";
 import {repositoryRoot,stagePublicArtifact,assertPublicArtifact} from "../tools/publication-guard.mjs";
-import {stageProtectedDebugArtifact,assertProtectedDebugArtifact} from "../tools/dev-preview-artifact.mjs";
+import {stageProtectedDebugArtifact,assertProtectedDebugArtifact,DEBUG_MODE_BOOTSTRAP} from "../tools/dev-preview-artifact.mjs";
 
 test("DEV-PREVIEW-02C: public isolation, deterministic manifest and tamper rejection", () => {
  const temp=mkdtempSync(join(tmpdir(),"fc-02c-"));
@@ -22,7 +22,14 @@ test("DEV-PREVIEW-02C: public isolation, deterministic manifest and tamper rejec
   assert.ok(debugFiles.includes("__fc_dev__/debug-settings.mjs"));
   for(const path of publicFiles) {
    const a=readFileSync(join(pub,path)),b=readFileSync(join(debug,path));
-   if(path==="history/index.html"){
+   if(["transfers/index.html","inbox/index.html","account/index.html","profile/_shared/index.html"].includes(path)){
+    const publicHtml=a.toString("utf8"),protectedHtml=b.toString("utf8");
+    const injection=DEBUG_MODE_BOOTSTRAP+'<script type="module" src="/__fc_dev__/debug-settings.mjs"></script>\n';
+    assert.equal(publicHtml.split("</head>").length,2,path);
+    assert.equal(protectedHtml,publicHtml.replace("</head>",injection+"</head>"),path);
+    assert.doesNotMatch(publicHtml,/\/__f[ac]_dev__\//,path);
+    assert.doesNotMatch(protectedHtml,/src="\/__f[ac]_dev__\/stats-client\.mjs"/,path);
+   }else if(path==="history/index.html"){
     assert.notDeepEqual(a,b,"History gains a protected-only Debug entrypoint");
     assert.doesNotMatch(a.toString('utf8'),/\/__f[ac]_dev__\//,'Public History must remain Debug-free');
     assert.match(b.toString('utf8'),/src="\/__fc_dev__\/debug-settings\.mjs"/,'Protected History gains Debug Settings');

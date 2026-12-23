@@ -822,18 +822,26 @@ const devServer=createServer((req,res)=>{
         assert.equal(card.value,maximum,division.id+' '+metric);
         assert.deepEqual(card.clubs,[...counts].filter(([,count])=>count===maximum).map(([id])=>id).sort());
       }
+      // The card keeps one latest occurrence per tied club, newest first.
+      const latestRecordEntries=(entries,value)=>{
+        const seen=new Set();
+        return entries.filter(entry=>entry.value===value).sort((a,b)=>b.season-a.season).filter(entry=>{
+          if(seen.has(entry.club))return false;seen.add(entry.club);return true;
+        }).map(({season,club})=>({season,club}));
+      };
       for(const [metric,field,extreme] of [['attack','gf',Math.max],['defence','ga',Math.min],['wins','won',Math.max],['points','pts',Math.max],['goalDifference','gd',Math.max]]){
         const entries=[1,2,3,4].flatMap(season=>seasonRows.get(season).map(row=>({season,club:row.club.countryId+'-'+row.club.clubId,value:row[field]})));
         const value=extreme(...entries.map(entry=>entry.value));
         const card=await run("(()=>{const c=document.querySelector('[data-history-record=\""+metric+"\"]');return {value:Number(c.querySelector('strong').textContent),entries:[...c.querySelectorAll('[data-history-record-season]')].map(n=>({season:Number(n.dataset.historyRecordSeason),club:n.querySelector('[data-club-crest]').dataset.clubCrest}))}})()");
-        assert.deepEqual(card,{value,entries:entries.filter(entry=>entry.value===value).map(({season,club})=>({season,club}))},division.id+' '+metric);
+        assert.deepEqual(card,{value,entries:latestRecordEntries(entries,value)},division.id+' '+metric);
+        assert.equal(await run("Number(document.querySelector('[data-history-record=\""+metric+"\"] [data-history-record-season]:not([hidden])').dataset.historyRecordSeason)"),Math.max(...entries.filter(entry=>entry.value===value).map(entry=>entry.season)),division.id+' latest visible season');
         if(metric==='goalDifference')assert.equal(await run("document.querySelector('[data-history-record=goalDifference] strong').textContent"),value>0?'+'+value:String(value));
       }
       assert.equal(await run("!!document.querySelector('.app-history-dev [data-app-i18n=historyGoalsScored],.app-history-dev [data-app-i18n=historyGoalsConceded]')"),false);
       const margins=[1,2,3,4].map(season=>{const rows=seasonRows.get(season);return {season,club:rows[0].club.countryId+'-'+rows[0].club.clubId,value:rows[0].pts-rows[1].pts}});
       const marginValue=Math.max(...margins.map(item=>item.value));
       const marginCard=await run("(()=>{const c=document.querySelector('[data-history-record=margin]');return {value:Number(c.querySelector('strong').textContent),entries:[...c.querySelectorAll('[data-history-record-season]')].map(n=>({season:Number(n.dataset.historyRecordSeason),club:n.querySelector('[data-club-crest]').dataset.clubCrest}))}})()");
-      assert.deepEqual(marginCard,{value:marginValue,entries:margins.filter(item=>item.value===marginValue).map(({season,club})=>({season,club}))});
+      assert.deepEqual(marginCard,{value:marginValue,entries:latestRecordEntries(margins,marginValue)});
       assert.deepEqual(await run("[...document.querySelectorAll('.app-history-dev [data-history-record]:not([hidden])')].map(c=>c.dataset.historyRecord)"),['attack','defence','wins','points','goalDifference','margin']);
       // HISTORY-UI: both scopes reserve six metrics; unverified player data must remain empty, not shrink the grid.
       assert.equal(await run("document.querySelectorAll('.app-history-dev [data-history-player-record]:not([hidden])') .length"),6,'Six seasonal player record slots');

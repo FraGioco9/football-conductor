@@ -253,7 +253,7 @@ export function bootstrapClubFirstPaint(rosterLabels,rosterTabs,menuMarkup,statK
   try{
    const raw=sessionStorage.getItem('football-conductor:standings-dev-season');
    const candidate=raw===null||raw.trim()===''?1:Number(raw);
-   const limit=Number.isInteger(candidate)&&candidate>=0&&candidate<=4?Math.max(1,candidate):1;
+   const limit=Number.isInteger(candidate)&&candidate>=0&&candidate<=6?Math.max(1,candidate):1;
    initial=params.has('season')?(valid?Math.min(limit,initial):1):limit;
   }catch{}
  }
