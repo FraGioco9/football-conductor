@@ -1,18 +1,16 @@
 /**
- * One player, one provider call, one logged outcome. A photo that fails a check is
+ * One player, one provider call, one outcome. A photo that fails a check is
  * rejected, never repaired or retried here. No provider, network, D1 or publication
- * is built in: the provider and the log are injected by the caller.
+ * is built in: the provider and the progress mark are injected by the caller.
  */
-import {createHash} from 'node:crypto';
 import {deflateSync,crc32} from 'node:zlib';
-import {FLARE_PROMPT_VERSION,flarePortraitRequest} from '../backend/src/player-portrait-flare.mjs';
+import {flarePortraitRequest} from '../backend/src/player-portrait-flare.mjs';
 import {segment} from '../kit-editor/kit-garment.mjs';
 import {convertNativePortrait} from './convert-player-portrait.mjs';
 import {inspectPortraitPng} from './portrait-png-preflight.mjs';
 
 /** Below 1% opacity: invisible cut-out residue that image providers leave in empty areas. */
 export const INVISIBLE_ALPHA_MAX=2;
-const sha256=bytes=>createHash('sha256').update(bytes).digest('hex');
 const reasonOf=error=>String(error?.message||error||'unknown').slice(0,500);
 
 export function encodeRgbaPng({width,height,pixels}){
@@ -46,29 +44,25 @@ export function checkPortraitPhoto(png,{convert=convertNativePortrait,garment=se
 }
 
 /**
- * provider: {name, generate(request) -> {png, billedMicrousd}}
- * log: {start(entry) -> key, finish(key, outcome)}
+ * provider: {generate(request) -> {png}}
+ * progress: {start(playerId) -> key, finish(key)} marks the player as "generation in progress".
  */
-export async function generatePlayerPortrait({snapshot,worldGeneration,actorId,provider,log,check=checkPortraitPhoto}){
+export async function generatePlayerPortrait({snapshot,provider,progress,check=checkPortraitPhoto}){
  const request=await flarePortraitRequest(snapshot);
- const key=await log.start({worldGeneration,playerId:snapshot.player_id,provider:provider.name,
-  promptVersion:FLARE_PROMPT_VERSION,promptSha256:sha256(request.prompt),actorId});
- const close=async(outcome,photo={})=>{
-  const row={billedMicrousd:null,sourceSha256:null,webpSha256:null,reason:null,...outcome};
-  await log.finish(key,row);
-  return {...row,...photo,key};
+ const key=await progress.start(snapshot.player_id);
+ const attempt=async()=>{
+  let png;
+  try{
+   const answer=await provider.generate(request);
+   if(!(answer?.png instanceof Uint8Array)||!answer.png.length)throw new Error('portrait_provider_returned_no_photo');
+   png=Buffer.from(answer.png);
+  }catch(error){return {state:'failed',reason:reasonOf(error)}}
+  try{
+   const {webp,report}=await check(png);
+   return {state:'ready',reason:null,webp,report};
+  }catch(error){return {state:'rejected',reason:reasonOf(error)}}
  };
- let png,billedMicrousd=null;
- try{
-  const answer=await provider.generate(request);
-  // Keep a valid charge even when the photo itself is missing.
-  if(Number.isSafeInteger(answer?.billedMicrousd)&&answer.billedMicrousd>=0)billedMicrousd=answer.billedMicrousd;
-  if(!(answer?.png instanceof Uint8Array)||!answer.png.length)throw new Error('portrait_provider_returned_no_photo');
-  png=Buffer.from(answer.png);
- }catch(error){return close({state:'failed',billedMicrousd,reason:reasonOf(error)})}
- const sourceSha256=sha256(png);
- let photo;
- try{photo=await check(png)}
- catch(error){return close({state:'rejected',billedMicrousd,sourceSha256,reason:reasonOf(error)})}
- return close({state:'ready',billedMicrousd,sourceSha256,webpSha256:sha256(photo.webp)},{webp:photo.webp,report:photo.report});
+ const result=await attempt();
+ await progress.finish(key);
+ return result;
 }
