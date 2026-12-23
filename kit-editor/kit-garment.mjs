@@ -526,7 +526,7 @@ function shortsSurface({ w, h, hem, surface: s }, pants, edges) {
     U[i] = Math.asin(clamp((2 * x - a - b) / (b - a), -1, 1) * 0.8) / Math.asin(0.8) * half * 1.12;
     V[i] = y - middle - (waist(at(x)) - middle) * (1 - 0.6 * clamp((y - middle) / length)) - length;
   }
-  return { w, half, length, unit: s.unit, U, V, FX: U, FY: V, sleeves: [], part: [], round: [], pit: 0, hemY: 0 };
+  return { w, half, length, unit: s.unit, U, V, FX: U, FY: V, sleeves: [], part: new Int8Array(w * h), round: [], pit: 0, hemY: 0 };
 }
 
 // Mean over a small window, with the border repeated outwards.
@@ -738,7 +738,7 @@ function badge(s, cloth, lay, part, art, u, v, size, wrap = upright) {
 // The collar, the cuffs and the two hems are always solid.
 export const opaque = Object.freeze({ primary: 100, secondary: 100, sleeves: 100, shorts: 100, shortsSecondary: 100, shortsSide: 100 });
 export const defaults = Object.freeze({ pattern: 'solid', stripes: 5, width: 50, sleeves: 'pattern', collar: null, cuffs: null, hem: null, shorts: null, shortsPattern: 'solid', shortsSecondary: null, shortsStripes: 5, shortsWidth: 50, shortsSide: null, shortsSideStyle: 'single', shortsSideWidth: 25, shortsHem: null, crest: null, patch: null });
-// kit.crest is an image { data, width, height } (RGBA) printed on the wearer's left chest;
+// kit.crest is an image { data, width, height } (RGBA) printed on the wearer's left chest and, smaller, on the right leg of the shorts;
 // kit.patch is the competition badge, the same kind of image, on the wearer's right sleeve.
 export function renderKit(photo, kit) {
   if (!photo.ok) throw Error('Unsupported portrait: ' + photo.problems.join(', '));
@@ -779,7 +779,15 @@ export function renderKit(photo, kit) {
     for (let c = 0; c < 3; c++) { const from = paint[a * 3 + c], to = paint[b * 3 + c]; for (let x = x0 - 1; x <= x0 + 2; x++) { const t = smooth(-1.5, 1.5, x - line); paint[(row + x) * 3 + c] = from * (1 - t) + to * t; } }
   }
   // Wide and tall crests cover the same area, as on real shirts.
-  if (crest) badge(s, cloth, lay, 0, crest, s.half * 0.52, -s.length * 0.72, s.half * 0.5 * Math.sqrt(crest.width / crest.height));
+  const crestSize = crest && s.half * 0.5 * Math.sqrt(crest.width / crest.height), legCrest = new Map();
+  if (crest) badge(s, cloth, lay, 0, crest, s.half * 0.52, -s.length * 0.72, crestSize);
+  if (crest && pants) {
+    // Photos end at different heights: halfway down the cloth in sight, between the shirt and the seam of the hem.
+    const u = -hips.half * 0.55, size = crestSize * 0.6;
+    let from = 0, to = -hips.length;
+    for (const i of legsAt) if (Math.abs(hips.U[i] - u) < size / 2 && !photo.shirt[i] && !(seam[i] > 0)) { from = Math.min(from, hips.V[i]); to = Math.max(to, hips.V[i]); }
+    badge(hips, legsAt, (i, colour, share) => legCrest.set(i, [colour, share]), 0, crest, u, (from + to) / 2, size * Math.min(1, (to - from) * 0.7 / (size * crest.height / crest.width)));
+  }
   // Sewn on the outer side of the arm: its far edge lies right where the arm turns out of sight.
   const across = s.half * 0.28;
   if (patch) badge(s, cloth, lay, -1, patch, across * 0.47, -s.sleeves[0].length * 0.44, across, outerSide);
@@ -797,6 +805,7 @@ export function renderKit(photo, kit) {
     if (print) { const mix = print(hips.U[i], hips.V[i], 0, i); colour = pants.map((v, c) => v + (pants2[c] - v) * mix); }
     const t = stripes ? soft(stripes(side[i], 1 + hips.V[i] / hips.length)) : 0; // The side stripes lie on top of the pattern.
     if (t > 0) { const stripe = tint(kit.shortsSide, 'shortsSide', colour); colour = colour.map((v, c) => v + (stripe[c] - v) * t); }
+    if (legCrest.has(i)) { const [ink, share] = legCrest.get(i); colour = colour.map((v, c) => v + (ink[c] - v) * share); }
     const e = pantsHem ? soft(seam[i]) : 0; // The hem closes everything, from its seam down.
     if (e > 0) colour = colour.map((v, c) => v + (pantsHem[c] - v) * e);
     const shade = Math.exp(legs[i] * (1 - 0.68 * luminance(...colour) / 255)) * 0.88;

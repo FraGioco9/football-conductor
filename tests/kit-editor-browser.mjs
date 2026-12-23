@@ -308,11 +308,14 @@ async function checkPages(browser,origin){
   await page.locator('[data-kit="create"]').click();assert.match(await page.locator('[data-kit="warning"]').textContent(),/^Shirt too similar to: Home/);
   await page.locator('[data-slot="away"]').click();await undo.click();
   assert.equal(await page.locator('[data-slot="third"]').getAttribute('aria-pressed'),'true');assert.equal(await page.locator('[data-kit="create"]').isVisible(),true);
-  // The goalkeeper has a plain shirt and none of the club's colours to choose from.
+  // The goalkeeper has a plain shirt and none of the club's colours to choose from; those are for the edges.
   await page.locator('[data-slot="goalkeeper"]').click();
   assert.equal(await page.locator('#kit-field-pattern').count(),0);assert.equal(await page.locator('#kit-field-secondary').count(),0);
   assert.deepEqual(await page.locator('#kit-field-primary button').evaluateAll(all=>[all.length,all.filter(b=>/Club/.test(b.title)).length,all.filter(b=>b.getAttribute('aria-pressed')==='true').length]),[14,0,1]);
   await page.locator('#kit-field-primary button[title^="Orange"]').click();assert.equal(await page.locator('#kit-field-primary button[aria-pressed="true"]').getAttribute('title'),'Orange — #FF7A1A');await undo.click();
+  assert.deepEqual(await page.locator('#kit-field-edges button').evaluateAll(all=>[all.length,all.filter(b=>/Club/.test(b.title)).length]),[7,2]);
+  // One switch for the collar, the cuffs and the bottom hem.
+  await toggle('hem');assert.equal(await page.locator('#kit-field-edges').count(),0);await undo.click();assert.equal(await page.locator('#kit-field-edges').count(),1);
   // Its sleeves and shorts go with the shirt; only the edges and the side stripes are left to choose.
   for(const key of ['sleevesStyle','sleeves','shortsPattern','shortsColor'])assert.equal(await page.locator('#kit-field-'+key).count(),0,key);
   for(const key of ['primaryOpacity','edges','side','shortsHemColor'])assert.equal(await page.locator('#kit-field-'+key).count(),1,key);

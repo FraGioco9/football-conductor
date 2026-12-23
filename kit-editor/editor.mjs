@@ -169,8 +169,8 @@ function colorLabel(value) {
   if (name) roles.push(t(name));
   return roles.join(' / ') + ' — ' + value;
 }
-function paletteControl(id, labelId, value, change) {
-  const root = element('div', { id, class: 'kit-palette', role: 'group', 'aria-labelledby': labelId }), values = palette(club, slot);
+function paletteControl(key, id, labelId, value, change) {
+  const root = element('div', { id, class: 'kit-palette', role: 'group', 'aria-labelledby': labelId }), values = palette(club, slot, key);
   const buttons = values.map(v => {
     const btn = element('button', { type: 'button', class: 'kit-color-choice', 'aria-label': colorLabel(v), title: colorLabel(v), 'aria-pressed': String(v === value) });
     const sample = element('span', { class: 'kit-color-sample', 'aria-hidden': 'true' }); sample.style.backgroundColor = v;
@@ -179,7 +179,7 @@ function paletteControl(id, labelId, value, change) {
     return btn;
   });
   // The goalkeeper cannot take a colour that looks like the players' shirts, at the opacity it has now.
-  if (isPlain(slot) && id === 'kit-field-primary') {
+  if (isPlain(slot) && key === 'primary') {
     root.check = () => buttons.forEach((btn, i) => {
       const like = state.keeperClashes(values[i]).map(t), label = colorLabel(values[i]) + (like.length ? ' — ' + t('similar') + ' ' + like.join(', ') : '');
       btn.disabled = like.length > 0; btn.title = label; btn.setAttribute('aria-label', label);
@@ -222,14 +222,14 @@ function buildFields() {
     row.append(element(native ? 'label' : 'span', native ? { id: labelId, for: id } : { id: labelId, class: 'admin-licenses-caption' }, t(key === 'primary' && isPlain(slot) ? 'keeperColor' : key === 'stripes' ? countLabel(kit.pattern) : key === 'shortsStripes' ? countLabel(kit.shortsPattern) : key)));
     const change = v => {
       state.change(slot, key, v); edited();
-      if (['pattern', 'shortsPattern', 'side', 'sideStyle', 'shortsHem', 'sleevesStyle', 'primary'].includes(key)) { const at = document.activeElement?.getAttribute('aria-label'); buildFields(); const node = document.getElementById(id); (type === 'color' ? [...node.children].find(b => b.getAttribute('aria-label') === at) : node?.trigger ?? node)?.focus({ preventScroll: true }); }
+      if (['pattern', 'hem', 'shortsPattern', 'side', 'sideStyle', 'shortsHem', 'sleevesStyle', 'primary'].includes(key)) { const at = document.activeElement?.getAttribute('aria-label'); buildFields(); const node = document.getElementById(id); (type === 'color' ? [...node.children].find(b => b.getAttribute('aria-label') === at) : node?.trigger ?? node)?.focus({ preventScroll: true }); }
     };
     if (type === 'select' || type === 'sleeves') {
       const select = element('select', { id, 'aria-labelledby': labelId });
       if (type === 'select') fill(select, { shortsPattern: SHORTS_PATTERNS, sideStyle: SIDE_STYLES }[key] ?? PATTERNS, kit[key], t); else fill(select, SLEEVES, sleevesStyle(kit), t);
       row.append(select); fieldDropdowns.push(mountSelect(select)); select.addEventListener('change', () => change(select.value));
     }
-    else if (type === 'color') { row.classList.add('kit-palette-field'); row.append(paletteControl(id, labelId, kit[key], change)); if (hasOpacity(key)) row.append(opacityControl(key, labelId)); }
+    else if (type === 'color') { row.classList.add('kit-palette-field'); row.append(paletteControl(key, id, labelId, kit[key], change)); if (hasOpacity(key)) row.append(opacityControl(key, labelId)); }
     else if (type === 'boolean') { const input = element('input', { id, type: 'checkbox' }); input.checked = kit[key]; input.addEventListener('change', () => change(input.checked)); row.append(input); }
     else {
       row.append(sliderControl(id, labelId, RANGES[key], kit[key], change));
@@ -250,8 +250,8 @@ function buildFields() {
     trims(box) {
       if (hasSleevesChoice(kit.pattern)) field(box, 'sleevesStyle', 'sleeves');
       if (sleevesStyle(kit) === 'solid' && !isPlain(slot)) field(box, 'sleeves', 'color');
-      // Cuffs, collar and the optional bottom hem always share one colour.
-      field(box, 'edges', 'color'); field(box, 'hem', 'boolean');
+      // Collar, cuffs and bottom hem go together: all in one colour, or none.
+      field(box, 'hem', 'boolean'); if (kit.hem) field(box, 'edges', 'color');
     },
     shorts(box) {
       if (!isPlain(slot)) { field(box, 'shortsPattern', 'select'); field(box, 'shortsColor', 'color'); }

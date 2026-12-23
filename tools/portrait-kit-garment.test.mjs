@@ -79,7 +79,10 @@ test('trims, sleeves, crest and patch change only their own cloth',()=>{
   assert.ok(changed({ shortsSide:'#000000' }).every(([x,y])=>Math.abs(x-192)>80&&y>=400));
   assert.ok(changed({ shortsHem:'#000000' }).every(([,y])=>y>490));
   const crest={ width:4,height:4,data:new Uint8ClampedArray(64).fill(255).map((v,i)=>i%4===1?0:v) };
-  assert.ok(changed({ crest }).every(([x,y])=>x>192&&x<270&&y>150&&y<260));
+  // The crest goes on the chest and, smaller, on the other side of the shorts, clear of both hems.
+  const prints=changed({ crest }),chest=prints.filter(([,y])=>y<400),leg=prints.filter(([,y])=>y>=400);
+  assert.ok(chest.every(([x,y])=>x>192&&x<270&&y>150&&y<260));
+  assert.ok(leg.length>20&&leg.length<chest.length/2&&leg.every(([x,y])=>x<192&&y>406&&y<490));
   // The patch stays inside the sleeve: off the chest and off the cuff.
   const { part,cuff }=photo.surface;
   assert.ok(changed({ patch:{ ...crest,height:6,data:new Uint8ClampedArray(96).fill(255).map((v,i)=>i%4===1?0:v) } }).every(([x,y])=>part[y*w+x]===-1&&cuff[y*w+x]>w*0.022));
