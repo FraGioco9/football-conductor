@@ -155,7 +155,14 @@
    es:{club:'Club','group.birthplace':'Lugar de nacimiento',birthplaceCountry:'País',birthplaceRegion:'Región',birthplaceCity:'Ciudad'},
    fr:{club:'Club','group.birthplace':'Lieu de naissance',birthplaceCountry:'Pays',birthplaceRegion:'Région',birthplaceCity:'Ville'}
   };
-  const tr=()=>({...(translations[doc.documentElement.lang]||translations.en),...(stageTranslations[doc.documentElement.lang]||stageTranslations.en),...(geoTranslations[doc.documentElement.lang]||geoTranslations.en)});
+  const photoTranslations={
+   en:{'group.photo':'Player photo',photoPlayer:'Player ID',photoGenerate:'Generate photo',photoBusy:'Sending the request…',photoSent:'Request sent to ChatGPT for player #{id}.',photoNotListening:'ChatGPT is not connected: player #{id} is ready, but no photo has started.',photoInProgress:'Another photo is still in progress. Try again in a few minutes.',photoMissing:'This player does not exist or has no saved appearance.',photoNotConfigured:'The photo service is not configured in this environment.',photoFailed:'Request not completed. Check ChatGPT before trying again.'},
+   it:{'group.photo':'Foto del giocatore',photoPlayer:'ID giocatore',photoGenerate:'Genera foto',photoBusy:'Invio della richiesta…',photoSent:'Richiesta inviata a ChatGPT per il giocatore #{id}.',photoNotListening:'ChatGPT non è collegato: il giocatore #{id} è pronto, ma nessuna foto è partita.',photoInProgress:'Un’altra foto è ancora in corso. Riprova tra qualche minuto.',photoMissing:'Il giocatore non esiste o non ha un aspetto salvato.',photoNotConfigured:'Il servizio foto non è configurato in questo ambiente.',photoFailed:'Richiesta non completata. Controlla ChatGPT prima di riprovare.'},
+   de:{'group.photo':'Spielerfoto',photoPlayer:'Spieler-ID',photoGenerate:'Foto generieren',photoBusy:'Anfrage wird gesendet…',photoSent:'Anfrage für Spieler #{id} an ChatGPT gesendet.',photoNotListening:'ChatGPT ist nicht verbunden: Spieler #{id} ist bereit, aber es wurde kein Foto gestartet.',photoInProgress:'Ein anderes Foto ist noch in Arbeit. Versuche es in einigen Minuten erneut.',photoMissing:'Dieser Spieler existiert nicht oder hat kein gespeichertes Aussehen.',photoNotConfigured:'Der Fotodienst ist in dieser Umgebung nicht eingerichtet.',photoFailed:'Anfrage nicht abgeschlossen. Prüfe ChatGPT, bevor du es erneut versuchst.'},
+   es:{'group.photo':'Foto del jugador',photoPlayer:'ID del jugador',photoGenerate:'Generar foto',photoBusy:'Enviando la solicitud…',photoSent:'Solicitud enviada a ChatGPT para el jugador #{id}.',photoNotListening:'ChatGPT no está conectado: el jugador #{id} está listo, pero no se ha iniciado ninguna foto.',photoInProgress:'Otra foto sigue en curso. Inténtalo de nuevo en unos minutos.',photoMissing:'El jugador no existe o no tiene un aspecto guardado.',photoNotConfigured:'El servicio de fotos no está configurado en este entorno.',photoFailed:'Solicitud no completada. Comprueba ChatGPT antes de volver a intentarlo.'},
+   fr:{'group.photo':'Photo du joueur',photoPlayer:'ID du joueur',photoGenerate:'Générer la photo',photoBusy:'Envoi de la demande…',photoSent:'Demande envoyée à ChatGPT pour le joueur #{id}.',photoNotListening:'ChatGPT n’est pas connecté : le joueur #{id} est prêt, mais aucune photo n’a démarré.',photoInProgress:'Une autre photo est encore en cours. Réessayez dans quelques minutes.',photoMissing:'Ce joueur n’existe pas ou n’a pas d’apparence enregistrée.',photoNotConfigured:'Le service photo n’est pas configuré dans cet environnement.',photoFailed:'Demande non terminée. Vérifiez ChatGPT avant de réessayer.'}
+  };
+  const tr=()=>({...(translations[doc.documentElement.lang]||translations.en),...(stageTranslations[doc.documentElement.lang]||stageTranslations.en),...(geoTranslations[doc.documentElement.lang]||geoTranslations.en),...(photoTranslations[doc.documentElement.lang]||photoTranslations.en)});
   const geoIso='ES AR FR GB-ENG PT BR MA BE NL MX CO CH DE HR IT US JP SN NO UY DK AT IR EC EG AU CA DZ CI NG TR KR PY SE RU UA PL HU GB-WLS CD GR CM GB-SCT RS SK PA ML ZA VE CL'.split(' ');
   function geoCountryName(code){
    const lang=doc.documentElement.lang||'en';
@@ -278,6 +285,9 @@
    }finally{choosingSeed=false;update();}
   }
   // Auto is a form setting, not a server-generated seed to be pinned.
+  const photoForm=root.querySelector('[data-admin-player-photo-form]'),photoInput=root.querySelector('[data-admin-player-photo-id]'),
+   photoButton=root.querySelector('[data-admin-player-photo-submit]'),photoFeedback=root.querySelector('[data-admin-player-photo-feedback]');
+  let photoState='',photoPlayerId=0,photoPending=false;
   let allowed=false,canWrite=false,validation=null,options=null,signature='',ticket=0;
   let pending=false,draft=null,draftPage=0,operation=0,saved=false;
 
@@ -447,6 +457,7 @@
    root.querySelectorAll('[data-admin-players-label]').forEach(node=>{const key=node.dataset.adminPlayersLabel;node.textContent=text[key]||node.textContent});
    doc.querySelectorAll('[data-admin-directory-copy]').forEach(node=>{const key=node.dataset.adminDirectoryCopy;node.textContent=text[key]||node.textContent});
    if(!isPlayers)return;
+   updatePhoto(text);
    form.querySelectorAll('input[data-players-option]').forEach(input=>{input.placeholder=text.automatic});
    const mode=form.querySelector('[data-players-option="secondaryMode"]').value;
    for(const [field,show] of [['secondaryCountry',mode==='exact'],['secondaryAllowed',mode==='allowed']]){
@@ -497,6 +508,26 @@
    const data=await response.json();
    if(!response.ok){if(response.status===401||response.status===403)permissionCache?.clear();throw Object.assign(Error(data?.error?.code||'http_'+response.status),{status:response.status});}
    return data;
+  }
+  const requestedPhotoId=()=>/^[1-9][0-9]{0,8}$/.test(photoInput.value.trim())?Number(photoInput.value.trim()):0;
+  function updatePhoto(text=tr()){
+   if(!photoForm)return;
+   const disabled=!allowed||!canWrite||photoPending||!requestedPhotoId();
+   if(photoButton.disabled!==disabled)photoButton.disabled=disabled;
+   photoFeedback.textContent=photoState?text[photoState].replace('{id}',photoPlayerId):'';
+  }
+  // One click is one request: nothing here retries or polls.
+  async function requestPhoto(){
+   const playerId=requestedPhotoId();
+   if(!allowed||!canWrite||photoPending||!playerId)return;
+   photoPending=true;photoPlayerId=playerId;photoState='photoBusy';updatePhoto();
+   try{
+    const data=await authorizedPost('/api/admin/players/photo',{playerId});
+    photoState={sent:'photoSent',not_listening:'photoNotListening',in_progress:'photoInProgress'}[data?.state]||'photoFailed';
+   }catch(error){
+    photoState={portrait_not_found:'photoMissing',portrait_request_not_configured:'photoNotConfigured'}[error.message]||'photoFailed';
+    if(error.message.startsWith('authorization_')||error.message==='permission_denied')paint(false,false);
+   }finally{photoPending=false;updatePhoto();}
   }
   async function previewPlayers(){
    if(!allowed||!canWrite||pending||!options||previewButton.disabled)return;
@@ -634,6 +665,8 @@
    previous?.addEventListener('click',()=>{if(draft){draftPage--;renderPage()}});
    next?.addEventListener('click',()=>{if(draft){draftPage++;renderPage()}});
   }
+  photoForm?.addEventListener('submit',event=>{event.preventDefault();void requestPhoto();});
+  photoInput?.addEventListener('input',()=>{if(!photoPending)photoState='';updatePhoto();});
   new MutationObserver(update).observe(doc.documentElement,{attributes:true,attributeFilter:['lang']});
   // Recheck permissions before restoring either directory or generator from
   // BFCache. Restore only a new handoff, never one already consumed.
