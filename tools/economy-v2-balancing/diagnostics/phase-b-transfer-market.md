@@ -283,7 +283,7 @@ Same engine (`b3686f1`) and rules, four seeds, with no protection for rosters un
 
 ### Eleven-player rule, fifty seasons (23 Dec 2026)
 
-**The four rules together are the calibration baseline since 23 Dec 2026 (owner decision)**, and the last column is its result. With no options, the engine reproduces the first three seasons of this run on seed 52841542 and the first six on 1268400334 byte for byte. `rosterFloor:0, currentPrizes:false, payableRenewals:false` gives back the previous baseline (three seasons on seed 52841542, byte for byte).
+**The four rules together are the calibration baseline since 23 Dec 2026 (owner decision)**, and the last column is the result at that adoption. The engine defaults of that commit (`1a727e1`) reproduced the first three seasons of this run on seed 52841542 and the first six on 1268400334 byte for byte. `rosterFloor:0, currentPrizes:false, payableRenewals:false` gives back the previous baseline (three seasons on seed 52841542, byte for byte).
 
 Option `fieldEleven`. A club under 11 players that can afford no free agent signs the cheapest one, even in debt or beyond its income, until it has 11. These clubs choose before the others in the free-agent market. Role does not matter, and no Academy player is taken on credit. The rule is added to the roster floor, the current-division prizes and the renewal rule, without the parachute.
 
@@ -312,7 +312,7 @@ Engine at `0645d42`, four seeds, all complete with the cash, debt and issuance c
 
 ### Academy department choice, fifty seasons (23 Dec 2026)
 
-**Part of the calibration baseline since 23 Dec 2026 (owner decision)**, option `academyRoles`; the last column below is the baseline's result. With no options, the engine reproduces the first three seasons of this run on seeds 52841542 and 1268400334 byte for byte. `academyRoles:false` gives back the previous baseline (three seasons on seed 52841542, byte for byte).
+**Part of the calibration baseline since 23 Dec 2026 (owner decision)**, option `academyRoles`; the last column below is the result at that adoption. The engine defaults of that commit (`a404c2e`) reproduced the first three seasons of this run on seeds 52841542 and 1268400334 byte for byte; today `squadPlanning:false, spreadReserves:false` does. `academyRoles:false, spreadReserves:false` gives back the baseline before this rule.
 
 The club chooses goalkeeper, defender, midfielder or forward for the Academy youngster to be generated, claims from other clubs' academies included. Order: the department furthest below its formation places (1/4/3/3); then the first formation role nobody can play, even as a secondary role; then the department furthest below the opening squad (3/8/7/5). The exact role inside the department is still drawn by the canonical generator.
 
@@ -346,7 +346,7 @@ Engine at `529d0c9`, four seeds, fifty seasons, all complete with the cash, debt
 
 ### Why clubs miss a goalkeeper or enter debt (23 Dec 2026)
 
-Analysis of the baseline's fifty seasons, four seeds.
+Analysis of the fifty seasons of the previous baseline (Academy department choice), four seeds.
 
 - Missing goalkeeper: 16 spells, 37 of 51,200 club-seasons, none in a club entering debt. The likely cause is a retirement whose place is filled by an outfield free agent: the squad is full, so the Academy youngster never comes.
 - Debt: 718 entries, 1,332M at entry. 576 of them had prizes below the club's own recent average by at least the debt. In 363 the debt would not exist with last season's prize alone, in 61 with last season's wages alone. 360 last one season.
@@ -358,14 +358,16 @@ Analysis of the baseline's fifty seasons, four seeds.
 | Promoted | 44 | 175 |
 | Relegated | 88 | 101 |
 
-### Squad planning and spread reserves, fifty seasons (trial)
+### Squad planning and spread reserves, fifty seasons (23 Dec 2026)
 
-**Not in the baseline.** Two options, off by default, run together at `bfcfd12` on four seeds for fifty seasons. All runs complete with the cash, debt and issuance checks holding.
+**Part of the calibration baseline since 23 Dec 2026 (owner decision)**, options `squadPlanning` and `spreadReserves`; the last column of the tables below is the baseline's result. With no options, the engine reproduces the first three seasons of this run on seeds 52841542 and 1268400334 byte for byte. With both options off it gives back the previous baseline (same two seeds, three seasons, byte for byte).
+
+The two rules ran together at `bfcfd12` on four seeds for fifty seasons. All runs complete with the cash, debt and issuance checks holding.
 
 - `squadPlanning` (owner's rule): a club forecasts who it will lose next season and covers the gap in time. Losses are retirements, from age and the public retirement curve (the hidden retirement age is never read), and renewals it could not pay. A department is at risk above a 10% chance of falling below its formation places (1/4/3/3). The club then signs a free agent, buys or claims from the Academy, at most one player over its squad target, and, unless forced to sell, keeps the players it needs there. The 10% threshold is an implementation choice, not an approved value.
 - `spreadReserves` (owner's rule): for a renewal of N years, only 1/N of the cash counts as available each season.
 
-| Clubs per season of 256, seasons 11–50 | Baseline | Both rules |
+| Clubs per season of 256, seasons 11–50 | Previous baseline | + both rules |
 |---|---:|---:|
 | No goalkeeper | 0.23 | 0 |
 | A department short of its formation places | 3.04 | 1.09 |
@@ -373,7 +375,7 @@ Analysis of the baseline's fifty seasons, four seeds.
 | Under 18 players | 21.9 | 23.8 |
 | In debt | 10.3 | 11.7 |
 
-| Economy | Baseline | Both rules |
+| Economy | Previous baseline | + both rules |
 |---|---:|---:|
 | Mean debt, seasons 11–50 (M) | 39.9 | 48.8 |
 | Mean debt by seed (M) | 55.9 / 34.7 / 36.7 / 32.3 | 53.6 / 31.9 / 60.4 / 49.1 |
@@ -388,17 +390,18 @@ Seed order: 52841542, 3943702941, 1268400334, 1100082976.
 
 - Coverage works: no club is ever without a goalkeeper, and short departments fall by about two thirds. Planning led to 1,426 free-agent signings and 1,256 purchases in all.
 - Debt does not improve. The mean is higher on two seeds and slightly lower on two, so no clear effect on the total. Relegated clubs entering debt rise on all four seeds, which looks systematic.
-- The two rules ran together, so the rise cannot be assigned to either. Separate runs are needed.
-- Checks: with both options off, eight seasons on seeds 52841542 and 1100082976 match the baseline byte for byte.
+- The two rules ran together, so the rise cannot be assigned to either, and its cause is not known. The owner adopted both with this rise reported; separate runs would be needed to explain it.
+- Checks: with both options off, eight seasons on seeds 52841542 and 1100082976 match the previous baseline byte for byte.
 
 ## Open points for Phase C
 
 - With the current baseline:
-  - About 60 of 256 clubs per season cannot fill every formation role, mostly central midfielder; almost none lacks a goalkeeper. The simulator gives these gaps no sporting penalty.
-  - 21.9 of 256 clubs per season have fewer than 18 players.
-  - Debt still moves in waves: each seed peaks between 106M and 163M, and the run ends on a rising one. Two clubs on seed 52841542 are in debt for 18 and 25 seasons at season 50.
-  - Free agents left without a club come in waves too: 121 to 156 per seed at season 50.
-  - Tier 5 clubs end 3.0% of their seasons in debt over the fifty seasons.
+  - Relegated clubs entering debt rose from 88 to 137 of 4,704 with the last two rules, on all four seeds. The cause is not known.
+  - About 62 of 256 clubs per season cannot fill every formation role, mostly central midfielder; none lacks a goalkeeper. The simulator gives these gaps no sporting penalty.
+  - 23.8 of 256 clubs per season have fewer than 18 players.
+  - Debt still moves in waves: each seed peaks between 140M and 166M (107M to 164M with the previous baseline). On seed 1100082976 the peak is the last season, with debt still rising. Two clubs are in debt for 23 and 33 seasons at season 50 (FR-2 on seed 52841542, BR-2 on seed 1268400334).
+  - Free agents left without a club come in waves too: 101 to 274 per seed at season 50 (121 to 156).
+  - Tier 5 clubs end 4.1% of their seasons in debt over the fifty seasons (3.0%).
 - The two points below were measured before the contract rules.
 - About two in three club-seasons that look under pressure end with no forced sale (3,430 of 5,232, estimated from season-end data). The cause is the roster minimum, see above. Changing that rule needs an owner decision.
 - Total debt still rises slightly in the second half, and some debts last for decades.

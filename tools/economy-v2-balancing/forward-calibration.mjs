@@ -255,9 +255,9 @@ export function roleCoverage(roster){
  };
  return {departments,primary,playable:CFG.formation.filter((_,i)=>!place(i,new Set()))};
 }
-// squadPlanning (rule under test, off by default): clubs look one season ahead. A department
-// is at risk when the chance that it opens next season below its formation places is above
-// PLANNING_RISK. A player may be gone by then because he retires (public hazard for his age,
+// squadPlanning (part of the baseline since the 50-season planning trial, owner decision,
+// 23 Dec 2026): clubs look one season ahead. A department is at risk when the chance that it
+// opens next season below its formation places is above PLANNING_RISK. A player may be gone by then because he retires (public hazard for his age,
 // never his private retirement age) or because the club could not pay his renewal (`leaving`,
 // see the market). A department already short has chance 1.
 // While one is at risk the club: signs for it first, among free agents good enough for its tier;
@@ -559,8 +559,8 @@ async function transferMarket(state,rosters,target,seed,prizes,{forcedSales=fals
  // Three-season prizes the club loses without the player.
  const lossOf=(b,p)=>q.get(p)>(b.top[11]??0)?-gain(b,((b.top[11]??0)-q.get(p))/11):0;
  // Season money for wages under payableRenewals.
- // spreadReserves (rule under test, off by default): the cash behind a contract of N seasons is
- // spread over them, so only 1/N of it counts for this one. With several renewals the longest rules.
+ // spreadReserves (part of the baseline since the same trial as squadPlanning): the cash
+ // behind a contract of N seasons is spread over them, so only 1/N of it counts for this one. With several renewals the longest rules.
  const means=(b,term=1)=>{const left=unlocked(b.club)-b.club.debt;return b.expected+(left>0n?left/BigInt(spreadReserves?term:1):0n);};
  // squadPlanning: players in their last season whose renewal the club could not pay at the next
  // opening, at today's suitability, a neutral salary factor and today's prizes and cash.
@@ -859,19 +859,22 @@ function newPlayerFromCanonical(raw,club,numericId,tier){
 // The defaults are the calibration baseline: prize curve B, the transfer market priced
 // with the shared calculator, forced sales for clubs in debt, the C1 contract rules,
 // replacement sales, contract exits, the roster floor of 18, prizes expected in the current
-// division, payable renewals, the eleven-player rule and the Academy department choice.
+// division, payable renewals, the eleven-player rule, the Academy department choice,
+// squad planning and spread reserves.
 // Comparison arms: allowUpgrades:false (R4 upgrade rule off), prudentUpgrades:true
 // (three-season cover for upgrades), forcedSales:false (free market; also turns replacement
-// sales and contract exits off), academyRoles:false (the baseline before the department
-// choice), rosterFloor:0 with currentPrizes:false and payableRenewals:false (the baseline
-// before the roster and renewal rules; also turns fieldEleven and academyRoles off),
+// sales and contract exits off), squadPlanning:false with spreadReserves:false (the baseline
+// before those two rules), academyRoles:false with spreadReserves:false (the baseline before
+// the department choice; also turns squadPlanning off), rosterFloor:0 with
+// currentPrizes:false and payableRenewals:false (the baseline before the roster and renewal
+// rules; also turns fieldEleven, academyRoles, squadPlanning and spreadReserves off),
 // fixedContracts:false with replacementSales:false (the baseline before the contract
-// rules; also turns contract exits and the five later rules off), parachute:true (rule
+// rules; also turns contract exits and the seven later rules off), parachute:true (rule
 // under test, see parachutes),
 // transfers:false (static market, which turns all of these off) and prizes:'C1-split'
 // (former C1-shaped split of the same pools; static market, because transfer prices are
-// measured on curve B). Rules under test: squadPlanning:true, spreadReserves:true.
-export async function runForward(state0,seasons,{onSeason,allowUpgrades=true,prudentUpgrades=false,prizes='B',transfers=prizes==='B',forcedSales=transfers,replacementSales=forcedSales,fixedContracts=transfers,contractExits=forcedSales&&fixedContracts,rosterFloor=fixedContracts?18:0,currentPrizes=fixedContracts,parachute=false,payableRenewals=fixedContracts,fieldEleven=rosterFloor>0,academyRoles=payableRenewals,squadPlanning=false,spreadReserves=false}={}){
+// measured on curve B).
+export async function runForward(state0,seasons,{onSeason,allowUpgrades=true,prudentUpgrades=false,prizes='B',transfers=prizes==='B',forcedSales=transfers,replacementSales=forcedSales,fixedContracts=transfers,contractExits=forcedSales&&fixedContracts,rosterFloor=fixedContracts?18:0,currentPrizes=fixedContracts,parachute=false,payableRenewals=fixedContracts,fieldEleven=rosterFloor>0,academyRoles=payableRenewals,squadPlanning=academyRoles,spreadReserves=payableRenewals}={}){
  if(squadPlanning&&!academyRoles)throw Error('squad planning needs the Academy department choice');
  if(spreadReserves&&!payableRenewals)throw Error('spread reserves need payable renewals');
  if(fieldEleven&&!rosterFloor)throw Error('the eleven-player rule needs the roster floor');
