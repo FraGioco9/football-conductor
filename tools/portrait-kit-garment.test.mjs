@@ -1,0 +1,160 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { segment,renderKit,patterns } from '../kit-editor/kit-garment.mjs';
+
+// Synthetic figure on the approved baseline; `fold` adds one shaded diagonal crease.
+const w=384,h=512,WHITE=[222,223,226],SKIN=[196,146,118],DARK=[51,51,51];
+// `sewn` curves the hem up at the sides, rounds its corners, sews it 10 px up and softens the outline.
+const hemRow=d=>405-12*(d/88)**2;
+function figure({ shorts=DARK,fold=false,sewn=false }={}){
+  const data=new Uint8ClampedArray(w*h*4);
+  const put=(x,y,c,k=1)=>data.set([c[0]*k,c[1]*k,c[2]*k,255],(y*w+x)*4);
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+    const d=Math.abs(x-192+0.5),shoulder=120+Math.max(0,d-40)*0.32;
+    if(d<30&&y>20&&y<140)put(x,y,SKIN);
+    if(y>=400&&d<(sewn?89:98))put(x,y,shorts);
+    if(y>=230&&y<440&&d>100&&d<128)put(x,y,SKIN);
+    if(y>=shoulder&&y<405&&d<88&&!(d<30&&y<140))put(x,y,WHITE,fold?1-0.16*Math.exp(-((((x-192)*0.6+(y-300))/9)**2)):1);
+    if(y>=shoulder&&y<236&&d>=88&&d<132)put(x,y,WHITE);
+    if(sewn&&y>=380&&d<89){
+      const up=hemRow(d)-y;
+      if(up<=0||(d>84&&up<(d-84)*1.5))put(x,y,shorts);
+      else if(d<88)put(x,y,WHITE,Math.abs(up-9)<1?0.93:Math.abs(up-11)<1?1.04:1);
+    }
+    if(sewn&&y>=410&&d>=89&&d<90){ put(x,y,shorts);data[(y*w+x)*4+3]=y===450?255:90; }
+  }
+  return { data,width:w,height:h };
+}
+const kit={ pattern:'vertical',primary:'#101418',secondary:'#1F5FC4',shorts:'#C4122F' };
+const isBlue=(out,x,y)=>out[(y*w+x)*4+2]>out[(y*w+x)*4]+40;
+const edges=(out,y)=>{ const found=[];for(let x=110;x<275;x++)if(isBlue(out,x,y)!==isBlue(out,x+1,y))found.push(x);return found; };
+
+test('finds shirt and shorts without per-player data',()=>{
+  const photo=segment(figure());
+  assert.deepEqual(photo.problems,[]);
+  assert.ok(photo.shirt[300*w+192]>0.99);
+  assert.ok(photo.shorts[460*w+192]>0.99);
+  for(const [x,y] of [[192,60],[80,320],[5,5]])assert.equal(photo.shirt[y*w+x]+photo.shorts[y*w+x],0);
+});
+test('refuses portraits off the baseline',()=>{
+  const photo=segment(figure({ shorts:WHITE }));
+  assert.equal(photo.ok,false);
+  assert.throws(()=>renderKit(photo,kit),/Unsupported portrait/);
+  assert.equal(segment({ data:new Uint8ClampedArray(w*h*4),width:w,height:h }).ok,false);
+});
+test('every pattern preserves the source, alpha, skin and background',()=>{
+  const source=figure(),before=source.data.slice(),photo=segment(source);
+  for(const pattern of Object.keys(patterns)){
+    const out=renderKit(photo,{ ...kit,pattern });let changed=0;
+    for(let i=0;i<w*h;i++){
+      const p=i*4;assert.equal(out[p+3],before[p+3]);
+      const same=[0,1,2].every(c=>out[p+c]===before[p+c]);
+      if(photo.shirt[i]+photo.shorts[i]===0)assert.ok(same);else changed+=!same;
+    }
+    assert.ok(changed>10000);
+  }
+  assert.deepEqual(source.data,before);
+});
+test('stripes narrow towards the sides and bend at a fold',()=>{
+  const flat=renderKit(segment(figure()),kit),folded=renderKit(segment(figure({ fold:true })),kit);
+  const e=edges(flat,330),widths=e.slice(1).map((x,i)=>x-e[i]);
+  assert.ok(e.length>=4);
+  assert.ok(widths[0]<Math.max(...widths)&&widths.at(-1)<Math.max(...widths));
+  const spread=out=>{ const x=[];for(let y=270;y<340;y++)x.push(edges(out,y).find(v=>v>192));return Math.max(...x)-Math.min(...x); };
+  assert.ok(spread(folded)>=spread(flat)+2,`flat ${spread(flat)}, folded ${spread(folded)}`);
+});
+test('invalid pattern or colour fails closed',()=>{
+  const photo=segment(figure());
+  assert.throws(()=>renderKit(photo,{ ...kit,pattern:'toString' }),/Unknown pattern/);
+  assert.throws(()=>renderKit(photo,{ ...kit,primary:'red' }),/Invalid colour/);
+});
+test('trims, sleeves, crest and patch change only their own cloth',()=>{
+  const photo=segment(figure()),plain={ pattern:'solid',primary:'#ffffff',secondary:'#ffffff',shorts:'#ffffff' },base=renderKit(photo,plain);
+  const changed=extra=>{ const out=renderKit(photo,{ ...plain,...extra }),at=[];for(let i=0;i<w*h;i++)if([0,1,2].some(c=>Math.abs(out[i*4+c]-base[i*4+c])>30))at.push([i%w,Math.floor(i/w)]);assert.ok(at.length>20,JSON.stringify(Object.keys(extra)));return at; };
+  assert.ok(changed({ hem:'#000000' }).every(([,y])=>y>385&&y<406));
+  assert.ok(changed({ collar:'#000000' }).every(([x,y])=>Math.abs(x-192)<50&&y<160));
+  assert.ok(changed({ cuffs:'#000000' }).every(([x,y])=>Math.abs(x-192)>80&&y>205&&y<260));
+  assert.ok(changed({ sleeves:'#000000' }).every(([x,y])=>Math.abs(x-192)>60&&y<260));
+  assert.ok(changed({ shortsSide:'#000000' }).every(([x,y])=>Math.abs(x-192)>80&&y>=400));
+  const crest={ width:4,height:4,data:new Uint8ClampedArray(64).fill(255).map((v,i)=>i%4===1?0:v) };
+  assert.ok(changed({ crest }).every(([x,y])=>x>192&&x<270&&y>150&&y<260));
+  // The patch stays inside the sleeve: off the chest and off the cuff.
+  const { part,cuff }=photo.surface;
+  assert.ok(changed({ patch:{ ...crest,height:6,data:new Uint8ClampedArray(96).fill(255).map((v,i)=>i%4===1?0:v) } }).every(([x,y])=>part[y*w+x]===-1&&cuff[y*w+x]>w*0.022));
+});
+test('every pattern can go on over both sleeves or leave them plain',()=>{
+  // Skip the few pixels next to the shoulder seam, where sleeve and chest are blended on purpose.
+  const photo=segment(figure()),{ part,seam }=photo.surface,sleeve=i=>part[i]&&photo.shirt[i]>.99&&seam.every(at=>Math.abs(i%w-at(Math.floor(i/w)))>3);
+  for(const pattern of Object.keys(patterns).filter(p=>p!=='solid')){
+    const tones=sleeves=>{ const out=renderKit(photo,{ ...kit,primary:'#ffffff',secondary:'#000000',pattern,width:35,sleeves }),found={ '-1':new Set(),1:new Set() };for(let i=0;i<w*h;i++)if(sleeve(i))found[part[i]].add(out[i*4]>128);return found; };
+    const follow=tones('pattern'),plain=tones('#ffffff');
+    for(const arm of [-1,1]){ if(pattern==='chevron')assert.equal(plain[arm].size,2);else assert.deepEqual([...plain[arm]],[true],pattern);if(['halves','quarters','sash','central'].includes(pattern))assert.equal(follow[arm].size,1,pattern);else assert.equal(follow[arm].size,2,pattern); }
+  }
+});
+test('a chevron crosses the shoulder seam without a break',()=>{
+  const photo=segment(figure()),{ seam,pit,top }=photo.surface,out=renderKit(photo,{ ...kit,pattern:'chevron',primary:'#ffffff',secondary:'#000000',sleeves:'#ffffff',width:50 });
+  // Follow the outer edge of the V down across the seam: it must move evenly, with no jump where sleeve and chest meet.
+  for(const side of [0,1]){
+    const dir=side?-1:1,edge=[];
+    for(let y=top+26;y<pit-10;y++)for(let x=side?w-61:60,k=0;k<130;k++,x+=dir){ const i=y*w+x;if(photo.shirt[i]===1&&out[i*4]<128){ edge.push([y,(x-seam[side](y))*dir,x]);break; } }
+    assert.ok(edge.some(e=>e[1]<-4)&&edge.some(e=>e[1]>4),'the V runs on both sides of the seam');
+    for(let k=1;k<edge.length;k++)assert.ok(Math.abs(edge[k][2]-edge[k-1][2])<=3,`jump at row ${edge[k][0]}`);
+  }
+});
+test('a hand over the shorts does not bend the side bands',()=>{
+  const source=figure();
+  for(let y=415;y<450;y++)for(let x=280;x<300;x++)source.data.set([...SKIN,255],(y*w+x)*4);
+  const photo=segment(source);assert.deepEqual(photo.problems,[]);
+  const out=renderKit(photo,{ pattern:'solid',primary:'#ffffff',secondary:'#ffffff',shorts:'#ffffff',shortsSide:'#000000' });
+  const inner=y=>{ let x=289;while(out[(y*w+x)*4]<128)x--;return x; };
+  assert.ok(Math.abs(inner(470)-inner(500))<=1);
+  assert.ok(out[(430*w+276)*4]>128,'no band beside the hand');
+});
+test('sizes out of range fail closed',()=>{
+  const photo=segment(figure());
+  for(const extra of [{ stripes:4 },{ stripes:13 },{ width:5 },{ width:NaN }])assert.throws(()=>renderKit(photo,{ ...kit,...extra }),/Invalid pattern size/);
+});
+test('the crest stands upright although the cloth slants',()=>{
+  const photo=segment(figure());
+  const w=photo.w??photo.width,size=40,data=new Uint8ClampedArray(size*size*4);
+  for(let i=0;i<size*size;i++)data.set((i/size|0)<size/2?[255,0,0,255]:[0,0,255,255],i*4);
+  // Slant the cloth more than a real chest does, then follow the line between the two halves of the crest.
+  const s=photo.surface,V=s.V.map((v,i)=>v+0.15*(i%w)-0.15*230),out=renderKit({...photo,surface:{...s,V}},{pattern:'solid',primary:'#ffffff',crest:{width:size,height:size,data}}),line=[];
+  for(let x=0;x<w;x++)for(let y=100;y<300;y++){ const a=(y*w+x)*4,b=a+w*4;if(out[a]>out[a+2]+60&&out[b+2]>out[b]+60){ line.push(y);break; } }
+  assert.ok(line.length>20&&Math.max(...line)-Math.min(...line)<=2,`${line.length} columns, ${Math.min(...line)}-${Math.max(...line)}`);
+});
+test('the patch sits on the outer edge of the arm, turned partly out of sight, straight and in proportion',()=>{
+  const photo=segment(figure()),s=photo.surface,{ ax,ay }=s.sleeves[0],art=Array.from({ length:40*60 },(_,i)=>i%40<20?[255,0,0,255]:[0,160,0,255]).flat();
+  const out=renderKit(photo,{ pattern:'solid',primary:'#ffffff',patch:{ width:40,height:60,data:new Uint8ClampedArray(art) } }),rows=[];
+  for(let y=100;y<300;y++){
+    const row={ y,edge:-1,red:0,green:0,last:0 };
+    for(let x=0;x<w/2;x++){ const i=y*w+x,[r,g,b]=out.slice(i*4,i*4+3);if(photo.shirt[i]<1||s.part[i]!==-1)continue;if(row.edge<0)row.edge=x;const tint=r>g+80&&r>b+80?'red':g>r+60&&g>b+60?'green':'';if(tint){ if(!row.red&&!row.green)row.first=x;row[tint]++;row.last=x; } }
+    if(row.red+row.green)rows.push(row);
+  }
+  const full=rows.slice(12,-12),mean=key=>full.reduce((sum,r)=>sum+r[key],0)/full.length;
+  assert.ok(full.length>10,`${rows.length} rows`);
+  assert.ok(full.every(r=>r.first-r.edge<=2),'starts at the edge of the sleeve');
+  assert.ok(mean('red')<mean('green')*0.75,'the outer half turns away');
+  // The inner side is one straight line and the height matches the width of the cloth it covers.
+  const slope=(full.at(-1).last-full[0].last)/(full.at(-1).y-full[0].y);
+  assert.ok(full.every(r=>Math.abs(r.last-full[0].last-slope*(r.y-full[0].y))<=2.5),'straight');
+  assert.ok(Math.abs(rows.length-s.half*0.28*1.5)<s.half*0.28*Math.abs(ax/ay)+6,`${rows.length} rows tall`);
+});
+test('the hem band stands a third taller than the stitching up to both corners and no stripe shows under it',()=>{
+  const photo=segment(figure({ sewn:true })),red=(out,x,y)=>out[(y*w+x)*4]>out[(y*w+x)*4+2]+60;
+  assert.deepEqual(photo.problems,[]);
+  const band=renderKit(photo,{ pattern:'solid',primary:'#1030a0',hem:'#ff2020',shorts:'#ffffff' });
+  for(const d of [0,40,70,80,86])for(const x of [192-d-1,192+d]){
+    const row=up=>Math.round(hemRow(d)-up);
+    assert.ok(red(band,x,row(10)),`band too low at ${x}`);
+    assert.ok(!red(band,x,row(17)),`band too high at ${x}`);
+  }
+  const hoops=renderKit(photo,{ pattern:'horizontal',primary:'#ffd000',secondary:'#101a80',shorts:'#ffffff' });
+  for(let x=108;x<277;x++)for(let y=385;y<h&&photo.shirt[y*w+x]>0.99;y++)assert.ok(hoops[(y*w+x)*4]>120,`stripe under the hem at ${x},${y}`);
+});
+test('light shorts keep no dark specks on their outline',()=>{
+  const photo=segment(figure({ sewn:true })),out=renderKit(photo,{ pattern:'solid',primary:'#ffffff',shorts:'#ffffff' });
+  for(let y=420;y<h-4;y++)for(let x=80;x<304;x++){ const p=(y*w+x)*4;if(photo.data[p+3])assert.ok(out[p]>120,`dark speck at ${x},${y}`); }
+  // Rounding leftovers must not count as cloth: they have no light of their own to paint with.
+  assert.ok([photo.shirt,photo.shorts].every(share=>share.every(v=>v===0||v>=1e-3)));
+});
