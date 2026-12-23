@@ -199,7 +199,8 @@ export function createNativeAerialControl(R,world,ballCollider,actor,surface){
 }
 // One mass-aware cushion on the real ball after exclusive solver contact.
 // No possession, attachment, position mutation or automatic second touch.
-export function planNativeAerialCushion({surface,incoming,velocity,massKg,actor}={}){
+export const AERIAL_ORIENTED_TOUCH_SPEED_MPS=1.5;
+export function planNativeAerialCushion({surface,incoming,velocity,massKg,actor,wantedDirection=null}={}){
  if(!AERIAL_CONTROL_HEIGHT[surface]||!actor||![incoming?.x,incoming?.y,incoming?.z,velocity?.x,velocity?.y,velocity?.z,massKg,actor.vx,actor.vy].every(finite)||
     massKg<=0||incoming.z>=-0.15)return null;
  // A raised foot drops the ball gently towards the turf; when the solver
@@ -209,7 +210,11 @@ export function planNativeAerialCushion({surface,incoming,velocity,massKg,actor}
  // Preserve the original chest response. A foot cushion instead follows
  // the receiver horizontally and reduces relative motion in every axis.
  const blend=surface==='chest'?0.65:1;
- const desired={x:actor.vx*blend,y:actor.vy*blend,z:-down};
+ // With a live wish the controlled ball drops a stride ahead, on that side.
+ // A receiver already running that way adds nothing: his own pace is enough.
+ const push=wantedDirection?Math.min(AERIAL_ORIENTED_TOUCH_SPEED_MPS,Math.max(0,
+  AERIAL_ORIENTED_TOUCH_SPEED_MPS-(actor.vx*wantedDirection.x+actor.vy*wantedDirection.y))):0;
+ const desired={x:actor.vx*blend+(push?wantedDirection.x*push:0),y:actor.vy*blend+(push?wantedDirection.y*push:0),z:-down};
  const raw={x:massKg*(desired.x-velocity.x),y:massKg*(desired.y-velocity.y),z:massKg*(desired.z-velocity.z)};
  const magnitude=Math.hypot(raw.x,raw.y,raw.z),scale=Math.min(1,5/Math.max(magnitude,1e-9));
  if(magnitude<0.025)return null;

@@ -82,6 +82,7 @@ const MATCH_ENGINE_LAB = Object.freeze({
   '/__fc_match_engine__/basic-defensive-physical-actions-b03.mjs': 'match-engine/src/basic-defensive-physical-actions-b03.mjs',
   '/__fc_match_engine__/basic-match-referee-b05.mjs': 'match-engine/src/basic-match-referee-b05.mjs',
   '/__fc_match_engine__/match-directions.mjs': 'match-engine/src/match-directions.mjs',
+  '/__fc_match_engine__/oriented-first-touch.mjs': 'match-engine/src/oriented-first-touch.mjs',
   '/__fc_match_engine__/basic-match-clock-score-b06.mjs': 'match-engine/src/basic-match-clock-score-b06.mjs',
   '/__fc_match_engine__/period-clock-a3.mjs': 'match-engine/src/period-clock-a3.mjs',
   '/__fc_match_engine__/player-foot-contact.mjs': 'match-engine/src/player-foot-contact.mjs',

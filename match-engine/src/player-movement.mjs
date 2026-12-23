@@ -1,4 +1,5 @@
 import {attackDirection,validateAttackPolarity,nativeHalfFormationReady,nativeOpeningFormationReady,nativeCarryBodyMaxX} from './match-directions.mjs';
+import {openReceivingFacingPoint} from './oriented-first-touch.mjs';
 import {observeNativeDeliveryMovement,planFirstTimeStrikeStance} from './native-delivery-movement.mjs';
 import {selectNativeMovementReceiptKind,resolveNativeCarryReceiptPhase} from './native-movement-receipts.mjs';
 import {planNativeFootballMovement,resolveNativeCollectiveKeeperIntent} from './native-team-movement.mjs';
@@ -2768,14 +2769,19 @@ export function createPlayerMovement(options={},sessionBinding=undefined,evidenc
    const receivingFacing=groundReceivingFacing.get(p.id);
    const faceIncomingGroundBall=!!receivingFacing&&!restartPlacement&&!gettingUp&&!balance&&!sliding&&!nativeShoulders[p.id]&&!shoulderCollection&&!openCarryMotion[p.id]&&!opposedCarryMotion[p.id]&&duelBallGap>1e-6&&
     (!nativeDeliveryPlans[p.id]||nativeDeliveryPlans[p.id].kind==='ground-receive-approach'&&target===nativeDeliveryPlans[p.id].plan.target);
+   // While a controlled ball drops, turn already towards the way to go.
+   const dropPlan=nativeDeliveryPlans[p.id]?.plan;
+   const turnAway=!faceIncomingGroundBall&&!!dropPlan?.facingDirection&&target===dropPlan.target&&!restartPlacement&&!gettingUp&&!balance&&!sliding;
    if(faceIncomingGroundBall)selectedGroundReceivingFacing.set(p.id,Object.freeze({...receivingFacing,ball:Object.freeze({x:ball.x,y:ball.y}),source:'native-ground-receiver-face-live-ball'}));
    // Preserve restart, keeper, recovery and receiving facing priority.
     const facingIntent=restartPlacement&&p.id===restartPlacement.takerId&&duelBallGap<1.65?'ball':keeperDuel?'keeper-ball':
      ((pacedCarry(p.id)?.cycle?.rearRecovery===true||
        pacedCarry(p.id)?.cycle?.faceBall===true||
        pacedCarry(p.id)?.cycle?.turnContactHandoff===true)&&duelBallGap>.12||
-       faceIncomingGroundBall||faceDuelBall)?'ball':firstTimeStrikers.has(p.id)?'hold':'velocity';
-    const wantedFacing=advanceContextPlayerOrientation(p,ball,PLAYER_KINEMATIC_LIMITS,facingIntent);
+       faceIncomingGroundBall||turnAway||faceDuelBall)?'ball':firstTimeStrikers.has(p.id)?'hold':'velocity';
+    const wantedFacing=advanceContextPlayerOrientation(p,faceIncomingGroundBall&&receivingFacing.direction?
+     openReceivingFacingPoint({receiver:p,ball,direction:receivingFacing.direction}):
+     turnAway?{x:p.x+dropPlan.facingDirection.x,y:p.y+dropPlan.facingDirection.y}:ball,PLAYER_KINEMATIC_LIMITS,facingIntent);
     if(shoe){
     const facing=projectNativeShoeBodyFacing(
      p.facingRad,shoe.facingRad,wantedFacing,

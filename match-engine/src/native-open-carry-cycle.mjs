@@ -33,6 +33,7 @@ export const DIRECTED_STRIKE_SPACING_TICKS=24;
 // and a body more than a leg's reach away (metres, m/s).
 const FREE_BOOT=Object.freeze({yieldClearanceM:.15,guardM:.40,legReachM:.60,stepAroundMps:2});
 
+const PASSING_BALL=Object.freeze({clearM:.26,fasterMps:1});
 export function planOpenCarryCycle({phase,configuration,player,ball,velocity,unit,previous=null,witnessTick=null,opposedRecovery=false,directionalReleaseHeading=null,directed=null,tick=null,opposed=false}={}){
  const profile=carryGeometry(phase,opposed);
  if(!CARRY_STYLES.has(phase)||![configuration?.maxSpeedMps,configuration?.brakingMps2,player?.x,player?.y,player?.vx,player?.vy,ball?.x,ball?.y,velocity?.x,velocity?.y,unit?.x,unit?.y].every(Number.isFinite)||configuration.brakingMps2<=0||
@@ -138,7 +139,11 @@ export function planOpenCarryCycle({phase,configuration,player,ball,velocity,uni
  // Falling back behind a ball that still crosses the turn gives it away.
  const stillCrossing=directed!==null&&Math.abs(velocity.x*directed.y-velocity.y*directed.x)>TURN_STILL_CROSSING.acrossMps&&
   along>TURN_STILL_CROSSING.minAlong&&along<TURN_STILL_CROSSING.maxAlong;
- const reorient=!stillCrossing&&slowBall&&(gap<=.85||continueOpposed&&gap<=1.35)&&
+ // A ball already rolling the wanted way, clear of the legs and faster than the
+ // runner will be in front on its own: set off with it instead of falling back.
+ const passesAhead=directed===null&&!opposedRecovery&&Math.abs(lateral)>=PASSING_BALL.clearM&&
+  ahead>-.45&&forward-runner>=PASSING_BALL.fasterMps;
+ const reorient=!stillCrossing&&!passesAhead&&slowBall&&(gap<=.85||continueOpposed&&gap<=1.35)&&
   (ahead<.12||prior?.rearRecovery===true&&!rearAligned);
  let target,recoverySide=null;
  if(reorient){
@@ -182,6 +187,7 @@ export function planOpenCarryCycle({phase,configuration,player,ball,velocity,uni
   ...(lateralReleaseAlignment&&!reorient?{directionalReleaseAlignment:directionalReleaseHeading}:{}),
   ...(reorient?{rearRecovery:true,recoverySide,...(opposedRecovery?{opposedRecoveryBearing:Object.freeze({x:unit.x,y:unit.y})}:{})}:{}),
   ...(besideRoll>0?{besideRoll}:{}),
+  ...(passesAhead&&!reorient?{faceBall:true}:{}),
   ...(directed!==null?{directed:true}:{}),
   strikeReady:stage==='strike'&&!cutTooFar&&!tooSoon,requestedSpeedMps:requestedSpeed,releaseGapM:profile.releaseGap,
   aheadM:ahead,relativeForwardMps:forward-runner,target:Object.freeze(target)});

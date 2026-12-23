@@ -109,7 +109,7 @@ export function createNativeBallControlObserver(activeIds,outfieldIds,allowedFun
      reception.nativeExclusiveShoeStart===true&&reception.originalRapierBallBody===true&&
      reception.actualPhysicsImpulseApplied===true&&reception.officialPossession===false&&
      reception.deliveryKind==='pass'&&reception.groundReceivingQuality?.quality>0&&
-     ['motion','cushion'].includes(reception.groundControlMode)&&
+     ['motion','cushion','oriented'].includes(reception.groundControlMode)&&
      latest.delivery?.kind==='pass'&&!latest.delivery.lofted&&
      latest.delivery.tick===reception.originalPassTick&&
      latest.delivery.playerId===reception.originalPassActorId&&

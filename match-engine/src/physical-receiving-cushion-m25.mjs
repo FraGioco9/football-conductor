@@ -1,4 +1,5 @@
 // #628 M25: candidate first-touch damping ONLY, not a contact authenticator.
+import {ORIENTED_FIRST_TOUCH_SPEED_MPS,clearsOwnLegs} from './oriented-first-touch.mjs';
 export const M25_CUSHION_MAX_IMPULSE_NS=2.7;
 export const M25_CUSHION_RELATIVE_FRACTION=0.57;
 const finite=Number.isFinite;
@@ -91,12 +92,14 @@ export function calculateOrientedReceivingCushion({
  // The direction and target relative speed express intent, never movement
  // or a promise of control. Null direction retains existing lane selection.
  let requestedDirection=null;
+ const oriented=groundControlIntent?.oriented===true;
  if(groundControlIntent!==null){
   if(deliveryKind!=='pass'||typeof groundControlIntent!=='object'||
      Array.isArray(groundControlIntent)||
-     Object.keys(groundControlIntent).some(k=>!['direction','relativeSpeedMps'].includes(k))||
+     Object.keys(groundControlIntent).some(k=>!['direction','relativeSpeedMps','oriented'].includes(k))||
+     ![undefined,true].includes(groundControlIntent.oriented)||oriented&&groundControlIntent.direction==null||
      !finite(groundControlIntent.relativeSpeedMps)||groundControlIntent.relativeSpeedMps<0||
-     groundControlIntent.relativeSpeedMps>M25_CROSS_CONTROL_SPEED_MPS)
+     groundControlIntent.relativeSpeedMps>(oriented?ORIENTED_FIRST_TOUCH_SPEED_MPS:M25_CROSS_CONTROL_SPEED_MPS))
    throw new TypeError('Ground control requires bounded relative speed and optional direction');
   if(groundControlIntent.direction!=null){
    const d=groundControlIntent.direction;
@@ -119,7 +122,7 @@ export function calculateOrientedReceivingCushion({
   receiver:receiverPosition,ball:ballPosition,relativeSpeedMps:speed});
  if(groundControlIntent!==null&&(!quality||quality.quality<=1e-6))return null;
  const requestedSpeed=groundControlIntent===null?targetSpeed:
-  Math.min(targetSpeed,groundControlIntent.relativeSpeedMps);
+  oriented?groundControlIntent.relativeSpeedMps:Math.min(targetSpeed,groundControlIntent.relativeSpeedMps);
  if(groundControlIntent===null&&targetSpeed<0.20)return null;
  const nearestOpponent=opponents.length?Math.min(...opponents.map(p=>
   Math.hypot(p.x-receiverPosition.x,p.y-receiverPosition.y))):null;
@@ -135,7 +138,10 @@ export function calculateOrientedReceivingCushion({
  for(const d of directions){
   const bodyProjection=d.x*outward.x+d.y*outward.y;
   const shoeProjection=d.x*shoeOut.x+d.y*shoeOut.y;
-  if(bodyProjection<0.15||shoeProjection<0.15)continue;
+  // An oriented touch may let the ball run past the open side of the body,
+  // never through the player's own legs.
+  if(oriented?!clearsOwnLegs({x:ballPosition.x-receiverPosition.x,y:ballPosition.y-receiverPosition.y},d):
+     bodyProjection<0.15||shoeProjection<0.15)continue;
   const tx=ballPosition.x+d.x*1.5,ty=ballPosition.y+d.y*1.5;
   if(Math.abs(tx)>52.5-ballRadiusM||Math.abs(ty)>34-ballRadiusM)continue;
   const laneGap=opponents.length?Math.min(...opponents.map(p=>{
@@ -207,12 +213,18 @@ export function calculateLowCrossSpinCushion({angularVelocity,principalInertia,b
  * Explicit historical options retain their original semantics. Modern ground
  * delivery uses measured receiver velocity, not the LAB identity.
  * No contact, movement, or possession authority enters this function. */
-export function calculateNativeDeliveryFirstTouch(measured,{groundPass,mode='legacy'}={}){
+export function calculateNativeDeliveryFirstTouch(measured,{groundPass,mode='legacy',wantedDirection=null}={}){
  if(typeof groundPass!=='boolean'||!['legacy','motion','cushion','contextual'].includes(mode))
   throw new TypeError('Known delivery first-touch intent required');
  if(!groundPass||mode==='legacy')return calculateOrientedReceivingCushion(measured);
  const v=measured.playerVelocity;
  const moving=Math.hypot(v.x,v.y)>0.2;
+ // The receiver's own wish comes first: send the ball where they will run.
+ if(mode==='contextual'&&wantedDirection){
+  const oriented=calculateOrientedReceivingCushion({...measured,groundControlIntent:{
+   direction:wantedDirection,relativeSpeedMps:ORIENTED_FIRST_TOUCH_SPEED_MPS,oriented:true}});
+  if(oriented)return Object.freeze({...oriented,groundControlMode:'oriented',usedSafeFallback:false});
+ }
  const selected=mode==='contextual'?(moving?'motion':'cushion'):mode;
  const direction=selected==='motion'&&moving?{x:v.x,y:v.y}:null;
  const relativeSpeedMps=selected==='cushion'?0:1.10;
