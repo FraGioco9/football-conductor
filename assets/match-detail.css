@@ -131,7 +131,7 @@ html[data-fc-debug-match="true"] .app-match-scoreboard:not([data-v7-source="debu
 .app-match-lineup-avatar{display:block;position:relative;flex:0 0 30px;width:30px;height:30px;min-width:30px;border-radius:50%;overflow:hidden;background:var(--surface-raised,var(--border));color:var(--muted);pointer-events:none}
 .app-match-lineup-avatar:not([data-photo-ready])::before{content:"";position:absolute;left:32%;top:16%;width:36%;height:37%;border-radius:50%;background:currentColor;opacity:.5}
 .app-match-lineup-avatar:not([data-photo-ready])::after{content:"";position:absolute;left:17%;top:52%;width:66%;height:49%;border-radius:50% 50% 0 0;background:currentColor;opacity:.5}
-.app-match-lineup-avatar img{width:260%;max-width:none;height:auto;position:absolute;top:0;left:50%;transform:translateX(-50%);display:block}
+.app-match-lineup-avatar img{width:var(--fc-portrait-lineup-width);max-width:none;height:auto;position:absolute;top:0;left:50%;transform:translateX(-50%);display:block}
 .app-match-lineup-name{display:flex;flex:1 1 auto;align-items:center;min-width:0}
 
 .app-match-lineup-role{flex:0 0 25px;color:var(--muted);font-size:10px;font-weight:700}

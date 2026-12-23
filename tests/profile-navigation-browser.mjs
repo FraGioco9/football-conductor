@@ -1208,6 +1208,11 @@ try{
   await debugContext.addInitScript(()=>{Object.defineProperty(Crypto.prototype,'randomUUID',{configurable:true,value:undefined})});
   const page=await debugContext.newPage();let reads=0,writes=0;const trainingPageErrors=[];page.on('pageerror',error=>trainingPageErrors.push(error.message));
   await page.route('**/api/clubs/*/training',r=>{if(r.request().method()==='POST')writes++;else reads++;return r.fulfill({status:403,json:{error:{code:'training_access_denied'}}})});
+  // Explicit disposable database-shaped roster for the isolated browser test.
+  const roles=['GK','GK','GK','RB','CB','CB','LB','RWB','LWB','DM','CM','CM','AM','RM','LM','RW','LW','ST','ST','ST','CB','CM','LW','RB','ST'];
+  const attrs='passing technique dribbling shooting crossing tackling marking heading vision positioning decisions composure speed strength stamina agility gk_reflexes gk_handling gk_positioning gk_aerial'.split(' ');
+  const roster=roles.map((primary_position,i)=>({id:900000001+i,display_name:'Debug Player '+String(i+1).padStart(2,'0'),nationality:['ITA','ENG','ESP','GER','FRA','POR','NED','BRA'][i%8],age:16+i%20,primary_position,secondary_positions:primary_position==='GK'?[]:primary_position==='ST'?['RW']:primary_position==='CB'?['DM']:['CM'].filter(p=>p!==primary_position),attributes:Object.fromEntries(attrs.map((key,j)=>[key,i===0&&j===0?99:35+(i*7+j*3)%60]))}));
+  await page.route('**/api/clubs/IT-1/roster',r=>{assert.equal(r.request().method(),'GET');return r.fulfill({json:{clubKey:'IT-1',count:roster.length,players:roster}})});
   await page.goto('http://app.localhost:2000/clubs/it/1/training');
   await page.locator('[data-training-status]').filter({hasText:'Access denied'}).waitFor();
   assert.equal(reads,1);assert.equal(await page.locator('[data-training-debug-notice]').count(),0);

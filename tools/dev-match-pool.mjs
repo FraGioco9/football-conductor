@@ -8,6 +8,11 @@ import {debugRoster} from './dev-match-rosters.mjs';
 
 const MAX_THREADS=4;
 export async function simulateDebugMatchRequest(request){
+ if(request.homeRoster!==undefined||request.awayRoster!==undefined){
+  if(!Array.isArray(request.homeRoster)||!Array.isArray(request.awayRoster))throw Error('Both Debug rosters required');
+  return simulateDebugMatch(request);
+ }
+ // Offline fixture generation only; the live builder always supplies both rosters.
  const [homeRoster,awayRoster]=await Promise.all([debugRoster(request.homeClubId),debugRoster(request.awayClubId)]);
  return simulateDebugMatch({...request,homeRoster,awayRoster});
 }

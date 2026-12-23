@@ -425,7 +425,7 @@ test("DEV-GATE-01/03: only DEV responses inject private scripts; static source s
       assert.equal((await get("/competitions/" +
         division.id.toLowerCase() + "/standings")).status,200);
     }
-  });
+  },{fixtureDatasetForTests:true});
 });
 
 test("DEV-L10N + interactions: 5 languages, 80 results and widget", () => {
@@ -1325,8 +1325,13 @@ test('D12 local Debug always has useful defaults without guessing a real player 
 test("Training Debug fixture stays local; settings and Save replay never require a backend",async()=>{
  assert.deepEqual(normalizeTrainingDebugSettings({count:41,mode:'bad',session:'bad'}),{count:25,mode:'editable',session:'available'});
  const path='/api/clubs/IT-1/training';
- const fixture=createTrainingDebugTransport('IT-1',{count:25,mode:'editable',session:'frozen'});
+ const attrs='passing technique dribbling shooting crossing tackling marking heading vision positioning decisions composure speed strength stamina agility gk_reflexes gk_handling gk_positioning gk_aerial'.split(' ');
+ const databaseFixture=Array.from({length:25},(_,i)=>({id:i+1,display_name:'Database fixture '+(i+1),nationality:'ITA',age:21,primary_position:i===0?'GK':'CM',secondary_positions:[],attributes:Object.fromEntries(attrs.map(k=>[k,61]))}));
+ const transport=(settings)=>createTrainingDebugTransport('IT-1',settings,databaseFixture);
+ const fixture=transport({count:25,mode:'editable',session:'frozen'});
  const response=await fixture(path);const p=await response.json();
+ assert.deepEqual(p.roster.map(x=>[x.id,x.displayName]),databaseFixture.map(x=>[x.id,x.display_name]));
+ assert.equal((await createTrainingDebugTransport('IT-1',{})(path)).status,503);
  assert.equal(p.roster.length,25);assert.equal(new Set(p.roster.map(x=>x.id)).size,25);assert.equal(p.catalog.programs.length,23);assert.equal(p.configuration.assignments.length,25);assert.equal(p.session.status,'frozen');
  const config=structuredClone(p.configuration);config.groups.push({id:'custom-passing',name:'Extra',program:'Passing'});
  const body=JSON.stringify({expectedVersion:p.version.token,configuration:config});
@@ -1340,11 +1345,11 @@ test("Training Debug fixture stays local; settings and Save replay never require
  assert.equal((await fixture('/api/admin/world',init)).status,403);
  assert.equal((await fixture(path,{...init,headers:{...init.headers,'Idempotency-Key':'invalid'},body:'null'})).status,409);
  assert.equal((await fixture(path,{...init,headers:{...init.headers,'X-CSRF-Token':'real-or-invalid-token'}})).status,400);
- assert.equal((await createTrainingDebugTransport('IT-1',{mode:'read-only'})(path,init)).status,403);
- assert.equal((await (await createTrainingDebugTransport('IT-1',{count:0})(path)).json()).roster.length,0);
- assert.equal((await (await createTrainingDebugTransport('IT-1',{mode:'reconciliation'})(path)).json()).configuration.status,'reconciliation_required');
- assert.equal((await createTrainingDebugTransport('IT-1',{mode:'denied'})(path)).status,403);
- assert.equal((await createTrainingDebugTransport('IT-1',{mode:'unavailable'})(path)).status,503);
+ assert.equal((await transport({mode:'read-only'})(path,init)).status,403);
+ assert.equal((await (await transport({count:0})(path)).json()).roster.length,0);
+ assert.equal((await (await transport({mode:'reconciliation'})(path)).json()).configuration.status,'reconciliation_required');
+ assert.equal((await transport({mode:'denied'})(path)).status,403);
+ assert.equal((await transport({mode:'unavailable'})(path)).status,503);
  assert.throws(()=>createTrainingDebugTransport('IT-41'));
 });
 test("Training Debug entrypoint is restricted to local app DEV and absent from publication",async()=>{
@@ -1407,6 +1412,10 @@ test("DEV server keeps answering while the Debug match dataset is first built",a
   const [first,second]=await builds;
   assert.ok(first.equals(second));
   assert.ok(first.includes('"version":"debug-match-dataset-v3"'));
-  assert.ok(serverSource.includes("await embedCanonicalDebugDatasetAsync(body,ROOT)"));
+  assert.ok(serverSource.includes("await embedDatabaseDebugDatasetAsync(body,ROOT,await readDebugSimulationRoster())"));
   assert.ok(!/\bembedCanonicalDebugDataset\(/.test(serverSource),"the server must never use the blocking build");
+});
+
+test("standalone DEV cannot silently serve synthetic simulation without a database",async()=>{
+ await withServer(async get=>{assert.equal((await get(dataName)).status,404);});
 });

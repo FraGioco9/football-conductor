@@ -1226,9 +1226,10 @@ svg.site-chevron>path{translate:0 .5px}
 
 .fc-dev-stats-top .app-world-club-crest-placeholder{flex-shrink:0}
 .fc-dev-stats-top .fc-dev-stats-team-name{display:block;min-width:0;white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;line-height:1.3;font-size:.82rem;font-weight:650}
-/* Generic face crop of the original full portrait; fixed slots match first paint. */
+/* Shared crop presets for the wider 320×362 portraits. Fixed slots match first paint. */
+:root{--fc-portrait-profile-scale:1.45;--fc-portrait-face-width:330%;--fc-portrait-lineup-width:306%}
 .fc-dev-stats-player-portrait{display:block;position:relative;overflow:hidden;isolation:isolate;width:48px;height:48px;flex:0 0 48px;border-radius:50%;background:var(--surface-raised);color:var(--muted,#839994)}
-.fc-dev-stats-player-portrait img{display:block;position:absolute;width:280%;max-width:none;height:auto;left:50%;top:0;transform:translateX(-50%)}
+.fc-dev-stats-player-portrait img{display:block;position:absolute;width:var(--fc-portrait-face-width);max-width:none;height:auto;left:50%;top:0;transform:translateX(-50%)}
 .fc-dev-stats-player-portrait:not([data-portrait-state="ready"]) img{visibility:hidden}
 .fc-dev-stats-player-portrait[data-portrait-state="missing"]::before{content:"";position:absolute;left:32%;top:17%;width:36%;height:39%;border-radius:50%;background:currentColor;opacity:.65}
 .fc-dev-stats-player-portrait[data-portrait-state="missing"]::after{content:"";position:absolute;left:17%;bottom:-9%;width:66%;height:48%;border-radius:50% 50% 0 0;background:currentColor;opacity:.65}
