@@ -54,9 +54,16 @@ def locate(state):
 def capture(path, projected=False):
     with closing(sqlite3.connect(path.resolve().as_uri() + "?mode=ro", uri=True)) as db:
         P["checked"](db)
+        # Miniflare's _cf_* engine bookkeeping advances on CLI operations,
+        # including a rejected transaction. It is not application history.
+        # Keep every application row, the full migration ledger and ALL
+        # sqlite_sequence entries in this stricter rollback comparison.
+        # The complete schema (including engine metadata tables) stays checked.
+        full = {name: rows for name, rows in G["snapshot"](db).items()
+                if not name.startswith("_cf_")}
         return (P["schema"](db), application_rows(db, projected),
                 db.execute("SELECT * FROM d1_migrations ORDER BY id").fetchall(),
-                G["snapshot"](db))
+                full)
 
 
 class RetirePlayerAgentsWranglerTest(unittest.TestCase):
