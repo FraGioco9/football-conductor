@@ -249,7 +249,7 @@ test('A04 browser baseline: public routes, provider states, delayed publications
  });
  // Build the protected dataset once before the browser waits start; a cold build outlasts them.
  embedCanonicalDebugDataset(readFileSync(join(repositoryRoot,'tools/dev-standings-preview-data.mjs')),repositoryRoot);
- const router=createPreviewServer(),devServer=createServer((req,res)=>{const path=new URL(req.url,'http://localhost').pathname;if(delayedSources.has(path)){delayedSources.get(path)(res);return}req.headers.host='127.0.0.1:2000';router.emit('request',req,res)});
+ const router=createPreviewServer({fixtureDatasetForTests:true}),devServer=createServer((req,res)=>{const path=new URL(req.url,'http://localhost').pathname;if(delayedSources.has(path)){delayedSources.get(path)(res);return}req.headers.host='127.0.0.1:2000';router.emit('request',req,res)});
  server.listen(0,'127.0.0.1');devServer.listen(0,'127.0.0.1');
  await Promise.all([once(server,'listening'),once(devServer,'listening')]);
  const origin='http://127.0.0.1:'+server.address().port,devOrigin='http://127.0.0.1:'+devServer.address().port;

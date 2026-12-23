@@ -46,6 +46,7 @@ export default {
     let unexpectedPool=false;
     request.headers.forEach((_,name)=>{if(/^x-[a-z0-9]+-expected-pool$/i.test(name)&&name.toLowerCase()!=='x-fc-expected-pool')unexpectedPool=true;});
     if(unexpectedPool||(expected!==null&&(expected!=='dev-preview'||env.PLAYER_MODE!=='preview')))return json(503,{error:{code:'environment_unavailable'}});
+    if(url.pathname==='/api/dev/club-kits')return handleAdmin(request,env);
     if(url.pathname==='/api/dev/inbox')return handleLocalInbox(request,env);
     if(url.pathname==='/api/dev/environment'){
       const denied=routeMethod(request,'GET','public',false);if(denied)return denied;
@@ -62,7 +63,10 @@ export default {
         if(!['local','preview'].includes(env.PLAYER_MODE??''))throw new ApiError(503,'environment_unavailable');
         const c=await resolveAccountConfiguration(request,env,'environment_unavailable');
         if(request.headers.get('Origin')&&request.headers.get('Origin')!==c.origin)return json(403,{error:{code:'forbidden'}});
-        return json(200,await readDevMatchPlayerSlots(requireDatabase(env.DB)));
+        const simulation=request.headers.get('X-FC-DEV-Simulation-Roster');
+        if(simulation!==null&&(simulation!=='1'||env.PLAYER_MODE!=='local'||c.origin!=='http://app.localhost:2000'||request.headers.has('Origin')))
+          return json(403,{error:{code:'forbidden'}});
+        return json(200,await readDevMatchPlayerSlots(requireDatabase(env.DB),simulation==='1'));
       }catch(error){
         if(error instanceof ApiError&&error.code==='stale_world')return json(409,{error:{code:'stale_world'}});
         return json(503,{error:{code:'roster_unavailable'}});

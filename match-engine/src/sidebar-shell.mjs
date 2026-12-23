@@ -10,6 +10,10 @@ const DEV_GROUP = [
   '      <svg class="fc-icon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3h8l2 4v5l3 3v5H3v-5l3-3V7l2-4Z"/><circle cx="12" cy="12" r="3"/></svg>',
   '      <span>Match Engine</span>',
   '    </a>',
+  '    <a class="fc-shell-link" href="/dev/kit-editor" data-kit-dev-link aria-label="Kit Editor">',
+  '      <svg class="fc-icon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m8 3-6 4 3 5 2-1v10h10V11l2 1 3-5-6-4a4 4 0 0 1-8 0Z"/></svg>',
+  '      <span>Kit Editor</span>',
+  '    </a>',
   '  </div>',
   '</section>'
 ].join('\n');
@@ -22,6 +26,8 @@ const LAB_BOOTSTRAP = '<script src="/__fc_match_engine__/sidebar-first-paint.js"
 // selection before that canonical branch, preserving the rest byte-for-byte.
 const BOOTSTRAP_SELECTED = "const selected=path==='/transfers'?";
 const LAB_SELECTED = "const selected=path==='/dev/match-engine'?nav.querySelector('[data-me-dev-link]'):path==='/transfers'?";
+
+const KIT_SELECTED = "const selected=path==='/dev/kit-editor'?nav.querySelector('[data-kit-dev-link]'):path==='/transfers'?";
 
 function asideRange(markup) {
   const start = markup.indexOf(SIDEBAR_START);
@@ -88,4 +94,20 @@ export function labFirstPaintBootstrap(canonicalSource) {
   if (canonicalSource.split(BOOTSTRAP_SELECTED).length !== 2)
     throw new Error('Canonical navigation selection contract changed');
   return canonicalSource.replace(BOOTSTRAP_SELECTED, LAB_SELECTED);
+}
+
+/** Same Development group on the local Kit Editor, whose page comes from a canonical Admin page. */
+export function renderKitEditorSidebar(html) {
+  const range = asideRange(html);
+  if (!range) throw new Error('Canonical generated sidebar unavailable');
+  let aside = insertOnlyDevelopment(sidebarFromAppPage(html));
+  if (aside.split(BOOTSTRAP_SELECTED).length !== 2) throw new Error('Canonical navigation selection contract changed');
+  aside = aside.replace(BOOTSTRAP_SELECTED, KIT_SELECTED)
+    .replace(/(<a class="fc-shell-link[^"]*?) is-active(?=[ "])/g, '$1')
+    .replace(/(<a class="fc-shell-link"[^>]*?) aria-current="page"/g, '$1')
+    .replace('class="fc-shell-link" href="/dev/kit-editor" data-kit-dev-link',
+      'class="fc-shell-link is-active" href="/dev/kit-editor" data-kit-dev-link aria-current="page"');
+  if (aside.split(/<a [^>]*aria-current="page"/).length !== 2 || !aside.includes('data-kit-dev-link aria-current="page"'))
+    throw new Error('Kit Editor active state missing');
+  return html.slice(0, range.start) + aside + html.slice(range.end);
 }

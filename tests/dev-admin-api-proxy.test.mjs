@@ -968,3 +968,27 @@ test('DEV match-player snapshot uses only the fixed loopback Worker, GET and no 
   assert.equal(calls.length,1);
  }finally{upstream.closeAllConnections();await new Promise(r=>upstream.close(r))}
 });
+
+test('Kit Editor API is served only to the local app host and the local Worker',async()=>{
+ const path='/api/dev/club-kits',target='http://127.0.0.1:8787',calls=[];
+ const upstream=createServer((r,res)=>{calls.push(r.method+' '+r.url);r.resume();
+  res.writeHead(200,{'Content-Type':'application/json'});res.end('{}')});
+ upstream.listen(0,'127.0.0.1');await once(upstream,'listening');
+ const requestUpstream=(options,callback)=>request({...options,port:upstream.address().port},callback);
+ const make=(url=path,method='GET',host='app.localhost:2000',remote='127.0.0.1')=>({
+  ...req(url,remote,host),method,headers:{host},async *[Symbol.asyncIterator](){}
+ });
+ try{
+  for(const url of [path,path+'?club=IT-1',path+'?club=ENG-40']){
+   const valid=response();await proxyAdminApi(make(url),valid,{target,requestUpstream});assert.equal(valid.status,200,url);
+  }
+  assert.deepEqual(calls,['GET '+path,'GET '+path+'?club=IT-1','GET '+path+'?club=ENG-40']);
+  for(const [incoming,options] of [[make(path+'?club=IT-41'),{target}],[make(path+'?club=IT-1&x=1'),{target}],
+   [make(path+'?club=IT-1','POST'),{target}],[make(path,'PUT'),{target}],[make(path,'GET','localhost:2000'),{target}],
+   [make(path,'GET','192.168.1.3:2000','192.168.1.3'),{target,lanEnabled:true}],[make(),{target,lanEnabled:true}],
+   [make(),{target:'https://example.invalid'}],[make(),{target,pool:'dev-preview'}]]){
+   const denied=response();await proxyAdminApi(incoming,denied,{...options,requestUpstream});assert.ok(denied.status>=400,incoming.url);
+  }
+  assert.equal(calls.length,3);
+ }finally{upstream.closeAllConnections();await new Promise(r=>upstream.close(r))}
+});

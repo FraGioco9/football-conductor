@@ -1,0 +1,290 @@
+/** Admin Kit Editor: choose a club, edit its kits on a real player photo and save them. */
+import { KIT_PLAYERS, PATTERNS, SLEEVES, createState, hasCount, hasSleevesChoice, hasWidth, languages, neutrals, palette, patchChoices, sleevesStyle, toRender, translate } from './kit-model.mjs';
+import { engineLoop } from './kit-worker.mjs';
+
+const host = document.getElementById('app-admin'), root = host.querySelector('[data-admin-kits]');
+const $ = name => root.querySelector('[data-kit="' + name + '"]');
+const { crests, competitions } = JSON.parse($('data').textContent), withCrest = new Set(crests);
+const crestOf = c => withCrest.has(c.clubKey) ? '/assets/clubs/' + c.clubKey.replace('-', '/') + '/crest.svg' : null;
+const patchOf = id => { const found = competitions.find(c => c.id === id); return found ? { src: '/assets/competitions/' + found.id + '/primary.svg', cloth: found.cloth } : null; };
+const photoOf = id => '/__fc_kit_editor__/players/' + id + '.webp';
+let clubs = [], club, state, version = 0, storable = true, players = [], signed = false, player = KIT_PLAYERS[0];
+let slot = 'home', openSection = 'shirt', patch = null, note = '', gateKey = 'checking', working = false, opening = 0;
+const lang = () => languages.includes(document.documentElement.lang) ? document.documentElement.lang : 'en';
+const t = key => translate(lang(), key);
+const element = (tag, attrs = {}, text = '') => { const el = document.createElement(tag); for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v); el.textContent = text; return el; };
+const playerName = () => players.find(p => p.id === player)?.name || t('player') + ' ' + player;
+
+// One worker for each player: reading a new photo never delays the one on screen.
+const status = {}, workers = {};
+let inPageRun;
+function post(message) {
+  if (!inPageRun) {
+    try { (workers[message.id] ??= startWorker()).postMessage(message); return; } catch { inPageRun = engineLoop(receive); }
+  }
+  setTimeout(() => inPageRun(message));
+}
+function startWorker() {
+  const worker = new Worker('/__fc_kit_editor__/kit-worker.mjs', { type: 'module' });
+  worker.onmessage = e => receive(e.data);
+  worker.onerror = e => { e.preventDefault(); if (!inPageRun) usePage(); };
+  return worker;
+}
+function usePage() {
+  inPageRun = engineLoop(receive);
+  for (const id of Object.keys(status)) delete status[id];
+  busy = false; draw();
+}
+
+let busy = false, again = false, ticket = 0, artCache = {};
+async function picture(src) { const img = new Image(); img.src = src; await img.decode(); return img; }
+function paint(img, width, height, area) {
+  const canvas = element('canvas'); canvas.width = width; canvas.height = height;
+  const ctx = canvas.getContext('2d', { willReadFrequently: true }); ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(img, ...area, 0, 0, width, height);
+  return ctx;
+}
+async function photoPixels(src) {
+  const img = await picture(src), { naturalWidth: w, naturalHeight: h } = img;
+  return paint(img, w, h, [0, 0, w, h]).getImageData(0, 0, w, h);
+}
+// Logos lose their empty margin; competition patches are printed on their own light cloth.
+async function logoPixels({ src, cloth }) {
+  const img = await picture(src), { naturalWidth: w, naturalHeight: h } = img, k = 512 / Math.max(w, h), W = Math.round(w * k), H = Math.round(h * k);
+  const { data } = paint(img, W, H, [0, 0, w, h]).getImageData(0, 0, W, H);
+  let x0 = W, y0 = H, x1 = 0, y1 = 0;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (data[(y * W + x) * 4 + 3] > 20) { x0 = Math.min(x0, x); x1 = Math.max(x1, x + 1); y0 = Math.min(y0, y); y1 = Math.max(y1, y + 1); }
+  const size = 144 / Math.max(x1 - x0, y1 - y0), sw = Math.round((x1 - x0) * size), sh = Math.round((y1 - y0) * size);
+  const small = paint(img, sw, sh, [x0 / k, y0 / k, (x1 - x0) / k, (y1 - y0) / k]);
+  if (cloth) { small.globalCompositeOperation = 'destination-over'; small.fillStyle = cloth; small.beginPath(); small.roundRect(1, 1, sw - 2, sh - 2, sw * 0.09); small.fill(); }
+  return small.getImageData(0, 0, sw, sh);
+}
+async function load(id) {
+  if (status[id]) return;
+  status[id] = 'loading';
+  try { const { data, width, height } = await photoPixels(photoOf(id)); post({ type: 'load', id, photo: { data, width, height } }); }
+  catch { receive({ type: 'load', id, ok: false }); }
+}
+function receive(message) {
+  if (message.type === 'load') {
+    status[message.id] = message.ok ? 'ready' : 'failed';
+    if (message.id === player) draw();
+    return;
+  }
+  busy = false;
+  if (message.pixels && message.id === player && state?.kit(slot)) {
+    const canvas = $('portrait');
+    if (canvas.width !== message.width) { canvas.width = message.width; canvas.height = message.height; }
+    canvas.getContext('2d').putImageData(new ImageData(message.pixels, message.width, message.height), 0, 0);
+    canvas.dataset.ticket = message.ticket;
+    show(null);
+  }
+  if (again) { again = false; draw(); }
+}
+function show(key) { $('message').textContent = key ? t(key) : ''; $('portrait').classList.toggle('is-waiting', !!key); $('download').disabled = !!key; }
+// One picture at a time: while one is being made only the latest change is kept.
+async function draw() {
+  if (!state) return;
+  const kit = state.kit(slot);
+  if (!kit) return show('absent');
+  if (status[player] === 'failed') return show('failed');
+  if (status[player] !== 'ready') { show('loading'); load(player); return; }
+  if (busy) { again = true; return; }
+  busy = true;
+  const wanted = toRender(kit), crest = crestOf(club), art = { crest: crest && { src: crest }, patch: patchOf(patch) };
+  for (const [name, logo] of Object.entries(art)) {
+    if (!logo) continue;
+    try { const { data, width, height } = artCache[logo.src] ??= await logoPixels(logo); wanted[name] = { data, width, height }; } catch { /* The shirt is still shown without it. */ }
+  }
+  post({ type: 'draw', id: player, kit: wanted, ticket: ++ticket });
+}
+
+// The site's Admin listbox over a native select, which stays the source of truth.
+const mountDropdown = window.fcAdminDropdowns(window, 'admin-kits');
+let mounted = 0;
+function mountSelect(select, searchable = false) { const sync = mountDropdown(select, searchable, mounted++); select.trigger = select.nextElementSibling.querySelector('button'); return sync; }
+const pickers = Object.fromEntries(['country', 'club', 'player', 'competition'].map(name => [name, mountSelect($(name), name === 'club')]));
+function fill(select, values, selected, display) {
+  select.replaceChildren(...values.map(v => element('option', { value: v ?? '' }, display(v)))); select.value = selected ?? ''; select.disabled = !values.length;
+}
+let fieldDropdowns = [];
+function colorLabel(value) {
+  const roles = [];
+  if (value === club.primaryColor.toUpperCase()) roles.push(t('clubPrimary'));
+  if (value === club.secondaryColor.toUpperCase()) roles.push(t('clubSecondary'));
+  if (neutrals[value]) roles.push(t(neutrals[value]));
+  return roles.join(' / ') + ' — ' + value;
+}
+function paletteControl(id, labelId, value, change) {
+  const root = element('div', { id, class: 'kit-palette', role: 'group', 'aria-labelledby': labelId }), values = palette(club);
+  const buttons = values.map(v => {
+    const btn = element('button', { type: 'button', class: 'kit-color-choice', 'aria-label': colorLabel(v), title: colorLabel(v), 'aria-pressed': String(v === value) });
+    const sample = element('span', { class: 'kit-color-sample', 'aria-hidden': 'true' }); sample.style.backgroundColor = v;
+    btn.append(sample, element('span', { class: 'kit-color-tick', 'aria-hidden': 'true' }, '✓'));
+    btn.addEventListener('click', () => { buttons.forEach((b, i) => b.setAttribute('aria-pressed', String(values[i] === v))); change(v); });
+    return btn;
+  });
+  root.append(...buttons); return root;
+}
+function buildFields() {
+  for (const sync of fieldDropdowns) sync.dispose();
+  fieldDropdowns = [];
+  const box = $('sections'), kit = state.kit(slot); box.replaceChildren();
+  if (!kit) return;
+  const field = (parent, key, type, range) => {
+    const id = 'kit-field-' + key, labelId = id + '-label', row = element('div', { class: 'kit-field admin-licenses-field' }), native = type === 'range' || type === 'boolean';
+    row.append(element(native ? 'label' : 'span', native ? { id: labelId, for: id } : { id: labelId, class: 'admin-licenses-caption' }, t(key)));
+    const change = v => {
+      state.change(slot, key, v); edited();
+      if (['pattern', 'side', 'sleevesStyle', 'primary'].includes(key)) { const at = document.activeElement?.getAttribute('aria-label'); buildFields(); const node = document.getElementById(id); (type === 'color' ? [...node.children].find(b => b.getAttribute('aria-label') === at) : node?.trigger ?? node)?.focus({ preventScroll: true }); }
+    };
+    if (type === 'select' || type === 'sleeves') {
+      const select = element('select', { id, 'aria-labelledby': labelId });
+      if (type === 'select') fill(select, PATTERNS, kit[key], t); else fill(select, SLEEVES, sleevesStyle(kit), t);
+      row.append(select); fieldDropdowns.push(mountSelect(select)); select.addEventListener('change', () => change(select.value));
+    }
+    else if (type === 'color') { row.classList.add('kit-palette-field'); row.append(paletteControl(id, labelId, kit[key], change)); }
+    else if (type === 'boolean') { const input = element('input', { id, type: 'checkbox' }); input.checked = kit[key]; input.addEventListener('change', () => change(input.checked)); row.append(input); }
+    else {
+      const [min, max, step] = range, wrap = element('div', { class: 'kit-range' }), input = element('input', { id, type: 'range', min, max, step, value: kit[key] }), output = element('output', { for: id }, String(kit[key]));
+      input.addEventListener('input', () => { output.textContent = input.value; change(Number(input.value)); }); wrap.append(input, output); row.append(wrap);
+    }
+    parent.append(row); return row;
+  };
+  const sections = {
+    shirt(box) {
+      field(box, 'pattern', 'select'); field(box, 'primary', 'color');
+      if (kit.pattern !== 'solid') field(box, 'secondary', 'color');
+      if (hasCount(kit.pattern)) field(box, 'stripes', 'range', [3, 11, 2]);
+      if (hasWidth(kit.pattern)) field(box, 'width', 'range', [15, 85, 5]);
+      // The crest is always on the shirt; only a club that has no crest yet gets a note.
+      if (!crestOf(club)) { const row = element('div', { class: 'kit-field' }); row.append(element('span', {}, t('crest')), element('p', { class: 'kit-hint' }, t('noCrest'))); box.append(row); }
+    },
+    trims(box) {
+      if (hasSleevesChoice(kit.pattern)) field(box, 'sleevesStyle', 'sleeves');
+      if (sleevesStyle(kit) === 'solid') field(box, 'sleeves', 'color');
+      // Cuffs, collar and the optional bottom hem always share one colour.
+      field(box, 'edges', 'color'); field(box, 'hem', 'boolean');
+    },
+    shorts(box) { field(box, 'shortsColor', 'color'); field(box, 'side', 'boolean'); if (kit.side) field(box, 'sideColor', 'color'); }
+  };
+  for (const [name, build] of Object.entries(sections)) {
+    const details = element('details', { 'data-section': name }), content = element('div', { class: 'kit-fields' });
+    details.open = name === openSection; details.append(element('summary', {}, t(name)), content); build(content);
+    details.addEventListener('toggle', () => {
+      if (!details.isConnected) return;
+      if (details.open) { openSection = name; for (const other of box.querySelectorAll('details')) if (other !== details) other.open = false; }
+      else if (openSection === name) openSection = '';
+    });
+    box.append(details);
+  }
+}
+function refresh() {
+  const kit = state.kit(slot);
+  for (const b of $('slots').children) { const active = b.dataset.slot === slot; b.setAttribute('aria-pressed', String(active)); b.classList.toggle('is-active', active); }
+  $('third-tools').hidden = slot !== 'third'; $('create').hidden = !!kit; $('remove').hidden = !kit; $('reset').disabled = !kit || working;
+  $('create').disabled = $('remove').disabled = working;
+  $('warning').textContent = state.similar(slot) ? t('similar') : '';
+  $('name').textContent = playerName(); $('fallback').textContent = signed ? '' : t('testPlayer');
+  $('portrait').setAttribute('aria-label', playerName() + ' — ' + club.primaryName + ' — ' + t(slot));
+  $('save').disabled = working || !savable(); $('save').textContent = t(working ? 'saving' : 'save');
+  $('sections').inert = working;
+  $('status').textContent = !storable ? t('schemaUnavailable') : note ? t(note) : state.dirty() ? t('unsaved') : version ? '' : t('defaults');
+  draw();
+}
+function edited() { note = ''; refresh(); }
+function pickerOptions() {
+  const byName = clubs.filter(c => c.countryId === club.countryId).sort((a, b) => a.primaryName.localeCompare(b.primaryName));
+  fill($('country'), [...new Set(clubs.map(c => c.countryId))], club.countryId, t);
+  fill($('club'), byName.map(c => c.clubKey), club.clubKey, key => byName.find(c => c.clubKey === key).primaryName);
+  fill($('player'), players.map(p => p.id), player, id => players.find(p => p.id === id).name || t('player') + ' ' + id);
+  fill($('competition'), patchChoices(club, competitions), patch, id => competitions.find(c => c.id === id)?.name ?? t('noPatch'));
+  for (const name of ['country', 'club', 'player', 'competition']) { if (working) $(name).disabled = true; pickers[name](); }
+}
+function translatePage() {
+  for (const node of root.querySelectorAll('[data-kit-copy]')) node.textContent = t(node.dataset.kitCopy);
+  for (const node of root.querySelectorAll('[data-kit-aria]')) node.setAttribute('aria-label', t(node.dataset.kitAria));
+  for (const b of $('slots').children) b.textContent = t(b.dataset.slot);
+  $('gate').textContent = gateKey ? t(gateKey) : '';
+  if (state) { pickerOptions(); buildFields(); refresh(); }
+}
+
+class RequestError extends Error { constructor(code, httpStatus) { super(code); this.code = code; this.status = httpStatus; } }
+async function request(path, csrf, body) {
+  const response = await fetch(path, { credentials: 'same-origin', cache: 'no-store', redirect: 'error', signal: AbortSignal.timeout(20000),
+    ...body && { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': csrf }, body: JSON.stringify(body) } });
+  const value = await response.json().catch(() => null);
+  if (response.ok && value) return value;
+  if (response.status === 401) window.fcInboxNavigation?.clear();
+  throw new RequestError(value?.error?.code ?? 'http_' + response.status, response.status);
+}
+const announce = allowed => { window.fcAdminAccess = allowed; dispatchEvent(new CustomEvent('fc:admin-access', { detail: allowed })); };
+function gate(key) {
+  gateKey = key; $('gate').textContent = key ? t(key) : ''; $('gate').hidden = !key; $('content').hidden = !!key;
+  $('retry').hidden = key !== 'unavailable'; root.setAttribute('aria-busy', String(key === 'checking'));
+}
+function refused(error) {
+  const denied = [401, 403].includes(error.status);
+  if (denied) announce(false);
+  gate(error.status === 401 ? 'signIn' : denied ? 'denied' : 'unavailable');
+}
+/** Opens one club; an answer that arrives after another choice is ignored. */
+async function openClub(next, keepNote = false) {
+  const ticket = ++opening; gate('checking');
+  try {
+    const result = await request('/api/dev/club-kits?club=' + next.clubKey);
+    if (ticket !== opening) return false;
+    club = next; state = createState(club, result.kits); version = result.version; storable = result.savable; players = result.players; signed = result.signed; patch = club.league;
+    if (!players.some(p => p.id === player)) player = players[0].id;
+    if (!keepNote) note = '';
+    announce(true); gate(null); pickerOptions(); buildFields(); refresh(); return true;
+  } catch (error) { if (ticket === opening) refused(error); return false; }
+}
+async function start() {
+  const ticket = ++opening; gate('checking');
+  try {
+    const result = await request('/api/dev/club-kits');
+    if (ticket !== opening) return;
+    clubs = result.clubs.map(c => ({ ...c, countryId: c.clubKey.split('-')[0], clubId: Number(c.clubKey.split('-')[1]), primaryName: c.name }));
+    await openClub(clubs.find(c => c.clubKey === club?.clubKey) ?? clubs.find(c => c.countryId === 'IT' && crestOf(c)) ?? clubs[0]);
+  } catch (error) { if (ticket === opening) refused(error); }
+}
+const mayLeave = () => !state?.dirty() || confirm(t('leave'));
+async function choose(next, name) {
+  if (working || !mayLeave()) { pickerOptions(); return; }
+  if (await openClub(next)) $(name).trigger.focus({ preventScroll: true });
+}
+// Starting kits can also be saved exactly as they are.
+const savable = () => storable && (state.dirty() || !version);
+async function save() {
+  if (working || !savable()) return;
+  working = true; note = ''; pickerOptions(); refresh();
+  try {
+    const { csrfToken } = await request('/api/admin/session');
+    const result = await request('/api/dev/club-kits', csrfToken, { clubKey: club.clubKey, expectedVersion: version, kits: state.kits() });
+    version = result.version; state.markSaved(result.kits); note = 'saved';
+  } catch (error) {
+    if (error.code === 'stale_club_kits') { working = false; note = 'conflict'; await openClub(club, true); return; }
+    // The edited kit stays on screen, so nothing is lost and Save can be pressed again.
+    note = error.status === 403 ? 'saveDenied' : 'saveFailed';
+  } finally { working = false; }
+  if (state) { pickerOptions(); refresh(); }
+}
+
+for (const b of $('slots').children) b.addEventListener('click', () => { slot = b.dataset.slot; buildFields(); refresh(); });
+$('country').addEventListener('change', () => choose(clubs.filter(c => c.countryId === $('country').value).sort((a, b) => a.primaryName.localeCompare(b.primaryName))[0], 'country'));
+$('club').addEventListener('change', () => choose(clubs.find(c => c.clubKey === $('club').value), 'club'));
+$('player').addEventListener('change', () => { player = Number($('player').value); refresh(); });
+$('competition').addEventListener('change', () => { patch = $('competition').value || null; refresh(); });
+$('create').addEventListener('click', () => { state.createThird(); buildFields(); edited(); });
+$('remove').addEventListener('click', () => { state.removeThird(); buildFields(); edited(); });
+$('reset').addEventListener('click', () => { state.reset(slot); buildFields(); edited(); });
+$('save').addEventListener('click', save);
+$('retry').addEventListener('click', start);
+$('download').addEventListener('click', () => $('portrait').toBlob(blob => { const link = element('a', { href: URL.createObjectURL(blob), download: club.clubKey + '-' + slot + '-' + player + '.png' }); link.click(); setTimeout(() => URL.revokeObjectURL(link.href), 1000); }));
+addEventListener('beforeunload', event => { if (state?.dirty()) event.preventDefault(); });
+// A page restored by the Back button checks the permission again before showing anything.
+addEventListener('pagehide', () => { opening++; });
+addEventListener('pageshow', event => { if (event.persisted) start(); });
+new MutationObserver(translatePage).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+host.hidden = false; translatePage(); start();

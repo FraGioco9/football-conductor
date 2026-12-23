@@ -36,7 +36,7 @@ test('CAL-IMP-04 isolated Chrome Back Forward restores navigation context',{time
   });
   // Build the protected dataset once before the browser waits start; a cold build outlasts them.
   embedCanonicalDebugDataset(await readFile(join(repositoryRoot,'tools/dev-standings-preview-data.mjs')),repositoryRoot);
-  const router=createPreviewServer(),devServer=createServer((req,res)=>{req.headers.host='127.0.0.1:2000';router.emit('request',req,res)});
+  const router=createPreviewServer({fixtureDatasetForTests:true}),devServer=createServer((req,res)=>{req.headers.host='127.0.0.1:2000';router.emit('request',req,res)});
   publicServer.listen(0,'127.0.0.1');devServer.listen(0,'127.0.0.1');
   await Promise.all([once(publicServer,'listening'),once(devServer,'listening')]);
   const origin='http://127.0.0.1:'+publicServer.address().port,devOrigin='http://127.0.0.1:'+devServer.address().port;
