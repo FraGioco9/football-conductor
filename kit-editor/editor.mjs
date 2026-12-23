@@ -1,5 +1,5 @@
 /** Admin Kit Editor: choose a club, edit its kits on a real player photo and save them. */
-import { PATTERNS, RANGES, SHORTS_PATTERNS, SIDE_STYLES, SLEEVES, createState, countLabel, hasCount, hasOpacity, hasSleevesChoice, hasWidth, languages, neutrals, opacityOf, palette, patchChoices, sleevesStyle, toRender, translate } from './kit-model.mjs';
+import { PATTERNS, RANGES, SHORTS_PATTERNS, SIDE_STYLES, SLEEVES, createState, countLabel, hasCount, hasOpacity, hasPatternChoice, hasSleevesChoice, hasWidth, keeperColors, languages, neutrals, opacityOf, palette, patchChoices, sleevesStyle, toRender, translate } from './kit-model.mjs';
 import { engineLoop } from './kit-worker.mjs';
 import { segment } from './kit-garment.mjs';
 
@@ -165,11 +165,12 @@ function colorLabel(value) {
   const roles = [];
   if (value === club.primaryColor.toUpperCase()) roles.push(t('clubPrimary'));
   if (value === club.secondaryColor.toUpperCase()) roles.push(t('clubSecondary'));
-  if (neutrals[value]) roles.push(t(neutrals[value]));
+  const name = neutrals[value] ?? keeperColors[value];
+  if (name) roles.push(t(name));
   return roles.join(' / ') + ' — ' + value;
 }
 function paletteControl(id, labelId, value, change) {
-  const root = element('div', { id, class: 'kit-palette', role: 'group', 'aria-labelledby': labelId }), values = palette(club);
+  const root = element('div', { id, class: 'kit-palette', role: 'group', 'aria-labelledby': labelId }), values = palette(club, slot);
   const buttons = values.map(v => {
     const btn = element('button', { type: 'button', class: 'kit-color-choice', 'aria-label': colorLabel(v), title: colorLabel(v), 'aria-pressed': String(v === value) });
     const sample = element('span', { class: 'kit-color-sample', 'aria-hidden': 'true' }); sample.style.backgroundColor = v;
@@ -229,7 +230,8 @@ function buildFields() {
   };
   const sections = {
     shirt(box) {
-      field(box, 'pattern', 'select'); field(box, 'primary', 'color');
+      if (hasPatternChoice(slot)) field(box, 'pattern', 'select');
+      field(box, 'primary', 'color');
       if (kit.pattern !== 'solid') field(box, 'secondary', 'color');
       if (hasCount(kit.pattern)) field(box, 'stripes', 'range');
       if (hasWidth(kit.pattern)) field(box, 'width', 'range');

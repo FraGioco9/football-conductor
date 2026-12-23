@@ -92,11 +92,20 @@ it('reads kits stored before opacity existed as solid colours',async()=>{
  const old=Object.fromEntries(Object.entries(kits).map(([slot,kit])=>[slot,kit&&Object.fromEntries(Object.entries(kit).filter(([key])=>!key.endsWith('Opacity')&&!/^(shorts(Pattern|Secondary|Stripes|Width|Hem|HemColor)|side(Style|Width))$/.test(key)))]));
  expect(old.home).not.toHaveProperty('primaryOpacity');expect(old.home).not.toHaveProperty('shortsPattern');
  await db.prepare("INSERT INTO club_kit_versions(club_key,version,kits_json,actor_id,created_at_ms) VALUES('IT-3',1,?,?,1)").bind(JSON.stringify(old),accountId).run();
- expect((await call('GET','?club=IT-3')).data).toMatchObject({version:1,kits});
+ // The hem of the shorts is on for new kits only: stored ones keep their look.
+ const read=Object.fromEntries(Object.entries(kits as Record<string,object|null>).map(([slot,kit])=>[slot,kit&&{...kit,shortsHem:false}]));
+ expect((await call('GET','?club=IT-3')).data).toMatchObject({version:1,kits:read});
  expect((await call('POST','',{clubKey:'IT-3',expectedVersion:1,kits:{...kits,home:{...kits.home,secondaryOpacity:40}}})).data).toMatchObject({version:2,kits:{home:{secondaryOpacity:40,primaryOpacity:100}}});
  expect((await call('POST','',{clubKey:'IT-3',expectedVersion:2,kits:{...kits,home:{...kits.home,secondaryOpacity:4}}})).status).toBe(422);
  // Collar, cuffs and hem are always solid.
  expect((await call('POST','',{clubKey:'IT-3',expectedVersion:2,kits:{...kits,home:{...kits.home,edgesOpacity:40}}})).status).toBe(422);
+});
+
+it('opens goalkeepers stored in club colours as plain shirts in goalkeeper colours, and refuses new ones',async()=>{
+ const {kits}=(await call('GET','?club=IT-4')).data,clubColours={...kits.goalkeeper,pattern:'vertical',primary:kits.home.primary};
+ await db.prepare("INSERT INTO club_kit_versions(club_key,version,kits_json,actor_id,created_at_ms) VALUES('IT-4',1,?,?,1)").bind(JSON.stringify({...kits,goalkeeper:clubColours}),accountId).run();
+ expect((await call('GET','?club=IT-4')).data).toMatchObject({version:1,kits});
+ expect((await call('POST','',{clubKey:'IT-4',expectedVersion:1,kits:{...kits,goalkeeper:clubColours}})).status).toBe(422);
 });
 
 it('saves every kit together as immutable versions and refuses unofficial, stale or unauthorised changes',async()=>{

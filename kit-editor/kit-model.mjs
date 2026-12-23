@@ -51,6 +51,9 @@ const rows = {
   yoke: ['Spalle a contrasto', 'Contrast shoulders', 'Kontrastschultern', 'Épaules contrastées', 'Hombros en contraste'], sides: ['Fianchi a contrasto', 'Contrast sides', 'Kontrastseiten', 'Côtés contrastés', 'Laterales en contraste'],
   twin: ['Doppia riga centrale', 'Twin central stripes', 'Doppelter Mittelstreifen', 'Double bande centrale', 'Doble franja central'], zigzag: ['Zigzag', 'Zigzag', 'Zickzack', 'Zigzag', 'Zigzag'],
   waves: ['Onde', 'Waves', 'Wellen', 'Vagues', 'Ondas'], graded: ['Righe sfumate', 'Graded stripes', 'Verlaufsstreifen', 'Rayures dégradées', 'Rayas degradadas'],
+  fluoYellow: ['Giallo fluo', 'Fluorescent yellow', 'Neongelb', 'Jaune fluo', 'Amarillo flúor'], fluoGreen: ['Verde fluo', 'Fluorescent green', 'Neongrün', 'Vert fluo', 'Verde flúor'],
+  keeperGreen: ['Verde', 'Green', 'Grün', 'Vert', 'Verde'], keeperOrange: ['Arancione', 'Orange', 'Orange', 'Orange', 'Naranja'], keeperPink: ['Fucsia', 'Fuchsia', 'Pink', 'Fuchsia', 'Fucsia'],
+  keeperSky: ['Azzurro', 'Sky blue', 'Himmelblau', 'Bleu ciel', 'Celeste'], keeperTurquoise: ['Turchese', 'Turquoise', 'Türkis', 'Turquoise', 'Turquesa'], keeperPurple: ['Viola', 'Purple', 'Violett', 'Violet', 'Morado'], keeperRed: ['Rosso', 'Red', 'Rot', 'Rouge', 'Rojo'],
   clubPrimary: ['Primario club', 'Club primary', 'Vereins-Hauptfarbe', 'Couleur principale du club', 'Principal del club'], clubSecondary: ['Secondario club', 'Club secondary', 'Vereins-Zweitfarbe', 'Couleur secondaire du club', 'Secundario del club'],
   white: ['Bianco', 'White', 'Weiß', 'Blanc', 'Blanco'], silver: ['Argento', 'Silver', 'Silber', 'Argent', 'Plata'], grey: ['Grigio', 'Grey', 'Grau', 'Gris', 'Gris'],
   charcoal: ['Antracite', 'Charcoal', 'Anthrazit', 'Anthracite', 'Antracita'], black: ['Nero', 'Black', 'Schwarz', 'Noir', 'Negro'],
@@ -93,13 +96,17 @@ const SIDE_WIDTHS = Object.freeze({ single: 25, double: 35, triple: 35, wedge: 6
 export const SIDE_STYLES = Object.freeze(Object.keys(SIDE_WIDTHS));
 const startSize = pattern => ({ stripes: RULES[pattern].count ?? 5, width: RULES[pattern].width ?? 50 });
 export const neutrals = Object.freeze({ '#FFFFFF': 'white', '#C0C0C0': 'silver', '#808080': 'grey', '#333333': 'charcoal', '#000000': 'black' });
+// Goalkeepers wear none of the club's colours: these are the usual ones, next to the neutrals.
+export const keeperColors = Object.freeze({ '#E3F01E': 'fluoYellow', '#5FDC3A': 'fluoGreen', '#FF7A1A': 'keeperOrange', '#EC3F8C': 'keeperPink', '#4DB4EA': 'keeperSky', '#14B8A6': 'keeperTurquoise', '#6D3FA8': 'keeperPurple', '#0B8A4B': 'keeperGreen', '#D3262F': 'keeperRed' });
 export const SLEEVES = Object.freeze(['solid', 'follow']);
 export const hasSleevesChoice = pattern => Boolean(RULES[pattern].sleeves);
 export const sleevesStyle = kit => !hasSleevesChoice(kit.pattern) ? 'solid' : kit.sleevesStyle ?? RULES[kit.pattern].sleeves;
 export const hasCount = pattern => Boolean(RULES[pattern].count);
 export const hasWidth = pattern => Boolean(RULES[pattern].width);
 export const countLabel = pattern => RULES[pattern].counts ?? 'stripes';
-export const palette = club => [...new Set([club.primaryColor.toUpperCase(), club.secondaryColor.toUpperCase(), ...Object.keys(neutrals)])];
+export const palette = (club, slot) => [...new Set([...slot === 'goalkeeper' ? Object.keys(keeperColors) : [club.primaryColor.toUpperCase(), club.secondaryColor.toUpperCase()], ...Object.keys(neutrals)])];
+// A goalkeeper's shirt is always plain.
+export const hasPatternChoice = slot => slot !== 'goalkeeper';
 
 const COLORS = ['primary', 'secondary', 'sleeves', 'edges', 'shortsColor', 'shortsSecondary', 'sideColor', 'shortsHemColor'];
 // The collar, the cuffs and the two hems are always solid.
@@ -117,22 +124,37 @@ const make = (a, b) => ({ pattern: 'solid', primary: a, secondary: b, stripes: 5
 const KIT_KEYS = Object.keys(make('', ''));
 const initial = (club, slot) => {
   const [p, s] = [club.primaryColor.toUpperCase(), club.secondaryColor.toUpperCase()];
-  return slot === 'away' ? make(s, p) : slot === 'goalkeeper' ? make('#808080', '#000000') : make(p, s);
+  if (slot !== 'goalkeeper') return slot === 'away' ? make(s, p) : make(p, s);
+  // The goalkeeper starts in one of the colours hardest to mistake for the home and away shirts. Which one follows from
+  // the club's own colours, so that it is always the same for a club and not every club gets the same.
+  const others = [make(p, s), make(s, p)], options = Object.keys(keeperColors).map(colour => make(colour, '#000000'));
+  const distance = kit => Math.min(...others.map(other => difference(kit, other)));
+  const best = Math.max(...options.map(distance)), clear = options.filter(kit => distance(kit) >= best * 0.85);
+  return clear[(parseInt(p.slice(1), 16) + parseInt(s.slice(1), 16)) % clear.length];
 };
 export const defaultKits = club => ({ home: initial(club, 'home'), away: initial(club, 'away'), third: null, goalkeeper: initial(club, 'goalkeeper') });
 
 const sameKeys = (value, keys) => value !== null && typeof value === 'object' && !Array.isArray(value) && Object.keys(value).length === keys.length && keys.every(k => Object.hasOwn(value, k));
 const step = (value, [min, max, by]) => Number.isInteger(value) && value >= min && value <= max && (value - min) % by === 0;
-const validKit = (kit, colors) => sameKeys(kit, KIT_KEYS) && PATTERNS.includes(kit.pattern) && SHORTS_PATTERNS.includes(kit.shortsPattern) && COLORS.every(k => colors.includes(kit[k]))
+const validKit = (kit, slot, colors) => sameKeys(kit, KIT_KEYS) && PATTERNS.includes(kit.pattern) && (hasPatternChoice(slot) || kit.pattern === 'solid') && SHORTS_PATTERNS.includes(kit.shortsPattern) && COLORS.every(k => colors.includes(kit[k]))
   && ['stripes', 'width', 'shortsStripes', 'shortsWidth', 'sideWidth'].every(k => step(kit[k], RANGES[k])) && SHEER.every(k => step(kit[opacityOf(k)], RANGES.opacity)) && (kit.sleevesStyle === null || SLEEVES.includes(kit.sleevesStyle))
   && SIDE_STYLES.includes(kit.sideStyle) && ['hem', 'side', 'shortsHem'].every(k => typeof kit[k] === 'boolean');
 // Returns a clean copy with a fixed key order, or null when anything is outside the editor's rules.
 export function validateKits(club, kits) {
-  const colors = palette(club);
   if (!sameKeys(kits, SLOTS)) return null;
   kits = Object.fromEntries(SLOTS.map(slot => [slot, complete(kits[slot])]));
-  if (!SLOTS.every(slot => slot === 'third' && kits.third === null || validKit(kits[slot], colors))) return null;
+  if (!SLOTS.every(slot => slot === 'third' && kits.third === null || validKit(kits[slot], slot, palette(club, slot)))) return null;
   return Object.fromEntries(SLOTS.map(slot => [slot, kits[slot] && Object.fromEntries(KIT_KEYS.map(k => [k, kits[slot][k]]))]));
+}
+
+// Goalkeepers saved before they had colours of their own could be patterned and wear the club's: they turn plain, and
+// each club colour becomes the one a new goalkeeper kit has there. Anything else out of the rules is still refused.
+export function storedKits(club, kits) {
+  const kit = complete(kits?.goalkeeper);
+  if (!sameKeys(kit, KIT_KEYS)) return validateKits(club, kits);
+  const start = initial(club, 'goalkeeper'), allowed = palette(club, 'goalkeeper'), before = palette(club);
+  const colours = COLORS.filter(k => before.includes(kit[k]) && !allowed.includes(kit[k])).map(k => [k, start[k]]);
+  return validateKits(club, { ...kits, goalkeeper: { ...kit, ...Object.fromEntries(colours), pattern: PATTERNS.includes(kit.pattern) ? 'solid' : kit.pattern } });
 }
 
 // The colours a shirt shows and how much of it each one covers. Sleeves count for a fifth.

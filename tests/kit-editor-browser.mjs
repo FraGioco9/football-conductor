@@ -308,6 +308,11 @@ async function checkPages(browser,origin){
   await page.locator('[data-kit="create"]').click();assert.match(await page.locator('[data-kit="warning"]').textContent(),/^Shirt too similar to: Home/);
   await page.locator('[data-slot="away"]').click();await undo.click();
   assert.equal(await page.locator('[data-slot="third"]').getAttribute('aria-pressed'),'true');assert.equal(await page.locator('[data-kit="create"]').isVisible(),true);
+  // The goalkeeper has a plain shirt and none of the club's colours to choose from.
+  await page.locator('[data-slot="goalkeeper"]').click();
+  assert.equal(await page.locator('#kit-field-pattern').count(),0);assert.equal(await page.locator('#kit-field-secondary').count(),0);
+  assert.deepEqual(await page.locator('#kit-field-primary button').evaluateAll(all=>[all.length,all.filter(b=>/Club/.test(b.title)).length,all.filter(b=>b.getAttribute('aria-pressed')==='true').length]),[14,0,1]);
+  await page.locator('#kit-field-primary button[title^="Orange"]').click();assert.equal(await page.locator('#kit-field-primary button[aria-pressed="true"]').getAttribute('title'),'Orange — #FF7A1A');await undo.click();
   await page.locator('[data-slot="home"]').click();
   // Every colour has its own opacity except the edges of the shirt and the hem of the shorts; sleeves alike the shirt follow it.
   assert.equal(await page.locator('.kit-opacity').count(),await page.locator('.kit-palette-field').count()-2);assert.equal(await page.locator('#kit-field-edgesOpacity').count(),0);

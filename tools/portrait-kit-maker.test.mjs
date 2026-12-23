@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { patterns } from '../kit-editor/kit-garment.mjs';
-import { PATTERNS, SHORTS_PATTERNS, SIDE_STYLES, SLEEVES, SLOTS, countLabel, createState, defaultKits, labelRows, languages, palette, patchChoices, toRender, translate, validateKits } from '../kit-editor/kit-model.mjs';
+import { PATTERNS, SHORTS_PATTERNS, SIDE_STYLES, SLEEVES, SLOTS, countLabel, createState, defaultKits, keeperColors, labelRows, languages, neutrals, palette, patchChoices, storedKits, toRender, translate, validateKits } from '../kit-editor/kit-model.mjs';
 import { kitArtwork } from '../kit-editor/shell.mjs';
 
 const club = { countryId: 'IT', clubId: 1, primaryName: 'Example', primaryColor: '#a52332', secondaryColor: '#d5aa46' };
@@ -97,6 +97,22 @@ test('side stripes have a style and a width, the shorts a solid hem, and old kit
   state.change('home', 'shortsHem', false); assert.equal(toRender(state.kit('home')).shortsHem, null);
   const kits = defaultKits(club);
   for (const fields of [{ sideStyle: 'dots' }, { sideWidth: 4 }, { sideWidth: 96 }, { shortsHem: 1 }, { shortsHemColor: '#123456' }, { shortsHemColorOpacity: 50 }]) assert.ok(!validateKits(club, { ...kits, home: { ...kits.home, ...fields } }), JSON.stringify(fields));
+});
+test('goalkeepers wear a plain shirt in their own colours, away from the club colours', () => {
+  const kits = defaultKits(club), start = kits.goalkeeper, clubs = JSON.parse(readFileSync(new URL('../data/clubs.json', import.meta.url), 'utf8'));
+  assert.deepEqual(palette(club, 'goalkeeper'), [...Object.keys(keeperColors), ...Object.keys(neutrals)]);
+  assert.ok(Object.values(keeperColors).every(name => labelRows[name]?.length === languages.length));
+  // Every club starts with a valid goalkeeper nobody can mistake for a teammate.
+  for (const each of clubs) { const state = createState(each); assert.ok(validateKits(each, state.kits())); assert.ok(keeperColors[state.kit('goalkeeper').primary]); assert.deepEqual(state.similar('goalkeeper'), [], each.primaryName); }
+  const keeper = fields => ({ ...kits, goalkeeper: { ...start, ...fields } });
+  for (const fields of [{ primary: '#A52332' }, { edges: '#D5AA46' }, { pattern: 'vertical' }]) assert.ok(!validateKits(club, keeper(fields)), JSON.stringify(fields));
+  assert.ok(validateKits(club, keeper({ sleeves: '#000000', edges: '#FFFFFF', shortsColor: '#EC3F8C' })));
+  assert.ok(!validateKits(club, { ...kits, home: { ...kits.home, primary: start.primary } }));
+  // Kits saved under the old rules still open; only what is no longer allowed changes.
+  const read = storedKits(club, keeper({ pattern: 'sash', primary: '#A52332', sleeves: '#C0C0C0' }));
+  assert.deepEqual(read, keeper({ sleeves: '#C0C0C0' }));
+  for (const fields of [{ primary: '#123456' }, { pattern: 'dots' }, { extra: 1 }]) assert.equal(storedKits(club, keeper(fields)), null);
+  assert.equal(storedKits(club, null), null); assert.equal(storedKits(club, { ...kits, goalkeeper: null }), null);
 });
 test('sleeves alike the shirt follow its opacity, and stop once they differ', () => {
   const state = createState(club), sleeves = () => state.kit('home').sleevesOpacity;
