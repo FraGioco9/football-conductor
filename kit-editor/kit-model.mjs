@@ -36,6 +36,9 @@ const rows = {
   sleeves: ['Colore maniche', 'Sleeve color', 'Ärmelfarbe', 'Couleur des manches', 'Color de las mangas'],
   edges: ['Bordi maniche e colletto', 'Cuffs and collar', 'Bündchen und Kragen', 'Bords des manches et col', 'Bordes de mangas y cuello'], hem: ['Bordo inferiore', 'Bottom hem', 'Saum', 'Ourlet', 'Dobladillo'],
   shortsColor: ['Colore', 'Color', 'Farbe', 'Couleur', 'Color'], side: ['Bande laterali', 'Side stripes', 'Seitenstreifen', 'Bandes latérales', 'Bandas laterales'],
+  sideStyle: ['Tipo di bande', 'Stripe style', 'Streifenart', 'Type de bandes', 'Tipo de bandas'], single: ['Banda singola', 'Single stripe', 'Ein Streifen', 'Bande simple', 'Banda simple'],
+  double: ['Doppia banda', 'Double stripe', 'Zwei Streifen', 'Double bande', 'Doble banda'], triple: ['Tripla banda', 'Triple stripe', 'Drei Streifen', 'Triple bande', 'Triple banda'],
+  wedge: ['Banda a cuneo', 'Wedge', 'Keil', 'Bande évasée', 'Banda en cuña'], shortsHemColor: ['Colore bordo', 'Hem color', 'Saumfarbe', 'Couleur de l’ourlet', 'Color del dobladillo'],
   sideColor: ['Colore bande', 'Stripe color', 'Streifenfarbe', 'Couleur des bandes', 'Color de las bandas'],
   solid: ['Tinta unita', 'Solid', 'Einfarbig', 'Uni', 'Liso'], vertical: ['Strisce verticali', 'Vertical stripes', 'Längsstreifen', 'Rayures verticales', 'Rayas verticales'],
   horizontal: ['Strisce orizzontali', 'Horizontal stripes', 'Querstreifen', 'Rayures horizontales', 'Rayas horizontales'], halves: ['Bicolore', 'Halves', 'Hälften', 'Moitiés', 'Mitades'],
@@ -63,7 +66,7 @@ const rows = {
   NL: ['Paesi Bassi', 'Netherlands', 'Niederlande', 'Pays-Bas', 'Países Bajos'], PT: ['Portogallo', 'Portugal', 'Portugal', 'Portugal', 'Portugal']
 };
 // The shorts have fields of their own with the same names as those of the shirt.
-for (const [key, same] of Object.entries({ shortsPattern: 'pattern', shortsSecondary: 'secondary', shortsWidth: 'width' })) rows[key] = rows[same];
+for (const [key, same] of Object.entries({ shortsPattern: 'pattern', shortsSecondary: 'secondary', shortsWidth: 'width', sideWidth: 'width', shortsHem: 'hem' })) rows[key] = rows[same];
 export const labelRows = Object.freeze(rows);
 export const translate = (lang, key) => rows[key]?.[languages.indexOf(lang)] ?? key;
 
@@ -85,6 +88,9 @@ const RULES = Object.freeze({
 export const PATTERNS = Object.freeze(Object.keys(RULES));
 // The patterns that still read well on the part of the shorts a photo shows.
 export const SHORTS_PATTERNS = Object.freeze(['solid', 'vertical', 'horizontal', 'diagonal', 'graded', 'waves', 'zigzag', 'checks', 'diamonds', 'halves', 'diagonalHalves', 'quarters', 'sash', 'chevron']);
+// The stripes down the sides of the shorts, each with the width it starts from.
+const SIDE_WIDTHS = Object.freeze({ single: 25, double: 35, triple: 35, wedge: 60 });
+export const SIDE_STYLES = Object.freeze(Object.keys(SIDE_WIDTHS));
 const startSize = pattern => ({ stripes: RULES[pattern].count ?? 5, width: RULES[pattern].width ?? 50 });
 export const neutrals = Object.freeze({ '#FFFFFF': 'white', '#C0C0C0': 'silver', '#808080': 'grey', '#333333': 'charcoal', '#000000': 'black' });
 export const SLEEVES = Object.freeze(['solid', 'follow']);
@@ -95,17 +101,17 @@ export const hasWidth = pattern => Boolean(RULES[pattern].width);
 export const countLabel = pattern => RULES[pattern].counts ?? 'stripes';
 export const palette = club => [...new Set([club.primaryColor.toUpperCase(), club.secondaryColor.toUpperCase(), ...Object.keys(neutrals)])];
 
-const COLORS = ['primary', 'secondary', 'sleeves', 'edges', 'shortsColor', 'shortsSecondary', 'sideColor'];
-// The collar, the cuffs and the hem are always solid.
-export const hasOpacity = color => color !== 'edges';
+const COLORS = ['primary', 'secondary', 'sleeves', 'edges', 'shortsColor', 'shortsSecondary', 'sideColor', 'shortsHemColor'];
+// The collar, the cuffs and the two hems are always solid.
+export const hasOpacity = color => !['edges', 'shortsHemColor'].includes(color);
 const SHEER = COLORS.filter(hasOpacity);
 // The sizes the editor offers and the Worker accepts: smallest, largest, step.
 const COUNT = [3, 21, 2], SHARE = [5, 95, 1];
-export const RANGES = Object.freeze({ stripes: COUNT, width: SHARE, shortsStripes: COUNT, shortsWidth: SHARE, opacity: [5, 100, 1] });
+export const RANGES = Object.freeze({ stripes: COUNT, width: SHARE, shortsStripes: COUNT, shortsWidth: SHARE, sideWidth: SHARE, opacity: [5, 100, 1] });
 export const opacityOf = color => color + 'Opacity';
-// Kits saved before opacity or patterned shorts existed have no such fields: their colours are solid and their shorts plain.
+// Kits saved before opacity, patterned shorts, side stripe styles or the shorts' hem existed have no such fields: they keep the look they had.
 const solid = Object.freeze(Object.fromEntries(SHEER.map(k => [opacityOf(k), 100])));
-const plainShorts = second => ({ shortsPattern: 'solid', shortsSecondary: second, shortsStripes: 5, shortsWidth: 50 });
+const plainShorts = second => ({ shortsPattern: 'solid', shortsSecondary: second, shortsStripes: 5, shortsWidth: 50, sideStyle: 'single', sideWidth: SIDE_WIDTHS.single, shortsHem: false, shortsHemColor: second });
 const complete = kit => kit !== null && typeof kit === 'object' && !Array.isArray(kit) ? { ...solid, ...plainShorts(kit.secondary), ...kit } : kit;
 const make = (a, b) => ({ pattern: 'solid', primary: a, secondary: b, stripes: 5, width: 50, sleevesStyle: null, sleeves: a, edges: b, hem: true, shortsColor: a, ...plainShorts(b), side: false, sideColor: b, ...solid });
 const KIT_KEYS = Object.keys(make('', ''));
@@ -118,8 +124,8 @@ export const defaultKits = club => ({ home: initial(club, 'home'), away: initial
 const sameKeys = (value, keys) => value !== null && typeof value === 'object' && !Array.isArray(value) && Object.keys(value).length === keys.length && keys.every(k => Object.hasOwn(value, k));
 const step = (value, [min, max, by]) => Number.isInteger(value) && value >= min && value <= max && (value - min) % by === 0;
 const validKit = (kit, colors) => sameKeys(kit, KIT_KEYS) && PATTERNS.includes(kit.pattern) && SHORTS_PATTERNS.includes(kit.shortsPattern) && COLORS.every(k => colors.includes(kit[k]))
-  && ['stripes', 'width', 'shortsStripes', 'shortsWidth'].every(k => step(kit[k], RANGES[k])) && SHEER.every(k => step(kit[opacityOf(k)], RANGES.opacity)) && (kit.sleevesStyle === null || SLEEVES.includes(kit.sleevesStyle))
-  && typeof kit.hem === 'boolean' && typeof kit.side === 'boolean';
+  && ['stripes', 'width', 'shortsStripes', 'shortsWidth', 'sideWidth'].every(k => step(kit[k], RANGES[k])) && SHEER.every(k => step(kit[opacityOf(k)], RANGES.opacity)) && (kit.sleevesStyle === null || SLEEVES.includes(kit.sleevesStyle))
+  && SIDE_STYLES.includes(kit.sideStyle) && ['hem', 'side', 'shortsHem'].every(k => typeof kit[k] === 'boolean');
 // Returns a clean copy with a fixed key order, or null when anything is outside the editor's rules.
 export function validateKits(club, kits) {
   const colors = palette(club);
@@ -191,6 +197,7 @@ export function createState(club, stored = null) {
         if (key === 'primaryOpacity' && alike) kit.sleevesOpacity = value;
         if (key === 'pattern') Object.assign(kit, startSize(value));
         if (key === 'shortsPattern') { const { stripes, width } = startSize(value); Object.assign(kit, { shortsStripes: stripes, shortsWidth: width }); }
+        if (key === 'sideStyle') kit.sideWidth = SIDE_WIDTHS[value];
         kit[key] = value;
       }, Object.hasOwn(RANGES, key) || Object.hasOwn(solid, key) ? slot + ' ' + key : '');
     },
@@ -212,6 +219,7 @@ export const toRender = kit => ({
   sleeves: sleevesStyle(kit) === 'follow' ? 'pattern' : kit.sleeves, collar: kit.edges, cuffs: kit.edges,
   hem: kit.hem ? kit.edges : null, shorts: kit.shortsColor,
   shortsPattern: kit.shortsPattern, shortsSecondary: kit.shortsSecondary, shortsStripes: kit.shortsStripes, shortsWidth: kit.shortsWidth, shortsSide: kit.side ? kit.sideColor : null,
+  shortsSideStyle: kit.sideStyle, shortsSideWidth: kit.sideWidth, shortsHem: kit.shortsHem ? kit.shortsHemColor : null,
   opacity: { primary: kit.primaryOpacity, secondary: kit.secondaryOpacity, sleeves: kit.sleevesOpacity, shorts: kit.shortsColorOpacity, shortsSecondary: kit.shortsSecondaryOpacity, shortsSide: kit.sideColorOpacity }
 });
 

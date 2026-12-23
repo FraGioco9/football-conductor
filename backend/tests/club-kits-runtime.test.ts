@@ -89,7 +89,7 @@ it('reads clubs, deterministic defaults and the player who can wear the shirt',a
 
 it('reads kits stored before opacity existed as solid colours',async()=>{
  const {kits}=(await call('GET','?club=IT-3')).data;
- const old=Object.fromEntries(Object.entries(kits).map(([slot,kit])=>[slot,kit&&Object.fromEntries(Object.entries(kit).filter(([key])=>!key.endsWith('Opacity')&&!/^shorts(Pattern|Secondary|Stripes|Width)$/.test(key)))]));
+ const old=Object.fromEntries(Object.entries(kits).map(([slot,kit])=>[slot,kit&&Object.fromEntries(Object.entries(kit).filter(([key])=>!key.endsWith('Opacity')&&!/^(shorts(Pattern|Secondary|Stripes|Width|Hem|HemColor)|side(Style|Width))$/.test(key)))]));
  expect(old.home).not.toHaveProperty('primaryOpacity');expect(old.home).not.toHaveProperty('shortsPattern');
  await db.prepare("INSERT INTO club_kit_versions(club_key,version,kits_json,actor_id,created_at_ms) VALUES('IT-3',1,?,?,1)").bind(JSON.stringify(old),accountId).run();
  expect((await call('GET','?club=IT-3')).data).toMatchObject({version:1,kits});

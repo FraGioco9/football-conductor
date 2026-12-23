@@ -295,6 +295,12 @@ async function checkPages(browser,origin){
   await choose('shortsPattern','checks');assert.equal(await page.locator('#kit-field-shortsStripes').isVisible(),true);assert.equal(await page.locator('#kit-field-pattern').inputValue()==='checks',false);
   assert.equal(await page.locator('[data-section="shorts"]>button').getAttribute('aria-expanded'),'true');
   await undo.click();assert.equal(await page.locator('#kit-field-shortsStripes').count(),0);
+  // The side stripes offer a style, a width and a colour, the hem of the shorts only a solid colour.
+  const toggle=key=>page.locator('#kit-field-'+key).evaluate(input=>input.click());
+  await toggle('side');await choose('sideStyle','triple');assert.equal(await page.locator('#kit-field-sideWidth').inputValue(),'35');assert.equal(await page.locator('#kit-field-sideColorOpacity').count(),1);
+  await toggle('shortsHem');assert.equal(await page.locator('#kit-field-shortsHemColorOpacity').count(),0);
+  assert.equal(await page.locator('[data-section="shorts"]>button').getAttribute('aria-expanded'),'true');
+  for(let k=0;k<3;k++)await undo.click();assert.equal(await page.locator('#kit-field-sideStyle').count(),0);
   await page.locator('[data-section="shirt"]>button').click();
   // An undone edit of another kit brings that kit into view.
   await page.locator('[data-slot="third"]').click();assert.equal(await page.locator('[data-kit="warning"]').textContent(),'');

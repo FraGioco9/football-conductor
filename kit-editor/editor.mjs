@@ -1,5 +1,5 @@
 /** Admin Kit Editor: choose a club, edit its kits on a real player photo and save them. */
-import { PATTERNS, RANGES, SHORTS_PATTERNS, SLEEVES, createState, countLabel, hasCount, hasOpacity, hasSleevesChoice, hasWidth, languages, neutrals, opacityOf, palette, patchChoices, sleevesStyle, toRender, translate } from './kit-model.mjs';
+import { PATTERNS, RANGES, SHORTS_PATTERNS, SIDE_STYLES, SLEEVES, createState, countLabel, hasCount, hasOpacity, hasSleevesChoice, hasWidth, languages, neutrals, opacityOf, palette, patchChoices, sleevesStyle, toRender, translate } from './kit-model.mjs';
 import { engineLoop } from './kit-worker.mjs';
 import { segment } from './kit-garment.mjs';
 
@@ -213,11 +213,11 @@ function buildFields() {
     row.append(element(native ? 'label' : 'span', native ? { id: labelId, for: id } : { id: labelId, class: 'admin-licenses-caption' }, t(key === 'stripes' ? countLabel(kit.pattern) : key === 'shortsStripes' ? countLabel(kit.shortsPattern) : key)));
     const change = v => {
       state.change(slot, key, v); edited();
-      if (['pattern', 'shortsPattern', 'side', 'sleevesStyle', 'primary'].includes(key)) { const at = document.activeElement?.getAttribute('aria-label'); buildFields(); const node = document.getElementById(id); (type === 'color' ? [...node.children].find(b => b.getAttribute('aria-label') === at) : node?.trigger ?? node)?.focus({ preventScroll: true }); }
+      if (['pattern', 'shortsPattern', 'side', 'sideStyle', 'shortsHem', 'sleevesStyle', 'primary'].includes(key)) { const at = document.activeElement?.getAttribute('aria-label'); buildFields(); const node = document.getElementById(id); (type === 'color' ? [...node.children].find(b => b.getAttribute('aria-label') === at) : node?.trigger ?? node)?.focus({ preventScroll: true }); }
     };
     if (type === 'select' || type === 'sleeves') {
       const select = element('select', { id, 'aria-labelledby': labelId });
-      if (type === 'select') fill(select, key === 'shortsPattern' ? SHORTS_PATTERNS : PATTERNS, kit[key], t); else fill(select, SLEEVES, sleevesStyle(kit), t);
+      if (type === 'select') fill(select, { shortsPattern: SHORTS_PATTERNS, sideStyle: SIDE_STYLES }[key] ?? PATTERNS, kit[key], t); else fill(select, SLEEVES, sleevesStyle(kit), t);
       row.append(select); fieldDropdowns.push(mountSelect(select)); select.addEventListener('change', () => change(select.value));
     }
     else if (type === 'color') { row.classList.add('kit-palette-field'); row.append(paletteControl(id, labelId, kit[key], change)); if (hasOpacity(key)) row.append(opacityControl(key, labelId)); }
@@ -247,7 +247,9 @@ function buildFields() {
       if (kit.shortsPattern !== 'solid') field(box, 'shortsSecondary', 'color');
       if (hasCount(kit.shortsPattern)) field(box, 'shortsStripes', 'range');
       if (hasWidth(kit.shortsPattern)) field(box, 'shortsWidth', 'range');
-      field(box, 'side', 'boolean'); if (kit.side) field(box, 'sideColor', 'color');
+      field(box, 'side', 'boolean');
+      if (kit.side) { field(box, 'sideStyle', 'select'); field(box, 'sideColor', 'color'); field(box, 'sideWidth', 'range'); }
+      field(box, 'shortsHem', 'boolean'); if (kit.shortsHem) field(box, 'shortsHemColor', 'color');
     }
   };
   for (const [name, build] of Object.entries(sections)) {

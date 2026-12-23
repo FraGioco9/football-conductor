@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { segment,renderKit,patterns } from '../kit-editor/kit-garment.mjs';
-import { SHORTS_PATTERNS } from '../kit-editor/kit-model.mjs';
+import { segment,renderKit,patterns, sideStyles } from '../kit-editor/kit-garment.mjs';
+import { SHORTS_PATTERNS, SIDE_STYLES } from '../kit-editor/kit-model.mjs';
 
 // Synthetic figure on the approved baseline; `fold` adds one shaded diagonal crease.
 const w=384,h=512,WHITE=[222,223,226],SKIN=[196,146,118],DARK=[51,51,51];
@@ -77,6 +77,7 @@ test('trims, sleeves, crest and patch change only their own cloth',()=>{
   assert.ok(changed({ cuffs:'#000000' }).every(([x,y])=>Math.abs(x-192)>80&&y>205&&y<260));
   assert.ok(changed({ sleeves:'#000000' }).every(([x,y])=>Math.abs(x-192)>60&&y<260));
   assert.ok(changed({ shortsSide:'#000000' }).every(([x,y])=>Math.abs(x-192)>80&&y>=400));
+  assert.ok(changed({ shortsHem:'#000000' }).every(([,y])=>y>490));
   const crest={ width:4,height:4,data:new Uint8ClampedArray(64).fill(255).map((v,i)=>i%4===1?0:v) };
   assert.ok(changed({ crest }).every(([x,y])=>x>192&&x<270&&y>150&&y<260));
   // The patch stays inside the sleeve: off the chest and off the cuff.
@@ -167,6 +168,24 @@ test('a hand over the shorts does not bend the side bands',()=>{
   const inner=y=>{ let x=289;while(out[(y*w+x)*4]<128)x--;return x; };
   assert.ok(Math.abs(inner(470)-inner(500))<=1);
   assert.ok(out[(430*w+276)*4]>128,'no band beside the hand');
+});
+test('every side stripe style shows at each width and keeps to the sides',()=>{
+  const photo=segment(figure()),options={ pattern:'solid',primary:'#ffffff',secondary:'#ffffff',shorts:'#ffffff',shortsSide:'#000000' };
+  const runs=(style,width,y=460)=>{ const out=renderKit(photo,{ ...options,shortsSideStyle:style,shortsSideWidth:width });let n=0,dark=0;for(let x=200;x<289;x++){ const now=out[(y*w+x)*4]<128;if(now)dark++;if(now&&!(out[(y*w+x-1)*4]<128))n++; }assert.ok(out[(y*w+205)*4]>128,style);return [n,dark]; };
+  assert.deepEqual(Object.keys(sideStyles),[...SIDE_STYLES]);
+  for(const style of SIDE_STYLES){ const count={ double:2,triple:3 }[style]??1,small=runs(style,35),large=runs(style,95);assert.deepEqual([small[0],large[0]],[count,count],style);assert.ok(large[1]>small[1]&&small[1]>0,style);assert.notDeepEqual(renderKit(photo,{ ...options,shortsSideStyle:style,shortsSideWidth:5 }),renderKit(photo,{ ...options,shortsSide:null }),style); }
+  assert.ok(runs('wedge',60,490)[1]>runs('wedge',60,430)[1],'the wedge widens on the way down');
+  // Kits saved before the styles existed keep their single stripe.
+  assert.deepEqual(renderKit(photo,options),renderKit(photo,{ ...options,shortsSideStyle:'single',shortsSideWidth:25 }));
+  for(const extra of [{ shortsSideStyle:'toString' },{ shortsSideWidth:4 },{ shortsSideWidth:NaN }])assert.throws(()=>renderKit(photo,{ ...options,...extra }),/side stripes/);
+});
+test('the hem of the shorts follows each leg, on a hem in sight or along the edge of the picture',()=>{
+  const source=figure();
+  // The left leg ends above the edge with bare skin below, the right one is cut by the picture; a gap parts them.
+  for(let y=440;y<h;y++)for(let x=90;x<296;x++)if(Math.abs(x-192)<5)source.data.set([0,0,0,0],(y*w+x)*4);else if(x<192&&y>=500&&source.data[(y*w+x)*4+3])source.data.set([...SKIN,255],(y*w+x)*4);
+  const photo=segment(source),options={ pattern:'solid',primary:'#ffffff',secondary:'#ffffff',shorts:'#ffffff' },plain=renderKit(photo,options),out=renderKit(photo,{ ...options,shortsHem:'#000000',opacity:{ shorts:40 } });
+  const rows=x=>{ const found=[];for(let y=400;y<h;y++)if(plain[(y*w+x)*4]-out[(y*w+x)*4]>100)found.push(y);return found; };
+  for(const [x,bottom] of [[120,499],[160,499],[220,511],[270,511]]){ const at=rows(x);assert.ok(at.length>4&&at.length<16&&Math.abs(at.at(-1)-bottom)<=2,`column ${x}: ${at}`); }
 });
 test('sizes out of range fail closed',()=>{
   const photo=segment(figure());
