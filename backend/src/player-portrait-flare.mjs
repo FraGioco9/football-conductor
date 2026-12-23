@@ -1,10 +1,11 @@
 /**
  * Owner-approved photographic wording for one player. It invents nothing: every
- * physical detail comes from the frozen V4.2 snapshot saved at player generation.
+ * physical detail comes from the frozen snapshot saved at player admission.
  * The historical V4.2 prompt text stays untouched and acts as the validator here.
  */
 import {PORTRAIT_IMAGE_SIZE} from './player-portrait-image-size.mjs';
-import {renderFamilyV42PortraitPromptFromSnapshot} from './player-portrait-family-v42.mjs';
+import {renderFamilyV42PortraitPromptFromSnapshot,FAMILY_V42_SCHEMA_VERSION,FAMILY_V42_PROMPT_VERSION} from './player-portrait-family-v42.mjs';
+import {renderVersionedAppearancePrompt} from './player-portrait-v43.mjs';
 
 export const FLARE_PROMPT_VERSION='player-portrait-flare-v1';
 const freeze=Object.freeze;
@@ -94,7 +95,11 @@ export function composeFlarePortraitPrompt({family_background,body_profile,body_
 
 /** One fixed request per player; provider-neutral until a real provider is authorized. */
 export async function flarePortraitRequest(snapshot){
- await renderFamilyV42PortraitPromptFromSnapshot(snapshot);
- return freeze({prompt:composeFlarePortraitPrompt(snapshot),image_size:PORTRAIT_IMAGE_SIZE,quality:'medium',
+ let prompt;
+ if(snapshot?.schema_version===FAMILY_V42_SCHEMA_VERSION&&snapshot?.prompt_version===FAMILY_V42_PROMPT_VERSION){
+  await renderFamilyV42PortraitPromptFromSnapshot(snapshot);
+  prompt=composeFlarePortraitPrompt(snapshot);
+ }else prompt=await renderVersionedAppearancePrompt(snapshot);
+ return freeze({prompt,image_size:PORTRAIT_IMAGE_SIZE,quality:'medium',
   background:'transparent',num_images:1,output_format:'png',sync_mode:true});
 }

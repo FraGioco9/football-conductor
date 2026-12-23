@@ -60,6 +60,7 @@ test('GET player profile projects the same permitted fields as the directory and
  assert.match(statement!.sql,/portrait.status='approved'/);
  assert.match(statement!.sql,/portrait.prompt_version='player-portrait-v4.2'/);
  assert.match(statement!.sql,/portrait.schema_version='player-portraits-v5'/);
+ assert.match(statement!.sql,/portrait.schema_version='player-portraits-v6' AND portrait.prompt_version='player-portrait-v4.3'/);
  assert.match(statement!.sql,/portrait.asset_key=/);
  assert.match(statement!.sql,/w\.generation=c\.world_generation/,'Only the effective signed term is scoped to the current world');
  assert.match(statement!.sql,/WHERE p\.id=\?$/,'Persisted player identity remains independent of world generation');

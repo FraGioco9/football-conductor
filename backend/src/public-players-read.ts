@@ -226,8 +226,8 @@ export async function readPublicPlayer(db:Database,id:number){
   p.entry_season AS legacy_entry_season,p.world_generation AS legacy_generation,p.created_at AS legacy_created_at,
   a.contract_id AS effective_contract_id,
   CASE WHEN portrait.status='approved'
-    AND portrait.schema_version='player-portraits-v5'
-    AND portrait.prompt_version='player-portrait-v4.2'
+    AND ((portrait.schema_version='player-portraits-v5' AND portrait.prompt_version='player-portrait-v4.2')
+     OR (portrait.schema_version='player-portraits-v6' AND portrait.prompt_version='player-portrait-v4.3'))
     AND portrait.asset_key=('assets/players/portraits/' || p.id || '.webp')
     THEN 1 ELSE 0 END AS portrait_approved
   FROM generated_players p
