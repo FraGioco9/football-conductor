@@ -7,7 +7,7 @@
  * process OUTSIDE the same source tree. Source files, DEV approval and a
  * self-declared manifest are not authorization for Production.
  *
- * DEV may reuse the immutable owner-approved #722/PR #730 and #1119/PR #1125 snapshots;
+ * DEV may reuse only the owner-approved bytes locked in approved-dev-portraits.mjs;
  * new portraits and Production still require the independent target gate.
  * Never read D1, an HTTP API or a mutable "latest" approval at build time.
  */
