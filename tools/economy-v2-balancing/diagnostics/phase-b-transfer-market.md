@@ -312,11 +312,13 @@ Engine at `0645d42`, four seeds, all complete with the cash, debt and issuance c
 
 ### Academy department choice, fifty seasons (23 Dec 2026)
 
-**Rule under test, off by default (`academyRoles`); not in the baseline.** The club chooses goalkeeper, defender, midfielder or forward for the Academy youngster to be generated, claims from other clubs' academies included. Order: the department furthest below its formation places (1/4/3/3); then the first formation role nobody can play, even as a secondary role; then the department furthest below the opening squad (3/8/7/5). The exact role inside the department is still drawn by the canonical generator.
+**Part of the calibration baseline since 23 Dec 2026 (owner decision)**, option `academyRoles`; the last column below is the baseline's result. With no options, the engine reproduces the first three seasons of this run on seeds 52841542 and 1268400334 byte for byte. `academyRoles:false` gives back the previous baseline (three seasons on seed 52841542, byte for byte).
+
+The club chooses goalkeeper, defender, midfielder or forward for the Academy youngster to be generated, claims from other clubs' academies included. Order: the department furthest below its formation places (1/4/3/3); then the first formation role nobody can play, even as a secondary role; then the department furthest below the opening squad (3/8/7/5). The exact role inside the department is still drawn by the canonical generator.
 
 Engine at `529d0c9`, four seeds, fifty seasons, all complete with the cash, debt and issuance checks holding. The saved baseline run had no role data, so the baseline was run again for 25 seasons: roles are compared over seasons 11–25, the economy over fifty.
 
-| Roles, clubs per season of 256, seasons 11–25 | Baseline | + department choice |
+| Roles, clubs per season of 256, seasons 11–25 | Previous baseline | + department choice |
 |---|---:|---:|
 | No goalkeeper | 20.95 | 0.07 |
 | A department short of its formation places | 61.5 | 1.95 |
@@ -324,7 +326,7 @@ Engine at `529d0c9`, four seeds, fifty seasons, all complete with the cash, debt
 | A formation place without a primary-role player | 216.8 | 195.0 |
 | Mean squad GK / DF / MF / FW | 2.0 / 7.4 / 7.4 / 4.3 | 2.9 / 7.0 / 6.5 / 4.7 |
 
-| Economy, fifty seasons | Baseline | + department choice |
+| Economy, fifty seasons | Previous baseline | + department choice |
 |---|---:|---:|
 | Mean debt, seasons 11–50 (M) | 38.7 | 39.9 |
 | Debt at season 50 (M) | 66.4 | 59.9 |
@@ -335,21 +337,21 @@ Engine at `529d0c9`, four seeds, fifty seasons, all complete with the cash, debt
 | Mean suitability, seasons 11–50 | 73.10 | 73.09 |
 | Cash at season 50 (M) | 9,707 | 9,612 |
 
-- The baseline has a real goalkeeper problem: about 21 clubs a season have none (18 to 24 by seed at season 25), for up to 16 seasons in a row within the 25 observed.
+- The previous baseline had a real goalkeeper problem: about 21 clubs a season had none (18 to 24 by seed at season 25), for up to 16 seasons in a row within the 25 observed.
 - With the choice, over all fifty seasons and all seeds, 37 of 51,200 club-seasons have no goalkeeper: 16 spells, the longest six seasons, all in squads of 21 or more. None in smaller squads.
 - Exact roles remain uncovered in 60 clubs a season (seasons 11–50), mostly central midfielder. Choosing the department does not choose the role inside it. In squads of 12 to 14 players 71% have such a gap, in squads of 21 or more 16 to 17%.
-- No clear effect on the economy: mean debt is higher on two seeds and lower on two. The two long debts (18 and 25 seasons, clubs PT-6 and ES-12 on seed 52841542) did not occur in the baseline.
+- No clear effect on the economy: mean debt is higher on two seeds and lower on two. The two long debts (18 and 25 seasons, clubs PT-6 and ES-12 on seed 52841542) did not occur in the previous baseline.
 - Limit: the simulator scores a club on its best eleven players whatever their role, so gaps carry no sporting penalty and better coverage no reward. The sporting value of the rule is not measured here.
 - Checks: with the option off, the 25 seasons match the saved baseline byte for byte on all four seeds. With the department limited to the one originally drawn, 200 of 200 candidates equal those of the canonical generator.
 
 ## Open points for Phase C
 
 - With the current baseline:
-  - About 21 of 256 clubs per season have no goalkeeper and about half cannot fill every formation role (seasons 11–25). The Academy department choice under test nearly removes the first and halves the second; adopting it needs an owner decision.
-  - 21.7 of 256 clubs per season have fewer than 18 players (35.1 with the previous baseline).
-  - Debt still moves in waves, lower than before: each seed peaks between 124M and 152M (247M to 535M), and the run ends on a rising one.
-  - Free agents left without a club come in waves too: 122 to 250 per seed at season 50 (40 to 78).
-  - Tier 5 clubs end 3.0% of their seasons in debt over the fifty seasons (6.6%).
+  - About 60 of 256 clubs per season cannot fill every formation role, mostly central midfielder; almost none lacks a goalkeeper. The simulator gives these gaps no sporting penalty.
+  - 21.9 of 256 clubs per season have fewer than 18 players.
+  - Debt still moves in waves: each seed peaks between 106M and 163M, and the run ends on a rising one. Two clubs on seed 52841542 are in debt for 18 and 25 seasons at season 50.
+  - Free agents left without a club come in waves too: 121 to 156 per seed at season 50.
+  - Tier 5 clubs end 3.0% of their seasons in debt over the fifty seasons.
 - The two points below were measured before the contract rules.
 - About two in three club-seasons that look under pressure end with no forced sale (3,430 of 5,232, estimated from season-end data). The cause is the roster minimum, see above. Changing that rule needs an owner decision.
 - Total debt still rises slightly in the second half, and some debts last for decades.

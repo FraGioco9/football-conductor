@@ -226,7 +226,8 @@ const MAX_PAID=4;
 const ceilingSalary=tier=>C.salaryRequest({suitability:String(ECON.tierBounds[tier-1][1]),factor:'1.15',term:3,kind:'academy',age:16});
 // Release penalties falling due this season (contractExits; part of the baseline).
 const penaltiesDue=(club,season)=>(club.penalties??[]).reduce((t,x)=>x.season===season?t+x.amount:t,0n);
-// Rule under test (academyRoles): the club picks the department of the youngster to be
+// academyRoles (part of the baseline since the 50-season department-choice trial, owner
+// decision, 23 Dec 2026): the club picks the department of the youngster to be
 // generated; the exact role inside it is still drawn by the generator, with its own weights.
 // Departments as in the game's training groups. In order of need:
 //  1. the department with the fewest players for its formation places, when below them;
@@ -767,18 +768,19 @@ function newPlayerFromCanonical(raw,club,numericId,tier){
 // The defaults are the calibration baseline: prize curve B, the transfer market priced
 // with the shared calculator, forced sales for clubs in debt, the C1 contract rules,
 // replacement sales, contract exits, the roster floor of 18, prizes expected in the current
-// division, payable renewals and the eleven-player rule.
+// division, payable renewals, the eleven-player rule and the Academy department choice.
 // Comparison arms: allowUpgrades:false (R4 upgrade rule off), prudentUpgrades:true
 // (three-season cover for upgrades), forcedSales:false (free market; also turns replacement
-// sales and contract exits off), rosterFloor:0 with currentPrizes:false and
-// payableRenewals:false (the baseline before the roster and renewal rules; also turns
-// fieldEleven off), fixedContracts:false with replacementSales:false (the baseline before
-// the contract rules; also turns contract exits and the four later rules off),
-// parachute:true and academyRoles:true (rules under test, see parachutes and DEPARTMENTS),
+// sales and contract exits off), academyRoles:false (the baseline before the department
+// choice), rosterFloor:0 with currentPrizes:false and payableRenewals:false (the baseline
+// before the roster and renewal rules; also turns fieldEleven and academyRoles off),
+// fixedContracts:false with replacementSales:false (the baseline before the contract
+// rules; also turns contract exits and the five later rules off), parachute:true (rule
+// under test, see parachutes),
 // transfers:false (static market, which turns all of these off) and prizes:'C1-split'
 // (former C1-shaped split of the same pools; static market, because transfer prices are
 // measured on curve B).
-export async function runForward(state0,seasons,{onSeason,allowUpgrades=true,prudentUpgrades=false,prizes='B',transfers=prizes==='B',forcedSales=transfers,replacementSales=forcedSales,fixedContracts=transfers,contractExits=forcedSales&&fixedContracts,rosterFloor=fixedContracts?18:0,currentPrizes=fixedContracts,parachute=false,payableRenewals=fixedContracts,fieldEleven=rosterFloor>0,academyRoles=false}={}){
+export async function runForward(state0,seasons,{onSeason,allowUpgrades=true,prudentUpgrades=false,prizes='B',transfers=prizes==='B',forcedSales=transfers,replacementSales=forcedSales,fixedContracts=transfers,contractExits=forcedSales&&fixedContracts,rosterFloor=fixedContracts?18:0,currentPrizes=fixedContracts,parachute=false,payableRenewals=fixedContracts,fieldEleven=rosterFloor>0,academyRoles=payableRenewals}={}){
  if(fieldEleven&&!rosterFloor)throw Error('the eleven-player rule needs the roster floor');
  if(payableRenewals&&!fixedContracts)throw Error('payable renewals need the contract rules');
  if(rosterFloor&&!fixedContracts)throw Error('the roster floor needs the contract rules');
