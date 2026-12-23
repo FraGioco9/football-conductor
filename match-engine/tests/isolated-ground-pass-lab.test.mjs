@@ -607,11 +607,14 @@ test('F1-B7 collective and full-field lead candidates preserve exact original de
  const cases=[
   // ME01-F step 2 (#1112): real tackles moved the natural lead passes; these
   // are the ones the unmodified policy plays now.
-  {id:'duel-3v3',side:'away',variantIndex:15,full:false,lead:{tick:89,actor:'away-9',recipient:'away-11'}},
-  // Step 4: a struck ball no longer keeps its arrival spin (home V10 before).
-  {id:'full-field-native',side:'away',variantIndex:16,full:true,lead:{tick:533,actor:'home-10',recipient:'home-9'}}
+  {id:'duel-3v3',side:'away',variantIndex:15,full:false,expected:[{tick:89,actor:'away-9',recipient:'away-11'}]},
+  // Step 5: goalkeepers parry the opening shots, so the full-field games
+  // changed (away V16 before). Here a first lead goes unreceived and the
+  // second one is completed: every lead is listed, only the last is received.
+  {id:'full-field-native',side:'home',variantIndex:13,full:true,expected:[
+   {tick:228,actor:'away-4',recipient:'away-11'},{tick:308,actor:'away-5',recipient:'away-10'}]}
  ];
- for(const {id,side,variantIndex,full,lead} of cases){
+ for(const {id,side,variantIndex,full,expected} of cases){
   const lab=full?
    createNativeFullFieldSession(R,{side,variantIndex,groundLeadEnabled:true}):
    createControlledActionLab(R,id,{shotSide:side,variantIndex,bodyGuardEnabled:true,
@@ -679,23 +682,24 @@ test('F1-B7 collective and full-field lead candidates preserve exact original de
     firstApproach:approaches[0]??null,receptions,leadReceptionCount:linked.length};
    console.log('F1_B_COLLECTIVE_LEAD_PROVENANCE '+JSON.stringify(row));
    rows.push(row);
-   assert.equal(leads.length,1,JSON.stringify(row));
-   assert.deepEqual(leads[0],lead);
+   assert.deepEqual(leads,expected,JSON.stringify(row));
+   const lead=leads.at(-1);
    assert.ok(approaches.length>=1,JSON.stringify(row));
-   assert.ok(approaches.every(p=>p.deliveryTick===leads[0].tick&&
-    p.actor===leads[0].actor&&p.recipient===leads[0].recipient),JSON.stringify(row));
+   assert.ok(approaches.every(p=>leads.some(l=>p.deliveryTick===l.tick&&
+    p.actor===l.actor&&p.recipient===l.recipient)),JSON.stringify(row));
+   assert.ok(approaches.some(p=>p.deliveryTick===lead.tick),JSON.stringify(row));
    assert.equal(linked.length,1,JSON.stringify(row));
    const reception=linked[0];
-   assert.ok(reception.tick>leads[0].tick);
-   assert.equal(reception.originalPassTick,leads[0].tick);
-   assert.equal(reception.originalPassActorId,leads[0].actor);
-   assert.equal(reception.actor,leads[0].recipient);
+   assert.ok(reception.tick>lead.tick);
+   assert.equal(reception.originalPassTick,lead.tick);
+   assert.equal(reception.originalPassActorId,lead.actor);
+   assert.equal(reception.actor,lead.recipient);
    assert.equal(reception.nativeExclusiveShoeStart,true);
    assert.equal(reception.originalRapierBallBody,true);
    assert.equal(reception.officialMatchAction,false);
    assert.equal(reception.officialPossession,false);
-   assert.equal(journal.actions.filter(a=>a.type==='PASS'&&a.actorId===leads[0].actor&&
-    a.occurrenceTick===leads[0].tick).length,1);
+   assert.equal(journal.actions.filter(a=>a.type==='PASS'&&a.actorId===lead.actor&&
+    a.occurrenceTick===lead.tick).length,1);
    assert.equal(journal.actions.filter(a=>a.type==='RECEPTION'&&a.actorId===reception.actor&&
     a.occurrenceTick===reception.tick).length,1);
   }finally{lab.dispose();}

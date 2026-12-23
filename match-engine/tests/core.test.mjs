@@ -242,6 +242,16 @@ test('canonical journal separates contacts, intent, delayed execution and repeat
  assert.throws(()=>r.snapshot(4),/outside/);
 });
 
+test('ME01-F S5 a goalkeeper parry is journalled once and only with native hand evidence',()=>{
+ const keeperId='away-1',hand={tick:1,kind:'parry',actualPhysicsImpulseApplied:true,nativeExclusiveHandStart:true,actualNativeSolverContact:true};
+ const types=highHandAction=>{const r=createCanonicalActionRecorder();
+  r.observe({tick:1,keepers:[{tick:1,keeperId,started:false,contactStarted:true,highHandAction}]});
+  return r.snapshot().actions.map(a=>a.type);};
+ assert.deepEqual(types(hand),['PARRY']);
+ for(const key of ['actualPhysicsImpulseApplied','nativeExclusiveHandStart','actualNativeSolverContact'])
+  assert.deepEqual(types({...hand,[key]:false}),[]);
+});
+
 test('canonical journal deduplicates causal execution, preserves distinct same-tick keeper acts and fails closed on conflict',()=>{
  const r=createCanonicalActionRecorder(),actor='home-10',keeperId='away-1';
  const foot={started:[actor],nativePairedFeet:{[actor]:{started:['right']}}};

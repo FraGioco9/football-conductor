@@ -125,7 +125,7 @@ export function projectPerformedLabActions(frame,ids){
  for(const dive of dives){
  if(dive?.tick===tick&&dive.started)events.push({id:dive.keeperId,kind:dive.plan?.kind==='high-claim'?'high-claim':dive.plan?.kind==='challenge'?'challenge':'dive',label:dive.plan?.kind==='high-claim'?'High claim':dive.plan?.kind==='challenge'?'Challenge':'Dive'});
  if(dive?.tick===tick&&dive.contactStarted)events.push({id:dive.keeperId,kind:'glove-contact',label:'Glove contact'});
- if(dive?.highHandAction?.tick===tick&&dive.highHandAction.kind==='punch'&&dive.highHandAction.actualPhysicsImpulseApplied===true)events.push({id:dive.keeperId,kind:'punch',label:'Punch'});
+ if(dive?.highHandAction?.tick===tick&&['punch','parry'].includes(dive.highHandAction.kind)&&dive.highHandAction.actualPhysicsImpulseApplied===true)events.push({id:dive.keeperId,kind:dive.highHandAction.kind,label:performedActionLabels[dive.highHandAction.kind]});
  if(dive?.catchState?.confirmedTick===tick)events.push({id:dive.keeperId,kind:'catch',label:'Catch'});
  if(dive?.tick===tick&&dive.catchState?.released)events.push({id:dive.keeperId,kind:'grip-lost',label:'Grip lost'});
  const distribution=dive?.distribution;
