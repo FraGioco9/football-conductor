@@ -344,6 +344,53 @@ Engine at `529d0c9`, four seeds, fifty seasons, all complete with the cash, debt
 - Limit: the simulator scores a club on its best eleven players whatever their role, so gaps carry no sporting penalty and better coverage no reward. The sporting value of the rule is not measured here.
 - Checks: with the option off, the 25 seasons match the saved baseline byte for byte on all four seeds. With the department limited to the one originally drawn, 200 of 200 candidates equal those of the canonical generator.
 
+### Why clubs miss a goalkeeper or enter debt (23 Dec 2026)
+
+Analysis of the baseline's fifty seasons, four seeds.
+
+- Missing goalkeeper: 16 spells, 37 of 51,200 club-seasons, none in a club entering debt. The likely cause is a retirement whose place is filled by an outfield free agent: the squad is full, so the Academy youngster never comes.
+- Debt: 718 entries, 1,332M at entry. 576 of them had prizes below the club's own recent average by at least the debt. In 363 the debt would not exist with last season's prize alone, in 61 with last season's wages alone. 360 last one season.
+
+| Debt entries, all seeds | Clubs | Debt at entry (M) |
+|---|---:|---:|
+| Stays in D1 | 228 | 843 |
+| Stays in D2 | 358 | 214 |
+| Promoted | 44 | 175 |
+| Relegated | 88 | 101 |
+
+### Squad planning and spread reserves, fifty seasons (trial)
+
+**Not in the baseline.** Two options, off by default, run together at `bfcfd12` on four seeds for fifty seasons. All runs complete with the cash, debt and issuance checks holding.
+
+- `squadPlanning` (owner's rule): a club forecasts who it will lose next season and covers the gap in time. Losses are retirements, from age and the public retirement curve (the hidden retirement age is never read), and renewals it could not pay. A department is at risk above a 10% chance of falling below its formation places (1/4/3/3). The club then signs a free agent, buys or claims from the Academy, at most one player over its squad target, and, unless forced to sell, keeps the players it needs there. The 10% threshold is an implementation choice, not an approved value.
+- `spreadReserves` (owner's rule): for a renewal of N years, only 1/N of the cash counts as available each season.
+
+| Clubs per season of 256, seasons 11–50 | Baseline | Both rules |
+|---|---:|---:|
+| No goalkeeper | 0.23 | 0 |
+| A department short of its formation places | 3.04 | 1.09 |
+| A formation place nobody can play, even as secondary role | 59.9 | 61.9 |
+| Under 18 players | 21.9 | 23.8 |
+| In debt | 10.3 | 11.7 |
+
+| Economy | Baseline | Both rules |
+|---|---:|---:|
+| Mean debt, seasons 11–50 (M) | 39.9 | 48.8 |
+| Mean debt by seed (M) | 55.9 / 34.7 / 36.7 / 32.3 | 53.6 / 31.9 / 60.4 / 49.1 |
+| Debt at season 50 (M) | 59.9 | 81.8 |
+| Debt entries, all seeds | 718 | 796 |
+| Relegated clubs entering debt, all seeds (of 4,704) | 88 | 137 |
+| Relegated clubs entering debt by seed | 22 / 17 / 28 / 21 | 39 / 31 / 35 / 32 |
+| Mean suitability, seasons 11–50 | 73.09 | 73.08 |
+| Cash at season 50 (M) | 9,612 | 9,640 |
+
+Seed order: 52841542, 3943702941, 1268400334, 1100082976.
+
+- Coverage works: no club is ever without a goalkeeper, and short departments fall by about two thirds. Planning led to 1,426 free-agent signings and 1,256 purchases in all.
+- Debt does not improve. The mean is higher on two seeds and slightly lower on two, so no clear effect on the total. Relegated clubs entering debt rise on all four seeds, which looks systematic.
+- The two rules ran together, so the rise cannot be assigned to either. Separate runs are needed.
+- Checks: with both options off, eight seasons on seeds 52841542 and 1100082976 match the baseline byte for byte.
+
 ## Open points for Phase C
 
 - With the current baseline:
