@@ -651,16 +651,19 @@ test('UME-06A/B full field native 22-player deterministic replay from midfield a
 });
 // #962 ME02-A1: use the already observed symmetric native variant 3
 // exit (tick 538 on both sides), not a manufactured out-of-play frame.
+// ME01-F step 4 (#1112): V3 leaves for its first throw-in on these ticks
+// (538 on both sides before struck balls stopped keeping their arrival spin).
+const ME02_A1_LAST_TICK_THROWS=Object.freeze([['home',485],['away',499]]);
 test('ME02-A1 boundary on the last first-half live tick retains original restart before period placement',{timeout:120000},async()=>{
  const R=await initializeRapier(rapier);
- for(const side of ['home','away']){
-  const session=createNativeFullFieldSession(R,{side,variantIndex:3,researchHalfTicks:538});
+ for(const [side,halfTicks] of ME02_A1_LAST_TICK_THROWS){
+  const session=createNativeFullFieldSession(R,{side,variantIndex:3,researchHalfTicks:halfTicks});
   try{
-   for(let n=1;n<538;n++){
+   for(let n=1;n<halfTicks;n++){
     const f=session.step();assert.equal(f.playedTicks,n);assert.equal(f.phase,'first-half');
    }
    const out=session.step();
-   assert.equal(out.playedTicks,538);assert.equal(out.tick,538);
+   assert.equal(out.playedTicks,halfTicks);assert.equal(out.tick,halfTicks);
    assert.equal(out.phase,'dead-ball-awaiting-native-restart');
    assert.equal(out.pendingRestart.type,'throw-in');assert.equal(out.pendingRestart.ready,true);
    assert.equal(out.timeline.outstandingDeadBall,true);
@@ -668,13 +671,13 @@ test('ME02-A1 boundary on the last first-half live tick retains original restart
    assert.throws(()=>session.step(),/paused pending authenticated restart/);
    const placed=session.placeRestart();
    assert.equal(placed.timeline.nativeRestartAwaitingTake,true);
-   assert.equal(placed.playedTicks,538);assert.equal(placed.tick,538);
+   assert.equal(placed.playedTicks,halfTicks);assert.equal(placed.tick,halfTicks);
    assert.throws(()=>session.placeSecondHalf(),/exact half-time/);
    assert.throws(()=>session.placeRestart(),/verified ready boundary ticket/);
    let taken=null;
    for(let n=1;n<=1800;n++){
     const f=session.advanceRestart();
-    assert.equal(f.playedTicks,538);assert.equal(f.tick,538+n);
+    assert.equal(f.playedTicks,halfTicks);assert.equal(f.tick,halfTicks+n);
     assert.equal(f.clock.pausedPhysicsTicks,n);
     if(f.restartTake?.tick===f.tick){taken=f;break;}
     assert.equal(f.timeline.nativeRestartAwaitingTake,true);
@@ -688,7 +691,7 @@ test('ME02-A1 boundary on the last first-half live tick retains original restart
    assert.throws(()=>session.step(),/paused pending authenticated restart/);
    assert.throws(()=>session.advanceRestart(),/Native restart requires/);
    const half=session.placeSecondHalf();
-   assert.equal(half.tick,taken.tick);assert.equal(half.playedTicks,538);
+   assert.equal(half.tick,taken.tick);assert.equal(half.playedTicks,halfTicks);
    assert.equal(half.timeline.nativeHalfAwaitingTake,true);
    assert.equal(half.physicalRestart.periodRestart,'second-half');
    assert.throws(()=>session.placeSecondHalf(),/exact half-time/);
@@ -701,8 +704,8 @@ test('ME02-A1 boundary on the last first-half live tick retains original restart
 // crossing. If a real ready boundary occurs, use its original ticket only.
 test('ME02-A1 P7 native second-half boundary observation and bounded terminal hold',{timeout:180000},async()=>{
  const R=await initializeRapier(rapier),reports=[];
- for(const side of ['home','away']){
-  const halfTicks=538,session=createNativeFullFieldSession(R,{side,variantIndex:3,researchHalfTicks:halfTicks});
+ for(const [side,halfTicks] of ME02_A1_LAST_TICK_THROWS){
+  const session=createNativeFullFieldSession(R,{side,variantIndex:3,researchHalfTicks:halfTicks});
   const boundaries=[],takes=[];
   let paused=0,stop=null,halfTake=null,terminalCrossing=null;
   function gateHeld(f){
@@ -884,7 +887,7 @@ test('ME01-F teammates in contact on the way to a kickoff never block it for goo
  }
 });
 test('ME02-A1 P8 direct native core closes restart placement at bounded full-time',{timeout:120000},async()=>{
- const R=await initializeRapier(rapier),side='home',variantIndex=10,halfTicks=1479,id='full-field-native';
+ const R=await initializeRapier(rapier),side='home',variantIndex=27,halfTicks=1635,id='full-field-native';
  const fixture=smallSidedSetup(id,side,INITIAL_PLAYERS,{variantIndex});
  const engine=createEngine(R,fixture.ball,{
   diagnosticSmallSidedSituation:id,diagnosticSmallSidedSide:side,diagnosticSmallSidedVariantIndex:variantIndex,
@@ -971,22 +974,22 @@ test('ME02-A1 P8 direct native core closes restart placement at bounded full-tim
 // the SAME session after those takes. P3 measured V2 two-take chains and
 // P5 measured V3 two-take chains with genuine same-actor touch recovery.
 // Preserve those measured positive fixtures, not arbitrary future exits.
-// ME01-F step 2 (#1112): defenders who really tackle changed the measured
-// games again. The same contracts are locked on the witnesses of the new
-// ones: home V3 has the contested aerial followed by a genuine recovery,
-// away V22 the same-actor lower-leg and shoe identity at its first boundary
-// (home V11 before shouldered players kept running), and the other two away
-// games chain goal-kick, corner and throw-in.
+// ME01-F step 4 (#1112): struck balls no longer keep their arrival spin, so
+// the measured games changed again. The same contracts are locked on the new
+// witnesses: away V8 has the contested aerial followed by a genuine recovery
+// before its throw-in (home V3 before), away V24 the same-actor lower-leg and
+// shoe identity at its first boundary, now a goal (away V22 before), and the
+// other two away games still chain goal-kick, corner and throw-in.
 const ME02_A1_CASES=Object.freeze([
- {side:'home',variantIndex:3,kinds:['throw-in','throw-in'],teams:['home','home'],contestedAt:1},
- {side:'away',variantIndex:22,kinds:['throw-in','throw-in'],teams:['home','away'],multiSurfaceAt:0},
+ {side:'away',variantIndex:8,kinds:['throw-in','corner'],teams:['home','home'],contestedAt:0,budget:3600},
+ {side:'away',variantIndex:24,kinds:['kickoff'],teams:['home'],multiSurfaceAt:0},
  {side:'away',variantIndex:14,kinds:['throw-in','goal-kick','corner','throw-in']},
  {side:'away',variantIndex:15,kinds:['goal-kick','corner','throw-in']}]);
 test('ME02-A1 consecutive native restart observation keeps clocks and ticket provenance',{timeout:180000},async()=>{
  const R=await initializeRapier(rapier);
  const reports=[];
- for(const {side,variantIndex,kinds,multiSurfaceAt,contestedAt} of ME02_A1_CASES){
-  const session=createNativeFullFieldSession(R,{side,variantIndex,researchHalfTicks:1801});
+ for(const {side,variantIndex,kinds,multiSurfaceAt,contestedAt,budget=1800} of ME02_A1_CASES){
+  const session=createNativeFullFieldSession(R,{side,variantIndex,researchHalfTicks:budget+1});
   const chain=[],touchTransitions=[];
   function recordTouchTransition(before,after){
    if(before.referee.lastVerifiedTouch===after.referee.lastVerifiedTouch)return;
@@ -1001,7 +1004,7 @@ test('ME02-A1 consecutive native restart observation keeps clocks and ticket pro
   }
   let paused=0,stop='live-budget',previousEventTick=0,blocked=null;
   try{
-   while(session.snapshot().playedTicks<1800&&chain.length<kinds.length){
+   while(session.snapshot().playedTicks<budget&&chain.length<kinds.length){
     const previous=session.snapshot(),f=session.step();
     recordTouchTransition(previous,f);
     assert.equal(f.tick,previous.tick+1);
@@ -1047,7 +1050,7 @@ test('ME02-A1 consecutive native restart observation keeps clocks and ticket pro
       assert.ok(contested.every(t=>t.current===null),'opposing actors must never receive arbitrary attribution');
      }
      assert.equal(verified.team,'away');
-     assert.equal(event.restart.type,'throw-in');
+     assert.equal(event.restart.type,kinds[chain.length]);
      assert.equal(event.restart.team,'home');
      assert.equal(event.restart.ready,true);
      console.log('ME02_A1_P6_RECOVERY '+JSON.stringify({side,variantIndex,conflictTicks:contested.map(t=>t.tick),

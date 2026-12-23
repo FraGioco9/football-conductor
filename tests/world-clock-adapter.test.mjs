@@ -73,3 +73,19 @@ test('NAV-PERSIST-01 shared clock loaded before Calendar resolves the late model
  assert.equal(state.unavailable(state.beginRead()),true);
  assert.equal(observed.join(','),'ready,unavailable');
 });
+
+test('DEBUG-SEASONS-06: top-bar shared world reads seasons 5/6 without falling back to season 1',()=>{
+ const source=readFileSync(new URL('../assets/world-clock-adapter.js',import.meta.url),'utf8');
+ const values=new Map([['football-conductor:standings-dev-season','5'],['football-conductor:calendar-dev-world-day','54']]);
+ const listeners=new Map(),window={document:{},fcDevPreviewMode:true,fcDebugEnabled:true,addEventListener:(name,fn)=>listeners.set(name,fn)};
+ const document={documentElement:{dataset:{}}};
+ runInNewContext(source,{window,sessionStorage:{getItem:key=>values.get(key)??null}});
+ let shown;window.fcWorldClockAdapter.mountWorldState({window,document,onChange:()=>{shown=window.fcWorldState.get().current}});
+ assert.equal(shown.season,5);assert.equal(shown.day,54);
+ values.set('football-conductor:standings-dev-season','6');listeners.get('fc:dev-progress-change')();
+ assert.equal(shown.season,6);assert.equal(shown.day,54);
+ values.set('football-conductor:standings-dev-season','7');listeners.get('fc:dev-progress-change')();
+ assert.equal(shown.season,1,'Out-of-range debug seasons still fail closed');
+ values.set('football-conductor:standings-dev-season','0');listeners.get('fc:dev-progress-change')();
+ assert.equal(shown.season,0);assert.equal(shown.day,0);
+});

@@ -10,6 +10,7 @@ import {STAGED_BALLS,stageWideCross} from './fixtures/staged-lineups.mjs';
 import {initializeRapier,createEngine,normalizeScenario} from '../src/core.mjs';
 import {LAB_SHOT_PROFILES,selectLabShotTarget} from '../src/lab-shot-calibration.mjs';
 import {createControlledActionLab} from '../src/action-labs.mjs';
+import {FIRST_TIME_STRIKE_REACH_M,planFirstTimeStrikeStance} from '../src/native-delivery-movement.mjs';
 import {calculateLowCrossReceivingCushion,M25_CROSS_CUSHION_MAX_IMPULSE_NS,
  calculateLowCrossSpinCushion,M25_CROSS_MAX_ANGULAR_IMPULSE_NMS,
  calculateOrientedReceivingCushion,CURRENT_LAB_DYNAMICS_VERSION}
@@ -303,7 +304,12 @@ test('SHOT-02 distinct native shot profiles on mirrored empty-goal starts',{time
      assert.deepEqual(frame.starts,[side+'-10']);
      assert.equal(frame.action.labShotCalibration.profile,profile);
      assert.ok(Math.hypot(...Object.values(frame.action.impulseNs))<=13+1e-8);
-     assert.equal(Boolean(frame.action.labShotSpin),['low','curled','tap-in'].includes(profile));
+     // ME01-F step 4 (#1112): every strike now governs the spin of the ball.
+     // Only a ground shot rolls and only a curled shot turns sideways.
+     const spin=frame.action.labShotCalibration.targetAngularVelocity;
+     assert.equal(frame.action.labShotSpin?.nativeContactOnly,true);
+     if(['power','placed','chip'].includes(profile))assert.deepEqual(spin,{x:0,y:0,z:0});
+     else assert.ok(Math.hypot(spin.x,spin.y,spin.z)>1);
     }
     if(frame.shotSoloAudit.crossing)break;
    }
@@ -439,11 +445,28 @@ test('SHOT-04 safe goal-mouth ranking: nearest tap-in, varied corners, live defe
  }
 });
 
+test('SHOT-05 first-time stance is one short step read from the live ball line',()=>{
+ const player={x:0,y:0,facingRad:0};
+ for(const sign of [1,-1]){
+  // The ball crosses 0.52 m ahead: step forward until the shoe reaches it.
+  const near=planFirstTimeStrikeStance(player,{x:0.52,y:-sign},{x:0,y:4*sign});
+  assert.ok(Math.abs(near.x-(0.52-FIRST_TIME_STRIKE_REACH_M))<1e-9);
+  assert.ok(Math.abs(near.y)<1e-9);
+ }
+ const stays=(ball,velocity)=>assert.deepEqual(planFirstTimeStrikeStance(player,ball,velocity),{x:0,y:0});
+ stays({x:0.52,y:-1},{x:0,y:-4}); // rolling away
+ stays({x:0.52,y:-1},{x:0,y:0.2}); // practically still
+ stays({x:3,y:0.05},{x:-4,y:0}); // straight along the heading
+ stays({x:1.5,y:-1},{x:0,y:4}); // farther than one short step
+ stays({x:-0.5,y:-1},{x:0,y:4}); // behind the player
+ stays({x:0.52,y:-9},{x:0,y:4}); // still too far away in time
+ assert.throws(()=>planFirstTimeStrikeStance(player,{x:NaN,y:0},{x:0,y:4}),TypeError);
+});
+
 test('SHOT-05 first-time ground deliveries use real incoming momentum and one native strike',{timeout:120000},async()=>{
  const R=await initializeRapier(rapier),rows=[];
  for(const profile of LAB_SHOT_PROFILES)for(const side of ['home','away']){
-  const variants=profile==='tap-in'?Array.from({length:30},(_,i)=>i):[0,7,14,21,28,29];
-  for(const variantIndex of variants){
+  for(let variantIndex=0;variantIndex<30;variantIndex++){
    const lab=createControlledActionLab(R,'shot-solo',{shotSide:side,variantIndex,shotProfile:profile,firstTimeShot:true});
    try{
     let frame=lab.snapshot(),count=0,firstContactTick=null,prior=frame.ball;
@@ -505,11 +528,13 @@ test('SHOT-05 first-time ground deliveries use real incoming momentum and one na
   }
  }
  // No fake goal guarantee: bounded impulse may miss on a difficult arrival.
- // Nevertheless each profile must physically score from most easy empty-goal
- // samples. All actual misses remain observable in the reported matrix.
+ // Nevertheless each profile must physically score from at least 57 of the 60
+ // empty-goal starts (ME01-F step 4, #1112). All actual misses remain
+ // observable in the reported matrix.
  for(const profile of LAB_SHOT_PROFILES){
   const subset=rows.filter(row=>row.profile===profile);
-  assert.ok(subset.filter(row=>row.crossing?.goal).length>=Math.ceil(subset.length*0.75),profile+' '+JSON.stringify(subset));
+  assert.equal(subset.length,60);
+  assert.ok(subset.filter(row=>row.crossing?.goal).length>=57,profile+' '+JSON.stringify(subset));
  }
  assert.throws(()=>createControlledActionLab(R,'pass-pair',{firstTimeShot:true}),TypeError);
  assert.throws(()=>createControlledActionLab(R,'shot-solo',{firstTimeShot:'yes'}),TypeError);

@@ -55,3 +55,12 @@ test('A04-08: DEV module not published or imported by public browser runtime',()
  const s=readFileSync(new URL('../tools/dev-fictional-provider.mjs',import.meta.url),'utf8');
  assert.doesNotMatch(s,/\b(?:fetch|document|sessionStorage|localStorage)\s*[.(]/);
 });
+
+test('DEBUG-SEASONS-06: fictional provider accepts both supported late seasons and refuses Season 7',async()=>{
+ for(const season of [5,6]){
+  const {provider,progress}=setup({loadSeason:async()=>({...record(),season})});progress.debugSeason=season;
+  const result=await provider.read(request({selectedSeason:season}));assert.equal(result.status,'partial');assert.equal(result.data.season,season);
+ }
+ const {provider,progress,calls}=setup();progress.debugSeason=7;
+ assert.equal((await provider.read(request())).reason,'disabled');assert.equal(calls(),0);
+});

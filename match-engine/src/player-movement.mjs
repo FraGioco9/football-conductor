@@ -1,5 +1,5 @@
 import {attackDirection,validateAttackPolarity,nativeHalfFormationReady,nativeOpeningFormationReady,nativeCarryBodyMaxX} from './match-directions.mjs';
-import {observeNativeDeliveryMovement} from './native-delivery-movement.mjs';
+import {observeNativeDeliveryMovement,planFirstTimeStrikeStance} from './native-delivery-movement.mjs';
 import {selectNativeMovementReceiptKind,resolveNativeCarryReceiptPhase} from './native-movement-receipts.mjs';
 import {planNativeFootballMovement,resolveNativeCollectiveKeeperIntent} from './native-team-movement.mjs';
 import {nativeShieldingWaypointWitness,resolveNativeDuelPriorityIntent,resolveNativeDuelChaseIntent,planNativeOpposedCarryMotion,resolveDuelActors,resolveNativeDuelActors,isDuelGettingUp,planShoulderBalanceRecovery,isShoulderCollecting,isSlideCollecting,routeDuelAroundOpponent,planDuelRecoveryApproach,planLooseDuelApproaches,planDuelPostContactAlignment,planDribbleContactRelease,dribbleReleaseApproach,planNativeDefensiveIntervention,isNativeRecoveryLocked} from './isolated-dribble-touches.mjs';
@@ -2312,6 +2312,7 @@ export function createPlayerMovement(options={},sessionBinding=undefined,evidenc
   const perception=smallActive?observeActiveMovementParticipants(players,smallActive):null;
   const nativeApproaches=modernBehavior||options.researchCollectiveApproaches===true?planNativeFootballMovement(perception.outfield,{...ball,z:ballPosition.z},realBallVelocity??{x:0,y:0},collectiveControl,perception.goalkeepers,attackPolarity):null;
   const collectiveApproaches=options.researchCollectiveApproaches===true?nativeApproaches:null;
+  const firstTimeStrikers=new Set();
   const {plans:nativeDeliveryPlans,facing:groundReceivingFacing}=observeNativeDeliveryMovement({
    perception,collective:!!collectiveApproaches,sharedControl:modernBehavior,collectiveControl,priorGroundLeadDelivery,
    tick,ball,ballPosition,realBallVelocity,defensiveMask,aerialSurfaces,crossSurface,
@@ -2535,7 +2536,8 @@ export function createPlayerMovement(options={},sessionBinding=undefined,evidenc
      blockPhase:blockState?.phase,interceptionPhase:interceptionState?.phase,
      defensiveKind:defensiveDecision?.kind,blockTarget:blockApproach?.target,
      interceptionTarget:duelInterception?.target,
-     recover:()=>planDuelRecoveryApproach(p,ball,realBallVelocity)}));
+     recover:()=>planDuelRecoveryApproach(p,ball,realBallVelocity),
+     strikeStance:()=>{firstTimeStrikers.add(p.id);return planFirstTimeStrikeStance(p,ball,realBallVelocity??{x:0,y:0});}}));
     if(requestedDestination!==null)return requestedDestination;
     const keeperContext={control:collectiveControl,players,activeIds:smallActive,
      ball,ballPosition,velocity:realBallVelocity,attackPolarity,baseline:goalkeeperPosition,allowedFundamentals:defensiveMask};
@@ -2772,7 +2774,7 @@ export function createPlayerMovement(options={},sessionBinding=undefined,evidenc
      ((pacedCarry(p.id)?.cycle?.rearRecovery===true||
        pacedCarry(p.id)?.cycle?.faceBall===true||
        pacedCarry(p.id)?.cycle?.turnContactHandoff===true)&&duelBallGap>.12||
-       faceIncomingGroundBall||faceDuelBall)?'ball':'velocity';
+       faceIncomingGroundBall||faceDuelBall)?'ball':firstTimeStrikers.has(p.id)?'hold':'velocity';
     const wantedFacing=advanceContextPlayerOrientation(p,ball,PLAYER_KINEMATIC_LIMITS,facingIntent);
     if(shoe){
     const facing=projectNativeShoeBodyFacing(

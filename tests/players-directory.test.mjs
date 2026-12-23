@@ -205,7 +205,7 @@ test('Players receives the shared protected Debug Settings widget without publis
  const client=read('tools/dev-standings-preview-client.mjs');
  const artifact=read('tools/dev-preview-artifact.mjs');
  assert.doesNotMatch(html,/src="\/__f[ac]_dev__\/debug-settings\.mjs"/,'public page must not directly load private Debug');
- assert.match(local,/\['dashboard\/index\.html','settings\/index\.html','clubs\/index\.html','players\/index\.html','competitions\/index\.html'\]/);
+ assert.match(local,/\['dashboard\/index\.html','settings\/index\.html','clubs\/index\.html','players\/index\.html','competitions\/index\.html','transfers\/index\.html','inbox\/index\.html','account\/index\.html','profile\/_shared\/index\.html'\]/);
  assert.match(client,/const sharedPath=.*players/);
  assert.match(client,/createDebugWidget\(\{page:validPath\?"standings":clubPath\?"clubs":/);
  assert.match(artifact,/admin\|competitions\|clubs\|players/);

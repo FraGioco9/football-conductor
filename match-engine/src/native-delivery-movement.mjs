@@ -66,6 +66,28 @@ export function observeNativeDeliveryMovement({perception,collective=false,share
 }
 
 
+// Distance kept between the player and the line of the incoming ball, so
+// that the striking shoe meets the ball before the standing leg or the body.
+export const FIRST_TIME_STRIKE_REACH_M=0.37;
+const FIRST_TIME_MAX_STEP_M=0.35,FIRST_TIME_HORIZON_S=1.2,FIRST_TIME_SETTLED_M=0.01;
+// Read the live ball line and return the standing point for a first-time
+// strike: a short step along the current heading. When the ball is not
+// arriving in front of the player, the player simply stays where they are.
+export function planFirstTimeStrikeStance(player,ball,velocity){
+ if(![player?.x,player?.y,player?.facingRad,ball?.x,ball?.y,velocity?.x,velocity?.y].every(Number.isFinite))
+  throw new TypeError('Finite first-time striker and live ball required');
+ const stay=Object.freeze({x:player.x,y:player.y});
+ const hx=Math.cos(player.facingRad),hy=Math.sin(player.facingRad);
+ const dx=ball.x-player.x,dy=ball.y-player.y,speed=Math.hypot(velocity.x,velocity.y);
+ const cross=velocity.x*hy-velocity.y*hx;
+ // A ball rolling almost along the heading never crosses in front.
+ if(speed<0.5||velocity.x*dx+velocity.y*dy>=0||Math.abs(cross)<speed*0.25)return stay;
+ const timeS=(dy*hx-dx*hy)/cross,ahead=(velocity.x*dy-velocity.y*dx)/cross;
+ const step=ahead-FIRST_TIME_STRIKE_REACH_M;
+ if(timeS<0||timeS>FIRST_TIME_HORIZON_S||ahead<0||Math.abs(step)<FIRST_TIME_SETTLED_M||Math.abs(step)>FIRST_TIME_MAX_STEP_M)return stay;
+ return Object.freeze({x:player.x+step*hx,y:player.y+step*hy});
+}
+
 /** A bounded destination request compiled once from initial actor and
  * exercise intent. It cannot grant an action or change physical state. */
 export function createNativeDeliveryRequestProvider(request=null){
@@ -80,9 +102,9 @@ export function createNativeDeliveryRequestProvider(request=null){
  const destination=target=>Object.freeze({kind:'destination',target});
  const start=destination(startTarget),run=movingReceiver?destination(movingReceiver.target):null;
  return (player,{released=false,deliveryPending=true,liveDelivery=null,liveCarry=null,blockPhase,interceptionPhase,
-  defensiveKind,blockTarget,interceptionTarget,recover}={})=>{
+  defensiveKind,blockTarget,interceptionTarget,recover,strikeStance}={})=>{
   if(mode==='uncontested'){
-   if(firstTime)return holdBase;
+   if(firstTime)return player.id===actorId&&strikeStance?destination(strikeStance()):holdBase;
    if((liveGroundReception&&liveDelivery?.kind==='ground-receive-approach')||
       (liveAerialReception&&liveDelivery?.kind==='aerial-approach'))return destination(liveDelivery.plan.target);
    if(movingReceiver&&player.id===movingReceiver.receiverId){

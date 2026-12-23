@@ -60,12 +60,12 @@ test('career team records use final league tier, match margin and cumulative tot
 test('season leaders retain ties, career leaders combine spells under the frozen player ID',()=>{
  const season=records.select(snapshot.seasons,'season').players;
  assert.deepEqual(season.map(p=>p.value),[10,6,3,9,4,null]);
- assert.deepEqual(get(season,'playerGoals').sources.map(p=>[p.id,p.season]),[[1,1],[2,2]]);
+ assert.deepEqual(get(season,'playerGoals').sources.map(p=>[p.id,p.season]),[[2,2],[1,1]]);
  const career=records.select(snapshot.seasons,'verified').players;
  assert.deepEqual(career.map(p=>p.value),[14,7,3,10,4,null]);
- assert.match(render(),/href="\/players\/1"/);
+ assert.match(render(),/href="\/players\/2"/);
  assert.match(render(),/aria-haspopup="dialog" data-club-record-detail="playerGoals"[^>]*>\+1<\/button>/);
- assert.match(render(),/data-club-record-portrait="1"/);
+ assert.match(render(),/data-club-record-portrait="2"/);
  assert.equal(records.playerHolders([{id:1,name:'One',season:1},{id:1,name:'One',season:2}], 'IT-17')[0].clubs.length,2);
 });
 test('incomplete player and fixture coverage cannot produce a partial historical record',()=>{
@@ -219,4 +219,42 @@ test('Club Records period switches are local and do not write URL history',()=>{
  assert.match(model,/recordsUI\.render\(\{selected,historySnapshot,language:lang,recordPeriod,ordinal,index\}\)/);
  assert.doesNotMatch(firstPaint,/params\.get\('scope'\)/);
  assert.match(render({search:'?scope=all-time'}),/data-record-period="season"/,'old query no longer drives selection');
+});
+
+ test('RECORDS-LATEST-01: club records show the newest tied season without discarding history',()=>{
+ const makeSeason=(season,goals,against,playerGoals)=>({...first,season,
+  memberships:[{...first.memberships[0],stats:team(18,goals,1,goals-against),leagueGoalsAgainst:against}],
+  players:[{...first.players[0],goals:playerGoals}]});
+ const seasons=[makeSeason(10,70,10,8),makeSeason(9,70,10,8),makeSeason(11,60,15,7),makeSeason(1,70,10,8)];
+ const data=records.select(seasons,'season');
+ for(const metric of ['goals','fewest'])assert.deepEqual(get(data.records,metric).sources.map(s=>s.season),[10,9,1]);
+ assert.deepEqual(get(data.players,'playerGoals').sources.map(s=>s.season),[10,9,1]);
+ const markup=render({historySnapshot:{...snapshot,world:{seasonNumber:11},seasons}});
+ const card=key=>markup.split('<article ').find(part=>part.includes('data-record-label="'+key+'"'));
+ for(const metric of ['goals','fewest','playerGoals']){
+  assert.match(card(metric),/>Season 10<\/a>/);
+  assert.doesNotMatch(card(metric),/>Season (?:1|9|11)<\/a>|club-record-ties|data-club-record-detail/);
+ }
+ const broken=records.select([...seasons,makeSeason(12,75,8,9)],'season');
+ assert.equal(get(broken.records,'goals').sources[0].season,12);
+ assert.equal(get(broken.records,'fewest').sources[0].season,12);
+ assert.equal(get(broken.players,'playerGoals').sources[0].season,12);
+ assert.equal(get(records.select([],'season').records,'goals').value,null);
+ });
+
+test('RECORDS-LATEST-01: biggest win renders only the most recent equal-margin match, including within a season',()=>{
+ const s1={...first,season:1,matches:[{matchId:101,scored:5,conceded:0,opponent:'IT-2'}]};
+ const s3={...first,season:3,matches:[{matchId:301,scored:5,conceded:0,opponent:'IT-2'},{matchId:'302',scored:6,conceded:1,opponent:'IT-3'}]};
+ const s5={...first,season:5,matches:[{matchId:501,scored:4,conceded:0,opponent:'IT-4'}]};
+ const seasons=[s5,s1,s3];
+ const result=get(records.select(seasons,'verified').records,'largest');
+ assert.equal(result.value,5);assert.deepEqual(result.sources.map(m=>m.matchId),['302',301,101]);
+ const markup=render({recordPeriod:'verified',historySnapshot:{...snapshot,world:{seasonNumber:5},seasons}});
+ const card=markup.split('<article ').find(part=>part.includes('data-record-label="largest"'));
+ assert.match(card,/href="\/matches\/302">6–1<\/a>/);
+ assert.match(card,/>Season 3<\/a>/);
+ assert.doesNotMatch(card,/href="\/matches\/(?:101|301|501)"|club-record-ties|>Season (?:1|5)<\/a>/);
+ const newRecord={...s5,matches:[{...s5.matches[0],scored:7}]};
+ assert.equal(get(records.select([s1,s3,newRecord],'verified').records,'largest').sources[0].matchId,501);
+ assert.deepEqual(s3.matches.map(m=>m.matchId),[301,'302']);
 });
