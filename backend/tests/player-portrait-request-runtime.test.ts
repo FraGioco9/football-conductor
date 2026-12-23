@@ -47,7 +47,7 @@ beforeEach(async()=>{
 });
 afterEach(()=>vi.unstubAllGlobals());
 
-it('sends the stored appearance once and leaves D1 untouched',async()=>{
+it('sends the stored appearance once and releases the handoff lock',async()=>{
  const playerId=await player(),before=await profiles();
  const fetched=queue(202,{delivered:true});
  const response=await req('/photo',{playerId});
@@ -72,7 +72,7 @@ it('reports every queue outcome without retrying',async()=>{
  const playerId=await player();
  for(const [status,body,expected,result] of [
   [200,{delivered:false},200,{playerId,state:'not_listening'}],
-  [409,{error:'photo_in_progress'},200,{playerId,state:'in_progress'}],
+  [409,{error:'photo_in_progress'},409,{error:{code:'portrait_in_progress'}}],
   [401,{error:'unauthorized'},503,{error:{code:'portrait_request_unavailable'}}],
   [302,{},503,{error:{code:'portrait_request_unavailable'}}]
  ] as const){
@@ -93,4 +93,35 @@ it('refuses invalid, unknown, unconfigured and Production requests before any ou
  expect(await missing.json()).toMatchObject({error:{code:'portrait_request_not_configured'}});
  expect((await req('/photo',{playerId:1},{PLAYER_MODE:'production'})).status).toBeGreaterThanOrEqual(400);
  expect(fetched).not.toHaveBeenCalled();
+});
+
+it.each([
+ ['approved',7,'portrait_already_exists'],
+ ['approved file with pending profile',44,'portrait_already_exists'],
+ ['busy',7,'portrait_in_progress']
+] as const)('blocks %s before contacting the queue',async(kind,id,code)=>{
+ const playerId=await player(id);
+ if(kind==='approved')await db.prepare("UPDATE player_portrait_profiles SET status='approved',asset_key='assets/players/portraits/7.webp' WHERE player_id=7").run();
+ if(kind==='busy')await db.prepare('UPDATE player_portrait_profiles SET generation_started_at_ms=123 WHERE player_id=7').run();
+ const before=await profiles(),fetched=queue(202,{delivered:true});
+ const response=await req('/photo',{playerId});
+ expect(response.status).toBe(409);
+ expect(await response.json()).toMatchObject({error:{code}});
+ expect(fetched).not.toHaveBeenCalled();
+ expect(await profiles()).toEqual(before);
+});
+
+it('blocks a concurrent submission and releases the reservation on network failure',async()=>{
+ const playerId=await player(),before=await profiles();
+ let second:Response|undefined;
+ const fetchMock=vi.fn().mockRejectedValue(new Error('offline')).mockImplementationOnce(async()=>{
+  second=await req('/photo',{playerId});
+  throw new Error('offline');
+ });
+ vi.stubGlobal('fetch',fetchMock);
+ expect((await req('/photo',{playerId})).status).toBe(503);
+ expect(second?.status).toBe(409);
+ expect(await second?.json()).toMatchObject({error:{code:'portrait_in_progress'}});
+ expect(fetchMock).toHaveBeenCalledTimes(1);
+ expect(await profiles()).toEqual(before);
 });
