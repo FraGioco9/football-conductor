@@ -613,8 +613,10 @@ if(cupPath){
 }
 
 const localProgressionDebug=window.fcDevPreviewMode===true&&window.fcDevPlayerProgression===true;
-const sharedPath=/^\/(?:dashboard|settings|calendar|clubs|players|matches)(?:\/index\.html|\/)?$/.test(location.pathname)||
- /^\/(?:matches|players)\/[1-9]\d*\/?$/.test(location.pathname);
+const sharedPath=/^\/(?:dashboard|settings|calendar|clubs|players|matches|transfers|inbox|account|admin)(?:\/index\.html|\/)?$/.test(location.pathname)||
+ /^\/(?:matches|players)\/[1-9]\d*\/?$/.test(location.pathname)||
+ /^\/profile\/[A-Za-z0-9_]{3,24}\/?$/.test(location.pathname)||
+ /^\/admin\/(?:calendar|players|contracts|licenses|rewards|economy|reset|monitoring|matches|audit|players\/preview)(?:\/index\.html|\/)?$/.test(location.pathname);
 if(validPath||indexPath||clubPath||sharedPath){
  if(debugSeason===0){try{sessionStorage.removeItem(FLAG)}catch{}}
  if(clubPath&&debugEnabled()&&debugSeason>0){try{sessionStorage.setItem(FLAG,'on')}catch{}window.dispatchEvent(new Event('fc:fictional-standings-change'))}
