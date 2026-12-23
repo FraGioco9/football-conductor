@@ -3,7 +3,7 @@ import {addDevelopmentToAppHtml,renderMatchEngineLab,labFirstPaintBootstrap,rend
 import {renderKitsShell} from '../kit-editor/shell.mjs';
 import {KIT_PLAYERS} from '../kit-editor/kit-model.mjs';
 import {readSharedPublicWorld} from './shared-nonproduction-proxy.mjs';
-import {embedCanonicalDebugDatasetAsync} from './dev-match-dataset-build.mjs';
+import {embedCanonicalDebugDatasetAsync,embedDatabaseDebugDatasetAsync} from './dev-match-dataset-build.mjs';
 import {request as httpRequest} from 'node:http';
 import {createRequire} from 'node:module';
 const require=createRequire(import.meta.url);
@@ -279,9 +279,23 @@ async function readPublicWorldForFirstPaint(){
   });
  }catch{return null}
 }
+// The same fixed local Worker and external host as the protected roster proxy.
+async function readDebugSimulationRoster(){
+ if(process.env.FC_ADMIN_API_POOL==='dev-preview'||process.env.FC_ADMIN_API_TARGET?.replace(/\/$/,'')!=='http://127.0.0.1:8787')throw Error('DEV database Worker unavailable');
+ return new Promise((resolve,reject)=>{
+  const req=httpRequest({hostname:'127.0.0.1',port:8787,path:'/api/dev/match-players',method:'GET',timeout:30000,
+   headers:{host:'app.localhost:2000'}},res=>{
+   let size=0;const chunks=[];
+   res.on('data',part=>{size+=part.length;if(size>4*1024*1024)req.destroy(Error('DEV roster too large'));else chunks.push(part);});
+   res.on('end',()=>{try{if(res.statusCode!==200||!res.complete)throw Error('DEV roster unavailable');resolve(JSON.parse(Buffer.concat(chunks).toString('utf8')));}catch(error){reject(error);}});
+   res.on('error',reject);
+  });
+  req.on('timeout',()=>req.destroy(Error('DEV roster timeout')));req.on('error',reject);req.end();
+ });
+}
 // Exported solely to test the server without opening a production or LAN socket.
 export function createPreviewServer({ root = ROOT, subdomains = false, devPreview = true,
-  readInitialWorld = readPublicWorldForFirstPaint } = {}) {
+  readInitialWorld = readPublicWorldForFirstPaint, fixtureDatasetForTests = false } = {}) {
   const sharedBackend=process.env.FC_ADMIN_API_POOL==='dev-preview';
   devPreview=devPreview&&!sharedBackend;
   return createServer(async (req, res) => {
@@ -403,7 +417,14 @@ export function createPreviewServer({ root = ROOT, subdomains = false, devPrevie
           const {DEBUG_PROGRESSION_HISTORY}=await import("./dev-progression-history.mjs");
           body=Buffer.from("export const DEBUG_PROGRESSION_HISTORY="+JSON.stringify(DEBUG_PROGRESSION_HISTORY)+";\n","utf8");
         }else body = await safeFile(HERE, virtual);
-        if(virtual==='dev-standings-preview-data.mjs')body=await embedCanonicalDebugDatasetAsync(body,ROOT);
+        if(virtual==='dev-standings-preview-data.mjs'){
+          if(fixtureDatasetForTests&&isLoopback(remote))body=await embedCanonicalDebugDatasetAsync(body,ROOT);
+          else{
+          if(!isLoopback(remote)||!subdomains||req.headers.host!=='app.localhost:2000')return reject(res,404);
+          try{body=await embedDatabaseDebugDatasetAsync(body,ROOT,await readDebugSimulationRoster());}
+          catch{return reject(res,503);}
+          }
+        }
         if(raw==="/__fc_dev__/navigation-preview.js"){
           const clubs=JSON.parse((await safeFile(root,"data/clubs.json")).toString("utf8"));
           const {catalog:crests}=clubCrestAssets(root);

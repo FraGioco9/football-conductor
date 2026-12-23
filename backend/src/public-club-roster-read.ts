@@ -90,12 +90,12 @@ export async function readDevMatchPlayerSlots(db:Database){
    secondary_positions:[...(stored.secondary_positions??[])],attributes:stored.attributes as Record<string,number>});
   byClub.set(row.club_key,list);names.set(row.id,{name:card.display_name,nationality:card.nationality,portraitApproved:row.portrait_approved===1});
  }
- const slots:Record<string,{id:number;name:string;nationality:string;portraitApproved:boolean}[]>=Object.create(null);
+ const slots:Record<string,(LineupFootballerV1&{name:string;nationality:string;portraitApproved:boolean})[]>=Object.create(null);
  for(const [club,list] of byClub){
   const xi=selectAutomaticXiV1(list);
-  if(xi.starters)slots[club]=xi.starters.map(p=>({id:p.playerId,...names.get(p.playerId)!}));
+  if(xi.starters)slots[club]=xi.starters.map(p=>({...list.find(player=>player.id===p.playerId)!,...names.get(p.playerId)!}));
  }
  await assertOpeningPublished(db);const after=await readWorld(db);
  if(before.generation!==after.generation||before.revision!==after.revision)throw new ApiError(409,'stale_world');
- return {schemaVersion:1,source:'dev-database',generation:before.generation,revision:before.revision,slots};
+ return {schemaVersion:1,source:'dev-database',simulationRosterVersion:1,generation:before.generation,revision:before.revision,slots};
 }

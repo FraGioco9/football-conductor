@@ -447,3 +447,29 @@ test('Database-backed Debug projections retain scores and never expose internal 
  assert.ok(page.items.every(item=>item.performance.playerId===id));
  assert.equal(source.readDatabaseDebugPlayerStats(999,progress,slots),null);
 });
+
+test('live Debug pool uses database IDs and attributes, and never fills an absent XI with fixtures',async()=>{
+ const {databaseDebugRosters}=await import('../tools/dev-match-rosters.mjs');
+ const {simulateDebugMatchRequest}=await import('../tools/dev-match-pool.mjs');
+ const players=roster(5001,83).map(p=>({...p,name:'Database Player '+p.id,nationality:'ITA'}));
+ const snapshot={schemaVersion:1,source:'dev-database',simulationRosterVersion:1,generation:'test',revision:7,slots:{'IT-1':players}};
+ const rosters=databaseDebugRosters(snapshot);
+ assert.deepEqual(rosters.get('IT-1'),players);
+ const request={...base,homeRoster:rosters.get('IT-1'),awayRoster:rosters.get('IT-2')??[],context:contexts[0]};
+ const actual=await simulateDebugMatchRequest(request);
+ assert.deepEqual(actual,await simulateDebugMatch(request));
+ assert.equal(actual.mode,'xi_vs_fallback');
+ assert.deepEqual(actual.playerStatistics.home.players.map(p=>p.playerId).sort((a,b)=>a-b),players.map(p=>p.id));
+ assert.deepEqual(actual.playerStatistics.away.players,[]);
+ const {packOutcome,unpackTimeline,unpackPlayerStatistics,unpackDebugEvents}=await import('../tools/dev-standings-preview-data.mjs');
+ const profiles=Object.fromEntries(players.map(p=>[p.id,[p.name,'IT-1',p.primary_position,p.nationality,'Test club',false]]));
+ const packed=packOutcome(actual,true);
+ assert.deepEqual(unpackTimeline(packed[8],true),actual.recordedTimeline);
+ assert.deepEqual(unpackDebugEvents(packed[7],90,actual.homeGoals,actual.awayGoals,'IT-1','IT-2',profiles,packed[9]),actual.eventSummary);
+ const decoded=unpackPlayerStatistics(packed,'IT-1','IT-2',profiles);
+ assert.deepEqual(decoded.away,actual.playerStatistics.away);
+ assert.deepEqual(decoded.home.players.map(p=>p.playerId),players.map(p=>p.id));
+ await assert.rejects(simulateDebugMatchRequest({...request,awayRoster:undefined}),/Both Debug rosters/);
+ assert.throws(()=>databaseDebugRosters({...snapshot,simulationRosterVersion:undefined}),/Invalid DEV database roster/);
+ assert.throws(()=>databaseDebugRosters({...snapshot,slots:{'IT-1':players.map(p=>({...p,attributes:{}}))}}),/Invalid DEV database footballer/);
+});
