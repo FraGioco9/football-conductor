@@ -516,3 +516,46 @@ seas|players|retire|intake|upgr|meanSuit|wages|paid|academy|totCash|totDebt|inso
 49 | 5732 | 232 | 245 | 54 | 73.391 | 4.577 | 4.450 | 0.535 | 4.335 | 1.667 | 55 | 0.7482
 50 | 5731 | 285 | 284 | 48 | 73.346 | 4.602 | 4.518 | 0.530 | 4.167 | 1.751 | 58 | 0.7676
 ```
+
+## Trial: overlapping domestic prizes (`B-overlap`), fifty seasons (23 Dec 2026)
+
+**Trial only, off by default, not part of the baseline.** The owner asked to explore a smaller gap between the last D1 place and the first D2 place, or an overlap, and chose this split for the trial. The pools stay at 500M and 50M per nation; cups and total issuance (4.88bn) do not change.
+
+| Per nation (M) | Participation | Points | Placement | Exponent |
+|---|---:|---:|---:|---:|
+| D1, baseline curve B | 100 | 125 | 275 | 4 |
+| D1, `B-overlap` | 55 | 125 | 320 | 4 |
+| D2, baseline (C1 split) | 20 | 15 | 15 | 3 |
+| D2, `B-overlap` | 12 | 10 | 28 | 3 |
+
+Run with `runForward(state0,seasons,{prizes:'B-overlap'})` on four seeds, all other rules as in the baseline. The transfer market's prize gains were measured again on this curve with the same paired simulations; the same run gives curve B values within 0.05M of those in the engine. Cash, debt and issuance checks hold in all seasons. Domestic prizes match the split above to within 1 CC (two seeds, two seasons, clubs without cup prizes), and the default run is byte-identical to the baseline (same two seeds, two seasons).
+
+| Seasons 11–50 unless noted, all seeds | Baseline | `B-overlap` |
+|---|---:|---:|
+| Mean domestic prize, 1st D1 (M) | 91.9 | 101.3 |
+| Mean domestic prize, 16th D1 (M) | 9.7 | 7.0 |
+| Mean domestic prize, 1st D2 (M) | 5.9 | 7.9 |
+| Mean domestic prize, 16th D2 (M) | 1.8 | 1.1 |
+| Prizes of a relegated club, before and after (M) | 10.8 → 4.3 | 8.0 → 5.3 |
+| Relegated clubs entering debt, 50 seasons (of 4,704) | 137 | 109 |
+| Relegated clubs entering debt, by seed | 39 / 31 / 35 / 32 | 27 / 31 / 25 / 26 |
+| All debt entries, 50 seasons | 796 | 976 |
+| Clubs in debt per season (of 256) | 11.7 | 18.4 |
+| Clubs in debt per season, by seed | 13.0 / 9.2 / 12.9 / 11.7 | 17.5 / 19.1 / 18.8 / 18.1 |
+| Mean total debt (M) | 48.8 | 74.4 |
+| Mean total debt by seed (M) | 53.6 / 31.9 / 60.4 / 49.1 | 48.7 / 98.2 / 71.5 / 79.2 |
+| D2 places 13–16 in debt | 13.4% | 21.8% |
+| D1 places 9–16 in debt | 4.1% | 6.2% |
+| Clubs under 18 players per season | 23.8 | 33.7 |
+| Mean strength, D1 minus D2 (points) | 10.0 | 10.8 |
+| Mean strength, D2 places 13–16 | 69.9 | 67.4 |
+| Promoted clubs relegated at once | 75% | 70% |
+| Relegated clubs promoted at once | 59% | 64% |
+| Cash held by clubs at season 50 (M) | 9,640 | 11,890 |
+
+Seed order: 52841542, 3943702941, 1268400334, 1100082976.
+
+- The overlap works on prizes: the first D2 place earns more than the last D1 place, and relegation costs about a third of prizes instead of 60%. Relegated clubs enter debt less often on three seeds and equally on the fourth.
+- Debt spreads elsewhere. More clubs are in debt on all four seeds, and total debt is higher on three. New entries come mostly from clubs that stay in their division: 395 to 498 in D2, 224 to 310 in D1.
+- The bottom of D2 weakens: lower prizes, smaller squads, 2.5 points less strength. The strength gap between the divisions grows instead of shrinking.
+- Money concentrates at the top: the first four D1 places hold about 200M each on average, against 159M.
