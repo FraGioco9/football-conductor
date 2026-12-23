@@ -317,7 +317,7 @@ test('PERF-API-657: compact manifest is a required public asset at its canonical
 });
 
 
-test('#733: DEV reuses exactly the 51 owner-approved V4.2 WebPs; Production stays fenced',()=>{
+test('#733: DEV reuses exactly the 261 owner-approved V4.2 WebPs; Production stays fenced',()=>{
  const path='assets/players/portraits/44.webp';
  assert.ok(existsSync(join(repositoryRoot,path)),'accepted DEV WebP exists');
  assert.equal(isAllowlistedPublicPath(path),false,'file existence alone is never approval');
@@ -325,10 +325,22 @@ test('#733: DEV reuses exactly the 51 owner-approved V4.2 WebPs; Production stay
  assert.equal(planPublicFiles(repositoryRoot,{target:'production'}).includes(path),false);
  assert.throws(()=>planPublicFiles(repositoryRoot,{target:'production',portraitReleaseSha256:'0'.repeat(64)}),
   /manifest missing or unsafe/,'DEV approval never authorizes Production');
- const expected=[...Array.from({length:20},(_,i)=>44+i),93,98,141,145,148,190,
-  68,101,132,150,195,204,248,290,366,424,511,585,632,638,711,731,787,868,902,946,1067,1270,1635,1896,2234]
+ const expected=[
+  44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,68,73,74,81,82,86,87,88,93,94,97,98,101,105,110,
+  119,121,124,126,128,132,139,140,141,142,145,146,148,150,151,152,154,155,156,157,163,168,171,178,182,189,190,
+  192,193,195,204,234,248,290,300,330,366,382,413,424,449,491,511,529,565,585,597,632,638,666,687,711,731,764,
+  787,794,840,868,889,902,924,946,991,1043,1067,1096,1111,1169,1196,1270,1318,1326,1408,1459,1556,1635,1670,
+  1687,1705,1748,1896,2025,2055,2071,2167,2210,2234,2276,2322,2348,2428,2457,2495,2530,2549,2591,2604,2633,
+  2653,2675,2707,2739,2751,2784,2815,2831,2857,2879,2918,2935,2945,2985,3014,3036,3054,3093,3116,3142,3151,
+  3187,3194,3231,3255,3285,3294,3338,3353,3380,3411,3419,3457,3470,3496,3531,3557,3587,3602,3621,3663,3670,
+  3707,3741,3745,3781,3818,3840,3867,3887,3900,3930,3965,3972,4001,4037,4056,4084,4115,4447,4501,4642,4760,
+  4803,4862,4876,4913,4940,4957,4971,5000,5041,5046,5087,5117,5123,5168,5188,5208,5239,5265,5291,5308,5337,
+  5348,5389,5404,5438,5464,5478,5501,5530,5556,5580,5609,5634,5660,5677,5695,5736,5765,5772,5806,5824,5865,
+  5887,5906,5926,5967,5987,6010,6037,6054,6071,6101,6119,6155,6186,6209,6227,6247,6283,6317,6329,6344,6390,
+  6408,6439]
   .map(id=>'assets/players/portraits/'+id+'.webp').sort();
  const dev=planPublicFiles(repositoryRoot,{target:'dev-preview'}).filter(p=>p.startsWith('assets/players/portraits/'));
+ assert.equal(expected.length,261);
  assert.deepEqual(dev,expected);
  const root=mkdtempSync(join(tmpdir(),'fc-733-dev-preview-'));
  try {
