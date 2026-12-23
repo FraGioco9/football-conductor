@@ -276,8 +276,8 @@ const cheapest=open=>open.reduce((a,x)=>!a||x.annual<a.annual||x.annual===a.annu
 // Emergency intake (rosterFloor arm, see the market): clubs below `floor` players sign one
 // player per turn, in the market's order, until they reach it or can cover no option.
 // fieldEleven (rule under test): a club under 11 players that can afford no free agent signs
-// the cheapest one, even in debt or beyond its income, until it has 11. It takes its turn with
-// the other clubs in the market (see freeAgents), while cheap players are still there; this
+// the cheapest one, even in debt or beyond its income, until it has 11. These clubs
+// choose before the others in the market (see freeAgents), while cheap players are there; this
 // step only catches clubs still under 11 afterwards. Never an Academy player on credit.
 async function emergencyIntake(state,rosters,floor,seed,prizes,paid,fieldEleven){
  const signings=[],academy=[],short=[];let spend=0n;
@@ -577,9 +577,12 @@ async function transferMarket(state,rosters,target,seed,prizes,{forcedSales=fals
    if(x){forced.add(x.p);eleven++;elevenWages+=x.annual;}
    return x?.p??null;
   };
-  for(let any=true;any;){
+  // With fieldEleven the clubs under 11 players choose first, while cheap players are there.
+  for(let first=fieldEleven,any=true;any||first;){
+   if(!any)first=false;
    any=false;
    for(const b of buyers){
+    if(first&&b.roster.length>=11)continue;
     if(b.gap){ // payableRenewals: refill the formation roles left empty
      const top=ceilingSalary(b.club.status+1),short=role=>(b.roles.get(role)?.length??0)<(ROLE_SLOTS.get(role)??0);
      const p=free.find(p=>request.has(p)&&short(p.primaryRole)&&!(p.rehireBan?.[b.club.id]>=state.season)&&request.get(p).annual<=top&&b.wages+request.get(p).annual<=means(b));
