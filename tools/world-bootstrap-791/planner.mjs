@@ -57,6 +57,7 @@ export function planOpeningPopulation(input){
    const target=Math.max(1,Math.min(90,Math.round(mean+p.sigma*Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v))));
    // Unique stable generator seeds within the manifest; no permanent player IDs.
    const generatorSeed="ob1:"+seed+":"+club.key+":"+String(i+1);
+   // V1 plan field, constant since agents were retired: it keeps digests and identifiers stable.
    slots.push({slotKey,clubKey:club.key,division:club.division,age,primaryPosition:positions[i],primarySuitabilityTarget:target,generatorSeed,representation:"ai"});
   }
  }

@@ -19,7 +19,7 @@ export async function runDailyAdmissionScenario(calibrated:boolean,domainVersion
  await applyD1Migrations(db,bindings.TEST_MIGRATIONS);
  const {world,club,inactive,payload,core,context,rules,training}=await setupDailyProgressionFixture(db,calibrated,domainVersion);
  // F5: compare actual persisted economic terms, not just public display values.
- const economics=async()=>Promise.all(['player_signed_contracts','player_agent_mandates','economic_transactions','payroll_claims'].map(async table=>(await db.prepare('SELECT * FROM '+table+' ORDER BY 1').all()).results));
+ const economics=async()=>Promise.all(['player_signed_contracts','economic_transactions','payroll_claims'].map(async table=>(await db.prepare('SELECT * FROM '+table+' ORDER BY 1').all()).results));
  const economicBefore=await economics();
  const a=await readDailyAdmissionPage(db,world,context,0,2);
  expect(a.boundary.target.day).toBe(8);expect(a.total).toBe(4);expect(a.hasMore).toBe(true);
@@ -196,7 +196,6 @@ export async function runDailyAdmissionScenario(calibrated:boolean,domainVersion
  expect(contracts.players.find(p=>p.id===1)?.attributes).toEqual(canonical.attributes);
  expect(roster.players.map(p=>p.id)).toEqual([1]); // next cutoff is not current affiliation
  expect(detail.contract).toEqual(publicBefore.contract);
- expect(detail.representation).toEqual(publicBefore.representation);
  expect(detail.player.age).toBe(payload.age);
  expect(detail.player.primary_position).toBe(payload.primary_position);
  expect(detail.player.secondary_positions).toEqual(payload.secondary_positions);

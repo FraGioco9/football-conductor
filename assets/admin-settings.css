@@ -281,7 +281,6 @@ html[data-theme="light"] .app-admin-view .admin-contracts-table thead th{backgro
 .app-admin-view .admin-contract-draft[data-draft-state="loading"] [data-contract-draft-salary]::after{inset-inline-start:12px;--contract-skeleton-width:4ch}
 .app-admin-view .admin-contract-draft:is([data-draft-state="loading"],[data-draft-state="preview"]) .admin-contract-draft-terms output,
 .app-admin-view .admin-contract-draft[data-draft-state="loading"] [data-contract-draft-salary]{position:relative;color:transparent}
-.app-admin-view [data-contract-draft-agent]{--contract-skeleton-width:3ch}
 .app-admin-view [data-contract-draft-minimum]{--contract-skeleton-width:5ch}
 .app-admin-view [data-contracts-state="loading"] :is([data-contracts-total],[data-contracts-page]){position:relative;color:transparent}
 .app-admin-view [data-contracts-state="loading"] [data-contracts-total]::after{inset-inline-start:auto;inset-inline-end:0;--contract-skeleton-width:9ch}

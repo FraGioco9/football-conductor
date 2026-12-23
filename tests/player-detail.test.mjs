@@ -1115,13 +1115,14 @@ test('#839 profile response hydrates Contract without a separate request',()=>{
 });
 
 
-test('#839 validates flat public contract and independent representation',()=>{
+test('#839 validates flat public contract and tolerates a legacy representation field',()=>{
  const js=read('assets/player-detail.js');
  const start=js.indexOf(' const contractInteger='),end=js.indexOf(' // The same fixed mobile',start);
  const valid=runInNewContext(js.slice(start,end)+'\nvalidContract',{id:42});
- const base={player:{id:42},representation:{kind:'human',username:'Agent_42'}};
+ const base={player:{id:42}};
  assert.equal(valid({...base,contract:{status:'free_agent'}}),true);
- assert.equal(valid({...base,contract:{status:'unavailable'},representation:null}),true);
+ assert.equal(valid({...base,contract:{status:'unavailable'}}),true);
+ assert.equal(valid({...base,contract:{status:'free_agent'},representation:{kind:'human',username:'Agent_42'}}),true);
  const contract={status:'under_contract',clubKey:'IT-1',signedAt:'2026-11-28T15:30:00Z',startTick:0,endTick:112,durationSeasons:2,remainingDays:84,salaryPerSeasonCc:40,paidThisSeasonCc:20};
  assert.equal(valid({...base,contract}),true);
  assert.equal(valid({...base,contract:{...contract,salaryPerSeasonCc:-1}}),false);
@@ -1194,7 +1195,7 @@ test('NAV-PERSIST-01 Player Detail owns its public request and refuses stale cro
  assert.equal(doc.documentElement.dataset.playerDetailView,undefined);
  const next=makeRoot(),disposeNext=window.fcMountPlayerDetail(next);
  assert.equal(requests.length,2);assert.equal(requests[1].url,'/api/players/43');
- const reply=id=>({ok:true,headers:new Headers({'x-fc-cc-denomination':'cc-denomination-v2'}),json:async()=>({player:{id,display_name:'Player '+id,clubKey:null},contract:{status:'free_agent'},representation:null})});
+ const reply=id=>({ok:true,headers:new Headers({'x-fc-cc-denomination':'cc-denomination-v2'}),json:async()=>({player:{id,display_name:'Player '+id,clubKey:null},contract:{status:'free_agent'}})});
  requests[1].resolve(reply(43));await new Promise(resolve=>setImmediate(resolve));
  assert.equal(doc.title,'Player 43 — Football Conductor');
  requests[0].resolve(reply(42));await new Promise(resolve=>setImmediate(resolve));

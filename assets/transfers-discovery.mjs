@@ -3,8 +3,8 @@ import {CC_DENOMINATION} from './cc-denomination.mjs';
  * Transfers discovery V0 (#587).
  *
  * Read-only adapter over the existing allowlisted /api/players endpoint.
- * Not a listing, negotiability, transfer eligibility, contract, concession or
- * agent-mandate authority. Economy design remains DRAFT/HOLD in #755.
+ * Not a listing, negotiability, transfer eligibility, contract or concession
+ * authority. Economy design remains DRAFT/HOLD in #755.
  */
 export const TRANSFERS_DISCOVERY_PHASE = 'discovery-only';
 export const TRANSFERS_PLAYER_PAGE_SIZE = 50;
@@ -53,7 +53,7 @@ export function transfersPlayerLinks(id, clubKey = null) {
 
 /**
  * Project only already-public fields. A missing affiliation means "Free Agent"
- * in the current V1 relation, NOT proof that an agent mandate or transfer is
+ * in the current V1 relation, NOT proof that a transfer is
  * on sale. Only the derived public market_value_cc estimate is allowed; no
  * salaries, transfer prices, balances or marketplace actions.
  */

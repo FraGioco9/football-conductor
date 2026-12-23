@@ -344,7 +344,7 @@ test('#763 indexed valuation: actual local D1 global ordering, range, parity and
   assert.equal(detailResponse.headers.get('X-FA-CC-Denomination'),null);
   assert.equal(detailResponse.headers.get('X-FA-ARC-Denomination'),null);
   const httpDetail=await detailResponse.json() as {player:{market_value_cc:number}};
-  assert.deepEqual(Object.keys(httpDetail).sort(),['contract','player','representation']);
+  assert.deepEqual(Object.keys(httpDetail).sort(),['contract','player']);
   assert.equal(httpDetail.player.market_value_cc,expected[0].value!*1000);
   assert.equal(Object.hasOwn(httpDetail.player,'marketValueBaseCc'),false);
   assert.equal(Object.hasOwn(httpDetail.player,'market_value_arc'),false);
@@ -525,23 +525,23 @@ test('#931 contract summary is explicit, globally sortable and does not change l
   assert.throws(()=>parsePublicPlayerQuery(raw),/invalid_public_request/,raw);
   assert.equal(isAllowedPublicPlayersPath('/api/players'+raw),false);
  }
- const row={summary_player_id:42,summary_term_id:9,summary_start_tick:0,summary_end_tick:112,summary_salary_base_cc:85,summary_pending:1,summary_mandate_id:3,summary_agent_username:'Agent01'};
+ const row={summary_player_id:42,summary_term_id:9,summary_start_tick:0,summary_end_tick:112,summary_salary_base_cc:85,summary_pending:1};
  const {db,calls}=mockDb('IT-1',row);
  const data=await readPublicPlayers(db,1,query.filters);
- assert.deepEqual(data.players[0].contract,{status:'signed_pending',expiresSeason:2,currentSeasonalSalaryBaseCc:85,representation:{kind:'human',username:'Agent01'}});
+ assert.deepEqual(data.players[0].contract,{status:'signed_pending',expiresSeason:2,currentSeasonalSalaryBaseCc:85});
  const page=calls.find(c=>c.sql.includes('LIMIT ? OFFSET ?'))!;
  assert.match(page.sql,/summary\.salary_base_cc IS NULL ASC,summary\.salary_base_cc COLLATE NOCASE DESC, id ASC LIMIT/);
  assert.deepEqual(page.params,[50,0]);
- assert.doesNotMatch(JSON.stringify(data.players[0]),/summary_term_id|summary_mandate_id|paid_cc|account_id/);
+ assert.doesNotMatch(JSON.stringify(data.players[0]),/summary_term_id|representation|paid_cc|account_id/);
  const base=mockDb('IT-1',row),legacy=await readPublicPlayers(base.db,1);
  assert.equal(Object.hasOwn(legacy.players[0],'contract'),false);
  const basePage=base.calls.find(c=>c.sql.includes('LIMIT ? OFFSET ?'))!;
  assert.doesNotMatch(basePage.sql,/summary_player_id|player_agent_mandates/);
- assert.match(page.sql,/summary_player_id|player_agent_mandates/);
+ assert.match(page.sql,/summary_player_id/);assert.doesNotMatch(page.sql,/player_agent_mandates/);
  assert.deepEqual(base.calls.find(c=>c.sql.includes('COUNT(*)'))?.sql,calls.find(c=>c.sql.includes('COUNT(*)'))?.sql);
  const free={...row,summary_term_id:null,summary_start_tick:null,summary_end_tick:null,summary_salary_base_cc:null,summary_pending:null};
  const unassigned=await readPublicPlayers(mockDb(null,free).db,1,{contractSummary:true});
- assert.deepEqual(unassigned.players[0].contract,{status:'free_agent',expiresSeason:null,currentSeasonalSalaryBaseCc:null,representation:{kind:'human',username:'Agent01'}});
+ assert.deepEqual(unassigned.players[0].contract,{status:'free_agent',expiresSeason:null,currentSeasonalSalaryBaseCc:null});
  assert.equal(unassigned.players[0].clubKey,null);
  await assert.rejects(readPublicPlayers(mockDb(null).db,1,{contractSummary:true}),/players_unavailable/);
 });

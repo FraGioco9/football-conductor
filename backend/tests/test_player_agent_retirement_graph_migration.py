@@ -292,7 +292,7 @@ class RetirePlayerAgentsMigrationTest(unittest.TestCase):
                 "signed_terms": 6400, "historic_payroll_receipts": 1,
                 "removed_objects": sorted(name for _, name in expected_removed),
                 "statements": len(stmts), "sqlite": sqlite3.sqlite_version,
-                "native_d1_certified": False, "registered_migration": False
+                "native_d1_certified": False, "registered_migration": True
             }, sort_keys=True))
         finally:
             db.close()

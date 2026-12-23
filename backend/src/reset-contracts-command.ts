@@ -1,5 +1,5 @@
 /** #788 RESET-02: disposable, pre-activation AI test terms only.
- * Reuse the certified 0065 transaction-local permit; do not delete mandates,
+ * Reuse the certified 0065 transaction-local permit; do not delete
  * players, finance, signing receipts, or alter the world clock/ID sequences.
  */
 import type {Database} from './database.ts';
@@ -27,9 +27,8 @@ const stateSql=`SELECT generation,revision,
   OR EXISTS(SELECT 1 FROM admin_operations WHERE command IN ('sign-initial-ai-contract-v1','sign-opening-slot-v1') OR json_type(outcome_json,'$.contract')='object')
   THEN 'contract_reset_evidence'
  WHEN EXISTS(SELECT 1 FROM player_signed_contracts c WHERE c.world_generation<>world_state.generation
-  OR c.start_tick<>0 OR c.closed_tick IS NOT NULL OR c.signed_mandate_id IS NOT NULL
+  OR c.start_tick<>0 OR c.closed_tick IS NOT NULL
   OR c.signing_key LIKE 'initial:%'
-  OR EXISTS(SELECT 1 FROM player_agent_mandates m WHERE m.player_id=c.player_id)
   OR EXISTS(SELECT 1 FROM club_license_state l WHERE l.club_key=c.club_key AND l.account_id IS NOT NULL))
   THEN 'contract_history_protected'
  ELSE NULL END AS blocker FROM world_state WHERE id=1`;

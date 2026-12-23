@@ -1,5 +1,6 @@
--- DB-CLEANUP-01A isolated D1 graph rehearsal fixture only.
--- Not a registered migration. Never apply to shared DEV/Production.
+-- #804 DB-CLEANUP-01A: retire player agents. Every statement is the certified rehearsal SQL.
+-- Fails closed on any agent history, human payroll claim, reset permit or opening staging row.
+-- Requires the Worker that no longer reads agents; apply only with explicit owner approval.
 PRAGMA defer_foreign_keys=ON;
 INSERT INTO economic_assertions(must_be_true) SELECT 0 WHERE EXISTS(SELECT 1 FROM player_agent_mandates) OR EXISTS(SELECT 1 FROM player_signed_contracts WHERE signed_mandate_id IS NOT NULL) OR EXISTS(SELECT 1 FROM payroll_claims WHERE mandate_id IS NOT NULL OR recipient_id<>'reserve') OR EXISTS(SELECT 1 FROM economic_transactions WHERE purpose IN ('PRIMARY_MANDATE_PURCHASE','MANDATE_TRADE','PAYROLL_HUMAN')) OR EXISTS(SELECT 1 FROM player_reset_permit) OR EXISTS(SELECT 1 FROM opening_world_staging);
 CREATE TABLE __agent_probe_seq(seq INTEGER NOT NULL);

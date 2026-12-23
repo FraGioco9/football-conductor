@@ -118,7 +118,7 @@ test('opening world local plan and receipts survive close/reopen without rematch
   assert.deepEqual(after.rows.find(row=>row.id===before.rows[0].id),before.rows[0]);
   assert.equal(after.world.seasonNumber,0);
   assert.equal((await setup.db.prepare('SELECT COUNT(*) AS n FROM opening_world_runs').first<{n:number}>())!.n,3);
-  await assert.rejects(setup.db.prepare('INSERT INTO player_agent_mandates(player_id,world_generation,account_id,start_tick,acquired_at_ms,acquisition_key) VALUES(?,?,?,?,?,?)').bind(before.rows[0].id,world.generation,session.unified.playerId,0,now*1000,'fixture-locked-mandate').run(),/opening world staging lock/);
+  await assert.rejects(setup.db.prepare("INSERT INTO player_signed_contracts(player_id,world_generation,club_key,signed_at_ms,start_tick,duration_seasons,scheduled_end_tick,annual_salary_cc,minimum_cc,reference_cc,maximum_cc,policy_version,ai_demand_cc,signing_key) VALUES(?,?,'IT-1',?,0,2,112,50,40,40,80,'contract-draft-v1',50,'fixture-locked-contract')").bind(before.rows[0].id,world.generation,now*1000).run(),/opening world staging lock/);
   await setup.close();setup=undefined;
   // Original input is required on reopen; a different seed must fail closed.
   const path=join(state,'opening-world-plan.private.json'),saved=JSON.parse(await readFile(path,'utf8'));

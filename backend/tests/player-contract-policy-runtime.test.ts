@@ -2,17 +2,14 @@ import {describe,expect,it} from 'vitest';
 import {rawDestinationSalaryReferenceBaseCc,rawPlayerMarketValueBaseCc} from '../src/player-market-value.mjs';
 import {ATTRIBUTES} from '../src/players-generator-core.mjs';
 import {salaryBounds,validAnnualSalary,contractEnd,accruedSalary,earnedBetween,promotionSalary,
- canAffordNextPayday,clubMayRecruit,canCounterOffer,offerExpiresAt} from '../src/player-contract-policy.ts';
+ canAffordNextPayday,clubMayRecruit,offerExpiresAt} from '../src/player-contract-policy.ts';
 describe('#777 contract policy (inert)',()=>{
  it('applies division floor, 200% ceiling and exact 125% AI demand',()=>{
   expect(salaryBounds(1,0)).toEqual({minimum:40,reference:40,maximum:80,aiDemand:50});
   const b=salaryBounds(2,100.01);
   expect(b).toEqual({minimum:20,reference:101,maximum:202,aiDemand:127});
-  expect(validAnnualSalary(20,b,'human')).toBe(true);
-  expect(validAnnualSalary(202,b,'human')).toBe(true);
-  for(const v of [19,203,20.5,NaN])expect(validAnnualSalary(v,b,'human')).toBe(false);
-  for(const v of [101,126,128,202])expect(validAnnualSalary(v,b,'ai')).toBe(false);
-  expect(validAnnualSalary(127,b,'ai')).toBe(true);
+  for(const v of [19,20,101,126,128,202,203,20.5,NaN])expect(validAnnualSalary(v,b)).toBe(false);
+  expect(validAnnualSalary(127,b)).toBe(true);
   expect(()=>salaryBounds(1,NaN)).toThrow();
   expect(()=>salaryBounds(2,-1)).toThrow();
  });
@@ -34,14 +31,12 @@ describe('#777 contract policy (inert)',()=>{
   expect(canAffordNextPayday({...f,arrears:1})).toBe(false);
   expect(()=>canAffordNextPayday({...f,uncommittedCash:-1})).toThrow();
  });
- it('blocks AI external recruitment and counteroffers',()=>{
+ it('blocks AI external recruitment',()=>{
   expect(clubMayRecruit('free-agent','ai')).toBe(false);
   expect(clubMayRecruit('transfer','ai')).toBe(false);
   expect(clubMayRecruit('renewal','ai')).toBe(true);
   expect(clubMayRecruit('own-academy','ai')).toBe(true);
   expect(clubMayRecruit('free-agent','human')).toBe(true);
-  expect(canCounterOffer('ai')).toBe(false);
-  expect(canCounterOffer('human')).toBe(true);
   expect(offerExpiresAt(1000)).toBe(604801000);
  });
 });

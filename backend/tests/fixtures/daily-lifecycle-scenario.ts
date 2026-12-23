@@ -22,8 +22,6 @@ export async function runDailyLifecycleScenario(calibrated:boolean){
  // authority. The actual merged 0046 lifecycle trigger runs below on native D1.
  await db.prepare("UPDATE generated_players SET payload_json=json_set(payload_json,'$.age',37) WHERE id=3").run();
  const now=1800000000;
- await db.prepare('INSERT INTO player_accounts(id,email_normalized,password_verifier,credential_version,email_verified_at,status,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?)').bind('f5-agent','f5-agent@example.invalid','fixture',1,now,'active',now,now).run();
- await db.prepare('INSERT INTO player_agent_mandates(player_id,world_generation,account_id,start_tick,acquired_at_ms,acquisition_key) VALUES(?,?,?,?,?,?)').bind(3,world.generation,'f5-agent',54,now*1000,'f5-mandate-3').run();
  for(const id of [2,3,6])await initializePrivateProgression(db,id,world,context,now*1000);
  await db.prepare('UPDATE world_state SET day=55,revision=revision+1 WHERE id=1').run();
  const source=await readWorld(db);
@@ -113,7 +111,6 @@ export async function runDailyLifecycleScenario(calibrated:boolean){
  expect(nextDailyBoundary(prepared).target.day).toBe(1);
  expect(await payloads()).toEqual(before.map(p=>({id:p.id,data:[1,2,3,6].includes(p.id)?{...p.data,age:p.data.age+1,career_status:p.id===3?'retired':'active'}:p.data})));
  expect(await terms()).toEqual(termsBefore.map(term=>({...term,closed_tick:56,close_reason:term.player_id===3?'retirement':'expiry'})));
- expect(await db.prepare('SELECT end_tick FROM player_agent_mandates WHERE player_id=3').first()).toEqual({end_tick:56});
  expect(await ledger()).toEqual(ledgerBefore);
  expect(await capture()).toEqual(store);
  expect(await Promise.all([1,2,3,6].map(id=>readPrivateProgression(db,id,prepared,context)))).toEqual(privateBefore);

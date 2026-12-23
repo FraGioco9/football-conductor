@@ -14,11 +14,10 @@ const insist=(ok:unknown,message:string)=>{if(!ok)throw Error(message)};
 const same=(a:unknown,b:unknown)=>JSON.stringify(a)===JSON.stringify(b);
 async function readHistory(db:Database){
  const counts=await db.prepare(`SELECT (SELECT COUNT(*) FROM player_signed_contracts) AS contracts,
-  (SELECT COUNT(*) FROM player_agent_mandates) AS mandates,
   (SELECT COUNT(*) FROM seasons) AS seasons,
   (SELECT COUNT(*) FROM season_archives) AS archives,
-  (SELECT COUNT(*) FROM match_lineup_result_receipts) AS receipts`).first<{contracts:number;mandates:number;seasons:number;archives:number;receipts:number}>();
- insist(counts&&counts.contracts===0&&counts.mandates===0,'retained player rights require reconciliation');
+  (SELECT COUNT(*) FROM match_lineup_result_receipts) AS receipts`).first<{contracts:number;seasons:number;archives:number;receipts:number}>();
+ insist(counts&&counts.contracts===0,'retained player rights require reconciliation');
  const references=(await db.prepare(`SELECT p.id,COUNT(DISTINCT r.public_match_id) AS receiptCount
   FROM match_lineup_result_receipts r CROSS JOIN json_each(r.receipt_json,'$.result.playerIdentities') j
   JOIN generated_players p ON p.id=json_extract(j.value,'$.playerId')
@@ -106,7 +105,7 @@ export async function rebaseLocalRetainedPlayers(db:Database,session:AdminSessio
  const proof=await verifyRetainedOpeningEvidence(db,evidence,resetOperationId);
  insist(same(before.rows,(await readOpeningObservation(db)).rows)&&before.world.generation===proof.worldGeneration,'retained catalogue changed');
  const guards=[sessionGuard(db,session,now),abortUnless(db,"SELECT 1 FROM world_state WHERE id=1 AND generation=? AND revision=0 AND season_number=0 AND day=0 AND phase='unstarted'",[proof.worldGeneration]),
-  abortUnless(db,"SELECT 1 WHERE NOT EXISTS(SELECT 1 FROM opening_world_runs WHERE world_generation=? AND batch_index=-1) AND NOT EXISTS(SELECT 1 FROM seasons) AND NOT EXISTS(SELECT 1 FROM season_archives) AND NOT EXISTS(SELECT 1 FROM match_lineup_result_receipts) AND NOT EXISTS(SELECT 1 FROM player_signed_contracts) AND NOT EXISTS(SELECT 1 FROM player_agent_mandates) AND (SELECT COUNT(*) FROM generated_players)=? AND COALESCE((SELECT seq FROM sqlite_sequence WHERE name='generated_players'),0)=?",[proof.worldGeneration,before.rows.length,before.idHighWater])];
+  abortUnless(db,"SELECT 1 WHERE NOT EXISTS(SELECT 1 FROM opening_world_runs WHERE world_generation=? AND batch_index=-1) AND NOT EXISTS(SELECT 1 FROM seasons) AND NOT EXISTS(SELECT 1 FROM season_archives) AND NOT EXISTS(SELECT 1 FROM match_lineup_result_receipts) AND NOT EXISTS(SELECT 1 FROM player_signed_contracts) AND (SELECT COUNT(*) FROM generated_players)=? AND COALESCE((SELECT seq FROM sqlite_sequence WHERE name='generated_players'),0)=?",[proof.worldGeneration,before.rows.length,before.idHighWater])];
  guards.push(...retainedCatalogueGuards(db,before));
  await db.batch([...guards,...(proof.metadataRebased?[]:[db.prepare('UPDATE generated_players SET world_generation=?,entry_season=0').bind(proof.worldGeneration)])]);
  const after=await verifyRetainedOpeningEvidence(db,evidence,resetOperationId);

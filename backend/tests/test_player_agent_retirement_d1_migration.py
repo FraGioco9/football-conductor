@@ -1,8 +1,9 @@
 """#804: pinned Wrangler rehearsal of the exact reviewed SQL, never remote.
 
-The fixture is intentionally outside backend/migrations. Only the temporary
-scoped migration directory is passed to the existing pinned Wrangler runner.
+The registered 0076 migration is applied from a temporary scoped directory
+through the existing pinned Wrangler runner, always with --local.
 """
+import hashlib
 import json
 import os
 import re
@@ -18,13 +19,17 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 G = runpy.run_path(str(ROOT / "tests" / "test_player_agent_retirement_graph_migration.py"))
 P = G["P"]
-FIXTURE = ROOT / "tests" / "fixtures" / "player_agent_retirement_candidate.sql"
-NAME = "9999_db_cleanup_01a_rehearsal.sql"
+NAME = "0076_retire_player_agents.sql"
+MIGRATION = ROOT / "migrations" / NAME
+# Digest of the certified statements (header comments excluded), pinned so the
+# registered migration can never drift from the reviewed rehearsal.
+CERTIFIED_SHA256 = "ca2c31c337a297393adb840a7c5e36f86b241d7b285607a341e099ac8e111e2f"
 DB_NAME = "fc-db-cleanup-01a-rehearsal"
 
 
 def reviewed_paths():
-    paths = sorted((ROOT / "migrations").glob("*.sql"))
+    """The certified pre-retirement history; later migrations stay out."""
+    paths = sorted(p for p in (ROOT / "migrations").glob("*.sql") if int(p.name[:4]) <= 75)
     assert len(paths) == 69 and int(paths[-1].name[:4]) == 75
     return paths
 
@@ -76,6 +81,12 @@ class RetirePlayerAgentsWranglerTest(unittest.TestCase):
         self.assertEqual(new - old, set())
         self.assertFalse(any(G["AGENTS"] in (sql or "") for _, _, _, sql in after_schema))
 
+    def test_registered_statements_are_the_certified_ones(self):
+        text = MIGRATION.read_text(encoding="utf-8")
+        body = text[text.index("PRAGMA defer_foreign_keys=ON;"):]
+        self.assertTrue(all(line.startswith("--") for line in text[:len(text) - len(body)].splitlines()))
+        self.assertEqual(hashlib.sha256(body.encode("utf-8")).hexdigest(), CERTIFIED_SHA256)
+
     def test_exact_static_empty_replay(self):
         with closing(sqlite3.connect(":memory:")) as db:
             db.execute("PRAGMA foreign_keys=ON")
@@ -83,7 +94,7 @@ class RetirePlayerAgentsWranglerTest(unittest.TestCase):
                 db.executescript(path.read_text(encoding="utf-8"))
             before = G["snapshot"](db, projected=True)
             schema = P["schema"](db)
-            db.executescript("BEGIN IMMEDIATE;\n" + FIXTURE.read_text(encoding="utf-8"))
+            db.executescript("BEGIN IMMEDIATE;\n" + MIGRATION.read_text(encoding="utf-8"))
             P["checked"](db)
             self.assertEqual(G["snapshot"](db), before)
             self.assert_retirement(schema, P["schema"](db))
@@ -107,8 +118,8 @@ class RetirePlayerAgentsWranglerTest(unittest.TestCase):
                 shutil.copyfile(path, (first if int(path.name[:4]) <= 50 else later) / path.name)
             self.assertEqual(len(list(first.iterdir())), 50)
             self.assertEqual(len(list(later.iterdir())), 19)
-            sql = FIXTURE.read_bytes()
-            shutil.copyfile(FIXTURE, scoped / NAME)
+            sql = MIGRATION.read_bytes()
+            shutil.copyfile(MIGRATION, scoped / NAME)
             self.assertEqual(list(scoped.iterdir()), [scoped / NAME])
             self.assertEqual((scoped / NAME).read_bytes(), sql)
             # Deliberate late failure AFTER the entire graph rebuild, exercising
@@ -192,7 +203,7 @@ class RetirePlayerAgentsWranglerTest(unittest.TestCase):
             self.assertEqual(capture(denied_db), denied_pre)
             self.assertEqual(listed(migrations("list", scoped, denied_state)), {NAME})
 
-            # Case 3: exact reviewed fixture, one migration ledger addition.
+            # Case 3: exact registered migration, one migration ledger addition.
             migrations("apply", scoped)
             self.assertEqual(listed(migrations("list", scoped)), set())
             after_schema, rows, after_ledger, _ = capture(database)
@@ -232,7 +243,7 @@ class RetirePlayerAgentsWranglerTest(unittest.TestCase):
                 "wrangler": "4.153.0", "localOnly": True, "signedTerms": 6400,
                 "historicPayrollReceipts": 1, "lateRollback": True, "mandateRejected": True,
                 "ledgerAdded": 1, "retiredObjects": 9, "retainedRowsEqual": True,
-                "referenceSchemaEqual": True, "registeredMigration": False,
+                "referenceSchemaEqual": True, "registeredMigration": True,
                 "remoteD1Certified": False
             }, sort_keys=True))
 
