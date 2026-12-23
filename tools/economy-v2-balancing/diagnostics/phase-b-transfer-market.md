@@ -258,6 +258,29 @@ Engine at `b3686f1`, ten seasons, four seeds, all complete with the cash, debt, 
 - Ten seasons do not test long debts, which appear after about season 20.
 - Checks: with both options off, three seasons on seeds 52841542 and 1268400334 match the previous engine byte for byte. The first four seasons match separate short runs, one per arm. The parachute payment rule was tested again with D1 and D2 prizes left untouched.
 
+### Fifty seasons (23 Dec 2026, trial, not in the baseline)
+
+Same engine (`b3686f1`) and rules, four seeds, with no protection for rosters under 11 (owner decision for this run). All runs completed with the cash, debt, issuance and lock checks holding, and their first ten seasons match the ten-season runs byte for byte. Means per seed unless stated.
+
+| Fifty seasons | Baseline | Two rules | + parachute only | + renewal rule only | + both |
+|---|---:|---:|---:|---:|---:|
+| Mean debt, seasons 11–50 (M) | 184.9 | 239.0 | 164.6 | 40.3 | 17.1 |
+| Debt at season 50 (M) | 275.8 | 394.7 | 200.7 | 39.9 | 35.0 |
+| Clubs in debt, seasons 11–50 | 19.6 | 20.4 | 16.1 | 10.8 | 5.6 |
+| In debt for 10+ seasons at season 50, all seeds | 18 | 24 | 21 | 1 | 0 |
+| Relegated clubs entering debt, all seeds (of 4,704) | 321 | 216 | 75 | 83 | 14 |
+| Clubs under 18 players, seasons 11–50 | 35.1 | 26.0 | 24.2 | 22.8 | 15.8 |
+| Club-seasons under 11, all seeds (of 51,200) | 16 | 20 | 27 | 272 | 97 |
+| Smallest roster | 9 | 9 | 8 | 5 | 6 |
+| Mean suitability, seasons 11–50 | 73.17 | 73.02 | 73.10 | 73.07 | 73.21 |
+| Cash at season 50 (M) | 8,370 | 10,828 | 12,682 | 10,082 | 11,888 |
+| Issuance per season (bn) | 4.88 | 4.88 | 4.88 | 4.88 | 5.00 |
+
+- The renewal rule alone cuts mean debt by 83% against the two rules and removes almost all long debts. It works on all four seeds (36 to 47M in seasons 11–50, against 126 to 396M).
+- The parachute on top lowers mean debt further on every seed (40 to 17M), but debt at season 50 is lower on only two of four. It costs about 117M a season of new money.
+- Rosters under 11 are the price of the rule. Without the parachute there are 99 spells in 93 clubs: 37 last one season, 16 last five or more, the longest ten; 9 are still open at season 50. With it, 46 spells, 26 of one season, longest seven, 2 still open. The case is rare but exists in the baseline too. The simulator lets these clubs play with fewer than 11 players; the game cannot, so it needs a rule before adoption.
+- Wage waves remain: without the parachute 4.50bn a season in 21–30, 3.67bn in 31–40.
+
 ## Open points for Phase C
 
 - With the current baseline: rosters too short for a starting eleven, more tier 5 clubs in debt, debt waves and late unsigned free agents (see Fifty seasons). In the ten-season trial a roster floor of 18 without Academy credit reduces the short rosters but does not remove them, and slightly raises debt; adopting it needs an owner decision.
