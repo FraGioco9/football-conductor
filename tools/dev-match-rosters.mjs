@@ -36,3 +36,24 @@ export function debugRoster(clubId){
  })());
  return rosters.get(clubId);
 }
+
+/** Missing clubs use the engine team fallback; malformed data fails closed. */
+export function databaseDebugRosters(snapshot){
+ if(snapshot?.schemaVersion!==1||snapshot.source!=='dev-database'||snapshot.simulationRosterVersion!==1||
+    typeof snapshot.generation!=='string'||!snapshot.generation||!Number.isSafeInteger(snapshot.revision)||snapshot.revision<0||
+    !snapshot.slots||typeof snapshot.slots!=='object'||Array.isArray(snapshot.slots))throw Error('Invalid DEV database roster snapshot');
+ const rosters=new Map(),seen=new Set();
+ for(const [club,players] of Object.entries(snapshot.slots)){
+  if(!/^(?:IT|ENG|ES|DE|FR|PT|NL|BR)-(?:[1-9]|[1-3][0-9]|40)$/.test(club)||!Array.isArray(players)||players.length!==11)throw Error('Invalid DEV database XI');
+  for(const p of players){
+   if(!Number.isSafeInteger(p?.id)||p.id<=0||p.id>=1000000000000||seen.has(p.id)||
+      typeof p.name!=='string'||!p.name.trim()||typeof p.nationality!=='string'||p.career_status!=='active'||
+      typeof p.primary_position!=='string'||!Array.isArray(p.secondary_positions)||
+      !p.attributes||ATTRIBUTES.some(key=>!Number.isInteger(p.attributes[key])||p.attributes[key]<1||p.attributes[key]>99))
+    throw Error('Invalid DEV database footballer');
+   seen.add(p.id);
+  }
+  rosters.set(club,players);
+ }
+ return rosters;
+}

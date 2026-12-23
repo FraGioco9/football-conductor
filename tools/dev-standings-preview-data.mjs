@@ -701,67 +701,81 @@ const firstPlayerId=key=>{const [country,club]=key.split('-');return DEBUG_PLAYE
 const timelineKinds=['goal','pass','yellow','red','role_change','substitution'];
 const timelineFields=['assistingPlayerId','goalId','creation','fromPlayerId','toPlayerId','purpose','reason','secondYellowSequence','fromRole','toRole','outPlayerId','inPlayerId','outRole','inRole','window'];
 // Store verified events losslessly in a compact protected representation.
-function packTimeline(events){
+function packTimeline(events,real=false){
+ const base=real?0:DEBUG_PLAYER_BASE;
  return events.map(e=>{
   const {type,side,minute,playerId,ordinal,period,...rest}=e;
   if(!timelineKinds.includes(type)||!['home','away'].includes(side))throw Error('Unsupported Debug event');
   const extra=Object.entries(rest).flatMap(([k,v])=>{
    const index=timelineFields.indexOf(k);if(index<0)throw Error('Unknown Debug event field');
-   return [index,k.endsWith('PlayerId')&&v!==null?v-DEBUG_PLAYER_BASE:v];
+   return [index,k.endsWith('PlayerId')&&v!==null?v-base:v];
   });
-  return [timelineKinds.indexOf(type),side==='home'?0:1,minute,playerId-DEBUG_PLAYER_BASE,period==='regulation'?0:1,...(extra.length?[extra]:[])];
+  return [timelineKinds.indexOf(type),side==='home'?0:1,minute,playerId-base,period==='regulation'?0:1,...(extra.length?[extra]:[])];
  });
 }
-function unpackTimeline(rows){
+export function unpackTimeline(rows,real=false){
+ const base=real?0:DEBUG_PLAYER_BASE;
  if(!Array.isArray(rows))throw Error('Missing Debug timeline');
  return rows.map(([type,side,minute,actor,period,extra],ordinal)=>{
   if(!timelineKinds[type]||![0,1].includes(side)||!Number.isInteger(actor)||actor<0||!Number.isInteger(minute)||minute<1||minute>120)throw Error('Invalid Debug timeline');
-  return {type:timelineKinds[type],side:side===0?'home':'away',minute,playerId:DEBUG_PLAYER_BASE+actor,period:period===0?'regulation':'extra-time',ordinal,
-   ...Object.fromEntries((extra??[]).flatMap((v,i,a)=>i%2?[]:[[timelineFields[v],timelineFields[v].endsWith('PlayerId')&&a[i+1]!==null?a[i+1]+DEBUG_PLAYER_BASE:a[i+1]]]))};
+  return {type:timelineKinds[type],side:side===0?'home':'away',minute,playerId:base+actor,period:period===0?'regulation':'extra-time',ordinal,
+   ...Object.fromEntries((extra??[]).flatMap((v,i,a)=>i%2?[]:[[timelineFields[v],timelineFields[v].endsWith('PlayerId')&&a[i+1]!==null?a[i+1]+base:a[i+1]]]))};
  });
 }
 // Currently the isolated roster is XI-only. Freeze canonical appearance facts.
-function packPlayerStatistics(score){
+function packPlayerStatistics(score,real=false){
  return ['home','away'].map(side=>{
   const players=score.playerStatistics[side].players,first=firstPlayerId(score[side+'ClubId']);
+  if(real&&score.playerStatistics[side].kind==='team_fallback'&&players.length===0)return null;
   if(players.length!==11)throw Error('Incomplete protected XI');
   const bytes=[...players].sort((a,b)=>a.playerId-b.playerId).flatMap((p,i)=>{
-   if(p.playerId!==first+i||p.started!==true||!Number.isInteger(p.startingSlot)||p.startingSlot<1||p.startingSlot>11||p.subAppearances!==0||p.rating!==null)throw Error('Unsupported protected appearance');
+   if((!real&&p.playerId!==first+i)||p.started!==true||!Number.isInteger(p.startingSlot)||p.startingSlot<1||p.startingSlot>11||p.subAppearances!==0||p.rating!==null)throw Error('Unsupported protected appearance');
    const row=[p.minutes,p.goals,p.assists,p.yellowCards,p.redCards,p.cleanSheets??2,START_ROLES.indexOf(p.role),p.startingSlot];
    if(row.some(n=>!Number.isInteger(n)||n<0||n>255))throw Error('Invalid protected appearance');
    return row;
   });
-  return btoa(String.fromCharCode(...bytes));
+  const packed=btoa(String.fromCharCode(...bytes));
+  return real?[players.map(p=>p.playerId).sort((a,b)=>a-b),packed]:packed;
  });
 }
-function unpackPlayerStatistics(record,homeClubId,awayClubId,profiles){
+export function unpackPlayerStatistics(record,homeClubId,awayClubId,profiles){
  const result={ratingVersion:null,mvp:{status:'unavailable'}};
  for(const [index,side] of ['home','away'].entries()){
-  const clubKey=index===0?homeClubId:awayClubId,first=firstPlayerId(clubKey),bytes=atob(record[9][index]);
+  const clubKey=index===0?homeClubId:awayClubId,first=firstPlayerId(clubKey),packed=record[9][index];
+  if(packed===null){
+   result[side]={kind:'team_fallback',formation:null,unattributedGoals:record[index]+(record[index+2]??0),players:[]};
+   continue;
+  }
+  const real=Array.isArray(packed),ids=real?packed[0]:null,bytes=atob(real?packed[1]:packed);
+  if(real&&(!Array.isArray(ids)||ids.length!==11||new Set(ids).size!==11))throw Error('Invalid DEV database appearance IDs');
   if(bytes.length!==88)throw Error('Invalid protected appearance record');
   const players=START_ROLES.map((_,i)=>{
    const [minutes,goals,assists,yellowCards,redCards,clean,role,startingSlot]=Array.from(bytes.slice(i*8,i*8+8),c=>c.charCodeAt(0));
-   const playerId=first+i,profile=profiles[playerId];
+   const playerId=real?ids[i]:first+i,profile=profiles[playerId];
    if(!profile||profile[1]!==clubKey||minutes<1||minutes>120||clean>2||!START_ROLES[role]||redCards>1||yellowCards>2||startingSlot<1||startingSlot>11)throw Error('Invalid protected appearance facts');
    return {playerId,name:profile[0],nationality:profile[3],clubKey,role:START_ROLES[role],startingRole:START_ROLES[startingSlot-1],startingSlot,
-    started:true,subAppearances:0,minutes,goals,assists,yellowCards,redCards,cleanSheets:clean===2?null:clean,rating:null};
+    started:true,subAppearances:0,minutes,goals,assists,yellowCards,redCards,cleanSheets:clean===2?null:clean,rating:null,...(real?{portraitApproved:profile[5]===true}:{})};
   });
   result[side]={kind:'real_xi',formation:'4-3-3',unattributedGoals:0,players};
  }
  return result;
 }
-function packOutcome(score){
+export function packOutcome(score,real=false){
  if(score.simulatorVersion!==SIMULATOR_VERSION||score.datasetVersion!==DATASET_VERSION||
-    score.mode!=='xi_vs_xi')throw Error('Unexpected canonical Debug match provenance');
+    (!real&&score.mode!=='xi_vs_xi'))throw Error('Unexpected canonical Debug match provenance');
  return [score.regulation.home,score.regulation.away,score.extraTime?.home??null,score.extraTime?.away??null,
   score.penalties?.homeGoals??null,score.penalties?.awayGoals??null,score.winnerClubId,
   ['home','away'].map(side=>score.eventSummary[side].events.map(e=>[e.minute,e.name,e.type==='goal'?(e.ownGoal?'own_goal':e.penalty?'penalty':'goal'):e.reason,e.playerId])),
-  packTimeline(score.recordedTimeline),packPlayerStatistics(score)];
+  packTimeline(score.recordedTimeline,real),packPlayerStatistics(score,real)];
 }
-function unpackDebugEvents(packed,duration,homeGoals,awayGoals,homeClubId,awayClubId){
+export function unpackDebugEvents(packed,duration,homeGoals,awayGoals,homeClubId,awayClubId,profiles=null,coverage=null){
  if(!Array.isArray(packed)||packed.length!==2)throw Error('Missing Debug directory events');
  return Object.fromEntries(['home','away'].map((side,index)=>{
   if(!Array.isArray(packed[index]))throw Error('Invalid Debug event side');
+  if(coverage&&coverage[index]===null){
+   if(packed[index].length)throw Error('Unexpected fallback events');
+   return [side,{goalsRecorded:false,redCardsRecorded:false,events:[]}];
+  }
   let prior=0,goals=0;
   const events=packed[index].map(record=>{
    if(!Array.isArray(record)||record.length!==4)throw Error('Invalid Debug event');
@@ -769,7 +783,7 @@ function unpackDebugEvents(packed,duration,homeGoals,awayGoals,homeClubId,awayCl
    const actorClub=kind==='own_goal'?(index===0?awayClubId:homeClubId):(index===0?homeClubId:awayClubId);
    const [country,club]=actorClub.split('-');
    const firstId=1000000000000+(['IT','ENG','ES','DE','FR','PT','NL','BR'].indexOf(country)*40+Number(club)-1)*11;
-   if(!Number.isSafeInteger(playerId)||playerId<firstId||playerId>=firstId+11)throw Error('Invalid Debug actor');
+   if(!Number.isSafeInteger(playerId)||(profiles?profiles[playerId]?.[1]!==actorClub||profiles[playerId]?.[0]!==name:playerId<firstId||playerId>=firstId+11))throw Error('Invalid Debug actor');
    if(!Number.isInteger(minute)||minute<1||minute>duration||minute<prior||
     typeof name!=='string'||!name.trim()||!['goal','penalty','own_goal','direct','second_yellow'].includes(kind))
     throw Error('Invalid Debug event');
@@ -781,7 +795,7 @@ function unpackDebugEvents(packed,duration,homeGoals,awayGoals,homeClubId,awayCl
   return [side,{goalsRecorded:true,redCardsRecorded:true,events}];
  }));
 }
-function unpackOutcome(request,record){
+function unpackOutcome(request,record,profiles=null){
  if(!Array.isArray(record)||record.length!==10)throw Error('Missing canonical Debug match outcome: '+outcomeKey(request));
  const [rh,ra,eh,ea,ph,pa,winnerClubId,events]=record;
  if(![rh,ra].every(n=>Number.isSafeInteger(n)&&n>=0)||
@@ -791,7 +805,7 @@ function unpackOutcome(request,record){
     (winnerClubId!==null&&![request.homeClubId,request.awayClubId].includes(winnerClubId)))
   throw Error('Invalid canonical Debug match outcome: '+outcomeKey(request));
  const homeGoals=rh+(eh??0),awayGoals=ra+(ea??0);
- unpackDebugEvents(events,eh===null?90:120,homeGoals,awayGoals,request.homeClubId,request.awayClubId);
+ unpackDebugEvents(events,eh===null?90:120,homeGoals,awayGoals,request.homeClubId,request.awayClubId,profiles,profiles?record[9]:null);
  const {context}=request;
  const offset=context.mode==='second-leg'?context.firstLegAwayGoals-context.firstLegHomeGoals:0;
  const regulationDifference=rh-ra+offset,finalDifference=homeGoals-awayGoals+offset;
@@ -807,7 +821,7 @@ function unpackOutcome(request,record){
 }
 function runPlan(plan,dataset){
  let step=plan.next();
- while(!step.done)step=plan.next(step.value.map(request=>unpackOutcome(request,dataset.outcomes[outcomeKey(request)])));
+ while(!step.done)step=plan.next(step.value.map(request=>unpackOutcome(request,dataset.outcomes[outcomeKey(request)],dataset.rosterSource==='dev-database'?dataset.profiles:null)));
  return step.value;
 }
 async function runPlanAsync(plan,resolve){
@@ -815,29 +829,29 @@ async function runPlanAsync(plan,resolve){
  while(!step.done)step=plan.next(await Promise.all(step.value.map(resolve)));
  return step.value;
 }
-async function canonicalOutcomeResolver(outcomes,profiles,simulate){
+async function canonicalOutcomeResolver(outcomes,profiles,simulate,rosters=null){
  const {debugRoster}=await import('./dev-match-rosters.mjs');
  return async request=>{
   const key=outcomeKey(request);
   if(!Object.hasOwn(outcomes,key)){
-   // Only the protected corpus uses these synthetic, deterministic snapshots.
-   const [homeRoster,awayRoster]=await Promise.all([debugRoster(request.homeClubId),debugRoster(request.awayClubId)]);
+   const [homeRoster,awayRoster]=rosters?[rosters.get(request.homeClubId)??[],rosters.get(request.awayClubId)??[]]:await Promise.all([debugRoster(request.homeClubId),debugRoster(request.awayClubId)]);
    for(const [clubId,roster] of [[request.homeClubId,homeRoster],[request.awayClubId,awayRoster]])
-    for(const p of roster)if(!Object.hasOwn(profiles,p.id))profiles[p.id]=[p.name,clubId,p.primary_position,p.nationality];
-   outcomes[key]=packOutcome(await simulate({...request,datasetSeed:DATASET_SEED}));
+    for(const p of roster)if(!Object.hasOwn(profiles,p.id))profiles[p.id]=[p.name,clubId,p.primary_position,p.nationality,...(rosters?[p.portraitApproved===true,p.secondary_positions]:[])];
+   outcomes[key]=packOutcome(await simulate({...request,datasetSeed:DATASET_SEED,...(rosters?{homeRoster,awayRoster}:{})}),!!rosters);
   }
-  return unpackOutcome(request,outcomes[key]);
+  return unpackOutcome(request,outcomes[key],rosters?profiles:null);
  };
 }
-export async function generateDebugMatchDataset(manifest,threads){
+export async function generateDebugMatchDataset(manifest,threads,snapshot=null){
  if(!competitionModel.validManifest(manifest))throw Error('Invalid DEV dataset manifest');
  const {createDebugMatchPool}=await import('./dev-match-pool.mjs');
+ const rosters=snapshot?(await import('./dev-match-rosters.mjs')).databaseDebugRosters(snapshot):null;
  const pool=createDebugMatchPool(threads);
- try{return await buildDebugMatchDataset(manifest,pool.simulate);}
+ try{return await buildDebugMatchDataset(manifest,pool.simulate,rosters,snapshot);}
  finally{await pool.close();}
 }
-async function buildDebugMatchDataset(manifest,simulate){
- const outcomes=Object.create(null),profiles=Object.create(null),resolve=await canonicalOutcomeResolver(outcomes,profiles,simulate);
+async function buildDebugMatchDataset(manifest,simulate,rosters,snapshot){
+ const outcomes=Object.create(null),profiles=Object.create(null),resolve=await canonicalOutcomeResolver(outcomes,profiles,simulate,rosters);
  const clubNames=new Map(manifest.divisions.flatMap(d=>d.clubs.map(c=>[c.countryId+'-'+c.clubId,c.primaryName])));
  const previousTables=new Map(),memberships=Object.create(null),cupEntrants=Object.create(null);
  let holders=[];
@@ -871,8 +885,8 @@ async function buildDebugMatchDataset(manifest,simulate){
  }
  // Canonical key ordering makes the corpus independent of async completion order.
  return {version:DATASET_VERSION,simulator:SIMULATOR_VERSION,seed:DATASET_SEED,
-  rosterMode:'xi_vs_xi',seasons:DEBUG_MAX_SEASON,membershipVersion:1,memberships,cupEntrants,eventStatisticsVersion:1,
-  profiles:Object.fromEntries(Object.keys(profiles).sort().map(key=>[key,[...profiles[key],clubNames.get(profiles[key][1])]])),
+  rosterMode:rosters?'database-xi-or-team-fallback':'xi_vs_xi',...(rosters?{rosterSource:'dev-database',rosterGeneration:snapshot.generation,rosterRevision:snapshot.revision}:{}),seasons:DEBUG_MAX_SEASON,membershipVersion:1,memberships,cupEntrants,eventStatisticsVersion:1,
+  profiles:Object.fromEntries(Object.keys(profiles).sort().map(key=>[key,[...profiles[key].slice(0,4),clubNames.get(profiles[key][1]),...(rosters?[profiles[key][4],profiles[key][5]]:[])]])),
   outcomes:Object.fromEntries(Object.keys(outcomes).sort().map(key=>[key,outcomes[key]]))};
 }
 // The completed playout loser and promotion final winner are the third movements.
@@ -903,13 +917,14 @@ async function loadDebugDataset(){
  if(typeof process==='undefined'||!process.versions?.node)throw Error('Protected canonical Debug dataset missing');
  const {readFile}=await import('node:fs/promises');
  const manifest=JSON.parse(await readFile(new URL('../competitions/_shared/manifest.json',import.meta.url),'utf8'));
- return generateDebugMatchDataset(manifest);
+ return generateDebugMatchDataset(manifest,undefined,globalThis.__fcDebugRosterSnapshot??null);
 }
 export const debugMatchDataset=await loadDebugDataset();
+const databaseDataset=debugMatchDataset.rosterSource==='dev-database';
 if(debugMatchDataset.version!==DATASET_VERSION||debugMatchDataset.simulator!==SIMULATOR_VERSION||
- debugMatchDataset.seed!==DATASET_SEED||debugMatchDataset.rosterMode!=='xi_vs_xi'||
+ debugMatchDataset.seed!==DATASET_SEED||debugMatchDataset.rosterMode!==(databaseDataset?'database-xi-or-team-fallback':'xi_vs_xi')||
  debugMatchDataset.seasons!==DEBUG_MAX_SEASON||debugMatchDataset.membershipVersion!==1||!debugMatchDataset.memberships||!debugMatchDataset.cupEntrants||debugMatchDataset.eventStatisticsVersion!==1||!debugMatchDataset.outcomes||
- !debugMatchDataset.profiles||Object.keys(debugMatchDataset.profiles).length!==2816||
+ !debugMatchDataset.profiles||(databaseDataset?Object.keys(debugMatchDataset.profiles).length>2816:Object.keys(debugMatchDataset.profiles).length!==2816)||
  Object.keys(debugMatchDataset.outcomes).length!==24492)
  throw Error('Invalid protected canonical Debug dataset');
 for(const record of Object.values(debugMatchDataset.outcomes)){
@@ -923,7 +938,7 @@ for(const record of Object.values(debugMatchDataset.outcomes)){
  }
  Object.freeze(record[7]);
  for(const row of record[8]){if(row[5])Object.freeze(row[5]);Object.freeze(row);}
- Object.freeze(record[8]);Object.freeze(record[9]);Object.freeze(record);
+ Object.freeze(record[8]);for(const packed of record[9])if(Array.isArray(packed)){Object.freeze(packed[0]);Object.freeze(packed);}Object.freeze(record[9]);Object.freeze(record);
 }
 for(const profile of Object.values(debugMatchDataset.profiles))Object.freeze(profile);
 Object.freeze(debugMatchDataset.profiles);
@@ -988,17 +1003,94 @@ export function readDevMatchPlayerSlots(snapshot){
   for(const p of players){
    if(!p||!Number.isSafeInteger(p.id)||p.id<=0||p.id>=1000000000000||seen.has(p.id)||
     typeof p.name!=='string'||!p.name.trim()||p.name.trim()!==p.name)return null;
-   seen.add(p.id);identities.push({id:p.id,name:p.name});
+   seen.add(p.id);identities.push({id:p.id,name:p.name,...(typeof p.nationality==='string'&&p.nationality.trim()?{nationality:p.nationality}:{}),...(p.portraitApproved===true?{portraitApproved:true}:{})});
   }
   slots.set(club,identities);
  }
  return slots;
+}
+// Resolve the same validated database XI on every player-facing Debug view.
+export async function loadDevMatchPlayerSlots(){
+ if(typeof window==='undefined'||window.fcDevPreviewMode!==true||window.fcDebugEnabled!==true)return null;
+ if(databaseDataset){
+  const slots=new Map();
+  for(const [id,p] of Object.entries(debugMatchDataset.profiles)){
+   if(!slots.has(p[1]))slots.set(p[1],[]);
+   slots.get(p[1]).push({id:Number(id),name:p[0],nationality:p[3],portraitApproved:p[5]===true});
+  }
+  return slots;
+ }
+ try{return readDevMatchPlayerSlots(await window.fcDevMatchRosterLoader?.());}catch{return null;}
+}
+function databaseIdentity(slots,syntheticId){
+ const profile=debugMatchDataset.profiles[syntheticId];
+ const ordinal=(syntheticId-DEBUG_PLAYER_BASE)%11;
+ return profile&&Number.isInteger(ordinal)&&ordinal>=0?slots?.get(profile[1])?.[ordinal]??null:null;
+}
+function internalIdentity(slots,id){
+ for(const [club,players] of slots??[]){
+  const ordinal=players.findIndex(p=>p.id===id);
+  if(ordinal>=0)return firstPlayerId(club)+ordinal;
+ }
+ return null;
+}
+export function projectDebugMatchPlayers(match,slots){
+ if(databaseDataset)return match;
+ if(!match?.result)return match;
+ const projected=projectDebugDirectoryPlayers([match],slots)[0];
+ // If a side has no verified XI, retain the score but no invented players.
+ const stats=match.playerStatistics;
+ const playerStatistics=stats?{...stats,...Object.fromEntries(['home','away'].map(side=>{
+  const players=stats[side].players.map(p=>{
+   const person=databaseIdentity(slots,p.playerId);
+   return person?{...p,playerId:person.id,name:person.name,nationality:person.nationality??null,portraitApproved:person.portraitApproved===true}:null;
+  });
+  return [side,players.every(Boolean)?{...stats[side],players}:null];
+ }))}:null;
+ const timeline=match.recordedTimeline?.map(event=>{
+  const next={...event};
+  for(const key of Object.keys(next))if((key==='playerId'||key.endsWith('PlayerId'))&&next[key]!==null)
+   next[key]=databaseIdentity(slots,next[key])?.id??null;
+  return next;
+ }).filter(event=>event.playerId!==null)??null;
+ return {...projected,playerStatistics,recordedTimeline:timeline};
+}
+export function projectDebugCompetitionPlayers(statistics,slots){
+ if(databaseDataset)return statistics;
+ return {...statistics,players:statistics.players.flatMap(row=>{
+  const person=databaseIdentity(slots,row.playerId);
+  return person?[{...row,playerId:person.id,name:person.name}]:[];
+ })};
+}
+export function readDatabaseDebugPlayerStats(id,progress,slots){
+ if(databaseDataset)return readDebugPlayerStats(id,progress);
+ const internal=internalIdentity(slots,id);
+ const result=internal===null?null:readDebugPlayerStats(internal,progress);
+ return result?{...result,playerId:id}:null;
+}
+export function readDatabaseDebugPlayerMatchPage(id,progress,filters,slots){
+ if(databaseDataset)return readDebugPlayerMatchPage(id,progress,filters);
+ const internal=internalIdentity(slots,id);
+ const result=internal===null?null:readDebugPlayerMatchPage(internal,progress,filters);
+ return result?{...result,playerId:id,items:result.items.map(row=>({...row,performance:{...row.performance,playerId:id,name:databaseIdentity(slots,internal).name,nationality:databaseIdentity(slots,internal).nationality??null}}))}:null;
+}
+export function projectDebugClubRosterPlayers(raw,slots,roster){
+ if(databaseDataset)return raw;
+ if(!raw||!Array.isArray(roster))return null;
+ const byId=new Map(roster.map(p=>[p.id,p]));
+ const players=raw.players.flatMap(row=>{
+  const person=databaseIdentity(slots,row.id),actual=person&&byId.get(person.id);
+  if(!actual||actual.display_name!==person.name)return [];
+  return [{...row,id:actual.id,display_name:actual.display_name,nationality:actual.nationality,primary_position:actual.primary_position,secondary_positions:actual.secondary_positions}];
+ }).sort((a,b)=>a.id-b.id);
+ return {...raw,count:players.length,players};
 }
 /** Reuse the already generated score, time and event type; only associate the
  * isolated positional actor slot with the current DEV XI on the correct side.
  * Own goals display the conceding club's actor. No current-DB identity is written
  * into the embedded corpus or an official receipt. */
 export function projectDebugDirectoryPlayers(fixtures,slots){
+ if(databaseDataset)return fixtures;
  return fixtures.map(f=>{
   if(!f.eventSummary)return f;
   const eventSummary=Object.fromEntries(['home','away'].map(side=>{
@@ -1135,8 +1227,8 @@ function projectDebugMatch(entry,progress){
   homeClubId,awayClubId,homeParticipant:homeClubId?{clubId:homeClubId}:null,
   awayParticipant:awayClubId?{clubId:awayClubId}:null,
   status:!known?'awaiting_participants':score?'completed':'scheduled',result:score,
-  eventSummary:score?unpackDebugEvents(events,eh===null?90:120,score.homeGoals,score.awayGoals,entry.homeClubId,entry.awayClubId):null,
-  recordedTimeline:score?unpackTimeline(record[8]):null,
+  eventSummary:score?unpackDebugEvents(events,eh===null?90:120,score.homeGoals,score.awayGoals,entry.homeClubId,entry.awayClubId,databaseDataset?debugMatchDataset.profiles:null,databaseDataset?record[9]:null):null,
+  recordedTimeline:score?unpackTimeline(record[8],databaseDataset):null,
   playerStatistics:score?unpackPlayerStatistics(record,entry.homeClubId,entry.awayClubId,debugMatchDataset.profiles):null,
   provenance:{kind:'fictional',sourceRef:'debug-match-dataset-v1',approved:false,datasetVersion:DATASET_VERSION,rosterMode:debugMatchDataset.rosterMode}};
 }
@@ -1206,7 +1298,7 @@ export function readDebugCompetitionStatistics(season,competitionId,progress){
 }
 export function readDebugPlayerProfile(playerId){
  const p=debugMatchDataset.profiles[playerId];
- if(!Number.isSafeInteger(playerId)||playerId<DEBUG_PLAYER_BASE||!p)return null;
+ if(!Number.isSafeInteger(playerId)||playerId<(databaseDataset?1:DEBUG_PLAYER_BASE)||!p)return null;
  return {playerId,display_name:p[0],clubId:p[1],primary_position:p[2],nationality:p[3],clubName:p[4],source:'debug'};
 }
 function playerDebugMatches(playerId,progress){
@@ -1242,8 +1334,8 @@ export function readDebugPlayerMatchPage(playerId,progress,{season='all',competi
 export function readDebugClubRosterStats(clubKey,season,progress){
  if(!Number.isInteger(season)||season<0||season>progress.season)return null;
  const first=firstPlayerId(clubKey);
- const profiles=Array.from({length:11},(_,i)=>readDebugPlayerProfile(first+i)).filter(p=>p?.clubId===clubKey);
- if(profiles.length!==11)return null;
+ const profiles=databaseDataset?Object.keys(debugMatchDataset.profiles).map(Number).filter(id=>debugMatchDataset.profiles[id][1]===clubKey).sort((a,b)=>a-b).map(readDebugPlayerProfile):Array.from({length:11},(_,i)=>readDebugPlayerProfile(first+i)).filter(p=>p?.clubId===clubKey);
+ if(!databaseDataset&&profiles.length!==11)return null;
  const matches=playedDebugMatches(progress,e=>e.season===season&&(e.homeClubId===clubKey||e.awayClubId===clubKey));
  const competitions=[...new Set(matches.map(m=>m.competitionId))];
  const totals=new Map(profiles.map(p=>[p.playerId,{stats:emptyPlayerCounters(),competitionStats:Object.fromEntries(competitions.map(id=>[id,emptyPlayerCounters()]))}]));
@@ -1258,6 +1350,6 @@ export function readDebugClubRosterStats(clubKey,season,progress){
  const rate=s=>({...s,goalsAssistsPer90:s.minutes?(s.goals+s.assists)*90/s.minutes:null});
  return {clubKey,season,count:profiles.length,competitions,players:profiles.map(p=>{
   const row=totals.get(p.playerId);
-  return {id:p.playerId,display_name:p.display_name,nationality:p.nationality,primary_position:p.primary_position,secondary_positions:[],stats:rate(row.stats),competitionStats:Object.fromEntries(Object.entries(row.competitionStats).map(([k,v])=>[k,rate(v)]))};
+  return {id:p.playerId,display_name:p.display_name,nationality:p.nationality,primary_position:p.primary_position,secondary_positions:databaseDataset?debugMatchDataset.profiles[p.playerId][6]:[],stats:rate(row.stats),competitionStats:Object.fromEntries(Object.entries(row.competitionStats).map(([k,v])=>[k,rate(v)]))};
  })};
 }

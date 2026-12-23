@@ -63,7 +63,7 @@ const THEME_PNGS=Object.freeze({'crests':17,'history-layout-narrow':8,'render-de
 async function runThemeLane(lane,browser,profile,signal){
   const server=createPublicServer();
   let heldCrest=null;
-const devRouter=createPreviewServer();
+const devRouter=createPreviewServer({fixtureDatasetForTests:true});
 let devManifestDelay=0,devFixturesDelay=0,devLegacyGuard=false;
 const devServer=createServer((req,res)=>{
  req.headers.host="127.0.0.1:2000";

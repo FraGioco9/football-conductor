@@ -34,7 +34,7 @@ const routes=['/dashboard','/competitions','/competitions/it-1/standings?season=
 const unavailable={kind:'none',sourceRef:null,resultAuthority:null};
 const json=(route,status,body)=>route.fulfill({status,contentType:'application/json',body:JSON.stringify(body)});
 async function server(devPreview){
- const router=createPreviewServer({devPreview});
+ const router=createPreviewServer({devPreview,fixtureDatasetForTests:devPreview});
  const host=createServer((req,res)=>{req.headers.host='127.0.0.1:2000';router.emit('request',req,res)});
  host.listen(0,'127.0.0.1');await once(host,'listening');return host;
 }

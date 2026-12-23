@@ -13,7 +13,7 @@ const origin='http://app.localhost:2000';
 const browser=await chromium.launch({headless:true});
 const config={width:1440,theme:'light',language:'en',touch:false};
 async function preview(devPreview,fn){
- const server=createPreviewServer({subdomains:true,devPreview});
+ const server=createPreviewServer({subdomains:true,devPreview,fixtureDatasetForTests:true});
  try{server.listen(2000,'127.0.0.1');await once(server,'listening');await fn();}
  finally{await new Promise((resolve,reject)=>server.close(error=>error?reject(error):resolve()));}
 }
