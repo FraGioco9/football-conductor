@@ -25,7 +25,7 @@ test('image-only V4.2 exporter preserves canonical identity and contains no QA o
  const canonical=await renderFamilyV42PortraitPromptFromSnapshot(snapshot);
  const face=canonical.match(/IMMUTABLE CANONICAL FACIAL DESCRIPTION:[\s\S]*?(?=\n\nPHYSIQUE:)/)?.[0];
  assert.ok(face,'canonical facial text is present');
- assert.equal(IMAGE_ONLY_PROMPT_EXPORT_VERSION,'image-only-chat-v3');
+ assert.equal(IMAGE_ONLY_PROMPT_EXPORT_VERSION,'image-only-chat-v4');
  assert.equal(image.fingerprint,snapshot.appearance_fingerprint);
  assert.equal(image.bodyProfile,snapshot.body_profile);
  assert.equal(image.fileName,'7-Sample-Footballer.md');
@@ -34,6 +34,8 @@ test('image-only V4.2 exporter preserves canonical identity and contains no QA o
  assert.match(image.content,/fictional young male footballer, approximately 21–25 years old/);
  assert.match(image.content,/Look like an ordinary real young male, approximately 21–25 years old/);
  assert.match(image.content,/genuine TRANSPARENT RGBA PNG/);
+ assert.match(image.content,/exactly 768 x 1024 pixels/);
+ assert.doesNotMatch(image.content,/320\s*x\s*362/);
  assert.doesNotMatch(image.content,/GitHub|Cloudflare|QA|WebP|ImageGen|reference image|existing image|GENERATION_UNAVAILABLE|Canva|Player ID/i);
 });
 

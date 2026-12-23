@@ -9,10 +9,11 @@ import {resolve,join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {buildFamilyV42PortraitSnapshotForPlayer,renderFamilyV42PortraitPromptFromSnapshot}
  from '../backend/src/player-portrait-family-v42.mjs';
+import {PORTRAIT_IMAGE_SIZE_TEXT} from '../backend/src/player-portrait-image-size.mjs';
 import {resolveCatalogueNameOrigins}
  from '../backend/src/player-portrait-name-origins.mjs';
 
-export const IMAGE_ONLY_PROMPT_EXPORT_VERSION='image-only-chat-v3';
+export const IMAGE_ONLY_PROMPT_EXPORT_VERSION='image-only-chat-v4';
 
 function verify(row){
  if(!row||typeof row!=='object'||Array.isArray(row)||
@@ -38,7 +39,7 @@ function extractGenerationContent(canonical){
  const parts=required.map(pattern=>canonical.match(pattern)?.[0]);
  if(parts.some(x=>!x))throw new Error('unexpected_v41_canonical_structure');
  // The immutable V4.2 source keeps the family-context face exactly as frozen.
- // Presentation-only age cue is independently versioned by image-only-chat-v3;
+ // Presentation-only age cue is independently versioned by image-only-chat-v4;
  // never infer an age from gameplay attributes or re-seed facial descriptors.
  const youngAppearance=parts[2].replace(
   'Look like an ordinary real adult male,',
@@ -63,6 +64,7 @@ export async function createImageOnlyPortraitPrompt(row,version='v4.2'){
  const content=extractGenerationContent(canonical);
  if(!content.includes('young male')||!content.includes('21–25 years old')||content.includes('adult male'))
    throw new Error('wrong_image_only_age_cue');
+ if(!content.includes('exactly '+PORTRAIT_IMAGE_SIZE_TEXT+' pixels'))throw new Error('missing_native_portrait_resolution');
  if(/GitHub|Cloudflare|QA|WebP|existing image|reference image|ImageGen|GENERATION_UNAVAILABLE|input_image|Canva/i.test(content))
    throw new Error('nonvisual_instruction_in_image_only_prompt');
  return Object.freeze({

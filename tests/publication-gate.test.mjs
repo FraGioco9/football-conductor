@@ -4,6 +4,8 @@ import {existsSync,mkdtempSync,mkdirSync,writeFileSync,readFileSync,rmSync,readd
 import {join} from "node:path";
 import {createHash} from "node:crypto";
 import {approvedPortraitPaths,PORTRAIT_RELEASE_SCHEMA} from "../tools/portrait-release-gate.mjs";
+import {inspectWebPHeader} from "../tools/portrait-v4-qa.mjs";
+import {PORTRAIT_IMAGE_SIZE} from "../backend/src/player-portrait-image-size.mjs";
 import {tmpdir} from "node:os";
 import {repositoryRoot,planPublicFiles,assertPublicArtifact,stagePublicArtifact,isAllowlistedPublicPath,publicRequestFile} from "../tools/publication-guard.mjs";
 
@@ -342,6 +344,11 @@ test('#733: DEV reuses exactly the 261 owner-approved V4.2 WebPs; Production sta
  const dev=planPublicFiles(repositoryRoot,{target:'dev-preview'}).filter(p=>p.startsWith('assets/players/portraits/'));
  assert.equal(expected.length,261);
  assert.deepEqual(dev,expected);
+ for(const path of expected){
+  const {width,height,hasAlphaSignal}=inspectWebPHeader(readFileSync(join(repositoryRoot,path)));
+  assert.deepEqual({width,height},PORTRAIT_IMAGE_SIZE,path);
+  assert.equal(hasAlphaSignal,true,path);
+ }
  const root=mkdtempSync(join(tmpdir(),'fc-733-dev-preview-'));
  try {
   const destination=join(root,'public');

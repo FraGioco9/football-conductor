@@ -4,6 +4,7 @@ import {portraitDomain,portraitIdentityMarker,snapshotIdentityVersion,portraitSn
  * Name-bank origin is a casting cue, never a real-world ancestry inference.
  * No network, filesystem, AI call, database write or V4.1 identity mutation.
  */
+import {PORTRAIT_IMAGE_SIZE_TEXT,PORTRAIT_FRAME} from './player-portrait-image-size.mjs';
 import {COUNTRY_NAMES,V4_BODY_ARCHETYPES} from './player-portrait-core.mjs';
 import {buildDiverseV4PortraitSnapshotForPlayer,DIVERSE_V4_TRAIT_OPTIONS,
  pickStyle,v41VariationForBody} from './player-portrait-diversity-v41.mjs';
@@ -194,8 +195,8 @@ export async function renderFamilyV42PortraitPromptFromSnapshot(s){
   'Look like an ordinary real adult male, chosen for footballing ability rather than looks. Preserve natural asymmetry, non-idealized face proportions, unretouched skin texture and minor imperfections. No fashion-model styling or beauty lighting.',
   'Exactly one subject standing front-facing with direct gaze, neutral expression, level shoulders and relaxed arms. Show all hair, complete head, shoulders, both arms, torso and waist DOWN TO HIP LEVEL. No additional people, captions or text.',
   'Plain PURE WHITE short-sleeved REGULAR-FIT football jersey, unbranded, with naturally loose folds. No sponsor, number, colored trim, logos, accessories or body-sculpting fabric.',
-  'Source image vertical 3:4 with genuine TRANSPARENT RGBA PNG alpha. No checkerboard, scenery, floor, props, shadows, backdrop or colored halos.',
-  'Final downstream 320 x 362 WebP target: 3-8 px top margin, 0-12 px only when hair is fully visible. Center subject with transparent side padding. Never shrink the face or crop hair to force dimensions.',
+  'Source image vertical 3:4, exactly '+PORTRAIT_IMAGE_SIZE_TEXT+' pixels, with genuine TRANSPARENT RGBA PNG alpha. No checkerboard, scenery, floor, props, shadows, backdrop or colored halos.',
+  'Final downstream '+PORTRAIT_IMAGE_SIZE_TEXT+' WebP target: '+PORTRAIT_FRAME.topTargetMin+'-'+PORTRAIT_FRAME.topTargetMax+' px top margin, 0-'+PORTRAIT_FRAME.topMax+' px only when hair is fully visible. Center subject with transparent side padding. Preserve native resolution and proportions; never upscale a small portrait, shrink the face or crop hair to force dimensions.',
   'IMPORTANT: ONE person in ONE independent image. Preserve this frozen individual identity; do not reuse a previous subject. No automatic approval or publication.'
  ].join('\n\n');
 }
