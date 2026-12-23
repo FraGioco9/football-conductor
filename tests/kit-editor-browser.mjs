@@ -12,11 +12,11 @@ const names={2267:'Eric Holness',2369:'Second Player',2526:'Third Player'};
 
 /** Serves the editor data and keeps saves in memory; `stale` makes the next save lose against another admin. */
 export async function mockKitApi(page,{status=200,permissions=['admin.access','admin.world.read','admin.world.write'],signed={'IT-1':[2369,2526]},readOnly=false,savable=true}={}){
- const api={saved:new Map(),posts:[],stale:false},json=(route,code,body)=>route.fulfill({status:code,contentType:'application/json',body:JSON.stringify(body)});
+ const api={saved:new Map(),posts:[],stale:false,holdClub:null,failClub:null},json=(route,code,body)=>route.fulfill({status:code,contentType:'application/json',body:JSON.stringify(body)});
  await page.route('**/api/**',route=>json(route,503,{error:{code:'fixture_unavailable'}}));
  await page.route('**/api/account/permissions',route=>status===200?json(route,200,{permissions}):json(route,status,{error:{code:'unauthorized'}}));
  await page.route('**/api/admin/session',route=>json(route,200,{csrfToken:'fixture-csrf'}));
- await page.route('**/api/dev/club-kits**',route=>{
+ await page.route('**/api/dev/club-kits**',async route=>{
   const request=route.request(),key=new URL(request.url()).searchParams.get('club');
   if(status!==200)return json(route,status,{error:{code:'fixture'}});
   if(request.method()==='POST'){
@@ -28,6 +28,8 @@ export async function mockKitApi(page,{status=200,permissions=['admin.access','a
    return json(route,200,{clubKey:body.clubKey,...api.saved.get(body.clubKey)});
   }
   if(!key)return json(route,200,{clubs});
+  if(api.holdClub?.key===key)await api.holdClub.until;
+  if(api.failClub===key)return json(route,503,{error:{code:'fixture_unavailable'}});
   const ids=signed[key]??[2267];
   return json(route,200,{clubKey:key,savable,...(api.saved.get(key)??{version:0,kits:defaultKits(clubs.find(c=>c.clubKey===key))}),
    signed:key in signed,players:ids.map(id=>({id,name:names[id]}))});
@@ -77,9 +79,33 @@ async function checkPages(browser,origin){
   await page.waitForFunction(()=>document.body.innerText.includes('Second Player'));
   await chooseKitOption(page,'player','2526');
   await page.waitForFunction(()=>document.querySelector('[data-kit="name"]').textContent.includes('Third Player'));
+  // A delayed club request leaves the editor mounted and only the player preview loading.
+  let releaseClub;
+  api.holdClub={key:'IT-2',until:new Promise(resolve=>{releaseClub=resolve})};
+  const layoutBefore=await page.locator('.kit-layout').boundingBox();
+  try{
+   await chooseKitOption(page,'club','IT-2');
+   await page.waitForFunction(()=>document.querySelector('[data-kit="message"]').textContent==='Preparing the photo…');
+   assert.equal(await kit('content').isVisible(),true);
+   assert.equal(await kit('gate').isVisible(),false);
+   assert.equal(await page.locator('.kit-controls').isVisible(),true);
+   assert.equal(await save.isDisabled(),true);
+   assert.equal(await kit('download').isDisabled(),true);
+   assert.equal(await kit('portrait').getAttribute('aria-busy'),'true');
+   const layoutDuring=await page.locator('.kit-layout').boundingBox();
+   assert.ok(Math.abs(layoutDuring.y-layoutBefore.y)<=1,'Club switching preserves the editor position');
+   assert.equal(api.posts.length,0);
+  }finally{releaseClub();api.holdClub=null}
   // A club without a suitable signed player shows the fallback player by name.
-  await chooseKitOption(page,'club','IT-2');
   await page.waitForFunction(()=>document.querySelector('[data-kit="name"]').textContent.includes('Eric Holness'));
+  await kitReady(page);
+  api.failClub='IT-1';
+  await chooseKitOption(page,'club','IT-1');
+  await page.waitForFunction(()=>document.querySelector('[data-kit="status"]').textContent==='Service unavailable. Try again.');
+  assert.equal(await selected(),'IT-2','A failed switch restores the previous club');
+  assert.equal(await kit('content').isVisible(),true);
+  assert.equal(await save.isEnabled(),true);
+  api.failClub=null;
   await kit('slots').locator('button').nth(2).click();
   await kit('create').click();
   assert.equal(await save.isEnabled(),true);
@@ -97,7 +123,7 @@ async function checkPages(browser,origin){
   await kit('slots').locator('button').nth(2).click();
   assert.equal(await kit('remove').isVisible(),true,'The saved third kit is still there');
   await kit('remove').click();api.stale=true;await save.click();
-  await page.waitForFunction(()=>document.querySelector('[data-kit="content"]').hidden===false&&!document.querySelector('[data-kit="remove"]').hidden);
+  await page.waitForFunction(()=>document.querySelector('[data-kit="status"]').textContent.startsWith('Another admin just saved')&&!document.querySelector('[data-kit="remove"]').hidden);
   assert.equal(await save.isDisabled(),true);
   assert.equal(await kit('remove').isVisible(),true,'A conflict reloads the kits saved by the other admin');
   await context.close();

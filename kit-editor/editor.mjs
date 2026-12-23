@@ -9,7 +9,7 @@ const crestOf = c => withCrest.has(c.clubKey) ? '/assets/clubs/' + c.clubKey.rep
 const patchOf = id => { const found = competitions.find(c => c.id === id); return found ? { src: '/assets/competitions/' + found.id + '/primary.svg', cloth: found.cloth } : null; };
 const photoOf = id => '/__fc_kit_editor__/players/' + id + '.webp';
 let clubs = [], club, state, version = 0, storable = true, players = [], signed = false, player = KIT_PLAYERS[0];
-let slot = 'home', openSection = 'shirt', patch = null, note = '', gateKey = 'checking', working = false, opening = 0;
+let slot = 'home', openSection = 'shirt', patch = null, note = '', gateKey = 'checking', working = false, switching = false, opening = 0;
 const lang = () => languages.includes(document.documentElement.lang) ? document.documentElement.lang : 'en';
 const t = key => translate(lang(), key);
 const element = (tag, attrs = {}, text = '') => { const el = document.createElement(tag); for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v); el.textContent = text; return el; };
@@ -72,31 +72,32 @@ function receive(message) {
     return;
   }
   busy = false;
-  if (message.pixels && message.id === player && state?.kit(slot)) {
+  if (!switching && message.ticket === ticket && message.id === player && state?.kit(slot) && message.pixels) {
     const canvas = $('portrait');
     if (canvas.width !== message.width) { canvas.width = message.width; canvas.height = message.height; }
     canvas.getContext('2d').putImageData(new ImageData(message.pixels, message.width, message.height), 0, 0);
     canvas.dataset.ticket = message.ticket;
     show(null);
-  }
+  } else if (!switching && message.ticket === ticket && message.id === player && state?.kit(slot) && !message.pixels) show('failed');
   if (again) { again = false; draw(); }
 }
-function show(key) { $('message').textContent = key ? t(key) : ''; $('portrait').classList.toggle('is-waiting', !!key); $('download').disabled = !!key; }
+function show(key) { $('message').textContent = key ? t(key) : ''; $('portrait').classList.toggle('is-waiting', !!key); $('portrait').setAttribute('aria-busy', String(key === 'loading')); $('download').disabled = switching || !!key; }
 // One picture at a time: while one is being made only the latest change is kept.
 async function draw() {
-  if (!state) return;
+  if (!state || switching) return;
   const kit = state.kit(slot);
   if (!kit) return show('absent');
   if (status[player] === 'failed') return show('failed');
   if (status[player] !== 'ready') { show('loading'); load(player); return; }
   if (busy) { again = true; return; }
   busy = true;
+  const renderTicket = ++ticket, targetPlayer = player;
   const wanted = toRender(kit), crest = crestOf(club), art = { crest: crest && { src: crest }, patch: patchOf(patch) };
   for (const [name, logo] of Object.entries(art)) {
     if (!logo) continue;
     try { const { data, width, height } = artCache[logo.src] ??= await logoPixels(logo); wanted[name] = { data, width, height }; } catch { /* The shirt is still shown without it. */ }
   }
-  post({ type: 'draw', id: player, kit: wanted, ticket: ++ticket });
+  post({ type: 'draw', id: targetPlayer, kit: wanted, ticket: renderTicket });
 }
 
 // The site's Admin listbox over a native select, which stays the source of truth.
@@ -206,7 +207,8 @@ function translatePage() {
   for (const node of root.querySelectorAll('[data-kit-aria]')) node.setAttribute('aria-label', t(node.dataset.kitAria));
   for (const b of $('slots').children) b.textContent = t(b.dataset.slot);
   $('gate').textContent = gateKey ? t(gateKey) : '';
-  if (state) { pickerOptions(); buildFields(); refresh(); }
+  if (switching) show('loading');
+  else if (state) { pickerOptions(); buildFields(); refresh(); }
 }
 
 class RequestError extends Error { constructor(code, httpStatus) { super(code); this.code = code; this.status = httpStatus; } }
@@ -228,20 +230,37 @@ function refused(error) {
   if (denied) announce(false);
   gate(error.status === 401 ? 'signIn' : denied ? 'denied' : 'unavailable');
 }
+// Keep the existing layout and controls mounted during a club-data request.
+function lockClubSwitch(active) {
+  switching = active;
+  for (const name of ['slots', 'sections', 'third-tools']) $(name).inert = active;
+  if (!active) return;
+  for (const name of ['country', 'club', 'player', 'competition']) { $(name).disabled = true; pickers[name](); }
+  for (const name of ['save', 'reset', 'create', 'remove', 'download']) $(name).disabled = true;
+  ++ticket; // A late portrait result from the prior club must not clear the loading message.
+  show('loading');
+}
 /** Opens one club; an answer that arrives after another choice is ignored. */
 async function openClub(next, keepNote = false) {
-  const ticket = ++opening; gate('checking');
+  const requestTicket = ++opening, inPlace = !!state && !gateKey && !$('content').hidden;
+  if (inPlace) lockClubSwitch(true); else gate('checking');
   try {
     const result = await request('/api/dev/club-kits?club=' + next.clubKey);
-    if (ticket !== opening) return false;
+    if (requestTicket !== opening) return false;
     club = next; state = createState(club, result.kits); version = result.version; storable = result.savable; players = result.players; signed = result.signed; patch = club.league;
     if (!players.some(p => p.id === player)) player = players[0].id;
     if (!keepNote) note = '';
-    announce(true); gate(null); pickerOptions(); buildFields(); refresh(); return true;
-  } catch (error) { if (ticket === opening) refused(error); return false; }
+    lockClubSwitch(false); announce(true); gate(null); pickerOptions(); buildFields(); refresh(); return true;
+  } catch (error) {
+    if (requestTicket !== opening) return false;
+    lockClubSwitch(false);
+    if (!inPlace || [401, 403].includes(error.status)) refused(error);
+    else { note = 'unavailable'; pickerOptions(); refresh(); }
+    return false;
+  }
 }
 async function start() {
-  const ticket = ++opening; gate('checking');
+  const ticket = ++opening; lockClubSwitch(false); gate('checking');
   try {
     const result = await request('/api/dev/club-kits');
     if (ticket !== opening) return;
@@ -251,13 +270,14 @@ async function start() {
 }
 const mayLeave = () => !state?.dirty() || confirm(t('leave'));
 async function choose(next, name) {
+  if (switching) return;
   if (working || !mayLeave()) { pickerOptions(); return; }
   if (await openClub(next)) $(name).trigger.focus({ preventScroll: true });
 }
 // Starting kits can also be saved exactly as they are.
 const savable = () => storable && (state.dirty() || !version);
 async function save() {
-  if (working || !savable()) return;
+  if (working || switching || !savable()) return;
   working = true; note = ''; pickerOptions(); refresh();
   try {
     const { csrfToken } = await request('/api/admin/session');
