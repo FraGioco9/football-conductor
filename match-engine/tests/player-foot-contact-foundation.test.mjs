@@ -2,7 +2,7 @@
 // This is an isolated validation fixture, NOT a second gameplay runtime,
 // shooter, pass completion, tackle decision or official possession source.
 import test from 'node:test';
-import {proposeNativeSoleBrakeShoe,proposeNativeSoleBrakeBody} from '../src/native-sole-brake-policy.mjs';
+import {SOLE_BRAKE_RETRY_SPACING_TICKS,advanceNativeSoleBrakeTrial,proposeNativeSoleBrakeShoe,proposeNativeSoleBrakeBody} from '../src/native-sole-brake-policy.mjs';
 import assert from 'node:assert/strict';
 import * as rapier from '@dimforge/rapier3d-deterministic-compat';
 import {initializeRapier,createEngine,canonicalSnapshot,
@@ -1308,5 +1308,58 @@ test('#893 shared sole Brake proposal preserves certified native traces', {timeo
   console.log('ME-893 SHARED SOLE PROPOSAL '+JSON.stringify({dir,initialSpeed,firstRestTick:shared.firstRestTick,
    lastEnd:shared.lastEnd,postReleaseRestTicks:shared.postReleaseRestTicks,maxForwardReachM:shared.runner.maxForwardReachM,
    maxRaisedReachM:shared.runner.maxRaisedReachM,stage:shared.livePlan.stage}));
+ }
+});
+
+// #893 failed sole brakes: pure policy rules, no solver authority.
+function liftedSoleSample({tick,ballX=.60,ballY=.22,ballSpeed=3.2,footX=.30,footZ=.30}){
+ const foot=(x,y,z,vx)=>({position:{x,y,z},velocity:{x:vx,y:0,z:0},active:false,started:false,
+  verticalSolverContacts:0,solverContacts:0});
+ return {tick,actorId:'runner',ballRadiusM:.11,shoeHalfLengthM:.13,shoeHalfHeightM:.035,shoeRoundingM:.01,
+  ball:{position:{x:ballX,y:ballY,z:.11},velocity:{x:ballSpeed,y:0,z:0}},
+  feet:{left:foot(footX,.22,footZ,3.2),right:foot(0,-.22,.09,0)},
+  bodyConflict:false,otherContact:false,exclusivePhysicalStart:false};
+}
+const soleRunner={id:'runner',x:0,y:0,vx:2.2,vy:0,facingRad:0};
+const soleConfiguration={maxSpeedMps:4,accelerationMps2:6,brakingMps2:9};
+const stopIntent={phase:'moderate',heading:{x:1,y:0},stop:true};
+const soleEntry={proposalAvailable:true,selectedFoot:'left'};
+
+test('#893 a failed sole brake may be attempted again only after ordinary action spacing',()=>{
+ const failed=Object.freeze({status:'fallback',reason:'reach-envelope',failedTick:100,dispatched:false});
+ const at=(tick,extra={})=>advanceNativeSoleBrakeTrial({previous:failed,entry:soleEntry,tick,player:soleRunner,
+  intent:stopIntent,configuration:soleConfiguration,sample:liftedSoleSample({tick,footZ:.09}),...extra});
+ assert.equal(at(100+SOLE_BRAKE_RETRY_SPACING_TICKS-1),failed);
+ assert.equal(at(100+SOLE_BRAKE_RETRY_SPACING_TICKS,{entry:null}),failed);
+ const retry=at(100+SOLE_BRAKE_RETRY_SPACING_TICKS);
+ assert.equal(retry.stage,'lift');assert.equal(retry.dispatched,true);
+ assert.equal(retry.verticalWitnessTick,null,'no contact is inherited from the failed attempt');
+ assert.equal(retry.jointStopWitnessTick,null);
+ assert.equal(at(200,{intent:{...stopIntent,stop:false}}),null);
+});
+
+test('#893 a lifted sole waits inside its body reach for a faster ball',()=>{
+ let previous=advanceNativeSoleBrakeTrial({entry:soleEntry,tick:1,player:soleRunner,intent:stopIntent,
+  configuration:soleConfiguration,sample:liftedSoleSample({tick:1})});
+ for(let tick=2;tick<=20;tick++){
+  const sample=liftedSoleSample({tick,footX:previous.target.x-soleRunner.vx/60});
+  previous=advanceNativeSoleBrakeTrial({previous,tick,player:soleRunner,intent:stopIntent,
+   configuration:soleConfiguration,sample});
+  assert.equal(previous.status,'active');assert.equal(previous.stage,'lift');
+  assert.ok(previous.target.x-soleRunner.vx/60<=.38+1e-9);
+ }
+});
+
+test('#893 a lifted sole gives up a ball that rolled out of its lane',()=>{
+ for(const mirror of [1,-1]){
+  const run=ballY=>{
+   const previous=advanceNativeSoleBrakeTrial({entry:soleEntry,tick:1,player:soleRunner,intent:stopIntent,
+    configuration:soleConfiguration,sample:liftedSoleSample({tick:1})});
+   return advanceNativeSoleBrakeTrial({previous,tick:2,player:soleRunner,intent:stopIntent,
+    configuration:soleConfiguration,sample:liftedSoleSample({tick:2,ballY:ballY*mirror})});
+  };
+  assert.equal(run(.36).status,'active');
+  const gone=run(.38);
+  assert.equal(gone.status,'withdrawing-failed');assert.equal(gone.reason,'ball-out-of-lane');
  }
 });

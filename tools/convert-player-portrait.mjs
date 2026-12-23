@@ -2,19 +2,25 @@
  * No scaling, cropping, AI generation, in-place overwrite, publication or D1 access.
  */
 import {spawnSync} from 'node:child_process';
+import {mkdtempSync,readFileSync,rmSync} from 'node:fs';
 import {readFile,writeFile} from 'node:fs/promises';
-import {resolve} from 'node:path';
+import {tmpdir} from 'node:os';
+import {join,resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {inspectPortraitPng} from './portrait-png-preflight.mjs';
 import {auditV4Png,auditV4PortraitPair,decodeWebPWithFfmpeg} from './portrait-v4-qa.mjs';
 
 export function encodeNativeWebP(sourcePng){
- const child=spawnSync('ffmpeg',[
-  '-hide_banner','-loglevel','error','-nostdin','-i','pipe:0','-frames:v','1',
-  '-c:v','libwebp','-lossless','1','-compression_level','6','-pix_fmt','bgra','-f','webp','pipe:1'
- ],{input:sourcePng,encoding:'buffer',maxBuffer:16*1024*1024,timeout:30000,windowsHide:true});
- if(child.error||child.status!==0||!child.stdout?.length)throw new Error('native_webp_encode_failed');
- return child.stdout;
+ // A real file, not a pipe: FFmpeg writes the WebP sizes last and must be able to seek back.
+ const folder=mkdtempSync(join(tmpdir(),'fc-portrait-')),target=join(folder,'portrait.webp');
+ try{
+  const child=spawnSync('ffmpeg',[
+   '-hide_banner','-loglevel','error','-nostdin','-i','pipe:0','-frames:v','1',
+   '-c:v','libwebp','-lossless','1','-compression_level','6','-pix_fmt','bgra','-f','webp',target
+  ],{input:sourcePng,timeout:30000,windowsHide:true});
+  if(child.error||child.status!==0)throw new Error('native_webp_encode_failed');
+  return readFileSync(target);
+ }finally{rmSync(folder,{recursive:true,force:true})}
 }
 
 /** Injectable codecs support deterministic tests; the CLI always uses real FFmpeg. */

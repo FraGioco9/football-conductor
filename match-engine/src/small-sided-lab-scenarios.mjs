@@ -509,16 +509,17 @@ export function smallSidedSetup(id,side,canonicalPlayers,{
   }
   if(!accepted)throw new RangeError('No collision-free seeded small-sided start');
  }
- // An opt-in 10s experiment starts 30m further back. Move only the
+ // An opt-in 10s experiment starts 38m further back, so that a whole
+ // change-of-pace exercise fits before the goal line. Move only the
  // original active runner and the initial ball BEFORE tick zero; the ball,
  // both native shoe colliders and all subsequent 60Hz motion remain Rapier.
  // No post-kickoff teleport, goal-line interception or artificial wall.
  if(carryRunwayStart){
   const startX=staged.find(p=>p.id===side+'-10').x;
-  const offsetX=-dir*30;
+  const offsetX=-dir*38;
   staged=freeze(staged.map(p=>p.id!==side+'-10'?p:
    freeze({...p,x:startX+offsetX,baseX:p.baseX+offsetX})));
-  ballX-=30;
+  ballX-=38;
  }
  if(!physicallySeparated(staged,0.98))
   throw new RangeError('Original 22-player hard separation must hold at tick zero');

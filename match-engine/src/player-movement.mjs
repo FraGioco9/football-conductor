@@ -2355,7 +2355,7 @@ export function createPlayerMovement(options={},sessionBinding=undefined,evidenc
    const planSharedCarryMotion=(p,previousCycle=lastSmallSidedMovementDecisions.find(d=>d.id===p.id&&d.tick===tick&&d.kind==='carry-ball')?.carryCycle??null)=>{
    const activePlayers=players.filter(q=>smallActive.has(q.id));
    const opponent=nearestNativeCarryOpponent(p,ball,activePlayers);
-   const motion=planNativeOpenCarryMotion({player:p,ball,velocity:realBallVelocity,opponent,attackPolarity,
+   const motion=planNativeOpenCarryMotion({player:p,ball,tick,velocity:realBallVelocity,opponent,attackPolarity,
     previousPhase:previousNativeCarryPhase(lastSmallSidedMovementDecisions,p.id,tick),
     previousCycle,
     witnessTick:collectiveControl?.playerId===p.id?collectiveControl.sourceTick:null,
@@ -2377,7 +2377,7 @@ export function createPlayerMovement(options={},sessionBinding=undefined,evidenc
   if(sprintPursuitRunner&&!collectiveApproaches&&!modernBehavior){
    // Same proposal as an unopposed collective carrier. Explicit research
    // can lock pace or vary lead; no ordinary LAB-specific movement.
-   const motion=planNativeOpenCarryMotion({player:sprintPursuitRunner,ball,velocity:realBallVelocity,
+   const motion=planNativeOpenCarryMotion({player:sprintPursuitRunner,ball,tick,velocity:realBallVelocity,
     phase:currentSoloCarryPhase.phase,attackPolarity,
     ...(requestedCarry?{carryIntent:requestedCarry,pendingReversal:requestedCarry.stop&&pendingCarryReversal!==null}:{}),
     previousCycle:lastSmallSidedMovementDecisions.find(d=>d.id===sprintPursuitRunner.id&&d.tick===tick&&d.kind==='carry-ball')?.carryCycle??null,

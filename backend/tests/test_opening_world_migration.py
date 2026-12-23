@@ -73,12 +73,13 @@ class OpeningWorldMigrationTest(unittest.TestCase):
                     db.execute("UPDATE player_market_values SET config_version='fixture',market_value_arc=123 WHERE player_id=193")
                     db.execute("UPDATE world_state SET season_number=1,revision=1,phase='preparing' WHERE id=1")
                     db.commit()
-                    queries=['SELECT * FROM world_state','SELECT * FROM generated_players','SELECT * FROM player_generation_drafts','SELECT * FROM player_portrait_profiles','SELECT * FROM player_market_values',"SELECT seq FROM sqlite_sequence WHERE name='generated_players'"]
+                    queries=['SELECT * FROM world_state','SELECT * FROM generated_players','SELECT * FROM player_generation_drafts','SELECT player_id,schema_version,prompt_version,snapshot_json,status,asset_key,created_at FROM player_portrait_profiles','SELECT * FROM player_market_values',"SELECT seq FROM sqlite_sequence WHERE name='generated_players'"]
                     original=[db.execute(q).fetchall() for q in queries]
                     for path in order:
                         db.executescript(path.read_text(encoding='utf-8'))
                     self.assertEqual([db.execute(q).fetchall() for q in queries],original)
                     self.assertEqual(db.execute('SELECT market_value_cc FROM player_market_values WHERE player_id=193').fetchone(),(123,))
+                    self.assertEqual(db.execute('SELECT generation_started_at_ms FROM player_portrait_profiles WHERE player_id=193').fetchone(),(None,))
                     self.assertNotIn('market_value_arc',[c[1] for c in db.execute('PRAGMA table_info(player_market_values)')])
                     self.assertEqual(db.execute('PRAGMA foreign_key_check').fetchall(),[])
                     self.assertEqual(db.execute('SELECT COUNT(*) FROM opening_world_staging').fetchone()[0],0)

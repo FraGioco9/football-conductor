@@ -2960,7 +2960,7 @@ test('ME-01-QA U-04e: opposed native carry follows shared dribble approach in li
     paced++;
     const {angle}=nativeOpposedCarryBearing(ball,team,opponent,attackPolarity),unit={x:dir*Math.cos(angle),y:Math.sin(angle)};
     assert.deepEqual(proposal.configuration,nativeReferenceCarryKinematics(proposal.phase));
-    assert.deepEqual(proposal.cycle,planOpenCarryCycle({phase:proposal.phase,configuration:proposal.configuration,player,ball,velocity,unit}));
+    assert.deepEqual(proposal.cycle,planOpenCarryCycle({phase:proposal.phase,configuration:proposal.configuration,player,ball,velocity,unit,opposed:true}));
     assert.deepEqual(proposal.target,nativeCarryPursuitTarget({target:proposal.cycle.target,player,ball,unit,team,polarity:attackPolarity}));
    }
    assert.ok(['control','moderate','sprint'].includes(proposal.phase));
