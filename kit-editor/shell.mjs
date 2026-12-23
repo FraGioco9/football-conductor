@@ -26,7 +26,6 @@ export function renderKitsShell(html) {
   const begin = html.indexOf('<section class="admin-contracts" data-admin-contracts'), end = html.indexOf('\n        </section>\n      </main>', begin);
   if (begin < 0 || end <= begin) throw Error('Missing canonical Admin shell');
   const body = `<div class="admin-licenses" data-admin-kits aria-busy="true">
-          ${label('p', 'kitsDescription', ' class="app-view-lead"')}
           <p data-kit="gate" role="status">${t('checking')}</p>${button('retry', 'secondary', ' hidden')}
           <div data-kit="content" hidden>
             <div class="kit-pickers">${['country', 'club', 'player', 'competition'].map(picker).join('')}</div>
