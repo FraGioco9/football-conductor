@@ -74,7 +74,9 @@ test('kits saved before opacity existed stay valid, with solid colours', () => {
 test('the shorts have a pattern of their own, and kits saved before keep plain shorts', () => {
   assert.ok(SHORTS_PATTERNS.every(p => PATTERNS.includes(p))); assert.ok(!SHORTS_PATTERNS.includes('yoke'));
   const old = Object.fromEntries(Object.entries(defaultKits(club)).map(([slot, kit]) => [slot, kit && Object.fromEntries(Object.entries(kit).filter(([k]) => !/^(shorts(Pattern|Secondary|Stripes|Width|Hem)|side(Style|Width))/.test(k)))]));
-  assert.ok(!('shortsPattern' in old.home)); assert.deepEqual(validateKits(club, old), defaultKits(club));
+  assert.ok(!('shortsPattern' in old.home));
+  // The hem of the shorts is on for new kits only.
+  assert.deepEqual(validateKits(club, old), Object.fromEntries(Object.entries(defaultKits(club)).map(([slot, kit]) => [slot, kit && { ...kit, shortsHem: false }])));
   const { sideColor, ...missing } = old.home; assert.ok(sideColor); assert.ok(!validateKits(club, { ...old, home: missing }));
   const state = createState(club, old); assert.equal(state.dirty(), false);
   for (const pattern of SHORTS_PATTERNS) {
@@ -89,7 +91,6 @@ test('the shorts have a pattern of their own, and kits saved before keep plain s
 test('side stripes have a style and a width, the shorts a solid hem, and old kits keep their look', () => {
   const state = createState(club), kit = state.kit('home');
   assert.deepEqual([kit.sideStyle, kit.sideWidth, kit.shortsHem, toRender(kit).shortsHem], ['single', 25, true, kit.secondary]);
-  const { shortsHem, ...old } = kit; assert.equal(createState(club, { ...defaultKits(club), home: old }).kit('home').shortsHem, false, 'a kit saved before the hem existed stays without it');
   for (const style of SIDE_STYLES) { state.change('home', 'sideStyle', style); assert.equal(toRender(state.kit('home')).shortsSideStyle, style); assert.ok(validateKits(club, state.kits()), style); assert.ok(languages.every(code => translate(code, style) !== style), style); }
   state.change('home', 'shortsHemColor', '#000000');
   const render = toRender(state.kit('home')); assert.equal(render.shortsHem, '#000000'); assert.ok(!('shortsHem' in render.opacity)); assert.ok(!('shortsHemColorOpacity' in state.kit('home')));
