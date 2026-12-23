@@ -281,6 +281,33 @@ Same engine (`b3686f1`) and rules, four seeds, with no protection for rosters un
 - Rosters under 11 are the price of the rule. Without the parachute there are 99 spells in 93 clubs: 37 last one season, 16 last five or more, the longest ten; 9 are still open at season 50. With it, 46 spells, 26 of one season, longest seven, 2 still open. The case is rare but exists in the baseline too. The simulator lets these clubs play with fewer than 11 players; the game cannot, so it needs a rule before adoption.
 - Wage waves remain: without the parachute 4.50bn a season in 21–30, 3.67bn in 31–40.
 
+### Eleven-player rule, fifty seasons (23 Dec 2026, trial, not in the baseline)
+
+Option `fieldEleven`, off by default. A club under 11 players that can afford no free agent signs the cheapest one, even in debt or beyond its income, until it has 11. These clubs choose before the others in the free-agent market. Role does not matter, and no Academy player is taken on credit. The rule is added to the two trial rules and the renewal rule, without the parachute.
+
+Engine at `0645d42`, four seeds, all complete with the cash, debt and issuance checks holding. Means per seed unless stated.
+
+| Fifty seasons | Renewal rule only | + eleven-player rule |
+|---|---:|---:|
+| Club-seasons under 11, all seeds (of 51,200) | 272 | 0 |
+| Smallest roster | 5 | 12 |
+| Mean debt, seasons 11–50 (M) | 40.3 | 38.7 |
+| Debt at season 50 (M) | 39.9 | 66.4 |
+| Clubs in debt, seasons 11–50 | 10.8 | 10.0 |
+| Clubs in debt at season 50 | 15.8 | 18.8 |
+| In debt for 10+ seasons at season 50, all seeds | 1 | 0 |
+| Relegated clubs entering debt, all seeds (of 4,704) | 83 | 94 |
+| Clubs under 18 players, seasons 11–50 | 22.8 | 21.7 |
+| Mean suitability, seasons 11–50 | 73.07 | 73.10 |
+| Cash at season 50 (M) | 10,082 | 9,707 |
+| Issuance per season (bn) | 4.88 | 4.88 |
+
+- No club ends a season's intake under 11. The rule made 417 signings in 181 club-seasons (124 clubs), 10.5M of yearly wages in all: median 0.025M, highest 0.033M, mean suitability 58.
+- No clear effect on debt. Mean debt in seasons 11–50 is higher on two seeds (42 to 49M, 36 to 44M) and lower on two (37 to 31M, 47 to 31M). Debt at season 50 is higher on all four, but that is one season, and these signings cost too little to explain it directly. No debt reaches ten seasons.
+- The eleven players may not cover every role, a goalkeeper included. This was not measured.
+- Two earlier versions were dropped. Signing after the market, or in turn with the other clubs, left only expensive free agents (up to 14.5M a year) or none, and all four runs stopped between seasons 10 and 14 with a club under 11.
+- Checks: with the option off, three seasons on seed 52841542 and four on 1268400334 match the previous results byte for byte.
+
 ## Open points for Phase C
 
 - With the current baseline: rosters too short for a starting eleven, more tier 5 clubs in debt, debt waves and late unsigned free agents (see Fifty seasons). In the ten-season trial a roster floor of 18 without Academy credit reduces the short rosters but does not remove them, and slightly raises debt; adopting it needs an owner decision.
