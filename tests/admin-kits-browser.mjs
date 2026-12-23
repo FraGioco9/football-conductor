@@ -53,6 +53,8 @@ export async function checkKitEditor(browser,origin='http://app.localhost:2000')
   await kitReady(page);
   const selected=()=>page.evaluate(()=>document.querySelector('[data-kit="club"]').value);
   assert.equal(await page.locator('#app-nav-kits[aria-current="page"]').innerText(),'Kit Editor');
+  assert.equal(await page.locator('[aria-labelledby="me-nav-development"] #app-nav-kits').count(),1,'Kit Editor sits in the Development group');
+  assert.equal(await page.locator('#me-nav-development').count(),1);
   assert.equal(await page.locator('#app-nav-admin[aria-current="page"]').count(),0);
   assert.equal(await save.isEnabled(),true,'Starting kits can be saved as they are');
   if(await selected()!=='IT-1')await chooseKitOption(page,'club','IT-1');
@@ -89,6 +91,7 @@ export async function checkKitEditor(browser,origin='http://app.localhost:2000')
   await page.waitForFunction(()=>document.querySelector('[data-admin-kits]').getAttribute('aria-busy')==='false');
   assert.equal(await page.locator('[data-kit="content"]').isVisible(),false);
   await page.waitForFunction(()=>!document.querySelector('#app-nav-kits'));
+  assert.equal(await page.locator('#me-nav-development').count(),0,'No empty Development group without permission');
   await context.close();
  }
  {

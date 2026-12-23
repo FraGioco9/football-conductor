@@ -106,7 +106,14 @@ function prepaintAdmin(){
  settings.after(link);
  const kits=link.cloneNode(true);kits.id='app-nav-kits';kits.href='/admin/kits';
  kits.querySelector('path').setAttribute('d','M8 4 4 7l2 4 2-1v10h8V10l2 1 2-4-4-3c-1 2-7 2-8 0Z');kits.querySelector('span').textContent='Kit Editor';
- link.after(kits);
+ // Same group as the local Match Engine entry; created here when the page has none.
+ let list=nav.querySelector('[aria-labelledby="me-nav-development"] .fc-shell-nav-group-items');
+ if(!list){
+  const group=document.createElement('section');group.className='fc-shell-nav-group';group.setAttribute('aria-labelledby','me-nav-development');group.setAttribute('data-admin-development','');
+  group.innerHTML='<h2 class="fc-shell-nav-group-title" id="me-nav-development">Development</h2><div class="fc-shell-nav-group-items"></div>';
+  settings.closest('.fc-shell-nav-group').before(group);list=group.lastElementChild;
+ }
+ list.append(kits);
 }
 prepaintAdmin();
 const path=location.pathname.replace(/^\/app(?=\/)/,'').replace(/\/+$/,'');
