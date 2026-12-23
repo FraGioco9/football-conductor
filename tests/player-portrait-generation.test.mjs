@@ -1,8 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {createHash} from 'node:crypto';
 import {spawnSync} from 'node:child_process';
-import {FLARE_DEMONYMS,FLARE_PROMPT_VERSION,composeFlarePortraitPrompt,flarePortraitRequest} from '../backend/src/player-portrait-flare.mjs';
+import {FLARE_DEMONYMS,composeFlarePortraitPrompt,flarePortraitRequest} from '../backend/src/player-portrait-flare.mjs';
 import {buildFamilyV42PortraitSnapshotForPlayer} from '../backend/src/player-portrait-family-v42.mjs';
 import {COUNTRY_NAMES,V4_BODY_ARCHETYPES} from '../backend/src/player-portrait-core.mjs';
 import {DIVERSE_V4_TRAIT_OPTIONS} from '../backend/src/player-portrait-diversity-v41.mjs';
@@ -10,7 +9,6 @@ import {checkPortraitPhoto,clearInvisibleResidue,encodeRgbaPng,generatePlayerPor
 import {inspectPortraitPng} from '../tools/portrait-png-preflight.mjs';
 import {auditV4Png} from '../tools/portrait-v4-qa.mjs';
 
-const sha=value=>createHash('sha256').update(value).digest('hex');
 // Synthetic player; no real D1 row or saved candidate.
 const snapshot=await buildFamilyV42PortraitSnapshotForPlayer({id:7,name:'Sample Footballer',nationality:'ITA',
  secondary_nationality:null,initial_verified:true,attributes:{strength:73,speed:69,agility:82,stamina:64},
@@ -26,11 +24,12 @@ function photo({residue=0,opaqueCorner=false}={}){
 function harness({answer,start}={}){
  const calls=[],events=[];
  return {calls,events,
-  provider:{name:'fake',generate:async request=>{events.push('provider');calls.push(request);return typeof answer==='function'?answer():answer}},
-  log:{start:async entry=>{events.push('start');if(start)start();events.push(entry);return 'key-1'},
-   finish:async(key,outcome)=>{events.push('finish');events.push({key,...outcome})}}};
+  provider:{generate:async request=>{events.push('provider');calls.push(request);return typeof answer==='function'?answer():answer}},
+  progress:{start:async playerId=>{if(start)start();events.push('start '+playerId);return 'key-1'},
+   finish:async key=>{events.push('finish '+key)}}};
 }
-const run=(h,check)=>generatePlayerPortrait({snapshot,worldGeneration:3,actorId:'owner',provider:h.provider,log:h.log,check});
+const run=(h,check)=>generatePlayerPortrait({snapshot,provider:h.provider,progress:h.progress,check});
+const once=['start 7','provider','finish key-1'];
 
 test('wording reuses the saved traits and covers every country, body and trait option',()=>{
  assert.deepEqual(Object.keys(FLARE_DEMONYMS).sort(),Object.keys(COUNTRY_NAMES).sort());
@@ -75,41 +74,34 @@ test('only invisible residue is emptied; visible pixels stay as generated',()=>{
  assert.deepEqual(read(clearInvisibleResidue(photo())),read(photo()));
  assert.deepEqual(read(clearInvisibleResidue(photo({residue:3}))),read(photo({residue:3})));
 });
-test('a good photo is logged before the call, requested once and closed as ready',async()=>{
- const png=photo(),webp=Buffer.from('synthetic-webp'),h=harness({answer:{png,billedMicrousd:36000}});
- const result=await run(h,()=>({webp,report:{status:'PASS'}}));
- assert.deepEqual(h.events.filter(x=>typeof x==='string'),['start','provider','finish']);
- assert.equal(h.calls.length,1);
- assert.deepEqual(h.events[1],{worldGeneration:3,playerId:7,provider:'fake',promptVersion:FLARE_PROMPT_VERSION,
-  promptSha256:sha(h.calls[0].prompt),actorId:'owner'});
- assert.deepEqual(h.events.at(-1),{key:'key-1',state:'ready',billedMicrousd:36000,sourceSha256:sha(png),webpSha256:sha(webp),reason:null});
- assert.equal(result.webp,webp);
+test('a good photo is marked in progress, requested once and then released',async()=>{
+ const webp=Buffer.from('synthetic-webp'),h=harness({answer:{png:photo()}});
+ assert.deepEqual(await run(h,()=>({webp,report:{status:'PASS'}})),{state:'ready',reason:null,webp,report:{status:'PASS'}});
+ assert.deepEqual(h.events,once);
 });
-test('a photo that fails a check is rejected with its cost, never retried',async()=>{
- const h=harness({answer:{png:photo({opaqueCorner:true}),billedMicrousd:36000}}),result=await run(h);
- assert.equal(h.calls.length,1);
+test('a photo that fails a check is rejected, never retried',async()=>{
+ const h=harness({answer:{png:photo({opaqueCorner:true})}}),result=await run(h);
+ assert.deepEqual(h.events,once);
  assert.equal(result.state,'rejected');
- assert.equal(result.billedMicrousd,36000);
  assert.match(result.reason,/nontransparent_corner/);
  assert.equal(result.webp,undefined);
 });
-test('provider errors and empty answers close as failed with an honest cost',async()=>{
- for(const [answer,reason,cost] of [[()=>{throw new Error('timeout')},/timeout/,null],
-  [{billedMicrousd:36000},/no_photo/,36000],[{png:Buffer.alloc(0),billedMicrousd:-1},/no_photo/,null],[undefined,/no_photo/,null]]){
+test('provider errors and empty answers fail and release the player',async()=>{
+ for(const [answer,reason] of [[()=>{throw new Error('timeout')},/timeout/],[{},/no_photo/],
+  [{png:Buffer.alloc(0)},/no_photo/],[undefined,/no_photo/]]){
   const h=harness({answer}),result=await run(h);
-  assert.equal(h.calls.length,1);
+  assert.deepEqual(h.events,once);
   assert.equal(result.state,'failed');
-  assert.equal(result.billedMicrousd,cost);
   assert.match(result.reason,reason);
  }
 });
-test('no provider call when the log cannot open or the traits are not canonical',async()=>{
- const h=harness({start:()=>{throw new Error('log_unavailable')}});
- await assert.rejects(run(h),/log_unavailable/);
- assert.equal(h.calls.length,0);
+test('no provider call when a photo is already in progress or the traits are not canonical',async()=>{
+ const h=harness({start:()=>{throw new Error('already_in_progress')}});
+ await assert.rejects(run(h),/already_in_progress/);
+ assert.deepEqual(h.events,[]);
  const altered=harness();
- await assert.rejects(generatePlayerPortrait({snapshot:{...snapshot,body_profile:'giant'},worldGeneration:3,actorId:'owner',
-  provider:altered.provider,log:altered.log}),TypeError);
+ await assert.rejects(generatePlayerPortrait({snapshot:{...snapshot,body_profile:'giant'},
+  provider:altered.provider,progress:altered.progress}),TypeError);
  assert.deepEqual(altered.events,[]);
 });
 test('the shirt check refuses photos whose shirt cannot be recoloured',()=>{

@@ -86,7 +86,7 @@ class PlayerResetMigrationTest(unittest.TestCase):
         source=backend/'migrations'
         name='0065_player_reset_permit.sql'
         later=['0071_sporting_coefficients.sql','0072_deterministic_generation_domains.sql','0073_club_kits.sql',
-               '0074_player_portrait_generations.sql']
+               '0074_player_portrait_generations.sql','0075_portrait_generation_in_progress.sql']
         sql=(source/name).read_bytes()
         self.assertEqual(hashlib.sha1(b'blob '+str(len(sql)).encode()+b'\0'+sql).hexdigest(),
                          '84551af1f16ceaf00039d2fea2929e3cc871a0e3')
