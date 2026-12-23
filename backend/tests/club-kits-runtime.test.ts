@@ -15,7 +15,7 @@ const draftId='00000000-0000-4000-8000-000000000073';
 let csrf='',cookie='',accountId='';
 const service={DB:db,PLAYER_MODE:'local',PLAYER_ORIGIN:origin};
 async function call(method:'GET'|'POST'|'PUT',path='',payload?:unknown,overrides:{csrf?:string;cookie?:string}={}){
- const response=await handleAdmin(new Request(origin+'/api/admin/club-kits'+path,{
+ const response=await handleAdmin(new Request(origin+'/api/dev/club-kits'+path,{
   method,headers:{Cookie:overrides.cookie??cookie,Origin:origin,
    ...(method==='POST'?{'Content-Type':'application/json','X-CSRF-Token':overrides.csrf??csrf}:{})},
   body:method==='POST'?JSON.stringify(payload):undefined
@@ -40,6 +40,12 @@ beforeAll(async()=>{
  await seedSignedTestTerm(db,generation,2369,'IT-2',0,now,'kits-2');
 });
 
+it('exists only in the local version',async()=>{
+ for(const PLAYER_MODE of ['preview','production'])for(const method of ['GET','POST'])
+  expect((await handleAdmin(new Request(origin+'/api/dev/club-kits',{method,headers:{Cookie:cookie,Origin:origin}}),{...service,PLAYER_MODE}as any)).status).toBeGreaterThanOrEqual(400);
+ expect((await handleAdmin(new Request(origin+'/api/admin/club-kits',{headers:{Cookie:cookie,Origin:origin}}),service)).status).toBe(404);
+});
+
 it('reads clubs, deterministic defaults and the player who can wear the shirt',async()=>{
  expect((await call('GET','',undefined,{cookie:''})).status).toBe(401);
  expect((await call('PUT')).status).toBe(405);
@@ -52,7 +58,7 @@ it('reads clubs, deterministic defaults and the player who can wear the shirt',a
  for(const query of ['?bad=1','?club=it-1','?club=IT-41','?club=IT-1&club=IT-2','?club='])expect((await call('GET',query)).status).toBe(422);
  // Player 1 is signed but has no photo that can wear the shirt, so the fallback player is offered.
  const fallback=await call('GET','?club=IT-1');
- expect(fallback.data).toMatchObject({clubKey:'IT-1',version:0,signed:false,players:[{id:2267,name:'Player 2267'}]});
+ expect(fallback.data).toMatchObject({clubKey:'IT-1',version:0,savable:true,signed:false,players:[{id:2267,name:'Player 2267'}]});
  expect(fallback.data.kits.third).toBeNull();
  expect((await call('GET','?club=IT-2')).data).toMatchObject({signed:true,players:[{id:2369,name:'Player 2369'}]});
  expect(JSON.stringify(fallback.data)).not.toMatch(/initial_age|batch_id|csrf|actor/);
@@ -81,4 +87,11 @@ it('saves every kit together as immutable versions and refuses unofficial, stale
  await db.prepare("DELETE FROM account_permissions WHERE account_id=? AND permission='admin.world.write'").bind(accountId).run();
  expect((await call('POST','',{...command,expectedVersion:2})).status).toBe(403);
  expect((await call('GET','?club=IT-1')).status).toBe(200);
+});
+
+it('still opens the editor on a database without the kit table, without offering to save',async()=>{
+ await db.prepare('DROP TABLE club_kit_versions').run();
+ const read=await call('GET','?club=IT-1');
+ expect(read.status).toBe(200);
+ expect(read.data).toMatchObject({version:0,savable:false,kits:{third:null}});
 });

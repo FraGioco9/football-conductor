@@ -177,42 +177,23 @@
   const permissionsCache=publicPermissionsCache(win);
   const accountPage=/^\/(?:account|inbox)(?:\/|$)/.test(win.location.pathname)||/^\/clubs\/(?:it|eng|es|de|fr|pt|nl|br)\/(?:[1-9]|[1-3][0-9]|40)\/training\/?$/.test(win.location.pathname);
   const navHint='fc:admin:nav-visible:v1';
-  const items=[
-   {id:'app-nav-admin',path:'/admin',label:'Admin',active:onAdmin,shape:'M12 3 3 7v5c0 5 4 8 9 10 5-2 9-5 9-10V7Z M8 12l3 3 5-6'},
-   {id:'app-nav-kits',development:true,path:'/admin/kits',label:'Kit Editor',active:/^\/admin\/kits\/?$/.test(win.location.pathname),shape:'M8 4 4 7l2 4 2-1v10h8V10l2 1 2-4-4-3c-1 2-7 2-8 0Z'}
-  ].map(item=>({...item,entry:doc.getElementById(item.id)}));
-  // Same group as the local Match Engine entry; created here when the page has none.
-  function developmentItems(){
-   const existing=doc.querySelector('[aria-labelledby="me-nav-development"] .fc-shell-nav-group-items');
-   if(existing)return existing;
-   const group=doc.createElement('section');group.className='fc-shell-nav-group';group.setAttribute('aria-labelledby','me-nav-development');group.setAttribute('data-admin-development','');
-   const title=doc.createElement('h2');title.className='fc-shell-nav-group-title';title.id='me-nav-development';title.textContent='Development';
-   const list=doc.createElement('div');list.className='fc-shell-nav-group-items';group.append(title,list);
-   settings.closest('.fc-shell-nav-group').before(group);return list;
-  }
-  let request=0;
+  let entry=doc.getElementById('app-nav-admin'),request=0;
   const remember=allowed=>{try{if(allowed)win.sessionStorage.setItem(navHint,'1');else win.sessionStorage.removeItem(navHint)}catch{/* hint only */}};
   function paint(){
-   for(const {entry,path,active} of items){
-    if(!entry)continue;
-    entry.href=typeof win.fcAppHref==='function'?win.fcAppHref(path):new URL(path,settings.href).href;
-    entry.classList.toggle('is-active',active);
-    if(active)entry.setAttribute('aria-current','page');else entry.removeAttribute('aria-current');
-   }
+   if(!entry)return;
+   entry.href=typeof win.fcAppHref==='function'?win.fcAppHref('/admin'):new URL('/admin',settings.href).href;
+   entry.classList.toggle('is-active',onAdmin);
+   if(onAdmin)entry.setAttribute('aria-current','page');
   }
   function show(allowed){
    remember(allowed);
-   if(!allowed){for(const item of items){item.entry?.remove();item.entry=null}doc.querySelector('[data-admin-development]')?.remove();return}
-   let previous=settings;
-   for(const item of items){
-    if(!item.entry){
-     const entry=doc.createElement('a');entry.id=item.id;entry.className='fc-shell-link';
-     const icon=doc.createElementNS('http://www.w3.org/2000/svg','svg');
-     icon.setAttribute('class','fc-icon');icon.setAttribute('width','18');icon.setAttribute('height','18');icon.setAttribute('viewBox','0 0 24 24');icon.setAttribute('fill','none');icon.setAttribute('stroke','currentColor');icon.setAttribute('stroke-width','1.8');icon.setAttribute('aria-hidden','true');
-     const shape=doc.createElementNS('http://www.w3.org/2000/svg','path');shape.setAttribute('d',item.shape);icon.append(shape);
-     const label=doc.createElement('span');label.textContent=item.label;entry.append(icon,label);if(item.development)developmentItems().append(entry);else previous.after(entry);item.entry=entry;
-    }
-    if(!item.development)previous=item.entry;
+   if(!allowed){entry?.remove();entry=null;return;}
+   if(!entry){
+    entry=doc.createElement('a');entry.id='app-nav-admin';entry.className='fc-shell-link';
+    const icon=doc.createElementNS('http://www.w3.org/2000/svg','svg');
+    icon.setAttribute('class','fc-icon');icon.setAttribute('width','18');icon.setAttribute('height','18');icon.setAttribute('viewBox','0 0 24 24');icon.setAttribute('fill','none');icon.setAttribute('stroke','currentColor');icon.setAttribute('stroke-width','1.8');icon.setAttribute('aria-hidden','true');
+    const shape=doc.createElementNS('http://www.w3.org/2000/svg','path');shape.setAttribute('d','M12 3 3 7v5c0 5 4 8 9 10 5-2 9-5 9-10V7Z M8 12l3 3 5-6');icon.append(shape);
+    const label=doc.createElement('span');label.textContent='Admin';entry.append(icon,label);settings.after(entry);
    }
    paint();
   }

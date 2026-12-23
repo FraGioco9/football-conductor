@@ -5,7 +5,7 @@ import {createBrowserTiming} from '../tools/ci-browser-timing.mjs';
 import {once} from 'node:events';
 import {createRequire} from 'node:module';
 import {createPreviewServer} from '../tools/dev-standings-preview.mjs';
-import {checkKitEditor} from './admin-kits-browser.mjs';
+import {checkKitEditor} from './kit-editor-browser.mjs';
 const require=createRequire(new URL('../backend/package.json',import.meta.url));
 const playwright=await import(process.env.FC_ADMIN_PLAYWRIGHT||require.resolve('playwright'));
 const timing=createBrowserTiming('admin-settings',process.env.FC_ADMIN_ENGINE||'chromium');
@@ -225,7 +225,7 @@ try{
    const writer=permissionSet.includes('admin.world.write');
    if(permissionSet.length===0)assert.equal(await page.locator('#main-content').innerText(),'');
    else{
-    assert.deepEqual(await page.locator('.admin-directory-card').evaluateAll(nodes=>nodes.map(node=>node.dataset.adminPanel)), ["calendar","players","contracts","licenses","support","rewards","economy","reset","kits","matches","monitoring","audit"]);
+    assert.deepEqual(await page.locator('.admin-directory-card').evaluateAll(nodes=>nodes.map(node=>node.dataset.adminPanel)), ["calendar","players","contracts","licenses","support","rewards","economy","reset","matches","monitoring","audit"]);
     assert.equal(await page.locator('[data-admin-card="calendar"].app-link').isVisible(),true);
     assert.equal(await page.locator('[data-admin-card="players"].app-link').isVisible(),writer);
     assert.equal(await page.locator('[data-admin-card="contracts"].app-link').isVisible(),true);
@@ -1055,8 +1055,8 @@ try{
    await page.locator('[data-admin-card="monitoring"]').waitFor({state:'visible'});
    await page.locator('[data-admin-card="audit"]').waitFor({state:'visible'});
    const descriptions=page.locator('.admin-directory-card p');
-   assert.deepEqual(await descriptions.evaluateAll(nodes=>nodes.map(n=>n.parentElement.dataset.adminPanel)), ["calendar","players","contracts","licenses","support","rewards","economy","reset","kits","matches","monitoring","audit"],'Every Admin directory card retains its description');
-   assert.deepEqual(await page.locator('.admin-directory-card:visible p:visible').evaluateAll(nodes=>nodes.map(n=>n.parentElement.dataset.adminPanel)), ["calendar","players","contracts","licenses","support","rewards","economy","reset","kits","matches","monitoring","audit"],'All twelve fully granted directory descriptions are visible');
+   assert.deepEqual(await descriptions.evaluateAll(nodes=>nodes.map(n=>n.parentElement.dataset.adminPanel)), ["calendar","players","contracts","licenses","support","rewards","economy","reset","matches","monitoring","audit"],'Every Admin directory card retains its description');
+   assert.deepEqual(await page.locator('.admin-directory-card:visible p:visible').evaluateAll(nodes=>nodes.map(n=>n.parentElement.dataset.adminPanel)), ["calendar","players","contracts","licenses","support","rewards","economy","reset","matches","monitoring","audit"],'All eleven fully granted directory descriptions are visible');
    assert.ok(await descriptions.evaluateAll(nodes=>nodes.every(n=>n.textContent.trim()&&n.scrollHeight<=n.clientHeight+1&&n.getBoundingClientRect().bottom<=n.parentElement.querySelector('a.app-link,button.app-link').getBoundingClientRect().top+1)),'Descriptions must fit above navigation buttons');
    const cardSizes=await page.locator('.admin-directory-card:visible').evaluateAll(nodes=>nodes.map(n=>Math.round(n.getBoundingClientRect().height)));
    assert.equal(new Set(cardSizes).size,1,'All Admin cards have equal height');
@@ -1469,8 +1469,9 @@ try{
   }finally{release();await context.close()}
  }
  timing.mark('audit-controls-complete');
- await checkKitEditor(browser);checks++;
- timing.mark('kit-editor-complete');
+ // The local-only Kit Editor needs the development server on the same port, after this one.
+ preview.closeAllConnections();await new Promise(resolve=>preview.close(resolve));
+ await checkKitEditor(browser);checks++;timing.mark('kit-editor-complete');
  timing.mark('cases-complete');
   console.log('Dedicated Admin page browser contracts PASS: '+checks+' cases');
 }finally{

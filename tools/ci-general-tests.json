@@ -80,6 +80,7 @@
     "tests/club-history-mobile.test.mjs",
     "tests/club-history-source.test.mjs",
     "tests/club-pages-browser.test.mjs",
+    "tests/kit-editor-local.test.mjs",
     "tests/club-pages.test.mjs",
     "tests/club-public-read-cache.test.mjs",
     "tests/club-records.test.mjs",

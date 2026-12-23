@@ -12,7 +12,7 @@ const local={...binding,PLAYER_MODE:'local',PLAYER_ORIGIN:origin};
 const password='auth-boundaries-test-password-2026';
 const email='boundary-player@example.invalid';
 const adminReads=[
- '/api/admin/audit','/api/admin/club-kits','/api/admin/club-kits?club=IT-1','/api/admin/matches','/api/admin/inspection/access','/api/admin/monitoring','/api/admin/reset/options','/api/admin/economy/summary','/api/admin/economy/reconciliation','/api/admin/economy/clubs','/api/admin/economy/ledger',
+ '/api/admin/audit','/api/admin/matches','/api/admin/inspection/access','/api/admin/monitoring','/api/admin/reset/options','/api/admin/economy/summary','/api/admin/economy/reconciliation','/api/admin/economy/clubs','/api/admin/economy/ledger',
  '/api/admin/players','/api/admin/session','/api/admin/world','/api/admin/seasons/events','/api/admin/seasons/archives',
  '/api/admin/seasons/next-candidate'
 ];

@@ -484,13 +484,3 @@ test('RF03 Shared DEV replay version passes only exact private POSTs, never hand
  assert.equal(seen[0].options.headers[header],undefined);assert.equal(seen[1].options.headers[header],'1');
  console.log('RF04_SHARED_FREEZE_TRANSPORT PASS');
 });
-
-test('shared proxy forwards Kit Editor reads for one valid club only',async()=>{
- const paths=[],send=async(url)=>{paths.push(url.pathname+url.search);return paths.length%2===1?context():{status:200,headers:{},body:Buffer.from('{}')}};
- const get=path=>run(req({path,headers:{cookie:'fc_player_local='+token}}),send);
- assert.equal((await get('/api/admin/club-kits')).status,200);
- assert.equal((await get('/api/admin/club-kits?club=IT-1')).status,200);
- assert.equal(paths[3],'/api/admin/club-kits?club=IT-1');
- for(const bad of ['?club=IT-41','?club=IT-1&role=admin'])assert.equal((await get('/api/admin/club-kits'+bad)).status,403,bad);
- assert.equal(paths.length,4);
-});

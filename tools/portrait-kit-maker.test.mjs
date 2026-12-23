@@ -1,9 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { patterns } from '../assets/kit-garment.mjs';
-import { PATTERNS, SLEEVES, SLOTS, createState, defaultKits, labelRows, languages, palette, patchChoices, toRender, translate, validateKits } from '../assets/kit-model.mjs';
-import { kitArtwork } from './render-admin-kits.mjs';
+import { patterns } from '../kit-editor/kit-garment.mjs';
+import { PATTERNS, SLEEVES, SLOTS, createState, defaultKits, labelRows, languages, palette, patchChoices, toRender, translate, validateKits } from '../kit-editor/kit-model.mjs';
+import { kitArtwork } from '../kit-editor/shell.mjs';
 
 const club = { countryId: 'IT', clubId: 1, primaryName: 'Example', primaryColor: '#a52332', secondaryColor: '#d5aa46' };
 
@@ -11,7 +11,7 @@ test('the editor offers exactly the patterns of the renderer', () => assert.deep
 test('every label exists in the five languages', () => {
   for (const [key, row] of Object.entries(labelRows)) { assert.equal(row.length, languages.length, key); assert.ok(row.every(v => v.trim()), key); }
   for (const key of [...PATTERNS, ...SLOTS, ...SLEEVES]) assert.ok(labelRows[key], key);
-  const source = readFileSync(new URL('../assets/admin-kits.mjs', import.meta.url), 'utf8');
+  const source = readFileSync(new URL('../kit-editor/editor.mjs', import.meta.url), 'utf8');
   for (const [, key] of source.matchAll(/\bt\('(\w+)'\)/g)) assert.ok(labelRows[key], key);
   assert.equal(translate('en', 'home'), 'Home');
 });

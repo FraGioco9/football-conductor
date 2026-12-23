@@ -46,7 +46,7 @@ test('Admin removes Details and retains inline protected reset with a next-day p
 
 test('Admin directory and child pages have isolated, protected markup',async()=>{
  const publicFiles=new Set(planPublicFiles());
- for(const id of ['admin','admin/calendar','admin/players','admin/contracts','admin/licenses','admin/rewards','admin/economy','admin/reset','admin/monitoring','admin/matches','admin/kits','admin/audit']){
+ for(const id of ['admin','admin/calendar','admin/players','admin/contracts','admin/licenses','admin/rewards','admin/economy','admin/reset','admin/monitoring','admin/matches','admin/audit']){
   const path='/'+id,file=id+'/index.html';
   assert.equal(parseRoute(path)?.canonical,path);
   assert.equal(buildRoute({kind:'page',id}),path);
@@ -54,16 +54,16 @@ test('Admin directory and child pages have isolated, protected markup',async()=>
   assert.ok(isAllowlistedPublicPath(file),file);
   assert.ok(publicFiles.has(file),file);
   const initial=readFileSync(new URL('../'+file,import.meta.url),'utf8');
-  if(id==='admin/contracts'||id==='admin/rewards'||id==='admin/economy'||id==='admin/reset'||id==='admin/monitoring'||id==='admin/matches'||id==='admin/kits'||id==='admin/audit'){
+  if(id==='admin/contracts'||id==='admin/rewards'||id==='admin/economy'||id==='admin/reset'||id==='admin/monitoring'||id==='admin/matches'||id==='admin/audit'){
    assert.match(initial,/<section\b[^>]*id="app-admin"[^>]*data-admin-access="pending"/);
    assert.doesNotMatch(initial,/<section\b[^>]*id="app-admin"[^>]*\bhidden/);
   }else assert.match(initial,/<section\b[^>]*id="app-admin"[^>]*\bhidden/);
  }
  const home=readFileSync(new URL('../admin/index.html',import.meta.url),'utf8');
  assert.match(home,/data-admin-directory/);
- assert.equal((home.match(/class="app-panel admin-directory-card"/g)||[]).length,12,'Twelve separate Admin boxes');
- assert.equal((home.match(/<p data-(?:admin-directory-copy|inspection-copy|monitoring-copy|admin-matches-copy|kit-copy|app-i18n|audit-copy|support-copy)="(?:[^"]+Description|description)">[^<]+<\/p>/g)||[]).length,12,'Each directory card retains its localized description');
- assert.equal((home.match(/class="app-link app-link-primary"/g)||[]).length,12,'Each Admin box has a clear navigation button');
+ assert.equal((home.match(/class="app-panel admin-directory-card"/g)||[]).length,11,'Eleven separate Admin boxes');
+ assert.equal((home.match(/<p data-(?:admin-directory-copy|inspection-copy|monitoring-copy|admin-matches-copy|app-i18n|audit-copy|support-copy)="(?:[^"]+Description|description)">[^<]+<\/p>/g)||[]).length,11,'Each directory card retains its localized description');
+ assert.equal((home.match(/class="app-link app-link-primary"/g)||[]).length,11,'Each Admin box has a clear navigation button');
  assert.match(home,/href="\/admin\/calendar"/);
  assert.match(home,/href="\/admin\/players"/);
  assert.match(home,/href="\/admin\/contracts"/);

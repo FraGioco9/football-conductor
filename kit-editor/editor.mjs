@@ -7,8 +7,8 @@ const $ = name => root.querySelector('[data-kit="' + name + '"]');
 const { crests, competitions } = JSON.parse($('data').textContent), withCrest = new Set(crests);
 const crestOf = c => withCrest.has(c.clubKey) ? '/assets/clubs/' + c.clubKey.replace('-', '/') + '/crest.svg' : null;
 const patchOf = id => { const found = competitions.find(c => c.id === id); return found ? { src: '/assets/competitions/' + found.id + '/primary.svg', cloth: found.cloth } : null; };
-const photoOf = id => '/assets/kit-editor/players/' + id + '.webp';
-let clubs = [], club, state, version = 0, players = [], signed = false, player = KIT_PLAYERS[0];
+const photoOf = id => '/__fc_kit_editor__/players/' + id + '.webp';
+let clubs = [], club, state, version = 0, storable = true, players = [], signed = false, player = KIT_PLAYERS[0];
 let slot = 'home', openSection = 'shirt', patch = null, note = '', gateKey = 'checking', working = false, opening = 0;
 const lang = () => languages.includes(document.documentElement.lang) ? document.documentElement.lang : 'en';
 const t = key => translate(lang(), key);
@@ -25,7 +25,7 @@ function post(message) {
   setTimeout(() => inPageRun(message));
 }
 function startWorker() {
-  const worker = new Worker('/assets/kit-worker.mjs', { type: 'module' });
+  const worker = new Worker('/__fc_kit_editor__/kit-worker.mjs', { type: 'module' });
   worker.onmessage = e => receive(e.data);
   worker.onerror = e => { e.preventDefault(); if (!inPageRun) usePage(); };
   return worker;
@@ -189,7 +189,7 @@ function refresh() {
   $('portrait').setAttribute('aria-label', playerName() + ' — ' + club.primaryName + ' — ' + t(slot));
   $('save').disabled = working || !savable(); $('save').textContent = t(working ? 'saving' : 'save');
   $('sections').inert = working;
-  $('status').textContent = note ? t(note) : state.dirty() ? t('unsaved') : version ? '' : t('defaults');
+  $('status').textContent = !storable ? t('schemaUnavailable') : note ? t(note) : state.dirty() ? t('unsaved') : version ? '' : t('defaults');
   draw();
 }
 function edited() { note = ''; refresh(); }
@@ -221,20 +221,20 @@ async function request(path, csrf, body) {
 const announce = allowed => { window.fcAdminAccess = allowed; dispatchEvent(new CustomEvent('fc:admin-access', { detail: allowed })); };
 function gate(key) {
   gateKey = key; $('gate').textContent = key ? t(key) : ''; $('gate').hidden = !key; $('content').hidden = !!key;
-  $('retry').hidden = !['unavailable', 'schemaUnavailable'].includes(key); root.setAttribute('aria-busy', String(key === 'checking'));
+  $('retry').hidden = key !== 'unavailable'; root.setAttribute('aria-busy', String(key === 'checking'));
 }
 function refused(error) {
   const denied = [401, 403].includes(error.status);
   if (denied) announce(false);
-  gate(error.status === 401 ? 'signIn' : denied ? 'denied' : error.code === 'club_kits_schema_unavailable' ? 'schemaUnavailable' : 'unavailable');
+  gate(error.status === 401 ? 'signIn' : denied ? 'denied' : 'unavailable');
 }
 /** Opens one club; an answer that arrives after another choice is ignored. */
 async function openClub(next, keepNote = false) {
   const ticket = ++opening; gate('checking');
   try {
-    const result = await request('/api/admin/club-kits?club=' + next.clubKey);
+    const result = await request('/api/dev/club-kits?club=' + next.clubKey);
     if (ticket !== opening) return false;
-    club = next; state = createState(club, result.kits); version = result.version; players = result.players; signed = result.signed; patch = club.league;
+    club = next; state = createState(club, result.kits); version = result.version; storable = result.savable; players = result.players; signed = result.signed; patch = club.league;
     if (!players.some(p => p.id === player)) player = players[0].id;
     if (!keepNote) note = '';
     announce(true); gate(null); pickerOptions(); buildFields(); refresh(); return true;
@@ -243,7 +243,7 @@ async function openClub(next, keepNote = false) {
 async function start() {
   const ticket = ++opening; gate('checking');
   try {
-    const result = await request('/api/admin/club-kits');
+    const result = await request('/api/dev/club-kits');
     if (ticket !== opening) return;
     clubs = result.clubs.map(c => ({ ...c, countryId: c.clubKey.split('-')[0], clubId: Number(c.clubKey.split('-')[1]), primaryName: c.name }));
     await openClub(clubs.find(c => c.clubKey === club?.clubKey) ?? clubs.find(c => c.countryId === 'IT' && crestOf(c)) ?? clubs[0]);
@@ -255,13 +255,13 @@ async function choose(next, name) {
   if (await openClub(next)) $(name).trigger.focus({ preventScroll: true });
 }
 // Starting kits can also be saved exactly as they are.
-const savable = () => state.dirty() || !version;
+const savable = () => storable && (state.dirty() || !version);
 async function save() {
   if (working || !savable()) return;
   working = true; note = ''; pickerOptions(); refresh();
   try {
     const { csrfToken } = await request('/api/admin/session');
-    const result = await request('/api/admin/club-kits', csrfToken, { clubKey: club.clubKey, expectedVersion: version, kits: state.kits() });
+    const result = await request('/api/dev/club-kits', csrfToken, { clubKey: club.clubKey, expectedVersion: version, kits: state.kits() });
     version = result.version; state.markSaved(result.kits); note = 'saved';
   } catch (error) {
     if (error.code === 'stale_club_kits') { working = false; note = 'conflict'; await openClub(club, true); return; }

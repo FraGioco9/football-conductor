@@ -69,7 +69,6 @@ Public GET: anonymous and optionally LAN, credential stripping, default DEV resp
 | Method | Path | Query |
 |---|---|---|
 | GET | `/api/admin/audit` | category, operation, from, to, id, cursor, outcome |
-| GET / POST | `/api/admin/club-kits` | club |
 | GET / POST | `/api/admin/club-licenses` | none |
 | GET | `/api/admin/club-licenses/accounts` | q (required) |
 | GET | `/api/admin/contracts` | page or playerId |
@@ -116,6 +115,7 @@ Public GET: anonymous and optionally LAN, credential stripping, default DEV resp
 |---|---|---|
 | GET | `/api/dev/environment` | upstream Preview handshake only |
 | GET | `/api/dev/inbox` | explicit local mode only; not a shared Preview browser route |
+| GET / POST | `/api/dev/club-kits` | local Kit Editor only; Admin permissions and CSRF required; never Preview/Production or shared/LAN proxy |
 | GET / POST | `/api/dev/operator` | special local shared-D1 operator source only; never LAN/shared proxy |
 
 `/api/dev/operator` has its isolated 8 MiB request/response envelope and long timeout. Training in #974 uses GET/POST /api/clubs/:clubId/training, protected account dispatch, 256 KiB DEV request and response caps, no anonymous/LAN forwarding. This is branch integration, not deployment evidence. Root namespace dispatch is not an endpoint. Retired routes have no aliases. The inventory is a starting point for full tracked caller and open PR reconciliation, not proof of exhaustive dynamic pattern coverage or response-size measurements.

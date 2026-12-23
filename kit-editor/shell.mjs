@@ -1,6 +1,6 @@
-/** Admin Kit Editor page: the shared Admin shell with the editor body and its static data. */
+/** Local-only Kit Editor page: the shared Admin shell with the editor body and its static data. */
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
-import { translate } from '../assets/kit-model.mjs';
+import { translate } from './kit-model.mjs';
 
 const root = new URL('../', import.meta.url), t = key => translate('en', key);
 const label = (tag, key, attrs = '') => `<${tag}${attrs} data-kit-copy="${key}">${t(key)}</${tag}>`;
@@ -41,16 +41,7 @@ export function renderKitsShell(html) {
   html = html.replace('<title>Admin Contracts — Football Conductor</title>', `<title>${t('title')} — Football Conductor</title>`)
     .replace('<h1 id="admin-title" class="app-page-title">Contracts</h1>', `<h1 id="admin-title" class="app-page-title">${t('title')}</h1>`);
   for (const src of ['players-nationality-tooltip.js', 'market-value-format.js', 'admin-contracts.js']) html = html.replace(`  <script src="/assets/${src}" defer></script>\n`, '');
-  return html.replace('</head>', `  <link rel="stylesheet" href="/assets/admin-licenses.css">
-  <link rel="stylesheet" href="/assets/admin-kits.css">
-  <script src="/assets/admin-licenses.js" defer></script>
-  <script type="module" src="/assets/admin-kits.mjs"></script>
+  return html.replace('</head>', `  <link rel="stylesheet" href="/__fc_kit_editor__/editor.css">
+  <script type="module" src="/__fc_kit_editor__/editor.mjs"></script>
 </head>`);
-}
-
-export function augmentKitsDirectory(html) {
-  const anchor = '>Reset</a></section>';
-  if (!html.includes(anchor)) throw Error('Missing Admin directory');
-  const card = `<section class="app-panel admin-directory-card" data-admin-panel="kits" hidden aria-labelledby="admin-card-kits-title"><h2 id="admin-card-kits-title">${t('title')}</h2>${label('p', 'kitsDescription')}<a class="app-link app-link-primary" href="/admin/kits" data-admin-card="kits">${t('title')}</a></section>`;
-  return html.replace(anchor, anchor + card).replace('</head>', '  <script type="module" src="/assets/admin-kits-directory.mjs"></script>\n</head>');
 }

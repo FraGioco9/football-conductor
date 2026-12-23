@@ -1,7 +1,9 @@
 /** Kit Editor acceptance against an in-memory API. The real one is covered by the backend runtime suite. */
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {defaultKits} from '../assets/kit-model.mjs';
+import {once} from 'node:events';
+import {defaultKits} from '../kit-editor/kit-model.mjs';
+import {createPreviewServer} from '../tools/dev-standings-preview.mjs';
 
 const catalogue=JSON.parse(readFileSync(new URL('../data/clubs.json',import.meta.url),'utf8'));
 const clubs=catalogue.map(c=>({clubKey:c.countryId+'-'+c.clubId,name:c.primaryName,primaryColor:c.primaryColor.toUpperCase(),
@@ -9,12 +11,12 @@ const clubs=catalogue.map(c=>({clubKey:c.countryId+'-'+c.clubId,name:c.primaryNa
 const names={2267:'Eric Holness',2369:'Second Player',2526:'Third Player'};
 
 /** Serves the editor data and keeps saves in memory; `stale` makes the next save lose against another admin. */
-export async function mockKitApi(page,{status=200,permissions=['admin.access','admin.world.read','admin.world.write'],signed={'IT-1':[2369,2526]},readOnly=false}={}){
+export async function mockKitApi(page,{status=200,permissions=['admin.access','admin.world.read','admin.world.write'],signed={'IT-1':[2369,2526]},readOnly=false,savable=true}={}){
  const api={saved:new Map(),posts:[],stale:false},json=(route,code,body)=>route.fulfill({status:code,contentType:'application/json',body:JSON.stringify(body)});
  await page.route('**/api/**',route=>json(route,503,{error:{code:'fixture_unavailable'}}));
  await page.route('**/api/account/permissions',route=>status===200?json(route,200,{permissions}):json(route,status,{error:{code:'unauthorized'}}));
  await page.route('**/api/admin/session',route=>json(route,200,{csrfToken:'fixture-csrf'}));
- await page.route('**/api/admin/club-kits**',route=>{
+ await page.route('**/api/dev/club-kits**',route=>{
   const request=route.request(),key=new URL(request.url()).searchParams.get('club');
   if(status!==200)return json(route,status,{error:{code:'fixture'}});
   if(request.method()==='POST'){
@@ -27,7 +29,7 @@ export async function mockKitApi(page,{status=200,permissions=['admin.access','a
   }
   if(!key)return json(route,200,{clubs});
   const ids=signed[key]??[2267];
-  return json(route,200,{clubKey:key,...(api.saved.get(key)??{version:0,kits:defaultKits(clubs.find(c=>c.clubKey===key))}),
+  return json(route,200,{clubKey:key,savable,...(api.saved.get(key)??{version:0,kits:defaultKits(clubs.find(c=>c.clubKey===key))}),
    signed:key in signed,players:ids.map(id=>({id,name:names[id]}))});
  });
  return api;
@@ -40,22 +42,29 @@ export async function chooseKitOption(page,name,value){
  },[name,value]);
 }
 
-export async function checkKitEditor(browser,origin='http://app.localhost:2000'){
+/** The page exists only on the local development server, so the check starts its own. */
+export async function checkKitEditor(browser){
+ const server=createPreviewServer({subdomains:true,devPreview:true});
+ server.listen(2000,'127.0.0.1');await once(server,'listening');
+ try{await checkPages(browser,'http://app.localhost:2000')}
+ finally{server.closeAllConnections();await new Promise(resolve=>server.close(resolve))}
+}
+async function checkPages(browser,origin){
  const errors=[],open=async options=>{
   const context=await browser.newContext({viewport:{width:options?.width??1440,height:900},locale:'en'}),page=await context.newPage();
   page.on('pageerror',e=>errors.push(e.message));
   const api=await mockKitApi(page,options);
-  await page.goto(origin+'/admin/kits');
+  await page.goto(origin+'/dev/kit-editor');
   return {context,page,api};
  };
  {
   const {context,page,api}=await open(),kit=name=>page.locator(`[data-kit="${name}"]`),save=kit('save');
   await kitReady(page);
   const selected=()=>page.evaluate(()=>document.querySelector('[data-kit="club"]').value);
-  assert.equal(await page.locator('#app-nav-kits[aria-current="page"]').innerText(),'Kit Editor');
-  assert.equal(await page.locator('[aria-labelledby="me-nav-development"] #app-nav-kits').count(),1,'Kit Editor sits in the Development group');
+  assert.equal(await page.locator('[data-kit-dev-link][aria-current="page"]').innerText(),'Kit Editor');
+  assert.equal(await page.locator('[aria-labelledby="me-nav-development"] [data-kit-dev-link]').count(),1,'Kit Editor sits in the Development group');
   assert.equal(await page.locator('#me-nav-development').count(),1);
-  assert.equal(await page.locator('#app-nav-admin[aria-current="page"]').count(),0);
+  assert.equal(await page.locator('#app-shell-nav [aria-current="page"], .fc-shell-link.is-active').count(),1,'Only Kit Editor is active');
   assert.equal(await save.isEnabled(),true,'Starting kits can be saved as they are');
   if(await selected()!=='IT-1')await chooseKitOption(page,'club','IT-1');
   await page.waitForFunction(()=>document.body.innerText.includes('Second Player'));
@@ -90,14 +99,21 @@ export async function checkKitEditor(browser,origin='http://app.localhost:2000')
   const {context,page}=await open({status});
   await page.waitForFunction(()=>document.querySelector('[data-admin-kits]').getAttribute('aria-busy')==='false');
   assert.equal(await page.locator('[data-kit="content"]').isVisible(),false);
-  await page.waitForFunction(()=>!document.querySelector('#app-nav-kits'));
-  assert.equal(await page.locator('#me-nav-development').count(),0,'No empty Development group without permission');
   await context.close();
  }
  {
   const {context,page}=await open({readOnly:true});await kitReady(page);
   await page.locator('[data-kit="save"]').click();
   await page.waitForFunction(()=>document.querySelector('[data-kit="status"]').textContent==='Your account can view kits but cannot save them.');
+  await context.close();
+ }
+ {
+  // The shared DEV database has no kit table yet: kits can still be tried, not saved.
+  const {context,page,api}=await open({savable:false});await kitReady(page);
+  assert.equal(await page.locator('[data-kit="save"]').isDisabled(),true);
+  assert.match(await page.locator('[data-kit="status"]').innerText(),/cannot be saved/);
+  await page.locator('[data-kit="slots"] button').nth(2).click();await page.locator('[data-kit="create"]').click();
+  assert.equal(await page.locator('[data-kit="save"]').isDisabled(),true);assert.equal(api.posts.length,0);
   await context.close();
  }
  for(const width of [320,768]){

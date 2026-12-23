@@ -140,16 +140,16 @@ export async function proxyAdminApi(req,res,{target=process.env.FC_ADMIN_API_TAR
   for(const [key,value] of q)if(!allowed.includes(key)||q.getAll(key).length!==1||!value||!(/^[A-Za-z0-9._:|-]+$/.test(value)))return false;
   return true;
  })();
- const kitsQuery=req.method==='GET'&&/^\/api\/admin\/club-kits\?club=(?:IT|ENG|ES|DE|FR|PT|NL|BR)-(?:[1-9]|[1-3][0-9]|40)$/.test(raw);
- const adminPath=kitsQuery?'/api/admin/club-kits':auditQuery?'/api/admin/audit':matchesAdminQuery?'/api/admin/matches':economyQuery?raw.split('?')[0]:licenseAccountQuery?'/api/admin/club-licenses/accounts':contractsPath;
+ const adminPath=auditQuery?'/api/admin/audit':matchesAdminQuery?'/api/admin/matches':economyQuery?raw.split('?')[0]:licenseAccountQuery?'/api/admin/club-licenses/accounts':contractsPath;
  const profileRead=/^\/api\/profiles\/[A-Za-z0-9_]{3,24}$/.test(raw);
  const coefficientsRead=/^\/api\/competitions\/coefficients(?:\?mode=(?:live|official)&scope=(?:all|countries|clubs(?:&club=(?:IT|ENG|ES|DE|FR|PT|NL|BR)-(?:[1-9]|[1-3][0-9]|40))?))?$/.test(raw);
  const publicRead=coefficientsRead||profileRead||raw==='/api/world/history'||playersRead||matchesRead||clubRoster||clubHistory||clubFixturesRead||/^\/api\/competitions\/(?:(?:IT|ENG|ES|DE|FR|PT|NL|BR)-[12]|int-[12])\/seasons\/[1-9][0-9]{0,8}$/.test(raw)||/^\/api\/calendar\/seasons\/[1-9][0-9]{0,8}\/days\/(?:[1-9]|[1-4][0-9]|5[0-6])$/.test(raw);
  // #581: exact anonymous World History archive GET (no query, suffix or cookie).
  const anonymousRead=publicRead||raw==='/api/world'||raw==='/api/world/history';
+ const devKitsPath=raw==='/api/dev/club-kits'||(req.method==='GET'&&/^\/api\/dev\/club-kits\?club=(?:IT|ENG|ES|DE|FR|PT|NL|BR)-(?:[1-9]|[1-3][0-9]|40)$/.test(raw));
  const localClient=loopback(req.socket.remoteAddress)&&hostPattern.test(req.headers.host||'');
  const lanPublic=lanEnabled&&anonymousRead&&req.method==='GET'&&privateIPv4(req.socket.remoteAddress)&&lanHostAllowed(req.headers.host,lanHosts);
- if(!(localClient||lanPublic)||(raw.includes('%')&&!playersRead&&!licenseAccountQuery&&!economyQuery&&!auditQuery)||raw.includes('\\')||(raw.includes('?')&&!directoryRead&&!matchContextRead&&!playersRead&&!clubRoster&&!contractsListQuery&&!licenseAccountQuery&&!economyQuery&&!matchesAdminQuery&&!inboxList&&!auditQuery&&!kitsQuery&&!coefficientsRead)||raw.includes('#')||/\/\.{1,2}(?:\/|$)/.test(raw))return reply(res,403,'forbidden');
+ if(!(localClient||lanPublic)||(raw.includes('%')&&!playersRead&&!licenseAccountQuery&&!economyQuery&&!auditQuery)||raw.includes('\\')||(raw.includes('?')&&!directoryRead&&!matchContextRead&&!playersRead&&!clubRoster&&!contractsListQuery&&!licenseAccountQuery&&!economyQuery&&!matchesAdminQuery&&!inboxList&&!auditQuery&&!coefficientsRead&&!devKitsPath)||raw.includes('#')||/\/\.{1,2}(?:\/|$)/.test(raw))return reply(res,403,'forbidden');
  // Only the explicit shared-D1 loopback launcher may proxy the operator.
  const devOperator=raw==='/api/dev/operator'&&localClient&&!shared&&!lanEnabled&&
   req.headers.host==='app.localhost:2000'&&target.replace(/\/$/,'')==='http://127.0.0.1:8787'&&
@@ -158,6 +158,9 @@ export async function proxyAdminApi(req,res,{target=process.env.FC_ADMIN_API_TAR
  // or LAN peer. Preserve the exact app loopback origin for Worker verification.
  const devMatchPlayers=raw==='/api/dev/match-players'&&localClient&&!shared&&
   req.headers.host==='app.localhost:2000'&&target.replace(/\/$/,'')==='http://127.0.0.1:8787';
+ // Kit Editor: local app host and local Worker only, like the operator and the match players.
+ const devKits=devKitsPath&&localClient&&!shared&&!lanEnabled&&
+  req.headers.host==='app.localhost:2000'&&target.replace(/\/$/,'')==='http://127.0.0.1:8787';
  // Local delivery inbox is not a shared Preview browser route.
  const inbox=!shared&&raw==='/api/dev/inbox';
  const training=isTrainingTransportPath(raw);
@@ -165,7 +168,7 @@ export async function proxyAdminApi(req,res,{target=process.env.FC_ADMIN_API_TAR
  const clubRoleMethod=accountClubRoleMethod(raw);
  if(devMatchPlayers&&req.headers.origin!==undefined&&req.headers.origin!==`http://${req.headers.host}`)return reply(res,403,'forbidden');
  if(player&&!/^app\.localhost(?::\d{1,5})?$/.test(req.headers.host||''))return reply(res,403,'forbidden');
- const method=anonymousRead||inbox?'GET':devMatchPlayers?'GET':devOperator?'GET|POST':staticRouteMethod(ADMIN_ROUTE_METHODS,adminPath)??staticRouteMethod(ACCOUNT_ROUTE_METHODS,raw)??clubRoleMethod??(training?'GET|POST':undefined)??inboxMethod;
+ const method=anonymousRead||inbox?'GET':devMatchPlayers?'GET':devOperator||devKits?'GET|POST':staticRouteMethod(ADMIN_ROUTE_METHODS,adminPath)??staticRouteMethod(ACCOUNT_ROUTE_METHODS,raw)??clubRoleMethod??(training?'GET|POST':undefined)??inboxMethod;
  if(!method)return reply(res,404,'not_found');
  if(method==='GET|POST'?!['GET','POST'].includes(req.method):req.method!==method)return reply(res,405,'method_not_allowed');
  if((clubRoleMethod||training)&&(req.method==='POST'||req.headers.origin!==undefined)&&req.headers.origin!==`http://${req.headers.host}`)return reply(res,403,'forbidden');
@@ -193,7 +196,7 @@ export async function proxyAdminApi(req,res,{target=process.env.FC_ADMIN_API_TAR
     if(!response.complete||bytes>maxResponseBytes){resolve(reply(res,503,'admin_unavailable'));return}
     if(response.statusCode>=300&&response.statusCode<400){resolve(reply(res,503,'admin_unavailable'));return}
     const out={'Content-Type':inbox&&response.headers['content-type']?.startsWith('text/html')?'text/html; charset=utf-8':'application/json; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'};
-    if(inboxMethod||clubRoleMethod||training||playerReplay||devMatchPlayers)Object.assign(out,{'Cache-Control':'private, no-store, max-age=0','Pragma':'no-cache','Referrer-Policy':'no-referrer','X-Robots-Tag':'noindex, nofollow','Vary':'Cookie'});
+    if(inboxMethod||clubRoleMethod||training||playerReplay||devMatchPlayers||devKits)Object.assign(out,{'Cache-Control':'private, no-store, max-age=0','Pragma':'no-cache','Referrer-Policy':'no-referrer','X-Robots-Tag':'noindex, nofollow','Vary':'Cookie'});
     if(inbox&&response.headers['content-security-policy'])out['Content-Security-Policy']=response.headers['content-security-policy'];
     for(const key of anonymousRead||devMatchPlayers?[]:['set-cookie','retry-after','allow'])if(response.headers[key]!==undefined)out[key]=response.headers[key];
     if(training&&typeof response.headers['x-csrf-token']==='string')out['X-CSRF-Token']=response.headers['x-csrf-token'];

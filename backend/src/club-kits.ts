@@ -1,7 +1,7 @@
-/** Admin custody of club kits. Visual only: no gameplay, economy or contract authority. */
+/** Local Kit Editor custody of club kits. Visual only: no gameplay, economy or contract authority. */
 import clubs from '../../data/clubs.json' with {type:'json'};
 import participants from '../catalogues/season-1.participants.json' with {type:'json'};
-import {KIT_PLAYERS,defaultKits,validateKits} from '../../assets/kit-model.mjs';
+import {KIT_PLAYERS,defaultKits,validateKits} from '../../kit-editor/kit-model.mjs';
 import {ApiError} from './errors.ts';
 import type {Database} from './database.ts';
 import type {AdminSession} from './auth.ts';
@@ -24,6 +24,14 @@ const schema=async <T>(work:()=>Promise<T>):Promise<T>=>{
  }
 };
 const latest=(db:Database,key:string)=>schema(()=>db.prepare(LATEST).bind(key).first<Row>());
+/** The editor still opens on a database without the kit table: starting kits, nothing to save into. */
+const current=async(db:Database,key:string)=>{
+ try{return {row:await latest(db,key),savable:true}}
+ catch(error){
+  if(error instanceof ApiError&&error.code==='club_kits_schema_unavailable')return {row:null,savable:false};
+  throw error;
+ }
+};
 
 export const readKitClubs=()=>({clubs:list});
 
@@ -32,7 +40,7 @@ export async function readClubKits(db:Database,search:string){
  const params=new URLSearchParams(search),key=params.get('club')??'',club=catalogue.get(key);
  if(!club||search!=='?club='+key)throw invalid();
  const marks=KIT_PLAYERS.map(()=>'?').join(',');
- const [row,signed]=await Promise.all([latest(db,key),db.prepare(
+ const [{row,savable},signed]=await Promise.all([current(db,key),db.prepare(
   "SELECT p.id,json_extract(p.payload_json,'$.display_name') AS name FROM player_signed_contracts c "+
   'JOIN generated_players p ON p.id=c.player_id '+
   'WHERE c.club_key=? AND c.closed_tick IS NULL AND c.world_generation=(SELECT generation FROM world_state WHERE id=1) '+
@@ -52,7 +60,7 @@ export async function readClubKits(db:Database,search:string){
   if(!stored)throw new ApiError(503,'club_kits_unavailable');
   kits=stored;
  }
- return {clubKey:key,version:row?.version??0,kits,signed:signed.results.length>0,players:players.map(p=>({id:p.id,name:p.name}))};
+ return {clubKey:key,version:row?.version??0,savable,kits,signed:signed.results.length>0,players:players.map(p=>({id:p.id,name:p.name}))};
 }
 
 export async function saveClubKits(db:Database,session:AdminSession,input:unknown,now:number){

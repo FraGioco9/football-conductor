@@ -39,7 +39,6 @@ import {readSeasonArchives} from './season-archive-read.ts';
 import {readSeasonTwoCandidate} from './season-two-candidate-read.ts';
 import {previewPlayerGeneration,readPlayerGenerationDraft,commitPlayerGeneration,listGeneratedPlayers} from './players-generation-command.ts';
 import {parseContractListQuery,readPlayerContracts,previewAdminContract,signAdminContract} from './player-club-contracts.ts';
-import {readKitClubs,readClubKits,saveClubKits} from './club-kits.ts';
 import {readClubLicenses,findLicenseAccounts,changeClubLicense} from './club-licenses.ts';
 import {readQualifiedSeasonReview,approveQualifiedSeasonSnapshot} from './qualified-season-authority.ts';
 import {prepareSeasonTwo,prepareQualifiedSeason} from './season-two-prepare-command.ts';
@@ -51,13 +50,16 @@ function ccEconomyRead(project:(data:unknown)=>unknown,data:unknown){
 export interface AdminEnv extends SupportAdminEnv {DB?:unknown;PLAYER_MODE?:string;PLAYER_ORIGIN?:string;PLAYER_TRUSTED_SOURCE?:string}
 const json=(status:number,body:unknown,extra:Record<string,string>={})=>httpJson('account',status,body,extra);
 import {sessionInboxCount} from './inbox.ts';
+import {readKitClubs,readClubKits,saveClubKits} from './club-kits.ts';
 import {ADMIN_ROUTE_METHODS,staticRouteMethod,requiresGenericAdminQueryGuard} from './api-route-inventory.mjs';
 // R1 is a fixed source-only rollback floor. No request or environment can unfreeze it.
 const playerReplayCreationFrozen:boolean=true;
 export type DevOperatorHandler=(request:Request,db:Database,session:AdminSession,now:number)=>Promise<unknown>;
 export async function handleAdmin(request:Request,env:AdminEnv,devOperator?:DevOperatorHandler):Promise<Response>{
  const url=new URL(request.url);
- const path=url.pathname,method=staticRouteMethod(ADMIN_ROUTE_METHODS,path)??(devOperator&&path==='/api/dev/operator'?'GET|POST':undefined);
+ const path=url.pathname,method=staticRouteMethod(ADMIN_ROUTE_METHODS,path)??(devOperator&&path==='/api/dev/operator'?'GET|POST':undefined)??
+  // The Kit Editor exists only in the local version, like the Match Engine lab.
+  (env.PLAYER_MODE==='local'&&path==='/api/dev/club-kits'?'GET|POST':undefined);
  if(!method)return json(404,{error:{code:'not_found'}});
  const denied=method==='GET|POST'
   ?(['GET','POST'].includes(request.method)?null:json(405,{error:{code:'method_not_allowed'}},{Allow:'GET, POST'}))
@@ -96,6 +98,11 @@ export async function handleAdmin(request:Request,env:AdminEnv,devOperator?:DevO
     throw new ApiError(503,'players_replay_temporarily_unavailable');
   }
   if(devOperator&&path==='/api/dev/operator')return json(200,await devOperator(request,db,session,now));
+  if(path==='/api/dev/club-kits'){
+   if(!isWrite)return json(200,url.search?await readClubKits(db,url.search):readKitClubs());
+   if(url.search)throw new ApiError(422,'invalid_club_kits');
+   return json(200,await saveClubKits(db,session,await readJsonBody(request),now));
+  }
   if(path==='/api/admin/session')return json(200,{actor:player.actor,csrfToken:await playerCsrfForSession(playerToken,player.csrfDigest),inboxUnreadCount:await sessionInboxCount(db,player.actor.id)});
   if(path==='/api/admin/audit')return json(200,await readAdminAudit(db,{actorId:player.actor.id,legacyId,sessionDigest:player.digest,csrfDigest:player.csrfDigest,now},parseAuditQuery(url.searchParams)));
   if(path==='/api/admin/matches')return json(200,await readAdminMatches(db,url.searchParams,{actorId:player.actor.id,legacyId,sessionDigest:player.digest,csrfDigest:player.csrfDigest,now}));
@@ -194,8 +201,6 @@ export async function handleAdmin(request:Request,env:AdminEnv,devOperator?:DevO
    if(url.search||!['local','preview'].includes(env.PLAYER_MODE??''))throw new ApiError(403,'permission_denied');
    return json(200,await signAdminContract(db,session,await readJsonBody(request),request.headers.get('Idempotency-Key'),now));
   }
-  if(path==='/api/admin/club-kits'&&request.method==='GET')
-   return json(200,url.search?await readClubKits(db,url.search):readKitClubs());
   if(path==='/api/admin/club-licenses'&&request.method==='GET'){
    if(url.search)throw new ApiError(422,'invalid_club_license');
    return json(200,{...await readClubLicenses(db),inboxUnreadCount:await sessionInboxCount(db,player.actor.id)});
@@ -222,10 +227,6 @@ export async function handleAdmin(request:Request,env:AdminEnv,devOperator?:DevO
   // ordinary Admin calendar idempotency key is not accepted as authorization.
   if(path==='/api/admin/players/preview')return json(200,projectCcDraft(await previewPlayerGeneration(db,session,await readJsonBody(request),now)));
   if(path==='/api/admin/players/commit')return json(200,await commitPlayerGeneration(db,session,await readJsonBody(request),now));
-  if(path==='/api/admin/club-kits'&&request.method==='POST'){
-   if(url.search)throw new ApiError(422,'invalid_club_kits');
-   return json(200,await saveClubKits(db,session,await readJsonBody(request),now));
-  }
   if(path==='/api/admin/club-licenses'&&request.method==='POST'){
    if(url.search)throw new ApiError(422,'invalid_club_license');
    return json(200,await changeClubLicense(db,session,await readJsonBody(request),now));

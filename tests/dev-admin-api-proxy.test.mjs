@@ -969,29 +969,26 @@ test('DEV match-player snapshot uses only the fixed loopback Worker, GET and no 
  }finally{upstream.closeAllConnections();await new Promise(r=>upstream.close(r))}
 });
 
-test('Kit Editor reads and saves pass through the local proxy, and nothing else on that path does',async()=>{
- const seen=[];
- const upstream=createServer(async(r,res)=>{
-  const parts=[];for await(const chunk of r)parts.push(chunk);
-  seen.push({url:r.url,method:r.method,csrf:r.headers['x-csrf-token'],body:Buffer.concat(parts).toString('utf8')});
-  res.writeHead(200,{'Content-Type':'application/json'});res.end('{"ok":true}');
- });
+test('Kit Editor API is served only to the local app host and the local Worker',async()=>{
+ const path='/api/dev/club-kits',target='http://127.0.0.1:8787',calls=[];
+ const upstream=createServer((r,res)=>{calls.push(r.method+' '+r.url);r.resume();
+  res.writeHead(200,{'Content-Type':'application/json'});res.end('{}')});
  upstream.listen(0,'127.0.0.1');await once(upstream,'listening');
- const bridge=createServer((r,res)=>proxyAdminApi(r,res,{target:'http://127.0.0.1:'+upstream.address().port}));
- bridge.listen(0,'127.0.0.1');await once(bridge,'listening');
- const send=(path,method='GET')=>new Promise((resolve,reject)=>{
-  const headers={Host:'app.localhost:2000',Cookie:'fc_player_local=fixture'};
-  if(method==='POST')Object.assign(headers,{Origin:'http://app.localhost:2000','Content-Type':'application/json','X-CSRF-Token':'fixture-csrf'});
-  const r=request({hostname:'127.0.0.1',port:bridge.address().port,path,method,headers},res=>{res.resume();res.on('end',()=>resolve(res.statusCode))});
-  r.on('error',reject);r.end(method==='POST'?'{"clubKey":"IT-1"}':undefined);
+ const requestUpstream=(options,callback)=>request({...options,port:upstream.address().port},callback);
+ const make=(url=path,method='GET',host='app.localhost:2000',remote='127.0.0.1')=>({
+  ...req(url,remote,host),method,headers:{host},async *[Symbol.asyncIterator](){}
  });
  try{
-  for(const path of ['','?club=IT-1','?club=ENG-40'])assert.equal(await send('/api/admin/club-kits'+path),200,path);
-  assert.equal(await send('/api/admin/club-kits','POST'),200);
-  assert.deepEqual(seen.at(-1),{url:'/api/admin/club-kits',method:'POST',csrf:'fixture-csrf',body:'{"clubKey":"IT-1"}'});
-  for(const bad of ['?extra=1','?club=IT-41','?club=it-1','?club=IT-1&club=IT-2'])assert.equal(await send('/api/admin/club-kits'+bad),403,bad);
-  assert.equal(await send('/api/admin/club-kits/IT-1'),404);
-  assert.equal(await send('/api/admin/club-kits','PUT'),405);
-  assert.equal(seen.length,4,'Refused requests never reach the Worker');
- }finally{bridge.close();upstream.close()}
+  for(const url of [path,path+'?club=IT-1',path+'?club=ENG-40']){
+   const valid=response();await proxyAdminApi(make(url),valid,{target,requestUpstream});assert.equal(valid.status,200,url);
+  }
+  assert.deepEqual(calls,['GET '+path,'GET '+path+'?club=IT-1','GET '+path+'?club=ENG-40']);
+  for(const [incoming,options] of [[make(path+'?club=IT-41'),{target}],[make(path+'?club=IT-1&x=1'),{target}],
+   [make(path+'?club=IT-1','POST'),{target}],[make(path,'PUT'),{target}],[make(path,'GET','localhost:2000'),{target}],
+   [make(path,'GET','192.168.1.3:2000','192.168.1.3'),{target,lanEnabled:true}],[make(),{target,lanEnabled:true}],
+   [make(),{target:'https://example.invalid'}],[make(),{target,pool:'dev-preview'}]]){
+   const denied=response();await proxyAdminApi(incoming,denied,{...options,requestUpstream});assert.ok(denied.status>=400,incoming.url);
+  }
+  assert.equal(calls.length,3);
+ }finally{upstream.closeAllConnections();await new Promise(r=>upstream.close(r))}
 });

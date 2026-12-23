@@ -41,12 +41,12 @@
       "permanent": true
     },
     {
-      "source": "/admin/:section(calendar|players|contracts|licenses|rewards|economy|reset|monitoring|matches|kits|audit)/",
+      "source": "/admin/:section(calendar|players|contracts|licenses|rewards|economy|reset|monitoring|matches|audit)/",
       "destination": "/admin/:section",
       "permanent": true
     },
     {
-      "source": "/admin/:section(calendar|players|contracts|licenses|rewards|economy|reset|monitoring|matches|kits|audit)/index.html",
+      "source": "/admin/:section(calendar|players|contracts|licenses|rewards|economy|reset|monitoring|matches|audit)/index.html",
       "destination": "/admin/:section",
       "permanent": true
     },
@@ -399,7 +399,7 @@
       "destination": "/:page/index.html"
     },
     {
-      "source": "/admin/:section(calendar|players|contracts|licenses|rewards|economy|reset|monitoring|matches|kits|audit)",
+      "source": "/admin/:section(calendar|players|contracts|licenses|rewards|economy|reset|monitoring|matches|audit)",
       "destination": "/admin/:section/index.html"
     },
     {
