@@ -1,5 +1,5 @@
 /** Admin Kit Editor: choose a club, edit its kits on a real player photo and save them. */
-import { PATTERNS, SLEEVES, createState, countLabel, hasCount, hasSleevesChoice, hasWidth, languages, neutrals, palette, patchChoices, sleevesStyle, toRender, translate } from './kit-model.mjs';
+import { PATTERNS, RANGES, SLEEVES, createState, countLabel, hasCount, hasSleevesChoice, hasWidth, languages, neutrals, opacityOf, palette, patchChoices, sleevesStyle, toRender, translate } from './kit-model.mjs';
 import { engineLoop } from './kit-worker.mjs';
 import { segment } from './kit-garment.mjs';
 
@@ -178,12 +178,35 @@ function paletteControl(id, labelId, value, change) {
   });
   root.append(...buttons); return root;
 }
+// A slider and a box for the same number. An empty bar is the smallest value allowed, a full bar the largest.
+function sliderControl(id, labelledBy, [min, max, step], value, change) {
+  const root = element('div', { class: 'kit-range' }), limits = { min, max, step, 'aria-labelledby': labelledBy };
+  const slider = element('input', { id, type: 'range', ...limits, value }), box = element('input', { id: id + '-value', type: 'number', inputmode: 'numeric', ...limits, value });
+  root.show = v => { value = v; slider.value = v; slider.style.setProperty('--kit-fill', (v - min) / (max - min)); if (document.activeElement !== box) box.value = v; };
+  const set = v => { if (v === value) return; root.show(v); change(v); };
+  const allowed = v => v >= min && v <= max && (v - min) % step === 0;
+  slider.addEventListener('input', () => set(Number(slider.value)));
+  box.addEventListener('input', () => { if (box.value !== '' && allowed(Number(box.value))) set(Number(box.value)); });
+  // Leaving the box or pressing Enter turns whatever was typed into the nearest value allowed.
+  box.addEventListener('change', () => { if (box.value !== '') set(Math.max(min, Math.min(max, min + Math.round((Number(box.value) - min) / step) * step))); box.value = value; });
+  root.show(value); root.append(slider, box); return root;
+}
 function buildFields() {
   for (const sync of fieldDropdowns) sync.dispose();
   fieldDropdowns = [];
   const box = $('sections'), kit = state.kit(slot); box.replaceChildren();
   if (!kit) return;
-  const field = (parent, key, type, range) => {
+  const opacity = {};
+  const opacityControl = (color, colorId) => {
+    const key = opacityOf(color), id = 'kit-field-' + key, captionId = id + '-label', wrap = element('div', { class: 'kit-opacity' });
+    opacity[key] = sliderControl(id, colorId + ' ' + captionId, RANGES.opacity, kit[key], v => {
+      state.change(slot, key, v); edited();
+      // Sleeves alike the shirt follow it: move their slider too.
+      if (key === 'primaryOpacity') opacity.sleevesOpacity?.show(state.kit(slot).sleevesOpacity);
+    });
+    wrap.append(element('label', { id: captionId, for: id }, t('opacity')), opacity[key]); return wrap;
+  };
+  const field = (parent, key, type) => {
     const id = 'kit-field-' + key, labelId = id + '-label', row = element('div', { class: 'kit-field admin-licenses-field' }), native = type === 'range' || type === 'boolean';
     row.append(element(native ? 'label' : 'span', native ? { id: labelId, for: id } : { id: labelId, class: 'admin-licenses-caption' }, t(key === 'stripes' ? countLabel(kit.pattern) : key)));
     const change = v => {
@@ -195,11 +218,10 @@ function buildFields() {
       if (type === 'select') fill(select, PATTERNS, kit[key], t); else fill(select, SLEEVES, sleevesStyle(kit), t);
       row.append(select); fieldDropdowns.push(mountSelect(select)); select.addEventListener('change', () => change(select.value));
     }
-    else if (type === 'color') { row.classList.add('kit-palette-field'); row.append(paletteControl(id, labelId, kit[key], change)); }
+    else if (type === 'color') { row.classList.add('kit-palette-field'); row.append(paletteControl(id, labelId, kit[key], change), opacityControl(key, labelId)); }
     else if (type === 'boolean') { const input = element('input', { id, type: 'checkbox' }); input.checked = kit[key]; input.addEventListener('change', () => change(input.checked)); row.append(input); }
     else {
-      const [min, max, step] = range, wrap = element('div', { class: 'kit-range' }), input = element('input', { id, type: 'range', min, max, step, value: kit[key] }), output = element('output', { for: id }, String(kit[key]));
-      input.addEventListener('input', () => { output.textContent = input.value; change(Number(input.value)); }); wrap.append(input, output); row.append(wrap);
+      row.append(sliderControl(id, labelId, RANGES[key], kit[key], change));
     }
     parent.append(row); return row;
   };
@@ -207,8 +229,8 @@ function buildFields() {
     shirt(box) {
       field(box, 'pattern', 'select'); field(box, 'primary', 'color');
       if (kit.pattern !== 'solid') field(box, 'secondary', 'color');
-      if (hasCount(kit.pattern)) field(box, 'stripes', 'range', [3, 11, 2]);
-      if (hasWidth(kit.pattern)) field(box, 'width', 'range', [15, 85, 5]);
+      if (hasCount(kit.pattern)) field(box, 'stripes', 'range');
+      if (hasWidth(kit.pattern)) field(box, 'width', 'range');
       // The crest is always on the shirt; only a club that has no crest yet gets a note.
       if (!crestOf(club)) { const row = element('div', { class: 'kit-field' }); row.append(element('span', {}, t('crest')), element('p', { class: 'kit-hint' }, t('noCrest'))); box.append(row); }
     },

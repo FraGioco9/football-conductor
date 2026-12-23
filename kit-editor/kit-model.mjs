@@ -29,7 +29,8 @@ const rows = {
   pattern: ['Motivo', 'Pattern', 'Muster', 'Motif', 'Diseño'], primary: ['Colore primario', 'Primary color', 'Hauptfarbe', 'Couleur principale', 'Color principal'],
   secondary: ['Colore secondario', 'Secondary color', 'Zweitfarbe', 'Couleur secondaire', 'Color secundario'],
   columns: ['Numero colonne', 'Column count', 'Spaltenanzahl', 'Nombre de colonnes', 'Número de columnas'], points: ['Numero punte', 'Point count', 'Zackenanzahl', 'Nombre de pointes', 'Número de puntas'],
-  stripes: ['Numero strisce', 'Stripe count', 'Streifenanzahl', 'Nombre de bandes', 'Número de rayas'], width: ['Larghezza (%)', 'Width (%)', 'Breite (%)', 'Largeur (%)', 'Anchura (%)'],
+  stripes: ['Numero strisce', 'Stripe count', 'Streifenanzahl', 'Nombre de bandes', 'Número de rayas'], opacity: ['Opacità (%)', 'Opacity (%)', 'Deckkraft (%)', 'Opacité (%)', 'Opacidad (%)'],
+  width: ['Larghezza (%)', 'Width (%)', 'Breite (%)', 'Largeur (%)', 'Anchura (%)'],
   crest: ['Stemma', 'Club crest', 'Vereinswappen', 'Écusson', 'Escudo'], noCrest: ['Stemma non disponibile', 'Crest not available', 'Wappen nicht verfügbar', 'Écusson indisponible', 'Escudo no disponible'],
   sleevesStyle: ['Maniche', 'Sleeves', 'Ärmel', 'Manches', 'Mangas'], follow: ['Segui il motivo della maglia', 'Follow the shirt pattern', 'Muster des Trikots', 'Suivre le motif du maillot', 'Seguir el diseño de la camiseta'],
   sleeves: ['Colore maniche', 'Sleeve color', 'Ärmelfarbe', 'Couleur des manches', 'Color de las mangas'],
@@ -86,7 +87,14 @@ export const hasWidth = pattern => Boolean(RULES[pattern].width);
 export const countLabel = pattern => RULES[pattern].counts ?? 'stripes';
 export const palette = club => [...new Set([club.primaryColor.toUpperCase(), club.secondaryColor.toUpperCase(), ...Object.keys(neutrals)])];
 
-const make = (a, b) => ({ pattern: 'solid', primary: a, secondary: b, stripes: 5, width: 50, sleevesStyle: null, sleeves: a, edges: b, hem: true, shortsColor: a, side: false, sideColor: b });
+const COLORS = ['primary', 'secondary', 'sleeves', 'edges', 'shortsColor', 'sideColor'];
+// The sizes the editor offers and the Worker accepts: smallest, largest, step.
+export const RANGES = Object.freeze({ stripes: [3, 11, 2], width: [5, 95, 1], opacity: [5, 100, 1] });
+export const opacityOf = color => color + 'Opacity';
+// Kits saved before opacity existed have no such fields: their colours are solid.
+const solid = Object.freeze(Object.fromEntries(COLORS.map(k => [opacityOf(k), 100])));
+const complete = kit => kit !== null && typeof kit === 'object' && !Array.isArray(kit) ? { ...solid, ...kit } : kit;
+const make = (a, b) => ({ pattern: 'solid', primary: a, secondary: b, stripes: 5, width: 50, sleevesStyle: null, sleeves: a, edges: b, hem: true, shortsColor: a, side: false, sideColor: b, ...solid });
 const KIT_KEYS = Object.keys(make('', ''));
 const initial = (club, slot) => {
   const [p, s] = [club.primaryColor.toUpperCase(), club.secondaryColor.toUpperCase()];
@@ -94,21 +102,23 @@ const initial = (club, slot) => {
 };
 export const defaultKits = club => ({ home: initial(club, 'home'), away: initial(club, 'away'), third: null, goalkeeper: initial(club, 'goalkeeper') });
 
-const COLORS = ['primary', 'secondary', 'sleeves', 'edges', 'shortsColor', 'sideColor'];
 const sameKeys = (value, keys) => value !== null && typeof value === 'object' && !Array.isArray(value) && Object.keys(value).length === keys.length && keys.every(k => Object.hasOwn(value, k));
-const step = (value, min, max, by) => Number.isInteger(value) && value >= min && value <= max && (value - min) % by === 0;
+const step = (value, [min, max, by]) => Number.isInteger(value) && value >= min && value <= max && (value - min) % by === 0;
 const validKit = (kit, colors) => sameKeys(kit, KIT_KEYS) && PATTERNS.includes(kit.pattern) && COLORS.every(k => colors.includes(kit[k]))
-  && step(kit.stripes, 3, 11, 2) && step(kit.width, 15, 85, 5) && (kit.sleevesStyle === null || SLEEVES.includes(kit.sleevesStyle))
+  && step(kit.stripes, RANGES.stripes) && step(kit.width, RANGES.width) && COLORS.every(k => step(kit[opacityOf(k)], RANGES.opacity)) && (kit.sleevesStyle === null || SLEEVES.includes(kit.sleevesStyle))
   && typeof kit.hem === 'boolean' && typeof kit.side === 'boolean';
 // Returns a clean copy with a fixed key order, or null when anything is outside the editor's rules.
 export function validateKits(club, kits) {
   const colors = palette(club);
-  if (!sameKeys(kits, SLOTS) || !SLOTS.every(slot => slot === 'third' && kits.third === null || validKit(kits[slot], colors))) return null;
+  if (!sameKeys(kits, SLOTS)) return null;
+  kits = Object.fromEntries(SLOTS.map(slot => [slot, complete(kits[slot])]));
+  if (!SLOTS.every(slot => slot === 'third' && kits.third === null || validKit(kits[slot], colors))) return null;
   return Object.fromEntries(SLOTS.map(slot => [slot, kits[slot] && Object.fromEntries(KIT_KEYS.map(k => [k, kits[slot][k]]))]));
 }
 
 export function createState(club, stored = null) {
   const kits = structuredClone(stored ?? defaultKits(club));
+  for (const slot of SLOTS) kits[slot] = complete(kits[slot]);
   const text = () => JSON.stringify(validateKits(club, kits));
   let clean = text();
   return Object.freeze({
@@ -119,7 +129,10 @@ export function createState(club, stored = null) {
     change(slot, key, value) {
       const kit = kits[slot];
       if (!kit || !Object.hasOwn(kit, key)) throw RangeError('Invalid field');
+      // Sleeves that look like the shirt keep looking like it.
+      const alike = kit.sleeves === kit.primary && kit.sleevesOpacity === kit.primaryOpacity;
       if (key === 'primary' && kit.sleeves === kit.primary) kit.sleeves = value;
+      if (key === 'primaryOpacity' && alike) kit.sleevesOpacity = value;
       if (key === 'pattern') { kit.width = RULES[value].width ?? 50; kit.stripes = RULES[value].count ?? 5; }
       kit[key] = value;
     },
@@ -135,7 +148,8 @@ export const patchChoices = (club, competitions) => [...competitions.filter(c =>
 export const toRender = kit => ({
   pattern: kit.pattern, primary: kit.primary, secondary: kit.secondary, stripes: kit.stripes, width: kit.width,
   sleeves: sleevesStyle(kit) === 'follow' ? 'pattern' : kit.sleeves, collar: kit.edges, cuffs: kit.edges,
-  hem: kit.hem ? kit.edges : null, shorts: kit.shortsColor, shortsSide: kit.side ? kit.sideColor : null
+  hem: kit.hem ? kit.edges : null, shorts: kit.shortsColor, shortsSide: kit.side ? kit.sideColor : null,
+  opacity: { primary: kit.primaryOpacity, secondary: kit.secondaryOpacity, sleeves: kit.sleevesOpacity, edges: kit.edgesOpacity, shorts: kit.shortsColorOpacity, shortsSide: kit.sideColorOpacity }
 });
 
 // Players whose photo wears the plain garment the renderer can dress. The first one is the default test player.

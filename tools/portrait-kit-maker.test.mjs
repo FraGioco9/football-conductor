@@ -56,10 +56,23 @@ test('the page data holds every competition, the available crests and the approv
 test('only complete kits in official colours are accepted, and a save clears the unsaved mark', () => {
   const kits = defaultKits(club), change = fields => ({ ...kits, home: { ...kits.home, ...fields } });
   assert.ok(validateKits(club, kits));
-  for (const fields of [{ primary: '#123456' }, { pattern: 'dots' }, { stripes: 999 }, { width: '1' }, { extra: 1 }]) assert.ok(!validateKits(club, change(fields)), JSON.stringify(fields));
+  for (const fields of [{ primary: '#123456' }, { pattern: 'dots' }, { stripes: 999 }, { stripes: 4 }, { width: '1' }, { width: 4 }, { width: 96 }, { width: 50.5 }, { primaryOpacity: 4 }, { edgesOpacity: 101 }, { sleevesOpacity: null }, { extra: 1 }]) assert.ok(!validateKits(club, change(fields)), JSON.stringify(fields));
+  for (const fields of [{ width: 5 }, { width: 95 }, { width: 37 }, { primaryOpacity: 5 }, { sideColorOpacity: 100 }]) assert.ok(validateKits(club, change(fields)), JSON.stringify(fields));
   assert.ok(!validateKits(club, { home: kits.home })); assert.ok(!validateKits(club, null));
   const state = createState(club); assert.equal(state.dirty(), false);
   state.createThird(); assert.equal(state.dirty(), true);
   state.markSaved(state.kits()); assert.equal(state.dirty(), false);
   assert.ok(createState(club, state.kits()).kits().third);
+});
+test('kits saved before opacity existed stay valid, with solid colours', () => {
+  const old = Object.fromEntries(Object.entries(defaultKits(club)).map(([slot, kit]) => [slot, kit && Object.fromEntries(Object.entries(kit).filter(([k]) => !k.endsWith('Opacity')))]));
+  assert.ok(!('primaryOpacity' in old.home));
+  assert.deepEqual(validateKits(club, old), defaultKits(club));
+  const state = createState(club, old); assert.equal(state.dirty(), false);
+  state.change('home', 'edgesOpacity', 40); assert.equal(toRender(state.kit('home')).opacity.edges, 40); assert.equal(state.dirty(), true);
+});
+test('sleeves alike the shirt follow its opacity, and stop once they differ', () => {
+  const state = createState(club), sleeves = () => state.kit('home').sleevesOpacity;
+  state.change('home', 'primaryOpacity', 60); assert.equal(sleeves(), 60);
+  state.change('home', 'sleevesOpacity', 80); state.change('home', 'primaryOpacity', 30); assert.equal(sleeves(), 80);
 });

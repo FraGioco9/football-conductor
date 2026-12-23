@@ -87,6 +87,16 @@ it('reads clubs, deterministic defaults and the player who can wear the shirt',a
  expect(JSON.stringify(fallback.data)).not.toMatch(/initial_age|batch_id|csrf|actor/);
 });
 
+it('reads kits stored before opacity existed as solid colours',async()=>{
+ const {kits}=(await call('GET','?club=IT-3')).data;
+ const old=Object.fromEntries(Object.entries(kits).map(([slot,kit])=>[slot,kit&&Object.fromEntries(Object.entries(kit).filter(([key])=>!key.endsWith('Opacity')))]));
+ expect(old.home).not.toHaveProperty('primaryOpacity');
+ await db.prepare("INSERT INTO club_kit_versions(club_key,version,kits_json,actor_id,created_at_ms) VALUES('IT-3',1,?,?,1)").bind(JSON.stringify(old),accountId).run();
+ expect((await call('GET','?club=IT-3')).data).toMatchObject({version:1,kits});
+ expect((await call('POST','',{clubKey:'IT-3',expectedVersion:1,kits:{...kits,home:{...kits.home,edgesOpacity:40}}})).data).toMatchObject({version:2,kits:{home:{edgesOpacity:40,primaryOpacity:100}}});
+ expect((await call('POST','',{clubKey:'IT-3',expectedVersion:2,kits:{...kits,home:{...kits.home,edgesOpacity:4}}})).status).toBe(422);
+});
+
 it('saves every kit together as immutable versions and refuses unofficial, stale or unauthorised changes',async()=>{
  const {kits}=(await call('GET','?club=IT-1')).data;
  const command={clubKey:'IT-1',expectedVersion:0,kits:{...kits,third:{...kits.home,primary:'#000000'}}};
@@ -104,7 +114,7 @@ it('saves every kit together as immutable versions and refuses unofficial, stale
  expect((await call('POST','',{...command,expectedVersion:1,kits})).data.version).toBe(2);
  expect((await call('GET','?club=IT-1')).data).toMatchObject({version:2,kits:{third:null}});
  expect((await call('GET','?club=IT-2')).data.version).toBe(0);
- expect((await db.prepare('SELECT version,actor_id AS actor FROM club_kit_versions ORDER BY version').all()).results)
+ expect((await db.prepare('SELECT version,actor_id AS actor FROM club_kit_versions WHERE club_key=\'IT-1\' ORDER BY version').all()).results)
   .toEqual([{version:1,actor:accountId},{version:2,actor:accountId}]);
  for(const sql of ["UPDATE club_kit_versions SET kits_json='{}'",'DELETE FROM club_kit_versions',
   "INSERT INTO club_kit_versions VALUES('IT-1',9,'{}','x',1)"])await expect(db.prepare(sql).run()).rejects.toThrow();

@@ -75,6 +75,11 @@
     if(trigger.disabled)close();
     else if(!menu.hidden&&drawnSignature!==signature())draw();
    }
+   // Show the chosen option straight away, in the middle of the list.
+   function reveal(){
+    const chosen=nodes()[active];
+    if(chosen)menu.scrollTop=chosen.offsetTop-(menu.clientHeight-chosen.offsetHeight)/2;
+   }
    function open(){
     if(select.disabled)return;
     for(const closeOther of dropdownClosers)closeOther();
@@ -85,6 +90,7 @@
     const below=win.innerHeight-box.bottom,above=box.top;
     if(below<240&&above>below)wrap.dataset.menuPlacement='above';
     else delete wrap.dataset.menuPlacement;
+    reveal();
     if(search)search.focus({preventScroll:true});
    }
    function choose(node){
@@ -101,7 +107,7 @@
     if(event.pointerType==='mouse'&&event.button===0&&event.target.closest('[data-licenses-option-index]'))event.preventDefault();
    });
    list.addEventListener('click',event=>choose(event.target.closest('[data-licenses-option-index]')));
-   if(search)search.addEventListener('input',draw);
+   if(search)search.addEventListener('input',()=>{draw();reveal();});
    wrap.addEventListener('keydown',event=>{
     if(event.key==='Escape'&&!menu.hidden){event.preventDefault();close(true);return}
     if(event.key==='Tab'){close();return}

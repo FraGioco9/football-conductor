@@ -18,9 +18,18 @@
 @media(hover:hover){.app-admin-view [data-admin-kits] [data-kit="sections"] summary:hover{background:var(--fc-field-hover-bg)}}
 .app-admin-view [data-admin-kits] .kit-fields{display:grid;gap:var(--fc-space-3);padding:8px 4px 12px}
 .app-admin-view [data-admin-kits] .kit-field{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);align-items:center;gap:8px;font-size:var(--fc-text-control)}
-.app-admin-view [data-admin-kits] .kit-field input[type=range]{width:100%;accent-color:var(--primary)}
+/* Slider: the bar is filled up to the handle, so it is empty at the smallest value and full at the largest. Nothing lights up while it moves. */
+/* The site lights up fields on hover and focus (landing.css, app.css); a slider stays as it is while it moves. */
+.app-admin-view [data-admin-kits] .kit-range input[type=range][id]{--kit-thumb:18px;--kit-bar:linear-gradient(var(--primary),var(--primary)) 0/calc(var(--kit-thumb)/2 + (100% - var(--kit-thumb))*var(--kit-fill)) 100% no-repeat var(--border);appearance:none;width:100%;min-width:0;height:24px;min-height:0;margin:0;padding:0;border:0;background:transparent!important;box-shadow:none!important;outline:none!important;transition:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.app-admin-view [data-admin-kits] .kit-range input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:var(--kit-bar)}
+.app-admin-view [data-admin-kits] .kit-range input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:var(--kit-bar)}
+.app-admin-view [data-admin-kits] .kit-range input[type=range]::-webkit-slider-thumb{appearance:none;box-sizing:border-box;width:var(--kit-thumb);height:var(--kit-thumb);margin-top:-6px;border:2px solid var(--primary);border-radius:50%;background:var(--surface)}
+.app-admin-view [data-admin-kits] .kit-range input[type=range]::-moz-range-thumb{box-sizing:border-box;width:var(--kit-thumb);height:var(--kit-thumb);border:2px solid var(--primary);border-radius:50%;background:var(--surface)}
+.app-admin-view [data-admin-kits] .kit-range input[type=number]{width:100%;min-width:0;height:var(--fc-control-height-compact);min-height:0;margin:0;padding:4px;border:1px solid var(--border);border-radius:var(--fc-radius-control);background:var(--surface);color:var(--text);font:inherit;font-variant-numeric:tabular-nums;text-align:center;appearance:textfield;-moz-appearance:textfield;transition:var(--fc-field-transition)}
+.app-admin-view [data-admin-kits] .kit-range input[type=number]::-webkit-inner-spin-button,.app-admin-view [data-admin-kits] .kit-range input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;appearance:none;margin:0}
 .app-admin-view [data-admin-kits] .kit-field input[type=checkbox]{justify-self:end;width:24px;height:24px;accent-color:var(--primary)}
-.app-admin-view [data-admin-kits] .kit-range{display:grid;grid-template-columns:minmax(0,1fr) 32px;align-items:center;font-variant-numeric:tabular-nums}
+.app-admin-view [data-admin-kits] .kit-range{display:grid;grid-template-columns:minmax(0,1fr) 52px;align-items:center;gap:10px}
+.app-admin-view [data-admin-kits] .kit-opacity{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:10px;color:var(--muted)}
 
 /* Direct palette swatches: no raw HEX dropdown or arbitrary color entry. */
 .app-admin-view [data-admin-kits] .kit-palette-field{grid-template-columns:1fr;gap:5px}

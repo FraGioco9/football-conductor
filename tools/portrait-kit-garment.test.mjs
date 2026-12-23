@@ -102,12 +102,35 @@ test('a sash is one straight band from the shoulder to the opposite hip',()=>{
 });
 test('both colours stay visible at every number and width the editor offers',()=>{
   const photo=segment(figure()),chest=[];for(let i=0;i<w*h;i++)if(!photo.surface.part[i]&&photo.shirt[i]===1)chest.push(i);
-  for(const pattern of Object.keys(patterns).filter(p=>p!=='solid'))for(const stripes of [3,11])for(const width of [15,85]){
+  for(const pattern of Object.keys(patterns).filter(p=>p!=='solid'))for(const stripes of [3,11])for(const width of [5,95]){
     const options={ ...kit,pattern,stripes,width,primary:'#ffffff',secondary:'#000000',sleeves:'pattern' },out=renderKit(photo,options);
     const share=chest.filter(i=>out[i*4]<128).length/chest.length;
-    assert.ok(share>0.01&&share<0.97,`${pattern} ${stripes}/${width}: ${share.toFixed(3)}`);
+    assert.ok(share>0.003&&share<0.985,`${pattern} ${stripes}/${width}: ${share.toFixed(3)}`);
     assert.deepEqual(renderKit(photo,options),out,'same picture every time');
   }
+});
+test('the sleeves carry on the rows and the column count of the chest',()=>{
+  const photo=segment(figure()),{ seam,pit,top,part }=photo.surface,render=(pattern,stripes,width=50)=>renderKit(photo,{ ...kit,pattern,stripes,width,primary:'#ffffff',secondary:'#000000',sleeves:'pattern' });
+  // Horizontal stripes and the chest band meet at the seam, whatever their number and width.
+  for(const [pattern,stripes,width] of [['horizontal',7,20],['horizontal',7,50],['horizontal',7,80],['horizontal',11,50],['band',5,30],['band',5,80]]){
+    const out=render(pattern,stripes,width);let same=0,rows=0;
+    for(let y=top+30;y<pit-10;y++)for(const side of [0,1]){ const x=Math.round(seam[side](y)),a=y*w+x-5,b=y*w+x+5;if(photo.shirt[a]<1||photo.shirt[b]<1)continue;rows++;if(out[a*4]>128===out[b*4]>128)same++; }
+    assert.ok(rows>40&&same/rows>0.85,`${pattern} ${stripes}/${width}: ${same} of ${rows}`);
+  }
+  // More columns on the chest mean more colour changes along the sleeves too.
+  const changes=stripes=>{ const out=render('checks',stripes);let n=0;for(let i=1;i<w*h;i++)if(part[i]&&part[i]===part[i-1]&&photo.shirt[i]===1&&photo.shirt[i-1]===1&&out[i*4]>128!==out[i*4-4]>128)n++;return n; };
+  const [few,some,many]=[3,7,11].map(changes);assert.ok(few<some&&some<many,[few,some,many].join());
+});
+test('opacity mixes each colour with what lies below and leaves solid kits unchanged',()=>{
+  const photo=segment(figure()),options={ pattern:'vertical',primary:'#a02020',secondary:'#000000',shorts:'#000000',shortsSide:'#a02020' },plain=renderKit(photo,options);
+  const mean=(out,of)=>{ let sum=0,n=0;for(let i=0;i<w*h;i++)if(of(i)){ sum+=out[i*4]+out[i*4+1]+out[i*4+2];n++; }return sum/n/3; };
+  assert.deepEqual(renderKit(photo,{ ...options,opacity:{ primary:100,secondary:100,sleeves:100,edges:100,shorts:100,shortsSide:100 } }),plain);
+  const shirt=i=>photo.shirt[i]===1,shorts=i=>photo.shorts[i]===1&&!photo.shirt[i];
+  for(const [role,where] of [['primary',shirt],['secondary',shirt],['shorts',shorts]])assert.ok(mean(renderKit(photo,{ ...options,opacity:{ [role]:30 } }),where)>mean(plain,where)+5,role);
+  // A second colour with no strength is the first colour alone; the skin never shows through.
+  assert.deepEqual(renderKit(photo,{ ...options,opacity:{ secondary:0 } }),renderKit(photo,{ ...options,pattern:'solid' }));
+  const bare=renderKit(photo,{ ...options,pattern:'solid',opacity:{ primary:0 } }),white=renderKit(photo,{ ...options,pattern:'solid',primary:'#ffffff' });
+  assert.deepEqual(bare,white);
 });
 test('a chevron crosses the shoulder seam without a break',()=>{
   const photo=segment(figure()),{ seam,pit,top }=photo.surface,out=renderKit(photo,{ ...kit,pattern:'chevron',primary:'#ffffff',secondary:'#000000',sleeves:'#ffffff',width:50 });
@@ -130,7 +153,8 @@ test('a hand over the shorts does not bend the side bands',()=>{
 });
 test('sizes out of range fail closed',()=>{
   const photo=segment(figure());
-  for(const extra of [{ stripes:4 },{ stripes:13 },{ width:5 },{ width:NaN }])assert.throws(()=>renderKit(photo,{ ...kit,...extra }),/Invalid pattern size/);
+  for(const extra of [{ stripes:4 },{ stripes:13 },{ width:4 },{ width:96 },{ width:NaN }])assert.throws(()=>renderKit(photo,{ ...kit,...extra }),/Invalid pattern size/);
+  for(const value of [-1,101,NaN])assert.throws(()=>renderKit(photo,{ ...kit,opacity:{ edges:value } }),/Invalid opacity/);
 });
 test('the crest stands upright although the cloth slants',()=>{
   const photo=segment(figure());

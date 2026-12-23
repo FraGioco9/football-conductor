@@ -248,6 +248,39 @@ async function checkPages(browser,origin){
   assert.equal(await page.locator('[data-kit="save"]').isDisabled(),true);assert.equal(api.posts.length,0);
   await context.close();
  }
+ // Sliders, their boxes, opacity and the pattern menu.
+ {
+  const {context,page,api}=await open();await kitReady(page);
+  const menu=page.locator('#kit-field-pattern + .admin-licenses-dropdown'),choosePattern=value=>page.evaluate(value=>{const select=document.querySelector('#kit-field-pattern');select.value=value;select.dispatchEvent(new Event('change',{bubbles:true}));},value);
+  // The menu opens on the chosen option, wherever it is in the list.
+  for(const value of ['sides','waves','solid']){
+   await choosePattern(value);await menu.locator('button').first().click();
+   const seen=await menu.evaluate(root=>{const list=root.querySelector('.language-menu'),a=list.getBoundingClientRect(),b=root.querySelector('[role="option"][aria-selected="true"]').getBoundingClientRect();return {hidden:list.hidden,inside:b.top>=a.top-1&&b.bottom<=a.bottom+1,scrolls:list.scrollHeight>list.clientHeight}});
+   assert.deepEqual(seen,{hidden:false,inside:true,scrolls:true},'Menu opens on '+value);
+   await page.keyboard.press('Escape');
+  }
+  await choosePattern('horizontal');
+  const slider=page.locator('#kit-field-width'),box=page.locator('#kit-field-width-value'),fill=()=>slider.evaluate(e=>[Number(e.value),Number(e.style.getPropertyValue('--kit-fill'))]);
+  assert.deepEqual(await slider.evaluate(e=>[e.min,e.max]),['5','95']);
+  // Dragged to its ends the bar is exactly full or empty, and nothing lights up on the way.
+  const look=()=>slider.evaluate(e=>{const cs=getComputedStyle(e);return [cs.outlineStyle,cs.boxShadow,cs.backgroundColor,cs.borderTopWidth]});
+  const at=await slider.boundingBox(),rest=await look(),y=at.y+at.height/2;
+  await page.mouse.move(at.x+at.width/2,y);await page.mouse.down();assert.deepEqual(await look(),rest,'No highlight when pressed');
+  await page.mouse.move(at.x+at.width+30,y,{steps:4});assert.deepEqual(await fill(),[95,1]);assert.equal(await box.inputValue(),'95');
+  await page.mouse.move(at.x-30,y,{steps:4});assert.deepEqual(await fill(),[5,0]);assert.deepEqual(await look(),rest,'No highlight while dragged');await page.mouse.up();
+  await page.keyboard.press('ArrowRight');assert.deepEqual((await fill())[0],6);assert.deepEqual(await look(),rest,'No highlight with the keys');
+  // The box accepts a typed number and corrects one outside the limits.
+  for(const [typed,kept] of [['37','37'],['200','95'],['1','5'],['','5']]){await box.fill(typed);await box.press('Enter');assert.equal(await box.inputValue(),kept,'Typed '+typed);assert.equal(await slider.inputValue(),kept);}
+  const count=page.locator('#kit-field-stripes-value');await count.fill('8');await count.press('Enter');assert.equal(await count.inputValue(),'9','Only odd counts');
+  // Every colour has its own opacity; sleeves alike the shirt follow it.
+  assert.equal(await page.locator('.kit-palette-field').count(),await page.locator('.kit-opacity').count());
+  await page.evaluate(()=>{const select=document.querySelector('#kit-field-sleevesStyle');select.value='solid';select.dispatchEvent(new Event('change',{bubbles:true}));});
+  await page.locator('#kit-field-primaryOpacity-value').fill('60');await page.locator('#kit-field-primaryOpacity-value').press('Enter');
+  assert.equal(await page.locator('#kit-field-sleevesOpacity').inputValue(),'60');
+  await kitReady(page);await page.locator('[data-kit="save"]').click();await page.waitForFunction(()=>document.querySelector('[data-kit="status"]').textContent==='Kits saved.');
+  const saved=api.posts.at(-1).kits.home;assert.deepEqual([saved.stripes,saved.width,saved.primaryOpacity,saved.sleevesOpacity,saved.edgesOpacity],[9,5,60,60,100]);
+  await context.close();
+ }
  for(const width of [320,768]){
   const {context,page}=await open({width});await kitReady(page);
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,'No sideways scrolling at '+width);
