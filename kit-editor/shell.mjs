@@ -26,14 +26,14 @@ export function renderKitsShell(html) {
   const begin = html.indexOf('<section class="admin-contracts" data-admin-contracts'), end = html.indexOf('\n        </section>\n      </main>', begin);
   if (begin < 0 || end <= begin) throw Error('Missing canonical Admin shell');
   const body = `<div class="admin-licenses" data-admin-kits aria-busy="true">
-          <p data-kit="gate" role="status">${t('checking')}</p>${button('retry', 'secondary', ' hidden')}
+          <p class="admin-licenses-message" data-kit="gate" role="status">${t('checking')}</p>${button('retry', 'secondary', ' hidden')}
           <div data-kit="content" hidden>
             <div class="kit-pickers">${['country', 'club', 'player', 'competition'].map(picker).join('')}</div>
             <div data-kit="slots" class="app-competition-tabs" role="group" aria-label="${t('kits')}" data-kit-aria="kits">${['home', 'away', 'third', 'goalkeeper'].map(slot => `<button class="app-competition-tab" type="button" data-slot="${slot}" aria-pressed="false">${t(slot)}</button>`).join('')}</div>
             <div class="kit-layout">
-              <section class="kit-preview app-panel" aria-label="${t('preview')}" data-kit-aria="preview"><p class="kit-player" data-kit="name" aria-live="polite"></p><div class="kit-stage"><canvas data-kit="portrait" width="768" height="1024" role="img"></canvas><p data-kit="message" role="status"></p></div><p class="kit-note" data-kit="fallback"></p><p data-kit="warning" role="status"></p></section>
-              <section class="kit-controls app-panel" aria-label="${t('controls')}" data-kit-aria="controls"><div data-kit="third-tools" hidden>${button('create')}${button('remove')}</div><div data-kit="sections"></div>
-                <div class="kit-actions"><p class="kit-hint" data-kit="status" role="status"></p>${button('reset')}${button('download')}<button class="app-link app-link-primary" type="button" data-kit="save" disabled>${t('save')}</button></div></section>
+              <section class="kit-preview app-panel" aria-label="${t('preview')}" data-kit-aria="preview"><p class="kit-player" data-kit="name" aria-live="polite"></p><div class="kit-stage"><canvas data-kit="portrait" width="768" height="1024" role="img"></canvas><p class="admin-licenses-message" data-kit="message" role="status"></p></div><p class="kit-note" data-kit="fallback"></p><p class="admin-licenses-message" data-kit="warning" role="status"></p></section>
+              <section class="kit-controls app-panel" aria-label="${t('controls')}" data-kit-aria="controls"><div class="admin-licenses-actions" data-kit="third-tools" hidden>${button('create')}${button('remove')}</div><div data-kit="sections"></div>
+                <div class="kit-actions admin-licenses-actions"><p class="admin-licenses-message kit-hint" data-kit="status" role="status"></p>${button('reset')}${button('download')}<button class="app-link app-link-primary" type="button" data-kit="save" disabled>${t('save')}</button></div></section>
             </div>
           </div>
           <script type="application/json" data-kit="data">${JSON.stringify(kitArtwork())}</script>

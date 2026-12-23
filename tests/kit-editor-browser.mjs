@@ -83,6 +83,25 @@ async function checkPages(browser,origin){
   }finally{await dashboard.close()}
   assert.ok(Math.abs(titleGap-dashboardGap)<=1,'Kit Editor title gap matches Dashboard: '+JSON.stringify({titleGap,dashboardGap}));
   assert.ok(Math.abs(titleGap-16)<=1,'Expected Dashboard gap of 16px');
+  // The editor uses the site's regular Admin dropdown, action and app-panel geometry.
+  const ui=await page.evaluate(()=>{
+   const root=document.querySelector('[data-admin-kits]'),preview=root.querySelector('.kit-preview'),controls=root.querySelector('.kit-controls');
+   const reference=document.createElement('section');reference.className='app-panel';root.append(reference);
+   const canonical=getComputedStyle(reference),panel=(element)=>{const cs=getComputedStyle(element);return [cs.paddingTop,cs.paddingLeft,cs.borderTopWidth,cs.borderTopLeftRadius]};
+   const expectedPanel=[canonical.paddingTop,canonical.paddingLeft,canonical.borderTopWidth,canonical.borderTopLeftRadius];
+   const regular=getComputedStyle(root).getPropertyValue('--fc-control-height-regular').trim();
+   const dropdowns=[...root.querySelectorAll('.kit-pickers .language-trigger')].map(e=>getComputedStyle(e).height);
+   const actions=[...root.querySelectorAll('.kit-actions .app-link')].map(e=>getComputedStyle(e).minHeight);
+   const swatches=[...root.querySelectorAll('.kit-color-choice')].map(e=>getComputedStyle(e).width);
+   const result={expectedPanel,preview:panel(preview),controls:panel(controls),regular,dropdowns,actions,swatches};
+   reference.remove();return result;
+  });
+  assert.deepEqual(ui.preview,ui.expectedPanel);
+  assert.deepEqual(ui.controls,ui.expectedPanel);
+  assert.equal(ui.dropdowns.length,4);
+  assert.equal(ui.actions.length,3);
+  assert.ok(ui.swatches.length>0);
+  assert.ok([...ui.dropdowns,...ui.actions,...ui.swatches].every(value=>value===ui.regular),'Regular control geometry: '+JSON.stringify(ui));
   const selected=()=>page.evaluate(()=>document.querySelector('[data-kit="club"]').value);
   assert.equal(await page.locator('[data-kit-dev-link][aria-current="page"]').innerText(),'Kit Editor');
   assert.equal(await page.locator('[aria-labelledby="me-nav-development"] [data-kit-dev-link]').count(),1,'Kit Editor sits in the Development group');
