@@ -104,7 +104,17 @@ function receive(message) {
   } else if (!switching && message.ticket === ticket && message.id === player && state?.kit(slot) && !message.pixels) show('failed');
   if (again) { again = false; draw(); }
 }
-function show(key) { $('message').textContent = key ? t(key) : ''; $('portrait').classList.toggle('is-waiting', !!key); $('portrait').setAttribute('aria-busy', String(key === 'loading')); $('download').disabled = switching || !!key; }
+// Publish the identity with the matching rendered pixels, never with the next selection.
+function show(key) {
+  const name = key ? '' : playerName();
+  $('name').textContent = name;
+  $('fallback').textContent = !key && !signed && player !== null ? t('fallbackPlayer') : '';
+  $('message').textContent = key ? t(key) : '';
+  $('portrait').setAttribute('aria-label', key ? t(key) : name + ' — ' + club.primaryName + ' — ' + t(slot));
+  $('portrait').classList.toggle('is-waiting', !!key);
+  $('portrait').setAttribute('aria-busy', String(key === 'loading'));
+  $('download').disabled = switching || !!key;
+}
 // One picture at a time: while one is being made only the latest change is kept.
 async function draw() {
   if (!state || switching) return;
@@ -214,8 +224,6 @@ function refresh() {
   $('third-tools').hidden = slot !== 'third'; $('create').hidden = !!kit; $('remove').hidden = !kit; $('reset').disabled = !kit || working;
   $('create').disabled = $('remove').disabled = working;
   $('warning').textContent = state.similar(slot) ? t('similar') : '';
-  $('name').textContent = playerName(); $('fallback').textContent = !signed && player !== null ? t('fallbackPlayer') : '';
-  $('portrait').setAttribute('aria-label', playerName() + ' — ' + club.primaryName + ' — ' + t(slot));
   $('save').disabled = working || !savable(); $('save').textContent = t(working ? 'saving' : 'save');
   $('sections').inert = working;
   $('status').textContent = !storable ? t('schemaUnavailable') : note ? t(note) : state.dirty() ? t('unsaved') : version ? '' : t('defaults');
@@ -334,7 +342,11 @@ async function save() {
 for (const b of $('slots').children) b.addEventListener('click', () => { slot = b.dataset.slot; buildFields(); refresh(); });
 $('country').addEventListener('change', () => choose(clubs.filter(c => c.countryId === $('country').value).sort((a, b) => a.primaryName.localeCompare(b.primaryName))[0], 'country'));
 $('club').addEventListener('change', () => choose(clubs.find(c => c.clubKey === $('club').value), 'club'));
-$('player').addEventListener('change', () => { player = Number($('player').value); refresh(); });
+$('player').addEventListener('change', () => {
+  const next = Number($('player').value);
+  if (switching || next === player || !players.some(p => p.id === next)) return;
+  player = next; ++ticket; show('loading'); refresh();
+});
 $('competition').addEventListener('change', () => { patch = $('competition').value || null; refresh(); });
 $('create').addEventListener('click', () => { state.createThird(); buildFields(); edited(); });
 $('remove').addEventListener('click', () => { state.removeThird(); buildFields(); edited(); });

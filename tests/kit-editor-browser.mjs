@@ -111,7 +111,7 @@ async function checkPages(browser,origin){
   assert.equal(await page.locator('#app-shell-nav [aria-current="page"], .fc-shell-link.is-active').count(),1,'Only Kit Editor is active');
   assert.equal(await save.isEnabled(),true,'Starting kits can be saved as they are');
   if(await selected()!=='IT-1')await chooseKitOption(page,'club','IT-1');
-  await page.waitForFunction(()=>document.body.innerText.includes('Second Player'));
+  await page.waitForFunction(()=>document.querySelector('[data-kit="name"]').textContent==='Second Player');
   await chooseKitOption(page,'player','46');
   await page.waitForFunction(()=>document.querySelector('[data-kit="name"]').textContent.includes('Third Player'));
   // A delayed club request leaves the editor mounted and only the player preview loading.
@@ -127,6 +127,8 @@ async function checkPages(browser,origin){
    assert.equal(await save.isDisabled(),true);
    assert.equal(await kit('download').isDisabled(),true);
    assert.equal(await kit('portrait').getAttribute('aria-busy'),'true');
+   assert.equal(await kit('name').textContent(),'');
+   assert.equal(await kit('fallback').textContent(),'');
    const layoutDuring=await page.locator('.kit-layout').boundingBox();
    assert.ok(Math.abs(layoutDuring.y-layoutBefore.y)<=1,'Club switching preserves the editor position');
    assert.equal(api.posts.length,0);
@@ -162,6 +164,43 @@ async function checkPages(browser,origin){
   await page.waitForFunction(()=>document.querySelector('[data-kit="status"]').textContent.startsWith('Another admin just saved')&&!document.querySelector('[data-kit="remove"]').hidden);
   assert.equal(await save.isDisabled(),true);
   assert.equal(await kit('remove').isVisible(),true,'A conflict reloads the kits saved by the other admin');
+  await context.close();
+ }
+ {
+  // Switch from a fallback club to one with several signed portraits, with a delayed WebP.
+  const {context,page}=await open({signed:{'IT-2':[45,46]},fallback:[44]});
+  await kitReady(page);
+  if(await page.locator('[data-kit="club"]').inputValue()!=='IT-1')await chooseKitOption(page,'club','IT-1');
+  await kitReady(page);
+  assert.equal(await page.locator('[data-kit="name"]').textContent(),'Fallback Player');
+  let release,requested;
+  const held=new Promise(resolve=>{release=resolve}),seen=new Promise(resolve=>{requested=resolve});
+  await page.route('**/assets/players/portraits/45.webp',async route=>{
+   requested();await held;await route.continue();
+  });
+  const switching=await page.evaluate(()=>{
+   const c=document.querySelector('[data-kit="club"]');c.value='IT-2';c.dispatchEvent(new Event('change',{bubbles:true}));
+   return {name:document.querySelector('[data-kit="name"]').textContent,busy:document.querySelector('[data-kit="portrait"]').getAttribute('aria-busy')};
+  });
+  assert.deepEqual(switching,{name:'',busy:'true'});
+  try{
+   await Promise.race([seen,new Promise((_,reject)=>setTimeout(()=>reject(new Error('Expected delayed WebP request')),15000))]);
+   assert.equal(await page.locator('[data-kit="name"]').textContent(),'');
+   assert.equal(await page.locator('[data-kit="fallback"]').textContent(),'');
+  }finally{release()}
+  await kitReady(page);
+  assert.equal(await page.locator('[data-kit="player"] option').count(),2);
+  assert.equal(await page.locator('[data-kit="name"]').textContent(),'Second Player');
+  // Even a cached player must publish its identity only with the right pixels.
+  for(const [id,name] of [['46','Third Player'],['45','Second Player']]){
+   const during=await page.evaluate(id=>{
+    const p=document.querySelector('[data-kit="player"]');p.value=id;p.dispatchEvent(new Event('change',{bubbles:true}));
+    return {name:document.querySelector('[data-kit="name"]').textContent,busy:document.querySelector('[data-kit="portrait"]').getAttribute('aria-busy')};
+   },id);
+   assert.deepEqual(during,{name:'',busy:'true'});
+   await kitReady(page);
+   assert.equal(await page.locator('[data-kit="name"]').textContent(),name);
+  }
   await context.close();
  }
  {

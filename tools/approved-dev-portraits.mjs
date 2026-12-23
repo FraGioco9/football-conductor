@@ -1,7 +1,8 @@
-/** Owner-approved DEV V4.2 portraits: 261 files.
+/** Owner-approved DEV V4.2 portraits: 266 files.
  * The 51 players of #722 (merged #730) and #1119 (PR #1125) have new photos,
  * and 210 more players get their first one (one per club that has players).
  * The owner supplied all 261 native 768 x 1024 sources for the #1138 update.
+ * Five native Kit Editor trial portraits from #1129 are also owner-approved in #1138.
  * SHA-256 locks each DEV WebP to its accepted bytes.
  * This is NOT a Production approval or an authorization for new portraits.
  */
@@ -128,14 +129,18 @@ export const approvedDevPortraitSha256=Object.freeze({
   "2167": "fe954b1cc3b6323b91e488453b64621afabd4d107a87d4111117b8f20c55d62a",
   "2210": "ac1d14a6317740da33baab4444dc29bf1cef24cb8f9f5b4c50e603cb2f0a7e0d",
   "2234": "3c807cf551081b8059f781d23ee4ee704e51c113c5909085213dee6960c548e5",
+  "2267": "27a8dd1d5afd00fe560296e5082605445d990d6d43de4ceab05bdecdcb863ec6",
   "2276": "9e1997d90864a73b732f550f4f34c624618d5d0bb4429956c5e518df0246dea0",
   "2322": "772dfeee8a95fdfab85757cfc270389ef4861416a410add17ddf1564571b12c2",
   "2348": "883e4f92ab3769cfe12ed63bb09841aef17aac80ea7dd9d31c4d9a3b1a2b9de0",
+  "2369": "f544e519a762c745ee0505ac4943da6bee17b15daecd1b21fa96c4002d14b1bd",
   "2428": "a335b4e7a5f89e5cde97111e59081fed117c82a4b259a5ba1a1a4b3b0663531e",
   "2457": "82bb7f9a6e5bdfbc3482e5b9a80eb745b04cfa49cb71976a17745b0500a2a779",
   "2495": "4adf443d041042ee903cc5e29b152cc871f82977c1bf611ed5e2bd1efedfa2a9",
+  "2526": "92add74fb61c4718d9067280bd390adcaed570df6e901caab2f42a314f15c789",
   "2530": "c824982196edacc9eae1b0e8f4ddc2c1a6004e77174d4de4a82eb9f31d7d4e3b",
   "2549": "e699366855b8c0e84cdb0bdbcd536f65c2d2d6a5ee05dfdcf334cc6ef19d2822",
+  "2575": "c6d7f7d0b4db69b12ecb8450d3f335ee3bf1dde986ed7f10e48dbfcdedda062e",
   "2591": "ee2d53632d4d14ca9e36f7512fe3928109c889c55ce9b6c26070cb628607fa1e",
   "2604": "8f2c19f86c349d58f7ae57d0d076d89b0fc9623b4aa661fd34ef522da44bfbfc",
   "2633": "2a35c9fe26ddf8c7d5b67e7d1df3c0fc8f28467d0923d01c85bb3edb2a8ab597",
@@ -168,6 +173,7 @@ export const approvedDevPortraitSha256=Object.freeze({
   "3294": "9c57749ad846e62dc2aa8557d219463815063cb73ca4b298207b2ee4e5f3d2bb",
   "3338": "17b2632e888b2e7401360b1b925aef922622c22660593e5399cfeb1884210369",
   "3353": "ed4e125235fb5e488ed267497dec5a6ac20b4eee08019d252225173d31e2af49",
+  "3374": "dbe417e0416d00d710da0388386d8e96ab445384d5df21bdcd88fbee6c486c06",
   "3380": "0b9340b648ba58c8d056ce3b2c6429101cc555d3c98b2daa4b29863385f25900",
   "3411": "537fcd3a920ed8ab8b4a0e954536d56eb76e7cadd8454ebe538243d00b500fea",
   "3419": "43cf8cdc4ab2b7b1a9ef5786c52de64d28e4913213161685e2b8336d02044489",
