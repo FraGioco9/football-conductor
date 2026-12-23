@@ -53,13 +53,14 @@ function safeDebugBytes(root,path) {
 }
 
 function debugHtml(bytes,path) {
- // Player detail shells remain byte-identical in public and protected Debug
- // staging: player identity is read-only and Training is an authenticated,
- // authoritative surface, never a simulated sporting projection.
+ // The dedicated admin player preview and authenticated Training remain
+ // byte-identical in public and protected Debug staging.
  if(path==='admin/players/preview/player/index.html'||path==='clubs/_training/index.html')return bytes;
- if(path==='players/_shared/index.html'){
+ const sharedClockPage=["transfers/index.html","inbox/index.html","account/index.html","profile/_shared/index.html"].includes(path);
+ // Shared-clock shells only need the controls, never standings first-paint or stats.
+ if(path==='players/_shared/index.html'||sharedClockPage){
   const html=bytes.toString('utf8');
-  if(html.split('</head>').length!==2||/\/__f[ac]_dev__\//.test(html))throw Error('Unsafe protected player HTML');
+  if(html.split('</head>').length!==2||/\/__f[ac]_dev__\//.test(html))throw Error('Unsafe protected shared-clock HTML: '+path);
   return Buffer.from(html.replace('</head>',DEBUG_MODE_BOOTSTRAP+'<script type="module" src="/__fc_dev__/debug-settings.mjs"></script>\n</head>'),'utf8');
  }
  if(path==='clubs/_shared/index.html'){
@@ -73,15 +74,14 @@ function debugHtml(bytes,path) {
   return Buffer.from(html.replace('</head>',DEBUG_MODE_BOOTSTRAP+DEBUG_SEASON_BOOTSTRAP+DEBUG_MATCH_BOOTSTRAP+
    '<script type="module" src="/__fc_dev__/debug-settings.mjs"></script>\n</head>'),'utf8');
  }
- const sharedClockPage=["transfers/index.html","inbox/index.html","account/index.html","profile/_shared/index.html"].includes(path);
- if(!sharedClockPage&&(!/^(?:dashboard|calendar|settings|admin|competitions|clubs|players|history)\//.test(path)||!path.endsWith("/index.html")))return bytes;
+ if(!/^(?:dashboard|calendar|settings|admin|competitions|clubs|players|history)\//.test(path)||!path.endsWith("/index.html"))return bytes;
  let html=bytes.toString("utf8");
  if(html.split("</head>").length!==2||/\/__f[ac]_dev__\//.test(html))
   throw Error("Unsafe protected Debug HTML: "+path);
  const detail=/^competitions\/(?:(?:it|eng|es|de|fr|pt|nl|br)-[12]|int-1|int-2)\/index\.html$/.test(path);
  const calendarClock=path==="calendar/index.html"?DEBUG_MODE_BOOTSTRAP+'<script>if(window.fcDebugEnabled===true)window.fcDevCalendarClockSnapshot={source:{kind:"dev",reference:"fictional protected Debug calendar"},current:{season:1,day:1}};</script>':"";
  if(calendarClock)html=html.replace('<script data-calendar-bootstrap>',calendarClock+'<script data-calendar-bootstrap>');
- const injection=sharedClockPage||path==="history/index.html"
+ const injection=path==="history/index.html"
   ? DEBUG_MODE_BOOTSTRAP+'<script type="module" src="/__fc_dev__/debug-settings.mjs"></script>'
   : path==="players/index.html"
   ? DEBUG_MODE_BOOTSTRAP+'<script type="module" src="/__fc_dev__/debug-settings.mjs"></script>'
