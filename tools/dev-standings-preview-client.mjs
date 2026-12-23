@@ -202,7 +202,7 @@ function historyRecords(seasons,played=seasons,{international=false}={}){
    rows.filter(row=>Number.isFinite(row[field])).map(row=>({club:row.club,season,value:row[field]})));
   if(!entries.length)return {value:null,entries:[]};
   const value=extreme(...entries.map(entry=>entry.value));
-  return {value,entries:entries.filter(entry=>entry.value===value).map(({club,season})=>({club,season}))};
+  return {value,entries:entries.filter(entry=>entry.value===value).sort((a,b)=>b.season-a.season).map(({club,season})=>({club,season}))};
  };
  const margins=international?[]:seasons.map(({season,rows})=>({season,rows:Number.isFinite(rows[0]?.pts)&&Number.isFinite(rows[1]?.pts)?[{club:rows[0].club,margin:rows[0].pts-rows[1].pts}]:[]}));
  return {titles:record("titles"),podiums:record("podiums"),streak:record("streak"),attack:seasonalRecord("gf",Math.max),defence:seasonalRecord("ga",Math.min,seasons),wins:seasonalRecord("won",Math.max),totalWins:record("totalWins"),totalGoals:record("totalGoals"),points:seasonalRecord("pts",Math.max),goalDifference:seasonalRecord("gd",Math.max),margin:seasonalRecord("margin",Math.max,margins),totalPoints:record("totalPoints")};
@@ -292,7 +292,11 @@ function appendHistoryRecordSections(records,panel,values,competitionId){
    card.append(label,historyNode("strong","app-competition-stat-value",historyRecordValue(metric,result.value)));
    const holders=historyNode("div","app-history-record-holders");
    if(result.entries){
+    const displayed=new Set();
     for(const {club,season} of result.entries){
+     const id=club.countryId+'-'+club.clubId;
+     if(displayed.has(id))continue;
+     displayed.add(id);
      const entry=historyNode("div","app-history-dev-record-entry");entry.dataset.historyRecordSeason=String(season);
      const seasonLink=historyNode("a","app-history-dev-season-link app-world-standing-club-link");
       const divisionId=competitionId;

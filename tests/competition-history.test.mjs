@@ -191,7 +191,7 @@ test('Points, goal difference and champion margin records preserve seasonal ties
   {season:2,rows:[{club:club(2),pts:80,gd:40},{club:club(1),pts:70,gd:30},{club:club(3),pts:20,gd:-20}]},
   {season:1,rows:[{club:club(1),pts:80,gd:40},{club:club(2),pts:70,gd:35},{club:club(3),pts:10,gd:-30}]}
  ];
- const result=records(seasons),tied=[{club:club(1),season:1},{club:club(2),season:2}];
+ const result=records(seasons),tied=[{club:club(2),season:2},{club:club(1),season:1}];
  assert.deepEqual(result.points,{value:80,entries:tied});
  assert.deepEqual(result.goalDifference,{value:40,entries:tied});
  assert.deepEqual(result.margin,{value:10,entries:tied});
@@ -434,8 +434,8 @@ test('Seasonal attack and defence records retain every tied club and season, inc
   {season:1,rows:[{club:club(1),gf:90,ga:10},{club:club(2),gf:90,ga:0}]}
  ];
  const result=records(seasons);
- assert.deepEqual(result.attack,{value:90,entries:[{club:club(1),season:1},{club:club(2),season:1},{club:club(1),season:2}]});
- assert.deepEqual(result.defence,{value:0,entries:[{club:club(2),season:1},{club:club(1),season:2}]});
+ assert.deepEqual(result.attack,{value:90,entries:[{club:club(1),season:2},{club:club(1),season:1},{club:club(2),season:1}]});
+ assert.deepEqual(result.defence,{value:0,entries:[{club:club(1),season:2},{club:club(2),season:1}]});
  assert.deepEqual(records([]).attack,{value:null,entries:[]});
  assert.deepEqual(records([table(1,[1,2,3])]).defence,{value:null,entries:[]});
 });
@@ -461,10 +461,10 @@ test('History totals reconcile with all 16 deterministic four-season final table
   for(const [metric,field,extreme] of [['attack','gf',Math.max],['defence','ga',Math.min],['wins','won',Math.max],['points','pts',Math.max],['goalDifference','gd',Math.max]]){
    const value=extreme(...seasons.flatMap(s=>s.rows.map(row=>row[field])));
    assert.equal(actual[metric].value,value,division.id+' '+metric);
-   assert.deepEqual(actual[metric].entries,seasons.flatMap(s=>s.rows.filter(row=>row[field]===value).map(row=>({club:row.club,season:s.season}))));
+   assert.deepEqual(actual[metric].entries,seasons.flatMap(s=>s.rows.filter(row=>row[field]===value).map(row=>({club:row.club,season:s.season}))).sort((a,b)=>b.season-a.season));
   }
   const margin=Math.max(...seasons.map(s=>s.rows[0].pts-s.rows[1].pts));
-  assert.deepEqual(actual.margin,{value:margin,entries:seasons.filter(s=>s.rows[0].pts-s.rows[1].pts===margin).map(s=>({club:s.rows[0].club,season:s.season}))});
+  assert.deepEqual(actual.margin,{value:margin,entries:seasons.filter(s=>s.rows[0].pts-s.rows[1].pts===margin).map(s=>({club:s.rows[0].club,season:s.season})).sort((a,b)=>b.season-a.season)});
   for(const [metric,field] of [['totalWins','won'],['totalGoals','gf'],['totalPoints','pts']]){
    const totals=new Map();for(const {rows} of seasons)for(const row of rows)totals.set(row.club.clubId,(totals.get(row.club.clubId)||0)+row[field]);
    const value=Math.max(...totals.values());assert.equal(actual[metric].value,value);
@@ -770,4 +770,26 @@ test('DEBUG-SEASON-02: cup records preserve final winners and do not invent podi
  assert.equal(records.titles.value,1);assert.equal(records.titles.clubs[0].clubId,1);
  assert.equal(records.podiums.value,null);assert.equal(records.margin.value,null);
  assert.equal(records.attack.value,10);assert.equal(records.totalGoals.value,10);
+});
+
+test('RECORDS-LATEST-01: DEV seasonal extremes prioritize the latest tied occurrence, not the latest season overall',()=>{
+ const seasons=[{season:9,rows:[{club:club(1),gf:80,ga:10}]},{season:11,rows:[{club:club(2),gf:79,ga:11}]},{season:10,rows:[{club:club(3),gf:80,ga:10}]}];
+ const result=records(seasons);
+ assert.deepEqual(result.attack.entries.map(e=>e.season),[10,9]);
+ assert.deepEqual(result.defence.entries.map(e=>e.season),[10,9]);
+ assert.equal(records([...seasons,{season:12,rows:[{club:club(1),gf:81,ga:9}]}]).attack.entries[0].season,12);
+});
+test('RECORDS-LATEST-01: player record display consolidates identities and puts the latest tied season first',()=>{
+ const source=readFileSync(new URL('../assets/competition-history.js',import.meta.url),'utf8');
+ const start=source.indexOf('  function recordHolders('),end=source.indexOf('  function compute(',start);
+ assert.ok(start>=0&&end>start);
+ const group=runInNewContext(source.slice(start,end)+';recordHolders',{compare:(a,b)=>a.name.localeCompare(b.name)});
+ const rows=[{id:1,name:'Alpha',clubs:[{clubId:'IT-1',season:9}]},{id:2,name:'Beta',clubs:[{clubId:'IT-2',season:1}]},{id:1,name:'Alpha',clubs:[{clubId:'IT-3',season:10}]}];
+ const result=plain(group(rows));
+ assert.deepEqual(result.map(h=>h.id),[1,2]);
+ assert.deepEqual(result[0].clubs.map(c=>c.season),[10,9]);
+ assert.equal(result[0].clubs[0].clubId,'IT-3');
+ assert.equal(rows[0].clubs[0].season,9);
+ assert.deepEqual(plain(group([])),[]);
+ assert.equal(group([...rows,{id:3,name:'Gamma',clubs:[{clubId:'IT-4',season:11}]}])[0].id,3);
 });

@@ -106,6 +106,22 @@
     key(a.id).localeCompare(key(b.id),"en");
   let partial=false;
   let results=null,dialog=null,returnFocus=null,lockedScroll=null,oldOverflow="",previousPresentation=null,previousCards=null;
+  // Keep all original evidence for the details dialog, but one holder per identity.
+  function recordHolders(entries){
+    const tied=new Map();
+    for(const row of entries){
+      if(!tied.has(row.id))tied.set(row.id,{id:row.id,name:row.name,clubs:[]});
+      const holder=tied.get(row.id),seen=new Set(holder.clubs.map(
+        item=>JSON.stringify([item.clubId,item.season])));
+      for(const club of row.clubs){
+        const id=JSON.stringify([club.clubId,club.season]);
+        if(!seen.has(id)){holder.clubs.push(club);seen.add(id);}
+      }
+    }
+    const holders=[...tied.values()];
+    for(const holder of holders)holder.clubs.sort((a,b)=>b.season-a.season||a.clubId.localeCompare(b.clubId));
+    return holders.sort((a,b)=>(b.clubs[0]?.season??0)-(a.clubs[0]?.season??0)||compare(a,b));
+  }
   function compute(payload){
     if(!payload||payload.source!=="canonical"||payload.competitionId!==competitionId||
       payload.coverage!=="complete"||!payload.provenance?.approved||
@@ -153,18 +169,7 @@
       const entries=[...(seasonal?individual:totals).values()];
       if(!entries.length){output[metric]=null;continue;}
       const value=Math.max(...entries.map(row=>row[field]));
-      const tied=new Map();
-      for(const row of entries.filter(row=>row[field]===value)){
-        if(!tied.has(row.id))tied.set(row.id,{id:row.id,name:row.name,clubs:[]});
-        const holder=tied.get(row.id),seen=new Set(holder.clubs.map(
-          item=>JSON.stringify([item.clubId,item.season])));
-        for(const club of row.clubs){
-          const id=JSON.stringify([club.clubId,club.season]);
-          if(!seen.has(id)){holder.clubs.push(club);seen.add(id);}
-        }
-      }
-      const holders=[...tied.values()].sort(compare);
-      for(const holder of holders)holder.clubs.sort((a,b)=>a.season-b.season||a.clubId.localeCompare(b.clubId));
+      const holders=recordHolders(entries.filter(row=>row[field]===value));
       output[metric]={value,holders};
     }
     return output;
@@ -267,8 +272,9 @@
       const line=element("div","app-history-player-name-row");
       line.append(playerLabel(holder,"span","app-history-player-name"));
       const contexts=holder.clubs;
-      if(record.holders.length>1||contexts.length>1){
-        const plus=element("button","app-history-player-detail","+"+(record.holders.length>1?record.holders.length-1:contexts.length-1));
+      const additionalContexts=card.dataset.historyScope==='season'?contexts.filter(item=>item.season===contexts[0]?.season).length-1:contexts.length-1;
+      if(record.holders.length>1||additionalContexts>0){
+        const plus=element("button","app-history-player-detail","+"+(record.holders.length>1?record.holders.length-1:additionalContexts));
         plus.type="button";plus.dataset.historyDetail=metric;
         plus.setAttribute("aria-label",locale().details+": "+record.holders.length+" "+(record.holders.length===1?locale().holder:locale().holders));
         line.append(plus);
@@ -529,7 +535,7 @@
           }
           if(!verified)continue;
           const value=Array.from(entries.values()).reduce((max,row)=>Math.max(max,row.value),0);
-          if(value>0)results[(cumulative?"total":"season")+suffix]={verified:true,value,holders:[...entries.values()].filter(row=>row.value===value).sort(compare)};
+          if(value>0)results[(cumulative?"total":"season")+suffix]={verified:true,value,holders:recordHolders([...entries.values()].filter(row=>row.value===value))};
         }
       }
       render();
