@@ -1,15 +1,17 @@
 /* Kit Editor: only the layout and the colour swatches. Panels, tabs, buttons and
    dropdowns come from app.css and admin-licenses.css. */
-.app-admin-view [data-admin-kits] [data-kit="slots"]{margin:18px 0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+/* Match the Dashboard header-to-content spacing, not the Admin directory gap. */
+.app-admin-view.app-kit-editor-view{row-gap:16px}
+.app-admin-view [data-admin-kits] [data-kit="slots"]{margin:var(--fc-space-4) 0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
 .app-admin-view [data-admin-kits] [data-kit="slots"] .app-competition-tab{width:100%;min-width:0;max-width:none;min-height:var(--fc-control-height-regular)}
 .app-admin-view [data-admin-kits] button:disabled{opacity:.55;cursor:default}
 .app-admin-view [data-admin-kits] :is(button,select,input,summary):focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 .app-admin-view [data-admin-kits] .kit-layout{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:var(--fc-space-4);align-items:start}
-.app-admin-view [data-admin-kits] .kit-preview,.app-admin-view [data-admin-kits] .kit-controls{min-width:0;padding:16px}
+/* Use the unmodified app-panel padding, border and corner radius. */
 .app-admin-view [data-admin-kits] .kit-preview{position:sticky;top:12px}
 .app-admin-view [data-admin-kits] [data-kit="sections"] details{border-bottom:1px solid var(--line);padding:4px 0}
 .app-admin-view [data-admin-kits] [data-kit="sections"] details:last-child{border-bottom:0}
-.app-admin-view [data-admin-kits] [data-kit="sections"] summary{display:flex;align-items:center;justify-content:space-between;gap:8px;list-style:none;cursor:pointer;font-size:var(--fc-text-control);font-weight:650;min-height:var(--fc-control-height-regular);padding:8px 10px;border-radius:var(--fc-radius-control);color:var(--text)}
+.app-admin-view [data-admin-kits] [data-kit="sections"] summary{display:flex;align-items:center;justify-content:space-between;gap:8px;list-style:none;cursor:pointer;font-size:var(--fc-text-control);font-weight:700;min-height:var(--fc-control-height-regular);padding:8px 10px;border-radius:var(--fc-radius-control);color:var(--text)}
 .app-admin-view [data-admin-kits] [data-kit="sections"] summary::-webkit-details-marker{display:none}
 .app-admin-view [data-admin-kits] [data-kit="sections"] summary::after{content:"";width:8px;height:8px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);margin-right:4px;flex:none}
 .app-admin-view [data-admin-kits] [data-kit="sections"] details[open] summary::after{transform:rotate(225deg)}
@@ -23,7 +25,7 @@
 /* Direct palette swatches: no raw HEX dropdown or arbitrary color entry. */
 .app-admin-view [data-admin-kits] .kit-palette-field{grid-template-columns:1fr;gap:5px}
 .app-admin-view [data-admin-kits] .kit-palette{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
-.app-admin-view [data-admin-kits] .kit-color-choice{position:relative;display:grid;place-items:center;inline-size:42px;block-size:42px;padding:4px;background:var(--surface);border:1px solid var(--border);border-radius:var(--fc-radius-control)}
+.app-admin-view [data-admin-kits] .kit-color-choice{position:relative;display:grid;place-items:center;inline-size:var(--fc-control-height-regular);block-size:var(--fc-control-height-regular);padding:4px;background:var(--surface);border:1px solid var(--border);border-radius:var(--fc-radius-control)}
 .app-admin-view [data-admin-kits] .kit-color-sample{display:block;width:100%;height:100%;border:1px solid var(--line);border-radius:6px}
 .app-admin-view [data-admin-kits] .kit-color-choice[aria-pressed=true]{border:2px solid var(--focus);padding:3px}
 .app-admin-view [data-admin-kits] .kit-color-tick{display:none;position:absolute;inset:auto 0 0 auto;inline-size:17px;block-size:17px;line-height:15px;text-align:center;border-radius:50%;background:var(--primary);color:white;font-size:11px;font-weight:700}
@@ -31,19 +33,20 @@
 @media(hover:hover){.app-admin-view [data-admin-kits] .kit-color-choice:hover{border-color:var(--focus);background:var(--fc-field-hover-bg)}}
 /* Portrait preview: the player stays in view while the controls scroll. */
 .app-admin-view [data-admin-kits] [hidden]{display:none!important}
-.app-admin-view [data-admin-kits] .kit-pickers{display:grid;grid-template-columns:minmax(0,1fr) repeat(3,minmax(0,1.6fr));gap:var(--fc-space-3);margin-top:16px;align-items:end}
+.app-admin-view [data-admin-kits] .kit-pickers{display:grid;grid-template-columns:minmax(0,1fr) repeat(3,minmax(0,1.6fr));gap:14px var(--fc-space-4);align-items:end}
 .app-admin-view [data-admin-kits] .kit-stage{position:relative;display:grid;place-items:center}
 .app-admin-view [data-admin-kits] [data-kit="portrait"]{display:block;max-width:100%;height:min(56vh,640px);width:auto;object-fit:contain;transition:opacity .15s}
 .app-admin-view [data-admin-kits] [data-kit="portrait"].is-waiting{opacity:.25}
 .app-admin-view [data-admin-kits] [data-kit="message"]{position:absolute;margin:0;color:var(--text);text-align:center}
 .app-admin-view [data-admin-kits] [data-kit="warning"]:empty{display:none}.app-admin-view [data-admin-kits] [data-kit="warning"]{text-align:center}
 .app-admin-view [data-admin-kits] .kit-hint{color:var(--muted);text-align:right;margin:0}
-.app-admin-view [data-admin-kits] .kit-controls footer{min-height:0}
-@media(max-width:720px){.app-admin-view [data-admin-kits] .kit-pickers{grid-template-columns:minmax(0,1fr) minmax(0,2fr)}.app-admin-view [data-admin-kits] .kit-pickers>:nth-child(n+3){grid-column:1/-1}.app-admin-view [data-admin-kits] .kit-layout{grid-template-columns:minmax(0,1fr)}.app-admin-view [data-admin-kits] .kit-preview{position:sticky;top:0;z-index:30;padding:8px}.app-admin-view [data-admin-kits] [data-kit="portrait"]{height:40vh}.app-admin-view [data-admin-kits] .kit-controls footer{margin-top:8px}}
+@media(max-width:720px){.app-admin-view [data-admin-kits] .kit-pickers{grid-template-columns:minmax(0,1fr) minmax(0,2fr)}.app-admin-view [data-admin-kits] .kit-pickers>:nth-child(n+3){grid-column:1/-1}.app-admin-view [data-admin-kits] .kit-layout{grid-template-columns:minmax(0,1fr)}.app-admin-view [data-admin-kits] .kit-preview{position:sticky;top:0;z-index:30}.app-admin-view [data-admin-kits] [data-kit="portrait"]{height:40vh}}
 @media(prefers-reduced-motion:reduce){.app-admin-view [data-admin-kits] [data-kit="portrait"]{transition:none}}
-.app-admin-view [data-admin-kits] .kit-actions{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-top:16px}
+.app-admin-view [data-admin-kits] .kit-actions{justify-content:flex-end;margin-top:var(--fc-space-4)}
 .app-admin-view [data-admin-kits] .kit-actions>[data-kit="status"]{flex:1 1 100%;margin:0}
-.app-admin-view [data-admin-kits] .kit-player{margin:0 0 10px;text-align:center;color:var(--text);font-size:var(--fc-text-panel-heading);font-weight:650}
+.app-admin-view [data-admin-kits] .kit-player{min-block-size:1lh;margin:0 0 10px;text-align:center;color:var(--text);font-size:var(--fc-text-panel-heading);font-weight:650}
 .app-admin-view [data-admin-kits] .kit-note{margin:4px 0 0;text-align:center;color:var(--muted);font-size:13px;line-height:1.4}
-.app-admin-view [data-admin-kits] .kit-note:empty{display:none}
+.app-admin-view [data-admin-kits] .kit-note:empty:not(.is-placeholder){display:none}
 .app-admin-view [data-admin-kits] .kit-pickers .admin-licenses-field{display:grid;gap:6px;min-width:0;font-size:13px;font-weight:600}
+.app-admin-view [data-admin-kits] .admin-licenses-caption{line-height:1.4;pointer-events:none;cursor:default;color:var(--text)}
+.app-admin-view [data-admin-kits] [data-kit="message"]{max-width:calc(100% - var(--fc-space-4) * 2);overflow-wrap:anywhere}

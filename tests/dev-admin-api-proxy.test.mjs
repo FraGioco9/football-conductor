@@ -969,7 +969,7 @@ test('DEV match-player snapshot uses only the fixed loopback Worker, GET and no 
  }finally{upstream.closeAllConnections();await new Promise(r=>upstream.close(r))}
 });
 
-test('Kit Editor API is served only to the local app host and the local Worker',async()=>{
+test('Kit Editor API remains loopback-only even when LAN is enabled',async()=>{
  const path='/api/dev/club-kits',target='http://127.0.0.1:8787',calls=[];
  const upstream=createServer((r,res)=>{calls.push(r.method+' '+r.url);r.resume();
   res.writeHead(200,{'Content-Type':'application/json'});res.end('{}')});
@@ -982,13 +982,14 @@ test('Kit Editor API is served only to the local app host and the local Worker',
   for(const url of [path,path+'?club=IT-1',path+'?club=ENG-40']){
    const valid=response();await proxyAdminApi(make(url),valid,{target,requestUpstream});assert.equal(valid.status,200,url);
   }
-  assert.deepEqual(calls,['GET '+path,'GET '+path+'?club=IT-1','GET '+path+'?club=ENG-40']);
+  const lanLoopback=response();await proxyAdminApi(make(),lanLoopback,{target,lanEnabled:true,requestUpstream});assert.equal(lanLoopback.status,200);
+  assert.deepEqual(calls,['GET '+path,'GET '+path+'?club=IT-1','GET '+path+'?club=ENG-40','GET '+path]);
   for(const [incoming,options] of [[make(path+'?club=IT-41'),{target}],[make(path+'?club=IT-1&x=1'),{target}],
    [make(path+'?club=IT-1','POST'),{target}],[make(path,'PUT'),{target}],[make(path,'GET','localhost:2000'),{target}],
-   [make(path,'GET','192.168.1.3:2000','192.168.1.3'),{target,lanEnabled:true}],[make(),{target,lanEnabled:true}],
+   [make(path,'GET','192.168.1.3:2000','192.168.1.3'),{target,lanEnabled:true}],[make(path,'POST','192.168.1.3:2000','192.168.1.3'),{target,lanEnabled:true}],
    [make(),{target:'https://example.invalid'}],[make(),{target,pool:'dev-preview'}]]){
    const denied=response();await proxyAdminApi(incoming,denied,{...options,requestUpstream});assert.ok(denied.status>=400,incoming.url);
   }
-  assert.equal(calls.length,3);
+  assert.equal(calls.length,4);
  }finally{upstream.closeAllConnections();await new Promise(r=>upstream.close(r))}
 });

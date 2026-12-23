@@ -1,4 +1,4 @@
-# Player portraits V4 — read-only technical QA (#646 / Step D)
+# Player portraits V4.2 — read-only native-resolution technical QA (#646 / Step D)
 
 This module verifies local candidate files. It does not generate, edit, export, upload, publish, approve or modify player portraits, snapshots, GitHub assets or D1.
 
@@ -18,19 +18,27 @@ The older V3-compatible structural preflight is still available:
 
 All outputs are JSON on stdout with original source/derivative SHA-256 digests. No files are created or changed. Exit code: 0 on complete technical PASS or PASS_WITH_NOTE, 1 on FAIL/INCOMPLETE/unreadable input, 2 on invalid CLI arguments.
 
-## Fixed measurements (final 320 × 362 WebP)
+## Fixed measurements (native 768 × 1024 PNG and final WebP)
 
-The alpha silhouette begins on the first row containing at least 3 pixels whose alpha is at least 64/255. This ignores one-off antialias fragments. Geometry is measured on the final WebP pixel data decoded by FFmpeg, never by guessing from the file header or applying WebP-pixel thresholds to the 3:4 source PNG.
+The alpha silhouette begins on the first row containing at least 8 pixels whose alpha is at least 64/255. This ignores one-off antialias fragments. Geometry is measured on the final WebP pixel data decoded by FFmpeg, never by guessing from the file header or applying WebP-pixel thresholds to the 3:4 source PNG.
 
-- Top margin: 3–8 px PASS; 0–2 or 9–12 px PASS_WITH_NOTE, requiring visual confirmation of complete hair; >12 px FAIL. Cut hair is always a visual FAIL, regardless of the automated margin.
-- Subject bounding-box horizontal offset: within ±8 px PASS; >8 to 10 px NOTE; >10 px FAIL. The horizontal frame center is x=159.5.
-- Transparent left/right clearance: at least 20 px PASS; 16–19 px NOTE; less than 16 px FAIL; contact with the left or right image border is an especially important FAIL/re-generation candidate.
-- Final derivative: exactly 320 × 362 px; anything else FAIL.
-- Source PNG: complete, valid 8-bit noninterlaced RGBA, 3:4, genuine transparent corners and sufficient visible alpha subject. Not an RGB checkerboard.
+- Top margin: 9–22 px PASS; 0–8 or 23–33 px PASS_WITH_NOTE, requiring visual confirmation of complete hair; >33 px FAIL. Cut hair is always a visual FAIL, regardless of the automated margin.
+- Subject bounding-box horizontal offset: within ±19 px PASS; >19 to 24 px NOTE; >24 px FAIL. The horizontal frame center is x=383.5.
+- Transparent left/right clearance: at least 48 px PASS; 39–47 px NOTE; less than 39 px FAIL; contact with the left or right image border is an especially important FAIL/re-generation candidate.
+- Final derivative: exactly 768 × 1024 px; anything else FAIL.
+- Source PNG: exactly 768 × 1024 px (3:4), complete, valid 8-bit noninterlaced RGBA, genuine transparent corners and sufficient visible alpha subject. Not an RGB checkerboard.
 - Both files: at least 4% pixels with alpha exactly 0; all four corners entirely transparent; significant alpha foreground at least 8% of the canvas. Opaque/pseudo-transparent images FAIL.
 - Chromatic fringe: a conservative strongly saturated semi-transparent edge heuristic emits a NOTE when suspicious. It cannot reliably distinguish unusual natural skin/hair hues from a colored fringe and is not a standalone proof of contamination. Inspect edges on contrasting backgrounds.
 
+QA report version `portrait-qa-v4-v2` applies to new native-resolution candidates; historical `portrait-qa-v4-v1` reports and the 261 approved low-resolution WebPs remain unchanged and do not certify new files. No upscaled derivative qualifies as native-source recovery.
+
 Previously approved composition references retain their individually recorded QA measurements outside this general contract. Head/face scale still requires visual verification; hairstyle-dependent silhouette dimensions are not sufficient to measure anatomical face scale.
+
+## Native WebP conversion
+
+    node tools/convert-player-portrait.mjs candidate.png candidate.webp
+
+The converter uses real FFmpeg lossless WebP encoding; no resize, crop or regeneration. It refuses incompatible source dimensions before encoding, verifies the decoded result and compares alpha and all visible RGB channels against the source before writing a fresh output. Fully transparent RGB values may differ. The resulting technical report still does not grant visual or owner approval.
 
 ## QA verdicts and recommended actions
 

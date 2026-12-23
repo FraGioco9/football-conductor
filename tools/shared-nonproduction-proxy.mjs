@@ -126,7 +126,7 @@ export async function proxySharedNonproduction(req,res,{target,path,body,publicR
   const result=validResponse(await send(new URL(path,url),{method:req.method,headers,body,limit:maxResponseBytes,timeoutMs:upstreamTimeoutMs(path,req.method)}),maxResponseBytes);
   JSON.parse(result.body.toString('utf8'));
   const out={'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'};
-  if(!publicRead&&(/^\/api\/account\/inbox(?:[/?]|$)/.test(path)||accountClubRoleMethod(path)||isTrainingTransportPath(path)||playerReplay))Object.assign(out,{'Cache-Control':'private, no-store, max-age=0','Pragma':'no-cache','Referrer-Policy':'no-referrer','X-Robots-Tag':'noindex, nofollow','Vary':'Cookie'});
+  if(!publicRead&&(/^\/api\/account\/inbox(?:[/?]|$)/.test(path)||accountClubRoleMethod(path)||isTrainingTransportPath(path)||playerReplay||/^\/api\/dev\/club-kits(?:\?|$)/.test(path)))Object.assign(out,{'Cache-Control':'private, no-store, max-age=0','Pragma':'no-cache','Referrer-Policy':'no-referrer','X-Robots-Tag':'noindex, nofollow','Vary':'Cookie'});
   if(!publicRead){
    const cookie=responseCookie(result.headers['set-cookie']);if(cookie)out['set-cookie']=cookie;
    for(const key of ['retry-after','allow'])if(typeof result.headers[key]==='string')out[key]=result.headers[key];

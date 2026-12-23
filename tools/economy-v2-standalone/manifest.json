@@ -293,12 +293,17 @@
     },
     {
       "path": "backend/src/player-portrait-family-v42.mjs",
-      "gitObject": "02d8602811bf1d9316f0fe5f572aea83a0e7b520",
+      "gitObject": "dbc4c1061299ac3f2df96c0b8a51b13d80b9bb95",
       "type": "blob"
     },
     {
       "path": "backend/src/player-portrait-identity-domains.mjs",
       "gitObject": "a0536c6770e92d5773114668ca947627a63ea923",
+      "type": "blob"
+    },
+    {
+      "path": "backend/src/player-portrait-image-size.mjs",
+      "gitObject": "5a19ad3d8e2d5a83064a07801bdd0f6db70a0ea2",
       "type": "blob"
     },
     {

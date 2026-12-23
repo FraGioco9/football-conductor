@@ -14,17 +14,20 @@ const actor='kit-test-operator',email='kits@example.invalid',token='7'.repeat(64
 const draftId='00000000-0000-4000-8000-000000000073';
 let csrf='',cookie='',accountId='';
 const service={DB:db,PLAYER_MODE:'local',PLAYER_ORIGIN:origin};
-async function call(method:'GET'|'POST'|'PUT',path='',payload?:unknown,overrides:{csrf?:string;cookie?:string}={}){
- const response=await handleAdmin(new Request(origin+'/api/dev/club-kits'+path,{
-  method,headers:{Cookie:overrides.cookie??cookie,Origin:origin,
+async function call(method:'GET'|'POST'|'PUT',path='',payload?:unknown,overrides:{csrf?:string;cookie?:string;preview?:boolean}={}){
+ const requestOrigin=overrides.preview?'https://app.preview.footballconductor.com':origin;
+ const response=await handleAdmin(new Request(requestOrigin+'/api/dev/club-kits'+path,{
+  method,headers:{Cookie:overrides.cookie??(overrides.preview?cookie.replace('fc_player_local=','__Host-fc_player='):cookie),Origin:requestOrigin,
+   ...(overrides.preview?{'X-FC-Expected-Pool':'dev-preview','CF-Connecting-IP':'192.0.2.1'}:{}),
    ...(method==='POST'?{'Content-Type':'application/json','X-CSRF-Token':overrides.csrf??csrf}:{})},
   body:method==='POST'?JSON.stringify(payload):undefined
- }),service);
+ }),overrides.preview?{...service,PLAYER_MODE:'preview',PLAYER_ORIGIN:requestOrigin,PLAYER_TRUSTED_SOURCE:'cloudflare'}:service);
  return {status:response.status,data:await response.json() as any,headers:response.headers};
 }
 beforeAll(async()=>{
  await applyD1Migrations(db,bindings.TEST_MIGRATIONS);
  await clearTestWorld(db);
+ await db.prepare("INSERT OR IGNORE INTO account_environment_pool(id,pool,initialized_at) VALUES(1,'dev-preview',?)").bind(now).run();
  await db.prepare('INSERT INTO admin_accounts(id,email_normalized,password_verifier,created_at) VALUES(?,?,?,?)')
   .bind(actor,email,'fixture-no-login',now-100).run();
  ({csrf,cookie,playerId:accountId}=await seedUnifiedAdminHttp(db,actor,email,now,token));
@@ -32,18 +35,38 @@ beforeAll(async()=>{
  await db.prepare(`INSERT INTO player_generation_drafts
   (id,world_generation,season_number,account_id,options_json,candidates_json,count,seed,status,created_at,expires_at,committed_at)
   VALUES(?,?,?,?,?,?,?,?,?,?,?,?)`)
-  .bind(draftId,generation,0,accountId,'{}','[]',3,'kits-test','committed',now-100,now+100,now-50).run();
- for(const id of [1,2267,2369])
+  .bind(draftId,generation,0,accountId,'{}','[]',6,'kits-test','committed',now-100,now+100,now-50).run();
+ for(const id of [1,44,45,46,47,48])
   await db.prepare('INSERT INTO generated_players(id,batch_id,world_generation,entry_season,payload_json,created_at) VALUES(?,?,?,?,?,?)')
    .bind(id,draftId,generation,0,JSON.stringify({id,display_name:'Player '+id,initial_age:18,career_status:'active'}),now-10).run();
  await seedSignedTestTerm(db,generation,1,'IT-1',0,now,'kits-1');
- await seedSignedTestTerm(db,generation,2369,'IT-2',0,now,'kits-2');
+ await seedSignedTestTerm(db,generation,44,'IT-3',0,now,'kits-44');
+ await seedSignedTestTerm(db,generation,45,'IT-2',0,now,'kits-45');
+ await seedSignedTestTerm(db,generation,46,'IT-2',0,now,'kits-46');
+ await seedSignedTestTerm(db,generation,47,'IT-2',56,now,'kits-47');
+ await seedSignedTestTerm(db,generation,48,'IT-2',0,now,'kits-48');
+ for(const id of [1,44,45,46,47,48]){
+  const approved=id!==46,asset=approved?'assets/players/portraits/'+id+'.webp':null;
+  await db.prepare(`INSERT INTO player_portrait_profiles
+    (player_id,schema_version,prompt_version,snapshot_json,status,asset_key,created_at)
+    VALUES(?,'player-portraits-v5','player-portrait-v4.2',?,?,?,?)`)
+   .bind(id,JSON.stringify({player_id:id,schema_version:'player-portraits-v5',prompt_version:'player-portrait-v4.2'}),
+    approved?'approved':'pending',asset,now-1).run();
+ }
 });
 
-it('exists only in the local version',async()=>{
+it('rejects unmarked Preview and Production; admits authenticated marked Preview',async()=>{
  for(const PLAYER_MODE of ['preview','production'])for(const method of ['GET','POST'])
   expect((await handleAdmin(new Request(origin+'/api/dev/club-kits',{method,headers:{Cookie:cookie,Origin:origin}}),{...service,PLAYER_MODE}as any)).status).toBeGreaterThanOrEqual(400);
  expect((await handleAdmin(new Request(origin+'/api/admin/club-kits',{headers:{Cookie:cookie,Origin:origin}}),service)).status).toBe(404);
+ const previewOrigin='https://app.preview.footballconductor.com';
+ for(const PLAYER_MODE of ['production','preview']){
+  const marker=PLAYER_MODE==='production'?'dev-preview':'production';
+  const rejected=await handleAdmin(new Request(previewOrigin+'/api/dev/club-kits',{headers:{'X-FC-Expected-Pool':marker}}),{...service,PLAYER_MODE,PLAYER_ORIGIN:previewOrigin,PLAYER_TRUSTED_SOURCE:'cloudflare'});
+  expect(rejected.status).toBe(404);
+ }
+ expect((await call('GET','',undefined,{preview:true,cookie:''})).status).toBe(401);
+ expect((await call('GET','',undefined,{preview:true})).status).toBe(200);
 });
 
 it('reads clubs, deterministic defaults and the player who can wear the shirt',async()=>{
@@ -56,11 +79,11 @@ it('reads clubs, deterministic defaults and the player who can wear the shirt',a
  expect(clubs.data.clubs.find((c:any)=>c.clubKey==='IT-1')).toMatchObject({league:'IT-1',primaryColor:expect.stringMatching(/^#[0-9A-F]{6}$/)});
  expect(new Set(clubs.data.clubs.map((c:any)=>c.league)).size).toBe(17);
  for(const query of ['?bad=1','?club=it-1','?club=IT-41','?club=IT-1&club=IT-2','?club='])expect((await call('GET',query)).status).toBe(422);
- // Player 1 is signed but has no photo that can wear the shirt, so the fallback player is offered.
+ // Player 1 is signed and D1-approved, but not in the DEV release registry. Never offer it.
  const fallback=await call('GET','?club=IT-1');
- expect(fallback.data).toMatchObject({clubKey:'IT-1',version:0,savable:true,signed:false,players:[{id:2267,name:'Player 2267'}]});
+ expect(fallback.data).toMatchObject({clubKey:'IT-1',version:0,savable:true,signed:false,players:[],fallbackPlayers:[{id:44,name:'Player 44'},{id:45,name:'Player 45'},{id:48,name:'Player 48'}]});
  expect(fallback.data.kits.third).toBeNull();
- expect((await call('GET','?club=IT-2')).data).toMatchObject({signed:true,players:[{id:2369,name:'Player 2369'}]});
+ expect((await call('GET','?club=IT-2')).data).toMatchObject({signed:true,players:[{id:45,name:'Player 45'},{id:48,name:'Player 48'}],fallbackPlayers:[{id:44,name:'Player 44'}]});
  expect(JSON.stringify(fallback.data)).not.toMatch(/initial_age|batch_id|csrf|actor/);
 });
 
@@ -73,7 +96,8 @@ it('saves every kit together as immutable versions and refuses unofficial, stale
  expect((await call('POST','',{...command,kits:{...kits,home:{...kits.home,primary:'#123456'}}})).status).toBe(422);
  expect((await call('POST','',{...command,kits:{home:kits.home}})).status).toBe(422);
  expect((await call('POST','',{...command,expectedVersion:1})).status).toBe(409);
- expect((await call('POST','',command)).data).toMatchObject({clubKey:'IT-1',version:1,kits:{third:{primary:'#000000'}}});
+ expect((await call('POST','',command,{preview:true,csrf:'bad'})).status).toBe(403);
+ expect((await call('POST','',command,{preview:true})).data).toMatchObject({clubKey:'IT-1',version:1,kits:{third:{primary:'#000000'}}});
  expect((await call('POST','',{...command,kits})).status).toBe(409);
  // Saving the same kits again is not a new version.
  expect((await call('POST','',{...command,expectedVersion:1})).data.version).toBe(1);
