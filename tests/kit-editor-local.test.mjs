@@ -5,6 +5,7 @@ import {once} from 'node:events';
 import {request} from 'node:http';
 import {readFileSync} from 'node:fs';
 import {createPreviewServer} from '../tools/dev-standings-preview.mjs';
+import {renderKitsShell} from '../kit-editor/shell.mjs';
 import {isAllowlistedPublicPath,planPublicFiles} from '../tools/publication-guard.mjs';
 
 const files=['editor.mjs','editor.css','kit-garment.mjs','kit-model.mjs','kit-worker.mjs','players/2267.webp'];
@@ -37,6 +38,13 @@ test('Kit Editor opens on the local app host, in the Development group beside Ma
  for(const path of ['/__fc_kit_editor__/shell.mjs','/__fc_kit_editor__/../CLAUDE.md','/kit-editor/editor.mjs','/admin/kits'])
   assert.ok([400,403,404].includes((await get(path)).status),path);
 }));
+
+test('Kit Editor page is identical when Windows checks files out with CRLF line endings',()=>{
+ const lf=readFileSync(new URL('../admin/contracts/index.html',import.meta.url),'utf8').replace(/\r\n/g,'\n');
+ const crlf=lf.replace(/\n/g,'\r\n');
+ assert.notEqual(crlf,lf);
+ assert.equal(renderKitsShell(crlf),renderKitsShell(lf));
+});
 
 test('Kit Editor is absent from every other server mode and host',async()=>{
  for(const [options,host] of [[{subdomains:true,devPreview:false},'app.localhost:2000'],[{subdomains:true,devPreview:true},'localhost:2000'],[{subdomains:false},'localhost:2000']])

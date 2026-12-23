@@ -21,6 +21,8 @@ const picker = key => `<div class="admin-licenses-field">${label('span', key, ` 
 const button = (key, style = 'secondary', attrs = '') => `<button class="app-link app-link-${style}" type="button" data-kit="${key}" data-kit-copy="${key}"${attrs}>${t(key)}</button>`;
 
 export function renderKitsShell(html) {
+  // Windows checkouts may hold this page with CRLF line endings; the markers below expect LF.
+  html = html.replace(/\r\n/g, '\n');
   const begin = html.indexOf('<section class="admin-contracts" data-admin-contracts'), end = html.indexOf('\n        </section>\n      </main>', begin);
   if (begin < 0 || end <= begin) throw Error('Missing canonical Admin shell');
   const body = `<div class="admin-licenses" data-admin-kits aria-busy="true">
