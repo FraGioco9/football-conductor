@@ -49,6 +49,19 @@ node tools/ci-discovery.mjs                    # CI discovery
 7. **Roadmap:** track progress against [Roadmap issue #681](https://github.com/FraGioco9/football-conductor/issues/681). Check off items on each merged PR. Always use GitHub checklists (`- [ ]` / `- [x]`) for roadmaps and progress tracking — no tables for status.
 8. **Economy calibration:** see [issue #1068](https://github.com/FraGioco9/football-conductor/issues/1068) for current parameters and decisions.
 
+## Branch naming
+
+Format: `type/issue-short-description` — English, lowercase, hyphens, 2-5 descriptive words. Omit the number when there is no issue.
+
+- `feat` new functionality · `fix` bug fix · `refactor` same behavior, cleaner code · `perf` speed
+- `assets` crests, photos, images · `ci` automated checks and tests · `docs` documentation · `chore` other maintenance
+
+Examples: `fix/1147-tied-records`, `ci/842-impact-planner`, `docs/branch-naming`.
+
+- **One branch per task.** Do not reuse a branch for unrelated work.
+- **Replace auto-assigned random names** (e.g. `claude/epic-ride-xgfyjq`). Once the task is clear and before the first push, create a correctly named branch from the latest `main` and push only that one. The owner explicitly authorizes pushing to branches that follow this convention, even when the session was assigned a different branch.
+- Do not rename or delete existing branches because of this rule.
+
 ## World facts (do not invent)
 
 - 8 countries, 16 domestic divisions (2 per country), 320 club identities.
