@@ -40,6 +40,9 @@
 .app-admin-view [data-admin-kits] .kit-color-tick{display:none;position:absolute;inset:auto 0 0 auto;inline-size:17px;block-size:17px;line-height:15px;text-align:center;border-radius:50%;background:var(--primary);color:white;font-size:11px;font-weight:700}
 .app-admin-view [data-admin-kits] .kit-color-choice[aria-pressed=true] .kit-color-tick{display:block}
 @media(hover:hover){.app-admin-view [data-admin-kits] .kit-color-choice:hover{border-color:var(--focus);background:var(--fc-field-hover-bg)}}
+/* Undo and redo stay side by side, on phones too. */
+.app-admin-view [data-admin-kits] .kit-history{justify-content:flex-end;flex-wrap:nowrap}
+@media(max-width:720px){.app-admin-view [data-admin-kits] .kit-history>.app-link{flex:1 1 0}}
 /* Portrait preview: the player stays in view while the controls scroll. */
 .app-admin-view [data-admin-kits] [hidden]{display:none!important}
 .app-admin-view [data-admin-kits] .kit-pickers{display:grid;grid-template-columns:minmax(0,1fr) repeat(3,minmax(0,1.6fr));gap:14px var(--fc-space-4);align-items:end}

@@ -1,5 +1,5 @@
 /** Admin Kit Editor: choose a club, edit its kits on a real player photo and save them. */
-import { PATTERNS, RANGES, SLEEVES, createState, countLabel, hasCount, hasSleevesChoice, hasWidth, languages, neutrals, opacityOf, palette, patchChoices, sleevesStyle, toRender, translate } from './kit-model.mjs';
+import { PATTERNS, RANGES, SLEEVES, createState, countLabel, hasCount, hasOpacity, hasSleevesChoice, hasWidth, languages, neutrals, opacityOf, palette, patchChoices, sleevesStyle, toRender, translate } from './kit-model.mjs';
 import { engineLoop } from './kit-worker.mjs';
 import { segment } from './kit-garment.mjs';
 
@@ -187,8 +187,9 @@ function sliderControl(id, labelledBy, [min, max, step], value, change) {
   const allowed = v => v >= min && v <= max && (v - min) % step === 0;
   slider.addEventListener('input', () => set(Number(slider.value)));
   box.addEventListener('input', () => { if (box.value !== '' && allowed(Number(box.value))) set(Number(box.value)); });
+  slider.addEventListener('change', () => state.settle()); // One drag is one step to undo.
   // Leaving the box or pressing Enter turns whatever was typed into the nearest value allowed.
-  box.addEventListener('change', () => { if (box.value !== '') set(Math.max(min, Math.min(max, min + Math.round((Number(box.value) - min) / step) * step))); box.value = value; });
+  box.addEventListener('change', () => { if (box.value !== '') set(Math.max(min, Math.min(max, min + Math.round((Number(box.value) - min) / step) * step))); box.value = value; state.settle(); });
   root.show(value); root.append(slider, box); return root;
 }
 function buildFields() {
@@ -218,7 +219,7 @@ function buildFields() {
       if (type === 'select') fill(select, PATTERNS, kit[key], t); else fill(select, SLEEVES, sleevesStyle(kit), t);
       row.append(select); fieldDropdowns.push(mountSelect(select)); select.addEventListener('change', () => change(select.value));
     }
-    else if (type === 'color') { row.classList.add('kit-palette-field'); row.append(paletteControl(id, labelId, kit[key], change), opacityControl(key, labelId)); }
+    else if (type === 'color') { row.classList.add('kit-palette-field'); row.append(paletteControl(id, labelId, kit[key], change)); if (hasOpacity(key)) row.append(opacityControl(key, labelId)); }
     else if (type === 'boolean') { const input = element('input', { id, type: 'checkbox' }); input.checked = kit[key]; input.addEventListener('change', () => change(input.checked)); row.append(input); }
     else {
       row.append(sliderControl(id, labelId, RANGES[key], kit[key], change));
@@ -258,7 +259,9 @@ function refresh() {
   for (const b of $('slots').children) { const active = b.dataset.slot === slot; b.setAttribute('aria-pressed', String(active)); b.classList.toggle('is-active', active); }
   $('third-tools').hidden = slot !== 'third'; $('create').hidden = !!kit; $('remove').hidden = !kit; $('reset').disabled = !kit || working;
   $('create').disabled = $('remove').disabled = working;
-  $('warning').textContent = state.similar(slot) ? t('similar') : '';
+  $('undo').disabled = working || !state.canUndo(); $('redo').disabled = working || !state.canRedo();
+  const similar = state.similar(slot).map(t);
+  $('warning').textContent = similar.length ? t('similar') + ' ' + similar.join(', ') : '';
   $('save').disabled = working || !savable(); $('save').textContent = t(working ? 'saving' : 'save');
   $('sections').inert = working;
   $('status').textContent = !storable ? t('schemaUnavailable') : note ? t(note) : state.dirty() ? t('unsaved') : version ? '' : t('defaults');
@@ -317,7 +320,7 @@ function lockClubSwitch(active) {
   for (const name of ['slots', 'sections', 'third-tools']) $(name).inert = active;
   if (!active) return;
   for (const name of ['country', 'club', 'player', 'competition']) { $(name).disabled = true; pickers[name](); }
-  for (const name of ['save', 'reset', 'create', 'remove', 'download']) $(name).disabled = true;
+  for (const name of ['undo', 'redo', 'save', 'reset', 'create', 'remove', 'download']) $(name).disabled = true;
   ++ticket; // A late portrait result from the prior club must not clear the loading message.
   show('loading');
 }
@@ -358,6 +361,12 @@ async function choose(next, name) {
   if (await openClub(next)) $(name).trigger.focus({ preventScroll: true });
 }
 // Starting kits can also be saved exactly as they are.
+// Shows the kit that changed, so the effect is always in view.
+function travel(step) {
+  if (!state || working || switching || gateKey) return;
+  const changed = state[step](); if (!changed) return;
+  slot = changed; buildFields(); edited();
+}
 const savable = () => storable && (state.dirty() || !version);
 async function save() {
   if (working || switching || !savable()) return;
@@ -386,6 +395,13 @@ $('competition').addEventListener('change', () => { patch = $('competition').val
 $('create').addEventListener('click', () => { state.createThird(); buildFields(); edited(); });
 $('remove').addEventListener('click', () => { state.removeThird(); buildFields(); edited(); });
 $('reset').addEventListener('click', () => { state.reset(slot); buildFields(); edited(); });
+for (const step of ['undo', 'redo']) $(step).addEventListener('click', () => travel(step));
+// The usual shortcuts; inside a number box they keep correcting what is being typed.
+addEventListener('keydown', event => {
+  if (!(event.ctrlKey || event.metaKey) || event.altKey || event.target.matches?.('input[type=number],input[type=text],input[type=search],textarea')) return;
+  const key = event.key.toLowerCase(), step = key === 'z' ? event.shiftKey ? 'redo' : 'undo' : key === 'y' && !event.shiftKey ? 'redo' : '';
+  if (step) { event.preventDefault(); travel(step); }
+});
 $('save').addEventListener('click', save);
 $('retry').addEventListener('click', start);
 $('download').addEventListener('click', () => $('portrait').toBlob(blob => { const link = element('a', { href: URL.createObjectURL(blob), download: club.clubKey + '-' + slot + '-' + player + '.png' }); link.click(); setTimeout(() => URL.revokeObjectURL(link.href), 1000); }));

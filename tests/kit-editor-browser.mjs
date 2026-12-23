@@ -272,13 +272,28 @@ async function checkPages(browser,origin){
   // The box accepts a typed number and corrects one outside the limits.
   for(const [typed,kept] of [['37','37'],['200','95'],['1','5'],['','5']]){await box.fill(typed);await box.press('Enter');assert.equal(await box.inputValue(),kept,'Typed '+typed);assert.equal(await slider.inputValue(),kept);}
   const count=page.locator('#kit-field-stripes-value');await count.fill('8');await count.press('Enter');assert.equal(await count.inputValue(),'9','Only odd counts');
-  // Every colour has its own opacity; sleeves alike the shirt follow it.
-  assert.equal(await page.locator('.kit-palette-field').count(),await page.locator('.kit-opacity').count());
+  assert.equal(await page.locator('#kit-field-stripes').getAttribute('max'),'21');
+  // One drag is one step back, with the button or the keyboard; typing in a box keeps its own undo.
+  const undo=page.locator('[data-kit="undo"]'),redo=page.locator('[data-kit="redo"]'),width=()=>page.locator('#kit-field-width').inputValue();
+  await box.fill('40');await box.press('Enter');const bar=await slider.boundingBox();
+  await page.mouse.move(bar.x+bar.width/2,y);await page.mouse.down();await page.mouse.move(bar.x+bar.width*.7,y,{steps:5});await page.mouse.move(bar.x+bar.width+30,y,{steps:5});await page.mouse.up();assert.equal(await width(),'95');
+  await undo.click();assert.equal(await width(),'40');assert.equal(await redo.isEnabled(),true);await redo.click();assert.equal(await width(),'95');assert.equal(await redo.isEnabled(),false);
+  await page.locator('#kit-field-width').focus();await page.keyboard.press('Control+z');assert.equal(await width(),'40');await page.keyboard.press('Control+Shift+z');assert.equal(await width(),'95');
+  await page.locator('#kit-field-width-value').focus();await page.keyboard.press('Control+z');assert.equal(await redo.isEnabled(),false,'The box keeps its own undo');
+  await page.locator('#kit-field-width-value').fill('5');await page.locator('#kit-field-width-value').press('Enter');
+  // An undone edit of another kit brings that kit into view.
+  await page.locator('[data-slot="third"]').click();assert.equal(await page.locator('[data-kit="warning"]').textContent(),'');
+  await page.locator('[data-kit="create"]').click();assert.match(await page.locator('[data-kit="warning"]').textContent(),/^Shirt too similar to: Home/);
+  await page.locator('[data-slot="away"]').click();await undo.click();
+  assert.equal(await page.locator('[data-slot="third"]').getAttribute('aria-pressed'),'true');assert.equal(await page.locator('[data-kit="create"]').isVisible(),true);
+  await page.locator('[data-slot="home"]').click();
+  // Every colour has its own opacity except collar, cuffs and hem; sleeves alike the shirt follow it.
+  assert.equal(await page.locator('.kit-opacity').count(),await page.locator('.kit-palette-field').count()-1);assert.equal(await page.locator('#kit-field-edgesOpacity').count(),0);
   await page.evaluate(()=>{const select=document.querySelector('#kit-field-sleevesStyle');select.value='solid';select.dispatchEvent(new Event('change',{bubbles:true}));});
   await page.locator('#kit-field-primaryOpacity-value').fill('60');await page.locator('#kit-field-primaryOpacity-value').press('Enter');
   assert.equal(await page.locator('#kit-field-sleevesOpacity').inputValue(),'60');
   await kitReady(page);await page.locator('[data-kit="save"]').click();await page.waitForFunction(()=>document.querySelector('[data-kit="status"]').textContent==='Kits saved.');
-  const saved=api.posts.at(-1).kits.home;assert.deepEqual([saved.stripes,saved.width,saved.primaryOpacity,saved.sleevesOpacity,saved.edgesOpacity],[9,5,60,60,100]);
+  const saved=api.posts.at(-1).kits.home;assert.deepEqual([saved.stripes,saved.width,saved.primaryOpacity,saved.sleevesOpacity,'edgesOpacity' in saved],[9,5,60,60,false]);
   await context.close();
  }
  for(const width of [320,768]){

@@ -93,8 +93,10 @@ it('reads kits stored before opacity existed as solid colours',async()=>{
  expect(old.home).not.toHaveProperty('primaryOpacity');
  await db.prepare("INSERT INTO club_kit_versions(club_key,version,kits_json,actor_id,created_at_ms) VALUES('IT-3',1,?,?,1)").bind(JSON.stringify(old),accountId).run();
  expect((await call('GET','?club=IT-3')).data).toMatchObject({version:1,kits});
- expect((await call('POST','',{clubKey:'IT-3',expectedVersion:1,kits:{...kits,home:{...kits.home,edgesOpacity:40}}})).data).toMatchObject({version:2,kits:{home:{edgesOpacity:40,primaryOpacity:100}}});
- expect((await call('POST','',{clubKey:'IT-3',expectedVersion:2,kits:{...kits,home:{...kits.home,edgesOpacity:4}}})).status).toBe(422);
+ expect((await call('POST','',{clubKey:'IT-3',expectedVersion:1,kits:{...kits,home:{...kits.home,secondaryOpacity:40}}})).data).toMatchObject({version:2,kits:{home:{secondaryOpacity:40,primaryOpacity:100}}});
+ expect((await call('POST','',{clubKey:'IT-3',expectedVersion:2,kits:{...kits,home:{...kits.home,secondaryOpacity:4}}})).status).toBe(422);
+ // Collar, cuffs and hem are always solid.
+ expect((await call('POST','',{clubKey:'IT-3',expectedVersion:2,kits:{...kits,home:{...kits.home,edgesOpacity:40}}})).status).toBe(422);
 });
 
 it('saves every kit together as immutable versions and refuses unofficial, stale or unauthorised changes',async()=>{

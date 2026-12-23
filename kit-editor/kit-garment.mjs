@@ -405,8 +405,8 @@ const chestRow = (s, side) => {
 // The same height for every point of the shirt.
 const rows = s => { const arm = [0, 1].map(side => chestRow(s, side)); return Object.assign((v, part) => part ? arm[part < 0 ? 0 : 1](v) : v, { cuff: part => arm[part < 0 ? 0 : 1](0) }); };
 const alternate = (x, share) => share - Math.abs(((x % 2) + 2) % 2 - 1);
-// The least cloth worth a colour of its own at a collar, a cuff or a hem.
-const sliver = s => s.length * 0.05;
+// The least cloth worth a colour of its own at a collar, a cuff or a hem; bands thinner than that count by their own size.
+const sliver = (s, unit = Infinity) => Math.min(s.length * 0.05, unit * 0.6);
 // Where a pile of stripes stops before `end`, so no sliver of a further band shows at a collar, a cuff or a hem:
 // that little cloth takes the colour of the band before it, unless that band is thinner still.
 const lastBand = (end, share, unit, least) => {
@@ -427,12 +427,15 @@ export const patterns = Object.freeze({
     // Sleeves carry an odd number of similar bands and start with the colour the chest does not end with.
     const arm = s.sleeves.map(k => { const full = k.half * 2.33, count = Math.max(3, Math.round((full / unit - 1) / 2) * 2 + 1); return full / count; });
     const shift = ((stripes - 1) / 2) % 2 ? 0 : 1;
-    const last = span / 2 - 2 * s.unit;
-    return (u, v, part) => { const size = part ? arm[part < 0 ? 0 : 1] : unit; if (!part) u = clamp(u, -last, last); return soft(alternate(u / size + (part ? shift : 0), share) * size); };
+    // At the sides the last band takes what is left. The shoulders are wider: narrow stripes go on up there, a whole band at a time.
+    const last = span / 2 - 2 * s.unit, high = s.pit - s.hemY;
+    let wide = 0; if (stripes > 11) for (let i = 0; i < s.U.length; i++) if (s.round[i] > 0 && !s.part[i] && s.V[i] < high) wide = Math.max(wide, Math.abs(s.U[i]));
+    const top = last + Math.max(0, Math.floor((wide - span / 2) / unit)) * unit;
+    return (u, v, part) => { const size = part ? arm[part < 0 ? 0 : 1] : unit, end = v < high ? top : last; if (!part) u = clamp(u, -end, end); return soft(alternate(u / size + (part ? shift : 0), share) * size); };
   },
   // The sleeves carry on the bands of the chest, down to the cuff.
   horizontal: (s, { stripes, width }, soft) => {
-    const unit = s.length / stripes, share = width / 100, row = rows(s), phase = v => (v + s.length / 2) / unit, stop = end => lastBand(end, share, unit, sliver(s));
+    const unit = s.length / stripes, share = width / 100, row = rows(s), phase = v => (v + s.length / 2) / unit, stop = end => lastBand(end, share, unit, sliver(s, unit));
     const ends = stop(stripes / 2), cuffs = [-1, 1].map(part => stop(phase(row.cuff(part))));
     return (u, v, part) => soft(alternate(clamp(phase(row(v, part)), -ends, part ? cuffs[part < 0 ? 0 : 1] : ends), share) * unit);
   },
@@ -460,7 +463,7 @@ export const patterns = Object.freeze({
   },
   checks: (s, { stripes }, soft) => {
     const unit = s.half * 2.24 / stripes, tall = s.length / Math.max(3, Math.round(s.length / unit)), row = rows(s), edge = 1.5 * s.unit, level = v => v / tall + 0.5;
-    const cuffs = [-1, 1].map(part => lastBand(level(row.cuff(part)), 0.5, tall, sliver(s)));
+    const cuffs = [-1, 1].map(part => lastBand(level(row.cuff(part)), 0.5, tall, sliver(s, tall)));
     return (u, v, part) => {
       const a = part ? unit * 0.9 : unit, p = clamp(alternate(u / a + 1, 0.5) * a / edge, -0.5, 0.5), q = clamp(alternate(part ? Math.min(level(row(v, part)), cuffs[part < 0 ? 0 : 1]) : level(v), 0.5) * tall / edge, -0.5, 0.5);
       return 0.5 - 2 * p * q;
@@ -495,7 +498,7 @@ export const patterns = Object.freeze({
     return (u, v, part) => part ? 0 : soft((reach - Math.abs(v + s.length * 0.5 + tall * (Math.abs(((u / unit) % 2 + 3) % 2 - 1) * 2 - 1))) * 0.7);
   },
   waves: (s, { stripes, width }, soft) => {
-    const unit = s.length / stripes, share = width / 100, bend = u => Math.cos(u / s.half * Math.PI * 1.6) * unit * 0.3, ends = lastBand(stripes / 2, share, unit, sliver(s));
+    const unit = s.length / stripes, share = width / 100, bend = u => Math.cos(u / s.half * Math.PI * 1.6) * unit * 0.3, ends = lastBand(stripes / 2, share, unit, sliver(s, unit));
     return (u, v, part) => part ? 0 : soft(alternate(clamp((v + s.length / 2 + bend(u)) / unit, -ends, ends), share) * unit * 0.85);
   },
   graded: (s, { stripes }, soft) => {
@@ -590,7 +593,8 @@ function badge(s, cloth, lay, part, art, u, v, size, wrap = upright) {
   }
 }
 // How opaque each colour is, in per cent: the shirt, solid sleeves and shorts lie on white cloth, the rest on what is below.
-export const opaque = Object.freeze({ primary: 100, secondary: 100, sleeves: 100, edges: 100, shorts: 100, shortsSide: 100 });
+// The collar, the cuffs and the hem are always solid.
+export const opaque = Object.freeze({ primary: 100, secondary: 100, sleeves: 100, shorts: 100, shortsSide: 100 });
 export const defaults = Object.freeze({ pattern: 'solid', stripes: 5, width: 50, sleeves: 'pattern', collar: null, cuffs: null, hem: null, shorts: null, shortsSide: null, crest: null, patch: null });
 // kit.crest is an image { data, width, height } (RGBA) printed on the wearer's left chest;
 // kit.patch is the competition badge, the same kind of image, on the wearer's right sleeve.
@@ -598,14 +602,14 @@ export function renderKit(photo, kit) {
   if (!photo.ok) throw Error('Unsupported portrait: ' + photo.problems.join(', '));
   kit = { ...defaults, secondary: kit.primary, ...kit };
   if (!Object.hasOwn(patterns, kit.pattern)) throw Error('Unknown pattern');
-  if (![3, 5, 7, 9, 11].includes(kit.stripes) || !(kit.width >= 5 && kit.width <= 95)) throw Error('Invalid pattern size');
+  if (!(kit.stripes % 2 === 1 && kit.stripes >= 3 && kit.stripes <= 21) || !(kit.width >= 5 && kit.width <= 95)) throw Error('Invalid pattern size');
   const strength = { ...opaque, ...kit.opacity };
   if (!Object.values(strength).every(v => v >= 0 && v <= 100)) throw Error('Invalid opacity');
   const optional = value => value && parse(value), white = [255, 255, 255];
   const tint = (value, role, below) => value && parse(value).map((v, c) => below[c] + (v - below[c]) * strength[role] / 100);
   const one = tint(kit.primary, 'primary', white), two = tint(kit.secondary, 'secondary', one);
   const arms = kit.sleeves === 'pattern' ? null : tint(kit.sleeves, 'sleeves', white), collar = optional(kit.collar), cuffs = optional(kit.cuffs), hem = optional(kit.hem);
-  const pants = tint(kit.shorts, 'shorts', white), stripe = pants && tint(kit.shortsSide, 'shortsSide', pants), edges = strength.edges / 100, { crest, patch } = kit;
+  const pants = tint(kit.shorts, 'shorts', white), stripe = pants && tint(kit.shortsSide, 'shortsSide', pants), { crest, patch } = kit;
   const { w, h, data, rgb, surface: s } = photo, { cloth, pants: legsAt, body, relief, legs, side, paint } = prepare(photo);
   const out = new Uint8ClampedArray(data), soft = d => clamp(d / (1.5 * s.unit) + 0.5), draw = patterns[kit.pattern](s, kit, soft);
   const lay = (i, colour, share) => {
@@ -635,9 +639,9 @@ export function renderKit(photo, kit) {
   const across = s.half * 0.28;
   if (patch) badge(s, cloth, lay, -1, patch, across * 0.47, -s.sleeves[0].length * 0.44, across, outerSide);
   if (collar || cuffs || hem) for (const i of cloth) {
-    if (hem) lay(i, hem, edges * soft(s.hemBand - s.lower[i]));
-    if (cuffs) lay(i, cuffs, edges * soft(w * 0.022 - s.cuff[i]));
-    if (collar) lay(i, collar, edges * soft(w * 0.021 - s.collar[i]));
+    if (hem) lay(i, hem, soft(s.hemBand - s.lower[i]));
+    if (cuffs) lay(i, cuffs, soft(w * 0.022 - s.cuff[i]));
+    if (collar) lay(i, collar, soft(w * 0.021 - s.collar[i]));
   }
   const pantsLight = pants && luminance(...pants) / 255, stripeLight = stripe && luminance(...stripe) / 255;
   const blend = (i, c, top, bottom, a, b, rest) => out[i * 4 + c] = Math.round(a * top + b * bottom + rest * (photo.skinNear[i] > 1e-3 && rest < 0.98 ? photo.behind[c][i] : rgb[c][i]));

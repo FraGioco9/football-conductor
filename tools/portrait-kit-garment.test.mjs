@@ -102,7 +102,7 @@ test('a sash is one straight band from the shoulder to the opposite hip',()=>{
 });
 test('both colours stay visible at every number and width the editor offers',()=>{
   const photo=segment(figure()),chest=[];for(let i=0;i<w*h;i++)if(!photo.surface.part[i]&&photo.shirt[i]===1)chest.push(i);
-  for(const pattern of Object.keys(patterns).filter(p=>p!=='solid'))for(const stripes of [3,11])for(const width of [5,95]){
+  for(const pattern of Object.keys(patterns).filter(p=>p!=='solid'))for(const stripes of [3,11,21])for(const width of [5,95]){
     const options={ ...kit,pattern,stripes,width,primary:'#ffffff',secondary:'#000000',sleeves:'pattern' },out=renderKit(photo,options);
     const share=chest.filter(i=>out[i*4]<128).length/chest.length;
     assert.ok(share>0.003&&share<0.985,`${pattern} ${stripes}/${width}: ${share.toFixed(3)}`);
@@ -112,19 +112,25 @@ test('both colours stay visible at every number and width the editor offers',()=
 test('the sleeves carry on the rows and the column count of the chest',()=>{
   const photo=segment(figure()),{ seam,pit,top,part }=photo.surface,render=(pattern,stripes,width=50)=>renderKit(photo,{ ...kit,pattern,stripes,width,primary:'#ffffff',secondary:'#000000',sleeves:'pattern' });
   // Horizontal stripes and the chest band meet at the seam, whatever their number and width.
-  for(const [pattern,stripes,width] of [['horizontal',7,20],['horizontal',7,50],['horizontal',7,80],['horizontal',11,50],['band',5,30],['band',5,80]]){
+  for(const [pattern,stripes,width] of [['horizontal',7,20],['horizontal',7,50],['horizontal',7,80],['horizontal',11,50],['horizontal',21,50],['band',5,30],['band',5,80]]){
     const out=render(pattern,stripes,width);let same=0,rows=0;
     for(let y=top+30;y<pit-10;y++)for(const side of [0,1]){ const x=Math.round(seam[side](y)),a=y*w+x-5,b=y*w+x+5;if(photo.shirt[a]<1||photo.shirt[b]<1)continue;rows++;if(out[a*4]>128===out[b*4]>128)same++; }
     assert.ok(rows>40&&same/rows>0.85,`${pattern} ${stripes}/${width}: ${same} of ${rows}`);
   }
   // More columns on the chest mean more colour changes along the sleeves too.
   const changes=stripes=>{ const out=render('checks',stripes);let n=0;for(let i=1;i<w*h;i++)if(part[i]&&part[i]===part[i-1]&&photo.shirt[i]===1&&photo.shirt[i-1]===1&&out[i*4]>128!==out[i*4-4]>128)n++;return n; };
-  const [few,some,many]=[3,7,11].map(changes);assert.ok(few<some&&some<many,[few,some,many].join());
+  const found=[3,7,11,21].map(changes);assert.ok(found.every((n,i)=>!i||n>found[i-1]),found.join());
+});
+test('narrow vertical stripes go on up to the shoulder seam',()=>{
+  const photo=segment(figure()),{ U,V,part,round,half,pit,hemY }=photo.surface,out=renderKit(photo,{ ...kit,pattern:'vertical',stripes:21,width:50,primary:'#ffffff',secondary:'#000000',sleeves:'#ffffff' });
+  // Beyond the width of the chest, above the armpits: both colours, not one plain block.
+  let dark=0,all=0;for(let i=0;i<w*h;i++)if(!part[i]&&photo.shirt[i]===1&&round[i]>0&&V[i]<pit-hemY&&Math.abs(U[i])>half*1.12){all++;if(out[i*4]<128)dark++;}
+  assert.ok(all>200&&dark/all>0.2&&dark/all<0.8,`${dark} of ${all}`);
 });
 test('opacity mixes each colour with what lies below and leaves solid kits unchanged',()=>{
   const photo=segment(figure()),options={ pattern:'vertical',primary:'#a02020',secondary:'#000000',shorts:'#000000',shortsSide:'#a02020' },plain=renderKit(photo,options);
   const mean=(out,of)=>{ let sum=0,n=0;for(let i=0;i<w*h;i++)if(of(i)){ sum+=out[i*4]+out[i*4+1]+out[i*4+2];n++; }return sum/n/3; };
-  assert.deepEqual(renderKit(photo,{ ...options,opacity:{ primary:100,secondary:100,sleeves:100,edges:100,shorts:100,shortsSide:100 } }),plain);
+  assert.deepEqual(renderKit(photo,{ ...options,opacity:{ primary:100,secondary:100,sleeves:100,shorts:100,shortsSide:100 } }),plain);
   const shirt=i=>photo.shirt[i]===1,shorts=i=>photo.shorts[i]===1&&!photo.shirt[i];
   for(const [role,where] of [['primary',shirt],['secondary',shirt],['shorts',shorts]])assert.ok(mean(renderKit(photo,{ ...options,opacity:{ [role]:30 } }),where)>mean(plain,where)+5,role);
   // A second colour with no strength is the first colour alone; the skin never shows through.
@@ -153,8 +159,8 @@ test('a hand over the shorts does not bend the side bands',()=>{
 });
 test('sizes out of range fail closed',()=>{
   const photo=segment(figure());
-  for(const extra of [{ stripes:4 },{ stripes:13 },{ width:4 },{ width:96 },{ width:NaN }])assert.throws(()=>renderKit(photo,{ ...kit,...extra }),/Invalid pattern size/);
-  for(const value of [-1,101,NaN])assert.throws(()=>renderKit(photo,{ ...kit,opacity:{ edges:value } }),/Invalid opacity/);
+  for(const extra of [{ stripes:4 },{ stripes:12 },{ stripes:23 },{ width:4 },{ width:96 },{ width:NaN }])assert.throws(()=>renderKit(photo,{ ...kit,...extra }),/Invalid pattern size/);
+  for(const value of [-1,101,NaN])assert.throws(()=>renderKit(photo,{ ...kit,opacity:{ sleeves:value } }),/Invalid opacity/);
 });
 test('the crest stands upright although the cloth slants',()=>{
   const photo=segment(figure());
