@@ -201,12 +201,20 @@ class RetirePlayerAgentsWranglerTest(unittest.TestCase):
             self.assertEqual(after_ledger[-1][1], NAME)
             self.assertEqual(rows, projected)
             self.assert_retirement(before_schema, after_schema)
-            # Compare definitions against the independent graph algorithm; SQL
-            # creation order may differ, but each retained definition must match.
+            # Wrangler's SQL parser strips comments when applying a file.
+            # Compare every significant SQL token against the independent graph
+            # algorithm, preserving identifiers, literals, operators and order.
+            # Ignore only comments/whitespace outside quoted SQL values.
             def definitions(items):
-                return {(kind, name, table): (sql or "").strip().rstrip(";")
-                        for kind, name, table, sql in items}
-            self.assertEqual(definitions(after_schema), definitions(reference_schema))
+                return {(kind, name, table): tuple(
+                    token for token in P["SQL_TOKENS"].findall((sql or "").strip().rstrip(";"))
+                    if not token.isspace() and not token.startswith(("--", "/*")))
+                    for kind, name, table, sql in items}
+            actual, expected = definitions(after_schema), definitions(reference_schema)
+            self.assertEqual(actual.keys(), expected.keys())
+            for key in expected:
+                with self.subTest(schema_object=key):
+                    self.assertEqual(actual[key], expected[key])
             with closing(sqlite3.connect(database)) as db:
                 db.execute("PRAGMA foreign_keys=ON")
                 for statement in (
