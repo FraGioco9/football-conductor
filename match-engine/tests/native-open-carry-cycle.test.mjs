@@ -2,7 +2,7 @@ import {planNativeCarryRollingTorque} from '../src/private-physical-action-execu
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {NATIVE_WITNESSED_CARRY_SPEED_MPS,boundOpenCarryShoeStep,keepOpenCarryWithdrawal,DIRECTED_STRIKE_SPACING_TICKS,planOpenCarryCycle,planOpenCarryShoeTargets,opposedCarryStrideBodyStep} from '../src/native-open-carry-cycle.mjs';
-import {shouldAnticipateReversalBrake,planExplicitCarryLooseApproach,planExplicitCarryTurnRecovery,planFastOpposedCarryRecovery,planOpposedCarryFollowThrough,opposedCarryFollowThroughBearing,planWitnessedOpposedRecoveryTarget,planDirectionalCarryApproachTarget,directionalCarryContactBearing,resolveDirectionalCarryRequest,validateCarryMovementIntent,advanceSoloCarryPhase,nativeLooseBallCarryIntent,nativeLooseCarryContinuation,nativeReferenceCarryKinematics,planNativeOpenCarryMotion,selectNativeOpenCarryPhase,planNativeCarryPhaseImpulse,recoverableCarryReleaseSpeed,refineDirectionalCarryPush} from '../src/solo-carry-phases.mjs';
+import {slowDownWithBall,shouldAnticipateReversalBrake,planExplicitCarryLooseApproach,planExplicitCarryTurnRecovery,planFastOpposedCarryRecovery,planOpposedCarryFollowThrough,opposedCarryFollowThroughBearing,planWitnessedOpposedRecoveryTarget,planDirectionalCarryApproachTarget,directionalCarryContactBearing,resolveDirectionalCarryRequest,validateCarryMovementIntent,advanceSoloCarryPhase,nativeLooseBallCarryIntent,nativeLooseCarryContinuation,nativeReferenceCarryKinematics,planNativeOpenCarryMotion,selectNativeOpenCarryPhase,planNativeCarryPhaseImpulse,recoverableCarryReleaseSpeed,refineDirectionalCarryPush} from '../src/solo-carry-phases.mjs';
 import {nativeOpenCarryUnit,nativeCarryPursuitTarget,nativeCarryBodyMaxX} from '../src/match-directions.mjs';
 import {advanceFreePlayerKinematics} from '../src/individual-kinematics.mjs';
 import {nativeCarryActionWitnessTick} from '../src/native-carry-contact-events.mjs';
@@ -2076,4 +2076,30 @@ test('#1112 natural straight-run sway does not reduce the carry push, real turn 
   ballPosition:{x:.55,y:0},ballVelocity:{x:3,y:0},carryIntent:{phase,heading,stop:false}}).impulseNs.x;
  for(const sway of [-.30,.30])assert.ok(Math.abs(push(sway)-push(0))<1e-9);
  for(const momentum of [-2.5,2.5])assert.ok(push(momentum)<push(0));
+});
+
+test('#1112 a runner asked to slow down settles behind the rolling ball instead of losing it',()=>{
+ const configuration=nativeReferenceCarryKinematics('control');
+ for(const dir of [-1,1]){
+  const unit={x:dir,y:0};
+  const run=(ahead,runner,forward,side=0)=>slowDownWithBall({configuration,unit,
+   player:{x:dir*5,y:0,vx:dir*runner,vy:0},ball:{x:dir*(5+ahead),y:side},velocity:{x:dir*forward,y:0}});
+  // Far enough to close in, near enough to ease off, never above catch-up.
+  assert.ok(run(.70,4.4,4).maxSpeedMps>4);assert.ok(run(.70,4.4,4).maxSpeedMps<=4.65);
+  assert.ok(run(.35,4.4,4).maxSpeedMps<4);assert.ok(run(.35,4.4,4).maxSpeedMps>=configuration.maxSpeedMps);
+  // Never an invitation to sprint, and no other running capability changes.
+  assert.ok(run(.70,3.2,6).maxSpeedMps<=3.2/.88+1e-12);
+  assert.deepEqual({...run(.70,4.4,4),maxSpeedMps:configuration.maxSpeedMps},{...configuration});
+  // Already at the new pace, slow, returning, passed or lost ball: plain braking.
+  for(const plain of [run(.6,2.9,4),run(.6,4.4,1),run(.6,4.4,-1),run(-.2,4.4,4),run(.9,4.4,4),run(.6,4.4,4,.7)])
+   assert.equal(plain,configuration);
+ }
+});
+
+test('#1112 slowing down with the ball belongs to a requested pace, not to a stop or automatic Carry',()=>{
+ const args={player:{team:'home',x:5,y:0,vx:4.4,vy:0},ball:{x:5.65,y:0},velocity:{x:4,y:0},phase:'control'};
+ const pace=nativeReferenceCarryKinematics('control'),intent={phase:'control',heading:{x:1,y:0},stop:false};
+ assert.ok(planNativeOpenCarryMotion({...args,carryIntent:intent}).configuration.maxSpeedMps>pace.maxSpeedMps);
+ assert.deepEqual(planNativeOpenCarryMotion({...args,carryIntent:{...intent,stop:true}}).configuration,pace);
+ assert.deepEqual(planNativeOpenCarryMotion(args).configuration,pace);
 });

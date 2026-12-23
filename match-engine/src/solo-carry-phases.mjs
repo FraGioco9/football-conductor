@@ -3,7 +3,7 @@
 import {validateSoloCarryAttributes,uniformSoloCarryAttributes,
  calibrateSoloCarryKinematics,calibrateNativeCarryRunning,calibrateSoloCarryTouch} from './solo-carry-attribute-calibration.mjs';
 import {attackDirection,goalwardCarryUnit,nativeOpenCarryUnit,nativeCarryPursuitTarget,inNativeGroundShotRange} from './match-directions.mjs';
-import {planOpenCarryCycle,NATIVE_WITNESSED_CARRY_SPEED_MPS} from './native-open-carry-cycle.mjs';
+import {planOpenCarryCycle,SHARED_CARRY_GEOMETRY,NATIVE_WITNESSED_CARRY_SPEED_MPS} from './native-open-carry-cycle.mjs';
 import {referenceRunningCapacity,historicalRunningCapacity,REFERENCE_RUNNING_ACCELERATION_TAPER} from './running-capacity.mjs';
 export const SOLO_CARRY_PHASES=Object.freeze(['control','moderate','sprint']);
 // #893: a requested football movement, never a contact or possession grant.
@@ -770,16 +770,34 @@ export function shouldAnticipateReversalBrake({pendingReversal=false,player,ball
  const runnerAlong=player.vx*velocity.x+player.vy*velocity.y;
  return speed>2.5&&gap<=.85&&dx*velocity.x+dy*velocity.y>.5*gap*speed&&runnerAlong>0&&runnerAlong<speed*speed;
 }
+// Middle of the .30-.72m window in which the next touch can be struck.
+const SLOWDOWN_BALL_GAP_M=.50;
+// A runner asked for a slower pace just after a touch would otherwise brake
+// behind a ball still rolling at the old pace and lose it. Settle one playable
+// step behind that ball and slow down with the next touch: close in when it is
+// further away, ease off when it is nearer. This only raises the speed limit of
+// a runner already above the new pace; it never touches the ball.
+export function slowDownWithBall({configuration,player,ball,velocity,unit}){
+ const runner=player.vx*unit.x+player.vy*unit.y,forward=velocity.x*unit.x+velocity.y*unit.y;
+ const dx=ball.x-player.x,dy=ball.y-player.y,ahead=dx*unit.x+dy*unit.y;
+ if(runner<=configuration.maxSpeedMps||forward<=0||ahead<=0||Math.hypot(dx,dy)>.85)return configuration;
+ const room=ahead-SLOWDOWN_BALL_GAP_M;
+ const closing=Math.sign(room)*Math.min(SHARED_CARRY_GEOMETRY.catchup,Math.sqrt(2*configuration.brakingMps2*Math.abs(room)));
+ const maxSpeedMps=Math.max(configuration.maxSpeedMps,Math.min(forward+closing,runner/SHARED_CARRY_GEOMETRY.cruiseFraction));
+ return maxSpeedMps===configuration.maxSpeedMps?configuration:Object.freeze({...configuration,maxSpeedMps});
+}
 export function planNativeOpenCarryMotion({player,ball,velocity,tick=null,opponent=null,phase=null,previousPhase=null,attackPolarity=1,playerAttributes=uniformSoloCarryAttributes(50),sprintLeadM=0.25,historicalFixedCarry=false,previousCycle=null,witnessTick=null,carryIntent=null,priorBrakeApproach=false,pendingReversal=false}={}){
  const requested=validateCarryMovementIntent(carryIntent);
  if(requested&&historicalFixedCarry)throw new TypeError('Explicit Carry intent is current physics only');
  if(!player||!hasNativeOpenCarrySpace(ball,opponent))return null;
  const selected=requested?.phase??phase??selectNativeOpenCarryPhase({previousPhase,previousCycle:historicalFixedCarry?null:previousCycle,playerSpeedMps:Math.hypot(player.vx,player.vy),
   ballSpeedMps:Math.hypot(velocity.x,velocity.y),ballGapM:Math.hypot(player.x-ball.x,player.y-ball.y)});
- const configuration=nativeReferenceCarryKinematics(selected,playerAttributes,{historicalFixedCarry});
+ const paceConfiguration=nativeReferenceCarryKinematics(selected,playerAttributes,{historicalFixedCarry});
  const dir=attackDirection(player.team,attackPolarity);
  const unit=requested?(requested.stop?requested.heading:directionalCarryContactBearing(requested.heading,velocity)):
   (opponent===null?(historicalFixedCarry?{x:dir,y:0}:nativeOpenCarryUnit(ball,player.team,attackPolarity)):goalwardCarryUnit(ball,player.team,attackPolarity));
+ const configuration=historicalFixedCarry||!requested||requested.stop?paceConfiguration:
+  slowDownWithBall({configuration:paceConfiguration,player,ball,velocity,unit});
  // Archived fixed research retains its original pursuit. All current
  // open-space movement now uses the same physical carry cycle.
  if(!historicalFixedCarry){

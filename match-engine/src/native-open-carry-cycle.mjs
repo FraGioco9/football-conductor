@@ -9,7 +9,7 @@ const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
 const CARRY_STYLES=new Set(['control','moderate','sprint']);
 // Existing witnessed loose-ball eligibility ceiling, shared with the approach guard.
 export const NATIVE_WITNESSED_CARRY_SPEED_MPS=7.2;
-const SHARED_CARRY_GEOMETRY=Object.freeze({releaseGap:.72,strikeGap:.59,separationSpeed:.55,catchup:.65,cruiseFraction:.88});
+export const SHARED_CARRY_GEOMETRY=Object.freeze({releaseGap:.72,strikeGap:.59,separationSpeed:.55,catchup:.65,cruiseFraction:.88});
 // Where the runner settles to cut a ball rolling across a requested turn:
 // behind it on its line and inside the new heading (metres), how firmly
 // that place is followed (1/s), the speed into the turn once there, the
