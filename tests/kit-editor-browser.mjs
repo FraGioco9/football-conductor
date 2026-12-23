@@ -8,15 +8,15 @@ import {createPreviewServer} from '../tools/dev-standings-preview.mjs';
 const catalogue=JSON.parse(readFileSync(new URL('../data/clubs.json',import.meta.url),'utf8'));
 const clubs=catalogue.map(c=>({clubKey:c.countryId+'-'+c.clubId,name:c.primaryName,primaryColor:c.primaryColor.toUpperCase(),
  secondaryColor:c.secondaryColor.toUpperCase(),league:c.clubId<=16?c.countryId+'-1':c.clubId<=32?c.countryId+'-2':null}));
-const names={2267:'Eric Holness',2369:'Second Player',2526:'Third Player'};
+const names={44:'Fallback Player',45:'Second Player',46:'Third Player',47:'Unavailable Player',48:'Incompatible Player'};
 
 /** Serves the editor data and keeps saves in memory; `stale` makes the next save lose against another admin. */
-export async function mockKitApi(page,{status=200,permissions=['admin.access','admin.world.read','admin.world.write'],signed={'IT-1':[2369,2526]},readOnly=false,savable=true}={}){
- const api={saved:new Map(),posts:[],stale:false},json=(route,code,body)=>route.fulfill({status:code,contentType:'application/json',body:JSON.stringify(body)});
+export async function mockKitApi(page,{status=200,permissions=['admin.access','admin.world.read','admin.world.write'],signed={'IT-1':[45,46]},fallback=[44],readOnly=false,savable=true}={}){
+ const api={saved:new Map(),posts:[],stale:false,holdClub:null,failClub:null},json=(route,code,body)=>route.fulfill({status:code,contentType:'application/json',body:JSON.stringify(body)});
  await page.route('**/api/**',route=>json(route,503,{error:{code:'fixture_unavailable'}}));
  await page.route('**/api/account/permissions',route=>status===200?json(route,200,{permissions}):json(route,status,{error:{code:'unauthorized'}}));
  await page.route('**/api/admin/session',route=>json(route,200,{csrfToken:'fixture-csrf'}));
- await page.route('**/api/dev/club-kits**',route=>{
+ await page.route('**/api/dev/club-kits**',async route=>{
   const request=route.request(),key=new URL(request.url()).searchParams.get('club');
   if(status!==200)return json(route,status,{error:{code:'fixture'}});
   if(request.method()==='POST'){
@@ -28,9 +28,11 @@ export async function mockKitApi(page,{status=200,permissions=['admin.access','a
    return json(route,200,{clubKey:body.clubKey,...api.saved.get(body.clubKey)});
   }
   if(!key)return json(route,200,{clubs});
-  const ids=signed[key]??[2267];
+  if(api.holdClub?.key===key)await api.holdClub.until;
+  if(api.failClub===key)return json(route,503,{error:{code:'fixture_unavailable'}});
+  const ids=signed[key]??[];
   return json(route,200,{clubKey:key,savable,...(api.saved.get(key)??{version:0,kits:defaultKits(clubs.find(c=>c.clubKey===key))}),
-   signed:key in signed,players:ids.map(id=>({id,name:names[id]}))});
+   signed:ids.length>0,players:ids.map(id=>({id,name:names[id]})),fallbackPlayers:fallback.filter(id=>!ids.includes(id)).map(id=>({id,name:names[id]}))});
  });
  return api;
 }
@@ -54,12 +56,54 @@ async function checkPages(browser,origin){
   const context=await browser.newContext({viewport:{width:options?.width??1440,height:900},locale:'en'}),page=await context.newPage();
   page.on('pageerror',e=>errors.push(e.message));
   const api=await mockKitApi(page,options);
+  if(options?.unavailable)await page.route('**/assets/players/portraits/'+options.unavailable+'.webp',route=>route.fulfill({status:404,body:''}));
+  if(options?.incompatible)await page.route('**/assets/players/portraits/'+options.incompatible+'.webp',route=>route.fulfill({status:200,contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="320" height="362"><rect width="320" height="362" fill="white"/></svg>'}));
   await page.goto(origin+'/dev/kit-editor');
   return {context,page,api};
  };
  {
   const {context,page,api}=await open(),kit=name=>page.locator(`[data-kit="${name}"]`),save=kit('save');
   await kitReady(page);
+  assert.equal(await page.locator('#admin-title').innerText(),'Kit Editor');
+  assert.equal(await page.locator('[data-admin-back]').count(),0);
+  assert.equal(await page.title(),'Kit Editor — Football Conductor');
+  // Shared language/view rendering must not rename this local-only page Dashboard.
+  await page.evaluate(()=>window.fcAppRenderLanguage());
+  await page.waitForFunction(()=>document.title==='Kit Editor — Football Conductor');
+  const titleGap=await page.evaluate(()=>{
+   const heading=document.querySelector('.admin-page-heading').getBoundingClientRect();
+   const pickers=document.querySelector('.kit-pickers').getBoundingClientRect();
+   return pickers.top-heading.bottom;
+  });
+  const dashboard=await context.newPage();
+  let dashboardGap;
+  try{
+   await dashboard.route('**/api/**',route=>route.fulfill({status:503,contentType:'application/json',body:'{}'}));
+   await dashboard.goto(origin+'/dashboard');
+   await dashboard.locator('.fc-dash-statusbar').waitFor({state:'visible'});
+   dashboardGap=await dashboard.evaluate(()=>document.querySelector('.fc-dash-statusbar').getBoundingClientRect().top-document.querySelector('.fc-dash-page-header').getBoundingClientRect().bottom);
+  }finally{await dashboard.close()}
+  assert.ok(Math.abs(titleGap-dashboardGap)<=1,'Kit Editor title gap matches Dashboard: '+JSON.stringify({titleGap,dashboardGap}));
+  assert.ok(Math.abs(titleGap-16)<=1,'Expected Dashboard gap of 16px');
+  // The editor uses the site's regular Admin dropdown, action and app-panel geometry.
+  const ui=await page.evaluate(()=>{
+   const root=document.querySelector('[data-admin-kits]'),preview=root.querySelector('.kit-preview'),controls=root.querySelector('.kit-controls');
+   const reference=document.createElement('section');reference.className='app-panel';root.append(reference);
+   const canonical=getComputedStyle(reference),panel=(element)=>{const cs=getComputedStyle(element);return [cs.paddingTop,cs.paddingLeft,cs.borderTopWidth,cs.borderTopLeftRadius]};
+   const expectedPanel=[canonical.paddingTop,canonical.paddingLeft,canonical.borderTopWidth,canonical.borderTopLeftRadius];
+   const regular=getComputedStyle(root).getPropertyValue('--fc-control-height-regular').trim();
+   const dropdowns=[...root.querySelectorAll('.kit-pickers .language-trigger')].map(e=>getComputedStyle(e).height);
+   const actions=[...root.querySelectorAll('.kit-actions .app-link')].map(e=>getComputedStyle(e).minHeight);
+   const swatches=[...root.querySelectorAll('.kit-color-choice')].map(e=>getComputedStyle(e).width);
+   const result={expectedPanel,preview:panel(preview),controls:panel(controls),regular,dropdowns,actions,swatches};
+   reference.remove();return result;
+  });
+  assert.deepEqual(ui.preview,ui.expectedPanel);
+  assert.deepEqual(ui.controls,ui.expectedPanel);
+  assert.equal(ui.dropdowns.length,4);
+  assert.equal(ui.actions.length,3);
+  assert.ok(ui.swatches.length>0);
+  assert.ok([...ui.dropdowns,...ui.actions,...ui.swatches].every(value=>value===ui.regular),'Regular control geometry: '+JSON.stringify(ui));
   const selected=()=>page.evaluate(()=>document.querySelector('[data-kit="club"]').value);
   assert.equal(await page.locator('[data-kit-dev-link][aria-current="page"]').innerText(),'Kit Editor');
   assert.equal(await page.locator('[aria-labelledby="me-nav-development"] [data-kit-dev-link]').count(),1,'Kit Editor sits in the Development group');
@@ -67,12 +111,43 @@ async function checkPages(browser,origin){
   assert.equal(await page.locator('#app-shell-nav [aria-current="page"], .fc-shell-link.is-active').count(),1,'Only Kit Editor is active');
   assert.equal(await save.isEnabled(),true,'Starting kits can be saved as they are');
   if(await selected()!=='IT-1')await chooseKitOption(page,'club','IT-1');
-  await page.waitForFunction(()=>document.body.innerText.includes('Second Player'));
-  await chooseKitOption(page,'player','2526');
+  await page.waitForFunction(()=>document.querySelector('[data-kit="name"]').textContent==='Second Player');
+  await chooseKitOption(page,'player','46');
   await page.waitForFunction(()=>document.querySelector('[data-kit="name"]').textContent.includes('Third Player'));
-  // A club without a suitable signed player shows the fallback player by name.
-  await chooseKitOption(page,'club','IT-2');
-  await page.waitForFunction(()=>document.querySelector('[data-kit="name"]').textContent.includes('Eric Holness'));
+  // A delayed club request leaves the editor mounted and only the player preview loading.
+  let releaseClub;
+  api.holdClub={key:'IT-2',until:new Promise(resolve=>{releaseClub=resolve})};
+  const layoutBefore=await page.locator('.kit-layout').boundingBox();
+  const previewBefore=await page.locator('.kit-preview').boundingBox();
+  const stageBefore=await page.locator('.kit-stage').boundingBox();
+  try{
+   await chooseKitOption(page,'club','IT-2');
+   await page.waitForFunction(()=>document.querySelector('[data-kit="message"]').textContent==='Preparing the photo…');
+   assert.equal(await kit('content').isVisible(),true);
+   assert.equal(await kit('gate').isVisible(),false);
+   assert.equal(await page.locator('.kit-controls').isVisible(),true);
+   assert.equal(await save.isDisabled(),true);
+   assert.equal(await kit('download').isDisabled(),true);
+   assert.equal(await kit('portrait').getAttribute('aria-busy'),'true');
+   assert.equal(await kit('name').textContent(),'');
+   assert.equal(await kit('fallback').textContent(),'');
+   const layoutDuring=await page.locator('.kit-layout').boundingBox();
+   assert.ok(Math.abs((await page.locator('.kit-preview').boundingBox()).height-previewBefore.height)<=1,'Preview box retains its height while loading');
+   assert.ok(Math.abs((await page.locator('.kit-stage').boundingBox()).y-stageBefore.y)<=1,'Photo does not move while the name is loading');
+   assert.ok(Math.abs(layoutDuring.y-layoutBefore.y)<=1,'Club switching preserves the editor position');
+   assert.equal(api.posts.length,0);
+  }finally{releaseClub();api.holdClub=null}
+  // A club without a suitable signed player shows the real fallback player by name.
+  await page.waitForFunction(()=>document.querySelector('[data-kit="name"]').textContent.includes('Fallback Player'));
+  await kitReady(page);
+  assert.match(await kit('fallback').innerText(),/Preview on another player/);
+  api.failClub='IT-1';
+  await chooseKitOption(page,'club','IT-1');
+  await page.waitForFunction(()=>document.querySelector('[data-kit="status"]').textContent==='Service unavailable. Try again.');
+  assert.equal(await selected(),'IT-2','A failed switch restores the previous club');
+  assert.equal(await kit('content').isVisible(),true);
+  assert.equal(await save.isEnabled(),true);
+  api.failClub=null;
   await kit('slots').locator('button').nth(2).click();
   await kit('create').click();
   assert.equal(await save.isEnabled(),true);
@@ -86,13 +161,70 @@ async function checkPages(browser,origin){
   assert.ok(api.posts[0].kits.third);
   await page.reload();await kitReady(page);
   await chooseKitOption(page,'club','IT-2');
-  await page.waitForFunction(()=>document.querySelector('[data-kit="name"]').textContent.includes('Eric Holness'));
+  await page.waitForFunction(()=>document.querySelector('[data-kit="name"]').textContent.includes('Fallback Player'));
   await kit('slots').locator('button').nth(2).click();
   assert.equal(await kit('remove').isVisible(),true,'The saved third kit is still there');
   await kit('remove').click();api.stale=true;await save.click();
-  await page.waitForFunction(()=>document.querySelector('[data-kit="content"]').hidden===false&&!document.querySelector('[data-kit="remove"]').hidden);
+  await page.waitForFunction(()=>document.querySelector('[data-kit="status"]').textContent.startsWith('Another admin just saved')&&!document.querySelector('[data-kit="remove"]').hidden);
   assert.equal(await save.isDisabled(),true);
   assert.equal(await kit('remove').isVisible(),true,'A conflict reloads the kits saved by the other admin');
+  await context.close();
+ }
+ {
+  // Switch from a fallback club to one with several signed portraits, with a delayed WebP.
+  const {context,page}=await open({signed:{'IT-2':[45,46]},fallback:[44]});
+  await kitReady(page);
+  if(await page.locator('[data-kit="club"]').inputValue()!=='IT-1')await chooseKitOption(page,'club','IT-1');
+  await kitReady(page);
+  assert.equal(await page.locator('[data-kit="name"]').textContent(),'Fallback Player');
+  const fallbackPreviewHeight=(await page.locator('.kit-preview').boundingBox()).height;
+  let release,requested;
+  const held=new Promise(resolve=>{release=resolve}),seen=new Promise(resolve=>{requested=resolve});
+  await page.route('**/assets/players/portraits/45.webp',async route=>{
+   requested();await held;await route.continue();
+  });
+  const switching=await page.evaluate(()=>{
+   const c=document.querySelector('[data-kit="club"]');c.value='IT-2';c.dispatchEvent(new Event('change',{bubbles:true}));
+   return {name:document.querySelector('[data-kit="name"]').textContent,busy:document.querySelector('[data-kit="portrait"]').getAttribute('aria-busy')};
+  });
+  assert.deepEqual(switching,{name:'',busy:'true'});
+  try{
+   await Promise.race([seen,new Promise((_,reject)=>setTimeout(()=>reject(new Error('Expected delayed WebP request')),15000))]);
+   assert.equal(await page.locator('[data-kit="name"]').textContent(),'');
+   assert.equal(await page.locator('[data-kit="fallback"]').textContent(),'');
+   assert.ok(Math.abs((await page.locator('.kit-preview').boundingBox()).height-fallbackPreviewHeight)<=1,'Fallback notice space is preserved during loading');
+  }finally{release()}
+  await kitReady(page);
+  assert.equal(await page.locator('[data-kit="player"] option').count(),2);
+  assert.equal(await page.locator('[data-kit="name"]').textContent(),'Second Player');
+  // Even a cached player must publish its identity only with the right pixels.
+  for(const [id,name] of [['46','Third Player'],['45','Second Player']]){
+   const during=await page.evaluate(id=>{
+    const p=document.querySelector('[data-kit="player"]');p.value=id;p.dispatchEvent(new Event('change',{bubbles:true}));
+    return {name:document.querySelector('[data-kit="name"]').textContent,busy:document.querySelector('[data-kit="portrait"]').getAttribute('aria-busy')};
+   },id);
+   assert.deepEqual(during,{name:'',busy:'true'});
+   await kitReady(page);
+   assert.equal(await page.locator('[data-kit="name"]').textContent(),name);
+  }
+  await context.close();
+ }
+ {
+  // Candidates can fail to decode or fail the garment segmenter: neither appears in the picker.
+  const {context,page}=await open({signed:{'IT-1':[47,48]},fallback:[44],unavailable:47,incompatible:48});
+  await kitReady(page);
+  if(await page.locator('[data-kit="club"]').inputValue()!=='IT-1')await chooseKitOption(page,'club','IT-1');
+  await kitReady(page);
+  assert.equal(await page.locator('[data-kit="player"] option').count(),1);
+  assert.equal(await page.locator('[data-kit="player"]').inputValue(),'44');
+  await context.close();
+ }
+ {
+  const {context,page}=await open({signed:{},fallback:[]});
+  await page.waitForFunction(()=>document.querySelector('[data-kit="message"]').textContent==='No compatible portrait available.');
+  assert.equal(await page.locator('[data-kit="player"] option').count(),0);
+  assert.equal(await page.locator('[data-kit="download"]').isDisabled(),true);
+  assert.equal(await page.locator('[data-kit="save"]').isEnabled(),true);
   await context.close();
  }
  for(const status of [401,403]){

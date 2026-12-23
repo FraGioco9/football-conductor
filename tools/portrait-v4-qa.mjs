@@ -11,11 +11,12 @@ import {readFile} from 'node:fs/promises';
 import {resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {inspectPortraitPng} from './portrait-png-preflight.mjs';
+import {PORTRAIT_IMAGE_SIZE,PORTRAIT_IMAGE_SIZE_TEXT,PORTRAIT_FRAME as FRAME} from '../backend/src/player-portrait-image-size.mjs';
 
-export const V4_QA_VERSION='portrait-qa-v4-v1';
-export const V4_DERIVATIVE_SIZE=Object.freeze({width:320,height:362});
+export const V4_QA_VERSION='portrait-qa-v4-v2';
+export const V4_DERIVATIVE_SIZE=PORTRAIT_IMAGE_SIZE;
 export const V4_ALPHA_THRESHOLD=64;
-export const V4_MIN_FOREGROUND_ROW_PIXELS=3;
+export const V4_MIN_FOREGROUND_ROW_PIXELS=FRAME.minRowPixels;
 export const V4_MANUAL_REVIEW=Object.freeze([
  'exactly_one_individual','frozen_facial_traits','ordinary_adult_male',
  'body_profile_consistency','natural_appearance_no_beauty_retouching',
@@ -53,7 +54,7 @@ function alphaOf(pixels,width,x,y){
 /**
  * Pure deterministic QA of DECODED real RGBA pixels.
  * stage='source' uses PNG geometry without derivative pixel targets.
- * stage='derivative' enforces the final 320x362 framing.
+ * stage='derivative' enforces the final native 768x1024 framing.
  */
 export function inspectV4Rgba({width,height,pixels,stage='derivative'}){
  if(stage!=='source'&&stage!=='derivative')throw new TypeError('invalid_qa_stage');
@@ -117,36 +118,38 @@ export function inspectV4Rgba({width,height,pixels,stage='derivative'}){
   }
  }
  if(stage==='source'){
+  if(width!==PORTRAIT_IMAGE_SIZE.width||height!==PORTRAIT_IMAGE_SIZE.height)
+   findings.push(finding('wrong_source_dimensions','FAIL','REGENERATE','Native source PNG must be exactly '+PORTRAIT_IMAGE_SIZE_TEXT+'; do not upscale.'));
   if(Math.abs(width/height-3/4)>0.002)
    findings.push(finding('source_not_3_4','FAIL','REGENERATE','Source PNG must be 3:4.'));
  }else{
   if(width!==V4_DERIVATIVE_SIZE.width||height!==V4_DERIVATIVE_SIZE.height)
    findings.push(finding('wrong_derivative_dimensions','FAIL','PIXEL_REPAIR',
-    'Final WebP derivative must be exactly 320 x 362.'));
+    'Final WebP derivative must be exactly '+PORTRAIT_IMAGE_SIZE_TEXT+'.'));
   if(topMargin>=0){
-   if(topMargin>12)
+   if(topMargin>FRAME.topMax)
     findings.push(finding('top_margin_exceeds_tolerance','FAIL','PIXEL_REPAIR',
-     'Significant top margin exceeds 12 px; adjust crop/placement and recheck hair.'));
-   else if(topMargin<3||topMargin>8)
+     'Significant top margin exceeds '+FRAME.topMax+' px; adjust placement and recheck hair.'));
+   else if(topMargin<FRAME.topTargetMin||topMargin>FRAME.topTargetMax)
     findings.push(finding('top_margin_outside_target','NOTE','VISUAL_REVIEW',
-     'Target 3-8 px; inspect all hair before allowing 0-2 or 9-12 px.'));
+     'Target '+FRAME.topTargetMin+'-'+FRAME.topTargetMax+' px; inspect all hair before allowing margins outside that range.'));
   }
   if(box){
    if(sideLeft===0||sideRight===0)
     findings.push(finding('subject_touches_side','FAIL','REGENERATE',
      'A side touches the frame; review missing hair/arm anatomy.'));
-   else if(sideLeft<16||sideRight<16)
+   else if(sideLeft<FRAME.sideMin||sideRight<FRAME.sideMin)
     findings.push(finding('insufficient_side_clearance','FAIL','PIXEL_REPAIR',
-     'Less than 16 px side space; inspect and recenter without removing anatomy.'));
-   else if(sideLeft<20||sideRight<20)
+     'Less than '+FRAME.sideMin+' px side space; inspect and recenter without removing anatomy.'));
+   else if(sideLeft<FRAME.sideTarget||sideRight<FRAME.sideTarget)
     findings.push(finding('side_clearance_below_target','NOTE','VISUAL_REVIEW',
-     'Prefer at least 20 px on each side.'));
-   if(Math.abs(centerOffset)>10)
+     'Prefer at least '+FRAME.sideTarget+' px on each side.'));
+   if(Math.abs(centerOffset)>FRAME.centerMax)
     findings.push(finding('subject_off_center','FAIL','PIXEL_REPAIR',
-     'Bounding-box horizontal center deviates more than 10 px.'));
-   else if(Math.abs(centerOffset)>8)
+     'Bounding-box horizontal center deviates more than '+FRAME.centerMax+' px.'));
+   else if(Math.abs(centerOffset)>FRAME.centerTarget)
     findings.push(finding('centering_needs_review','NOTE','VISUAL_REVIEW',
-     'Bounding-box horizontal center is outside the +/-8 px target.'));
+     'Bounding-box horizontal center is outside the +/-'+FRAME.centerTarget+' px target.'));
   }
  }
  if(tintedEdgeCount>=12&&edgeSamples>0&&tintedEdgeCount/edgeSamples>=0.08)

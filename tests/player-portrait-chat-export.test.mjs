@@ -10,6 +10,7 @@ import {
 import {
  buildFamilyV42PortraitSnapshotForPlayer,renderFamilyV42PortraitPromptFromSnapshot
 } from '../backend/src/player-portrait-family-v42.mjs';
+import {PORTRAIT_FRAME_VISUAL_GUIDANCE} from '../backend/src/player-portrait-image-size.mjs';
 import {resolveCatalogueNameOrigins} from '../backend/src/player-portrait-name-origins.mjs';
 
 // Synthetic input: no player-specific real-world IDs or saved portrait candidates.
@@ -25,7 +26,7 @@ test('image-only V4.2 exporter preserves canonical identity and contains no QA o
  const canonical=await renderFamilyV42PortraitPromptFromSnapshot(snapshot);
  const face=canonical.match(/IMMUTABLE CANONICAL FACIAL DESCRIPTION:[\s\S]*?(?=\n\nPHYSIQUE:)/)?.[0];
  assert.ok(face,'canonical facial text is present');
- assert.equal(IMAGE_ONLY_PROMPT_EXPORT_VERSION,'image-only-chat-v3');
+ assert.equal(IMAGE_ONLY_PROMPT_EXPORT_VERSION,'image-only-chat-v4');
  assert.equal(image.fingerprint,snapshot.appearance_fingerprint);
  assert.equal(image.bodyProfile,snapshot.body_profile);
  assert.equal(image.fileName,'7-Sample-Footballer.md');
@@ -34,6 +35,15 @@ test('image-only V4.2 exporter preserves canonical identity and contains no QA o
  assert.match(image.content,/fictional young male footballer, approximately 21–25 years old/);
  assert.match(image.content,/Look like an ordinary real young male, approximately 21–25 years old/);
  assert.match(image.content,/genuine TRANSPARENT RGBA PNG/);
+ assert.match(image.content,/exactly 768 x 1024 pixels/);
+ assert.ok(canonical.includes(PORTRAIT_FRAME_VISUAL_GUIDANCE));
+ assert.ok(image.content.includes(PORTRAIT_FRAME_VISUAL_GUIDANCE));
+ assert.equal(image.content.split(PORTRAIT_FRAME_VISUAL_GUIDANCE).length,2);
+ assert.match(image.content,/9-22 px transparent top margin\. Never exceed 33 px/);
+ assert.match(image.content,/48 px of transparent clearance on each side, never less than 39 px/);
+ assert.match(image.content,/within 19 px of frame center, never more than 24 px off center/);
+ assert.match(image.content,/Never upscale a small portrait, shrink the face or crop hair or arms/);
+ assert.doesNotMatch(image.content,/320\s*x\s*362/);
  assert.doesNotMatch(image.content,/GitHub|Cloudflare|QA|WebP|ImageGen|reference image|existing image|GENERATION_UNAVAILABLE|Canva|Player ID/i);
 });
 

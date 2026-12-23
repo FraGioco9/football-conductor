@@ -158,9 +158,9 @@ export async function proxyAdminApi(req,res,{target=process.env.FC_ADMIN_API_TAR
  // or LAN peer. Preserve the exact app loopback origin for Worker verification.
  const devMatchPlayers=raw==='/api/dev/match-players'&&localClient&&!shared&&
   req.headers.host==='app.localhost:2000'&&target.replace(/\/$/,'')==='http://127.0.0.1:8787';
- // Kit Editor: local app host and local Worker only, like the operator and the match players.
- const devKits=devKitsPath&&localClient&&!shared&&!lanEnabled&&
-  req.headers.host==='app.localhost:2000'&&target.replace(/\/$/,'')==='http://127.0.0.1:8787';
+ // Kit Editor: loopback app host only, even when LAN is enabled. Shared mode uses only the approved Preview origin.
+ const devKits=devKitsPath&&localClient&&req.headers.host==='app.localhost:2000'&&
+  (shared?target==='https://app.preview.footballconductor.com':target.replace(/\/$/,'')==='http://127.0.0.1:8787');
  // Local delivery inbox is not a shared Preview browser route.
  const inbox=!shared&&raw==='/api/dev/inbox';
  const training=isTrainingTransportPath(raw);

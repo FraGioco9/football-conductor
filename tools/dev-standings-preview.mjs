@@ -1,7 +1,6 @@
 import {proxyAdminApi} from './dev-admin-api-proxy.mjs';
 import {addDevelopmentToAppHtml,renderMatchEngineLab,labFirstPaintBootstrap,renderKitEditorSidebar} from '../match-engine/src/sidebar-shell.mjs';
 import {renderKitsShell} from '../kit-editor/shell.mjs';
-import {KIT_PLAYERS} from '../kit-editor/kit-model.mjs';
 import {readSharedPublicWorld} from './shared-nonproduction-proxy.mjs';
 import {embedCanonicalDebugDatasetAsync,embedDatabaseDebugDatasetAsync} from './dev-match-dataset-build.mjs';
 import {request as httpRequest} from 'node:http';
@@ -112,8 +111,7 @@ const MATCH_ENGINE_LAB = Object.freeze({
 // IMG-01: the Kit Editor follows the same rule. Its page is built from the canonical Admin shell.
 const KIT_EDITOR = Object.freeze({
   '/dev/kit-editor': 'admin/contracts/index.html',
-  ...Object.fromEntries(['editor.mjs','editor.css','kit-garment.mjs','kit-model.mjs','kit-worker.mjs',
-    ...KIT_PLAYERS.map(id => 'players/' + id + '.webp')].map(file => ['/__fc_kit_editor__/' + file, 'kit-editor/' + file]))
+  ...Object.fromEntries(['editor.mjs','editor.css','kit-garment.mjs','kit-model.mjs','kit-worker.mjs'].map(file => ['/__fc_kit_editor__/' + file, 'kit-editor/' + file]))
 });
 const LOCAL_TOOLS = Object.freeze({...MATCH_ENGINE_LAB, ...KIT_EDITOR});
 const TYPES = {
@@ -201,9 +199,9 @@ function rewriteLocalAppShellLinks(body,enabled){
       return all;
     }),"utf8");
 }
-function insertLocalDevelopmentSidebar(body,enabled){
+function insertLocalDevelopmentSidebar(body,enabled,includeMatchEngine=true){
   return enabled&&body.includes('<nav class="fc-shell-nav"')
-    ?Buffer.from(addDevelopmentToAppHtml(body.toString('utf8')),'utf8')
+    ?Buffer.from(addDevelopmentToAppHtml(body.toString('utf8'),includeMatchEngine),'utf8')
     :body;
 }
 function insertNavigationPreview(body,enabled){
@@ -217,8 +215,8 @@ async function respondMissingDocument(req,res,root,raw,context){
     if(!isAllowlistedPublicPath('404.html'))return reject(res,404);
     let html=await safeFile(root,'404.html');
     html=rewriteLocalAppShellLinks(html,(context.devPreview||context.sharedBackend)&&context.subdomains);
-    html=insertLocalDevelopmentSidebar(html,context.devPreview&&context.subdomains&&
-      isLoopback(context.remote)&&req.headers.host==='app.localhost:2000');
+    html=insertLocalDevelopmentSidebar(html,context.kitPreview&&context.subdomains&&
+      isLoopback(context.remote)&&req.headers.host==='app.localhost:2000',context.devPreview);
     html=insertNavigationPreview(html,allowsNavigationPreview({...context,host:req.headers.host}));
     res.writeHead(404,{'Content-Type':'text/html; charset=utf-8',
       'Cache-Control':'private, no-store','X-Robots-Tag':'noindex, nofollow',
@@ -295,8 +293,8 @@ async function readDebugSimulationRoster(){
 }
 // Exported solely to test the server without opening a production or LAN socket.
 export function createPreviewServer({ root = ROOT, subdomains = false, devPreview = true,
-  readInitialWorld = readPublicWorldForFirstPaint, fixtureDatasetForTests = false } = {}) {
-  const sharedBackend=process.env.FC_ADMIN_API_POOL==='dev-preview';
+  readInitialWorld = readPublicWorldForFirstPaint, sharedBackend = process.env.FC_ADMIN_API_POOL==='dev-preview', fixtureDatasetForTests = false } = {}) {
+  const kitPreview=devPreview;
   devPreview=devPreview&&!sharedBackend;
   return createServer(async (req, res) => {
     try {
@@ -324,8 +322,8 @@ export function createPreviewServer({ root = ROOT, subdomains = false, devPrevie
       if(/^\/__[a-z][a-z0-9]*_(?:dev|match_engine|kit_editor)__(?:\/|$)/.test(raw)&&!Object.hasOwn(VIRTUAL,raw)&&!Object.hasOwn(LOCAL_TOOLS,raw))return reject(res,404);
       const labFile = Object.hasOwn(LOCAL_TOOLS,raw)?LOCAL_TOOLS[raw]:undefined, kitEditor = Object.hasOwn(KIT_EDITOR,raw);
       if (labFile) {
-        // Deny both local tools in LAN, shared Dev/Preview, non-app hosts and public mode.
-        if (!devPreview || !subdomains || !isLoopback(remote) ||
+        // Kit Editor also supports the loopback shared Preview bridge. Match Engine stays local-only.
+        if (!(kitEditor ? kitPreview : devPreview) || !subdomains || !isLoopback(remote) ||
             req.headers.host !== 'app.localhost:2000') return reject(res, 404);
         let bytes = await safeFile(root, labFile);
         if (raw === '/dev/match-engine') {
@@ -333,8 +331,8 @@ export function createPreviewServer({ root = ROOT, subdomains = false, devPrevie
           bytes = Buffer.from(renderMatchEngineLab(bytes.toString('utf8'), canonicalDashboard.toString('utf8')).replace('</head>','<script src="/__fc_dev__/navigation-preview.js"></script></head>'), 'utf8');
         }
         if (raw === '/dev/kit-editor')
-          bytes = Buffer.from(rewriteLocalAppShellLinks(Buffer.from(renderKitEditorSidebar(renderKitsShell(bytes.toString('utf8')))), true)
-            .toString('utf8').replace('</head>','<script src="/__fc_dev__/navigation-preview.js"></script></head>'), 'utf8');
+          bytes = Buffer.from(rewriteLocalAppShellLinks(Buffer.from(renderKitEditorSidebar(renderKitsShell(bytes.toString('utf8')),devPreview)), true)
+            .toString('utf8').replace('</head>',devPreview?'<script src="/__fc_dev__/navigation-preview.js"></script></head>':'</head>'), 'utf8');
         if (raw === '/__fc_match_engine__/sidebar-first-paint.js')
           bytes = Buffer.from(labFirstPaintBootstrap(bytes.toString('utf8')), 'utf8');
         const type = TYPES[extname(labFile)];
@@ -403,7 +401,7 @@ export function createPreviewServer({ root = ROOT, subdomains = false, devPrevie
         const query=req.url.includes('?')?req.url.slice(req.url.indexOf('?')):'';
         res.writeHead(308,{Location:'/inbox'+query,'Cache-Control':'private, no-store'});res.end();return;
       }
-      if(raw==='/404.html')return respondMissingDocument(req,res,root,raw,{devPreview,sharedBackend,subdomains,remote:req.socket.remoteAddress});
+      if(raw==='/404.html')return respondMissingDocument(req,res,root,raw,{devPreview,kitPreview,sharedBackend,subdomains,remote:req.socket.remoteAddress});
       const virtual = VIRTUAL[raw];
       let body, type;
       if (virtual) {
@@ -440,13 +438,13 @@ export function createPreviewServer({ root = ROOT, subdomains = false, devPrevie
         const file = publicRequestFile(appHost && (raw === "/" || raw === "/index.html") ? "/dashboard" : raw);
         // The public release helper defaults to no portraits: a local server is
         // a DEV target, not an unreleased Production artifact. Verify the same
-        // SHA-pinned 26-image V4.2 DEV allowlist before serving WebP bytes.
+        // SHA-pinned V4.2 DEV allowlist before serving WebP bytes.
         const devPortrait=file.startsWith('assets/players/portraits/')&&
           approvedPortraitPaths(root,{target:'dev-preview'}).has(file);
-        if (!devPortrait&&!isAllowlistedPublicPath(file,root)) return respondMissingDocument(req,res,root,raw,{devPreview,sharedBackend,subdomains,remote:req.socket.remoteAddress});
+        if (!devPortrait&&!isAllowlistedPublicPath(file,root)) return respondMissingDocument(req,res,root,raw,{devPreview,kitPreview,sharedBackend,subdomains,remote:req.socket.remoteAddress});
         body = await safeFile(root, file);
         type = TYPES[extname(file)];
-        if (!type) return respondMissingDocument(req,res,root,raw,{devPreview,sharedBackend,subdomains,remote:req.socket.remoteAddress});
+        if (!type) return respondMissingDocument(req,res,root,raw,{devPreview,kitPreview,sharedBackend,subdomains,remote:req.socket.remoteAddress});
         // Isolated DEV only: loopback or the existing explicit private LAN opt-in.
         // Public/protected artifacts and shared D1 remain unchanged.
         if(file==="players/_shared/index.html"&&allowsNavigationPreview({devPreview,subdomains,remote,host:req.headers.host}))body=Buffer.from(body.toString("utf8").replace("</head>",DEBUG_MODE_BOOTSTRAP+PLAYER_PROGRESSION_DEBUG_BOOTSTRAP+'<script type="module" src="/__fc_dev__/debug-settings.mjs"></script>\n</head>'),"utf8");
@@ -531,8 +529,8 @@ export function createPreviewServer({ root = ROOT, subdomains = false, devPrevie
       if(devPreview && !privateTraining && type === TYPES[".html"]) body=Buffer.from(body.toString("utf8").replace("</head>",DEBUG_MODE_BOOTSTRAP+'\n</head>'),"utf8");
       // Keep local Development navigation identical to the 404 document.
       if(type===TYPES[".html"]){
-        body=insertLocalDevelopmentSidebar(body,devPreview&&subdomains&&
-          isLoopback(remote)&&req.headers.host==='app.localhost:2000');
+        body=insertLocalDevelopmentSidebar(body,kitPreview&&subdomains&&
+          isLoopback(remote)&&req.headers.host==='app.localhost:2000',devPreview);
         if(!privateTraining)body=insertNavigationPreview(body,allowsNavigationPreview({devPreview,subdomains,remote,host:req.headers.host}));
       }
       res.writeHead(200, {
@@ -545,7 +543,7 @@ export function createPreviewServer({ root = ROOT, subdomains = false, devPrevie
       res.end(req.method === "HEAD" ? undefined : body);
     } catch {
       const raw=req.url?.split('?')[0]??'';
-      if(isMissingDocumentRequest(req,raw))return respondMissingDocument(req,res,root,raw,{devPreview,sharedBackend,subdomains,remote:req.socket.remoteAddress});
+      if(isMissingDocumentRequest(req,raw))return respondMissingDocument(req,res,root,raw,{devPreview,kitPreview,sharedBackend,subdomains,remote:req.socket.remoteAddress});
       reject(res); // Fail closed: never serve a partial or unchecked artifact.
     }
   });

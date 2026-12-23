@@ -52,12 +52,17 @@ test('V4.2 samples fictional dual-national context and freezes it independent of
  assert.match(prompt,/Fictional family-background cue associated with/);
  assert.match(prompt,/IMMUTABLE CANONICAL FACIAL DESCRIPTION/);
  assert.match(prompt,/EXACTLY ONE fictional adult male/);
+ assert.match(prompt,/exactly 768 x 1024 pixels/);
+ assert.match(prompt,/Final downstream 768 x 1024 WebP/);
+ assert.doesNotMatch(prompt,/320\s*x\s*362/);
  assert.doesNotMatch(prompt,/Tiamiyu|Matthew|41-year-old|GK/);
  assert.equal(prompt,await renderFamilyV42PortraitPromptFromSnapshot(a));
  const job=await buildChatGptFamilyV42PortraitExecutionFromSnapshot(a);
  assert.equal(job.prompt.split(prompt).length,2);
  assert.equal(job.onePlayerPerInvocation,true);
  assert.deepEqual(job.toolOptions,{transparent_background:true});
+ assert.deepEqual(job.desiredPixelSize,{width:768,height:1024});
+ assert.match(job.prompt,/exactly 768 x 1024 pixels/);
  assert.equal(job.portraitPromptVersion,'player-portrait-v4.2');
 });
 

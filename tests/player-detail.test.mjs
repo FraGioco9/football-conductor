@@ -669,10 +669,10 @@ test('committed portrait WebPs are structurally valid but not automatically publ
    height=data.readUIntLE(27,3)+1;
    hasAlpha=(data[20]&0x10)!==0;
   }else assert.fail('Unexpected WebP chunk '+kind+' for '+path);
-  assert.equal(width,320,path+' width');
-  assert.equal(height,362,path+' height');
+  assert.equal(width,768,path+' width');
+  assert.equal(height,1024,path+' height');
   assert.equal(hasAlpha,true,path+' transparency');
-  assert.ok(data.length>0&&data.length<150_000,path+' size budget');
+  assert.ok(data.length>0&&data.length<500_000,path+' size budget');
   assert.equal(published.has(path),false,'Unpinned portrait must not publish: '+path);
  }
 });

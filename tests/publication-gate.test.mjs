@@ -4,6 +4,8 @@ import {existsSync,mkdtempSync,mkdirSync,writeFileSync,readFileSync,rmSync,readd
 import {join} from "node:path";
 import {createHash} from "node:crypto";
 import {approvedPortraitPaths,PORTRAIT_RELEASE_SCHEMA} from "../tools/portrait-release-gate.mjs";
+import {inspectWebPHeader} from "../tools/portrait-v4-qa.mjs";
+import {PORTRAIT_IMAGE_SIZE} from "../backend/src/player-portrait-image-size.mjs";
 import {tmpdir} from "node:os";
 import {repositoryRoot,planPublicFiles,assertPublicArtifact,stagePublicArtifact,isAllowlistedPublicPath,publicRequestFile} from "../tools/publication-guard.mjs";
 
@@ -317,7 +319,7 @@ test('PERF-API-657: compact manifest is a required public asset at its canonical
 });
 
 
-test('#733: DEV reuses exactly the 261 owner-approved V4.2 WebPs; Production stays fenced',()=>{
+test('#733: DEV reuses exactly the 266 owner-approved V4.2 WebPs; Production stays fenced',()=>{
  const path='assets/players/portraits/44.webp';
  assert.ok(existsSync(join(repositoryRoot,path)),'accepted DEV WebP exists');
  assert.equal(isAllowlistedPublicPath(path),false,'file existence alone is never approval');
@@ -330,9 +332,9 @@ test('#733: DEV reuses exactly the 261 owner-approved V4.2 WebPs; Production sta
   119,121,124,126,128,132,139,140,141,142,145,146,148,150,151,152,154,155,156,157,163,168,171,178,182,189,190,
   192,193,195,204,234,248,290,300,330,366,382,413,424,449,491,511,529,565,585,597,632,638,666,687,711,731,764,
   787,794,840,868,889,902,924,946,991,1043,1067,1096,1111,1169,1196,1270,1318,1326,1408,1459,1556,1635,1670,
-  1687,1705,1748,1896,2025,2055,2071,2167,2210,2234,2276,2322,2348,2428,2457,2495,2530,2549,2591,2604,2633,
+  1687,1705,1748,1896,2025,2055,2071,2167,2210,2234,2267,2276,2322,2348,2369,2428,2457,2495,2526,2530,2549,2575,2591,2604,2633,
   2653,2675,2707,2739,2751,2784,2815,2831,2857,2879,2918,2935,2945,2985,3014,3036,3054,3093,3116,3142,3151,
-  3187,3194,3231,3255,3285,3294,3338,3353,3380,3411,3419,3457,3470,3496,3531,3557,3587,3602,3621,3663,3670,
+  3187,3194,3231,3255,3285,3294,3338,3353,3374,3380,3411,3419,3457,3470,3496,3531,3557,3587,3602,3621,3663,3670,
   3707,3741,3745,3781,3818,3840,3867,3887,3900,3930,3965,3972,4001,4037,4056,4084,4115,4447,4501,4642,4760,
   4803,4862,4876,4913,4940,4957,4971,5000,5041,5046,5087,5117,5123,5168,5188,5208,5239,5265,5291,5308,5337,
   5348,5389,5404,5438,5464,5478,5501,5530,5556,5580,5609,5634,5660,5677,5695,5736,5765,5772,5806,5824,5865,
@@ -340,8 +342,14 @@ test('#733: DEV reuses exactly the 261 owner-approved V4.2 WebPs; Production sta
   6408,6439]
   .map(id=>'assets/players/portraits/'+id+'.webp').sort();
  const dev=planPublicFiles(repositoryRoot,{target:'dev-preview'}).filter(p=>p.startsWith('assets/players/portraits/'));
- assert.equal(expected.length,261);
+ assert.equal(expected.length,266);
  assert.deepEqual(dev,expected);
+ for(const id of [2267,2369,2526,2575,3374])assert.equal(existsSync(join(repositoryRoot,`kit-editor/players/${id}.webp`)),false,'No legacy duplicate');
+ for(const path of expected){
+  const {width,height,hasAlphaSignal}=inspectWebPHeader(readFileSync(join(repositoryRoot,path)));
+  assert.deepEqual({width,height},PORTRAIT_IMAGE_SIZE,path);
+  assert.equal(hasAlphaSignal,true,path);
+ }
  const root=mkdtempSync(join(tmpdir(),'fc-733-dev-preview-'));
  try {
   const destination=join(root,'public');

@@ -7,6 +7,7 @@
  */
 import {renderPortraitPromptFromSnapshot,renderV4PortraitPromptFromSnapshot} from './player-portrait-core.mjs';
 import {renderDiverseV4PortraitPromptFromSnapshot} from './player-portrait-diversity-v41.mjs';
+import {PORTRAIT_IMAGE_SIZE} from './player-portrait-image-size.mjs';
 import {renderFamilyV42PortraitPromptFromSnapshot} from './player-portrait-family-v42.mjs';
 
 export const CHATGPT_PORTRAIT_EXECUTION_VERSION='chatgpt-portrait-execution-v1';
@@ -138,7 +139,7 @@ export async function buildChatGptDiverseV4PortraitExecutionFromSnapshot(snapsho
 
 
 /** Opt-in V4.2 family-context handoff. Old versions remain frozen. */
-export const CHATGPT_FAMILY_V42_EXECUTION_VERSION='chatgpt-portrait-execution-v4';
+export const CHATGPT_FAMILY_V42_EXECUTION_VERSION='chatgpt-portrait-execution-v5';
 export async function buildChatGptFamilyV42PortraitExecutionFromSnapshot(snapshot){
  const canonical=await renderFamilyV42PortraitPromptFromSnapshot(snapshot);
  return Object.freeze({
@@ -146,7 +147,7 @@ export async function buildChatGptFamilyV42PortraitExecutionFromSnapshot(snapsho
   executionVersion:CHATGPT_FAMILY_V42_EXECUTION_VERSION,
   renderer:'chatgpt-image-generation',onePlayerPerInvocation:true,
   requireQaBeforeNextInvocation:true,toolOptions:CHATGPT_PORTRAIT_TOOL_OPTIONS,
-  desiredAspectRatio:'3:4',
+  desiredAspectRatio:'3:4',desiredPixelSize:PORTRAIT_IMAGE_SIZE,
   prompt:[
    'CHATGPT IMAGE GENERATION V4.2 — ONE new fictional footballer and ONE image invocation.',
    'The canonical identity below is binding. Country and name-bank information are fictional casting cues, never real-world ethnicity rules. No extra appearance inference.',

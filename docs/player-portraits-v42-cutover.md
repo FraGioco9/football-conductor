@@ -73,7 +73,7 @@ Do not copy an old face or carry its prior approved status into V4.2.
 - Produce one original transparent PNG image **per approved V4.2 snapshot**,
   without using any old portrait as a face reference.
 - Validate individual traits, transparency, complete head and torso framing,
-  then convert each independently to a 320×362 transparent WebP.
+  then convert each independently from a native 768 × 1024 transparent PNG to a lossless 768 × 1024 transparent WebP. Do not upscale old derivatives.
 - Check unique real WebP bytes/hashes, explicit human visual QA and owner
   approval before publishing a new image.
 - **Only when that image is published and approved** should its corresponding
