@@ -82,37 +82,41 @@ def revise_trigger(name, sql):
     return sql
 
 
+def seed_population(db, population=1, payroll=False):
+    P["seed_signed_and_ledger"](db)
+    generation, = db.execute("SELECT generation FROM world_state").fetchone()
+    # Synthetic graph scale only: one real guarded fixture term/payroll and
+    # additional independent fixture terms; not an opening-world admission.
+    for start in range(194, 193 + population, 1000):
+        ids = range(start, min(start + 1000, 193 + population))
+        payloads = [dict(id=i, initial_age=18, age=18, retirement_age=39,
+                         first_name="Synthetic", last_name="Player",
+                         career_status="active", nationality="ITA", attributes={"speed": 50})
+                    for i in ids]
+        batch = f"00000000-0000-4000-8000-{start:012d}"
+        db.execute("""INSERT INTO player_generation_drafts
+            (id,world_generation,season_number,account_id,options_json,candidates_json,count,
+             seed,status,created_at,expires_at,committed_at)
+            VALUES(?,?,0,'fixture','{}',?,?,'fixture','committed',1,2,1)""",
+                   (batch, generation, json.dumps(payloads), len(payloads)))
+        db.executemany("""INSERT INTO generated_players
+            (id,batch_id,world_generation,entry_season,payload_json,created_at)
+            VALUES(?,?,?,0,?,1)""", [(p["id"], batch, generation, json.dumps(p)) for p in payloads])
+        db.executemany("""INSERT INTO player_signed_contracts
+            (player_id,world_generation,club_key,signed_at_ms,start_tick,duration_seasons,
+             scheduled_end_tick,annual_salary_arc,minimum_arc,reference_arc,maximum_arc,
+             policy_version,ai_demand_arc,signing_key)
+            VALUES(?,?,'IT-2',1000,0,2,112,125,40,100,200,'contract-draft-v1',125,?)""",
+                       [(p["id"], generation, f"fixture-sign-{p['id']}") for p in payloads])
+    db.commit()
+    if payroll:
+        P["seed_payroll"](db)
+
+
 def prepare(population=1, payroll=False):
     db = P["prepare_baseline"]()
     try:
-        P["seed_signed_and_ledger"](db)
-        generation, = db.execute("SELECT generation FROM world_state").fetchone()
-        # Synthetic graph scale only: one real guarded fixture term/payroll and
-        # additional independent fixture terms; not an opening-world admission.
-        for start in range(194, 193 + population, 1000):
-            ids = range(start, min(start + 1000, 193 + population))
-            payloads = [dict(id=i, initial_age=18, age=18, retirement_age=39,
-                             first_name="Synthetic", last_name="Player",
-                             career_status="active", nationality="ITA", attributes={"speed": 50})
-                        for i in ids]
-            batch = f"00000000-0000-4000-8000-{start:012d}"
-            db.execute("""INSERT INTO player_generation_drafts
-                (id,world_generation,season_number,account_id,options_json,candidates_json,count,
-                 seed,status,created_at,expires_at,committed_at)
-                VALUES(?,?,0,'fixture','{}',?,?,'fixture','committed',1,2,1)""",
-                       (batch, generation, json.dumps(payloads), len(payloads)))
-            db.executemany("""INSERT INTO generated_players
-                (id,batch_id,world_generation,entry_season,payload_json,created_at)
-                VALUES(?,?,?,0,?,1)""", [(p["id"], batch, generation, json.dumps(p)) for p in payloads])
-            db.executemany("""INSERT INTO player_signed_contracts
-                (player_id,world_generation,club_key,signed_at_ms,start_tick,duration_seasons,
-                 scheduled_end_tick,annual_salary_arc,minimum_arc,reference_arc,maximum_arc,
-                 policy_version,ai_demand_arc,signing_key)
-                VALUES(?,?,'IT-2',1000,0,2,112,125,40,100,200,'contract-draft-v1',125,?)""",
-                           [(p["id"], generation, f"fixture-sign-{p['id']}") for p in payloads])
-        db.commit()
-        if payroll:
-            P["seed_payroll"](db)
+        seed_population(db, population, payroll)
         paths = sorted(p for p in (ROOT / "migrations").glob("*.sql") if 50 < int(p.name[:4]) <= 75)
         assert len(paths) == 19, "reviewed 69-migration baseline changed"
         for path in paths:
