@@ -2,7 +2,6 @@
 export const languages = Object.freeze(['it', 'en', 'de', 'fr', 'es']);
 const rows = {
   title: ['Kit Editor', 'Kit Editor', 'Kit Editor', 'Kit Editor', 'Kit Editor'],
-  kitsDescription: ['Scegli un club, modifica le sue divise sul giocatore e salvale.', 'Choose a club, edit its kits on a player and save them.', 'Wähle einen Verein, bearbeite seine Trikots am Spieler und speichere sie.', 'Choisissez un club, modifiez ses tenues sur un joueur et enregistrez-les.', 'Elige un club, edita sus equipaciones sobre un jugador y guárdalas.'],
   checking: ['Controllo dei permessi…', 'Checking access…', 'Zugriff wird geprüft…', 'Vérification de l’accès…', 'Comprobando el acceso…'],
   signIn: ['Accedi per continuare.', 'Sign in to continue.', 'Melde dich an, um fortzufahren.', 'Connectez-vous pour continuer.', 'Inicia sesión para continuar.'],
   denied: ['Non hai il permesso di modificare le divise.', 'You do not have permission to edit kits.', 'Du darfst keine Trikots bearbeiten.', 'Vous n’avez pas l’autorisation de modifier les tenues.', 'No tienes permiso para editar equipaciones.'],
