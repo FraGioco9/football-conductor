@@ -55,7 +55,7 @@ test('CLUB-01 browser: desktop/mobile, themes, five languages, keyboard, refresh
     const metrics=goals=>({appearances:1,starts:1,subAppearances:0,minutes:90,goals,assists:0,cleanSheets:null,yellowCards:0,redCards:0,ratedAppearances:1,averageRating:7,goalsAssistsPer90:goals});
     const players=[1001,1002,1003].map((id,i)=>({
      id,display_name:'Sorted Player '+id,nationality:'ITA',primary_position:'CM',secondary_positions:[],age:[19,31,24][i],
-     ...(contracts?{contract:{expiresSeason:2,currentSeasonalSalaryCc:[300000,100000,200000][i],representation:{kind:'ai',username:null}}}:
+     ...(contracts?{contract:{expiresSeason:2,currentSeasonalSalaryCc:[300000,100000,200000][i]}}:
       stats?{stats:metrics([5,3,2][i]),competitionStats:{'IT-1':metrics([1,3,2][i]),'int-1':metrics([4,0,0][i])}}:
       {height_cm:180,preferred_foot:'right',attributes:{passing:[21,42,63][i],vision:[13,26,39][i]}})
     }));
@@ -70,7 +70,7 @@ test('CLUB-01 browser: desktop/mobile, themes, five languages, keyboard, refresh
    }
    if(path==='/api/clubs/IT-1/roster/contracts'){
     res.writeHead(200,{'Content-Type':'application/json'});
-    res.end(JSON.stringify({ccDenomination:'cc-denomination-v2',clubKey:'IT-1',count:1,players:[{id:1001,display_name:'Fixture Player',nationality:'ITA',primary_position:'CM',secondary_positions:[],age:20,contract:{expiresSeason:2,currentSeasonalSalaryCc:125000,representation:{kind:'ai',username:null}}}]}));return;
+    res.end(JSON.stringify({ccDenomination:'cc-denomination-v2',clubKey:'IT-1',count:1,players:[{id:1001,display_name:'Fixture Player',nationality:'ITA',primary_position:'CM',secondary_positions:[],age:20,contract:{expiresSeason:2,currentSeasonalSalaryCc:125000}}]}));return;
    }
    if(path==='/api/clubs/IT-1/roster'&&holdRosterResponse){blockedRosterResponses.push(res);return;}
    if(path==='/api/clubs/IT-1/roster'&&mockEmptyRoster){res.writeHead(200,{'Content-Type':'application/json'});res.end(JSON.stringify({schemaVersion:1,ccDenomination:'cc-denomination-v2',clubKey:'IT-1',count:0,players:[]}));return;}

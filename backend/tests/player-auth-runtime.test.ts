@@ -184,7 +184,7 @@ describe('PLAYER-AUTH-01 Worker+D1 scoped login foundation',()=>{
    expect(await db.prepare("SELECT 1 FROM account_game_activity WHERE account_id='player-1'").first()).toBeNull();
    const account=await request('/api/account/club-roles',undefined,{Cookie:c});
    expect(account.status).toBe(200);
-   expect(await account.json()).toEqual({authority:{clubKey:null,formalPresident:false,formalCoach:false,effectivePresident:false,effectiveCoach:false,coachStatus:null,capabilities:[]},agentActive:false,contract:null,outgoingInvitation:null,canInvite:false});
+   expect(await account.json()).toEqual({authority:{clubKey:null,formalPresident:false,formalCoach:false,effectivePresident:false,effectiveCoach:false,coachStatus:null,capabilities:[]},contract:null,outgoingInvitation:null,canInvite:false});
    expect((await request('/api/account/club-roles')).status).toBe(401);
  });
  it('keeps only the current session after explicit other-device revocation',async()=>{

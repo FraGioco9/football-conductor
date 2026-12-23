@@ -87,12 +87,12 @@
     const quote=await res.json();
     if(ticket!==draftEpoch||!writer||!allowed)return;
     if(!res.ok){reportDraft(previewError(quote?.error?.code,res.status));return}
-    if(quote.ccDenomination!=='cc-denomination-v2'||quote.playerId!==request.playerId||quote.clubKey!==request.clubKey||quote.durationSeasons!==request.durationSeasons||typeof quote.signable!=='boolean'||!Number.isSafeInteger(quote.startTick)||quote.startTick<0||!Number.isSafeInteger(quote.endTick)||quote.endTick<=quote.startTick||!['human','ai'].includes(quote.representation)||!Number.isSafeInteger(quote.minimumCc)||quote.minimumCc<=0)throw Error('preview');
+    if(quote.ccDenomination!=='cc-denomination-v2'||quote.playerId!==request.playerId||quote.clubKey!==request.clubKey||quote.durationSeasons!==request.durationSeasons||typeof quote.signable!=='boolean'||!Number.isSafeInteger(quote.startTick)||quote.startTick<0||!Number.isSafeInteger(quote.endTick)||quote.endTick<=quote.startTick||!Number.isSafeInteger(quote.minimumCc)||quote.minimumCc<=0)throw Error('preview');
     el('[data-contract-draft-start]').textContent=sporting(quote.startTick);
     el('[data-contract-draft-end]').textContent=sporting(quote.endTick-1);
     el('[data-contract-draft-minimum]').textContent=win.fcMarketValue.formatExactCc(quote.minimumCc,doc.documentElement.lang||'en');
     if(quote.signable){
-     if(quote.representation!=='ai'||!Number.isSafeInteger(quote.annualSalaryCc)||quote.annualSalaryCc<quote.minimumCc||typeof quote.quoteHash!=='string'||!/^[a-f0-9]{64}$/.test(quote.quoteHash))throw Error('preview');
+     if(!Number.isSafeInteger(quote.annualSalaryCc)||quote.annualSalaryCc<quote.minimumCc||typeof quote.quoteHash!=='string'||!/^[a-f0-9]{64}$/.test(quote.quoteHash))throw Error('preview');
      el('[data-contract-draft-salary]').textContent=win.fcMarketValue.formatExactCc(quote.annualSalaryCc,doc.documentElement.lang||'en');
      acceptedQuote={request:{...request,quoteHash:quote.quoteHash},key:win.crypto.randomUUID()};reportDraft('quoteReady');
     }else{const blocker=quote.blockers?.[0];reportDraft(['contract_insufficient_cash_proof','contract_genesis_not_ready','contract_opening_staged','contract_opening_only','contract_human_consent_required','contract_quote_changed','contract_signing_preconditions_changed'].includes(blocker)?previewError(blocker,409):'signBlocked')}

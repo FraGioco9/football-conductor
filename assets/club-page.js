@@ -721,7 +721,7 @@
       return response.json();
      })();
      if(!stats&&data?.ccDenomination!=='cc-denomination-v2')throw Error('invalid_roster_denomination');
-     if(contracts&&(!Array.isArray(data?.players)||!data.players.every(p=>Number.isSafeInteger(p?.contract?.expiresSeason)&&p.contract.expiresSeason>=1&&Number.isSafeInteger(p.contract?.currentSeasonalSalaryCc)&&p.contract.currentSeasonalSalaryCc>=1&&((p.contract.representation?.kind==='ai'&&p.contract.representation.username===null)||(p.contract.representation?.kind==='human'&&(p.contract.representation.username===null||typeof p.contract.representation.username==='string'&&/^[A-Za-z0-9_]{3,24}$/.test(p.contract.representation.username)))))))throw Error('invalid_roster_contracts');
+     if(contracts&&(!Array.isArray(data?.players)||!data.players.every(p=>Number.isSafeInteger(p?.contract?.expiresSeason)&&p.contract.expiresSeason>=1&&Number.isSafeInteger(p.contract?.currentSeasonalSalaryCc)&&p.contract.currentSeasonalSalaryCc>=1)))throw Error('invalid_roster_contracts');
      if(stats){
       const count=v=>Number.isSafeInteger(v)&&v>=0;
       const nullableCount=v=>v===null||count(v);

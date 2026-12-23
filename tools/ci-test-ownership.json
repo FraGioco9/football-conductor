@@ -203,6 +203,8 @@
     "backend/tests/test_player_reset_migration.py": "migration",
     "backend/tests/test_owner_permissions_migration.py": "migration",
     "backend/tests/test_payroll_obligations_migration.py": "migration",
+    "backend/tests/test_player_agent_retirement_d1_migration.py": "migration",
+    "backend/tests/test_player_agent_retirement_graph_migration.py": "migration",
     "backend/tests/test_player_auth_migration.py": "migration",
     "backend/tests/test_player_career_milestones_migration.py": "migration",
     "backend/tests/test_player_club_affiliation_migration.py": "migration",

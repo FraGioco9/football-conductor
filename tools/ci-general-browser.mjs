@@ -60,7 +60,7 @@ async function verifyRealPlayerReset(browser,contractOnly=false){
  const saved=Object.fromEntries(keys.map(k=>[k,process.env[k]]));
  const token='8'.repeat(64),actor='rp-browser-fixture',email='rp-browser@example.invalid',now=Math.floor(Date.now()/1000);
  const retained=['world_state','player_accounts','admin_accounts','account_permissions','club_license_state','economic_accounts','economic_control','economic_transactions','economic_entries','seasons','season_calendars','player_generation_drafts'];
- const owned=['generated_players','player_signed_contracts','player_agent_mandates','player_portrait_profiles','player_market_values','player_progression_state','player_career_milestones'];
+ const owned=['generated_players','player_signed_contracts','player_portrait_profiles','player_market_values','player_progression_state','player_career_milestones'];
  if(contractOnly)retained.push(...owned.filter(t=>t!=='player_signed_contracts'));
  const snapshot=async(db,tables)=>Object.fromEntries(await Promise.all(tables.map(async name=>[name,(await db.prepare('SELECT * FROM '+name).all()).results.sort((a,b)=>JSON.stringify(a).localeCompare(JSON.stringify(b)))])));
  let child,context,logs='',before,serverPort,exited;
@@ -320,7 +320,7 @@ try{
       age:21,primary_position:'CM',secondary_positions:[],height_cm:180,preferred_foot:'right',attributes:{},career_status:'active',market_value_cc:10000};
      const contract={status:'under_contract',clubKey:'IT-1',signedAt:'2026-12-01T10:00:00Z',startTick:0,endTick:56,durationSeasons:1,remainingDays:56,salaryPerSeasonCc:1000,paidThisSeasonCc:0};
      let reads=0;
-     await page.route('**/api/players/'+id,route=>{reads++;return route.fulfill({status:200,headers:{'X-FC-CC-Denomination':'cc-denomination-v2'},json:{player:profile,contract,representation:null}})});
+     await page.route('**/api/players/'+id,route=>{reads++;return route.fulfill({status:200,headers:{'X-FC-CC-Denomination':'cc-denomination-v2'},json:{player:profile,contract}})});
      await eventLink.click();
      await page.waitForURL(url=>url.pathname==='/players/'+id&&!url.searchParams.has('debugPlayer'));
      await page.waitForFunction(name=>document.querySelector('[data-detail-name]')?.textContent===name,name);
@@ -342,7 +342,7 @@ try{
     const profile={id:123,display_name:'Synthetic Player',first_name:'Synthetic',last_name:'Player',nationality:'COD',secondary_nationality:secondary,birthplace:{city:'San Cristobal de la Laguna',region:'Canarias',country:'ESP'},formationClubId:'IT-1',age:21,primary_position:'CM',secondary_positions:[],height_cm:180,preferred_foot:'right',attributes:{},career_status:'active',market_value_cc:10000};
     const contract={status:'under_contract',clubKey:'IT-1',signedAt:'2026-12-01T10:00:00Z',startTick:0,endTick:56,durationSeasons:1,remainingDays:56,salaryPerSeasonCc:1000,paidThisSeasonCc:0};
     await page.route('**/api/players/123',async route=>{
-     await gate;await route.fulfill({status:200,headers:{'X-FC-CC-Denomination':'cc-denomination-v2'},json:{player:profile,contract,representation:null}});
+     await gate;await route.fulfill({status:200,headers:{'X-FC-CC-Denomination':'cc-denomination-v2'},json:{player:profile,contract}});
     });
     const dimensions=()=>page.locator('.app-player-detail-info-view [data-detail-value],.app-player-detail-info-view [data-career-row]:not([hidden]) [data-career-value]').evaluateAll(nodes=>nodes.map(node=>{
      const row=node.closest('.app-player-detail-info-line'),rect=row.getBoundingClientRect(),list=row.parentElement.getBoundingClientRect();
@@ -446,7 +446,7 @@ try{
    await page.route('**/api/admin/reset/preview',r=>{
     assert.equal(r.request().method(),'POST');assert.equal(r.request().headers()['x-csrf-token'],csrf);
     const {scopes}=r.request().postDataJSON(),executable=enabled&&scopes.length===1&&scopes[0]==='players';
-    return r.fulfill({json:{world,scopes,counts:{generated_players:players,player_portrait_profiles:0,player_market_values:players,player_generation_drafts:1,player_signed_contracts:contracts,player_agent_mandates:0},executable,confirmation:executable?'RESET PLAYERS':null,blockers:executable?[]:[scopes.length!==1?'player_reset_select_players_only':'player_reset_migration_0065_missing']}});
+    return r.fulfill({json:{world,scopes,counts:{generated_players:players,player_portrait_profiles:0,player_market_values:players,player_generation_drafts:1,player_signed_contracts:contracts},executable,confirmation:executable?'RESET PLAYERS':null,blockers:executable?[]:[scopes.length!==1?'player_reset_select_players_only':'player_reset_migration_0065_missing']}});
    });
    await page.route('**/api/admin/world/reset',r=>{otherPosts++;return r.fulfill({status:403,json:{}})});
    await page.route('**/api/admin/players/reset',r=>{

@@ -260,5 +260,5 @@ export async function readPublicPlayer(db:Database,id:number){
  }:{status:contractDetails?.status??'unavailable'};
  return {player:{...projectPublicFootballerDirectoryRecord(payload,{publicId:row.id,currentAge:payload.age}),
   clubKey,portraitApproved:row.portrait_approved===1,
-  careerMilestones:projectCareerMilestones(row,payload,before)},contract,representation:contractDetails?.representation??null};
+  careerMilestones:projectCareerMilestones(row,payload,before)},contract};
 }
