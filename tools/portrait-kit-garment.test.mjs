@@ -179,13 +179,32 @@ test('every side stripe style shows at each width and keeps to the sides',()=>{
   assert.deepEqual(renderKit(photo,options),renderKit(photo,{ ...options,shortsSideStyle:'single',shortsSideWidth:25 }));
   for(const extra of [{ shortsSideStyle:'toString' },{ shortsSideWidth:4 },{ shortsSideWidth:NaN }])assert.throws(()=>renderKit(photo,{ ...options,...extra }),/side stripes/);
 });
-test('the hem of the shorts follows each leg, on a hem in sight or along the edge of the picture',()=>{
-  const source=figure();
-  // The left leg ends above the edge with bare skin below, the right one is cut by the picture; a gap parts them.
-  for(let y=440;y<h;y++)for(let x=90;x<296;x++)if(Math.abs(x-192)<5)source.data.set([0,0,0,0],(y*w+x)*4);else if(x<192&&y>=500&&source.data[(y*w+x)*4+3])source.data.set([...SKIN,255],(y*w+x)*4);
-  const photo=segment(source),options={ pattern:'solid',primary:'#ffffff',secondary:'#ffffff',shorts:'#ffffff' },plain=renderKit(photo,options),out=renderKit(photo,{ ...options,shortsHem:'#000000',opacity:{ shorts:40 } });
-  const rows=x=>{ const found=[];for(let y=400;y<h;y++)if(plain[(y*w+x)*4]-out[(y*w+x)*4]>100)found.push(y);return found; };
-  for(const [x,bottom] of [[120,499],[160,499],[220,511],[270,511]]){ const at=rows(x);assert.ok(at.length>4&&at.length<16&&Math.abs(at.at(-1)-bottom)<=2,`column ${x}: ${at}`); }
+test('the hem of the shorts starts on its stitching, or shows just the corners when the photo ends too early',()=>{
+  // A gap parts the legs. The seam hangs in a curve on each of them, a dark groove with a bright ridge on top, and the cloth ends 8 px below it.
+  const seam=(d,end)=>{ const t=(d-5)/93;return end+93*(-0.4*t*t+0.38*t+0.02); };
+  const hemmed=end=>{
+    const source=figure(),put=(x,y,c)=>source.data.set(c,(y*w+x)*4);
+    for(let y=415;y<h;y++)for(let x=94;x<290;x++){
+      const d=Math.abs(x-192+0.5),up=end===null?99:seam(d,end)-y;
+      if(d<5)put(x,y,[0,0,0,0]);
+      else if(up<-8)put(x,y,d<80?[...SKIN,255]:[0,0,0,0]);
+      else { const v=51+(x*7+y*13)%5-2+(Math.abs(up)<=1?-9:Math.abs(up-2)<1?9:0);put(x,y,[v,v,v,255]); }
+    }
+    return source;
+  };
+  const options={ pattern:'solid',primary:'#ffffff',secondary:'#ffffff',shorts:'#ffffff' };
+  const band=end=>{ const photo=segment(hemmed(end));assert.deepEqual(photo.problems,[]);const plain=renderKit(photo,options),out=renderKit(photo,{ ...options,shortsHem:'#000000',opacity:{ shorts:40 } });
+    return x=>{ const found=[];for(let y=400;y<h;y++)if(photo.shorts[y*w+x]>0.99&&plain[(y*w+x)*4]-out[(y*w+x)*4]>100)found.push(y);return found; }; };
+  for(const end of [470,485]){
+    const rows=band(end);
+    for(const d of [12,30,50,70,90])for(const x of [192-d-1,192+d]){
+      const at=rows(x);assert.ok(at.length>4&&Math.abs(at[0]-seam(d,end))<=2.5,`column ${x}: starts at ${at[0]}, seam at ${seam(d,end).toFixed(1)}`);
+      assert.equal(at.at(-1)-at[0]+1,at.length,'one piece');assert.ok(at.at(-1)>=seam(d,end)+5,'down to the end of the cloth');
+    }
+  }
+  const rows=band(null);
+  for(const x of [140,244])assert.deepEqual(rows(x),[],'nothing in the middle of the leg');
+  for(const x of [97,286]){ const at=rows(x);assert.ok(at.length>0&&at.length<14&&at.at(-1)===h-1,`corner ${x}: ${at}`); }
 });
 test('sizes out of range fail closed',()=>{
   const photo=segment(figure());
