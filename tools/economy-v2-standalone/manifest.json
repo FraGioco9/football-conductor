@@ -302,6 +302,11 @@
       "type": "blob"
     },
     {
+      "path": "backend/src/player-portrait-image-size.mjs",
+      "gitObject": "5a19ad3d8e2d5a83064a07801bdd0f6db70a0ea2",
+      "type": "blob"
+    },
+    {
       "path": "backend/src/player-portrait-name-origins.mjs",
       "gitObject": "a3010b0204e8588ea7186be1ee6229a835d13a85",
       "type": "blob"

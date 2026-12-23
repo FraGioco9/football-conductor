@@ -330,7 +330,7 @@ test('Kit Editor bridge uses only verified Preview, with authenticated cookie, w
  const lan=req({path,headers:{...headers,host:'192.168.1.10:2000'}});lan.socket.remoteAddress='192.168.1.20';
  assert.equal((await run(lan,blocked,{target:kitOrigin,lanEnabled:true,lanHosts:['192.168.1.10']})).status,403);
  assert.equal(deniedCalls,0);
-}));
+});
 
 test('shared proxy response caps are exact, including query-bearing ordinary routes',async()=>{
  for(const [path,cap] of [
