@@ -431,6 +431,7 @@
     "tests/player-portrait-v42-cutover.test.mjs": "site-node",
     "tests/player-portrait-v42-family.test.mjs": "site-node",
     "tests/player-portrait-v42-preparation.test.mjs": "site-node",
+    "tests/player-portrait-v43-diversity.test.mjs": "site-node",
     "tests/player-safe-return-browser.mjs": "browser",
     "tests/player-season-statistics.test.mjs": "site-node",
     "tests/player-stats-view.test.mjs": "site-node",
