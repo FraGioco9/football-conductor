@@ -40,7 +40,9 @@ export function renderKitsShell(html) {
           </div>`;
   html = html.slice(0, begin) + body + html.slice(end);
   html = html.replace('<title>Admin Contracts — Football Conductor</title>', `<title>${t('title')} — Football Conductor</title>`)
-    .replace('<h1 id="admin-title" class="app-page-title">Contracts</h1>', `<h1 id="admin-title" class="app-page-title">${t('title')}</h1>`);
+    .replace('class="app-view app-admin-view"', 'class="app-view app-admin-view app-kit-editor-view"')
+    .replace('<h1 id="admin-title" class="app-page-title">Contracts</h1>', `<h1 id="admin-title" class="app-page-title">${t('title')}</h1>`)
+    .replace(/\n\s*<a class="app-link app-link-secondary admin-back"[^>]*data-admin-back[^>]*>[\s\S]*?<\/a>/, '');
   for (const src of ['players-nationality-tooltip.js', 'market-value-format.js', 'admin-contracts.js']) html = html.replace(`  <script src="/assets/${src}" defer></script>\n`, '');
   return html.replace('</head>', `  <link rel="stylesheet" href="/__fc_kit_editor__/editor.css">
   <script type="module" src="/__fc_kit_editor__/editor.mjs"></script>

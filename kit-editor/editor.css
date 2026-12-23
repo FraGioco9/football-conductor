@@ -1,5 +1,7 @@
 /* Kit Editor: only the layout and the colour swatches. Panels, tabs, buttons and
    dropdowns come from app.css and admin-licenses.css. */
+/* Match the Dashboard header-to-content spacing, not the Admin directory gap. */
+.app-admin-view.app-kit-editor-view{row-gap:16px}
 .app-admin-view [data-admin-kits] [data-kit="slots"]{margin:18px 0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
 .app-admin-view [data-admin-kits] [data-kit="slots"] .app-competition-tab{width:100%;min-width:0;max-width:none;min-height:var(--fc-control-height-regular)}
 .app-admin-view [data-admin-kits] button:disabled{opacity:.55;cursor:default}

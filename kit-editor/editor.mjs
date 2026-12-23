@@ -202,7 +202,17 @@ function pickerOptions() {
   fill($('competition'), patchChoices(club, competitions), patch, id => competitions.find(c => c.id === id)?.name ?? t('noPatch'));
   for (const name of ['country', 'club', 'player', 'competition']) { if (working) $(name).disabled = true; pickers[name](); }
 }
+// The shared app shell falls back to Dashboard for unregistered DEV-only paths.
+// Keep the Kit Editor's own title authoritative without touching public routes.
+function updatePageTitle() {
+  if (!root.isConnected || location.pathname !== '/dev/kit-editor') return;
+  const title = t('title') + ' — Football Conductor';
+  if (document.title !== title) document.title = title;
+  const heading = host.querySelector('#admin-title');
+  if (heading && heading.textContent !== t('title')) heading.textContent = t('title');
+}
 function translatePage() {
+  updatePageTitle();
   for (const node of root.querySelectorAll('[data-kit-copy]')) node.textContent = t(node.dataset.kitCopy);
   for (const node of root.querySelectorAll('[data-kit-aria]')) node.setAttribute('aria-label', t(node.dataset.kitAria));
   for (const b of $('slots').children) b.textContent = t(b.dataset.slot);
@@ -307,4 +317,5 @@ addEventListener('beforeunload', event => { if (state?.dirty()) event.preventDef
 addEventListener('pagehide', () => { opening++; });
 addEventListener('pageshow', event => { if (event.persisted) start(); });
 new MutationObserver(translatePage).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+new MutationObserver(updatePageTitle).observe(document.querySelector('title'), { childList: true, characterData: true, subtree: true });
 host.hidden = false; translatePage(); start();

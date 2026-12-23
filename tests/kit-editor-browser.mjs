@@ -62,13 +62,27 @@ async function checkPages(browser,origin){
  {
   const {context,page,api}=await open(),kit=name=>page.locator(`[data-kit="${name}"]`),save=kit('save');
   await kitReady(page);
+  assert.equal(await page.locator('#admin-title').innerText(),'Kit Editor');
+  assert.equal(await page.locator('[data-admin-back]').count(),0);
+  assert.equal(await page.title(),'Kit Editor — Football Conductor');
+  // Shared language/view rendering must not rename this local-only page Dashboard.
+  await page.evaluate(()=>window.fcAppRenderLanguage());
+  await page.waitForFunction(()=>document.title==='Kit Editor — Football Conductor');
   const titleGap=await page.evaluate(()=>{
-   const view=document.querySelector('.app-admin-view');
-   const heading=view.querySelector('.admin-page-heading').getBoundingClientRect();
-   const pickers=view.querySelector('.kit-pickers').getBoundingClientRect();
-   return {actual:pickers.top-heading.bottom,expected:parseFloat(getComputedStyle(view).rowGap)};
+   const heading=document.querySelector('.admin-page-heading').getBoundingClientRect();
+   const pickers=document.querySelector('.kit-pickers').getBoundingClientRect();
+   return pickers.top-heading.bottom;
   });
-  assert.ok(Math.abs(titleGap.actual-titleGap.expected)<=1,'Kit Editor uses the standard page section gap: '+JSON.stringify(titleGap));
+  const dashboard=await context.newPage();
+  let dashboardGap;
+  try{
+   await dashboard.route('**/api/**',route=>route.fulfill({status:503,contentType:'application/json',body:'{}'}));
+   await dashboard.goto(origin+'/dashboard');
+   await dashboard.locator('.fc-dash-statusbar').waitFor({state:'visible'});
+   dashboardGap=await dashboard.evaluate(()=>document.querySelector('.fc-dash-statusbar').getBoundingClientRect().top-document.querySelector('.fc-dash-page-header').getBoundingClientRect().bottom);
+  }finally{await dashboard.close()}
+  assert.ok(Math.abs(titleGap-dashboardGap)<=1,'Kit Editor title gap matches Dashboard: '+JSON.stringify({titleGap,dashboardGap}));
+  assert.ok(Math.abs(titleGap-16)<=1,'Expected Dashboard gap of 16px');
   const selected=()=>page.evaluate(()=>document.querySelector('[data-kit="club"]').value);
   assert.equal(await page.locator('[data-kit-dev-link][aria-current="page"]').innerText(),'Kit Editor');
   assert.equal(await page.locator('[aria-labelledby="me-nav-development"] [data-kit-dev-link]').count(),1,'Kit Editor sits in the Development group');
