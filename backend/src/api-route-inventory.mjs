@@ -20,6 +20,7 @@ export const ADMIN_ROUTE_METHODS=Object.freeze({
   "/api/admin/players/preview": "POST",
   "/api/admin/players/draft": "POST",
   "/api/admin/players/commit": "POST",
+  "/api/admin/players/photo": "POST",
   "/api/admin/contracts": "GET",
   "/api/admin/contracts/preview": "POST",
   "/api/admin/contracts/sign": "POST",
@@ -531,6 +532,13 @@ export const API_ROUTE_INVENTORY=Object.freeze([
   {
     "path": "/api/admin/players/draft",
     "example": "/api/admin/players/draft",
+    "method": "POST",
+    "access": "admin",
+    "query": "none"
+  },
+  {
+    "path": "/api/admin/players/photo",
+    "example": "/api/admin/players/photo",
     "method": "POST",
     "access": "admin",
     "query": "none"

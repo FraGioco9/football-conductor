@@ -47,9 +47,10 @@ import {approveSeasonTwoSnapshot} from './season-two-approval-command.ts';
 function ccEconomyRead(project:(data:unknown)=>unknown,data:unknown){
  try{return project(data)}catch{throw new ApiError(503,'admin_inspection_unavailable')}
 }
-export interface AdminEnv extends SupportAdminEnv {DB?:unknown;PLAYER_MODE?:string;PLAYER_ORIGIN?:string;PLAYER_TRUSTED_SOURCE?:string}
+export interface AdminEnv extends SupportAdminEnv,PortraitRequestEnv {DB?:unknown;PLAYER_MODE?:string;PLAYER_ORIGIN?:string;PLAYER_TRUSTED_SOURCE?:string}
 const json=(status:number,body:unknown,extra:Record<string,string>={})=>httpJson('account',status,body,extra);
 import {sessionInboxCount} from './inbox.ts';
+import {requestPlayerPortrait,type PortraitRequestEnv} from './player-portrait-request.ts';
 import {readKitClubs,readClubKits,saveClubKits} from './club-kits.ts';
 import {ADMIN_ROUTE_METHODS,staticRouteMethod,requiresGenericAdminQueryGuard} from './api-route-inventory.mjs';
 // R1 is a fixed source-only rollback floor. No request or environment can unfreeze it.
@@ -227,6 +228,7 @@ export async function handleAdmin(request:Request,env:AdminEnv,devOperator?:DevO
   // Player previews and explicit approvals have their own strict contracts; an
   // ordinary Admin calendar idempotency key is not accepted as authorization.
   if(path==='/api/admin/players/preview')return json(200,projectCcDraft(await previewPlayerGeneration(db,session,await readJsonBody(request),now)));
+  if(path==='/api/admin/players/photo')return json(200,await requestPlayerPortrait(db,env,await readJsonBody(request)));
   if(path==='/api/admin/players/commit')return json(200,await commitPlayerGeneration(db,session,await readJsonBody(request),now));
   if(path==='/api/admin/club-licenses'&&request.method==='POST'){
    if(url.search)throw new ApiError(422,'invalid_club_license');

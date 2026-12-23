@@ -1,0 +1,96 @@
+import {afterEach,beforeAll,beforeEach,it,expect,vi} from 'vitest';
+import {env} from 'cloudflare:workers';
+import {applyD1Migrations} from 'cloudflare:test';
+import {clearTestWorld} from './fixtures/test-world.ts';
+import {seedUnifiedAdminHttp} from './fixtures/unified-admin-http.ts';
+import {handleAdmin} from '../src/http-admin.ts';
+import {buildFamilyV42PortraitSnapshotForPlayer} from '../src/player-portrait-family-v42.mjs';
+import {resolveCatalogueNameOrigins} from '../src/player-portrait-name-origins.mjs';
+import type {Database} from '../src/database.ts';
+
+const db=(env as any).DB as Database;
+const origin='http://app.localhost:2000',actor='photo-request-admin',email='photo-request@example.invalid',token='c'.repeat(64);
+const key='synthetic-photo-key',now=Math.floor(Date.now()/1000);
+const service={DB:db,PLAYER_MODE:'local',PLAYER_ORIGIN:origin,PORTRAIT_REQUEST_KEY:key};
+let csrf='';
+async function req(path:string,payload:unknown,overrides:Record<string,unknown>={}){
+ return handleAdmin(new Request(origin+'/api/admin/players'+path,{method:'POST',
+  headers:{Cookie:'fc_player_local='+token,Origin:origin,'Content-Type':'application/json','X-CSRF-Token':csrf},body:JSON.stringify(payload)}),{...service,...overrides});
+}
+async function player(id=7):Promise<number>{
+ const {generation}=(await db.prepare('SELECT generation FROM world_state WHERE id=1').first<{generation:number}>())!;
+ const account=(await db.prepare('SELECT id FROM player_accounts').first<{id:string}>())!.id;
+ const batch='00000000-0000-4000-8000-000000000076';
+ const source={id,age:18,initial_age:18,retirement_age:39,first_name:'Marco',last_name:'Rossi',name:'Marco Rossi',career_status:'active',
+  nationality:'ITA',secondary_nationality:null,height_cm:183,preferred_foot:'right',primary_position:'ST',secondary_positions:[],
+  birthplace:{country:'ITA'},attributes:{strength:75,speed:64,agility:71,stamina:80}};
+ const snapshot=await buildFamilyV42PortraitSnapshotForPlayer({...source,name_origins:resolveCatalogueNameOrigins(source)} as any,2);
+ await db.prepare(`INSERT INTO player_generation_drafts(id,world_generation,season_number,account_id,options_json,candidates_json,count,seed,status,created_at,expires_at,committed_at)
+  VALUES(?,?,0,?,'{}','[]',1,'s','committed',1,2,1)`).bind(batch,generation,account).run();
+ await db.prepare('INSERT INTO generated_players(id,batch_id,world_generation,entry_season,payload_json,created_at) VALUES(?,?,?,0,?,1)')
+  .bind(id,batch,generation,JSON.stringify(source)).run();
+ await db.prepare(`INSERT INTO player_portrait_profiles(player_id,schema_version,prompt_version,snapshot_json,status,asset_key,created_at)
+  VALUES(?,'player-portraits-v5','player-portrait-v4.2',?,'pending',NULL,1)`).bind(id,JSON.stringify(snapshot)).run();
+ return id;
+}
+const profiles=async()=>(await db.prepare('SELECT * FROM player_portrait_profiles').all<any>()).results;
+function queue(status:number,body:unknown){
+ const mock=vi.fn(async(_url:string,_init:RequestInit)=>Response.json(body,{status}));
+ vi.stubGlobal('fetch',mock);return mock;
+}
+beforeAll(async()=>{await applyD1Migrations(db,(env as any).TEST_MIGRATIONS)});
+beforeEach(async()=>{
+ await clearTestWorld(db);
+ await db.prepare('INSERT INTO admin_accounts(id,email_normalized,password_verifier,created_at) VALUES(?,?,?,?)')
+  .bind(actor,email,'test-no-real-login',now-100).run();
+ ({csrf}=await seedUnifiedAdminHttp(db,actor,email,now,token));
+});
+afterEach(()=>vi.unstubAllGlobals());
+
+it('sends the stored appearance once and leaves D1 untouched',async()=>{
+ const playerId=await player(),before=await profiles();
+ const fetched=queue(202,{delivered:true});
+ const response=await req('/photo',{playerId});
+ expect(response.status).toBe(200);
+ const text=await response.text();
+ expect(JSON.parse(text)).toEqual({playerId,state:'sent'});
+ expect(text).not.toContain(key);
+ expect(fetched).toHaveBeenCalledTimes(1);
+ const [url,init]=fetched.mock.calls[0]!;
+ expect(url).toMatch(/^https:\/\//);
+ expect((init.headers as any).Authorization).toBe('Bearer '+key);
+ const sent=JSON.parse(String(init.body));
+ expect(Object.keys(sent).sort()).toEqual(['appearance_fingerprint','image_prompt','player_id']);
+ expect(sent.player_id).toBe(playerId);
+ expect(sent.appearance_fingerprint).toBe(JSON.parse(before[0].snapshot_json).appearance_fingerprint);
+ expect(sent.image_prompt).toMatch(/exactly 3:4/);
+ expect(sent.image_prompt.length).toBeLessThanOrEqual(12000);
+ expect(await profiles()).toEqual(before);
+});
+
+it('reports every queue outcome without retrying',async()=>{
+ const playerId=await player();
+ for(const [status,body,expected,result] of [
+  [200,{delivered:false},200,{playerId,state:'not_listening'}],
+  [409,{error:'photo_in_progress'},200,{playerId,state:'in_progress'}],
+  [401,{error:'unauthorized'},503,{error:{code:'portrait_request_unavailable'}}],
+  [302,{},503,{error:{code:'portrait_request_unavailable'}}]
+ ] as const){
+  const fetched=queue(status,body),response=await req('/photo',{playerId});
+  expect(response.status).toBe(expected);
+  expect(await response.json()).toMatchObject(result);
+  expect(fetched).toHaveBeenCalledTimes(1);
+ }
+});
+
+it('refuses invalid, unknown, unconfigured and Production requests before any outbound call',async()=>{
+ const fetched=queue(202,{delivered:true});
+ for(const body of [{},{playerId:'1'},{playerId:0},{playerId:1.5},{playerId:1,extra:true},[1]])
+  expect((await req('/photo',body)).status).toBe(400);
+ expect((await req('/photo',{playerId:999999})).status).toBe(404);
+ const missing=await req('/photo',{playerId:1},{PORTRAIT_REQUEST_KEY:undefined});
+ expect(missing.status).toBe(503);
+ expect(await missing.json()).toMatchObject({error:{code:'portrait_request_not_configured'}});
+ expect((await req('/photo',{playerId:1},{PLAYER_MODE:'production'})).status).toBeGreaterThanOrEqual(400);
+ expect(fetched).not.toHaveBeenCalled();
+});
