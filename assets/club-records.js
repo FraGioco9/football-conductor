@@ -41,7 +41,7 @@
   const rank=best('rank',leagues.filter(s=>Number(s.league.competitionId.split('-')[1])===tier)
    .map(s=>({value:s.league.position,division:s.league.competitionId,season:s.season})),true);
   const matchesComplete=rows.every(s=>Array.isArray(s.matches));
-  const wins=matchesComplete?rows.flatMap(s=>s.matches.filter(m=>m.scored>m.conceded)
+  const wins=matchesComplete?rows.flatMap(s=>[...s.matches].reverse().filter(m=>m.scored>m.conceded)
    .map(m=>({...m,value:m.scored-m.conceded,season:s.season}))):[];
   const records=career?[rank,best('largest',wins),total('played','played'),total('totalWins','wins'),
    total('totalGoals','goals'),total('totalClean','clean')]:
@@ -113,7 +113,7 @@
   const historyHref=season=>selected.base+'/history#club-history-season-'+season;
   const playerStatsHref=(id,season)=>'/players/'+id+'?view=stats'+(season?'#player-stats-season-'+season:'');
   const standingsHref=source=>'/competitions/'+source.division.toLowerCase()+'/standings?season='+source.season;
-  function context(source,showSeason=true){
+  function context(source){
    const details=[];
    if(source.id)details.push('<a href="/players/'+Number(source.id)+'">'+escape(source.name||'#'+source.id)+'</a>');
    if(source.division)details.push('<a class="app-world-standing-club-link" href="'+standingsHref(source)+'">'+
@@ -125,14 +125,14 @@
     const identity=/^(IT|ENG|ES|DE|FR|PT|NL|BR)-([1-9]|[1-3][0-9]|40)$/.exec(source.opponent);
     details.push(prefix+(identity?'<a class="app-world-standing-club-link" href="/clubs/'+identity[1].toLowerCase()+'/'+identity[2]+'/overview">'+name+'</a>':name));
    }
-   if(showSeason&&Number.isSafeInteger(source.season)&&source.season>0)
+   if(Number.isSafeInteger(source.season)&&source.season>0)
     details.push('<a class="app-world-standing-club-link app-history-season app-records-season-link" href="'+historyHref(source.season)+'">'+
      escape(w.season+' '+source.season)+'</a>');
    return details.join(' · ');
   }
   function matchScore(match){
    const score=match.scored+'–'+match.conceded;
-   return Number.isSafeInteger(match.matchId)&&match.matchId>0?
+   return /^(?:[1-9]\d*)$/.test(String(match.matchId))&&Number.isSafeInteger(Number(match.matchId))?
     '<a class="app-world-standing-club-link" href="/matches/'+match.matchId+'">'+score+'</a>':score;
   }
   const bar='<span class="app-skeleton-bar" aria-hidden="true"></span>';
@@ -141,7 +141,6 @@
    '<span>'+label('season')+' 1</span>'+bar+'</span>';
   function card({key,value,sources},position){
    // Only the latest occurrence belongs in the card; older evidence stays in history.
-   sources=sources.filter(source=>source.season===sources[0]?.season);
    const first=sources[0];
    let amount='—';
    if(loading)amount='<span class="app-skeleton-bar"></span>';
@@ -150,11 +149,9 @@
     else if(key==='largest')amount=matchScore(first);
     else amount=escape(key==='gd'&&value>0?'+'+value:value);
    }
-   const more=sources.length>1?'<details class="club-record-ties"><summary aria-label="'+escape(w.details)+'">+'+(sources.length-1)+'</summary>'+
-    sources.slice(1).map(s=>'<div>'+(key==='largest'?matchScore(s)+' · ':'')+context(s,false)+'</div>').join('')+'</details>':'';
    return '<article class="app-competition-stat-card"><h5 class="app-competition-stat-label">'+label(key)+'</h5>'+
     '<strong class="app-competition-stat-value">'+amount+'</strong>'+(loading?
-     '<div class="club-records-sources" data-record-placeholder="'+(position<2?'both':'season')+'">'+(position<2?'<span class="club-record-context-placeholder" aria-hidden="true">'+bar+'</span>':'')+seasonPlaceholder()+'</div>':first?'<div class="club-records-sources"><span>'+context(first)+'</span>'+more+'</div>':
+     '<div class="club-records-sources" data-record-placeholder="'+(position<2?'both':'season')+'">'+(position<2?'<span class="club-record-context-placeholder" aria-hidden="true">'+bar+'</span>':'')+seasonPlaceholder()+'</div>':first?'<div class="club-records-sources"><span>'+context(first)+'</span></div>':
     '')+'</article>';
   }
   function playerCard({key,value,sources}){

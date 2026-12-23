@@ -1419,3 +1419,12 @@ test("DEV server keeps answering while the Debug match dataset is first built",a
 test("standalone DEV cannot silently serve synthetic simulation without a database",async()=>{
  await withServer(async get=>{assert.equal((await get(dataName)).status,404);});
 });
+
+test('DEBUG-WIDGET-COVERAGE-01: all protected sporting routes initialize common Debug Settings',()=>{
+ const selectors=client.split('\n');
+ const declarations=[selectors.find(l=>l.startsWith('const DETAIL =')), ...selectors.slice(selectors.findIndex(l=>l.startsWith('const validPath =')),selectors.findIndex(l=>l.startsWith('let activePreview='))), ...selectors.slice(selectors.findIndex(l=>l.startsWith('const sharedPath=')),selectors.findIndex(l=>l.startsWith('if(validPath||indexPath||clubPath||sharedPath)')))].join('\n');
+ for(const pathname of ['/dashboard','/settings','/calendar','/history','/clubs','/players','/matches','/matches/42','/players/42','/competitions',...['overview','roster','fixtures','records','history'].map(view=>'/clubs/it/17/'+view),...['standings','postseason','fixtures','stats','history','rules','awards','rewards'].flatMap(view=>['/competitions/it-1/'+view,'/competitions/int-1/'+view])]){
+  assert.equal(runInNewContext(declarations+';Boolean(validPath||indexPath||clubPath||sharedPath)',{location:{pathname}}),true,pathname);
+ }
+ for(const pathname of ['/','/clubs/it/17/training','/admin/players/preview/player'])assert.equal(runInNewContext(declarations+';Boolean(validPath||indexPath||clubPath||sharedPath)',{location:{pathname}}),false,pathname);
+});

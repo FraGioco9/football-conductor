@@ -125,7 +125,7 @@ async function resetPreview(){
  window.dispatchEvent(new CustomEvent("fc:dev-world-day-change",{detail:{day:1,season:0}}));
  return ok;
 }
-const DETAIL = /^\/competitions\/((?:it|eng|es|de|fr|pt|nl|br)-[12])(?:\/(?:overview|standings|postseason|fixtures|stats|history|rules|awards|teams|index\.html)?)?$/;
+const DETAIL = /^\/competitions\/((?:it|eng|es|de|fr|pt|nl|br)-[12])(?:\/(?:overview|standings|postseason|fixtures|stats|history|rules|awards|rewards|teams|index\.html)?)?$/;
 const LANG = {
   en: { round: "Matchday", dateUnknown: "Date TBD",
     home: "Home", away: "Away", W: "Win", D: "Draw", L: "Loss",
@@ -149,10 +149,10 @@ const LANG = {
     recent: "ultima partita" }
 };
 const validPath = location.pathname.match(DETAIL);
-const clubPath=/^\/clubs\/(?:it|eng|es|de|fr|pt|nl|br)\/(?:[1-9]|[1-3][0-9]|40)\/(?:overview|roster|fixtures|stats|history)$/.test(location.pathname);
+const clubPath=/^\/clubs\/(?:it|eng|es|de|fr|pt|nl|br)\/(?:[1-9]|[1-3][0-9]|40)\/(?:overview|roster|fixtures|records|stats|history)$/.test(location.pathname);
 // Index and cup routes use global Debug controls without domestic simulation.
 const historyPath=/^\/history(?:\/(?:index\.html)?)?$/.test(location.pathname);
-const indexPath=historyPath||/^\/competitions(?:\/(?:index\.html)?)?$/.test(location.pathname)||/^\/competitions\/(?:int-1|int-2)(?:\/(?:standings|postseason|fixtures|stats|history|rules|awards|index\.html)?)?$/.test(location.pathname);
+const indexPath=historyPath||/^\/competitions(?:\/(?:index\.html)?)?$/.test(location.pathname)||/^\/competitions\/(?:int-1|int-2)(?:\/(?:standings|postseason|fixtures|stats|history|rules|awards|rewards|index\.html)?)?$/.test(location.pathname);
 let activePreview=null;
 let previewState="OFF";
 let widgetRoot;
@@ -614,7 +614,7 @@ if(cupPath){
 
 const localProgressionDebug=window.fcDevPreviewMode===true&&window.fcDevPlayerProgression===true;
 const sharedPath=/^\/(?:dashboard|settings|calendar|clubs|players|matches)(?:\/index\.html|\/)?$/.test(location.pathname)||
- /^\/matches\/[1-9]\d*\/?$/.test(location.pathname)||(localProgressionDebug&&/^\/players\/[1-9]\d*\/?$/.test(location.pathname));
+ /^\/(?:matches|players)\/[1-9]\d*\/?$/.test(location.pathname);
 if(validPath||indexPath||clubPath||sharedPath){
  if(debugSeason===0){try{sessionStorage.removeItem(FLAG)}catch{}}
  if(clubPath&&debugEnabled()&&debugSeason>0){try{sessionStorage.setItem(FLAG,'on')}catch{}window.dispatchEvent(new Event('fc:fictional-standings-change'))}

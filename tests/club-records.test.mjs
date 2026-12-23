@@ -241,3 +241,20 @@ test('Club Records period switches are local and do not write URL history',()=>{
  assert.equal(get(broken.players,'playerGoals').sources[0].season,12);
  assert.equal(get(records.select([],'season').records,'goals').value,null);
  });
+
+test('RECORDS-LATEST-01: biggest win renders only the most recent equal-margin match, including within a season',()=>{
+ const s1={...first,season:1,matches:[{matchId:101,scored:5,conceded:0,opponent:'IT-2'}]};
+ const s3={...first,season:3,matches:[{matchId:301,scored:5,conceded:0,opponent:'IT-2'},{matchId:'302',scored:6,conceded:1,opponent:'IT-3'}]};
+ const s5={...first,season:5,matches:[{matchId:501,scored:4,conceded:0,opponent:'IT-4'}]};
+ const seasons=[s5,s1,s3];
+ const result=get(records.select(seasons,'verified').records,'largest');
+ assert.equal(result.value,5);assert.deepEqual(result.sources.map(m=>m.matchId),['302',301,101]);
+ const markup=render({recordPeriod:'verified',historySnapshot:{...snapshot,world:{seasonNumber:5},seasons}});
+ const card=markup.split('<article ').find(part=>part.includes('data-record-label="largest"'));
+ assert.match(card,/href="\/matches\/302">6–1<\/a>/);
+ assert.match(card,/>Season 3<\/a>/);
+ assert.doesNotMatch(card,/href="\/matches\/(?:101|301|501)"|club-record-ties|>Season (?:1|5)<\/a>/);
+ const newRecord={...s5,matches:[{...s5.matches[0],scored:7}]};
+ assert.equal(get(records.select([s1,s3,newRecord],'verified').records,'largest').sources[0].matchId,501);
+ assert.deepEqual(s3.matches.map(m=>m.matchId),[301,'302']);
+});
