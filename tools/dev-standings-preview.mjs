@@ -516,7 +516,7 @@ export function createPreviewServer({ root = ROOT, subdomains = false, devPrevie
       if(devPreview&&['matches/_shared/index.html','matches/index.html'].includes(publicRequestFile(raw)))
         body=Buffer.from(body.toString('utf8').replace('</head>',DEBUG_MODE_BOOTSTRAP+DEBUG_SEASON_BOOTSTRAP+DEBUG_MATCH_BOOTSTRAP+
           '<script type="module" src="/__fc_dev__/debug-settings.mjs"></script>\n</head>'),'utf8');
-      if(devPreview&&['dashboard/index.html','settings/index.html','clubs/index.html','players/index.html','competitions/index.html'].includes(publicRequestFile(raw)))body=Buffer.from(body.toString('utf8').replace('</head>',DEBUG_MODE_BOOTSTRAP+'<script type="module" src="/__fc_dev__/debug-settings.mjs"></script>\n</head>'),'utf8');
+      if(devPreview&&(['dashboard/index.html','settings/index.html','clubs/index.html','players/index.html','competitions/index.html','transfers/index.html','inbox/index.html','account/index.html','profile/_shared/index.html'].includes(publicRequestFile(raw))||(/^admin\/(?:[^/]+\/)*index\.html$/.test(publicRequestFile(raw)||'')&&publicRequestFile(raw)!=='admin/players/preview/player/index.html')))body=Buffer.from(body.toString('utf8').replace('</head>',DEBUG_MODE_BOOTSTRAP+'<script type="module" src="/__fc_dev__/debug-settings.mjs"></script>\n</head>'),'utf8');
       // The local Training fixture is an isolated browser transport, not a
       // private API override. Public/hosted Preview keep the original shell.
       const privateTraining= parseRoute(raw)?.kind==='club-training'||raw==='/clubs/_training/index.html';

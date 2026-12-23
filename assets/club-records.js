@@ -19,7 +19,7 @@
   const eligible=rows.filter(r=>Number.isSafeInteger(r.value));
   if(!eligible.length)return {key,value:null,sources:[]};
   const value=(min?Math.min:Math.max)(...eligible.map(r=>r.value));
-  return {key,value,sources:eligible.filter(r=>r.value===value)};
+  return {key,value,sources:eligible.filter(r=>r.value===value).sort((a,b)=>(b.season??0)-(a.season??0))};
  }
  function select(seasons,scope){
   const career=scope==='verified';
@@ -41,7 +41,7 @@
   const rank=best('rank',leagues.filter(s=>Number(s.league.competitionId.split('-')[1])===tier)
    .map(s=>({value:s.league.position,division:s.league.competitionId,season:s.season})),true);
   const matchesComplete=rows.every(s=>Array.isArray(s.matches));
-  const wins=matchesComplete?rows.flatMap(s=>s.matches.filter(m=>m.scored>m.conceded)
+  const wins=matchesComplete?rows.flatMap(s=>[...s.matches].reverse().filter(m=>m.scored>m.conceded)
    .map(m=>({...m,value:m.scored-m.conceded,season:s.season}))):[];
   const records=career?[rank,best('largest',wins),total('played','played'),total('totalWins','wins'),
    total('totalGoals','goals'),total('totalClean','clean')]:
@@ -91,7 +91,7 @@
   const debug=historySnapshot?.source==='dev'&&historySnapshot.provenance?.kind==='fictional'&&historySnapshot.provenance?.sourceRef==='dev-fictional-preview'&&historySnapshot.provenance?.approved===false;
   const valid=(historySnapshot?.source==='authoritative'||debug)&&historySnapshot.clubKey===clubKey&&
    ['complete','empty'].includes(historySnapshot.coverage)&&Array.isArray(historySnapshot.seasons)&&
-   (debug?Number.isInteger(historySnapshot.currentSeason)&&historySnapshot.currentSeason<=6:Number.isInteger(historySnapshot.world?.seasonNumber)&&historySnapshot.world.seasonNumber<=2);
+   (debug?Number.isInteger(historySnapshot.currentSeason)&&historySnapshot.currentSeason<=6:Number.isSafeInteger(historySnapshot.world?.seasonNumber)&&historySnapshot.world.seasonNumber>=0);
   const unavailable=historySnapshot?.source==='unavailable'||historySnapshot?.source==='dev'&&!debug;
   const label=key=>'<span data-record-label="'+key+'">'+escape(w[key])+'</span>';
   const loading=!valid&&!unavailable;
@@ -132,7 +132,7 @@
   }
   function matchScore(match){
    const score=match.scored+'–'+match.conceded;
-   return Number.isSafeInteger(match.matchId)&&match.matchId>0?
+   return /^(?:[1-9]\d*)$/.test(String(match.matchId))&&Number.isSafeInteger(Number(match.matchId))?
     '<a class="app-world-standing-club-link" href="/matches/'+match.matchId+'">'+score+'</a>':score;
   }
   const bar='<span class="app-skeleton-bar" aria-hidden="true"></span>';
@@ -140,6 +140,7 @@
    (player?' data-record-placeholder="season"':'')+' aria-hidden="true">'+
    '<span>'+label('season')+' 1</span>'+bar+'</span>';
   function card({key,value,sources},position){
+   // Only the latest occurrence belongs in the card; older evidence stays in history.
    const first=sources[0];
    let amount='—';
    if(loading)amount='<span class="app-skeleton-bar"></span>';
@@ -148,16 +149,14 @@
     else if(key==='largest')amount=matchScore(first);
     else amount=escape(key==='gd'&&value>0?'+'+value:value);
    }
-   const more=sources.length>1?'<details class="club-record-ties"><summary aria-label="'+escape(w.details)+'">+'+(sources.length-1)+'</summary>'+
-    sources.slice(1).map(s=>'<div>'+(key==='largest'?matchScore(s)+' · ':'')+context(s)+'</div>').join('')+'</details>':'';
    return '<article class="app-competition-stat-card"><h5 class="app-competition-stat-label">'+label(key)+'</h5>'+
     '<strong class="app-competition-stat-value">'+amount+'</strong>'+(loading?
-     '<div class="club-records-sources" data-record-placeholder="'+(position<2?'both':'season')+'">'+(position<2?'<span class="club-record-context-placeholder" aria-hidden="true">'+bar+'</span>':'')+seasonPlaceholder()+'</div>':first?'<div class="club-records-sources"><span>'+context(first)+'</span>'+more+'</div>':
+     '<div class="club-records-sources" data-record-placeholder="'+(position<2?'both':'season')+'">'+(position<2?'<span class="club-record-context-placeholder" aria-hidden="true">'+bar+'</span>':'')+seasonPlaceholder()+'</div>':first?'<div class="club-records-sources"><span>'+context(first)+'</span></div>':
     '')+'</article>';
   }
   function playerCard({key,value,sources}){
    const holders=playerHolders(sources,clubKey),first=holders[0];
-   const count=first?(holders.length>1?holders.length-1:scope==='season'?first.clubs.length-1:0):0;
+   const count=first?holders.length-1:0;
    const extra=count?'<button type="button" class="app-history-player-detail" aria-haspopup="dialog" data-club-record-detail="'+key+
     '" aria-label="'+escape(w.details)+' (+'+count+')">+'+count+'</button>':'';
    const name=first?'<a class="app-history-player-name app-world-standing-club-link" href="/players/'+first.id+(scope==='verified'||debug?'?view=stats':'')+'">'+escape(first.name)+'</a>':'';
