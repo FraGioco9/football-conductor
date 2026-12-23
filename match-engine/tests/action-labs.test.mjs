@@ -7,6 +7,7 @@ import * as rapier from '@dimforge/rapier3d-deterministic-compat';
 import {initializeRapier,BALL_RADIUS} from '../src/core.mjs';
 import {BALL_TOUCH_CLAIM_TICKS,BALL_TOUCH_SETTLE_TICKS} from '../src/canonical-action-recorder.mjs';
 import {nativeObservedActionAllowed} from '../src/native-fundamental-mask.mjs';
+import {DIRECTED_STRIKE_SPACING_TICKS} from '../src/native-open-carry-cycle.mjs';
 import {nativeReferenceCarryKinematics} from '../src/solo-carry-phases.mjs';
 import {createNativeCarryContactObserver} from '../src/native-carry-contact-events.mjs';
 import {accumulateExplicitCarryMovement,CARRY_MOVEMENT_LABS,carryMovementLabIntent,carryTurnLabIntent,CARRY_BRAKE_REQUEST_TICK,carryBrakeLabIntent,CARRY_PACE_LAB_STAGES,carryPaceLabIntent,observeExplicitCarryMovement,createControlledActionLab,resolveInlineActionLabOptions,projectPerformedLabActions,projectCanonicalLabActions,observeSolverCarryTouch,carryRunwayFinished} from '../src/action-labs.mjs';
@@ -829,14 +830,18 @@ test('#893 mirrored real Carry Turn trace keeps native movement/contact provenan
    for(const row of turnSamples)console.log('ME-893 TURN SAMPLE '+JSON.stringify({shotSide,...row}));
    results.push({turnRequests,contactDiagnostic,turnStages});
    const straightIntervals=series(straightStarts).intervals;
-   const turnIntervals=series(contactRows.filter(x=>x.starts.length).map(x=>x.tick)).intervals;
-   const minStraightInterval=Math.min(...straightIntervals);
-   results[results.length-1].cadence={minStraightInterval,minTurnInterval:Math.min(...turnIntervals)};
+   // Chosen touches only: with a close ball the swinging shoe may also brush it
+   // physically, which the solver reports without any touch being selected.
+   const chosenTurnIntervals=series(contactRows.filter(x=>x.applied).map(x=>x.tick)).intervals;
+   results[results.length-1].cadence={minStraightInterval:Math.min(...straightIntervals),minTurnInterval:Math.min(...chosenTurnIntervals)};
 
   }finally{lab.dispose();}
  }
  for(const {turnRequests,contactDiagnostic,turnStages,cadence} of results){
-   assert.ok(cadence.minTurnInterval>=cadence.minStraightInterval,'no repeated Turn contact sooner than the matched straight Carry minimum');
+   // ME01-F step 3 (#1112): a turn needs touches at least as close as a straight
+   // run, so only the engine's own spacing bounds them.
+   assert.ok(cadence.minTurnInterval>=DIRECTED_STRIKE_SPACING_TICKS,'no chosen Turn touch sooner than the shared directed spacing');
+   assert.ok(cadence.minStraightInterval>=DIRECTED_STRIKE_SPACING_TICKS,'no straight touch sooner than the shared spacing');
    assert.ok(turnRequests>0,'direction requests reached native movement');
    assert.equal(contactDiagnostic.samples,300);
    assert.deepEqual(turnStages.map(s=>s.ticks),[180,120]);

@@ -350,7 +350,7 @@ export function planNativeCarryTouch({attacker=null,attackingSide,defender=null,
     [attacker.x,attacker.y,attacker.vx,attacker.vy].every(Number.isFinite)){
   const unit={x:dir*Math.cos(angle),y:Math.sin(angle)};
   const selected=phase??selectNativeOpposedCarryPhase({attacker,ball:b,velocity:v,pressure});
-  const proposal=planNativeCarryPhaseImpulse({phase:selected,player:attacker,attackingSide,ballVelocity:v,ballPosition:b,attackPolarity,playerAttributes,unit,contactShoe});
+  const proposal=planNativeCarryPhaseImpulse({phase:selected,player:attacker,attackingSide,ballVelocity:v,ballPosition:b,attackPolarity,playerAttributes,unit,contactShoe,opposed:true});
   const dx=proposal.impulseNs?.x??0,dy=proposal.impulseNs?.y??0;
   return Object.freeze({version:'me-628-native-carry-geometry-v1',dx,dy,magnitudeNs:Math.hypot(dx,dy),
    desiredVelocity:Object.freeze({x:unit.x*proposal.controlledTargetSpeedMps,y:unit.y*proposal.controlledTargetSpeedMps}),targetY,
@@ -414,7 +414,7 @@ export function planNativeOpposedCarryMotion({player,ball,velocity,opponent,atta
  // ball as open carry. An unpaced full-speed chase hits the ball away.
  const unit={x:attackDirection(player.team,attackPolarity)*Math.cos(angle),y:Math.sin(angle)};
  const configuration=nativeReferenceCarryKinematics(phase,playerAttributes);
- const cycle=planOpenCarryCycle({phase,configuration,player,ball,velocity,unit,previous:previousCycle,witnessTick});
+ const cycle=planOpenCarryCycle({phase,configuration,player,ball,velocity,unit,previous:previousCycle,witnessTick,opposed:true});
  return Object.freeze({phase,configuration,cycle,
   target:nativeCarryPursuitTarget({target:cycle.target,player,ball,unit,team:player.team,polarity:attackPolarity})});
 }
