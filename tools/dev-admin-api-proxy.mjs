@@ -184,7 +184,7 @@ export async function proxyAdminApi(req,res,{target=process.env.FC_ADMIN_API_TAR
  if(!publicRead)headers.host=req.headers.host;
  const body=Buffer.concat(chunks);if((anonymousRead||devMatchPlayers)&&body.length)return reply(res,400,'invalid_request');
  if(shared)return proxySharedNonproduction(req,res,{target,path:raw,body,publicRead:anonymousRead,send});
- const maxResponseBytes=devOperator?DEV_OPERATOR_MAX_BYTES:devMatchPlayers?4*1024*1024:protectedResponseLimit(raw,anonymousRead);
+ const maxResponseBytes=devOperator?DEV_OPERATOR_MAX_BYTES:devMatchPlayers?1024*1024:protectedResponseLimit(raw,anonymousRead);
  if(body.length)headers['content-length']=body.length;
  return new Promise(resolve=>{
   // Internal transport dependency for isolated tests; target admission above is unchanged.

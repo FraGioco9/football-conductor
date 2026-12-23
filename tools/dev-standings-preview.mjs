@@ -284,7 +284,7 @@ async function readDebugSimulationRoster(){
  if(process.env.FC_ADMIN_API_POOL==='dev-preview'||process.env.FC_ADMIN_API_TARGET?.replace(/\/$/,'')!=='http://127.0.0.1:8787')throw Error('DEV database Worker unavailable');
  return new Promise((resolve,reject)=>{
   const req=httpRequest({hostname:'127.0.0.1',port:8787,path:'/api/dev/match-players',method:'GET',timeout:30000,
-   headers:{host:'app.localhost:2000'}},res=>{
+   headers:{host:'app.localhost:2000','X-FC-DEV-Simulation-Roster':'1'}},res=>{
    let size=0;const chunks=[];
    res.on('data',part=>{size+=part.length;if(size>4*1024*1024)req.destroy(Error('DEV roster too large'));else chunks.push(part);});
    res.on('end',()=>{try{if(res.statusCode!==200||!res.complete)throw Error('DEV roster unavailable');resolve(JSON.parse(Buffer.concat(chunks).toString('utf8')));}catch(error){reject(error);}});

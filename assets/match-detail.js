@@ -721,9 +721,7 @@
    const [source,contextModule,theme]=await Promise.all([window.fcDevMatchLoader(),
     import('/assets/match-public-context.mjs'),import('/assets/match-scoreboard-themes.mjs')]);
    if(!active()||!debugMode()||ticket!==debugEpoch)return;
-   const slots=await source.loadDevMatchPlayerSlots();
-   if(!active()||!debugMode()||ticket!==debugEpoch)return;
-   const item=source.projectDebugMatchPlayers(source.readDebugMatch(matchId,source.readDebugMatchProgress(sessionStorage)),slots);
+   const item=source.readDebugMatch(matchId,source.readDebugMatchProgress(sessionStorage));
    if(item===null){
     data=null;clubs=competitions=null;clearDebugPresentation();applyCompetition();
     errorKind=Number(matchId)<=source.DEBUG_MATCH_COUNT?'debug-not-yet':'missing';

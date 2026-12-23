@@ -85,7 +85,7 @@ test('CLUB-01 browser: desktop/mobile, themes, five languages, keyboard, refresh
    if(holdDeferred&&file.endsWith('.js')&&!['assets/theme.js','assets/role-navigation.js'].includes(file))deferredResponses.push(send);else send();
   }catch{res.writeHead(404);res.end()}
  });
- const router=createPreviewServer();let devManifestDelay=0;
+ const router=createPreviewServer({fixtureDatasetForTests:true});let devManifestDelay=0;
  // Build the protected dataset once before the browser waits start; a cold build outlasts them.
  embedCanonicalDebugDataset(readFileSync(join(repositoryRoot,'tools/dev-standings-preview-data.mjs')),repositoryRoot);
  const devServer=createServer((req,res)=>{req.headers.host='127.0.0.1:2000';if(devManifestDelay&&req.url==='/competitions/_shared/manifest.json')setTimeout(()=>router.emit('request',req,res),devManifestDelay);else router.emit('request',req,res)});
@@ -1928,7 +1928,7 @@ test('CLUB-FIXTURES browser: canonical reads, delayed tabs, controls, responsive
    standings:{...raw.data.standings,complete:closed},
    history:closed?{season,archiveHash:'a'.repeat(64),closedAt:1,championClubId:'IT-1'}:null}};
  };
- const router=createPreviewServer({devPreview:false}),devRouter=createPreviewServer();
+ const router=createPreviewServer({devPreview:false}),devRouter=createPreviewServer({fixtureDatasetForTests:true});
  const server=createServer((req,res)=>{
   const path=new URL(req.url,'http://localhost').pathname;
   if(path==='/competitions/_shared/compact.json')compactReads++;

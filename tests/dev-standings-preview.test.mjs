@@ -1392,7 +1392,7 @@ test('DEV cup History settles only after an accepted current fictional source',a
   const empty={hidden:true},panel={...node(),querySelector:selector=>selector==='[data-history-empty]'?empty:null};
   runInNewContext(client.slice(start,end),{location:{pathname:'/competitions/'+id+'/history'},window,
    document:{getElementById:name=>name==='competition-panel-history'?panel:null},historyNode:node,historyLabel:node,clearHistoryPreview:()=>{},
-   devWorldClock:{read:()=>({season,day})},debugEnabled:()=>enabled,fetch:async()=>{fetches++;return {ok:true,json:async()=>({})}},createPreviewCupSeasonData:()=>({provenance:{kind:'fictional'},participants:[],results:[],statistics:{players:[]}}),loadDevMatchPlayerSlots:async()=>null,projectDebugCompetitionPlayers:stats=>stats,queueMicrotask:fn=>pending.push(fn),console});
+   devWorldClock:{read:()=>({season,day})},debugEnabled:()=>enabled,fetch:async()=>{fetches++;return {ok:true,json:async()=>({})}},createPreviewCupSeasonData:()=>({provenance:{kind:'fictional'},participants:[],results:[]}),queueMicrotask:fn=>pending.push(fn),console});
   pending.shift()();await new Promise(resolve=>setImmediate(resolve));
   assert.deepEqual(readiness,[false,true]);assert.equal(fetches,1);assert.equal(empty.hidden,false);
   readiness.length=0;events['fc:competition-route-change']();pending.shift()();await new Promise(resolve=>setImmediate(resolve));assert.deepEqual(readiness,[true]);assert.equal(fetches,1);

@@ -63,7 +63,10 @@ export default {
         if(!['local','preview'].includes(env.PLAYER_MODE??''))throw new ApiError(503,'environment_unavailable');
         const c=await resolveAccountConfiguration(request,env,'environment_unavailable');
         if(request.headers.get('Origin')&&request.headers.get('Origin')!==c.origin)return json(403,{error:{code:'forbidden'}});
-        return json(200,await readDevMatchPlayerSlots(requireDatabase(env.DB)));
+        const simulation=request.headers.get('X-FC-DEV-Simulation-Roster');
+        if(simulation!==null&&(simulation!=='1'||env.PLAYER_MODE!=='local'||c.origin!=='http://app.localhost:2000'||request.headers.has('Origin')))
+          return json(403,{error:{code:'forbidden'}});
+        return json(200,await readDevMatchPlayerSlots(requireDatabase(env.DB),simulation==='1'));
       }catch(error){
         if(error instanceof ApiError&&error.code==='stale_world')return json(409,{error:{code:'stale_world'}});
         return json(503,{error:{code:'roster_unavailable'}});

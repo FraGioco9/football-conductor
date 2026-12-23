@@ -714,11 +714,7 @@
       if(typeof window.fcDevMatchLoader!=='function')throw Error('Debug statistics unavailable');
       const source=await window.fcDevMatchLoader(),progress=source.readDebugMatchProgress(sessionStorage);
       if(window.fcDebugEnabled!==true)throw Error('Debug source changed');
-      const [slots,response]=await Promise.all([source.loadDevMatchPlayerSlots(),fetch('/api/clubs/'+clubKey+'/roster',{credentials:'omit',cache:'no-store',signal})]);
-      if(!response.ok||window.fcDebugEnabled!==true)throw Error('Debug roster unavailable');
-      const roster=await response.json();
-      if(roster.clubKey!==clubKey||!Array.isArray(roster.players))throw Error('Invalid roster');
-      return source.projectDebugClubRosterPlayers(source.readDebugClubRosterStats(clubKey,season===null?progress.season:Number(season),progress),slots,roster.players);
+      return source.readDebugClubRosterStats(clubKey,season===null?progress.season:Number(season),progress);
      })():await (async()=>{
       const response=await fetch('/api/clubs/'+clubKey+'/roster'+suffix,{method:'GET',credentials:'omit',cache:'no-store',redirect:'error',signal,headers:{Accept:'application/json'}});
       if(!response.ok){const error=Error('roster_http_'+response.status);error.status=response.status;throw error;}

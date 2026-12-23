@@ -218,3 +218,20 @@ test('DEV XI snapshot uses actual signed player IDs, no private fields, rejects 
  assert.equal((await call('','GET',{PLAYER_ORIGIN:'https://example.invalid'})).status,503);
  mutateWorld();await assert.rejects(readDevMatchPlayerSlots(db),/stale_world/);
 });
+
+test('DEV simulation snapshot is explicit, local-worker-only and retains real XI attributes',async()=>{
+ const {db}=fixture(25);
+ const env={DB:db,PLAYER_MODE:'local',PLAYER_ORIGIN:'http://app.localhost:2000'} as Env;
+ const path='http://app.localhost:2000/api/dev/match-players';
+ const request=(headers:Record<string,string>,overrides:Partial<Env>={})=>worker.fetch(new Request(path,{headers}),{...env,...overrides});
+ const response=await request({'X-FC-DEV-Simulation-Roster':'1'});
+ assert.equal(response.status,200);
+ const snapshot=await response.json() as {simulationRosterVersion:number;slots:Record<string,Array<{id:number;attributes:Record<string,number>;primary_position:string}>>};
+ assert.equal(snapshot.simulationRosterVersion,1);
+ assert.equal(snapshot.slots['IT-1'].length,11);
+ assert.ok(snapshot.slots['IT-1'].every(p=>p.id>=1&&p.id<=25&&Object.keys(p.attributes).length===20&&p.attributes.speed===1&&p.primary_position==='CM'));
+ assert.doesNotMatch(JSON.stringify(snapshot),/private-seed|development_aptitude|contract_id|batch_id/);
+ assert.equal((await request({'X-FC-DEV-Simulation-Roster':'invalid'})).status,403);
+ assert.equal((await request({'X-FC-DEV-Simulation-Roster':'1',Origin:'http://app.localhost:2000'})).status,403);
+ assert.equal((await request({'X-FC-DEV-Simulation-Roster':'1'},{PLAYER_MODE:'production'})).status,503);
+});

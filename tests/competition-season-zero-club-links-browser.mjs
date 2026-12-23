@@ -5,7 +5,7 @@ import {createPreviewServer} from '../tools/dev-standings-preview.mjs';
 const playwright=await import(process.env.FC_ACCOUNT_PLAYWRIGHT||'playwright');
 const engine=process.env.FC_AUTH_BROWSER||'chromium';
 const browser=await playwright[engine].launch({headless:true,...(process.env.FC_ACCOUNT_CHROME&&engine!=='webkit'?{executablePath:process.env.FC_ACCOUNT_CHROME,args:['--no-sandbox']}: {})});
-const server=createPreviewServer();let checks=0;
+const server=createPreviewServer({fixtureDatasetForTests:true});let checks=0;
 try{
  server.listen(2000,'127.0.0.1');await once(server,'listening');
  for(const width of [1440,390])for(const id of ['it-1','eng-2','int-1','int-2']){
