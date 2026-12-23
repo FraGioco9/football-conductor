@@ -132,8 +132,18 @@ export const PRIZES_B=Object.freeze({
   'int-2':{match:300_000n,band:[25_000_000n,14_800_000n,9_700_000n,5_800_000n,2_500_000n,500_000n]},
  },
 });
-function domesticB(rows){
- const d=PRIZES_B.d1,w=(pool,weight)=>C.weighted(pool,rows.map(x=>({id:x.id,rank:x.rank,weight:weight(x)}))).alloc;
+// Trial curve (off by default): same pools and cups as B, but the last D1 places and the
+// first D2 places overlap. D1 500M = 55M participation + 125M points + 320M placement
+// (exponent 4); D2 50M = 12M + 10M + 28M (exponent 3, as in C1).
+export const PRIZES_OVERLAP=Object.freeze({
+ d1:{participation:55_000_000n,points:125_000_000n,placement:320_000_000n,exponent:4n},
+ d2:{participation:12_000_000n,points:10_000_000n,placement:28_000_000n,exponent:3n},
+});
+const DOMESTIC=Object.freeze({'B':{1:PRIZES_B.d1},'B-overlap':{1:PRIZES_OVERLAP.d1,2:PRIZES_OVERLAP.d2}});
+// Split of a division under a curve; undefined where C1 rules apply.
+const splitOf=(division,prizes)=>DOMESTIC[prizes]?.[division];
+function domesticSplit(rows,d){
+ const w=(pool,weight)=>C.weighted(pool,rows.map(x=>({id:x.id,rank:x.rank,weight:weight(x)}))).alloc;
  return [rows.map(x=>({id:x.id,amount:d.participation/16n})),w(d.points,x=>BigInt(x.points)),w(d.placement,x=>BigInt(17-x.rank)**d.exponent)];
 }
 export function cupPrizesB(cup){
@@ -141,7 +151,7 @@ export function cupPrizesB(cup){
  return cup.rows.map(x=>({id:x.id,amount:band[x.band]+match*BigInt(x.leagueWins)+match/2n*BigInt(x.leagueDraws)}));
 }
 // Guaranteed yearly income used by the coverage guard.
-const guaranteed=(division,prizes)=>prizes==='B'&&division===1?PRIZES_B.d1.participation/16n:C.participation(division);
+const guaranteed=(division,prizes)=>{const d=splitOf(division,prizes);return d?d.participation/16n:C.participation(division);};
 const meanOf=x=>x.reduce((a,b)=>a+b,0n)/BigInt(x.length);
 // Season prizes a club counts on: the mean of its last three, null before the first season.
 // Under currentPrizes (baseline) `outlook` replaces it, see setOutlooks.
@@ -165,7 +175,8 @@ function domesticIssuance(close,prizes){
  const issue=new Map();
  for(const t of close.domestic){
   const division=Number(t.id.at(-1));
-  if(prizes==='B'&&division===1){for(const x of domesticB(t.rows).flat())issue.set(x.id,(issue.get(x.id)||0n)+x.amount);continue;}
+  const split=splitOf(division,prizes);
+  if(split){for(const x of domesticSplit(t.rows,split).flat())issue.set(x.id,(issue.get(x.id)||0n)+x.amount);continue;}
   const r=C.domesticRewards(division,t.rows.map(x=>({id:x.id,rank:x.rank,points:BigInt(x.points)})));
   const streams=[r.participation,r.points.alloc,r.placement.alloc].map(x=>division===1?scaleStreamD1(x):x); // D1 500M baseline
   for(const x of streams.flat())issue.set(x.id,(issue.get(x.id)||0n)+x.amount);
@@ -174,7 +185,7 @@ function domesticIssuance(close,prizes){
 }
 function cupIssuance(close,prizes){
  const issue=new Map();
- for(const cup of close.cups)for(const x of prizes==='B'?cupPrizesB(cup):C.cupRewards(cup.id,cup.rows.map(({id,rank,band})=>({id,rank,band}))).alloc)issue.set(x.id,(issue.get(x.id)||0n)+x.amount);
+ for(const cup of close.cups)for(const x of DOMESTIC[prizes]?cupPrizesB(cup):C.cupRewards(cup.id,cup.rows.map(({id,rank,band})=>({id,rank,band}))).alloc)issue.set(x.id,(issue.get(x.id)||0n)+x.amount);
  return issue;
 }
 
@@ -209,7 +220,7 @@ function parachutes(clubs,division,dom,cup,season){
 // plus the S+1 D2 stress input. Returns the C.coverage verdict for the club.
 function clubCoverage(club,division,wageForecast,prizes){
  const G0=guaranteed(division,prizes);
- const G1=G0+C.participation(2); // + S+1 D2 stress (nextActive)
+ const G1=G0+guaranteed(2,prizes); // + S+1 D2 stress (nextActive)
  const O0=wageForecast,O1=wageForecast;
  const prefixes=[
   {order:0,seasonOffset:0,obligation:O0,guaranteed:G0},
@@ -511,9 +522,15 @@ export const MARKET_SLOPE=Object.freeze({
  1:{from:-12,step:3,m:[1.01,2.03,3.45,6.76,11.57,22.65,27.34,26.51]},
  2:{from:-21,step:3,m:[.14,.20,.32,.91,1.89,2.85,4.37,6.42]},
 });
+// Same measurement on the trial curve PRIZES_OVERLAP.
+export const MARKET_SLOPE_OVERLAP=Object.freeze({
+ 1:{from:-12,step:3,m:[1.20,1.96,3.06,6.86,12.73,25.30,30.24,28.79]},
+ 2:{from:-21,step:3,m:[.12,.22,.40,1.13,2.00,2.67,4.23,7.10]},
+});
+const SLOPES=Object.freeze({'B':MARKET_SLOPE,'B-overlap':MARKET_SLOPE_OVERLAP});
 // Three-season prize change (CC) when a club moves from gap `g` by `d` mean points.
-export function prizeGain(division,g,d){
- const {from,step,m}=MARKET_SLOPE[division],x=Math.min(m.length-1,Math.max(0,(g+d/2-from)/step)),i=Math.min(m.length-2,Math.floor(x));
+export function prizeGain(division,g,d,prizes='B'){
+ const {from,step,m}=SLOPES[prizes][division],x=Math.min(m.length-1,Math.max(0,(g+d/2-from)/step)),i=Math.min(m.length-2,Math.floor(x));
  return (m[i]+(m[i+1]-m[i])*(x-i))*d*1e6;
 }
 // Expected seasons played within the contract, this one included.
@@ -548,7 +565,7 @@ async function transferMarket(state,rosters,target,seed,prizes,{forcedSales=fals
  const d1=new Map();
  for(const b of box.values())if(b.club.division===1){const x=d1.get(b.club.country)??[];x.push(b.mean);d1.set(b.club.country,x);}
  const ref=new Map([...d1].map(([k,x])=>[k,x.reduce((a,b)=>a+b,0)/x.length]));
- const gain=(b,d)=>prizeGain(b.club.division,b.mean-ref.get(b.club.country),d);
+ const gain=(b,d)=>prizeGain(b.club.division,b.mean-ref.get(b.club.country),d,prizes);
  const pressed=b=>b.club.debt>0n||b.expected!==null&&b.expected<b.wages;
  const buyers=[...box.values()].sort((a,b)=>a.order-b.order||(a.club.id<b.club.id?-1:1));
  const lastSeason=p=>p.contract.endSeason??p.contract.startSeason+(p.contract.term??TRANSFER_TERM)-1;
@@ -873,8 +890,8 @@ function newPlayerFromCanonical(raw,club,numericId,tier){
 // under test, see parachutes),
 // transfers:false (static market, which turns all of these off) and prizes:'C1-split'
 // (former C1-shaped split of the same pools; static market, because transfer prices are
-// measured on curve B).
-export async function runForward(state0,seasons,{onSeason,allowUpgrades=true,prudentUpgrades=false,prizes='B',transfers=prizes==='B',forcedSales=transfers,replacementSales=forcedSales,fixedContracts=transfers,contractExits=forcedSales&&fixedContracts,rosterFloor=fixedContracts?18:0,currentPrizes=fixedContracts,parachute=false,payableRenewals=fixedContracts,fieldEleven=rosterFloor>0,academyRoles=payableRenewals,squadPlanning=academyRoles,spreadReserves=payableRenewals}={}){
+// measured on curve B and on the trial curve 'B-overlap', see PRIZES_OVERLAP).
+export async function runForward(state0,seasons,{onSeason,allowUpgrades=true,prudentUpgrades=false,prizes='B',transfers=prizes in SLOPES,forcedSales=transfers,replacementSales=forcedSales,fixedContracts=transfers,contractExits=forcedSales&&fixedContracts,rosterFloor=fixedContracts?18:0,currentPrizes=fixedContracts,parachute=false,payableRenewals=fixedContracts,fieldEleven=rosterFloor>0,academyRoles=payableRenewals,squadPlanning=academyRoles,spreadReserves=payableRenewals}={}){
  if(squadPlanning&&!academyRoles)throw Error('squad planning needs the Academy department choice');
  if(spreadReserves&&!payableRenewals)throw Error('spread reserves need payable renewals');
  if(fieldEleven&&!rosterFloor)throw Error('the eleven-player rule needs the roster floor');
@@ -884,8 +901,8 @@ export async function runForward(state0,seasons,{onSeason,allowUpgrades=true,pru
  if(contractExits&&!fixedContracts)throw Error('contract exits need the contract rules');
  if((replacementSales||contractExits)&&!forcedSales)throw Error('rules for clubs in debt need forced sales');
  if(forcedSales&&!transfers)throw Error('forced sales need the transfer market');
- if(prizes!=='B'&&prizes!=='C1-split')throw Error('unknown prize curve '+prizes);
- if(transfers&&prizes!=='B')throw Error('transfer prices are measured on prize curve B');
+ if(!DOMESTIC[prizes]&&prizes!=='C1-split')throw Error('unknown prize curve '+prizes);
+ if(transfers&&!SLOPES[prizes])throw Error('no measured prize gains for prize curve '+prizes);
  const seed=Number(state0.seed);
  // working copy
  const state={seed,season:1,clubs:state0.clubs.map(c=>({...c,cash:BigInt(c.cash),debt:BigInt(c.debt),held:0n,claims:[]})).filter(c=>c.active),
