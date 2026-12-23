@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { patterns } from '../kit-editor/kit-garment.mjs';
-import { PATTERNS, SLEEVES, SLOTS, createState, defaultKits, labelRows, languages, palette, patchChoices, toRender, translate, validateKits } from '../kit-editor/kit-model.mjs';
+import { PATTERNS, SLEEVES, SLOTS, countLabel, createState, defaultKits, labelRows, languages, palette, patchChoices, toRender, translate, validateKits } from '../kit-editor/kit-model.mjs';
 import { kitArtwork } from '../kit-editor/shell.mjs';
 
 const club = { countryId: 'IT', clubId: 1, primaryName: 'Example', primaryColor: '#a52332', secondaryColor: '#d5aa46' };
@@ -22,6 +22,11 @@ test('kits are independent and can be reset', () => {
   assert.equal(state.kit('home').sleeves, '#FFFFFF'); assert.equal(state.kit('away').primary, '#D5AA46');
   state.createThird(); state.change('third', 'pattern', 'sash');
   assert.equal(state.kit('third').width, 35); assert.equal(state.kit('home').pattern, 'solid');
+  // Every pattern starts from its own suggested number and width, and the result can always be saved.
+  for (const [pattern, count, width] of [['checks', 7, 50], ['graded', 9, 50], ['twin', 5, 45], ['vertical', 5, 50]]) {
+    state.change('third', 'pattern', pattern); assert.deepEqual([state.kit('third').stripes, state.kit('third').width], [count, width], pattern);
+  }
+  for (const pattern of PATTERNS) { state.change('third', 'pattern', pattern); assert.ok(validateKits(club, state.kits()), pattern); assert.ok(labelRows[countLabel(pattern)], pattern); }
   state.removeThird(); assert.equal(state.kit('third'), null);
   state.reset('home'); assert.equal(state.kit('home').primary, '#A52332');
   state.change('home', 'primary', '#D5AA46'); assert.ok(state.similar('home'));
@@ -33,7 +38,7 @@ test('editor fields become renderer options', () => {
   assert.equal(toRender({ ...kit, pattern: 'vertical' }).sleeves, 'pattern');
   for (const pattern of PATTERNS.filter(p => p !== 'solid')) {
     assert.equal(toRender({ ...kit, pattern, sleevesStyle: 'solid' }).sleeves, '#A52332', pattern);
-    assert.equal(toRender({ ...kit, pattern, sleevesStyle: 'follow' }).sleeves, ['sash', 'central', 'chevron'].includes(pattern) ? '#A52332' : 'pattern', pattern);
+    assert.equal(toRender({ ...kit, pattern, sleevesStyle: 'follow' }).sleeves, ['sash', 'central', 'chevron', 'cross', 'saltire', 'sides', 'twin', 'zigzag', 'waves', 'graded'].includes(pattern) ? '#A52332' : 'pattern', pattern);
   }
   // Cuffs and collar share one colour; the sleeves have their own.
   const { sleeves, collar, cuffs } = toRender({ ...kit, sleeves: '#000000', edges: '#FFFFFF' });

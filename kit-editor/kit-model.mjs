@@ -28,6 +28,7 @@ const rows = {
   shorts: ['Pantaloncini', 'Shorts', 'Hose', 'Short', 'Pantalón'],
   pattern: ['Motivo', 'Pattern', 'Muster', 'Motif', 'Diseño'], primary: ['Colore primario', 'Primary color', 'Hauptfarbe', 'Couleur principale', 'Color principal'],
   secondary: ['Colore secondario', 'Secondary color', 'Zweitfarbe', 'Couleur secondaire', 'Color secundario'],
+  columns: ['Numero colonne', 'Column count', 'Spaltenanzahl', 'Nombre de colonnes', 'Número de columnas'], points: ['Numero punte', 'Point count', 'Zackenanzahl', 'Nombre de pointes', 'Número de puntas'],
   stripes: ['Numero strisce', 'Stripe count', 'Streifenanzahl', 'Nombre de bandes', 'Número de rayas'], width: ['Larghezza (%)', 'Width (%)', 'Breite (%)', 'Largeur (%)', 'Anchura (%)'],
   crest: ['Stemma', 'Club crest', 'Vereinswappen', 'Écusson', 'Escudo'], noCrest: ['Stemma non disponibile', 'Crest not available', 'Wappen nicht verfügbar', 'Écusson indisponible', 'Escudo no disponible'],
   sleevesStyle: ['Maniche', 'Sleeves', 'Ärmel', 'Manches', 'Mangas'], follow: ['Segui il motivo della maglia', 'Follow the shirt pattern', 'Muster des Trikots', 'Suivre le motif du maillot', 'Seguir el diseño de la camiseta'],
@@ -40,6 +41,12 @@ const rows = {
   quarters: ['Quartieri', 'Quarters', 'Viertel', 'Quartiers', 'Cuartos'], sash: ['Banda diagonale', 'Sash', 'Schärpe', 'Écharpe', 'Banda diagonal'],
   central: ['Banda centrale', 'Central band', 'Mittelstreifen', 'Bande centrale', 'Banda central'], band: ['Fascia orizzontale', 'Chest band', 'Brustring', 'Bande horizontale', 'Franja horizontal'],
   chevron: ['Chevron', 'Chevron', 'Chevron', 'Chevron', 'Chevron'],
+  diagonal: ['Righe diagonali', 'Diagonal stripes', 'Diagonalstreifen', 'Rayures diagonales', 'Rayas diagonales'], checks: ['Scacchi', 'Checks', 'Karos', 'Damier', 'Cuadros'],
+  diamonds: ['Rombi', 'Diamonds', 'Rauten', 'Losanges', 'Rombos'], cross: ['Croce', 'Cross', 'Kreuz', 'Croix', 'Cruz'],
+  saltire: ['Croce diagonale', 'Diagonal cross', 'Diagonalkreuz', 'Croix diagonale', 'Cruz diagonal'], diagonalHalves: ['Metà diagonale', 'Diagonal halves', 'Diagonale Hälften', 'Moitiés diagonales', 'Mitades diagonales'],
+  yoke: ['Spalle a contrasto', 'Contrast shoulders', 'Kontrastschultern', 'Épaules contrastées', 'Hombros en contraste'], sides: ['Fianchi a contrasto', 'Contrast sides', 'Kontrastseiten', 'Côtés contrastés', 'Laterales en contraste'],
+  twin: ['Doppia riga centrale', 'Twin central stripes', 'Doppelter Mittelstreifen', 'Double bande centrale', 'Doble franja central'], zigzag: ['Zigzag', 'Zigzag', 'Zickzack', 'Zigzag', 'Zigzag'],
+  waves: ['Onde', 'Waves', 'Wellen', 'Vagues', 'Ondas'], graded: ['Righe sfumate', 'Graded stripes', 'Verlaufsstreifen', 'Rayures dégradées', 'Rayas degradadas'],
   clubPrimary: ['Primario club', 'Club primary', 'Vereins-Hauptfarbe', 'Couleur principale du club', 'Principal del club'], clubSecondary: ['Secondario club', 'Club secondary', 'Vereins-Zweitfarbe', 'Couleur secondaire du club', 'Secundario del club'],
   white: ['Bianco', 'White', 'Weiß', 'Blanc', 'Blanco'], silver: ['Argento', 'Silver', 'Silber', 'Argent', 'Plata'], grey: ['Grigio', 'Grey', 'Grau', 'Gris', 'Gris'],
   charcoal: ['Antracite', 'Charcoal', 'Anthrazit', 'Anthracite', 'Antracita'], black: ['Nero', 'Black', 'Schwarz', 'Noir', 'Negro'],
@@ -57,17 +64,26 @@ export const labelRows = Object.freeze(rows);
 export const translate = (lang, key) => rows[key]?.[languages.indexOf(lang)] ?? key;
 
 export const SLOTS = Object.freeze(['home', 'away', 'third', 'goalkeeper']);
-export const PATTERNS = Object.freeze(['solid', 'vertical', 'horizontal', 'halves', 'quarters', 'sash', 'central', 'band', 'chevron']);
+// What each pattern lets the user set. `count` and `width` are the values it starts from; `counts` names what is
+// counted when it is not stripes; `sleeves` is how the sleeves go until the user chooses. A missing entry means there
+// is nothing to set (the sleeves stay plain, though a chevron, a sash or a diagonal cross runs on over the shoulder).
+const RULES = Object.freeze({
+  solid: {},
+  vertical: { count: 5, width: 50, sleeves: 'follow' }, horizontal: { count: 5, width: 50, sleeves: 'follow' }, diagonal: { count: 5, width: 50, sleeves: 'follow' },
+  graded: { count: 9 }, waves: { count: 7, width: 50 }, zigzag: { count: 7, width: 50, counts: 'points' },
+  checks: { count: 7, sleeves: 'follow', counts: 'columns' }, diamonds: { count: 7, sleeves: 'follow', counts: 'columns' },
+  halves: { sleeves: 'follow' }, diagonalHalves: { sleeves: 'follow' }, quarters: { sleeves: 'follow' },
+  sash: { width: 35 }, central: { width: 35 }, twin: { width: 45 }, band: { width: 50, sleeves: 'solid' }, chevron: { width: 50 },
+  cross: { width: 35 }, saltire: { width: 30 }, yoke: { width: 50, sleeves: 'follow' }, sides: { width: 50 }
+});
+export const PATTERNS = Object.freeze(Object.keys(RULES));
 export const neutrals = Object.freeze({ '#FFFFFF': 'white', '#C0C0C0': 'silver', '#808080': 'grey', '#333333': 'charcoal', '#000000': 'black' });
 export const SLEEVES = Object.freeze(['solid', 'follow']);
-// Until the user chooses, only these patterns go on over the sleeves, as on most real shirts.
-const onSleeves = pattern => ['vertical', 'horizontal', 'halves', 'quarters'].includes(pattern);
-// These always have plain sleeves, so there is nothing to choose (a chevron still runs on over the shoulder).
-export const hasSleevesChoice = pattern => !['solid', 'sash', 'central', 'chevron'].includes(pattern);
-export const sleevesStyle = kit => !hasSleevesChoice(kit.pattern) ? 'solid' : kit.sleevesStyle ?? (onSleeves(kit.pattern) ? 'follow' : 'solid');
-export const hasCount = pattern => ['vertical', 'horizontal'].includes(pattern);
-export const hasWidth = pattern => !['solid', 'halves', 'quarters'].includes(pattern);
-const suggestedWidth = pattern => ['sash', 'central'].includes(pattern) ? 35 : 50;
+export const hasSleevesChoice = pattern => Boolean(RULES[pattern].sleeves);
+export const sleevesStyle = kit => !hasSleevesChoice(kit.pattern) ? 'solid' : kit.sleevesStyle ?? RULES[kit.pattern].sleeves;
+export const hasCount = pattern => Boolean(RULES[pattern].count);
+export const hasWidth = pattern => Boolean(RULES[pattern].width);
+export const countLabel = pattern => RULES[pattern].counts ?? 'stripes';
 export const palette = club => [...new Set([club.primaryColor.toUpperCase(), club.secondaryColor.toUpperCase(), ...Object.keys(neutrals)])];
 
 const make = (a, b) => ({ pattern: 'solid', primary: a, secondary: b, stripes: 5, width: 50, sleevesStyle: null, sleeves: a, edges: b, hem: true, shortsColor: a, side: false, sideColor: b });
@@ -104,7 +120,7 @@ export function createState(club, stored = null) {
       const kit = kits[slot];
       if (!kit || !Object.hasOwn(kit, key)) throw RangeError('Invalid field');
       if (key === 'primary' && kit.sleeves === kit.primary) kit.sleeves = value;
-      if (key === 'pattern') kit.width = suggestedWidth(value);
+      if (key === 'pattern') { kit.width = RULES[value].width ?? 50; kit.stripes = RULES[value].count ?? 5; }
       kit[key] = value;
     },
     createThird() { kits.third ??= { ...kits.home }; },

@@ -84,11 +84,29 @@ test('trims, sleeves, crest and patch change only their own cloth',()=>{
 });
 test('every pattern can go on over both sleeves or leave them plain',()=>{
   // Skip the few pixels next to the shoulder seam, where sleeve and chest are blended on purpose.
+  const crossing=['chevron','sash','saltire'],oneTone=['halves','quarters','diagonalHalves','central','yoke','cross','sides','twin','zigzag','waves','graded'];
   const photo=segment(figure()),{ part,seam }=photo.surface,sleeve=i=>part[i]&&photo.shirt[i]>.99&&seam.every(at=>Math.abs(i%w-at(Math.floor(i/w)))>3);
   for(const pattern of Object.keys(patterns).filter(p=>p!=='solid')){
-    const tones=sleeves=>{ const out=renderKit(photo,{ ...kit,primary:'#ffffff',secondary:'#000000',pattern,width:35,sleeves }),found={ '-1':new Set(),1:new Set() };for(let i=0;i<w*h;i++)if(sleeve(i))found[part[i]].add(out[i*4]>128);return found; };
+    const tones=sleeves=>{ const out=renderKit(photo,{ ...kit,primary:'#ffffff',secondary:'#000000',pattern,width:crossing.includes(pattern)?85:35,sleeves }),found={ '-1':new Set(),1:new Set() };for(let i=0;i<w*h;i++)if(sleeve(i))found[part[i]].add(out[i*4]>128);return found; };
     const follow=tones('pattern'),plain=tones('#ffffff');
-    for(const arm of [-1,1]){ if(pattern==='chevron')assert.equal(plain[arm].size,2);else assert.deepEqual([...plain[arm]],[true],pattern);if(['halves','quarters','sash','central'].includes(pattern))assert.equal(follow[arm].size,1,pattern);else assert.equal(follow[arm].size,2,pattern); }
+    for(const arm of [-1,1]){ if(crossing.includes(pattern))continue;assert.deepEqual([...plain[arm]],[true],pattern);assert.equal(follow[arm].size,oneTone.includes(pattern)?1:2,pattern); }
+    if(['chevron','sash'].includes(pattern))assert.ok(plain[-1].size+plain[1].size>2,`${pattern} runs on over a shoulder`);
+  }
+});
+test('a sash is one straight band from the shoulder to the opposite hip',()=>{
+  const photo=segment(figure()),out=renderKit(photo,{ ...kit,pattern:'sash',primary:'#ffffff',secondary:'#000000',sleeves:'#ffffff',width:35 }),mid=[];
+  for(let y=photo.surface.top+20;y<380;y++){ const xs=[];for(let x=60;x<330;x++)if(photo.shirt[y*w+x]===1&&out[(y*w+x)*4]<128)xs.push(x);if(xs[0]>108&&xs.at(-1)<276){ assert.equal(xs.at(-1)-xs[0]+1,xs.length,`one piece at row ${y}`);mid.push([y,(xs[0]+xs.at(-1))/2]); } }
+  const [a,b]=[mid[0],mid.at(-1)],slope=(b[1]-a[1])/(b[0]-a[0]);
+  assert.ok(mid.length>120&&slope>0.45&&slope<0.8,`${mid.length} rows, slope ${slope}`);
+  for(const [y,x] of mid)assert.ok(Math.abs(x-a[1]-slope*(y-a[0]))<=2,`bends at row ${y}`);
+});
+test('both colours stay visible at every number and width the editor offers',()=>{
+  const photo=segment(figure()),chest=[];for(let i=0;i<w*h;i++)if(!photo.surface.part[i]&&photo.shirt[i]===1)chest.push(i);
+  for(const pattern of Object.keys(patterns).filter(p=>p!=='solid'))for(const stripes of [3,11])for(const width of [15,85]){
+    const options={ ...kit,pattern,stripes,width,primary:'#ffffff',secondary:'#000000',sleeves:'pattern' },out=renderKit(photo,options);
+    const share=chest.filter(i=>out[i*4]<128).length/chest.length;
+    assert.ok(share>0.01&&share<0.97,`${pattern} ${stripes}/${width}: ${share.toFixed(3)}`);
+    assert.deepEqual(renderKit(photo,options),out,'same picture every time');
   }
 });
 test('a chevron crosses the shoulder seam without a break',()=>{

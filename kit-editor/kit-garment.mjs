@@ -252,6 +252,8 @@ function surface({ w, h, data, shirtMask, shirt, shirtLight: light, core1, hem }
   const q = Math.round(w * 0.012), jxx = blur(xx, w, h, q), jyy = blur(yy, w, h, q), jxy = blur(xy, w, h, q), slope = blur(dx, w, h, Math.round(w * 0.006));
   const inside = blur(shirt, w, h, Math.round(w * 0.008)), unit = w / 768;
   const U = new Float32Array(n), V = new Float32Array(n), part = new Int8Array(n), round = new Float32Array(n), fold = new Float32Array(n);
+  // Flat picture coordinates around the middle of the hem, for lines that must stay straight.
+  const FX = new Float32Array(n), FY = new Float32Array(n);
   const white = percentile(Array.from(light).filter((_, i) => core1[i]), 0.9);
   // Cloth slides across each fold: light comes from above, so bright folds face up and dark ones down.
   let slideX = new Float32Array(n), slideY = new Float32Array(n);
@@ -267,6 +269,7 @@ function surface({ w, h, data, shirtMask, shirt, shirtLight: light, core1, hem }
     const i = y * w + x; if (!shirt[i]) continue;
     const sx = slideX[i], sy = slideY[i];
     const X = x + sx, Y = y + sy;
+    FX[i] = X - axis(Y); FY[i] = Y - hem[middle];
     const arm = y < pit + h * 0.04 && x < seamL(y) ? -1 : y < pit + h * 0.04 && x > seamR(y) ? 1 : 0;
     part[i] = arm;
     if (arm) {
@@ -291,7 +294,7 @@ function surface({ w, h, data, shirtMask, shirt, shirtLight: light, core1, hem }
   }
   const grain = Float32Array.from(light, (v, i) => core1[i] ? (v - fine[i]) / base[i] : 0);
   const trims = borders({ w, h, data, light, shirt, shirtMask, hem, part, U, V, top, middle, sleeves: [sl, sr] });
-  return { w, U, V, part, round, fold, grain, base, white, half, length: hemY - top, seam: [seamL, seamR], seamRow, pit, unit, sleeves: [sl, sr], top, hemY, ...trims };
+  return { w, U, V, FX, FY, part, round, fold, grain, base, white, half, length: hemY - top, seam: [seamL, seamR], seamRow, pit, unit, sleeves: [sl, sr], top, hemY, ...trims };
 }
 
 // Distance in pixels from the neck opening, the cuff and the hem, for ribbed collars and coloured edges.
@@ -370,8 +373,6 @@ const across = (s, side, y) => {
   const k = s.sleeves[side], x = s.seam[side](y), c = clamp(((x - k.cx) * k.ay - (y - k.cy) * k.ax) / (k.half * 1.06), -1, 1) * 0.94;
   return k.height(Math.asin(c) * k.half * 0.954, (x - k.cx) * k.ax + (y - k.cy) * k.ay);
 };
-// A band around each sleeve, always clear of the cuff.
-const hoop = (s, centre, reach) => { const at = [0, 1].map(side => Math.min(centre(side), -reach - s.half * 0.12)); return (v, part) => reach - Math.abs(v - at[part < 0 ? 0 : 1]); };
 // Carries a chest measure on past a shoulder seam: the slope it has on the cloth just inside the seam.
 const beyond = (s, side, measure, near) => {
   const points = [], dir = side ? -1 : 1, deep = Math.round(s.half * 0.3);
@@ -395,6 +396,14 @@ const beyond = (s, side, measure, near) => {
   return (x, y) => first < 0 ? plane(x, y) : plane(x, y) + (at(y - 3) + at(y) + at(y + 3)) / 3;
 };
 const alternate = (x, share) => share - Math.abs(((x % 2) + 2) % 2 - 1);
+// Where a pile of stripes stops, so no sliver of a further one shows at the collar or the hem.
+// A wide last stripe fills the cloth that is left; a thin one is followed by the first colour.
+const lastStripe = (stripes, share) => { const last = (stripes - 1) / 2; return last % 2 && share < 0.4 ? last + 1 : last; };
+// Distance from the straight line that falls from one shoulder to the opposite hip; `lean` widens it.
+const slant = (s, lean) => {
+  const dx = s.half * lean, dy = s.length, size = Math.hypot(dx, dy);
+  return i => (s.FX[i] * dy - (s.FY[i] + s.length * 0.5) * dx) / size;
+};
 export const patterns = Object.freeze({
   solid: () => () => 0,
   // The middle band always has the first colour, so the shirt stays symmetric.
@@ -418,7 +427,8 @@ export const patterns = Object.freeze({
       }
       return best || { size: unit, cuff: 0.5 };
     });
-    return (u, v, part) => { const a = part && arm[part < 0 ? 0 : 1]; return soft(alternate(a ? v / a.size + a.cuff : (v + s.length / 2) / unit, share) * (a ? a.size : unit)); };
+    const ends = lastStripe(stripes, share);
+    return (u, v, part) => { const a = part && arm[part < 0 ? 0 : 1]; return soft(alternate(a ? clamp(v / a.size + a.cuff, -ends, a.cuff - 0.5) : clamp((v + s.length / 2) / unit, -ends, ends), share) * (a ? a.size : unit)); };
   },
   halves: (s, kit, soft) => (u, v, part) => part ? (part > 0 ? 1 : 0) : soft(u),
   quarters: (s, kit, soft) => (u, v, part) => {
@@ -427,16 +437,69 @@ export const patterns = Object.freeze({
     return right * low + (1 - right) * (1 - low);
   },
   sash: (s, { width }, soft) => {
-    const x0 = -s.half * 0.66, dx = s.half * 1.62, dy = s.length, size = Math.hypot(dx, dy), reach = s.half * width / 200;
-    // The sash crosses the chest only: sleeves stay plain.
-    return (u, v, part) => part ? 0 : soft(reach - Math.abs((u - x0) * dy - (v + s.length) * dx) / size);
+    // Straight from the shoulder to the opposite hip, through the middle of the chest.
+    const line = slant(s, 2.35), reach = s.half * width / 200;
+    return (u, v, part, i) => soft(reach - Math.abs(line(i)));
   },
   central: (s, { width }, soft) => (u, v, part) => part ? 0 : soft(s.half * 1.12 * width / 100 - Math.abs(u)),
   band: (s, { width }, soft) => {
     const reach = s.length * width / 400, narrow = Math.min(reach, s.length * 0.09);
     // Its upper edge meets the upper edge of the chest band at the seam.
-    const arm = hoop(s, side => across(s, side, Math.min(s.seamRow(side, -s.length * 0.62 - reach), s.pit)) + narrow, narrow);
-    return (u, v, part) => soft(part ? arm(v, part) : reach - Math.abs(v + s.length * 0.62));
+    // When little cloth would be left above the cuff, the band runs down to it.
+    const arm = [0, 1].map(side => {
+      const up = Math.min(across(s, side, Math.min(s.seamRow(side, -s.length * 0.62 - reach), s.pit)), -s.half * 0.2), low = up + 2 * narrow;
+      return [up, low > -s.half * 0.32 ? 1e3 : low];
+    });
+    return (u, v, part) => { const a = arm[part < 0 ? 0 : 1]; return soft(part ? Math.min(v - a[0], a[1] - v) : reach - Math.abs(v + s.length * 0.62)); };
+  },
+  diagonal: (s, { stripes, width }, soft) => {
+    const line = slant(s, 1.72), unit = s.half * 2 / stripes * 0.92, share = width / 100;
+    return (u, v, part, i) => soft(alternate(line(i) / unit, share) * unit);
+  },
+  checks: (s, { stripes }, soft) => {
+    const unit = s.half * 2.24 / stripes, rows = Math.max(3, Math.round(s.length / unit)), tall = s.length / rows;
+    const arm = s.sleeves.map(k => { const full = k.half * 2.33; return full / Math.max(3, Math.round((full / unit - 1) / 2) * 2 + 1); });
+    return (u, v, part) => {
+      const a = part ? arm[part < 0 ? 0 : 1] : unit, b = part ? a * tall / unit : tall;
+      const p = clamp(alternate(u / a + 1, 0.5) * a / (1.5 * s.unit), -0.5, 0.5), q = clamp(alternate(v / b + 0.5, 0.5) * b / (1.5 * s.unit), -0.5, 0.5);
+      return 0.5 - 2 * p * q;
+    };
+  },
+  diamonds: (s, { stripes }, soft) => {
+    const unit = s.half * 2.24 / stripes, tall = unit * 1.7;
+    return (u, v, part) => {
+      const w = part ? unit * 0.9 : unit, x = u / w, y = (v + (part ? 0 : s.length / 2)) / tall, p = alternate(x + y + 0.5, 0.5), q = alternate(x - y + 0.5, 0.5), k = w * 0.86 / (1.5 * s.unit);
+      return 0.5 - 2 * clamp(p * k, -0.5, 0.5) * clamp(q * k, -0.5, 0.5);
+    };
+  },
+  cross: (s, { width }, soft) => { const reach = s.half * width / 100 * 0.62; return (u, v, part) => part ? 0 : soft(Math.max(reach - Math.abs(u), reach - Math.abs(v + s.length * 0.58))); },
+  saltire: (s, { width }, soft) => {
+    const dx = s.half * 1.72, dy = s.length, size = Math.hypot(dx, dy), reach = s.half * width / 200;
+    return (u, v, part, i) => { const a = Math.abs(s.FX[i]) * dy, b = Math.abs(s.FY[i] + s.length * 0.5) * dx; return soft(reach - Math.abs(a - b) / size); };
+  },
+  diagonalHalves: (s, kit, soft) => {
+    const line = slant(s, 1.72);
+    return (u, v, part, i) => part ? (part > 0 ? 1 : 0) : soft(line(i));
+  },
+  yoke: (s, { width }, soft) => { const line = -s.length * (0.98 - width * 0.005); return (u, v, part) => part ? 1 : soft(line - v); },
+  sides: (s, { width }, soft) => {
+    const cut = s.half * 1.12 * (1 - width / 100 * 0.62);
+    // Narrow at the waist, like a tailored panel, and gone at the armpit.
+    const high = s.pit - s.hemY;
+    return (u, v, part) => part ? 0 : soft(Math.min(Math.abs(u) - cut - (s.half * 1.2 - cut) * clamp(v / high) ** 3, v - high));
+  },
+  twin: (s, { width }, soft) => { const reach = s.half * width / 100 * 0.24, at = s.half * 0.3; return (u, v, part) => part ? 0 : soft(reach - Math.abs(Math.abs(u) - Math.max(at, reach * 1.45))); },
+  zigzag: (s, { stripes, width }, soft) => {
+    const unit = s.half * 2.24 / stripes, tall = unit * 0.55, reach = s.length * width / 100 * 0.16;
+    return (u, v, part) => part ? 0 : soft((reach - Math.abs(v + s.length * 0.5 + tall * (Math.abs(((u / unit) % 2 + 3) % 2 - 1) * 2 - 1))) * 0.7);
+  },
+  waves: (s, { stripes, width }, soft) => {
+    const unit = s.length / stripes, share = width / 100, bend = u => Math.cos(u / s.half * Math.PI * 1.6) * unit * 0.3, ends = lastStripe(stripes, share);
+    return (u, v, part) => part ? 0 : soft(alternate(clamp((v + s.length / 2 + bend(u)) / unit, -ends, ends), share) * unit * 0.85);
+  },
+  graded: (s, { stripes }, soft) => {
+    const n = stripes, unit = s.length * 0.8 / n;
+    return (u, v, part) => { if (part) return 0; const x = -v / unit, k = Math.floor(x), share = 0.92 - 0.78 * (k + 0.5) / n; return k >= n ? 0 : k < 0 ? 1 : soft((share / 2 - Math.abs(x - k - 0.5)) * unit); };
   },
   chevron: (s, { width }, soft) => {
     const reach = s.length * width * 0.0016, off = (u, v) => v + s.length * (0.8 - 0.26 * (1 - Math.abs(u) / s.half));
@@ -542,7 +605,7 @@ export function renderKit(photo, kit) {
     if (!(share > 0)) return;
     i *= 3; paint[i] += (colour[0] - paint[i]) * share; paint[i + 1] += (colour[1] - paint[i + 1]) * share; paint[i + 2] += (colour[2] - paint[i + 2]) * share;
   };
-  const over = kit.pattern === 'chevron'; // drawn on top of the plain sleeves, so it crosses the seam unbroken
+  const over = ['chevron', 'sash', 'saltire'].includes(kit.pattern); // drawn on top of the plain sleeves, so they cross the seam unbroken
   for (const i of cloth) {
     const part = s.part[i];
     if (part && arms && !over) { lay(i, arms, 1); continue; }
