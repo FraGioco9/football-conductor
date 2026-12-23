@@ -115,5 +115,6 @@ export function planAerialDropFollow({player,ball,velocity,direction}){
  if(ball.z<DROP_LOW_M&&ahead>0.25&&beside<0.30)return null;
  const target=ahead<DROP_PASSED_M?{x:player.x,y:player.y}:
   {x:ball.x-direction.x*DROP_FOLLOW_GAP_M,y:ball.y-direction.y*DROP_FOLLOW_GAP_M};
- return Object.freeze({kind:'aerial-approach',target:Object.freeze(target),facingDirection:direction,decisionOnly:true,officialPossession:false});
+ return Object.freeze({kind:'aerial-approach',target:Object.freeze(target),facingDirection:direction,
+  dropFollow:true,decisionOnly:true,officialPossession:false});
 }
