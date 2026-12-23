@@ -1,5 +1,5 @@
 /** Admin Kit Editor: choose a club, edit its kits on a real player photo and save them. */
-import { PATTERNS, RANGES, SHORTS_PATTERNS, SIDE_STYLES, SLEEVES, createState, countLabel, hasCount, hasOpacity, hasPatternChoice, hasSleevesChoice, hasWidth, keeperColors, languages, neutrals, opacityOf, palette, patchChoices, sleevesStyle, toRender, translate } from './kit-model.mjs';
+import { PATTERNS, RANGES, SHORTS_PATTERNS, SIDE_STYLES, SLEEVES, createState, countLabel, hasCount, hasOpacity, hasSleevesChoice, hasWidth, isPlain, keeperColors, languages, neutrals, opacityOf, palette, patchChoices, sleevesStyle, toRender, translate } from './kit-model.mjs';
 import { engineLoop } from './kit-worker.mjs';
 import { segment } from './kit-garment.mjs';
 
@@ -178,6 +178,14 @@ function paletteControl(id, labelId, value, change) {
     btn.addEventListener('click', () => { buttons.forEach((b, i) => b.setAttribute('aria-pressed', String(values[i] === v))); change(v); });
     return btn;
   });
+  // The goalkeeper cannot take a colour that looks like the players' shirts, at the opacity it has now.
+  if (isPlain(slot) && id === 'kit-field-primary') {
+    root.check = () => buttons.forEach((btn, i) => {
+      const like = state.keeperClashes(values[i]).map(t), label = colorLabel(values[i]) + (like.length ? ' — ' + t('similar') + ' ' + like.join(', ') : '');
+      btn.disabled = like.length > 0; btn.title = label; btn.setAttribute('aria-label', label);
+    });
+    root.check();
+  }
   root.append(...buttons); return root;
 }
 // A slider and a box for the same number. An empty bar is the smallest value allowed, a full bar the largest.
@@ -211,7 +219,7 @@ function buildFields() {
   };
   const field = (parent, key, type) => {
     const id = 'kit-field-' + key, labelId = id + '-label', row = element('div', { class: 'kit-field admin-licenses-field' }), native = type === 'range' || type === 'boolean';
-    row.append(element(native ? 'label' : 'span', native ? { id: labelId, for: id } : { id: labelId, class: 'admin-licenses-caption' }, t(key === 'stripes' ? countLabel(kit.pattern) : key === 'shortsStripes' ? countLabel(kit.shortsPattern) : key)));
+    row.append(element(native ? 'label' : 'span', native ? { id: labelId, for: id } : { id: labelId, class: 'admin-licenses-caption' }, t(key === 'primary' && isPlain(slot) ? 'keeperColor' : key === 'stripes' ? countLabel(kit.pattern) : key === 'shortsStripes' ? countLabel(kit.shortsPattern) : key)));
     const change = v => {
       state.change(slot, key, v); edited();
       if (['pattern', 'shortsPattern', 'side', 'sideStyle', 'shortsHem', 'sleevesStyle', 'primary'].includes(key)) { const at = document.activeElement?.getAttribute('aria-label'); buildFields(); const node = document.getElementById(id); (type === 'color' ? [...node.children].find(b => b.getAttribute('aria-label') === at) : node?.trigger ?? node)?.focus({ preventScroll: true }); }
@@ -230,8 +238,9 @@ function buildFields() {
   };
   const sections = {
     shirt(box) {
-      if (hasPatternChoice(slot)) field(box, 'pattern', 'select');
-      field(box, 'primary', 'color');
+      if (!isPlain(slot)) field(box, 'pattern', 'select');
+      const colour = field(box, 'primary', 'color');
+      if (isPlain(slot)) colour.append(element('p', { class: 'kit-hint' }, t('keeperHint')));
       if (kit.pattern !== 'solid') field(box, 'secondary', 'color');
       if (hasCount(kit.pattern)) field(box, 'stripes', 'range');
       if (hasWidth(kit.pattern)) field(box, 'width', 'range');
@@ -240,12 +249,12 @@ function buildFields() {
     },
     trims(box) {
       if (hasSleevesChoice(kit.pattern)) field(box, 'sleevesStyle', 'sleeves');
-      if (sleevesStyle(kit) === 'solid') field(box, 'sleeves', 'color');
+      if (sleevesStyle(kit) === 'solid' && !isPlain(slot)) field(box, 'sleeves', 'color');
       // Cuffs, collar and the optional bottom hem always share one colour.
       field(box, 'edges', 'color'); field(box, 'hem', 'boolean');
     },
     shorts(box) {
-      field(box, 'shortsPattern', 'select'); field(box, 'shortsColor', 'color');
+      if (!isPlain(slot)) { field(box, 'shortsPattern', 'select'); field(box, 'shortsColor', 'color'); }
       if (kit.shortsPattern !== 'solid') field(box, 'shortsSecondary', 'color');
       if (hasCount(kit.shortsPattern)) field(box, 'shortsStripes', 'range');
       if (hasWidth(kit.shortsPattern)) field(box, 'shortsWidth', 'range');
@@ -278,8 +287,10 @@ function refresh() {
   $('third-tools').hidden = slot !== 'third'; $('create').hidden = !!kit; $('remove').hidden = !kit; $('reset').disabled = !kit || working;
   $('create').disabled = $('remove').disabled = working;
   $('undo').disabled = working || !state.canUndo(); $('redo').disabled = working || !state.canRedo();
-  const similar = state.similar(slot).map(t);
-  $('warning').textContent = similar.length ? t('similar') + ' ' + similar.join(', ') : '';
+  // A goalkeeper who looks like a player blocks saving, so it shows whichever kit is open.
+  const clashes = state.keeperClashes(), alike = state.similar(slot), notice = (key, slots) => slots.length ? [t(key) + ' ' + slots.map(t).join(', ')] : [];
+  $('warning').textContent = [...notice('keeperClash', clashes), ...notice('similar', alike)].join(' · ');
+  document.getElementById('kit-field-primary')?.check?.();
   $('save').disabled = working || !savable(); $('save').textContent = t(working ? 'saving' : 'save');
   $('sections').inert = working;
   $('status').textContent = !storable ? t('schemaUnavailable') : note ? t(note) : state.dirty() ? t('unsaved') : version ? '' : t('defaults');
@@ -385,7 +396,7 @@ function travel(step) {
   const changed = state[step](); if (!changed) return;
   slot = changed; buildFields(); edited();
 }
-const savable = () => storable && (state.dirty() || !version);
+const savable = () => storable && !state.keeperClashes().length && (state.dirty() || !version);
 async function save() {
   if (working || switching || !savable()) return;
   working = true; note = ''; pickerOptions(); refresh();

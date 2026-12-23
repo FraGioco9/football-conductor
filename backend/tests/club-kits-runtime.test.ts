@@ -106,6 +106,10 @@ it('opens goalkeepers stored in club colours as plain shirts in goalkeeper colou
  await db.prepare("INSERT INTO club_kit_versions(club_key,version,kits_json,actor_id,created_at_ms) VALUES('IT-4',1,?,?,1)").bind(JSON.stringify({...kits,goalkeeper:clubColours}),accountId).run();
  expect((await call('GET','?club=IT-4')).data).toMatchObject({version:1,kits});
  expect((await call('POST','',{clubKey:'IT-4',expectedVersion:1,kits:{...kits,goalkeeper:clubColours}})).status).toBe(422);
+ // A white goalkeeper next to a white home shirt is refused too, whatever the editor lets through.
+ const white={primary:'#FFFFFF',sleeves:'#FFFFFF'},goalkeeper={...kits.goalkeeper,...white,shortsColor:'#FFFFFF'};
+ expect((await call('POST','',{clubKey:'IT-4',expectedVersion:1,kits:{...kits,home:{...kits.home,...white},goalkeeper}})).status).toBe(422);
+ expect((await call('POST','',{clubKey:'IT-4',expectedVersion:1,kits:{...kits,home:{...kits.home,...white}}})).status).toBe(200);
 });
 
 it('saves every kit together as immutable versions and refuses unofficial, stale or unauthorised changes',async()=>{

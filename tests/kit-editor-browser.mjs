@@ -313,6 +313,15 @@ async function checkPages(browser,origin){
   assert.equal(await page.locator('#kit-field-pattern').count(),0);assert.equal(await page.locator('#kit-field-secondary').count(),0);
   assert.deepEqual(await page.locator('#kit-field-primary button').evaluateAll(all=>[all.length,all.filter(b=>/Club/.test(b.title)).length,all.filter(b=>b.getAttribute('aria-pressed')==='true').length]),[14,0,1]);
   await page.locator('#kit-field-primary button[title^="Orange"]').click();assert.equal(await page.locator('#kit-field-primary button[aria-pressed="true"]').getAttribute('title'),'Orange — #FF7A1A');await undo.click();
+  // Its sleeves and shorts go with the shirt; only the edges and the side stripes are left to choose.
+  for(const key of ['sleevesStyle','sleeves','shortsPattern','shortsColor'])assert.equal(await page.locator('#kit-field-'+key).count(),0,key);
+  for(const key of ['primaryOpacity','edges','side','shortsHemColor'])assert.equal(await page.locator('#kit-field-'+key).count(),1,key);
+  // Colours that look like the players' shirts cannot be picked, and a shirt faded until it does cannot be saved.
+  const banned=page.locator('#kit-field-primary button:disabled');assert.ok(await banned.count()>0);assert.match(await banned.first().getAttribute('title'),/Shirt too similar to: (Home|Away)/);
+  const fade=page.locator('#kit-field-primaryOpacity-value');await fade.fill('5');await fade.press('Enter');
+  const clash=await page.locator('[data-kit="warning"]').textContent();
+  if(/^To save, change the goalkeeper/.test(clash))assert.equal(await page.locator('[data-kit="save"]').isDisabled(),true);else assert.fail('A white goalkeeper must be refused: '+clash);
+  await undo.click();assert.equal(await page.locator('[data-kit="warning"]').textContent(),'');
   await page.locator('[data-slot="home"]').click();
   // Every colour has its own opacity except the edges of the shirt and the hem of the shorts; sleeves alike the shirt follow it.
   assert.equal(await page.locator('.kit-opacity').count(),await page.locator('.kit-palette-field').count()-2);assert.equal(await page.locator('#kit-field-edgesOpacity').count(),0);

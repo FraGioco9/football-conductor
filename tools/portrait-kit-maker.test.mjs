@@ -103,16 +103,36 @@ test('goalkeepers wear a plain shirt in their own colours, away from the club co
   assert.deepEqual(palette(club, 'goalkeeper'), [...Object.keys(keeperColors), ...Object.keys(neutrals)]);
   assert.ok(Object.values(keeperColors).every(name => labelRows[name]?.length === languages.length));
   // Every club starts with a valid goalkeeper nobody can mistake for a teammate.
-  for (const each of clubs) { const state = createState(each); assert.ok(validateKits(each, state.kits())); assert.ok(keeperColors[state.kit('goalkeeper').primary]); assert.deepEqual(state.similar('goalkeeper'), [], each.primaryName); }
+  for (const each of clubs) { const state = createState(each); assert.ok(validateKits(each, state.kits())); assert.ok(keeperColors[state.kit('goalkeeper').primary]); assert.deepEqual(state.keeperClashes(), [], each.primaryName); }
   const keeper = fields => ({ ...kits, goalkeeper: { ...start, ...fields } });
-  for (const fields of [{ primary: '#A52332' }, { edges: '#D5AA46' }, { pattern: 'vertical' }]) assert.ok(!validateKits(club, keeper(fields)), JSON.stringify(fields));
-  assert.ok(validateKits(club, keeper({ sleeves: '#000000', edges: '#FFFFFF', shortsColor: '#EC3F8C' })));
-  assert.ok(!validateKits(club, { ...kits, home: { ...kits.home, primary: start.primary } }));
+  for (const fields of [{ primary: '#A52332' }, { edges: '#D5AA46' }, { pattern: 'vertical' }, { shortsPattern: 'checks' }, { sleeves: '#000000' }, { sleevesOpacity: 50 }, { shortsColor: '#000000' }, { shortsColorOpacity: 50 }]) assert.ok(!validateKits(club, keeper(fields)), JSON.stringify(fields));
+  assert.ok(validateKits(club, keeper({ edges: '#FFFFFF', side: true, sideStyle: 'triple', sideColor: '#EC3F8C', sideColorOpacity: 40, shortsHemColor: '#FFFFFF' })));
+  // Sleeves and shorts always go with the shirt, in colour and in opacity.
+  const state = createState(club); state.change('goalkeeper', 'primary', '#4DB4EA'); state.change('goalkeeper', 'primaryOpacity', 90); state.change('goalkeeper', 'shortsPattern', 'checks');
+  const { sleeves, sleevesOpacity, shortsColor, shortsColorOpacity, shortsPattern } = state.kit('goalkeeper');
+  assert.deepEqual([sleeves, sleevesOpacity, shortsColor, shortsColorOpacity, shortsPattern], ['#4DB4EA', 90, '#4DB4EA', 90, 'solid']);
   // Kits saved under the old rules still open; only what is no longer allowed changes.
-  const read = storedKits(club, keeper({ pattern: 'sash', primary: '#A52332', sleeves: '#C0C0C0' }));
-  assert.deepEqual(read, keeper({ sleeves: '#C0C0C0' }));
-  for (const fields of [{ primary: '#123456' }, { pattern: 'dots' }, { extra: 1 }]) assert.equal(storedKits(club, keeper(fields)), null);
+  assert.deepEqual(storedKits(club, keeper({ pattern: 'sash', primary: '#A52332', sleeves: '#C0C0C0', shortsPattern: 'checks', shortsColor: '#000000', edges: '#FFFFFF' })), keeper({ edges: '#FFFFFF' }));
+  for (const fields of [{ primary: '#123456' }, { pattern: 'dots' }, { shortsPattern: 'dots' }, { primaryOpacity: 4 }, { extra: 1 }]) assert.equal(storedKits(club, keeper(fields)), null);
   assert.equal(storedKits(club, null), null); assert.equal(storedKits(club, { ...kits, goalkeeper: null }), null);
+});
+test('a goalkeeper who could be mistaken for a player cannot be saved', () => {
+  const state = createState(club), set = (slot, fields) => { for (const [key, value] of Object.entries(fields)) state.change(slot, key, value); };
+  const refused = slots => { assert.deepEqual(state.keeperClashes(), slots); assert.equal(Boolean(validateKits(club, state.kits())), !slots.length); };
+  // The home shirt is red (#A52332): a brighter red is the same colour to a spectator, blue is not.
+  set('goalkeeper', { primary: '#D3262F' }); refused(['home']);
+  set('goalkeeper', { primary: '#4DB4EA' }); refused([]); assert.deepEqual(state.keeperClashes('#D3262F'), ['home']);
+  // One of two stripes is enough; a thin sash or the sleeves alone are not.
+  set('home', { primary: '#FFFFFF', pattern: 'vertical', secondary: '#A52332' }); assert.deepEqual(state.keeperClashes('#D3262F'), ['home']);
+  set('home', { pattern: 'sash', width: 20 }); assert.deepEqual(state.keeperClashes('#D3262F'), []);
+  set('home', { pattern: 'solid', sleeves: '#A52332' }); assert.deepEqual(state.keeperClashes('#D3262F'), []);
+  // So faint that it turns white, any colour looks like the white shirt.
+  set('goalkeeper', { primaryOpacity: 10 }); refused(['home']); set('goalkeeper', { primaryOpacity: 100 }); refused([]);
+  // A change to a player's kit counts too, the third one included; resetting the goalkeeper always finds a free colour.
+  set('goalkeeper', { primary: '#FFFFFF' }); state.createThird(); refused(['home', 'third']);
+  const unsafe = state.kits(); state.reset('goalkeeper'); refused([]);
+  // Stored before this rule, such a kit opens in a free colour.
+  assert.ok(validateKits(club, storedKits(club, unsafe)));
 });
 test('sleeves alike the shirt follow its opacity, and stop once they differ', () => {
   const state = createState(club), sleeves = () => state.kit('home').sleevesOpacity;

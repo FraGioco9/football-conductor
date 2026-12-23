@@ -47,7 +47,10 @@
 .app-admin-view [data-admin-kits] .kit-color-choice[aria-pressed=true]{border:2px solid var(--focus);padding:3px}
 .app-admin-view [data-admin-kits] .kit-color-tick{display:none;position:absolute;inset:auto 0 0 auto;inline-size:17px;block-size:17px;line-height:15px;text-align:center;border:1px solid var(--focus);border-radius:4px;background:var(--surface);color:var(--text);font-size:11px;font-weight:700}
 .app-admin-view [data-admin-kits] .kit-color-choice[aria-pressed=true] .kit-color-tick{display:block}
-@media(hover:hover){.app-admin-view [data-admin-kits] .kit-color-choice:hover{border-color:var(--focus);background:var(--fc-field-hover-bg)}}
+.app-admin-view [data-admin-kits] .kit-color-choice:disabled{cursor:not-allowed}
+.app-admin-view [data-admin-kits] .kit-color-choice:disabled::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(to top right,transparent calc(50% - 2px),var(--surface) calc(50% - 2px),var(--text) calc(50% - 1px),var(--text) calc(50% + 1px),var(--surface) calc(50% + 2px),transparent calc(50% + 2px))}
+.app-admin-view [data-admin-kits] .kit-palette-field .kit-hint{text-align:start}
+@media(hover:hover){.app-admin-view [data-admin-kits] .kit-color-choice:enabled:hover{border-color:var(--focus);background:var(--fc-field-hover-bg)}}
 /* Undo and redo stay side by side, on phones too. */
 .app-admin-view [data-admin-kits] .kit-history{justify-content:flex-end;flex-wrap:nowrap}
 @media(max-width:720px){.app-admin-view [data-admin-kits] .kit-history>.app-link{flex:1 1 0}}
