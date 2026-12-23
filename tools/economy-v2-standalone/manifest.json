@@ -248,17 +248,17 @@
     },
     {
       "path": "backend/src/opening-world-inventory.ts",
-      "gitObject": "22e675a618b1f96ac68a06933dc112ebaa24ccc4",
+      "gitObject": "b6fc08d85a57076dd8217d3f52f8ebafb8ff5717",
       "type": "blob"
     },
     {
       "path": "backend/src/opening-world-operator.ts",
-      "gitObject": "a5a9a67091cb12e0d1c16c15cb9cc8f61a98fe71",
+      "gitObject": "125fa01137e8a8d5f946b5523d73c92b3b37c2e3",
       "type": "blob"
     },
     {
       "path": "backend/src/opening-world-retained.ts",
-      "gitObject": "bc84cd7c63d7331368592ce534d513581ddb51fb",
+      "gitObject": "2d3a34ac560eac2c8837ed2f7b40bf6d8d2720f9",
       "type": "blob"
     },
     {

@@ -12,9 +12,3 @@ export function publicRosterContractFacts(startTick:unknown,endTick:unknown,sala
   throw new ApiError(503,'roster_unavailable');
  return {expiresSeason:Math.ceil(endTick/CONTRACT_POLICY.earningDays),currentSeasonalSalaryBaseCc:salary};
 }
-
-/** Same public representation in individual and roster contract reads. Never expose account IDs. */
-export function publicContractRepresentation(mandateId:number|null,username:unknown){
- return mandateId===null?{kind:'ai' as const,username:null}:
- {kind:'human' as const,username:typeof username==='string'&&/^[A-Za-z0-9_]{3,24}$/.test(username)?username:null};
-}

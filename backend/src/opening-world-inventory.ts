@@ -13,14 +13,13 @@ import {renderFamilyV42PortraitPromptFromSnapshot} from './player-portrait-famil
 const positions=new Set('GK RB CB LB RWB LWB DM CM AM RM LM RW LW ST'.split(' '));
 const countries=new Set(COUNTRIES.map(c=>c.code));
 const insist=(ok:unknown,message:string)=>{if(!ok)throw Error(message)};
-type Rights={id:number;mandate:number;contract:number};
+type Rights={id:number;contract:number};
 async function readRights(db:Database){
- // #800 contract-only cutover: any signed term or mandate history blocks reuse.
+ // #800 contract-only cutover: any signed term blocks reuse.
  // Uncontracted players have no club assignment.
  const rows:Rights[]=[];
  for(let id=0;;){
   const page=(await db.prepare(`SELECT p.id,
-   EXISTS(SELECT 1 FROM player_agent_mandates m WHERE m.player_id=p.id) AS mandate,
    EXISTS(SELECT 1 FROM player_signed_contracts c WHERE c.player_id=p.id) AS contract
    FROM generated_players p WHERE p.id>? ORDER BY p.id LIMIT 100`).bind(id).all<Rights>()).results;
   rows.push(...page);if(page.length<100)break;id=page[page.length-1].id;
@@ -69,8 +68,8 @@ async function inspectOpeningInventory(db:Database,retained:RetainedOpeningInput
    }
   }catch{/* require reconciliation; never overwrite the portrait */}
   const indexValid=row.config_version===version&&row.market_value_cc===publicRecord.marketValueBaseCc;
-  const readyForReuse=currentGeneration&&(projected||!rights.history)&&!hasSportingHistory&&!r.mandate&&!r.contract&&p.career_status==='active'&&lifecycle&&portraitValid&&indexValid;
-  players.push({id:row.id,age:p.age as number,primaryNationality:p.nationality as string,primaryPosition:p.primary_position as string,primarySuitability,clubKey:null,representation:r.mandate?'human':r.contract?'unknown':'ai',careerStatus:p.career_status as string,hasSignedContract:!!r.contract,hasSportingHistory,hasApprovedPortrait:portraitValid&&row.status==='approved',readyForReuse,fingerprint:observation.rows[i].fingerprint});
+  const readyForReuse=currentGeneration&&(projected||!rights.history)&&!hasSportingHistory&&!r.contract&&p.career_status==='active'&&lifecycle&&portraitValid&&indexValid;
+  players.push({id:row.id,age:p.age as number,primaryNationality:p.nationality as string,primaryPosition:p.primary_position as string,primarySuitability,clubKey:null,representation:r.contract?'unknown':'ai',careerStatus:p.career_status as string,hasSignedContract:!!r.contract,hasSportingHistory,hasApprovedPortrait:portraitValid&&row.status==='approved',readyForReuse,fingerprint:observation.rows[i].fingerprint});
  }
  // Read both sources again to detect changes during the paginated read.
  // This is not a substitute for a future transactional cross-writer lock.

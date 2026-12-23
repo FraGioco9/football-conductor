@@ -694,7 +694,7 @@ try{
      assert.deepEqual(request.postDataJSON(),{playerId:2,clubKey:'IT-1',durationSeasons:2,expectedGeneration:generation,expectedRevision:0});
      await previewGate;
      if(previewFailure)return r.fulfill({status:previewFailure==='contract_club_ineligible'?422:409,json:{error:{code:previewFailure}}});
-     return r.fulfill({json:{ccDenomination:'cc-denomination-v2',playerId:2,clubKey:'IT-1',durationSeasons:2,startTick:0,endTick:112,representation:'ai',minimumCc:40000,annualSalaryCc:signable?125000:null,signable,...(signable?{quoteHash}:{})}})
+     return r.fulfill({json:{ccDenomination:'cc-denomination-v2',playerId:2,clubKey:'IT-1',durationSeasons:2,startTick:0,endTick:112,minimumCc:40000,annualSalaryCc:signable?125000:null,signable,...(signable?{quoteHash}:{})}})
     }
     assert.equal(request.method(),'GET');assert.equal(new URL(request.url()).searchParams.get('denomination'),null);
      await listGate;
@@ -1010,7 +1010,7 @@ try{
     if(p==='/api/admin/world')return ok(route,{world});
     if(p==='/api/admin/reset/options')return ok(route,{scopes:['sporting','players','contracts','economy'],executable:false},write?200:403);
     if(p==='/api/admin/session')return ok(route,{actor:{id:'fixture'},csrfToken:'fixture-csrf'});
-    if(p==='/api/admin/reset/preview'){previewCalls++;assert.equal(route.request().headers()['x-csrf-token'],'fixture-csrf');return ok(route,{world,scopes:['sporting'],counts:{seasons:1},blockers:['preview_only','economic_generation_guard','contract_schema_incomplete','contract_generation_guard','sporting_history_protected','reset_prerequisites'],executable:false},write?(previewFails?503:200):403)}
+    if(p==='/api/admin/reset/preview'){previewCalls++;assert.equal(route.request().headers()['x-csrf-token'],'fixture-csrf');return ok(route,{world,scopes:['sporting'],counts:{seasons:1},blockers:['preview_only','economic_generation_guard','contract_generation_guard','sporting_history_protected','reset_prerequisites'],executable:false},write?(previewFails?503:200):403)}
     if(p.startsWith('/api/admin/economy/')){
      financeReads++;if(!finance)return ok(route,{},403);
       assert.equal(new URL(route.request().url()).searchParams.get('denomination'),null);

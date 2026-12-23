@@ -97,7 +97,7 @@ test('CC transport projects only explicit fields, preserves evidence and rejects
  const expected={ccDenomination:'cc-denomination-v2',players:[{id:7,market_value_cc:123000},{id:8,market_value_cc:null}],count:2};
  assert.deepEqual(projectCcPlayers(base),expected);
  assert.equal(JSON.stringify(base),snapshot);
- assert.deepEqual(projectCcDetail({player:base.players[0],contract:{salaryPerSeasonBaseCc:101,paidThisSeasonBaseCc:50,status:'signed'},representation:{id:'agent'}}),{player:{id:7,market_value_cc:123000},contract:{salaryPerSeasonCc:101000,paidThisSeasonCc:50000,status:'signed'},representation:{id:'agent'}});
+ assert.deepEqual(projectCcDetail({player:base.players[0],contract:{salaryPerSeasonBaseCc:101,paidThisSeasonBaseCc:50,status:'signed'}}),{player:{id:7,market_value_cc:123000},contract:{salaryPerSeasonCc:101000,paidThisSeasonCc:50000,status:'signed'}});
  assert.deepEqual(projectCcContractQuote({minimumBaseCc:40,annualSalaryBaseCc:null,quoteHash:'immutable'}),{ccDenomination:'cc-denomination-v2',minimumCc:40000,annualSalaryCc:null,quoteHash:'immutable'});
  assert.deepEqual(projectCcEconomyLedger({rows:[{amountBaseCc:'-1',purpose:'ARC_ACQUISITION',hash:'immutable'}]}),{ccDenomination:'cc-denomination-v2',rows:[{amountCc:'-1000',purpose:'ARC_ACQUISITION',hash:'immutable'}]});
  const summary=projectCcEconomySummary({accounts:[{balanceBaseCc:'-1',heldBaseCc:'0',availableBaseCc:null}],genesis:{plannedBaseCc:'1'},rewards:{rows:[{forecastBaseCc:'1',creditedBaseCc:null}]},payroll:{rows:[{earnedBaseCc:'1',paidBaseCc:'0',arrearsBaseCc:'0'}]}});
@@ -123,8 +123,8 @@ test('#891 CC endpoints project canonical base amounts directly and reject marke
  assert.deepEqual(p.projectCcPlayers(list),{count:2,players:[{id:1,market_value_cc:123000},{id:2,market_value_cc:null}],ccDenomination:'cc-denomination-v2'});
  assert.equal(list.players[0].marketValueBaseCc,123);
  for(const marked of [{...list,arcDenomination:'arc-denomination-v2'},{...list,ccDenomination:'cc-denomination-v2'}])assert.throws(()=>p.projectCcPlayers(marked));
- assert.deepEqual(p.projectCcDetail({player:list.players[0],contract:{status:'free_agent'},representation:null}),{player:{id:1,market_value_cc:123000},contract:{status:'free_agent'},representation:null});
- assert.deepEqual(p.projectCcDetail({player:list.players[0],contract:{status:'signed',salaryPerSeasonBaseCc:101,paidThisSeasonBaseCc:50},representation:{id:'agent'}}).contract,{status:'signed',salaryPerSeasonCc:101000,paidThisSeasonCc:50000});
+ assert.deepEqual(p.projectCcDetail({player:list.players[0],contract:{status:'free_agent'}}),{player:{id:1,market_value_cc:123000},contract:{status:'free_agent'}});
+ assert.deepEqual(p.projectCcDetail({player:list.players[0],contract:{status:'signed',salaryPerSeasonBaseCc:101,paidThisSeasonBaseCc:50}}).contract,{status:'signed',salaryPerSeasonCc:101000,paidThisSeasonCc:50000});
  assert.deepEqual(p.projectCcContractList({players:[{id:1,contract:{annualSalaryBaseCc:125}},{id:2,contract:null}]}).players,[{id:1,contract:{annualSalaryCc:125000}},{id:2,contract:null}]);
  assert.deepEqual(p.projectCcRosterContracts({players:[{...list.players[0],contract:{currentSeasonalSalaryBaseCc:125}}]}).players,[{id:1,market_value_cc:123000,contract:{currentSeasonalSalaryCc:125000}}]);
  assert.deepEqual(p.projectCcContractQuote({minimumBaseCc:40,annualSalaryBaseCc:125,quoteHash:'immutable'}),{minimumCc:40000,annualSalaryCc:125000,quoteHash:'immutable',ccDenomination:'cc-denomination-v2'});
@@ -135,8 +135,8 @@ test('#891 CC endpoints project canonical base amounts directly and reject marke
  for(const value of ['01','1e3','1.5','9007199254740991',1])assert.throws(()=>p.projectCcEconomyLedger({rows:[{amountBaseCc:value}]}));
  assert.throws(()=>p.projectCcPlayers({players:[{marketValueBaseCc:1,market_value_cc:1000}]}));
  assert.throws(()=>p.projectCcPlayers({players:[{market_value_arc:1}]}));
- assert.throws(()=>p.projectCcDetail({player:{market_value_arc:1},contract:{},representation:null}));
- assert.throws(()=>p.projectCcDetail({player:list.players[0],contract:{salaryPerSeasonArc:1},representation:null}));
+ assert.throws(()=>p.projectCcDetail({player:{market_value_arc:1},contract:{}}));
+ assert.throws(()=>p.projectCcDetail({player:list.players[0],contract:{salaryPerSeasonArc:1}}));
  assert.throws(()=>p.projectCcRosterContracts({players:[{...list.players[0],contract:{currentSeasonalSalaryArc:1}}]}));
  assert.throws(()=>p.projectCcContractList({players:[{id:1,contract:{annualSalaryArc:1}}]}));
  assert.throws(()=>p.projectCcContractQuote({minimumArc:40}));

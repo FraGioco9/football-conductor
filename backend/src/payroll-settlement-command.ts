@@ -10,10 +10,10 @@ import {canonicalHash} from './catalogue-snapshot.ts';
 import {payrollCompletionV1} from './economic-evidence-codec.mjs';
 import {annualRewardHoldId,prepareRewardPayrollGuards} from './reward-calendar-gate.ts';
 import {requireEconomicGenesisGuard} from './economic-genesis.ts';
-import {clubTreasuryId,userWalletId,economicAssert,financeSessionGuard,economicReconciliationGuard,
+import {clubTreasuryId,economicAssert,financeSessionGuard,economicReconciliationGuard,
  postFreshEconomicBatch,ECONOMIC_FRESH_BATCH_LIMIT,type LedgerIntent} from './economic-ledger.ts';
 import {payrollAnnualSalarySql} from './player-contract-policy.ts';
-import {planContractClaims,allocateClubPayroll,type PayrollClaim,type PayrollContract,type PayrollMandate} from './payroll-plan.mjs';
+import {planContractClaims,allocateClubPayroll,type PayrollClaim,type PayrollContract} from './payroll-plan.mjs';
 import {prepareCombinedPaydayFunding,commitCombinedPaydayCompletion} from './club-coach-payday-funding.ts';
 
 const actorId='payroll-settlement-v1';
@@ -21,10 +21,13 @@ const canonicalClubs=clubs.map(c=>c.countryId+'-'+c.clubId).sort();
 const fail=(code:string):never=>{throw new ApiError(409,code)};
 type Run={id:string;generation:string;season:number;day:28|56;club_key:string;world_revision:number;policy_version:string;source_hash:string};
 type ContractRow=[number,number,string,string,number,number,number];
-type MandateRow=[number,number,string,string,number,number|null];
 type AllocationRow=[string,string,number];
-type ReceiptRow={id:string;claim_id:string;planned_cc:number;paid_cc:number;reversed:number;recipient_id:string;mandate_id:number|null;outstanding_cc:number};
+type ReceiptRow={id:string;claim_id:string;planned_cc:number;paid_cc:number;reversed:number;recipient_id:string;outstanding_cc:number};
 const asJson=<T>(x:unknown):T=>{if(typeof x!=='string')return fail('payroll_snapshot_invalid');return JSON.parse(x) as T};
+
+/** Immutable runs pin this digest. The empty legacy member keeps hashes sealed
+ * before player agents were retired (#804) byte-identical. */
+const payrollSourceHash=(contracts:readonly ContractRow[])=>canonicalHash({contracts,mandates:[]});
 
 /** Each call is bounded to one club and at most one sealed journal batch.
  * Retrying after an uncertain response reads the same immutable run and ledger receipts.
@@ -43,11 +46,7 @@ export async function settleClubPayrollBatch(db:Database,session:AdminSession,cl
  const contractsSql=`SELECT COALESCE(json_group_array(json_array(id,player_id,world_generation,club_key,start_tick,end_tick,annual_salary_cc)),'[]') AS snapshot
  FROM (SELECT id,player_id,world_generation,club_key,start_tick,COALESCE(closed_tick,scheduled_end_tick) AS end_tick,${payrollAnnualSalarySql(season)} AS annual_salary_cc
  FROM player_signed_contracts WHERE world_generation=? AND club_key=? AND start_tick<? AND COALESCE(closed_tick,scheduled_end_tick)>? ORDER BY id)`;
- const mandatesSql=`SELECT COALESCE(json_group_array(json_array(id,player_id,world_generation,account_id,start_tick,end_tick)),'[]') AS snapshot
- FROM (SELECT m.id,m.player_id,m.world_generation,m.account_id,m.start_tick,m.end_tick FROM player_agent_mandates m
- WHERE m.world_generation=? AND m.start_tick<? AND COALESCE(m.end_tick,?)>?
- AND EXISTS(SELECT 1 FROM player_signed_contracts c WHERE c.world_generation=m.world_generation AND c.player_id=m.player_id AND c.club_key=? AND c.start_tick<? AND COALESCE(c.closed_tick,c.scheduled_end_tick)>?) ORDER BY m.id)`;
- const ca=[generation,clubKey,hi,lo],ma=[generation,hi,hi,lo,clubKey,hi,lo];
+ const ca=[generation,clubKey,hi,lo];
  const allocationSql="SELECT COALESCE(json_group_array(json_array(id,claim_id,planned_cc)),'[]') AS snapshot FROM (SELECT id,claim_id,planned_cc FROM payroll_allocations WHERE run_id=? ORDER BY id)";
  const priorGuard=()=>economicAssert(db,`SELECT 1 WHERE NOT EXISTS(
  SELECT 1 FROM season_admin_events e JOIN seasons s ON s.season_number=e.season_number
@@ -58,17 +57,17 @@ export async function settleClubPayrollBatch(db:Database,session:AdminSession,cl
  // Required Rewards proof already contains the unconditional canonical Ledger
  // reconciliation guard. Do not repeat the identical audit in the same batch.
  const guards=()=>[...access(),...rewardGuards,priorGuard()];
- const snap=await db.batch([...guards(),db.prepare(contractsSql).bind(...ca),db.prepare(mandatesSql).bind(...ma),
+ const snap=await db.batch([...guards(),db.prepare(contractsSql).bind(...ca),
   db.prepare('SELECT * FROM payroll_runs WHERE id=?').bind(runId),
   db.prepare('SELECT active_version FROM economic_control WHERE id=1 AND posting_enabled=1'),
   db.prepare("SELECT available_cc,reserved_cc FROM economic_available_balances WHERE id=? AND kind='CLUB_TREASURY'").bind(treasury),
-  db.prepare(`SELECT c.id,c.contract_id,c.mandate_id,c.recipient_id,c.from_tick,c.to_tick,c.annual_salary_cc,c.due_cc,c.outstanding_cc,r.generation,r.club_key,r.season,r.day,p.player_id FROM payroll_claim_outstanding c
+  db.prepare(`SELECT c.id,c.contract_id,c.from_tick,c.to_tick,c.annual_salary_cc,c.due_cc,c.outstanding_cc,r.generation,r.club_key,r.season,r.day,p.player_id FROM payroll_claim_outstanding c
    JOIN payroll_runs r ON r.id=c.run_id JOIN player_signed_contracts p ON p.id=c.contract_id
    WHERE r.generation=? AND r.club_key=? AND c.outstanding_cc<>0 ORDER BY r.season,r.day,c.id`).bind(generation,clubKey)]);
- const [cs,ms,rs,ps,bs,os]=snap.slice(-6);
- const contractSnapshot=cs.results[0]?.snapshot,mandateSnapshot=ms.results[0]?.snapshot;
- const contracts=asJson<ContractRow[]>(contractSnapshot),mandates=asJson<MandateRow[]>(mandateSnapshot);
- const sourceHash=await canonicalHash({contracts,mandates});
+ const [cs,rs,ps,bs,os]=snap.slice(-5);
+ const contractSnapshot=cs.results[0]?.snapshot;
+ const contracts=asJson<ContractRow[]>(contractSnapshot);
+ const sourceHash=await payrollSourceHash(contracts);
  const policy=ps.results[0]?.active_version;
  if(typeof policy!=='string')return fail('payroll_policy_unavailable');
  const balance=bs.results[0],cash=balance?.available_cc;
@@ -77,7 +76,6 @@ export async function settleClubPayrollBatch(db:Database,session:AdminSession,cl
  if(balance.reserved_cc!==0)return fail('payroll_commitment_hold_unavailable');
  const sourceGuards=()=>[
   economicAssert(db,'SELECT 1 WHERE ('+contractsSql.replace(' AS snapshot','')+')=?',[...ca,contractSnapshot]),
-  economicAssert(db,'SELECT 1 WHERE ('+mandatesSql.replace(' AS snapshot','')+')=?',[...ma,mandateSnapshot]),
   economicAssert(db,'SELECT 1 FROM economic_control WHERE id=1 AND posting_enabled=1 AND active_version=?',[policy])
  ];
  let run=rs.results[0] as unknown as Run|undefined;
@@ -85,14 +83,13 @@ export async function settleClubPayrollBatch(db:Database,session:AdminSession,cl
   const currentClaims:PayrollClaim[]=[];
   for(const [id,playerId,gen,club,startTick,endTick,wage] of contracts){
    const contract:PayrollContract={id,playerId,generation:gen,clubKey:club,startTick,endTick};
-   const history:PayrollMandate[]=mandates.filter(m=>m[1]===playerId).map(([id,playerId,generation,accountId,startTick,endTick])=>({id,playerId,generation,accountId,startTick,endTick}));
-   currentClaims.push(...planContractClaims(contract,history,season,day,wage));
+   currentClaims.push(...planContractClaims(contract,season,day,wage));
   }
   const oldClaims=os.results.map(row=>{
    if(typeof row.outstanding_cc!=='number'||row.outstanding_cc<=0||row.outstanding_cc>Number(row.due_cc))return fail('payroll_arrears_invalid');
    return {id:row.id,generation:row.generation,clubKey:row.club_key,contractId:row.contract_id,playerId:row.player_id,season:row.season,day:row.day,
-    fromTick:row.from_tick,toTick:row.to_tick,annualSalaryBaseCc:row.annual_salary_cc,mandateId:row.mandate_id,
-    accountId:row.mandate_id===null?null:String(row.recipient_id).slice(5),dueBaseCc:row.due_cc,previousPaidBaseCc:Number(row.due_cc)-row.outstanding_cc} as PayrollClaim;
+    fromTick:row.from_tick,toTick:row.to_tick,annualSalaryBaseCc:row.annual_salary_cc,
+    dueBaseCc:row.due_cc,previousPaidBaseCc:Number(row.due_cc)-row.outstanding_cc} as PayrollClaim;
   });
   // Cap payload before preparing SQL; large pathological histories fail closed, not partially published.
   const all=[...oldClaims,...currentClaims];
@@ -103,7 +100,7 @@ export async function settleClubPayrollBatch(db:Database,session:AdminSession,cl
   const allocations:AllocationRow[]=await Promise.all(plan.allocations.map(async a=>['payroll-allocation:'+await canonicalHash([runId,a.id]),a.id,a.paidBaseCc] as AllocationRow));
   allocations.sort((a,b)=>a[0]<b[0]?-1:a[0]>b[0]?1:0);
   const planHash=await canonicalHash({sourceHash,allocations});
-  const claimRows=currentClaims.map(c=>[c.id,runId,c.contractId,c.mandateId,c.accountId===null?'reserve':userWalletId(c.accountId),c.fromTick,c.toTick,c.annualSalaryBaseCc,c.dueBaseCc]);
+  const claimRows=currentClaims.map(c=>[c.id,runId,c.contractId,'reserve',c.fromTick,c.toTick,c.annualSalaryBaseCc,c.dueBaseCc]);
   const claimJson=JSON.stringify(claimRows),allocJson=JSON.stringify(allocations);
   if(claimJson.length+allocJson.length>500000)return fail('payroll_club_manifest_too_large');
   // Seal verifies every signed-contract entitlement and every older outstanding claim.
@@ -116,7 +113,7 @@ export async function settleClubPayrollBatch(db:Database,session:AdminSession,cl
     SELECT 1 FROM payroll_claim_outstanding c WHERE c.id=json_extract(j.value,'$[0]') AND c.outstanding_cc=json_extract(j.value,'$[1]')))`,[oldJson]),
    ...combined.sealEffects,
    db.prepare('INSERT INTO payroll_runs VALUES(?,?,?,?,?,?,?,?)').bind(runId,generation,season,day,clubKey,world.revision,policy,sourceHash),
-   db.prepare(`INSERT INTO payroll_claims SELECT json_extract(value,'$[0]'),json_extract(value,'$[1]'),json_extract(value,'$[2]'),json_extract(value,'$[3]'),json_extract(value,'$[4]'),json_extract(value,'$[5]'),json_extract(value,'$[6]'),json_extract(value,'$[7]'),json_extract(value,'$[8]') FROM json_each(?)`).bind(claimJson),
+   db.prepare(`INSERT INTO payroll_claims SELECT json_extract(value,'$[0]'),json_extract(value,'$[1]'),json_extract(value,'$[2]'),json_extract(value,'$[3]'),json_extract(value,'$[4]'),json_extract(value,'$[5]'),json_extract(value,'$[6]'),json_extract(value,'$[7]') FROM json_each(?)`).bind(claimJson),
    db.prepare(`INSERT INTO payroll_allocations SELECT json_extract(value,'$[0]'),?,json_extract(value,'$[1]'),json_extract(value,'$[2]') FROM json_each(?)`).bind(runId,allocJson),
    db.prepare("INSERT INTO payroll_run_milestones VALUES(?,'sealed',?)").bind(runId,planHash)]);
   run={id:runId,generation,season,day,club_key:clubKey,world_revision:world.revision,policy_version:policy,source_hash:sourceHash};
@@ -126,7 +123,7 @@ export async function settleClubPayrollBatch(db:Database,session:AdminSession,cl
   const result=await db.batch([...guards(),...sourceGuards(),
    db.prepare(allocationSql).bind(runId),
    db.prepare('SELECT kind,digest FROM payroll_run_milestones WHERE run_id=? ORDER BY kind').bind(runId),
-   db.prepare(`SELECT p.id,p.claim_id,p.planned_cc,p.paid_cc,p.reversed,c.recipient_id,c.mandate_id,c.outstanding_cc
+   db.prepare(`SELECT p.id,p.claim_id,p.planned_cc,p.paid_cc,p.reversed,c.recipient_id,c.outstanding_cc
     FROM payroll_allocation_paid p JOIN payroll_claim_outstanding c ON c.id=p.claim_id WHERE p.run_id=? ORDER BY p.id`).bind(runId),
    db.prepare(`SELECT t.id,t.business_key,t.request_hash,p.allocation_id FROM payroll_payment_receipts p
     JOIN economic_transactions t ON t.id=p.transaction_id JOIN payroll_allocations a ON a.id=p.allocation_id WHERE a.run_id=? ORDER BY t.business_key`).bind(runId)]);
@@ -161,7 +158,7 @@ export async function settleClubPayrollBatch(db:Database,session:AdminSession,cl
   // Current schema supports partial receipts; this runner posts each remaining allocation once.
   const intents:LedgerIntent[]=missing.map(row=>{
    const amount=row.planned_cc-row.paid_cc,key=row.id+':'+row.paid_cc;
-   return {businessKey:key,requestKey:key,purpose:row.mandate_id===null?'PAYROLL_AI':'PAYROLL_HUMAN',actorKind:'system',actorId,configVersion:policy,
+   return {businessKey:key,requestKey:key,purpose:'PAYROLL_AI',actorKind:'system',actorId,configVersion:policy,
     sourceId:row.id,generation,season,day,lines:[{accountId:treasury,amountCc:-amount},{accountId:row.recipient_id,amountCc:amount}]};
   });
   await postFreshEconomicBatch(db,intents,{access:access(),
@@ -247,12 +244,7 @@ async function reconcilePayrollEvidence(db:Database,world:WorldV1,access:Stateme
  const contractsSql=`SELECT club_key,json_group_array(json_array(id,player_id,world_generation,club_key,start_tick,end_tick,annual_salary_cc)) AS snapshot
    FROM (SELECT id,player_id,world_generation,club_key,start_tick,COALESCE(closed_tick,scheduled_end_tick) AS end_tick,${payrollAnnualSalarySql(season)} AS annual_salary_cc
    FROM player_signed_contracts WHERE world_generation=? AND start_tick<? AND COALESCE(closed_tick,scheduled_end_tick)>? ORDER BY club_key,id) GROUP BY club_key`;
- const mandatesSql=`SELECT club_key,json_group_array(json_array(id,player_id,world_generation,account_id,start_tick,end_tick)) AS snapshot
-   FROM (SELECT DISTINCT c.club_key,m.id,m.player_id,m.world_generation,m.account_id,m.start_tick,m.end_tick FROM player_agent_mandates m
-   JOIN player_signed_contracts c ON c.world_generation=m.world_generation AND c.player_id=m.player_id
-   WHERE m.world_generation=? AND m.start_tick<? AND COALESCE(m.end_tick,?)>?
-   AND c.start_tick<? AND COALESCE(c.closed_tick,c.scheduled_end_tick)>? ORDER BY c.club_key,m.id) GROUP BY club_key`;
- const ca=[generation,hi,lo],ma=[generation,hi,hi,lo,hi,lo];
+ const ca=[generation,hi,lo];
  const orphanSql=`SELECT COUNT(*) AS n FROM economic_transactions t WHERE t.generation=? AND t.season=? AND t.day=?
    AND t.purpose IN ('PAYROLL_HUMAN','PAYROLL_AI') AND NOT EXISTS(SELECT 1 FROM payroll_payment_receipts p WHERE p.transaction_id=t.id)`;
  const reversalSql=`SELECT COUNT(*) AS n FROM payroll_allocation_paid p JOIN payroll_runs r ON r.id=p.run_id
@@ -271,21 +263,19 @@ async function reconcilePayrollEvidence(db:Database,world:WorldV1,access:Stateme
    JOIN payroll_runs r ON r.id=a.run_id WHERE r.generation=? AND r.season=? AND r.day=? ORDER BY t.business_key`).bind(...scope),
   db.prepare(orphanSql).bind(...scope),
   db.prepare(reversalSql).bind(generation),
-  db.prepare(contractsSql).bind(...ca),
-  db.prepare(mandatesSql).bind(...ma)
+  db.prepare(contractsSql).bind(...ca)
  ]);
- const [policyResult,runsResult,allocResult,txResult,orphans,reversals,contractResult,mandateResult]=results.slice(-8),policy=policyResult.results[0]?.active_version;
+ const [policyResult,runsResult,allocResult,txResult,orphans,reversals,contractResult]=results.slice(-7),policy=policyResult.results[0]?.active_version;
  if(typeof policy!=='string'||orphans.results[0]?.n!==0||reversals.results[0]?.n!==0)return fail('payroll_reconciliation_mismatch');
  const contractsByClub=new Map(contractResult.results.map(x=>[String(x.club_key),asJson<ContractRow[]>(x.snapshot)]));
- const mandatesByClub=new Map(mandateResult.results.map(x=>[String(x.club_key),asJson<MandateRow[]>(x.snapshot)]));
- if([...contractsByClub.keys(),...mandatesByClub.keys()].some(c=>!canonicalClubs.includes(c)))return fail('payroll_club_catalogue_invalid');
+ if([...contractsByClub.keys()].some(c=>!canonicalClubs.includes(c)))return fail('payroll_club_catalogue_invalid');
  const runs=runsResult.results,seen=new Set<string>(),completedClubs:string[]=[],receiptHashes:string[]=[];
  let recordedDueBaseCc=0,paidBaseCc=0,arrearsBaseCc=0,pendingBaseCc=0;
  for(const run of runs){
   const id=String(run.id),club=String(run.club_key);
   if(!canonicalClubs.includes(club)||seen.has(club)||run.world_revision!==expectedRevision||run.policy_version!==policy||typeof run.seal!=='string')return fail('payroll_run_stale');
   seen.add(club);
-  const sourceHash=await canonicalHash({contracts:contractsByClub.get(club)??[],mandates:mandatesByClub.get(club)??[]});
+  const sourceHash=await payrollSourceHash(contractsByClub.get(club)??[]);
   if(sourceHash!==run.source_hash)return fail('payroll_source_mismatch');
   const rows=allocResult.results.filter(x=>x.run_id===id) as unknown as ReceiptRow[];
   const allocations=rows.map(x=>[x.id,x.claim_id,x.planned_cc]);
@@ -315,7 +305,7 @@ async function reconcilePayrollEvidence(db:Database,world:WorldV1,access:Stateme
   economicAssert(db,`SELECT 1 WHERE (SELECT COUNT(*) FROM payroll_runs r JOIN payroll_run_milestones m ON m.run_id=r.id AND m.kind='completed' WHERE r.generation=? AND r.season=? AND r.day=? AND r.world_revision=? AND r.policy_version=? AND r.club_key IN (SELECT value FROM json_each(?)))=320 AND (SELECT COUNT(*) FROM payroll_runs WHERE generation=? AND season=? AND day=?)=320`,[...scope,expectedRevision,policy,JSON.stringify(canonicalClubs),...scope]),
   economicAssert(db,'SELECT 1 WHERE ('+orphanSql+')=0',scope),
   economicAssert(db,'SELECT 1 WHERE ('+reversalSql+')=0',[generation]),
-  ...snapshotGuards(db,contractsSql,ca,contractResult.results),...snapshotGuards(db,mandatesSql,ma,mandateResult.results)];
+  ...snapshotGuards(db,contractsSql,ca,contractResult.results)];
  return {report,guards};
 }
 
