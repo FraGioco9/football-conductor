@@ -9,7 +9,7 @@ import {resolve,join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {buildFamilyV42PortraitSnapshotForPlayer,renderFamilyV42PortraitPromptFromSnapshot}
  from '../backend/src/player-portrait-family-v42.mjs';
-import {PORTRAIT_IMAGE_SIZE_TEXT} from '../backend/src/player-portrait-image-size.mjs';
+import {PORTRAIT_IMAGE_SIZE_TEXT,PORTRAIT_FRAME_VISUAL_GUIDANCE} from '../backend/src/player-portrait-image-size.mjs';
 import {resolveCatalogueNameOrigins}
  from '../backend/src/player-portrait-name-origins.mjs';
 
@@ -48,6 +48,7 @@ function extractGenerationContent(canonical){
  return [
   'Create exactly one NEW original ultra-photorealistic studio media-day portrait of a fictional young male footballer, approximately 21–25 years old. This is a new image generated solely from the following written visual description.',
   parts[0],parts[1],youngAppearance,...parts.slice(3),
+  PORTRAIT_FRAME_VISUAL_GUIDANCE,
   'Maintain the described facial details precisely. One person only. Photographic realism, natural soft lighting, direct camera gaze, full hair and head through hip level. No typography, graphics or collage.'
  ].join('\n\n')+'\n';
 }
@@ -65,6 +66,7 @@ export async function createImageOnlyPortraitPrompt(row,version='v4.2'){
  if(!content.includes('young male')||!content.includes('21–25 years old')||content.includes('adult male'))
    throw new Error('wrong_image_only_age_cue');
  if(!content.includes('exactly '+PORTRAIT_IMAGE_SIZE_TEXT+' pixels'))throw new Error('missing_native_portrait_resolution');
+ if(!content.includes(PORTRAIT_FRAME_VISUAL_GUIDANCE))throw new Error('missing_portrait_framing_guidance');
  if(/GitHub|Cloudflare|QA|WebP|existing image|reference image|ImageGen|GENERATION_UNAVAILABLE|input_image|Canva/i.test(content))
    throw new Error('nonvisual_instruction_in_image_only_prompt');
  return Object.freeze({
