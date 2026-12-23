@@ -10,7 +10,24 @@ const CARRY_STYLES=new Set(['control','moderate','sprint']);
 // Existing witnessed loose-ball eligibility ceiling, shared with the approach guard.
 export const NATIVE_WITNESSED_CARRY_SPEED_MPS=7.2;
 const SHARED_CARRY_GEOMETRY=Object.freeze({releaseGap:.72,strikeGap:.59,separationSpeed:.55,catchup:.65,cruiseFraction:.88});
-export function planOpenCarryCycle({phase,configuration,player,ball,velocity,unit,previous=null,witnessTick=null,opposedRecovery=false,directionalReleaseHeading=null}={}){
+// Where the runner settles to cut a ball rolling across a requested turn:
+// behind it on its line and inside the new heading (metres), how firmly
+// that place is followed (1/s), the speed into the turn once there, the
+// reach at which a cut is attempted and the side the boot meets it from.
+const TURN_BESIDE_GEOMETRY=Object.freeze({rear:.38,inside:.20,gain:4,entrySpeed:1,cutGap:.48,contactAngleRad:70*Math.PI/180});
+// A runner turning the ball keeps running beside it while it still crosses
+// the requested heading faster than this (m/s) and is not mostly along it.
+const TURN_STILL_CROSSING=Object.freeze({acrossMps:1.2,minAlong:-.1,maxAlong:.6});
+// The physical action executor declines a second push within 18 ticks. Do not
+// start a swing it would refuse: leave that spacing plus a short swing.
+export const DIRECTED_STRIKE_SPACING_TICKS=24;
+// The boot that is not striking gives way to a ball rolling onto it (metres of
+// clearance), unless the ball is heading for the body itself (metres of miss
+// distance from its centre), and steps around a ball that has come between it
+// and a body more than a leg's reach away (metres, m/s).
+const FREE_BOOT=Object.freeze({yieldClearanceM:.15,guardM:.40,legReachM:.60,stepAroundMps:2});
+
+export function planOpenCarryCycle({phase,configuration,player,ball,velocity,unit,previous=null,witnessTick=null,opposedRecovery=false,directionalReleaseHeading=null,directed=null,tick=null}={}){
  const profile=SHARED_CARRY_GEOMETRY;
  if(!CARRY_STYLES.has(phase)||![configuration?.maxSpeedMps,configuration?.brakingMps2,player?.x,player?.y,player?.vx,player?.vy,ball?.x,ball?.y,velocity?.x,velocity?.y,unit?.x,unit?.y].every(Number.isFinite)||configuration.brakingMps2<=0||
   Math.abs(Math.hypot(unit.x,unit.y)-1)>1e-6)throw new TypeError('Real carry geometry required');
@@ -110,7 +127,12 @@ export function planOpenCarryCycle({phase,configuration,player,ball,velocity,uni
   prior.opposedRecoveryBearing.x*unit.x+prior.opposedRecoveryBearing.y*unit.y>=1-1e-6;
  const continueOpposed=opposedRecovery&&sameRecoveryBearing&&prior?.rearRecovery===true&&
   Number.isSafeInteger(prior.witnessTick)&&prior.witnessTick>0&&!newTouch&&!rearAligned;
- const reorient=slowBall&&(gap<=.85||continueOpposed&&gap<=1.35)&&
+ const rolling=Math.hypot(velocity.x,velocity.y);
+ const along=directed?(velocity.x*directed.x+velocity.y*directed.y)/Math.max(.1,rolling):1;
+ // Falling back behind a ball that still crosses the turn gives it away.
+ const stillCrossing=directed!==null&&Math.abs(velocity.x*directed.y-velocity.y*directed.x)>TURN_STILL_CROSSING.acrossMps&&
+  along>TURN_STILL_CROSSING.minAlong&&along<TURN_STILL_CROSSING.maxAlong;
+ const reorient=!stillCrossing&&slowBall&&(gap<=.85||continueOpposed&&gap<=1.35)&&
   (ahead<.12||prior?.rearRecovery===true&&!rearAligned);
  let target,recoverySide=null;
  if(reorient){
@@ -120,10 +142,42 @@ export function planOpenCarryCycle({phase,configuration,player,ball,velocity,uni
   const clearance=ahead<.12?.32:0;
   target={x:ball.x-unit.x*.42-unit.y*recoverySide*clearance,y:ball.y-unit.y*.42+unit.x*recoverySide*clearance};
  }else target=ahead<.08?{x:ball.x,y:ball.y}:{x:ball.x+unit.x*offset,y:ball.y+unit.y*offset};
- return Object.freeze({phase,stage,witnessTick:witnessed??prior?.witnessTick??null,
+ // A ball still running across the requested heading cannot be cut from
+ // behind its old line. Run with it and settle beside it, on the rear side of
+ // the new heading, so that a boot can meet it. This is only a waypoint for
+ // the ordinary mover: no contact, reach or ball velocity follows from it.
+ let besideRoll=0;
+ if(directed&&!reorient){
+  const ramp=(value,range)=>clamp(value/range,0,1);
+  const speed=Math.hypot(velocity.x,velocity.y),share=(velocity.x*directed.x+velocity.y*directed.y)/Math.max(speed,.1);
+  // Only a fast, mostly crosswise roll. A reversal keeps the ordinary
+  // approach. Ramps avoid flipping between the two waypoints.
+  besideRoll=ramp(speed*Math.sqrt(Math.max(0,1-share**2))-1,.6)*ramp(.75-share,.2)*ramp(share+.2,.15);
+  if(besideRoll>0){
+   const beside=TURN_BESIDE_GEOMETRY;
+   const ex=dx-velocity.x/speed*beside.rear-directed.x*beside.inside;
+   const ey=dy-velocity.y/speed*beside.rear-directed.y*beside.inside;
+   // Once settled, start moving into the turn together with the push.
+   const enter=beside.entrySpeed*(1-ramp(Math.hypot(ex,ey)-.08,.15));
+   let vx=velocity.x+beside.gain*ex+enter*directed.x,vy=velocity.y+beside.gain*ey+enter*directed.y;
+   const wanted=Math.hypot(vx,vy),limit=Math.min(1,configuration.maxSpeedMps/Math.max(wanted,1e-6));
+   vx*=limit;vy*=limit;
+   const reach=wanted*limit/(2*configuration.brakingMps2);
+   target={x:target.x+besideRoll*(player.x+vx*reach-target.x),y:target.y+besideRoll*(player.y+vy*reach-target.y)};
+   requestedSpeed+=besideRoll*(wanted*limit-requestedSpeed);
+  }
+ }
+ // A cut attempted at full reach only grazes the ball. Wait until it is
+ // close enough for one push to change its direction.
+ const cutTooFar=besideRoll>.5&&gap>TURN_BESIDE_GEOMETRY.cutGap;
+ const lastTouch=witnessed??prior?.witnessTick??null;
+ const tooSoon=directed!==null&&Number.isSafeInteger(tick)&&lastTouch!==null&&tick-lastTouch<DIRECTED_STRIKE_SPACING_TICKS;
+ return Object.freeze({phase,stage,witnessTick:lastTouch,
   ...(lateralReleaseAlignment&&!reorient?{directionalReleaseAlignment:directionalReleaseHeading}:{}),
   ...(reorient?{rearRecovery:true,recoverySide,...(opposedRecovery?{opposedRecoveryBearing:Object.freeze({x:unit.x,y:unit.y})}:{})}:{}),
-  strikeReady:stage==='strike',requestedSpeedMps:requestedSpeed,releaseGapM:profile.releaseGap,
+  ...(besideRoll>0?{besideRoll}:{}),
+  ...(directed!==null?{directed:true}:{}),
+  strikeReady:stage==='strike'&&!cutTooFar&&!tooSoon,requestedSpeedMps:requestedSpeed,releaseGapM:profile.releaseGap,
   aheadM:ahead,relativeForwardMps:forward-runner,target:Object.freeze(target)});
 }
 
@@ -187,6 +241,12 @@ export function planOpenCarryShoeTargets({player,ball,stance,profile,radiusM,for
   const alternate=choose==='left'?'right':'left';
   if(!separating(choose)&&separating(alternate))choose=alternate;
  }
+ // A push across the body needs the boot on the far side of the ball.
+ // Directly behind it, the same contact could not send the ball sideways.
+ const pushSide=pushHeading?Math.sign(-pushHeading.x*s+pushHeading.y*c):0;
+ const outside=strike&&!cycle.brakeRequested&&pushSide!==0&&
+  Math.abs(c*pushHeading.x+s*pushHeading.y)<Math.SQRT1_2;
+ if(outside&&foot===null)choose=pushSide>0?'right':'left';
  const target=(name,sign)=>{
   const f=stance[name],p=local(f);
   if(strike&&name===choose){
@@ -194,6 +254,13 @@ export function planOpenCarryShoeTargets({player,ball,stance,profile,radiusM,for
    if(receiving){
     const rx=receiveCenter.x-player.x,ry=receiveCenter.y-player.y;
     return at(f,clamp(rx*c+ry*s-forwardOffsetM,-.09,.16),clamp(-rx*s+ry*c,-.16,.16));
+   }
+   if(outside){
+    // Meet the ball on its outer rear quarter with the inner front edge
+    // of the boot, mostly from the side.
+    const edge=radiusM+profile.roundingM-.015,angle=TURN_BESIDE_GEOMETRY.contactAngleRad;
+    return at(f,clamp(ahead-1.15*profile.halfLengthM-Math.cos(angle)*edge-forwardOffsetM,-.09,.28),
+     clamp(lateral-pushSide*(profile.halfWidthM+Math.sin(angle)*edge),-.36,.36));
    }
    return at(f,clamp(ahead-reach+.015,-.09,.16),clamp(lateral,-.16,.16));
   }
@@ -253,7 +320,7 @@ export function planOpenCarryShoeTargets({player,ball,stance,profile,radiusM,for
 // radial frame. The support/withdrawing boot must not deliberately close
 // the gap; the selected strike boot may close at a bounded relative pace.
 // This limits only proposed shoe translation (not Rapier, ball or events).
-export function boundOpenCarryShoeStep({desired,previous,ball,velocity,profile,radiusM,forwardOffsetM,strike=false,brake=false,bodyStep=null,directionalRoll=false}={}){
+export function boundOpenCarryShoeStep({desired,previous,ball,velocity,profile,radiusM,forwardOffsetM,strike=false,brake=false,bodyStep=null,directionalRoll=false,body=null}={}){
  const center=f=>({x:f.x+forwardOffsetM*Math.cos(f.facingRad),y:f.y+forwardOffsetM*Math.sin(f.facingRad)});
  const a=center(previous),z=center(desired),dx=ball.x-a.x,dy=ball.y-a.y,d=Math.hypot(dx,dy);
  if(d<1e-8)return desired;
@@ -286,9 +353,25 @@ export function boundOpenCarryShoeStep({desired,previous,ball,velocity,profile,r
  const rollingHeadroom=directionalRoll&&strike&&!brake&&ballRadial>0?
   Math.max(0,NATIVE_WITNESSED_CARRY_SPEED_MPS-Math.hypot(velocity.x,velocity.y))/2:Infinity;
  const closingAllowance=strike?Math.min(2,rollingHeadroom)/60:0;
- const cap=cushioning?ballRadial+relativeBudget:Math.max(0,ballRadial+closingAllowance);
- const tangent=-sx*uy+sy*ux;
+ // While carrying towards a requested heading (body given), the free boot
+ // must not kick a ball that rolls onto it, but it still has to
+ // shield a trunk standing in the ball's path relative to the runner.
+ const relativeX=velocity.x-(body?.vx??0),relativeY=velocity.y-(body?.vy??0),relativeSpeed=Math.hypot(relativeX,relativeY);
+ const bodyX=ball.x-(body?.x??0),bodyY=ball.y-(body?.y??0);
+ const guards=relativeSpeed>.05&&bodyX*relativeX+bodyY*relativeY<0&&
+  Math.abs(bodyX*relativeY-bodyY*relativeX)/relativeSpeed<FREE_BOOT.guardM;
+ const free=body!==null&&!strike&&!brake;
+ const yielding=free&&!guards&&ballRadial<0&&clearance<FREE_BOOT.yieldClearanceM;
+ const cap=cushioning?ballRadial+relativeBudget:yielding?ballRadial:Math.max(0,ballRadial+closingAllowance);
+ let tangent=-sx*uy+sy*ux;
  const tangentCap=cushioning?(clearance>.015?.35:.15)/60:Infinity;
+ if(free&&radial>cap){
+  const homeX=body.x-a.x,homeY=body.y-a.y;
+  if(Math.hypot(homeX,homeY)>FREE_BOOT.legReachM&&homeX*ux+homeY*uy>d){
+   const side=homeY*ux-homeX*uy,way=Math.abs(side)>.05?side:relativeX*uy-relativeY*ux;
+   tangent=Math.sign(way||1)*Math.max(Math.abs(tangent),FREE_BOOT.stepAroundMps/60);
+  }
+ }
  if(radial<=cap&&Math.abs(tangent)<=tangentCap)return desired;
  // Project to a tangent/outgoing trajectory; unlike scaling a closing
  // vector to zero, this still allows a genuine lateral release step.

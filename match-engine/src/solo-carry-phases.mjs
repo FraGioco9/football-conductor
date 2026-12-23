@@ -28,6 +28,13 @@ export function validateCarryMovementIntent(intent){
   throw new TypeError('Carry movement intent requires phase, unit heading and stop flag');
  return Object.freeze({phase:intent.phase,heading:Object.freeze({x:intent.heading.x,y:intent.heading.y}),stop:intent.stop});
 }
+// A ball rolling mostly across the requested heading is a turn, even when
+// it also drifts backwards. Only a roll at least 30 degrees past crosswise
+// (backward share above half its speed) is a reversal. Below .12 m/s the
+// direction is not meaningful.
+function opposesCarryHeading(forward,lateral){
+ return forward< -Math.max(.12,.5*Math.hypot(forward,lateral));
+}
 // A direction command changes the next physical push, not the current
 // rolling velocity. Follow the live rolling line only while it is a
 // viable approach for the requested push. If the sphere is actually
@@ -38,11 +45,8 @@ export function directionalCarryContactBearing(heading,velocity){
  const speed=Math.hypot(velocity.x,velocity.y);
  const forward=velocity.x*heading.x+velocity.y*heading.y;
  const lateral=velocity.y*heading.x-velocity.x*heading.y;
- // A small opposing projection of a fast, nearly crosswise roll
- // is not a reversal. Keep the existing absolute low-speed tolerance
- // and a narrow relative tolerance (12% of the measured rolling speed).
+ const opposed=opposesCarryHeading(forward,lateral);
  // Movement and contact proposal consume this same live bearing.
- const opposed=forward< -Math.max(.12,.12*speed);
  return speed>.12&&!opposed&&(forward<=0||Math.abs(lateral)>.25)?
   Object.freeze({x:velocity.x/speed,y:velocity.y/speed}):heading;
 }
@@ -182,12 +186,19 @@ const SHARED_ROLLING_TOUCH_PROFILES=Object.freeze({
 // speed under the shared acceleration taper. This is a conservative proposal,
 // not an imposed ball velocity or guarantee of control. Preserve the existing
 // 1.15m control envelope and reserve 0.10m for discrete/contact uncertainty.
-export function recoverableCarryReleaseSpeed({configuration,runnerForwardMps,ballGapM}={}){
- if(![configuration?.maxSpeedMps,configuration?.accelerationMps2,runnerForwardMps,ballGapM].every(Number.isFinite)||
-    configuration.maxSpeedMps<=0||configuration.accelerationMps2<=0||runnerForwardMps<0||ballGapM<0)
+// In a turn the runner also has momentum across the push. It must be braked
+// while accelerating, so both share one catch-up time, and the drift moves
+// the runner relative to the measured ball position.
+export function recoverableCarryReleaseSpeed({configuration,runnerForwardMps,ballGapM,runnerAcrossMps=0,ballAcrossM=0}={}){
+ if(![configuration?.maxSpeedMps,configuration?.accelerationMps2,runnerForwardMps,ballGapM,runnerAcrossMps,ballAcrossM].every(Number.isFinite)||
+    configuration.maxSpeedMps<=0||configuration.accelerationMps2<=0||runnerForwardMps<0||ballGapM<0||Math.abs(ballAcrossM)>ballGapM+1e-9||
+    runnerAcrossMps!==0&&!(configuration.brakingMps2>0))
   throw new TypeError('Actual carry release geometry and running capacity required');
- const runner=Math.min(configuration.maxSpeedMps,runnerForwardMps);
- const room=Math.max(0,1.15-.10-ballGapM);
+ const runner=Math.min(configuration.maxSpeedMps,runnerForwardMps),envelope=1.15-.10;
+ const brakeS=runnerAcrossMps===0?0:Math.abs(runnerAcrossMps)/configuration.brakingMps2;
+ // Without sideways momentum the whole gap counts along the push.
+ const share=runnerAcrossMps===0?0:Math.min(1,Math.abs(runnerAcrossMps)/Math.max(.25,Math.hypot(runner,runnerAcrossMps)));
+ const across0=share*ballAcrossM,forward0=Math.sqrt(Math.max(0,ballGapM**2-across0**2));
  let lo=runner,hi=configuration.maxSpeedMps;
  // Lower-bound acceleration throughout the catch-up interval using its
  // value at the trial final speed. The relative displacement is at most
@@ -195,36 +206,30 @@ export function recoverableCarryReleaseSpeed({configuration,runnerForwardMps,bal
  for(let i=0;i<32;i++){
   const mid=(lo+hi)/2,delta=mid-runner;
   const a=configuration.accelerationMps2*(1-REFERENCE_RUNNING_ACCELERATION_TAPER*mid/configuration.maxSpeedMps);
-  if(delta*delta/(2*a)<=room)lo=mid;else hi=mid;
+  const half=delta/a/2+brakeS,drift=brakeS/2;
+  if(Math.hypot(forward0+delta*half,across0-runnerAcrossMps*drift)<=envelope)lo=mid;else hi=mid;
  }
  return lo;
 }
-// Refine an already legal forward touch when the unrefined outgoing roll
-// is within 45 degrees of the request and incoming forward roll exceeds
-// the existing .12m/s near-rest tolerance. Preserve the accepted low-speed
-// crosswise behavior. A faster transverse roll may need several physical
-// contacts to shed its old-line momentum: allow a graded partial correction
-// above the reference slow running capacity, without pretending a 90-degree
-// redirect is already achievable. Actual shoe geometry constrains the
-// proposal, never authorizes contact. Preserve forward impulse, reduce
-// lateral roll and stay within the existing budget and separating cone.
+// Sideways sway of an ordinary straight run (m/s): not turn momentum.
+const NATURAL_SWAY_MPS=.35;
+// Refine an already legal push so it also cancels as much of the old-line
+// roll as this contact allows. A fast crosswise ball may need more than one
+// touch. Actual shoe geometry constrains the proposal, never authorizes
+// contact. Preserve forward impulse, reduce lateral roll and stay within
+// the existing budget and separating cone. A true reversal is left alone.
 export function refineDirectionalCarryPush({impulse,heading,ballForward,lateral,budget,ballPosition,contactShoe}={}){
  if(!impulse||![heading?.x,heading?.y,ballForward,lateral,budget,ballPosition?.x,ballPosition?.y,
   contactShoe?.x,contactShoe?.y].every(Number.isFinite)||Math.abs(lateral)<=.25)return impulse;
- const ordinary=ballForward>.12&&Math.abs(lateral)<=ballForward+(impulse.x*heading.x+impulse.y*heading.y)/.43;
- const slowCapacity=referenceRunningCapacity('slow').maxSpeedMps;
- const fastWeight=ballForward>=-Math.max(.12,.12*Math.hypot(ballForward,lateral))?
-  Math.max(0,Math.min(1,(Math.abs(lateral)-slowCapacity)/slowCapacity)):0;
- const correction=ordinary?1:fastWeight;
- if(correction<=0)return impulse;
+ if(opposesCarryHeading(ballForward,lateral))return impulse;
  const rx=ballPosition.x-contactShoe.x,ry=ballPosition.y-contactShoe.y,gap=Math.hypot(rx,ry);
  const legal=j=>{
   const m=Math.hypot(j.x,j.y);
   return gap>1e-8&&m>=.025&&m<=budget&&rx*j.x+ry*j.y>.1*gap*m;
  };
  if(!legal(impulse))return impulse;
- const candidate=f=>({x:impulse.x+heading.y*lateral*.43*f*correction,
-  y:impulse.y-heading.x*lateral*.43*f*correction,z:0});
+ const candidate=f=>({x:impulse.x+heading.y*lateral*.43*f,
+  y:impulse.y-heading.x*lateral*.43*f,z:0});
  // The impulse disk and separating cone are convex; start at the
  // legal original push and find the largest feasible correction.
  if(legal(candidate(1)))return Object.freeze(candidate(1));
@@ -273,8 +278,11 @@ export function planNativeCarryPhaseImpulse({phase,playerAttributes=uniformSoloC
   // This is not a clamp on the live ball or a new contact entitlement.
   const budget=config.maxImpulseNs,planarCap=Math.min(config.targetSpeedMps,NATIVE_WITNESSED_CARRY_SPEED_MPS)*.98;
   const ceiling=Math.sqrt(Math.max(0,planarCap**2-lateral**2));
+  const across=heading.x*player.vy-heading.y*player.vx;
   const reachable=ballPosition===null?Infinity:recoverableCarryReleaseSpeed({
    configuration:nativeReferenceCarryKinematics(phase,attrs),runnerForwardMps:playerForward,
+   runnerAcrossMps:Math.sign(across)*Math.max(0,Math.abs(across)-NATURAL_SWAY_MPS),
+   ballAcrossM:ballPosition===null?0:heading.x*(ballPosition.y-player.y)-heading.y*(ballPosition.x-player.x),
    ballGapM:Math.hypot(ballPosition.x-player.x,ballPosition.y-player.y)});
   controlledTarget=Math.min(ceiling,playerForward+budget/massKg,reachable);
   const delta=controlledTarget-ballForward;
@@ -671,7 +679,9 @@ export function planDirectionalCarryApproachTarget({player,ball,velocity,unit,re
  // outside the normal release gap, open the approaching quarter by 8cm.
  // Within that gap turn the waypoint toward the requested push by 24cm
  // (the existing lateral strike tolerance); preserve the target radius.
- const shift=(cycle.stage==='roll'||cycle.stage==='intercept'&&gap>cycle.releaseGapM?-.08:.24)*Math.sign(across);
+ const shift=(cycle.stage==='roll'||cycle.stage==='intercept'&&gap>cycle.releaseGapM?-.08:.24)*Math.sign(across)*
+  // The cycle already runs beside a ball crossing the requested heading.
+  (1-(cycle.besideRoll??0));
  const side=Math.max(-distance*.9,Math.min(distance*.9,-tx*unit.y+ty*unit.x+shift));
  const forward=Math.sqrt(Math.max(0,distance**2-side**2));
  return Object.freeze({x:player.x+unit.x*forward-unit.y*side,y:player.y+unit.y*forward+unit.x*side});
@@ -760,7 +770,7 @@ export function shouldAnticipateReversalBrake({pendingReversal=false,player,ball
  const runnerAlong=player.vx*velocity.x+player.vy*velocity.y;
  return speed>2.5&&gap<=.85&&dx*velocity.x+dy*velocity.y>.5*gap*speed&&runnerAlong>0&&runnerAlong<speed*speed;
 }
-export function planNativeOpenCarryMotion({player,ball,velocity,opponent=null,phase=null,previousPhase=null,attackPolarity=1,playerAttributes=uniformSoloCarryAttributes(50),sprintLeadM=0.25,historicalFixedCarry=false,previousCycle=null,witnessTick=null,carryIntent=null,priorBrakeApproach=false,pendingReversal=false}={}){
+export function planNativeOpenCarryMotion({player,ball,velocity,tick=null,opponent=null,phase=null,previousPhase=null,attackPolarity=1,playerAttributes=uniformSoloCarryAttributes(50),sprintLeadM=0.25,historicalFixedCarry=false,previousCycle=null,witnessTick=null,carryIntent=null,priorBrakeApproach=false,pendingReversal=false}={}){
  const requested=validateCarryMovementIntent(carryIntent);
  if(requested&&historicalFixedCarry)throw new TypeError('Explicit Carry intent is current physics only');
  if(!player||!hasNativeOpenCarrySpace(ball,opponent))return null;
@@ -786,7 +796,8 @@ export function planNativeOpenCarryMotion({player,ball,velocity,opponent=null,ph
    previousCycle?.phase===selected&&(
     freshWitness&&previousCycle.stage==='strike'&&previousCycle.strikeReady&&sameHeading(previousCycle.directionalPreparation)||
     continuingAlignment)?requested.heading:null;
-  const cycle=planOpenCarryCycle({phase:selected,configuration,player,ball,velocity,unit,previous:previousCycle,witnessTick,opposedRecovery,directionalReleaseHeading});
+  const cycle=planOpenCarryCycle({phase:selected,configuration,player,ball,velocity,unit,previous:previousCycle,witnessTick,tick,opposedRecovery,directionalReleaseHeading,
+   directed:requested&&!requested.stop?requested.heading:null});
   if(requested?.stop){
    const dx=ball.x-player.x,dy=ball.y-player.y,gap=Math.hypot(dx,dy);
    // If the rolling ball escaped reach, recover via the same pursuit
