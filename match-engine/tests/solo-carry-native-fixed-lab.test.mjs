@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {uniformSoloCarryAttributes} from '../src/solo-carry-attribute-calibration.mjs';
 import {nativeSprintShoeApproachTarget,nativeCarryShoesOutsideBallLane,nativeCarryShoesClearOfBall,nativeCarryContactReleaseTargets,advanceD01LiveShoeGait,soloCarryTwoFootPositions,selectNativeCarryStridePhase,nativeShoeContactProfile,summarizeNativeFootTransition,hasExclusiveNativeShoeStart} from '../src/rapier-foot-contact-bridge.mjs';
 import {planNativeCarryTouch,nativeOpposedCarryBearing} from '../src/isolated-dribble-touches.mjs';
+import {CONTROL_CARRY_BALL_LEAD_MPS} from '../src/native-open-carry-cycle.mjs';
 import {planNativeSprintRollingTorque,planNativeCarryPhaseImpulse,advanceSoloCarryPhase,nativeReferenceCarryKinematics,nativeCarryPursuitOffset,planNativeOpenCarryMotion,hasNativeOpenCarrySpace,nearestNativeCarryOpponent,nativeCarryMotionHasPriority,selectNativeOpenCarryPhase,previousNativeCarryPhase} from '../src/solo-carry-phases.mjs';
 
 test('ME-01-QA U-01C: distant opposition shares reference movement and selected carry impulse',()=>{
@@ -22,11 +23,12 @@ test('ME-01-QA U-01C: distant opposition shares reference movement and selected 
   const near={...opponent,x:ball.x+dir*3};
   assert.equal(hasNativeOpenCarrySpace(ball,near),false);
   assert.equal(planNativeOpenCarryMotion({player,ball,velocity,opponent:near,attackPolarity}),null);
-  // A near opponent changes only the bearing, never the rolling-touch law.
+  // A near opponent changes the bearing and gives Control its whole push back
+  // (ME01-F step 3, #1112); the rolling-touch law stays the same.
   const opposed=planNativeCarryTouch({attacker:player,attackingSide:team,defender:near,ballPosition:ball,ballVelocity:velocity,phase,attackPolarity});
   const {angle,threatening}=nativeOpposedCarryBearing(ball,team,near,attackPolarity);
   assert.equal(threatening,true);assert.notEqual(angle,0);
-  assert.deepEqual(opposed.phaseProposal,planNativeCarryPhaseImpulse({phase,player,attackingSide:team,ballVelocity:velocity,ballPosition:ball,attackPolarity,unit:{x:dir*Math.cos(angle),y:Math.sin(angle)}}));
+  assert.deepEqual(opposed.phaseProposal,planNativeCarryPhaseImpulse({phase,player,attackingSide:team,ballVelocity:velocity,ballPosition:ball,attackPolarity,opposed:true,unit:{x:dir*Math.cos(angle),y:Math.sin(angle)}}));
  }
 });
 
@@ -286,7 +288,7 @@ test('ME-02 U-20 all open styles share impulse-derived launch, running reference
   for(const [phase,budget,cap] of [['control',1.10,3.35],['moderate',1.50,4.65],['sprint',2.55,7.20]]){
    const plan=(runner,ball,extra={})=>planNativeCarryPhaseImpulse({phase,player:{team,vx:dir*runner,vy:0},attackingSide:team,attackPolarity,ballVelocity:{x:dir*ball,y:0},...extra});
    for(const [runner,ball] of [[0,0],[.6,0],[1.4,0],[2.7,2.8],[3.2,2],[5,4],[3.2,-1]]){
-    const proposal=plan(runner,ball),target=Math.min(cap*.98,runner+budget/.43);
+    const proposal=plan(runner,ball),target=Math.min(cap*.98,runner+(phase==='control'?CONTROL_CARRY_BALL_LEAD_MPS:budget/.43));
     near(proposal.controlledTargetSpeedMps,target);
     const delta=target-ball;
     if(delta>.12){

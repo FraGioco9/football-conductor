@@ -1,7 +1,7 @@
 import {planNativeCarryRollingTorque} from '../src/private-physical-action-executor.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {NATIVE_WITNESSED_CARRY_SPEED_MPS,boundOpenCarryShoeStep,keepOpenCarryWithdrawal,DIRECTED_STRIKE_SPACING_TICKS,planOpenCarryCycle,planOpenCarryShoeTargets,opposedCarryStrideBodyStep} from '../src/native-open-carry-cycle.mjs';
+import {CONTROL_CARRY_BALL_LEAD_MPS,NATIVE_WITNESSED_CARRY_SPEED_MPS,boundOpenCarryShoeStep,keepOpenCarryWithdrawal,DIRECTED_STRIKE_SPACING_TICKS,planOpenCarryCycle,planOpenCarryShoeTargets,opposedCarryStrideBodyStep} from '../src/native-open-carry-cycle.mjs';
 import {slowDownWithBall,shouldAnticipateReversalBrake,planExplicitCarryLooseApproach,planExplicitCarryTurnRecovery,planFastOpposedCarryRecovery,planOpposedCarryFollowThrough,opposedCarryFollowThroughBearing,planWitnessedOpposedRecoveryTarget,planDirectionalCarryApproachTarget,directionalCarryContactBearing,resolveDirectionalCarryRequest,validateCarryMovementIntent,advanceSoloCarryPhase,nativeLooseBallCarryIntent,nativeLooseCarryContinuation,nativeReferenceCarryKinematics,planNativeOpenCarryMotion,selectNativeOpenCarryPhase,planNativeCarryPhaseImpulse,recoverableCarryReleaseSpeed,refineDirectionalCarryPush} from '../src/solo-carry-phases.mjs';
 import {nativeOpenCarryUnit,nativeCarryPursuitTarget,nativeCarryBodyMaxX} from '../src/match-directions.mjs';
 import {advanceFreePlayerKinematics} from '../src/individual-kinematics.mjs';
@@ -351,15 +351,18 @@ test('U-18 close loose ball reacquisition restores a genuine rear strike approac
  }
 });
 
-test('U-19 identical live geometry and running capacity produce identical carry recovery in all styles',()=>{
+// ME01-F step 3 (#1112): in open space Control keeps the ball closer than the
+// other two styles; with an opponent near all three share one geometry.
+test('U-19 identical live geometry and running capacity produce identical carry recovery in all shared-geometry styles',()=>{
  for(const team of ['home','away'])for(const polarity of [-1,1]){
   const dir=(team==='home'?1:-1)*polarity;
   const configuration=nativeReferenceCarryKinematics('moderate');
   for(const [ahead,lateral,runner,forward] of [[.42,0,2,0],[.45,0,3,4],[.8,0,3,3.8],[1.2,.15,3,3.6],[-.05,.03,0,0]]){
-   const run=phase=>planOpenCarryCycle({phase,configuration,player:{x:dir*5,y:0,vx:dir*runner,vy:0},ball:{x:dir*(5+ahead),y:lateral},velocity:{x:dir*forward,y:0},unit:{x:dir,y:0},previous:{phase,stage:'release',witnessTick:17},witnessTick:17});
-   const base=run('control');
-   for(const phase of ['moderate','sprint']){
-    const actual=run(phase);
+   const run=(phase,opposed=false)=>planOpenCarryCycle({phase,configuration,player:{x:dir*5,y:0,vx:dir*runner,vy:0},ball:{x:dir*(5+ahead),y:lateral},velocity:{x:dir*forward,y:0},unit:{x:dir,y:0},previous:{phase,stage:'release',witnessTick:17},witnessTick:17,opposed});
+   const base=run('moderate');
+   assert.ok(run('control').releaseGapM<base.releaseGapM);
+   for(const [phase,opposed] of [['sprint',false],['control',true],['moderate',true],['sprint',true]]){
+    const actual=run(phase,opposed);
     for(const key of ['stage','strikeReady','requestedSpeedMps','releaseGapM','aheadM','relativeForwardMps','witnessTick'])assert.equal(actual[key],base[key]);
     assert.equal(actual.target.x,base.target.x);assert.equal(actual.target.y,base.target.y);
    }
@@ -380,11 +383,14 @@ test('U-19 unowned recovery does not preempt normal approach outside near-overla
  }
 });
 
+// The open-space Control push is shorter by choice; near an opponent the whole
+// Control push stays available.
 test('U-20 fixed style changes only available linear push at identical stationary state',()=>{
  for(const team of ['home','away'])for(const polarity of [-1,1]){
   const dir=(team==='home'?1:-1)*polarity,player={team,vx:0,vy:0},ballVelocity={x:0,y:0};
-  const results=['control','moderate','sprint'].map(phase=>planNativeCarryPhaseImpulse({phase,player,attackingSide:team,attackPolarity:polarity,ballVelocity}));
-  for(const [j,budget] of [1.10,1.50,2.55].entries()){
+  const plan=(phase,opposed)=>planNativeCarryPhaseImpulse({phase,player,attackingSide:team,attackPolarity:polarity,ballVelocity,opposed});
+  const results=[...['control','moderate','sprint'].map(phase=>plan(phase,false)),plan('control',true)];
+  for(const [j,budget] of [CONTROL_CARRY_BALL_LEAD_MPS*.43,1.50,2.55,1.10].entries()){
    const p=results[j];
    assert.ok(Math.abs(dir*p.impulseNs.x-budget)<1e-9);
    assert.ok(Math.abs(p.controlledTargetSpeedMps-budget/.43)<1e-9);
@@ -510,16 +516,16 @@ test('U-24 rear recovery persists across pace and near-side changes until real r
 test('U-25 release preserves live forward separation instead of imposing a cruise-speed floor',()=>{
  for(const team of ['home','away'])for(const polarity of [-1,1])for(const phase of ['control','moderate','sprint']){
   const dir=(team==='home'?1:-1)*polarity,configuration=nativeReferenceCarryKinematics(phase),unit={x:dir,y:0};
-  const pace=configuration.maxSpeedMps*.88;
+  const pace=configuration.maxSpeedMps*.88,separation=phase==='control'?.30:.55;
   const run=(ahead,runner,forward,previous,witnessTick)=>planOpenCarryCycle({phase,configuration,player:{x:dir*5,y:0,vx:dir*runner,vy:0},
    ball:{x:dir*(5+ahead),y:0},velocity:{x:dir*forward,y:0},unit,previous,witnessTick});
   const quick=run(.45,pace*.90,pace+1,null,17);
   assert.equal(quick.stage,'release');
   assert.ok(quick.requestedSpeedMps<=pace*.90+1e-9);
-  assert.ok(quick.requestedSpeedMps<=pace+1-.55+1e-9);
+  assert.ok(quick.requestedSpeedMps<=pace+1-separation+1e-9);
   const slow=run(.45,pace*.9,1.1,null,18);
   assert.equal(slow.stage,'release');
-  assert.ok(slow.requestedSpeedMps<=.55+1e-9);
+  assert.ok(slow.requestedSpeedMps<=1.1-separation+1e-9);
   assert.equal(slow.strikeReady,false);
   // Keep the same sub-threshold projected gap at the higher reference cap.
   const roll=run(.76,pace*.72,Math.min(pace*.95,pace*.72+1.5),{phase,stage:'roll',witnessTick:17},null);
@@ -600,12 +606,14 @@ test('LOC-08 witnessed slow release outside strike reach may recover before nomi
   ['moderate',.62255,1.44719,1.98853],
   ['sprint',.62125,2.87618,3.41634]
  ];
+ // The Control sample was observed in the shared geometry, which it now keeps
+ // only near an opponent; in open space that gap is already past its release.
  for(const [phase,ahead,runner,forward] of samples)for(const dir of [-1,1]){
   const configuration=nativeReferenceCarryKinematics(phase),pace=configuration.maxSpeedMps*.88;
   const previous={phase,stage:'release',witnessTick:4};
   const run=(gap,speed,prior=previous,witnessTick=null)=>planOpenCarryCycle({phase,configuration,
    player:{x:dir*5,y:0,vx:dir*runner,vy:0},ball:{x:dir*(5+gap),y:0},
-   velocity:{x:dir*speed,y:0},unit:{x:dir,y:0},previous:prior,witnessTick});
+   velocity:{x:dir*speed,y:0},unit:{x:dir,y:0},previous:prior,witnessTick,opposed:phase==='control'});
   const recovery=run(ahead,forward);
   assert.equal(recovery.stage,'intercept');assert.equal(recovery.witnessTick,4);
   assert.equal(recovery.strikeReady,false);
@@ -1361,7 +1369,7 @@ test('#893 a witnessed Brake uses available closing capacity only after signed s
 
 test('#893 a witnessed transverse push prepares an ordinary bounded approach without new contact authority',()=>{
  for(const dir of [-1,1])for(const side of [-1,1]){
-  const team=dir===1?'home':'away',phase='control',configuration=nativeReferenceCarryKinematics(phase);
+  const team=dir===1?'home':'away',phase='moderate',configuration=nativeReferenceCarryKinematics(phase);
   const player={team,x:dir*5,y:0,vx:dir*2.4,vy:0,facingRad:dir===1?0:Math.PI};
   const velocity={x:dir*2,y:0},heading={x:0,y:side*dir},requested={phase,heading,stop:false};
   const unit=directionalCarryContactBearing(heading,velocity);
@@ -2102,4 +2110,21 @@ test('#1112 slowing down with the ball belongs to a requested pace, not to a sto
  assert.ok(planNativeOpenCarryMotion({...args,carryIntent:intent}).configuration.maxSpeedMps>pace.maxSpeedMps);
  assert.deepEqual(planNativeOpenCarryMotion({...args,carryIntent:{...intent,stop:true}}).configuration,pace);
  assert.deepEqual(planNativeOpenCarryMotion(args).configuration,pace);
+});
+
+test('ME01-F Control in open space touches sooner and softer than the faster styles, but not near an opponent',()=>{
+ for(const dir of [-1,1]){
+  const configuration=nativeReferenceCarryKinematics('control'),team=dir===1?'home':'away';
+  const cycle=(phase,opposed)=>planOpenCarryCycle({phase,configuration,player:{x:dir*5,y:0,vx:dir*2,vy:0},
+   ball:{x:dir*5.65,y:0},velocity:{x:dir*2.2,y:0},unit:{x:dir,y:0},
+   previous:{phase,stage:'release',witnessTick:17},witnessTick:17,opposed});
+  // The same witnessed gap already ends the release for Control only.
+  assert.notEqual(cycle('control',false).stage,'release');
+  assert.equal(cycle('moderate',false).stage,'release');
+  assert.equal(cycle('control',true).stage,'release');
+  const push=opposed=>planNativeCarryPhaseImpulse({phase:'control',player:{team,vx:dir*2,vy:0},attackingSide:team,
+   ballVelocity:{x:dir*1.5,y:0},opposed});
+  assert.ok(Math.abs(push(false).controlledTargetSpeedMps-(2+CONTROL_CARRY_BALL_LEAD_MPS))<1e-9);
+  assert.ok(push(true).controlledTargetSpeedMps>push(false).controlledTargetSpeedMps);
+ }
 });

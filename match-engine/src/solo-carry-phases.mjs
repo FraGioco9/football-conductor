@@ -3,7 +3,7 @@
 import {validateSoloCarryAttributes,uniformSoloCarryAttributes,
  calibrateSoloCarryKinematics,calibrateNativeCarryRunning,calibrateSoloCarryTouch} from './solo-carry-attribute-calibration.mjs';
 import {attackDirection,goalwardCarryUnit,nativeOpenCarryUnit,nativeCarryPursuitTarget,inNativeGroundShotRange} from './match-directions.mjs';
-import {planOpenCarryCycle,SHARED_CARRY_GEOMETRY,NATIVE_WITNESSED_CARRY_SPEED_MPS} from './native-open-carry-cycle.mjs';
+import {planOpenCarryCycle,SHARED_CARRY_GEOMETRY,CONTROL_CARRY_BALL_LEAD_MPS,NATIVE_WITNESSED_CARRY_SPEED_MPS} from './native-open-carry-cycle.mjs';
 import {referenceRunningCapacity,historicalRunningCapacity,REFERENCE_RUNNING_ACCELERATION_TAPER} from './running-capacity.mjs';
 export const SOLO_CARRY_PHASES=Object.freeze(['control','moderate','sprint']);
 // #893: a requested football movement, never a contact or possession grant.
@@ -180,6 +180,12 @@ const SHARED_ROLLING_TOUCH_PROFILES=Object.freeze({
  moderate:Object.freeze({targetSpeedMps:4.65,maxImpulseNs:1.50,spacingTicks:32}),
  sprint:Object.freeze({targetSpeedMps:7.20,maxImpulseNs:2.55,spacingTicks:82})
 });
+// A Control touch only rolls the ball just ahead of the runner; the other
+// styles may use everything their impulse budget allows. With an opponent
+// near the ball the carrier needs that whole budget to play it past them: a
+// short touch there leaves both players standing over a dead ball.
+// A lower limit on a real push, never extra force or a clamp on the live ball.
+const carryBallLeadMps=(phase,available,opposed)=>phase==='control'&&!opposed?Math.min(available,CONTROL_CARRY_BALL_LEAD_MPS):available;
 // A live open-space touch must remain recoverable with the runner's actual
 // acceleration, not only the boot's impulse budget. Assume the released ball
 // does NOT slow down; integrate relative gap until the runner reaches its
@@ -240,7 +246,7 @@ export function refineDirectionalCarryPush({impulse,heading,ballForward,lateral,
  }
  return lo>1e-8?Object.freeze(candidate(lo)):impulse;
 }
-export function planNativeCarryPhaseImpulse({phase,playerAttributes=uniformSoloCarryAttributes(50),player,attackingSide,ballVelocity,ballPosition=null,attackPolarity=1,nativeFixedSprintLongStride=false,historicalFixedCarry=false,compactCarry=false,unit=null,carryIntent=null,contactShoe=null}={}){
+export function planNativeCarryPhaseImpulse({phase,playerAttributes=uniformSoloCarryAttributes(50),player,attackingSide,ballVelocity,ballPosition=null,attackPolarity=1,nativeFixedSprintLongStride=false,historicalFixedCarry=false,compactCarry=false,unit=null,carryIntent=null,contactShoe=null,opposed=false}={}){
  if(!Object.hasOwn(CARRY_TOUCH_PROFILES,phase)||player?.team!==attackingSide||
     ![player.vx,player.vy,ballVelocity?.x,ballVelocity?.y].every(Number.isFinite)||
     typeof compactCarry!=='boolean'||typeof historicalFixedCarry!=='boolean'||typeof nativeFixedSprintLongStride!=='boolean'||nativeFixedSprintLongStride&&phase!=='sprint')throw new TypeError('Live carry phase state required');
@@ -284,7 +290,7 @@ export function planNativeCarryPhaseImpulse({phase,playerAttributes=uniformSoloC
    runnerAcrossMps:Math.sign(across)*Math.max(0,Math.abs(across)-NATURAL_SWAY_MPS),
    ballAcrossM:ballPosition===null?0:heading.x*(ballPosition.y-player.y)-heading.y*(ballPosition.x-player.x),
    ballGapM:Math.hypot(ballPosition.x-player.x,ballPosition.y-player.y)});
-  controlledTarget=Math.min(ceiling,playerForward+budget/massKg,reachable);
+  controlledTarget=Math.min(ceiling,playerForward+carryBallLeadMps(phase,budget/massKg,opposed),reachable);
   const delta=controlledTarget-ballForward;
   const reversing=ballForward<-.12&&Math.abs(lateral)<=1e-6;
   const amount=!reversing&&Math.abs(lateral)<=planarCap&&delta>.12?
@@ -310,7 +316,7 @@ export function planNativeCarryPhaseImpulse({phase,playerAttributes=uniformSoloC
   const reachable=ballPosition===null?Infinity:recoverableCarryReleaseSpeed({
    configuration:nativeReferenceCarryKinematics(phase,attrs),runnerForwardMps:playerForward,
    ballGapM:Math.hypot(ballPosition.x-player.x,ballPosition.y-player.y)});
-  controlledTarget=Math.min(ceiling,playerForward+budget/massKg,reachable);
+  controlledTarget=Math.min(ceiling,playerForward+carryBallLeadMps(phase,budget/massKg,opposed),reachable);
   const delta=controlledTarget-ballForward;
   const dx=heading.x*delta+(correcting?heading.y*lateral:0);
   const dy=heading.y*delta-(correcting?heading.x*lateral:0);

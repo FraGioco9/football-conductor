@@ -3,13 +3,19 @@
 // No clock-driven kick, hidden possession, ball transform, synthetic event,
 // or alternate physics world. The native shoe bridge owns physical contact.
 const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
-// One recovery/contact geometry. Styles no longer prescribe their own
-// release distance, strike reach or catch-up gains. Running intensity is
-// already carried by the player's canonical kinematic configuration.
+// One recovery/contact geometry for the running styles: Moderate and Sprint
+// differ only through the player's canonical kinematic configuration.
+// Control is the slow, close style (#1112): the same cycle works in a shorter
+// space, so the runner stays nearer to the ball and touches it more often.
+// With an opponent near the ball (opposed) every style keeps one geometry.
 const CARRY_STYLES=new Set(['control','moderate','sprint']);
 // Existing witnessed loose-ball eligibility ceiling, shared with the approach guard.
 export const NATIVE_WITNESSED_CARRY_SPEED_MPS=7.2;
 export const SHARED_CARRY_GEOMETRY=Object.freeze({releaseGap:.72,strikeGap:.59,separationSpeed:.55,catchup:.65,cruiseFraction:.88});
+const CONTROL_CARRY_GEOMETRY=Object.freeze({...SHARED_CARRY_GEOMETRY,releaseGap:.60,separationSpeed:.30,catchup:.40});
+// How much faster than the runner a Control touch may send the ball (m/s).
+export const CONTROL_CARRY_BALL_LEAD_MPS=.80;
+const carryGeometry=(phase,opposed)=>phase==='control'&&!opposed?CONTROL_CARRY_GEOMETRY:SHARED_CARRY_GEOMETRY;
 // Where the runner settles to cut a ball rolling across a requested turn:
 // behind it on its line and inside the new heading (metres), how firmly
 // that place is followed (1/s), the speed into the turn once there, the
@@ -27,8 +33,8 @@ export const DIRECTED_STRIKE_SPACING_TICKS=24;
 // and a body more than a leg's reach away (metres, m/s).
 const FREE_BOOT=Object.freeze({yieldClearanceM:.15,guardM:.40,legReachM:.60,stepAroundMps:2});
 
-export function planOpenCarryCycle({phase,configuration,player,ball,velocity,unit,previous=null,witnessTick=null,opposedRecovery=false,directionalReleaseHeading=null,directed=null,tick=null}={}){
- const profile=SHARED_CARRY_GEOMETRY;
+export function planOpenCarryCycle({phase,configuration,player,ball,velocity,unit,previous=null,witnessTick=null,opposedRecovery=false,directionalReleaseHeading=null,directed=null,tick=null,opposed=false}={}){
+ const profile=carryGeometry(phase,opposed);
  if(!CARRY_STYLES.has(phase)||![configuration?.maxSpeedMps,configuration?.brakingMps2,player?.x,player?.y,player?.vx,player?.vy,ball?.x,ball?.y,velocity?.x,velocity?.y,unit?.x,unit?.y].every(Number.isFinite)||configuration.brakingMps2<=0||
   Math.abs(Math.hypot(unit.x,unit.y)-1)>1e-6)throw new TypeError('Real carry geometry required');
  const dx=ball.x-player.x,dy=ball.y-player.y,ahead=dx*unit.x+dy*unit.y,lateral=-dx*unit.y+dy*unit.x;
