@@ -1,5 +1,5 @@
 /** Admin Kit Editor: choose a club, edit its kits on a real player photo and save them. */
-import { PATTERNS, SLEEVES, createState, hasCount, hasSleevesChoice, hasWidth, languages, neutrals, palette, patchChoices, sleevesStyle, toRender, translate } from './kit-model.mjs';
+import { PATTERNS, RANGES, SHORTS_PATTERNS, SIDE_STYLES, SLEEVES, createState, countLabel, hasCount, hasOpacity, hasSleevesChoice, hasWidth, isPlain, keeperColors, languages, neutrals, opacityOf, palette, patchChoices, sleevesStyle, toRender, translate } from './kit-model.mjs';
 import { engineLoop } from './kit-worker.mjs';
 import { segment } from './kit-garment.mjs';
 
@@ -14,6 +14,7 @@ let slot = 'home', openSection = 'shirt', patch = null, note = '', gateKey = 'ch
 const lang = () => languages.includes(document.documentElement.lang) ? document.documentElement.lang : 'en';
 const t = key => translate(lang(), key);
 const element = (tag, attrs = {}, text = '') => { const el = document.createElement(tag); for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v); el.textContent = text; return el; };
+const chevron = '<svg class="language-chevron" viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="m5 7 5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const playerName = () => player === null ? '' : players.find(p => p.id === player)?.name || t('player') + ' ' + player;
 
 // One worker for each player: reading a new photo never delays the one on screen.
@@ -164,11 +165,12 @@ function colorLabel(value) {
   const roles = [];
   if (value === club.primaryColor.toUpperCase()) roles.push(t('clubPrimary'));
   if (value === club.secondaryColor.toUpperCase()) roles.push(t('clubSecondary'));
-  if (neutrals[value]) roles.push(t(neutrals[value]));
+  const name = neutrals[value] ?? keeperColors[value];
+  if (name) roles.push(t(name));
   return roles.join(' / ') + ' — ' + value;
 }
-function paletteControl(id, labelId, value, change) {
-  const root = element('div', { id, class: 'kit-palette', role: 'group', 'aria-labelledby': labelId }), values = palette(club);
+function paletteControl(key, id, labelId, value, change) {
+  const root = element('div', { id, class: 'kit-palette', role: 'group', 'aria-labelledby': labelId }), values = palette(club, slot, key);
   const buttons = values.map(v => {
     const btn = element('button', { type: 'button', class: 'kit-color-choice', 'aria-label': colorLabel(v), title: colorLabel(v), 'aria-pressed': String(v === value) });
     const sample = element('span', { class: 'kit-color-sample', 'aria-hidden': 'true' }); sample.style.backgroundColor = v;
@@ -176,59 +178,106 @@ function paletteControl(id, labelId, value, change) {
     btn.addEventListener('click', () => { buttons.forEach((b, i) => b.setAttribute('aria-pressed', String(values[i] === v))); change(v); });
     return btn;
   });
+  // The goalkeeper cannot take a colour that looks like the players' shirts, at the opacity it has now.
+  if (isPlain(slot) && key === 'primary') {
+    root.check = () => buttons.forEach((btn, i) => {
+      const like = state.keeperClashes(values[i]).map(t), label = colorLabel(values[i]) + (like.length ? ' — ' + t('similar') + ' ' + like.join(', ') : '');
+      btn.disabled = like.length > 0; btn.title = label; btn.setAttribute('aria-label', label);
+    });
+    root.check();
+  }
   root.append(...buttons); return root;
+}
+// A slider and a box for the same number. An empty bar is the smallest value allowed, a full bar the largest.
+function sliderControl(id, labelledBy, [min, max, step], value, change) {
+  const root = element('div', { class: 'kit-range' }), limits = { min, max, step, 'aria-labelledby': labelledBy };
+  const slider = element('input', { id, type: 'range', ...limits, value }), box = element('input', { id: id + '-value', type: 'number', inputmode: 'numeric', ...limits, value });
+  root.show = v => { value = v; slider.value = v; slider.style.setProperty('--kit-fill', (v - min) / (max - min)); if (document.activeElement !== box) box.value = v; };
+  const set = v => { if (v === value) return; root.show(v); change(v); };
+  const allowed = v => v >= min && v <= max && (v - min) % step === 0;
+  slider.addEventListener('input', () => set(Number(slider.value)));
+  box.addEventListener('input', () => { if (box.value !== '' && allowed(Number(box.value))) set(Number(box.value)); });
+  slider.addEventListener('change', () => state.settle()); // One drag is one step to undo.
+  // Leaving the box or pressing Enter turns whatever was typed into the nearest value allowed.
+  box.addEventListener('change', () => { if (box.value !== '') set(Math.max(min, Math.min(max, min + Math.round((Number(box.value) - min) / step) * step))); box.value = value; state.settle(); });
+  root.show(value); root.append(slider, box); return root;
 }
 function buildFields() {
   for (const sync of fieldDropdowns) sync.dispose();
   fieldDropdowns = [];
   const box = $('sections'), kit = state.kit(slot); box.replaceChildren();
   if (!kit) return;
-  const field = (parent, key, type, range) => {
+  const opacity = {};
+  const opacityControl = (color, colorId) => {
+    const key = opacityOf(color), id = 'kit-field-' + key, captionId = id + '-label', wrap = element('div', { class: 'kit-opacity' });
+    opacity[key] = sliderControl(id, colorId + ' ' + captionId, RANGES.opacity, kit[key], v => {
+      state.change(slot, key, v); edited();
+      // Sleeves alike the shirt follow it: move their slider too.
+      if (key === 'primaryOpacity') opacity.sleevesOpacity?.show(state.kit(slot).sleevesOpacity);
+    });
+    wrap.append(element('label', { id: captionId, for: id }, t('opacity')), opacity[key]); return wrap;
+  };
+  const field = (parent, key, type) => {
     const id = 'kit-field-' + key, labelId = id + '-label', row = element('div', { class: 'kit-field admin-licenses-field' }), native = type === 'range' || type === 'boolean';
-    row.append(element(native ? 'label' : 'span', native ? { id: labelId, for: id } : { id: labelId, class: 'admin-licenses-caption' }, t(key)));
+    row.append(element(native ? 'label' : 'span', native ? { id: labelId, for: id } : { id: labelId, class: 'admin-licenses-caption' }, t(key === 'primary' && isPlain(slot) ? 'keeperColor' : key === 'stripes' ? countLabel(kit.pattern) : key === 'shortsStripes' ? countLabel(kit.shortsPattern) : key)));
     const change = v => {
       state.change(slot, key, v); edited();
-      if (['pattern', 'side', 'sleevesStyle', 'primary'].includes(key)) { const at = document.activeElement?.getAttribute('aria-label'); buildFields(); const node = document.getElementById(id); (type === 'color' ? [...node.children].find(b => b.getAttribute('aria-label') === at) : node?.trigger ?? node)?.focus({ preventScroll: true }); }
+      if (['pattern', 'hem', 'shortsPattern', 'side', 'sideStyle', 'sleevesStyle', 'primary'].includes(key)) { const at = document.activeElement?.getAttribute('aria-label'); buildFields(); const node = document.getElementById(id); (type === 'color' ? [...node.children].find(b => b.getAttribute('aria-label') === at) : node?.trigger ?? node)?.focus({ preventScroll: true }); }
     };
     if (type === 'select' || type === 'sleeves') {
       const select = element('select', { id, 'aria-labelledby': labelId });
-      if (type === 'select') fill(select, PATTERNS, kit[key], t); else fill(select, SLEEVES, sleevesStyle(kit), t);
+      if (type === 'select') fill(select, { shortsPattern: SHORTS_PATTERNS, sideStyle: SIDE_STYLES }[key] ?? PATTERNS, kit[key], t); else fill(select, SLEEVES, sleevesStyle(kit), t);
       row.append(select); fieldDropdowns.push(mountSelect(select)); select.addEventListener('change', () => change(select.value));
     }
-    else if (type === 'color') { row.classList.add('kit-palette-field'); row.append(paletteControl(id, labelId, kit[key], change)); }
+    else if (type === 'color') { row.classList.add('kit-palette-field'); row.append(paletteControl(key, id, labelId, kit[key], change)); if (hasOpacity(key)) row.append(opacityControl(key, labelId)); }
     else if (type === 'boolean') { const input = element('input', { id, type: 'checkbox' }); input.checked = kit[key]; input.addEventListener('change', () => change(input.checked)); row.append(input); }
     else {
-      const [min, max, step] = range, wrap = element('div', { class: 'kit-range' }), input = element('input', { id, type: 'range', min, max, step, value: kit[key] }), output = element('output', { for: id }, String(kit[key]));
-      input.addEventListener('input', () => { output.textContent = input.value; change(Number(input.value)); }); wrap.append(input, output); row.append(wrap);
+      row.append(sliderControl(id, labelId, RANGES[key], kit[key], change));
     }
     parent.append(row); return row;
   };
   const sections = {
     shirt(box) {
-      field(box, 'pattern', 'select'); field(box, 'primary', 'color');
+      if (!isPlain(slot)) field(box, 'pattern', 'select');
+      const colour = field(box, 'primary', 'color');
+      if (isPlain(slot)) colour.append(element('p', { class: 'kit-hint' }, t('keeperHint')));
       if (kit.pattern !== 'solid') field(box, 'secondary', 'color');
-      if (hasCount(kit.pattern)) field(box, 'stripes', 'range', [3, 11, 2]);
-      if (hasWidth(kit.pattern)) field(box, 'width', 'range', [15, 85, 5]);
+      if (hasCount(kit.pattern)) field(box, 'stripes', 'range');
+      if (hasWidth(kit.pattern)) field(box, 'width', 'range');
       // The crest is always on the shirt; only a club that has no crest yet gets a note.
       if (!crestOf(club)) { const row = element('div', { class: 'kit-field' }); row.append(element('span', {}, t('crest')), element('p', { class: 'kit-hint' }, t('noCrest'))); box.append(row); }
     },
     trims(box) {
       if (hasSleevesChoice(kit.pattern)) field(box, 'sleevesStyle', 'sleeves');
-      if (sleevesStyle(kit) === 'solid') field(box, 'sleeves', 'color');
-      // Cuffs, collar and the optional bottom hem always share one colour.
-      field(box, 'edges', 'color'); field(box, 'hem', 'boolean');
+      if (sleevesStyle(kit) === 'solid' && !isPlain(slot)) field(box, 'sleeves', 'color');
+      // Collar, cuffs, bottom hem and the hem of the shorts go together: all in one colour, or none.
+      field(box, 'hem', 'boolean'); if (kit.hem) field(box, 'edges', 'color');
     },
-    shorts(box) { field(box, 'shortsColor', 'color'); field(box, 'side', 'boolean'); if (kit.side) field(box, 'sideColor', 'color'); }
+    shorts(box) {
+      if (!isPlain(slot)) { field(box, 'shortsPattern', 'select'); field(box, 'shortsColor', 'color'); }
+      if (kit.shortsPattern !== 'solid') field(box, 'shortsSecondary', 'color');
+      if (hasCount(kit.shortsPattern)) field(box, 'shortsStripes', 'range');
+      if (hasWidth(kit.shortsPattern)) field(box, 'shortsWidth', 'range');
+      field(box, 'side', 'boolean');
+      if (kit.side) { field(box, 'sideStyle', 'select'); field(box, 'sideColor', 'color'); field(box, 'sideWidth', 'range'); }
+    }
   };
   for (const [name, build] of Object.entries(sections)) {
-    const details = element('details', { 'data-section': name }), content = element('div', { class: 'kit-fields' });
-    details.open = name === openSection; details.append(element('summary', {}, t(name)), content); build(content);
-    details.addEventListener('toggle', () => {
-      if (!details.isConnected) return;
-      if (details.open) { openSection = name; for (const other of box.querySelectorAll('details')) if (other !== details) other.open = false; }
-      else if (openSection === name) openSection = '';
-    });
-    box.append(details);
+    const section = element('div', { class: 'kit-section', 'data-section': name }), id = 'kit-section-' + name, open = name === openSection;
+    const toggle = element('button', { type: 'button', class: 'kit-section-toggle', 'aria-controls': id, 'aria-expanded': String(open) }, t(name));
+    const fold = element('div', { id, class: 'kit-fold' }), content = element('div', { class: 'kit-fields' });
+    toggle.insertAdjacentHTML('beforeend', chevron); fold.classList.toggle('is-folded', !open);
+    toggle.addEventListener('click', () => showSection(name === openSection ? '' : name));
+    build(content); fold.append(element('div')); fold.firstChild.append(content); section.append(toggle, fold); box.append(section);
+  }
+}
+// One section at a time: the open one closes in the same moment the new one opens.
+function showSection(name) {
+  openSection = name;
+  for (const section of $('sections').children) {
+    const open = section.dataset.section === name;
+    section.firstChild.setAttribute('aria-expanded', String(open)); section.lastChild.classList.toggle('is-folded', !open);
+    section.lastChild.classList.toggle('is-opening', open);
   }
 }
 function refresh() {
@@ -236,7 +285,11 @@ function refresh() {
   for (const b of $('slots').children) { const active = b.dataset.slot === slot; b.setAttribute('aria-pressed', String(active)); b.classList.toggle('is-active', active); }
   $('third-tools').hidden = slot !== 'third'; $('create').hidden = !!kit; $('remove').hidden = !kit; $('reset').disabled = !kit || working;
   $('create').disabled = $('remove').disabled = working;
-  $('warning').textContent = state.similar(slot) ? t('similar') : '';
+  $('undo').disabled = working || !state.canUndo(); $('redo').disabled = working || !state.canRedo();
+  // A goalkeeper who looks like a player blocks saving, so it shows whichever kit is open.
+  const clashes = state.keeperClashes(), alike = state.similar(slot), notice = (key, slots) => slots.length ? [t(key) + ' ' + slots.map(t).join(', ')] : [];
+  $('warning').textContent = [...notice('keeperClash', clashes), ...notice('similar', alike)].join(' · ');
+  document.getElementById('kit-field-primary')?.check?.();
   $('save').disabled = working || !savable(); $('save').textContent = t(working ? 'saving' : 'save');
   $('sections').inert = working;
   $('status').textContent = !storable ? t('schemaUnavailable') : note ? t(note) : state.dirty() ? t('unsaved') : version ? '' : t('defaults');
@@ -295,7 +348,7 @@ function lockClubSwitch(active) {
   for (const name of ['slots', 'sections', 'third-tools']) $(name).inert = active;
   if (!active) return;
   for (const name of ['country', 'club', 'player', 'competition']) { $(name).disabled = true; pickers[name](); }
-  for (const name of ['save', 'reset', 'create', 'remove', 'download']) $(name).disabled = true;
+  for (const name of ['undo', 'redo', 'save', 'reset', 'create', 'remove', 'download']) $(name).disabled = true;
   ++ticket; // A late portrait result from the prior club must not clear the loading message.
   show('loading');
 }
@@ -336,7 +389,13 @@ async function choose(next, name) {
   if (await openClub(next)) $(name).trigger.focus({ preventScroll: true });
 }
 // Starting kits can also be saved exactly as they are.
-const savable = () => storable && (state.dirty() || !version);
+// Shows the kit that changed, so the effect is always in view.
+function travel(step) {
+  if (!state || working || switching || gateKey) return;
+  const changed = state[step](); if (!changed) return;
+  slot = changed; buildFields(); edited();
+}
+const savable = () => storable && !state.keeperClashes().length && (state.dirty() || !version);
 async function save() {
   if (working || switching || !savable()) return;
   working = true; note = ''; pickerOptions(); refresh();
@@ -364,6 +423,13 @@ $('competition').addEventListener('change', () => { patch = $('competition').val
 $('create').addEventListener('click', () => { state.createThird(); buildFields(); edited(); });
 $('remove').addEventListener('click', () => { state.removeThird(); buildFields(); edited(); });
 $('reset').addEventListener('click', () => { state.reset(slot); buildFields(); edited(); });
+for (const step of ['undo', 'redo']) $(step).addEventListener('click', () => travel(step));
+// The usual shortcuts; inside a number box they keep correcting what is being typed.
+addEventListener('keydown', event => {
+  if (!(event.ctrlKey || event.metaKey) || event.altKey || event.target.matches?.('input[type=number],input[type=text],input[type=search],textarea')) return;
+  const key = event.key.toLowerCase(), step = key === 'z' ? event.shiftKey ? 'redo' : 'undo' : key === 'y' && !event.shiftKey ? 'redo' : '';
+  if (step) { event.preventDefault(); travel(step); }
+});
 $('save').addEventListener('click', save);
 $('retry').addEventListener('click', start);
 $('download').addEventListener('click', () => $('portrait').toBlob(blob => { const link = element('a', { href: URL.createObjectURL(blob), download: club.clubKey + '-' + slot + '-' + player + '.png' }); link.click(); setTimeout(() => URL.revokeObjectURL(link.href), 1000); }));

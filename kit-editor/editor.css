@@ -5,22 +5,39 @@
 .app-admin-view [data-admin-kits] [data-kit="slots"]{margin:var(--fc-space-4) 0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
 .app-admin-view [data-admin-kits] [data-kit="slots"] .app-competition-tab{width:100%;min-width:0;max-width:none;min-height:var(--fc-control-height-regular)}
 .app-admin-view [data-admin-kits] button:disabled{opacity:.55;cursor:default}
-.app-admin-view [data-admin-kits] :is(button,select,input,summary):focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.app-admin-view [data-admin-kits] :is(button,select,input):focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 .app-admin-view [data-admin-kits] .kit-layout{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:var(--fc-space-4);align-items:start}
 /* Use the unmodified app-panel padding, border and corner radius. */
 .app-admin-view [data-admin-kits] .kit-preview{position:sticky;top:12px}
-.app-admin-view [data-admin-kits] [data-kit="sections"] details{border-bottom:1px solid var(--line);padding:4px 0}
-.app-admin-view [data-admin-kits] [data-kit="sections"] details:last-child{border-bottom:0}
-.app-admin-view [data-admin-kits] [data-kit="sections"] summary{display:flex;align-items:center;justify-content:space-between;gap:8px;list-style:none;cursor:pointer;font-size:var(--fc-text-control);font-weight:700;min-height:var(--fc-control-height-regular);padding:8px 10px;border-radius:var(--fc-radius-control);color:var(--text)}
-.app-admin-view [data-admin-kits] [data-kit="sections"] summary::-webkit-details-marker{display:none}
-.app-admin-view [data-admin-kits] [data-kit="sections"] summary::after{content:"";width:8px;height:8px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);margin-right:4px;flex:none}
-.app-admin-view [data-admin-kits] [data-kit="sections"] details[open] summary::after{transform:rotate(225deg)}
-@media(hover:hover){.app-admin-view [data-admin-kits] [data-kit="sections"] summary:hover{background:var(--fc-field-hover-bg)}}
-.app-admin-view [data-admin-kits] .kit-fields{display:grid;gap:var(--fc-space-3);padding:8px 4px 12px}
+/* Sections fold like the groups of the Matches page. While one opens its fields stay inside it; then dropdown menus may reach out. */
+.app-admin-view [data-admin-kits] .kit-section{border-bottom:1px solid var(--line);padding:4px 0}
+.app-admin-view [data-admin-kits] .kit-section:last-child{border-bottom:0}
+.app-admin-view [data-admin-kits] .kit-section-toggle{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:var(--fc-control-height-regular);padding:8px 10px;border:0;border-radius:var(--fc-radius-control);background:transparent;color:var(--text);font:inherit;font-size:var(--fc-text-control);font-weight:700;text-align:start;cursor:pointer}
+@media(hover:hover){.app-admin-view [data-admin-kits] .kit-section-toggle:hover{background:var(--fc-field-hover-bg)}}
+.app-admin-view [data-admin-kits] .kit-section-toggle:focus-visible{outline-offset:-2px}
+.app-admin-view [data-admin-kits] .kit-section-toggle>.language-chevron{transition:transform .2s ease}
+.app-admin-view [data-admin-kits] .kit-section-toggle[aria-expanded="true"]>.language-chevron{transform:rotate(180deg)}
+.app-admin-view [data-admin-kits] .kit-fold{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:1fr;transition:grid-template-rows .2s ease,visibility .2s}
+.app-admin-view [data-admin-kits] .kit-fold>div{min-width:0;min-height:0}
+.app-admin-view [data-admin-kits] .kit-fold.is-folded{grid-template-rows:0fr;visibility:hidden}
+.app-admin-view [data-admin-kits] .kit-fold.is-folded>div{clip-path:inset(0)}
+.app-admin-view [data-admin-kits] .kit-fold.is-opening>div{animation:kit-fold-opening .2s}
+@keyframes kit-fold-opening{from,to{clip-path:inset(0)}}
+@media(prefers-reduced-motion:reduce){.app-admin-view [data-admin-kits] :is(.kit-fold,.kit-section-toggle>.language-chevron){transition:none}.app-admin-view [data-admin-kits] .kit-fold.is-opening>div{animation:none}}
+.app-admin-view [data-admin-kits] .kit-fields{display:grid;gap:var(--fc-space-3);padding:8px 10px 12px}
 .app-admin-view [data-admin-kits] .kit-field{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);align-items:center;gap:8px;font-size:var(--fc-text-control)}
-.app-admin-view [data-admin-kits] .kit-field input[type=range]{width:100%;accent-color:var(--primary)}
-.app-admin-view [data-admin-kits] .kit-field input[type=checkbox]{justify-self:end;width:24px;height:24px;accent-color:var(--primary)}
-.app-admin-view [data-admin-kits] .kit-range{display:grid;grid-template-columns:minmax(0,1fr) 32px;align-items:center;font-variant-numeric:tabular-nums}
+/* Slider: the bar is filled up to the handle, so it is empty at the smallest value and full at the largest. Nothing lights up while it moves. */
+/* The site lights up fields on hover and focus (landing.css, app.css); a slider stays as it is while it moves. */
+.app-admin-view [data-admin-kits] .kit-range input[type=range][id]{--kit-thumb:18px;--kit-bar:linear-gradient(var(--primary),var(--primary)) 0/calc(var(--kit-thumb)/2 + (100% - var(--kit-thumb))*var(--kit-fill)) 100% no-repeat var(--border);appearance:none;width:100%;min-width:0;height:24px;min-height:0;margin:0;padding:0;border:0;background:transparent!important;box-shadow:none!important;outline:none!important;transition:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.app-admin-view [data-admin-kits] .kit-range input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:var(--kit-bar)}
+.app-admin-view [data-admin-kits] .kit-range input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:var(--kit-bar)}
+.app-admin-view [data-admin-kits] .kit-range input[type=range]::-webkit-slider-thumb{appearance:none;box-sizing:border-box;width:var(--kit-thumb);height:var(--kit-thumb);margin-top:-6px;border:2px solid var(--primary);border-radius:50%;background:var(--surface)}
+.app-admin-view [data-admin-kits] .kit-range input[type=range]::-moz-range-thumb{box-sizing:border-box;width:var(--kit-thumb);height:var(--kit-thumb);border:2px solid var(--primary);border-radius:50%;background:var(--surface)}
+.app-admin-view [data-admin-kits] .kit-range input[type=number]{width:100%;min-width:0;height:var(--fc-control-height-compact);min-height:0;margin:0;padding:4px;border:1px solid var(--border);border-radius:var(--fc-radius-control);background:var(--surface);color:var(--text);font:inherit;font-variant-numeric:tabular-nums;text-align:center;appearance:textfield;-moz-appearance:textfield;transition:var(--fc-field-transition)}
+.app-admin-view [data-admin-kits] .kit-range input[type=number]::-webkit-inner-spin-button,.app-admin-view [data-admin-kits] .kit-range input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;appearance:none;margin:0}
+.app-admin-view [data-admin-kits] .kit-field input[type=checkbox]{justify-self:end;width:17px;height:17px;min-width:17px;min-height:0;margin:0;accent-color:var(--focus);cursor:pointer}
+.app-admin-view [data-admin-kits] .kit-range{display:grid;grid-template-columns:minmax(0,1fr) 52px;align-items:center;gap:10px}
+.app-admin-view [data-admin-kits] .kit-opacity{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:10px;color:var(--muted)}
 
 /* Direct palette swatches: no raw HEX dropdown or arbitrary color entry. */
 .app-admin-view [data-admin-kits] .kit-palette-field{grid-template-columns:1fr;gap:5px}
@@ -28,9 +45,15 @@
 .app-admin-view [data-admin-kits] .kit-color-choice{position:relative;display:grid;place-items:center;inline-size:var(--fc-control-height-regular);block-size:var(--fc-control-height-regular);padding:4px;background:var(--surface);border:1px solid var(--border);border-radius:var(--fc-radius-control)}
 .app-admin-view [data-admin-kits] .kit-color-sample{display:block;width:100%;height:100%;border:1px solid var(--line);border-radius:6px}
 .app-admin-view [data-admin-kits] .kit-color-choice[aria-pressed=true]{border:2px solid var(--focus);padding:3px}
-.app-admin-view [data-admin-kits] .kit-color-tick{display:none;position:absolute;inset:auto 0 0 auto;inline-size:17px;block-size:17px;line-height:15px;text-align:center;border-radius:50%;background:var(--primary);color:white;font-size:11px;font-weight:700}
+.app-admin-view [data-admin-kits] .kit-color-tick{display:none;position:absolute;inset:auto 0 0 auto;inline-size:17px;block-size:17px;line-height:15px;text-align:center;border:1px solid var(--focus);border-radius:4px;background:var(--surface);color:var(--text);font-size:11px;font-weight:700}
 .app-admin-view [data-admin-kits] .kit-color-choice[aria-pressed=true] .kit-color-tick{display:block}
-@media(hover:hover){.app-admin-view [data-admin-kits] .kit-color-choice:hover{border-color:var(--focus);background:var(--fc-field-hover-bg)}}
+.app-admin-view [data-admin-kits] .kit-color-choice:disabled{cursor:not-allowed}
+.app-admin-view [data-admin-kits] .kit-color-choice:disabled::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(to top right,transparent calc(50% - 2px),var(--surface) calc(50% - 2px),var(--text) calc(50% - 1px),var(--text) calc(50% + 1px),var(--surface) calc(50% + 2px),transparent calc(50% + 2px))}
+.app-admin-view [data-admin-kits] .kit-palette-field .kit-hint{text-align:start}
+@media(hover:hover){.app-admin-view [data-admin-kits] .kit-color-choice:enabled:hover{border-color:var(--focus);background:var(--fc-field-hover-bg)}}
+/* Undo and redo stay side by side, on phones too. */
+.app-admin-view [data-admin-kits] .kit-history{justify-content:flex-end;flex-wrap:nowrap}
+@media(max-width:720px){.app-admin-view [data-admin-kits] .kit-history>.app-link{flex:1 1 0}}
 /* Portrait preview: the player stays in view while the controls scroll. */
 .app-admin-view [data-admin-kits] [hidden]{display:none!important}
 .app-admin-view [data-admin-kits] .kit-pickers{display:grid;grid-template-columns:minmax(0,1fr) repeat(3,minmax(0,1.6fr));gap:14px var(--fc-space-4);align-items:end}

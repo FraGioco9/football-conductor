@@ -1,7 +1,7 @@
 /** Local Kit Editor custody of club kits. Visual only: no gameplay, economy or contract authority. */
 import clubs from '../../data/clubs.json' with {type:'json'};
 import participants from '../catalogues/season-1.participants.json' with {type:'json'};
-import {defaultKits,validateKits} from '../../kit-editor/kit-model.mjs';
+import {defaultKits,storedKits,validateKits} from '../../kit-editor/kit-model.mjs';
 import {approvedDevPortraitSha256} from '../../tools/approved-dev-portraits.mjs';
 import {CURRENT_PLAYER_CONTRACTS_SQL} from './effective-player-contracts.mjs';
 import {ApiError} from './errors.ts';
@@ -62,7 +62,7 @@ export async function readClubKits(db:Database,search:string){
  let kits=defaultKits(club);
  if(row){
   // Colours follow the official club identity, so a stored kit may only be shown while it is still within the rules.
-  const stored=validateKits(club,JSON.parse(row.kits_json));
+  const stored=storedKits(club,JSON.parse(row.kits_json));
   if(!stored)throw new ApiError(503,'club_kits_unavailable');
   kits=stored;
  }

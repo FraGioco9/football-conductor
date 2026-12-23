@@ -248,6 +248,92 @@ async function checkPages(browser,origin){
   assert.equal(await page.locator('[data-kit="save"]').isDisabled(),true);assert.equal(api.posts.length,0);
   await context.close();
  }
+ // Sliders, their boxes, opacity and the pattern menu.
+ {
+  const {context,page,api}=await open();await kitReady(page);
+  const menu=page.locator('#kit-field-pattern + .admin-licenses-dropdown'),choose=(field,value)=>page.evaluate(([field,value])=>{const select=document.querySelector('#kit-field-'+field);select.value=value;select.dispatchEvent(new Event('change',{bubbles:true}));},[field,value]),choosePattern=value=>choose('pattern',value);
+  // The menu opens on the chosen option, wherever it is in the list.
+  for(const value of ['sides','waves','solid']){
+   await choosePattern(value);await menu.locator('button').first().click();
+   const seen=await menu.evaluate(root=>{const list=root.querySelector('.language-menu'),a=list.getBoundingClientRect(),b=root.querySelector('[role="option"][aria-selected="true"]').getBoundingClientRect();return {hidden:list.hidden,inside:b.top>=a.top-1&&b.bottom<=a.bottom+1,scrolls:list.scrollHeight>list.clientHeight}});
+   assert.deepEqual(seen,{hidden:false,inside:true,scrolls:true},'Menu opens on '+value);
+   await page.keyboard.press('Escape');
+  }
+  await choosePattern('horizontal');
+  const slider=page.locator('#kit-field-width'),box=page.locator('#kit-field-width-value'),fill=()=>slider.evaluate(e=>[Number(e.value),Number(e.style.getPropertyValue('--kit-fill'))]);
+  assert.deepEqual(await slider.evaluate(e=>[e.min,e.max]),['5','95']);
+  // Dragged to its ends the bar is exactly full or empty, and nothing lights up on the way.
+  const look=()=>slider.evaluate(e=>{const cs=getComputedStyle(e);return [cs.outlineStyle,cs.boxShadow,cs.backgroundColor,cs.borderTopWidth]});
+  const at=await slider.boundingBox(),rest=await look(),y=at.y+at.height/2;
+  await page.mouse.move(at.x+at.width/2,y);await page.mouse.down();assert.deepEqual(await look(),rest,'No highlight when pressed');
+  await page.mouse.move(at.x+at.width+30,y,{steps:4});assert.deepEqual(await fill(),[95,1]);assert.equal(await box.inputValue(),'95');
+  await page.mouse.move(at.x-30,y,{steps:4});assert.deepEqual(await fill(),[5,0]);assert.deepEqual(await look(),rest,'No highlight while dragged');await page.mouse.up();
+  await page.keyboard.press('ArrowRight');assert.deepEqual((await fill())[0],6);assert.deepEqual(await look(),rest,'No highlight with the keys');
+  // The box accepts a typed number and corrects one outside the limits.
+  for(const [typed,kept] of [['37','37'],['200','95'],['1','5'],['','5']]){await box.fill(typed);await box.press('Enter');assert.equal(await box.inputValue(),kept,'Typed '+typed);assert.equal(await slider.inputValue(),kept);}
+  const count=page.locator('#kit-field-stripes-value');await count.fill('8');await count.press('Enter');assert.equal(await count.inputValue(),'9','Only odd counts');
+  assert.equal(await page.locator('#kit-field-stripes').getAttribute('max'),'21');
+  // One drag is one step back, with the button or the keyboard; typing in a box keeps its own undo.
+  const undo=page.locator('[data-kit="undo"]'),redo=page.locator('[data-kit="redo"]'),width=()=>page.locator('#kit-field-width').inputValue();
+  await box.fill('40');await box.press('Enter');const bar=await slider.boundingBox();
+  await page.mouse.move(bar.x+bar.width/2,y);await page.mouse.down();await page.mouse.move(bar.x+bar.width*.7,y,{steps:5});await page.mouse.move(bar.x+bar.width+30,y,{steps:5});await page.mouse.up();assert.equal(await width(),'95');
+  await undo.click();assert.equal(await width(),'40');assert.equal(await redo.isEnabled(),true);await redo.click();assert.equal(await width(),'95');assert.equal(await redo.isEnabled(),false);
+  await page.locator('#kit-field-width').focus();await page.keyboard.press('Control+z');assert.equal(await width(),'40');await page.keyboard.press('Control+Shift+z');assert.equal(await width(),'95');
+  await page.locator('#kit-field-width-value').focus();await page.keyboard.press('Control+z');assert.equal(await redo.isEnabled(),false,'The box keeps its own undo');
+  await page.locator('#kit-field-width-value').fill('5');await page.locator('#kit-field-width-value').press('Enter');
+  // Sections fold like the rest of the site: one open at a time, in the same moment, and never taller than the two sections alone.
+  const folds=await page.evaluate(async()=>{
+   const sections=[...document.querySelectorAll('.kit-section')],fold=s=>s.querySelector('.kit-fold'),total=()=>sections.reduce((n,s)=>n+fold(s).getBoundingClientRect().height,0),open=()=>sections.filter(s=>s.firstChild.getAttribute('aria-expanded')==='true').map(s=>s.dataset.section);
+   const from=total(),seen=[];sections[2].firstChild.click();const at=open();
+   for(const end=performance.now()+400;performance.now()<end;){await new Promise(requestAnimationFrame);seen.push(total());}
+   const to=total();return {at,seen,from,to,visible:sections.map(s=>getComputedStyle(fold(s)).visibility)};
+  });
+  assert.deepEqual(folds.at,['shorts']);assert.deepEqual(folds.visible,['hidden','hidden','visible']);
+  assert.ok(Math.max(...folds.seen)<=Math.max(folds.from,folds.to)+1,'Two sections are never fully open together');
+  assert.ok(folds.seen.some(n=>Math.abs(n-folds.from)>1&&Math.abs(n-folds.to)>1),'The change is animated');
+  // The shorts have their own pattern; choosing it keeps the section open and its menu fully reachable.
+  await choose('shortsPattern','checks');assert.equal(await page.locator('#kit-field-shortsStripes').isVisible(),true);assert.equal(await page.locator('#kit-field-pattern').inputValue()==='checks',false);
+  assert.equal(await page.locator('[data-section="shorts"]>button').getAttribute('aria-expanded'),'true');
+  await undo.click();assert.equal(await page.locator('#kit-field-shortsStripes').count(),0);
+  // The side stripes offer a style, a width and a colour; the hem of the shorts goes with the edges of the shirt.
+  const toggle=key=>page.locator('#kit-field-'+key).evaluate(input=>input.click());
+  await toggle('side');await choose('sideStyle','triple');assert.equal(await page.locator('#kit-field-sideWidth').inputValue(),'35');assert.equal(await page.locator('#kit-field-sideColorOpacity').count(),1);
+  assert.equal(await page.locator('[id^="kit-field-shortsHem"]').count(),0);
+  assert.equal(await page.locator('[data-section="shorts"]>button').getAttribute('aria-expanded'),'true');
+  for(let k=0;k<2;k++)await undo.click();assert.equal(await page.locator('#kit-field-sideStyle').count(),0);
+  await page.locator('[data-section="shirt"]>button').click();
+  // An undone edit of another kit brings that kit into view.
+  await page.locator('[data-slot="third"]').click();assert.equal(await page.locator('[data-kit="warning"]').textContent(),'');
+  await page.locator('[data-kit="create"]').click();assert.match(await page.locator('[data-kit="warning"]').textContent(),/^Shirt too similar to: Home/);
+  await page.locator('[data-slot="away"]').click();await undo.click();
+  assert.equal(await page.locator('[data-slot="third"]').getAttribute('aria-pressed'),'true');assert.equal(await page.locator('[data-kit="create"]').isVisible(),true);
+  // The goalkeeper has a plain shirt and none of the club's colours to choose from; those are for the edges.
+  await page.locator('[data-slot="goalkeeper"]').click();
+  assert.equal(await page.locator('#kit-field-pattern').count(),0);assert.equal(await page.locator('#kit-field-secondary').count(),0);
+  assert.deepEqual(await page.locator('#kit-field-primary button').evaluateAll(all=>[all.length,all.filter(b=>/Club/.test(b.title)).length,all.filter(b=>b.getAttribute('aria-pressed')==='true').length]),[14,0,1]);
+  await page.locator('#kit-field-primary button[title^="Orange"]').click();assert.equal(await page.locator('#kit-field-primary button[aria-pressed="true"]').getAttribute('title'),'Orange — #FF7A1A');await undo.click();
+  assert.deepEqual(await page.locator('#kit-field-edges button').evaluateAll(all=>[all.length,all.filter(b=>/Club/.test(b.title)).length]),[7,2]);
+  // One switch for the collar, the cuffs, the bottom hem and the hem of the shorts.
+  await toggle('hem');assert.equal(await page.locator('#kit-field-edges').count(),0);await undo.click();assert.equal(await page.locator('#kit-field-edges').count(),1);
+  // Its sleeves and shorts go with the shirt; only the edges and the side stripes are left to choose.
+  for(const key of ['sleevesStyle','sleeves','shortsPattern','shortsColor'])assert.equal(await page.locator('#kit-field-'+key).count(),0,key);
+  for(const key of ['primaryOpacity','edges','side'])assert.equal(await page.locator('#kit-field-'+key).count(),1,key);
+  // Colours that look like the players' shirts cannot be picked, and a shirt faded until it does cannot be saved.
+  const banned=page.locator('#kit-field-primary button:disabled');assert.ok(await banned.count()>0);assert.match(await banned.first().getAttribute('title'),/Shirt too similar to: (Home|Away)/);
+  const fade=page.locator('#kit-field-primaryOpacity-value');await fade.fill('5');await fade.press('Enter');
+  const clash=await page.locator('[data-kit="warning"]').textContent();
+  if(/^To save, change the goalkeeper/.test(clash))assert.equal(await page.locator('[data-kit="save"]').isDisabled(),true);else assert.fail('A white goalkeeper must be refused: '+clash);
+  await undo.click();assert.equal(await page.locator('[data-kit="warning"]').textContent(),'');
+  await page.locator('[data-slot="home"]').click();
+  // Every colour has its own opacity except the edges; sleeves alike the shirt follow it.
+  assert.equal(await page.locator('.kit-opacity').count(),await page.locator('.kit-palette-field').count()-1);assert.equal(await page.locator('#kit-field-edgesOpacity').count(),0);
+  await page.evaluate(()=>{const select=document.querySelector('#kit-field-sleevesStyle');select.value='solid';select.dispatchEvent(new Event('change',{bubbles:true}));});
+  await page.locator('#kit-field-primaryOpacity-value').fill('60');await page.locator('#kit-field-primaryOpacity-value').press('Enter');
+  assert.equal(await page.locator('#kit-field-sleevesOpacity').inputValue(),'60');
+  await kitReady(page);await page.locator('[data-kit="save"]').click();await page.waitForFunction(()=>document.querySelector('[data-kit="status"]').textContent==='Kits saved.');
+  const saved=api.posts.at(-1).kits.home;assert.deepEqual([saved.stripes,saved.width,saved.primaryOpacity,saved.sleevesOpacity,'edgesOpacity' in saved],[9,5,60,60,false]);
+  await context.close();
+ }
  for(const width of [320,768]){
   const {context,page}=await open({width});await kitReady(page);
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,'No sideways scrolling at '+width);

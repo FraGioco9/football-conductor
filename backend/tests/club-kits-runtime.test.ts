@@ -87,6 +87,29 @@ it('reads clubs, deterministic defaults and the player who can wear the shirt',a
  expect(JSON.stringify(fallback.data)).not.toMatch(/initial_age|batch_id|csrf|actor/);
 });
 
+it('reads kits stored before opacity existed as solid colours',async()=>{
+ const {kits}=(await call('GET','?club=IT-3')).data;
+ const old=Object.fromEntries(Object.entries(kits).map(([slot,kit])=>[slot,kit&&Object.fromEntries(Object.entries(kit).filter(([key])=>!key.endsWith('Opacity')&&!/^(shorts(Pattern|Secondary|Stripes|Width)|side(Style|Width))$/.test(key)))]));
+ expect(old.home).not.toHaveProperty('primaryOpacity');expect(old.home).not.toHaveProperty('shortsPattern');
+ await db.prepare("INSERT INTO club_kit_versions(club_key,version,kits_json,actor_id,created_at_ms) VALUES('IT-3',1,?,?,1)").bind(JSON.stringify(old),accountId).run();
+ expect((await call('GET','?club=IT-3')).data).toMatchObject({version:1,kits});
+ expect((await call('POST','',{clubKey:'IT-3',expectedVersion:1,kits:{...kits,home:{...kits.home,secondaryOpacity:40}}})).data).toMatchObject({version:2,kits:{home:{secondaryOpacity:40,primaryOpacity:100}}});
+ expect((await call('POST','',{clubKey:'IT-3',expectedVersion:2,kits:{...kits,home:{...kits.home,secondaryOpacity:4}}})).status).toBe(422);
+ // Collar, cuffs and hem are always solid.
+ expect((await call('POST','',{clubKey:'IT-3',expectedVersion:2,kits:{...kits,home:{...kits.home,edgesOpacity:40}}})).status).toBe(422);
+});
+
+it('opens goalkeepers stored in club colours as plain shirts in goalkeeper colours, and refuses new ones',async()=>{
+ const {kits}=(await call('GET','?club=IT-4')).data,clubColours={...kits.goalkeeper,pattern:'vertical',primary:kits.home.primary};
+ await db.prepare("INSERT INTO club_kit_versions(club_key,version,kits_json,actor_id,created_at_ms) VALUES('IT-4',1,?,?,1)").bind(JSON.stringify({...kits,goalkeeper:clubColours}),accountId).run();
+ expect((await call('GET','?club=IT-4')).data).toMatchObject({version:1,kits});
+ expect((await call('POST','',{clubKey:'IT-4',expectedVersion:1,kits:{...kits,goalkeeper:clubColours}})).status).toBe(422);
+ // A white goalkeeper next to a white home shirt is refused too, whatever the editor lets through.
+ const white={primary:'#FFFFFF',sleeves:'#FFFFFF'},goalkeeper={...kits.goalkeeper,...white,shortsColor:'#FFFFFF'};
+ expect((await call('POST','',{clubKey:'IT-4',expectedVersion:1,kits:{...kits,home:{...kits.home,...white},goalkeeper}})).status).toBe(422);
+ expect((await call('POST','',{clubKey:'IT-4',expectedVersion:1,kits:{...kits,home:{...kits.home,...white}}})).status).toBe(200);
+});
+
 it('saves every kit together as immutable versions and refuses unofficial, stale or unauthorised changes',async()=>{
  const {kits}=(await call('GET','?club=IT-1')).data;
  const command={clubKey:'IT-1',expectedVersion:0,kits:{...kits,third:{...kits.home,primary:'#000000'}}};
@@ -104,7 +127,7 @@ it('saves every kit together as immutable versions and refuses unofficial, stale
  expect((await call('POST','',{...command,expectedVersion:1,kits})).data.version).toBe(2);
  expect((await call('GET','?club=IT-1')).data).toMatchObject({version:2,kits:{third:null}});
  expect((await call('GET','?club=IT-2')).data.version).toBe(0);
- expect((await db.prepare('SELECT version,actor_id AS actor FROM club_kit_versions ORDER BY version').all()).results)
+ expect((await db.prepare('SELECT version,actor_id AS actor FROM club_kit_versions WHERE club_key=\'IT-1\' ORDER BY version').all()).results)
   .toEqual([{version:1,actor:accountId},{version:2,actor:accountId}]);
  for(const sql of ["UPDATE club_kit_versions SET kits_json='{}'",'DELETE FROM club_kit_versions',
   "INSERT INTO club_kit_versions VALUES('IT-1',9,'{}','x',1)"])await expect(db.prepare(sql).run()).rejects.toThrow();
