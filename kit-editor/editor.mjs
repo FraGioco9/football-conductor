@@ -222,7 +222,7 @@ function buildFields() {
     row.append(element(native ? 'label' : 'span', native ? { id: labelId, for: id } : { id: labelId, class: 'admin-licenses-caption' }, t(key === 'primary' && isPlain(slot) ? 'keeperColor' : key === 'stripes' ? countLabel(kit.pattern) : key === 'shortsStripes' ? countLabel(kit.shortsPattern) : key)));
     const change = v => {
       state.change(slot, key, v); edited();
-      if (['pattern', 'hem', 'shortsPattern', 'side', 'sideStyle', 'shortsHem', 'sleevesStyle', 'primary'].includes(key)) { const at = document.activeElement?.getAttribute('aria-label'); buildFields(); const node = document.getElementById(id); (type === 'color' ? [...node.children].find(b => b.getAttribute('aria-label') === at) : node?.trigger ?? node)?.focus({ preventScroll: true }); }
+      if (['pattern', 'hem', 'shortsPattern', 'side', 'sideStyle', 'sleevesStyle', 'primary'].includes(key)) { const at = document.activeElement?.getAttribute('aria-label'); buildFields(); const node = document.getElementById(id); (type === 'color' ? [...node.children].find(b => b.getAttribute('aria-label') === at) : node?.trigger ?? node)?.focus({ preventScroll: true }); }
     };
     if (type === 'select' || type === 'sleeves') {
       const select = element('select', { id, 'aria-labelledby': labelId });
@@ -250,7 +250,7 @@ function buildFields() {
     trims(box) {
       if (hasSleevesChoice(kit.pattern)) field(box, 'sleevesStyle', 'sleeves');
       if (sleevesStyle(kit) === 'solid' && !isPlain(slot)) field(box, 'sleeves', 'color');
-      // Collar, cuffs and bottom hem go together: all in one colour, or none.
+      // Collar, cuffs, bottom hem and the hem of the shorts go together: all in one colour, or none.
       field(box, 'hem', 'boolean'); if (kit.hem) field(box, 'edges', 'color');
     },
     shorts(box) {
@@ -260,7 +260,6 @@ function buildFields() {
       if (hasWidth(kit.shortsPattern)) field(box, 'shortsWidth', 'range');
       field(box, 'side', 'boolean');
       if (kit.side) { field(box, 'sideStyle', 'select'); field(box, 'sideColor', 'color'); field(box, 'sideWidth', 'range'); }
-      field(box, 'shortsHem', 'boolean'); if (kit.shortsHem) field(box, 'shortsHemColor', 'color');
     }
   };
   for (const [name, build] of Object.entries(sections)) {

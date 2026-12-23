@@ -782,11 +782,11 @@ export function renderKit(photo, kit) {
   const crestSize = crest && s.half * 0.5 * Math.sqrt(crest.width / crest.height), legCrest = new Map();
   if (crest) badge(s, cloth, lay, 0, crest, s.half * 0.52, -s.length * 0.72, crestSize);
   if (crest && pants) {
-    // Photos end at different heights: halfway down the cloth in sight, between the shirt and the seam of the hem.
-    const u = -hips.half * 0.55, size = crestSize * 0.6;
+    // Low on the outer side of the leg. Photos end at different heights: it goes by the cloth in sight, down to the seam of the hem.
+    const u = -hips.half * 0.72, size = crestSize * 0.6;
     let from = 0, to = -hips.length;
     for (const i of legsAt) if (Math.abs(hips.U[i] - u) < size / 2 && !photo.shirt[i] && !(seam[i] > 0)) { from = Math.min(from, hips.V[i]); to = Math.max(to, hips.V[i]); }
-    badge(hips, legsAt, (i, colour, share) => legCrest.set(i, [colour, share]), 0, crest, u, (from + to) / 2, size * Math.min(1, (to - from) * 0.7 / (size * crest.height / crest.width)));
+    badge(hips, legsAt, (i, colour, share) => legCrest.set(i, [colour, share]), 0, crest, u, from + (to - from) * 0.7, size * Math.min(1, (to - from) * 0.5 / (size * crest.height / crest.width)));
   }
   // Sewn on the outer side of the arm: its far edge lies right where the arm turns out of sight.
   const across = s.half * 0.28;
