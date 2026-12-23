@@ -1,5 +1,7 @@
 import {proxyAdminApi} from './dev-admin-api-proxy.mjs';
-import {addDevelopmentToAppHtml,renderMatchEngineLab,labFirstPaintBootstrap} from '../match-engine/src/sidebar-shell.mjs';
+import {addDevelopmentToAppHtml,renderMatchEngineLab,labFirstPaintBootstrap,renderKitEditorSidebar} from '../match-engine/src/sidebar-shell.mjs';
+import {renderKitsShell} from '../kit-editor/shell.mjs';
+import {KIT_PLAYERS} from '../kit-editor/kit-model.mjs';
 import {readSharedPublicWorld} from './shared-nonproduction-proxy.mjs';
 import {embedCanonicalDebugDatasetAsync} from './dev-match-dataset-build.mjs';
 import {request as httpRequest} from 'node:http';
@@ -107,6 +109,13 @@ const MATCH_ENGINE_LAB = Object.freeze({
   '/__fc_match_engine__/sidebar-first-paint.js': 'assets/sidebar-first-paint.js',
   '/__fc_match_engine__/rapier.es.js': 'match-engine/node_modules/@dimforge/rapier3d-deterministic-compat/dist/rapier.mjs'
 });
+// IMG-01: the Kit Editor follows the same rule. Its page is built from the canonical Admin shell.
+const KIT_EDITOR = Object.freeze({
+  '/dev/kit-editor': 'admin/contracts/index.html',
+  ...Object.fromEntries(['editor.mjs','editor.css','kit-garment.mjs','kit-model.mjs','kit-worker.mjs',
+    ...KIT_PLAYERS.map(id => 'players/' + id + '.webp')].map(file => ['/__fc_kit_editor__/' + file, 'kit-editor/' + file]))
+});
+const LOCAL_TOOLS = Object.freeze({...MATCH_ENGINE_LAB, ...KIT_EDITOR});
 const TYPES = {
   ".html": "text/html; charset=utf-8",
   ".js": "text/javascript; charset=utf-8",
@@ -171,7 +180,7 @@ function isMissingDocumentRequest(req,raw){
   if(!['GET','HEAD'].includes(req.method)||!raw?.startsWith('/')||
     raw.startsWith('//')||raw.includes('%')||raw.includes('\\')||
     /\.(?!html(?:$|\/))[a-z0-9]+\/?$/i.test(raw)||
-    /^\/(?:assets|api|__f[ac]_dev__|__f[ac]_match_engine__|dev|backend|tools|tests|docs|\.git|\.github)(?:\/|$)/.test(raw))
+    /^\/(?:assets|api|__f[ac]_dev__|__f[ac]_(?:match_engine|kit_editor)__|dev|backend|tools|tests|docs|\.git|\.github)(?:\/|$)/.test(raw))
     return false;
   const accept=req.headers.accept||'';
   return !accept||accept.includes('text/html')||accept.includes('*/*');
@@ -298,10 +307,10 @@ export function createPreviewServer({ root = ROOT, subdomains = false, devPrevie
       }
       // Reserved development routes resolve only through explicit canonical mappings.
       // Unknown namespaces and unlisted paths must never reach document fallback.
-      if(/^\/__[a-z][a-z0-9]*_(?:dev|match_engine)__(?:\/|$)/.test(raw)&&!Object.hasOwn(VIRTUAL,raw)&&!Object.hasOwn(MATCH_ENGINE_LAB,raw))return reject(res,404);
-      const labFile = MATCH_ENGINE_LAB[raw];
+      if(/^\/__[a-z][a-z0-9]*_(?:dev|match_engine|kit_editor)__(?:\/|$)/.test(raw)&&!Object.hasOwn(VIRTUAL,raw)&&!Object.hasOwn(LOCAL_TOOLS,raw))return reject(res,404);
+      const labFile = Object.hasOwn(LOCAL_TOOLS,raw)?LOCAL_TOOLS[raw]:undefined, kitEditor = Object.hasOwn(KIT_EDITOR,raw);
       if (labFile) {
-        // Deny the laboratory in LAN, shared Dev/Preview, non-app hosts and public mode.
+        // Deny both local tools in LAN, shared Dev/Preview, non-app hosts and public mode.
         if (!devPreview || !subdomains || !isLoopback(remote) ||
             req.headers.host !== 'app.localhost:2000') return reject(res, 404);
         let bytes = await safeFile(root, labFile);
@@ -309,6 +318,9 @@ export function createPreviewServer({ root = ROOT, subdomains = false, devPrevie
           const canonicalDashboard = await safeFile(root, 'dashboard/index.html');
           bytes = Buffer.from(renderMatchEngineLab(bytes.toString('utf8'), canonicalDashboard.toString('utf8')).replace('</head>','<script src="/__fc_dev__/navigation-preview.js"></script></head>'), 'utf8');
         }
+        if (raw === '/dev/kit-editor')
+          bytes = Buffer.from(rewriteLocalAppShellLinks(Buffer.from(renderKitEditorSidebar(renderKitsShell(bytes.toString('utf8')))), true)
+            .toString('utf8').replace('</head>','<script src="/__fc_dev__/navigation-preview.js"></script></head>'), 'utf8');
         if (raw === '/__fc_match_engine__/sidebar-first-paint.js')
           bytes = Buffer.from(labFirstPaintBootstrap(bytes.toString('utf8')), 'utf8');
         const type = TYPES[extname(labFile)];
@@ -319,13 +331,16 @@ export function createPreviewServer({ root = ROOT, subdomains = false, devPrevie
           'X-Robots-Tag': 'noindex, nofollow',
           'X-Content-Type-Options': 'nosniff',
           'X-Frame-Options': 'DENY',
-          'Content-Security-Policy': "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self'; connect-src 'self'; frame-ancestors 'none'"
+          // The canonical Admin shell carries inline first-paint scripts; the editor adds a module worker and PNG export.
+          'Content-Security-Policy': kitEditor
+            ? "default-src 'none'; script-src 'self' 'unsafe-inline'; worker-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'"
+            : "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self'; connect-src 'self'; frame-ancestors 'none'"
         });
         res.end(req.method === 'HEAD' ? undefined : bytes);
         return;
       }
       // Unlisted LAB assets must never reach public/document fallbacks.
-      if(/^\/__fc_match_engine__(?:\/|$)/.test(raw))return reject(res,404);
+      if(/^\/__fc_(?:match_engine|kit_editor)__(?:\/|$)/.test(raw))return reject(res,404);
       // Club aliases share ROUTE-02 validation; only Fixtures accepts matchday, while Records retains season.
       const clubPath=raw.replace(/\/index\.html$/,"");
       const trainingRoute=parseRoute(clubPath);
