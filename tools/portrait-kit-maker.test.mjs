@@ -107,6 +107,8 @@ test('goalkeepers wear a plain shirt in their own colours, with the club colours
   assert.ok(Object.values(keeperColors).every(name => labelRows[name]?.length === languages.length));
   // Every club starts with a valid goalkeeper nobody can mistake for a teammate.
   for (const each of clubs) { const state = createState(each); assert.ok(validateKits(each, state.kits())); assert.ok(keeperColors[state.kit('goalkeeper').primary]); assert.deepEqual(state.keeperClashes(), [], each.primaryName); }
+  // The edges and the side stripes start in the club's primary colour.
+  for (const each of clubs) { const { edges, sideColor } = defaultKits(each).goalkeeper; assert.deepEqual([edges, sideColor], Array(2).fill(each.primaryColor.toUpperCase())); }
   const keeper = fields => ({ ...kits, goalkeeper: { ...start, ...fields } });
   for (const fields of [{ primary: '#A52332' }, { edges: '#EC3F8C' }, { sideColor: '#EC3F8C' }, { pattern: 'vertical' }, { shortsPattern: 'checks' }, { sleeves: '#000000' }, { sleevesOpacity: 50 }, { shortsColor: '#000000' }, { shortsColorOpacity: 50 }]) assert.ok(!validateKits(club, keeper(fields)), JSON.stringify(fields));
   assert.ok(validateKits(club, keeper({ edges: '#A52332', side: true, sideStyle: 'triple', sideColor: '#D5AA46', sideColorOpacity: 40 })));

@@ -137,9 +137,10 @@ const KIT_KEYS = Object.keys(make('', ''));
 const initial = (club, slot, kits = null) => {
   const [p, s] = [club.primaryColor.toUpperCase(), club.secondaryColor.toUpperCase()];
   if (slot !== 'goalkeeper') return slot === 'away' ? make(s, p) : make(p, s);
-  // The goalkeeper starts in one of the colours hardest to mistake for the players' shirts. Which one follows from the
-  // club's own colours, so that it is always the same for a club and not every club gets the same.
-  const others = kits ? PLAYERS.map(k => kits[k]).filter(Boolean) : [make(p, s), make(s, p)], all = Object.keys(keeperColors).map(colour => make(colour, '#000000'));
+  // The goalkeeper starts with edges and side stripes in the club's primary colour, on one of the colours hardest to
+  // mistake for the players' shirts. Which one follows from the club's own colours, so that it is always the same for a
+  // club and not every club gets the same.
+  const others = kits ? PLAYERS.map(k => kits[k]).filter(Boolean) : [make(p, s), make(s, p)], all = Object.keys(keeperColors).map(colour => ({ ...make(colour, '#000000'), edges: p, sideColor: p }));
   const apart = all.filter(kit => !others.some(other => confusable(kit, other))), options = apart.length ? apart : all;
   const distance = kit => Math.min(...others.map(other => difference(kit, other)));
   const best = Math.max(...options.map(distance)), clear = options.filter(kit => distance(kit) >= best * 0.85);
