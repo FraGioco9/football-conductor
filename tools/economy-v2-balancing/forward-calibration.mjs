@@ -143,7 +143,7 @@ export function cupPrizesB(cup){
 const guaranteed=(division,prizes)=>prizes==='B'&&division===1?PRIZES_B.d1.participation/16n:C.participation(division);
 const meanOf=x=>x.reduce((a,b)=>a+b,0n)/BigInt(x.length);
 // Season prizes a club counts on: the mean of its last three, null before the first season.
-// Under currentPrizes (rule under test) `outlook` replaces it, see setOutlooks.
+// Under currentPrizes (baseline) `outlook` replaces it, see setOutlooks.
 const expectedPrizes=club=>club.outlook??(club.prizes?.length?meanOf(club.prizes):null);
 // Outlook for next season, set once divisions and club tiers are known: the mean of the prizes
 // the club earned since it last changed division (three seasons at most). A club that has just
@@ -273,9 +273,9 @@ async function academyIntake(state,club,roster,target,seed,{allowUpgrades=true,p
 }
 // Cheapest of the free agents {p,annual,q}, whatever his role, or null.
 const cheapest=open=>open.reduce((a,x)=>!a||x.annual<a.annual||x.annual===a.annual&&(x.q>a.q||x.q===a.q&&x.p.numericId<a.p.numericId)?x:a,null);
-// Emergency intake (rosterFloor arm, see the market): clubs below `floor` players sign one
+// Emergency intake (rosterFloor, see the market): clubs below `floor` players sign one
 // player per turn, in the market's order, until they reach it or can cover no option.
-// fieldEleven (rule under test): a club under 11 players that can afford no free agent signs
+// fieldEleven (also baseline): a club under 11 players that can afford no free agent signs
 // the cheapest one, even in debt or beyond its income, until it has 11. These clubs
 // choose before the others in the market (see freeAgents), while cheap players are there; this
 // step only catches clubs still under 11 afterwards. Never an Academy player on credit.
@@ -399,7 +399,10 @@ async function emergencyIntake(state,rosters,floor,seed,prizes,paid,fieldEleven)
 //    Lapsed players are offered before the transfer market, released ones after it.
 //  - The salary factor of new requests is redrawn at every opening, as in C1.
 //
-// rosterFloor (arm under test, off in the baseline; needs fixedContracts): after the market
+// Also baseline since the 50-season eleven-player trial (owner decision, 23 Dec 2026):
+// rosterFloor, payableRenewals, currentPrizes (see setOutlooks) and fieldEleven (see
+// emergencyIntake). All four need fixedContracts. The parachute stays out.
+// rosterFloor (18 players): after the market
 // and the ordinary Academy intake, a club below this many players must refill to it with free
 // agents or Academy players of its own tier or lower. After its own MAX_PAID paid places it
 // claims from the Academies of clubs of that tier, at the same Academy cost; a claim uses none
@@ -413,7 +416,7 @@ async function emergencyIntake(state,rosters,floor,seed,prizes,paid,fieldEleven)
 // (at the minimum only with an own-tier Academy replacement it can afford). Buyers are clubs
 // that would start the player or, for depth, clubs with a free place in a tier he fits.
 //
-// payableRenewals (rule under test, off in the baseline; needs fixedContracts): a club renews
+// payableRenewals: a club renews
 // only what it can pay. Its wages, renewals included, must fit in its expected prizes plus
 // the unlocked cash left after its debt. If they do not, it lets expiring players go even when
 // their role has no spare or the roster is at its minimum, best saving first, and then keeps
@@ -720,18 +723,18 @@ function newPlayerFromCanonical(raw,club,numericId,tier){
 // ---- top-level: run N seasons over a loaded S0 state, return per-season metrics ----
 // The defaults are the calibration baseline: prize curve B, the transfer market priced
 // with the shared calculator, forced sales for clubs in debt, the C1 contract rules,
-// replacement sales and contract exits.
+// replacement sales, contract exits, the roster floor of 18, prizes expected in the current
+// division, payable renewals and the eleven-player rule.
 // Comparison arms: allowUpgrades:false (R4 upgrade rule off), prudentUpgrades:true
-// (three-season cover for upgrades), forcedSales:false (free market;
-// also turns replacement sales and contract exits off), fixedContracts:false with
-// replacementSales:false (the baseline before the contract rules; also turns contract
-// exits off), rosterFloor:18 and
-// currentPrizes:true (rules under test, see the market and setOutlooks), parachute:true (rule
-// under test, see parachutes), payableRenewals:true (rule under test, see the market),
-// fieldEleven:true (rule under test, see emergencyIntake), transfers:false (static market, which turns all of these off) and
-// prizes:'C1-split' (former C1-shaped split of the same pools; static market, because
-// transfer prices are measured on curve B).
-export async function runForward(state0,seasons,{onSeason,allowUpgrades=true,prudentUpgrades=false,prizes='B',transfers=prizes==='B',forcedSales=transfers,replacementSales=forcedSales,fixedContracts=transfers,contractExits=forcedSales&&fixedContracts,rosterFloor=0,currentPrizes=false,parachute=false,payableRenewals=false,fieldEleven=false}={}){
+// (three-season cover for upgrades), forcedSales:false (free market; also turns replacement
+// sales and contract exits off), rosterFloor:0 with currentPrizes:false and
+// payableRenewals:false (the baseline before the roster and renewal rules; also turns
+// fieldEleven off), fixedContracts:false with replacementSales:false (the baseline before the
+// contract rules; also turns contract exits and the four later rules off), parachute:true
+// (rule under test, see parachutes), transfers:false (static market, which turns all of
+// these off) and prizes:'C1-split' (former C1-shaped split of the same pools; static market,
+// because transfer prices are measured on curve B).
+export async function runForward(state0,seasons,{onSeason,allowUpgrades=true,prudentUpgrades=false,prizes='B',transfers=prizes==='B',forcedSales=transfers,replacementSales=forcedSales,fixedContracts=transfers,contractExits=forcedSales&&fixedContracts,rosterFloor=fixedContracts?18:0,currentPrizes=fixedContracts,parachute=false,payableRenewals=fixedContracts,fieldEleven=rosterFloor>0}={}){
  if(fieldEleven&&!rosterFloor)throw Error('the eleven-player rule needs the roster floor');
  if(payableRenewals&&!fixedContracts)throw Error('payable renewals need the contract rules');
  if(rosterFloor&&!fixedContracts)throw Error('the roster floor needs the contract rules');

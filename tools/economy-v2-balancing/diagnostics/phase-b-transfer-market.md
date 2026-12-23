@@ -1,6 +1,6 @@
 # ECOV2 Phase B — transfer market and forced sales
 
-Diagnostic evidence for Phase C: not certification, not parameter approval. On 22 Dec 2026 the owner made the transfer market with forced sales part of the calibration baseline. Later that day, after the fifty-season trial below, the C1 contract rules, replacement sales, shorter contracts and the release penalty joined it; "baseline" in the tables of this file means the one before that second decision.
+Diagnostic evidence for Phase C: not certification, not parameter approval. On 22 Dec 2026 the owner made the transfer market with forced sales part of the calibration baseline. Later that day, after the fifty-season trial below, the C1 contract rules, replacement sales, shorter contracts and the release penalty joined it; "baseline" in the first tables means the one before that second decision. On 23 Dec 2026 the owner added four more rules: the roster floor of 18, prizes expected in the current division, renewals only when payable and the eleven-player rule. The relegation parachute stays out. From "Roster floor of 18" on, "baseline" means the one before this last decision; the results of the current one are the last column of "Eleven-player rule, fifty seasons".
 
 - Three arms, all with prize curve B, the same four S0 states and 50 seasons: **static** (no transfers), **free market** (engine `ad166bd`), **forced sales** (engine `63df3b9`). 12/12 runs completed.
 - In every season issuance is exactly 4.880bn and the cash and debt identities hold.
@@ -104,7 +104,7 @@ Checks: cash, debt and issuance identities hold in every season; with the rules 
 
 ### Fifty seasons
 
-C1 contracts plus the three rules, same engine and seeds, 4/4 runs completed. The first ten seasons are byte-identical to the ten-season trial. Means per seed. **Calibration baseline since 22 Dec 2026 (owner decision)**; the engine defaults reproduce the first three seasons on seeds 52841542 and 1268400334.
+C1 contracts plus the three rules, same engine and seeds, 4/4 runs completed. The first ten seasons are byte-identical to the ten-season trial. Means per seed. **Calibration baseline since 22 Dec 2026 (owner decision)**; the engine defaults of that date reproduced the first three seasons on seeds 52841542 and 1268400334.
 
 | | Baseline | C1 contracts + three rules |
 |---|---:|---:|
@@ -124,9 +124,9 @@ C1 contracts plus the three rules, same engine and seeds, 4/4 runs completed. Th
 - Unsigned free agents rise from almost none to 40–78 per seed in the last seasons.
 - Over 50 seasons per seed: 553 replacement sales, 69 releases, 1.9M of penalties.
 
-## Roster floor of 18 (trial, not in the baseline)
+## Roster floor of 18 (baseline since 23 Dec 2026)
 
-Ten seasons on the four seeds with `rosterFloor:18`, off by default. A club below 18 players refills to 18 with free agents or Academy players, lower tiers included. By owner decision there is no Academy purchase on credit, a club that has used its own four paid places claims players from other clubs' Academies at the same price, and a club may stay below 18 only in an emergency. Once it is no longer under pressure it sells the emergency signings below its own tier's Academy band. The full rule is in `forward-calibration.mjs`.
+Ten seasons on the four seeds with `rosterFloor:18`. A club below 18 players refills to 18 with free agents or Academy players, lower tiers included. By owner decision there is no Academy purchase on credit, a club that has used its own four paid places claims players from other clubs' Academies at the same price, and a club may stay below 18 only in an emergency. Once it is no longer under pressure it sells the emergency signings below its own tier's Academy band. The full rule is in `forward-calibration.mjs`.
 
 Emergency means debt, wages above expected prizes, or no option the club can pay for.
 
@@ -170,9 +170,9 @@ A case is a club that starts a season without debt and closes it in debt. Baseli
 - In 49 of the 111 baseline cases the club was not under pressure when the season started, because the check uses the mean prizes of the last three seasons, D1 included; 30 of them had just been relegated. With the roster rule: 69 of 127, 41 of them just relegated.
 - Transfers do not cause it. With the roster rule, 8 of the 127 cases would have closed without debt but for Academy and other costs.
 
-## Prizes expected in the current division (trial, not in the baseline)
+## Prizes expected in the current division (baseline since 23 Dec 2026)
 
-Option `currentPrizes`, off by default. A club counts on the mean prizes earned since it last changed division (three seasons at most). Right after a change it counts on the average of its new division and club tier in the season just played. Run with the roster rule, ten seasons, four seeds: all complete with the cash and debt identities holding. Values at season 10, cash and debt as means per seed.
+Option `currentPrizes`. A club counts on the mean prizes earned since it last changed division (three seasons at most). Right after a change it counts on the average of its new division and club tier in the season just played. Run with the roster rule, ten seasons, four seeds: all complete with the cash and debt identities holding. Values at season 10, cash and debt as means per seed.
 
 | | Baseline | Roster rule | Roster rule + current division |
 |---|---:|---:|---:|
@@ -190,7 +190,7 @@ Option `currentPrizes`, off by default. A club counts on the mean prizes earned 
 - Debt still grows from season to season (66.3M at season 9, 78.4M at season 10). Ten seasons do not show where it settles.
 - Checks: with both options off, three seasons on seeds 52841542 and 1268400334 match the baseline byte for byte. Freeing claims from the origin club's places leaves the roster-rule results unchanged on all four seeds, because no club claimed. In a separate copy where every paid introduction was a claim, two seeds ran ten and eight seasons with the identities holding.
 
-## Fifty seasons with both trial rules (22 Dec 2026, not in the baseline)
+## Fifty seasons with both rules (22 Dec 2026)
 
 Roster rule and current-division prizes together, engine at `24faf0f`, four seeds, all complete with the cash and debt identities holding. The first ten seasons match the ten-season trial byte for byte. Means per seed; the baseline is the existing 50-season run.
 
@@ -232,9 +232,9 @@ Debt that keeps growing for years. Episodes in which a club's debt rises in at l
 
 - Checks: with the option off, three seasons on seeds 52841542 and 1268400334 match the previous engine byte for byte. The first four seasons of the long run match a separate short run on the same two seeds. The payment rule was tested on relegation, promotion and second relegation.
 
-## Renewals only when payable, with and without the parachute (23 Dec 2026, trial, not in the baseline)
+## Renewals only when payable, with and without the parachute (rule in the baseline since 23 Dec 2026, parachute not)
 
-Option `payableRenewals`, off by default. A club's wages, renewals included, must fit in its expected prizes plus the unlocked cash left after its debt. If they do not, expiring players leave, even when their role has no spare or the roster is at its minimum. Contracts still running are not touched. A club left short of a formation role may sign a free agent for it within the same limit, even in debt.
+Option `payableRenewals`. A club's wages, renewals included, must fit in its expected prizes plus the unlocked cash left after its debt. If they do not, expiring players leave, even when their role has no spare or the roster is at its minimum. Contracts still running are not touched. A club left short of a formation role may sign a free agent for it within the same limit, even in debt.
 
 The parachute changes too: it is now new money on top of the D1 (500M), D2 (50M) and cup prizes, and no longer comes out of D1 prizes. In the fifty-season run above it averaged 3.9M in the first payment and 1.9M in the second.
 
@@ -258,7 +258,7 @@ Engine at `b3686f1`, ten seasons, four seeds, all complete with the cash, debt, 
 - Ten seasons do not test long debts, which appear after about season 20.
 - Checks: with both options off, three seasons on seeds 52841542 and 1268400334 match the previous engine byte for byte. The first four seasons match separate short runs, one per arm. The parachute payment rule was tested again with D1 and D2 prizes left untouched.
 
-### Fifty seasons (23 Dec 2026, trial, not in the baseline)
+### Renewal rule, fifty seasons (23 Dec 2026)
 
 Same engine (`b3686f1`) and rules, four seeds, with no protection for rosters under 11 (owner decision for this run). All runs completed with the cash, debt, issuance and lock checks holding, and their first ten seasons match the ten-season runs byte for byte. Means per seed unless stated.
 
@@ -278,12 +278,14 @@ Same engine (`b3686f1`) and rules, four seeds, with no protection for rosters un
 
 - The renewal rule alone cuts mean debt by 83% against the two rules and removes almost all long debts. It works on all four seeds (36 to 47M in seasons 11–50, against 126 to 396M).
 - The parachute on top lowers mean debt further on every seed (40 to 17M), but debt at season 50 is lower on only two of four. It costs about 117M a season of new money.
-- Rosters under 11 are the price of the rule. Without the parachute there are 99 spells in 93 clubs: 37 last one season, 16 last five or more, the longest ten; 9 are still open at season 50. With it, 46 spells, 26 of one season, longest seven, 2 still open. The case is rare but exists in the baseline too. The simulator lets these clubs play with fewer than 11 players; the game cannot, so it needs a rule before adoption.
+- Rosters under 11 are the price of the rule. Without the parachute there are 99 spells in 93 clubs: 37 last one season, 16 last five or more, the longest ten; 9 are still open at season 50. With it, 46 spells, 26 of one season, longest seven, 2 still open. The case is rare but exists in the baseline too. The simulator lets these clubs play with fewer than 11 players; the game cannot, so a rule was added, see the next section.
 - Wage waves remain: without the parachute 4.50bn a season in 21–30, 3.67bn in 31–40.
 
-### Eleven-player rule, fifty seasons (23 Dec 2026, trial, not in the baseline)
+### Eleven-player rule, fifty seasons (23 Dec 2026)
 
-Option `fieldEleven`, off by default. A club under 11 players that can afford no free agent signs the cheapest one, even in debt or beyond its income, until it has 11. These clubs choose before the others in the free-agent market. Role does not matter, and no Academy player is taken on credit. The rule is added to the two trial rules and the renewal rule, without the parachute.
+**The four rules together are the calibration baseline since 23 Dec 2026 (owner decision)**, and the last column is its result. With no options, the engine reproduces the first three seasons of this run on seed 52841542 and the first six on 1268400334 byte for byte. `rosterFloor:0, currentPrizes:false, payableRenewals:false` gives back the previous baseline (three seasons on seed 52841542, byte for byte).
+
+Option `fieldEleven`. A club under 11 players that can afford no free agent signs the cheapest one, even in debt or beyond its income, until it has 11. These clubs choose before the others in the free-agent market. Role does not matter, and no Academy player is taken on credit. The rule is added to the roster floor, the current-division prizes and the renewal rule, without the parachute.
 
 Engine at `0645d42`, four seeds, all complete with the cash, debt and issuance checks holding. Means per seed unless stated.
 
@@ -310,7 +312,12 @@ Engine at `0645d42`, four seeds, all complete with the cash, debt and issuance c
 
 ## Open points for Phase C
 
-- With the current baseline: rosters too short for a starting eleven, more tier 5 clubs in debt, debt waves and late unsigned free agents (see Fifty seasons). In the ten-season trial a roster floor of 18 without Academy credit reduces the short rosters but does not remove them, and slightly raises debt; adopting it needs an owner decision.
+- With the current baseline:
+  - A squad of eleven may lack a goalkeeper or another role. Not measured; the game would need a rule for it.
+  - 21.7 of 256 clubs per season have fewer than 18 players (35.1 with the previous baseline).
+  - Debt still moves in waves, lower than before: each seed peaks between 124M and 152M (247M to 535M), and the run ends on a rising one.
+  - Free agents left without a club come in waves too: 122 to 250 per seed at season 50 (40 to 78).
+  - Tier 5 clubs end 3.0% of their seasons in debt over the fifty seasons (6.6%).
 - The two points below were measured before the contract rules.
 - About two in three club-seasons that look under pressure end with no forced sale (3,430 of 5,232, estimated from season-end data). The cause is the roster minimum, see above. Changing that rule needs an owner decision.
 - Total debt still rises slightly in the second half, and some debts last for decades.
