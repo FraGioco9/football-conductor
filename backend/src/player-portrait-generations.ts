@@ -6,7 +6,8 @@ export interface PortraitGenerationKey {playerId:number;startedAtMs:number}
 /** Refuses while a photo of the same player is already being generated. */
 export async function startPortraitGeneration(db:Database,playerId:number,now=Date.now()):Promise<PortraitGenerationKey>{
  const row=await db.prepare(`UPDATE player_portrait_profiles SET generation_started_at_ms=?2
-  WHERE player_id=?1 AND generation_started_at_ms IS NULL RETURNING player_id`).bind(playerId,now).first();
+  WHERE player_id=?1 AND status!='approved' AND asset_key IS NULL
+  AND generation_started_at_ms IS NULL RETURNING player_id`).bind(playerId,now).first();
  if(!row)throw new Error('portrait_generation_not_started');
  return {playerId,startedAtMs:now};
 }

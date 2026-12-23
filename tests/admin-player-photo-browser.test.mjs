@@ -28,7 +28,8 @@ test('Admin photo request sends one player per click and explains every outcome'
  const browser=await chromium.launch({headless:true});
  try{
   const replies=[
-   {json:{playerId:2301,state:'sent'}},{json:{playerId:2301,state:'not_listening'}},{json:{playerId:2301,state:'in_progress'}},
+   {json:{playerId:2301,state:'sent'}},{json:{playerId:2301,state:'not_listening'}},{status:409,json:{error:{code:'portrait_in_progress'}}},
+   {status:409,json:{error:{code:'portrait_already_exists'}}},
    {status:404,json:{error:{code:'portrait_not_found'}}},{status:503,json:{error:{code:'portrait_request_not_configured'}}},
    {status:503,json:{error:{code:'portrait_request_unavailable'}}}];
   const {page,requests,input,button,feedback}=await open(browser,['admin.access','admin.world.read','admin.world.write'],n=>replies[n-1]);
@@ -36,11 +37,19 @@ test('Admin photo request sends one player per click and explains every outcome'
   for(const invalid of ['0','abc','12.5','-3']){await input.fill(invalid);assert(await button.isDisabled(),invalid);}
   await input.fill('2301');
   await page.waitForFunction(()=>!document.querySelector('[data-admin-player-photo-submit]').disabled);
-  for(const [i,expected] of [/sent to ChatGPT for player #2301/,/not connected/,/still in progress/,/does not exist/,/not configured/,/not completed/].entries()){
+  for(const [i,expected] of [/sent to ChatGPT for player #2301/,/not connected/,/already in progress/,/Player #2301 already has a photo/,/does not exist/,/not configured/,/not completed/].entries()){
    await button.click();
    await page.waitForFunction(source=>new RegExp(source).test(document.querySelector('[data-admin-player-photo-feedback]').textContent),expected.source);
    assert.equal(requests.length,i+1);
    assert.deepEqual(requests[i],{playerId:2301});
+   const code=replies[i].json.error?.code;
+   if(replies[i].status===409){
+    await page.evaluate(()=>{document.documentElement.lang='it';});
+    const message=code==='portrait_in_progress'?'La generazione di una foto è già in corso.':'Il giocatore #2301 ha già una foto.';
+    await page.waitForFunction(text=>document.querySelector('[data-admin-player-photo-feedback]').textContent===text,message);
+    await page.evaluate(()=>{document.documentElement.lang='en';});
+    await page.waitForFunction(()=>document.querySelector('[data-admin-player-photo-submit]').textContent==='Generate photo');
+   }
   }
   for(const [language,label] of [['it','Genera foto'],['de','Foto generieren'],['es','Generar foto'],['fr','Générer la photo'],['en','Generate photo']]){
    await page.evaluate(value=>{document.documentElement.lang=value;},language);
