@@ -166,7 +166,7 @@ test('ME-01-QA U-02d2b: modern LAB sessions expose and respect bounded native ca
    const horizon=['dribble-1v1','defender-1v1','duel-2v2','duel-3v3'].includes(id)?360:60;
    const history=new Map(),anchors=new Set(),counts={},sources={},unresolved={};
    const touches=[],starts=[],gripped=new Set();
-   const nativeKinds=new Set(['CARRY','PASS','CROSS','RECEPTION','SHOT','CLEARANCE','TACKLE','INTERCEPTION','BLOCK','SHOULDER_CHALLENGE','DIVE','HIGH_CLAIM','CATCH','PUNCH','KEEPER_DISTRIBUTION']);
+   const nativeKinds=new Set(['CARRY','PASS','CROSS','RECEPTION','SHOT','CLEARANCE','TACKLE','INTERCEPTION','BLOCK','SHOULDER_CHALLENGE','DIVE','HIGH_CLAIM','CATCH','PUNCH','PARRY','KEEPER_DISTRIBUTION']);
    for(let tick=1;tick<=horizon;tick++){
     const f=session.step(),a=f.action;
     const delta=session.canonicalActionJournalLatest();

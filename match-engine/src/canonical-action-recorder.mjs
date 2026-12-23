@@ -158,9 +158,9 @@ export function createCanonicalActionRecorder(){
     const type=keeper.plan?.kind==='shot'?'DIVE':keeper.plan?.kind==='high-claim'?'HIGH_CLAIM':null;
     candidate(type,actor,tick,key('keeper-maneuver',actor,tick),'native-keeper-maneuver',key('keeper-maneuver',actor,tick),{technique:keeper.plan?.kind??null});
    }
-   const punch=keeper.highHandAction;
-   if(punch?.tick===tick&&punch.kind==='punch'&&punch.actualPhysicsImpulseApplied===true&&punch.nativeExclusiveHandStart===true&&punch.actualNativeSolverContact===true)
-    candidate('PUNCH',actor,tick,key('keeper-hand-act',actor,tick),'native-keeper-punch',key('keeper-punch',actor,tick));
+   const hand=keeper.highHandAction,handType={punch:'PUNCH',parry:'PARRY'}[hand?.kind];
+   if(hand?.tick===tick&&handType&&hand.actualPhysicsImpulseApplied===true&&hand.nativeExclusiveHandStart===true&&hand.actualNativeSolverContact===true)
+    candidate(handType,actor,tick,key('keeper-hand-act',actor,tick),'native-keeper-'+hand.kind,key('keeper-'+hand.kind,actor,tick));
    const grip=keeper.catchState;
    if(grip?.confirmedTick===tick&&validTick(grip.heldSince)&&grip.active===true)
     candidate('CATCH',actor,grip.heldSince,key('keeper-grip',actor,grip.heldSince),'native-keeper-confirmed-grip',key('keeper-grip-confirmation',actor,grip.heldSince));

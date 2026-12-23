@@ -12,13 +12,14 @@ import {createPlayerMovement,INITIAL_PLAYERS,goalkeeperPosition,planNativeThrowI
 import {SMALL_SIDED_LAB_SCENARIOS,smallSidedSetup,SMALL_SIDED_VARIANT_COUNT,
  keeperDuelAttackerTarget,keeperDuelGoalkeeperTarget,planCollectiveApproaches,planCollectiveSupport,planCollectiveDefense,planNativeFootballMovement,supportsNativeOpenPlay,planNativeKeeperCloseDown,planNativeKeeperHighIntercept,NATIVE_HIGH_HAND_MAX_Z,planNativeAerialContest}
  from '../src/small-sided-lab-scenarios.mjs';
+import {resolveNativeCollectiveKeeperIntent} from '../src/native-team-movement.mjs';
 import {createControlledActionLab,projectActiveLabDecisions,projectPerformedLabActions,createNativeFullFieldSession} from '../src/action-labs.mjs';
 import {createCollectiveBallControlObserver,createNativeBallControlObserver,createDribbleTransitionObserver,chooseCollectiveDefensiveTouch,planNativeDefensiveIntervention,isNativeRecoveryLocked,applyNativeSlideRecovery} from '../src/isolated-dribble-touches.mjs';
 import {observeNativeShotBlock,planNativeShotBlock} from '../src/defensive-intervention-selection.mjs';
 import {selectUniformAutonomousContactAction,chooseRecipient,eligibleLiveKeeperSave,chooseNativeHeaderIntent,chooseNativeLoftedRecipient,chooseNativeVolleyIntent} from '../src/player-ball-uniform-autonomous-action.mjs';
 import {planNativeCarryTouch,chooseNativePassInterceptionTouch,planNativeOpposedCarryMotion,directedDribbleApproachTarget,planDribbleShield,nativeOpposedCarryBearing} from '../src/isolated-dribble-touches.mjs';
 import {nativeLooseBallYieldTarget} from '../src/native-team-movement.mjs';
-import {planNativeKeeperDive,planNativeKeeperHighClaim,planNativeHighHandAction,planNativeKeeperChallenge,eligibleKeeperGrip,planNativeKeeperDistribution,createNativeAerialHead,planNativeAerialJump,aerialHeadHeight,AERIAL_HEAD_LEAN_M,AERIAL_JUMP_TICKS,planNativeAerialControl,planNativeAerialCushion,exclusiveNativeAerialStart,observeNativeAerialDuel} from '../src/small-sided-native-body-guard.mjs';
+import {planNativeKeeperDive,planNativeKeeperHighClaim,createNativeKeeperDive,nativeHandContactMoment,planNativeShotHandAction,planNativeHighHandAction,planNativeKeeperChallenge,eligibleKeeperGrip,planNativeKeeperDistribution,createNativeAerialHead,planNativeAerialJump,aerialHeadHeight,AERIAL_HEAD_LEAN_M,AERIAL_JUMP_TICKS,planNativeAerialControl,planNativeAerialCushion,exclusiveNativeAerialStart,observeNativeAerialDuel} from '../src/small-sided-native-body-guard.mjs';
 import {planSlidingTackle} from '../src/sliding-tackle.mjs';
 import {detectFirstFullyOutBallB05} from '../src/basic-match-referee-b05.mjs';
 import {createNativeFundamentalMask,nativeObservedActionAllowed,nativeLabFundamentalMask,NATIVE_FUNDAMENTALS} from '../src/native-fundamental-mask.mjs';
@@ -426,7 +427,9 @@ async function runNativeFullFieldReplay(){
    // event transitions. All evidence is from the existing native snapshot.
    const passReleaseTrace=[];let passRelease=null,priorVelocity=x.snapshot().ball.velocity;
    const carryEpisodes=new Set(),shoeStartTicks=new Set();let solverCarries=0;
-   for(let k=1;k<=600;k++){
+   // ME01-F step 5 (#1112): long enough for the first native touchline exit,
+   // now at tick 688 after a goalkeeper parry (600 ticks before).
+   for(let k=1;k<=720;k++){
     const a=x.step(),b=y.step();
     assert.deepEqual(a.referee,b.referee);assert.deepEqual(a.timeline,b.timeline);
     assert.equal(a.playedTicks,k);assert.equal(a.clock.originalPhysicsSourceTick,k);
@@ -653,7 +656,8 @@ test('UME-06A/B full field native 22-player deterministic replay from midfield a
 // exit (tick 538 on both sides), not a manufactured out-of-play frame.
 // ME01-F step 4 (#1112): V3 leaves for its first throw-in on these ticks
 // (538 on both sides before struck balls stopped keeping their arrival spin).
-const ME02_A1_LAST_TICK_THROWS=Object.freeze([['home',485],['away',499]]);
+// Step 5: 688 on both sides (485/499 before), after a goalkeeper parry.
+const ME02_A1_LAST_TICK_THROWS=Object.freeze([['home',688],['away',688]]);
 test('ME02-A1 boundary on the last first-half live tick retains original restart before period placement',{timeout:120000},async()=>{
  const R=await initializeRapier(rapier);
  for(const [side,halfTicks] of ME02_A1_LAST_TICK_THROWS){
@@ -980,11 +984,13 @@ test('ME02-A1 P8 direct native core closes restart placement at bounded full-tim
 // before its throw-in (home V3 before), away V24 the same-actor lower-leg and
 // shoe identity at its first boundary, now a goal (away V22 before), and the
 // other two away games still chain goal-kick, corner and throw-in.
+// Step 5: goalkeeper parries change the longer games, so the two long chains
+// are home V18 (away V14 before) and away V15, now followed to four takes.
 const ME02_A1_CASES=Object.freeze([
  {side:'away',variantIndex:8,kinds:['throw-in','corner'],teams:['home','home'],contestedAt:0,budget:3600},
  {side:'away',variantIndex:24,kinds:['kickoff'],teams:['home'],multiSurfaceAt:0},
- {side:'away',variantIndex:14,kinds:['throw-in','goal-kick','corner','throw-in']},
- {side:'away',variantIndex:15,kinds:['goal-kick','corner','throw-in']}]);
+ {side:'home',variantIndex:18,kinds:['corner','throw-in','throw-in','throw-in']},
+ {side:'away',variantIndex:15,kinds:['goal-kick','corner','throw-in','goal-kick']}]);
 test('ME02-A1 consecutive native restart observation keeps clocks and ticket provenance',{timeout:180000},async()=>{
  const R=await initializeRapier(rapier);
  const reports=[];
@@ -3670,5 +3676,98 @@ test('UNI-02 directed recovery projection consumes the same native control obser
   assert.equal(projected.officialPossession,false);
   assert.equal(native.snapshot(),recovery);
   assert.throws(()=>native.observe(second),TypeError);
+ }
+});
+
+// ME01-F step 5 (#1112): goalkeeper hands.
+test('ME01-F S5 contact moment locates the real touch inside the step, before the rebound',()=>{
+ const hand={x:-50,y:0,z:1},still={x:0,y:0,z:0};
+ const moment=(y,vx=-30)=>nativeHandContactMoment({ballFrom:{x:-49.6,y,z:1},incoming:{x:vx,y:0,z:0},handFrom:hand,handVelocity:still});
+ const centre=moment(0),graze=moment(.2),miss=moment(.6);
+ assert.ok(centre.fraction>0&&centre.fraction<1);assert.ok(centre.centredness>.999);
+ assert.ok(graze.centredness>0&&graze.centredness<centre.centredness);
+ assert.ok(Math.abs(graze.gapM-centre.gapM)<1e-9,'both really touch at the same centre distance');
+ assert.ok(miss.gapM>centre.gapM+.1,'a miss is never turned into a contact');
+ const chasing=nativeHandContactMoment({ballFrom:{x:-49.6,y:0,z:1},incoming:{x:-30,y:0,z:0},handFrom:hand,handVelocity:{x:8,y:0,z:0}});
+ assert.ok(chasing.fraction<centre.fraction,'the moving hand meets the ball earlier');
+ assert.equal(nativeHandContactMoment({ballFrom:hand,incoming:still,handFrom:hand,handVelocity:{x:NaN,y:0,z:0}}),null);
+ assert.equal(nativeHandContactMoment(),null);
+});
+
+test('ME01-F S5 shot hands hold only an absorbable centred ball, otherwise parry away from goal and rival',()=>{
+ for(const team of ['home','away'])for(const attackPolarity of [1,-1]){
+  const dir=(team==='home'?1:-1)*attackPolarity,keeper={id:team+'-1',team,role:'goalkeeper',x:-dir*50.5,y:0};
+  const p={x:-dir*50,y:.5,z:1};
+  const shot=(speed,extra={})=>planNativeShotHandAction({keeper,players:[keeper],ballPosition:p,handPosition:{x:-dir*50.25,y:.5,z:1},
+   incoming:{x:-dir*speed,y:0,z:0},velocity:{x:-dir*speed*.2,y:0,z:0},handVelocity:{x:0,y:0,z:0},massKg:.43,centredness:1,contact:true,attackPolarity,...extra});
+  const size=a=>Math.hypot(...Object.values(a.impulseNs)),after=(a,speed)=>({x:-dir*speed*.2+a.impulseNs.x/.43,y:a.impulseNs.y/.43});
+  const held=shot(18);assert.equal(held.kind,'catch');assert.ok(size(held)<=6+1e-8);assert.equal(held.officialPossession,false);
+  for(const refused of [shot(29),shot(18,{centredness:.5}),shot(18,{limited:true})])assert.equal(refused.kind,'parry');
+  const parry=shot(29);assert.ok(size(parry)<=8+1e-8);
+  assert.ok(dir*after(parry,29).x>0,'away from goal');assert.ok(after(parry,29).y>0,'nearer flank');
+  const rival={id:(team==='home'?'away':'home')+'-10',team:team==='home'?'away':'home',x:p.x+dir*2,y:p.y+5};
+  assert.ok(after(shot(29,{players:[keeper,rival]}),29).y<0,'not into the waiting rival');
+  // A fingertip cannot stop the ball: it still travels towards goal.
+  const graze=shot(29,{centredness:.1,velocity:{x:-dir*28,y:0,z:0}});
+  assert.equal(graze.kind,'parry');assert.ok(size(graze)<=.8+1e-8);
+  assert.ok(dir*(-dir*28+graze.impulseNs.x/.43)<0,'no automatic save');
+  assert.equal(shot(29,{contact:false}),null);assert.equal(shot(29,{conflict:true}),null);
+  assert.equal(shot(29,{centredness:NaN}),null);assert.equal(shot(-10),null);
+  assert.equal(shot(29,{ballPosition:{...p,x:0}}),null);
+ }
+});
+
+// The LABs only produce about 29 m/s shots, too fast to hold: this exercises
+// the same controller, solver contact and joint with slower real shots.
+test('ME01-F S5 real-world slower shots are physically held, faster ones parried clear, unreachable ones missed',async()=>{
+ const RAPIER=await initializeRapier(rapier);
+ const shoot=(team,speed,targetY,keeperY=0)=>{
+  const dir=team==='home'?1:-1,keeper={id:team+'-1',team,role:'goalkeeper',x:-dir*50.5,y:keeperY,vx:0,vy:0};
+  const world=new RAPIER.World({x:0,y:0,z:-9.81});world.timestep=1/60;
+  try{
+   const ball=world.createRigidBody(RAPIER.RigidBodyDesc.dynamic().setTranslation(-dir*36.5,0,.9).setCcdEnabled(true));
+   const collider=world.createCollider(RAPIER.ColliderDesc.ball(.11).setMass(.43).setRestitution(.6),ball);
+   const time=14/speed;ball.setLinvel({x:-dir*speed,y:targetY/time,z:.5*9.81*time},true);
+   const hands=createNativeKeeperDive(RAPIER,world,collider,keeper,ball);
+   let action=null,confirmed=false;
+   for(let tick=1;tick<=120;tick++){
+    hands.prepare({players:[keeper]},tick,{position:ball.translation(),velocity:ball.linvel()},
+     {tick:0,action:'shot',team:'rival',appliedByRapier:true,actualPhysicsImpulseApplied:true});
+    world.step();const k=hands.observe(tick,{...ball.linvel()});
+    action??=k.highHandAction?.kind??null;confirmed||=k.catchState?.confirmedTick===tick;
+   }
+   const p=ball.translation();return {action,confirmed,out:dir*p.x+52.5,y:p.y};
+  }finally{world.free();}
+ };
+ for(const team of ['home','away']){
+  for(const speed of [14,18,21])for(const y of [0,.8,1.5]){
+   const r=shoot(team,speed,y);assert.equal(r.action,'catch-attempt');assert.equal(r.confirmed,true);assert.ok(r.out>0&&r.out<4);
+  }
+  for(const speed of [25,29])for(const y of [0,.8,1.5]){
+   const r=shoot(team,speed,y);assert.equal(r.action,'parry');assert.equal(r.confirmed,false);assert.ok(r.out>4);
+  }
+  const miss=shoot(team,29,3.5,-1.5);assert.equal(miss.action,null);assert.ok(miss.out<0,'no automatic save');
+ }
+});
+
+test('ME01-F S5 running keeper leaves goal only for a reachable cross and dives when the hands can arrive',()=>{
+ for(const team of ['home','away']){
+  const dir=team==='home'?1:-1,keeper={id:team+'-1',team,role:'goalkeeper',x:-dir*50,y:0,vx:0,vy:0};
+  const cross=y=>[{x:-dir*46,y:y+9,z:3.5},{x:0,y:-6,z:5}];
+  const reachable=cross(0),unreachable=cross(-15);
+  assert.ok(planNativeKeeperHighIntercept(keeper,...reachable,1,{running:true}));
+  assert.equal(planNativeKeeperHighIntercept(keeper,...unreachable,1,{running:true}),null);
+  const control={delivery:{team:team==='home'?'away':'home',kind:'cross'}};
+  const home={x:-dir*51,y:0};
+  const go=([ballPosition,velocity])=>resolveNativeCollectiveKeeperIntent(keeper,{control,players:[keeper],activeIds:new Set([keeper.id]),
+   ball:ballPosition,ballPosition,velocity,attackPolarity:1,baseline:()=>home}).target;
+  assert.ok(dir*(go(reachable).x-keeper.x)>1,'comes out');
+  assert.deepEqual(go(unreachable),home,'stays in goal');
+  // Ball about 0.7s away and just beyond a standing reach.
+  const ball={position:{x:-dir*46,y:0,z:3.2},velocity:{x:0,y:0,z:2.6}};
+  const standing=planNativeKeeperHighClaim({...keeper,x:-dir*49},ball);
+  const running=planNativeKeeperHighClaim({...keeper,x:-dir*49,vx:dir*5},ball);
+  assert.equal(standing?.limited,true);
+  assert.equal(running,null,'keeps running while the hands would fall short');
  }
 });
