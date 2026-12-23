@@ -72,10 +72,14 @@ export async function readPublicClubRosterContracts(db:Database,clubKey:string){
  * credentials, private attributes or historic affiliation reconstruction. */
 export async function readDevMatchPlayerSlots(db:Database){
  const before=await readWorld(db);await assertOpeningPublished(db);
- const rows=(await db.prepare(`SELECT p.id,p.payload_json,a.club_key FROM ${CURRENT_PLAYER_CONTRACTS_SQL} a
+ const rows=(await db.prepare(`SELECT p.id,p.payload_json,a.club_key,
+  CASE WHEN portrait.status='approved' AND portrait.schema_version='player-portraits-v5'
+   AND portrait.prompt_version='player-portrait-v4.2' AND portrait.asset_key=('assets/players/portraits/' || p.id || '.webp') THEN 1 ELSE 0 END AS portrait_approved
+  FROM ${CURRENT_PLAYER_CONTRACTS_SQL} a
   INNER JOIN generated_players p ON p.id=a.player_id
-  ORDER BY a.club_key ASC,p.id ASC`).all<RosterRow&{club_key:string}>()).results;
- const byClub=new Map<string,LineupFootballerV1[]>(),names=new Map<number,string>();
+  LEFT JOIN player_portrait_profiles portrait ON portrait.player_id=p.id
+  ORDER BY a.club_key ASC,p.id ASC`).all<RosterRow&{club_key:string;portrait_approved:number}>()).results;
+ const byClub=new Map<string,LineupFootballerV1[]>(),names=new Map<number,{name:string;nationality:string;portraitApproved:boolean}>();
  for(const row of rows){
   if(!clubKeys.has(row.club_key)||!Number.isSafeInteger(row.id)||row.id<=0||row.id>=1000000000000||names.has(row.id))throw new ApiError(503,'roster_unavailable');
   const stored=JSON.parse(row.payload_json) as StoredPlayer;
@@ -84,12 +88,12 @@ export async function readDevMatchPlayerSlots(db:Database){
   const list=byClub.get(row.club_key)??[];
   list.push({id:row.id,career_status:'active',primary_position:stored.primary_position,
    secondary_positions:[...(stored.secondary_positions??[])],attributes:stored.attributes as Record<string,number>});
-  byClub.set(row.club_key,list);names.set(row.id,card.display_name);
+  byClub.set(row.club_key,list);names.set(row.id,{name:card.display_name,nationality:card.nationality,portraitApproved:row.portrait_approved===1});
  }
- const slots:Record<string,{id:number;name:string}[]>=Object.create(null);
+ const slots:Record<string,{id:number;name:string;nationality:string;portraitApproved:boolean}[]>=Object.create(null);
  for(const [club,list] of byClub){
   const xi=selectAutomaticXiV1(list);
-  if(xi.starters)slots[club]=xi.starters.map(p=>({id:p.playerId,name:names.get(p.playerId)!}));
+  if(xi.starters)slots[club]=xi.starters.map(p=>({id:p.playerId,...names.get(p.playerId)!}));
  }
  await assertOpeningPublished(db);const after=await readWorld(db);
  if(before.generation!==after.generation||before.revision!==after.revision)throw new ApiError(409,'stale_world');

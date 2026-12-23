@@ -415,3 +415,35 @@ test('DEBUG-SEASON-02: protected appearance and event counters reconcile with ma
  assert.equal(page.total,player.seasons[0].data.total.appearances);
  assert.ok(page.items.every(m=>m.performance.playerId===actor));
 });
+
+
+test('Database-backed Debug projections retain scores and never expose internal actor identities',async()=>{
+ const source=await import('../tools/dev-standings-preview-data.mjs');
+ const progress={season:1,day:56,matchdays:33};
+ const fixtures=Array.from({length:56},(_,i)=>source.readDebugMatchDay(1,i+1,progress)).flat().filter(f=>f.result);
+ const match=fixtures.find(f=>f.competitionId==='IT-1'&&f.playerStatistics);
+ assert.ok(match);
+ const slots=new Map([match.homeClubId,match.awayClubId].map((club,index)=>[club,Array.from({length:11},(_,i)=>({id:100+index*11+i,name:'Database '+(100+index*11+i),nationality:'ITA',portraitApproved:i===0}))]));
+ const projected=source.projectDebugMatchPlayers(match,slots);
+ assert.deepEqual(projected.result,match.result);
+ for(const side of ['home','away']){
+  assert.deepEqual(projected.playerStatistics[side].players.map(p=>p.playerId),slots.get(match[side+'ClubId']).map(p=>p.id));
+  assert.equal(projected.playerStatistics[side].players[0].portraitApproved,true);
+ }
+ assert.ok(projected.recordedTimeline.every(e=>e.playerId<1000000000000));
+ const missing=source.projectDebugMatchPlayers(match,null);
+ assert.equal(missing.playerStatistics.home,null);
+ assert.equal(missing.playerStatistics.away,null);
+ assert.deepEqual(missing.result,match.result);
+ const stats=source.readDebugCompetitionStatistics(1,'IT-1',progress);
+ const realStats=source.projectDebugCompetitionPlayers(stats,slots);
+ assert.ok(realStats.players.length>0&&realStats.players.every(p=>p.playerId>=100&&p.playerId<122));
+ assert.deepEqual(source.projectDebugCompetitionPlayers(stats,null).players,[]);
+ const id=slots.get(match.homeClubId)[0].id;
+ const individual=source.readDatabaseDebugPlayerStats(id,progress,slots);
+ assert.equal(individual.playerId,id);
+ const page=source.readDatabaseDebugPlayerMatchPage(id,progress,{limit:20},slots);
+ assert.equal(page.playerId,id);
+ assert.ok(page.items.every(item=>item.performance.playerId===id));
+ assert.equal(source.readDatabaseDebugPlayerStats(999,progress,slots),null);
+});

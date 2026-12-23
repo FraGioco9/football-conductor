@@ -1,6 +1,6 @@
 // DEV-only browser enhancement injected in memory by the loopback server.
 // This file must never be copied into a public artifact or loaded by public HTML.
-import { competitionModel, DEBUG_MAX_MATCHDAY, createPreviewStandings, createPreviewPostseason, previewSeasonProgress, createPreviewHistory, readPreviewProgress, previewSeasonMatchdays, previewCurrentMatchday, createPreviewWorldHistory, createPreviewCoefficientRankings, createPreviewCupSeasonData, previewSeasonDivision, readDebugMatchProgress, readDebugCompetitionStatistics } from "./dev-standings-preview-data.mjs";
+import { competitionModel, DEBUG_MAX_MATCHDAY, createPreviewStandings, createPreviewPostseason, previewSeasonProgress, createPreviewHistory, readPreviewProgress, previewSeasonMatchdays, previewCurrentMatchday, createPreviewWorldHistory, createPreviewCoefficientRankings, createPreviewCupSeasonData, previewSeasonDivision, readDebugMatchProgress, readDebugCompetitionStatistics, loadDevMatchPlayerSlots, projectDebugCompetitionPlayers } from "./dev-standings-preview-data.mjs";
 import { createDebugWidget, registerDebugControls } from "./debug-widget.mjs";
 import { DEBUG_CONTROL_LIMITS } from "./dev-debug-config.mjs";
 import { createDevWorldClock, nationalProgress, DAY_KEY, DEBUG_MAX_SEASON } from "./dev-world-clock.mjs";
@@ -386,7 +386,8 @@ async function renderHistoryPreview(){
   const records=section(null,"app-history-records");
   appendHistoryRecordSections(records,panel,historyRecords(seasons,played),division.id);
   const progress={...readDebugMatchProgress(sessionStorage),season:progressSeason,matchdays:progressDay};
-  const playerSeasons=played.map(item=>({season:item.season,teams:item.rows,statistics:readDebugCompetitionStatistics(item.season,division.id,progress)}));
+  const slots=await loadDevMatchPlayerSlots();
+  const playerSeasons=played.map(item=>({season:item.season,teams:item.rows,statistics:projectDebugCompetitionPlayers(readDebugCompetitionStatistics(item.season,division.id,progress),slots)}));
   // History order: historical records first, completed-season archive below.
   root.append(archive);
   if(!current())return;
@@ -512,7 +513,7 @@ if(clubPath||/^\/competitions(?:\/index\.html|\/)?$/.test(location.pathname)){
 
 const cupPath=/^\/competitions\/(int-[12])(?:\/|$)/.exec(location.pathname);
 if(cupPath){
- let manifest,requestedKey,readyKey,cupCatalogue;
+ let manifest,requestedKey,readyKey,cupCatalogue,cupSlots=null;
  function renderCupHistory(clock){
   const panel=document.getElementById('competition-panel-history');
   if(!panel||!cupCatalogue||window.fcCompetitionRoute?.get?.().view!=='history')return;
@@ -529,7 +530,7 @@ if(cupPath){
    const cup=createPreviewCupSeasonData(cupCatalogue,cupPath[1],season,season===clock.season?clock.day:56);
    const final=cup.results.find(t=>t.id==='final'),leg=final?.legs?.[0];
    const byId=new Map(cup.participants.map(c=>[c.countryId+'-'+c.clubId,c]));
-   const stats=cup.statistics;
+   const stats=projectDebugCompetitionPlayers(cup.statistics,cupSlots);
    if(stats?.overview.matchesPlayed>0){
     const standings=new Map(stats.standings.map(row=>[row.club.countryId+'-'+row.club.clubId,row]));
     const rows=stats.teams.map(team=>({club:byId.get(team.clubKey),won:team.w,gf:team.gf,ga:team.ga,gd:team.gd,pts:standings.get(team.clubKey)?.pts}));
@@ -591,9 +592,11 @@ if(cupPath){
    manifest??=fetch('/competitions/_shared/manifest.json',{credentials:'same-origin',cache:'force-cache'})
     .then(response=>{if(!response.ok)throw Error('DEV cup catalogue unavailable');return response.json();})
     .catch(error=>{manifest=null;throw error;});
-   const catalogue=await manifest;
+   const [catalogue,slots]=await Promise.all([manifest,loadDevMatchPlayerSlots()]);
    if(!debugEnabled()||requestedKey!==key||window.fcCompetitionContext?.revision!==revision)return;
-   const accepted=api.replaceSeasonData(createPreviewCupSeasonData(catalogue,cupPath[1],season,day),revision);
+   const cup=createPreviewCupSeasonData(catalogue,cupPath[1],season,day);
+   cupSlots=slots;
+   const accepted=api.replaceSeasonData({...cup,statistics:projectDebugCompetitionPlayers(cup.statistics,slots)},revision);
    if(accepted){cupCatalogue=catalogue;readyKey=key;if(historyView())renderCupHistory(clock);}
    else if(requestedKey===key)requestedKey=null;
   }catch(error){
@@ -856,12 +859,14 @@ async function boot(routeId,restorePrevious=null,isCurrent=()=>true) {
     const contextRevision=window.fcCompetitionContext?.revision;
     // The rankings and completed fixtures must use the same captured progress.
     // Publishing null first can erase an already-populated Players view on refresh.
+    const slots=await loadDevMatchPlayerSlots();
     const statistics=readDebugCompetitionStatistics(season,definition.id,{...readDebugMatchProgress(sessionStorage),...progress});
+    const projectedStatistics=projectDebugCompetitionPlayers(statistics,slots);
     const publishContext=()=>window.fcCompetitionContextApi?.replaceSeasonData({
       season,rulesVersion:complete.rulesVersion,rulesSnapshot:complete.rulesSnapshot,
       participants:division.clubs,fixtures:fixtureData,
       results:fixtureData.filter(game=>game.homeGoals!==null&&game.awayGoals!==null),
-      statistics,status:"partial"
+      statistics:projectedStatistics,status:"partial"
     },contextRevision);
     // Delayed manifest/Fixtures responses must not commit data for an obsolete season.
     if(!isCurrent()||selectedSeason()!==season||debugSeason!==progress.season||matchdays!==progress.matchdays)return;

@@ -988,11 +988,74 @@ export function readDevMatchPlayerSlots(snapshot){
   for(const p of players){
    if(!p||!Number.isSafeInteger(p.id)||p.id<=0||p.id>=1000000000000||seen.has(p.id)||
     typeof p.name!=='string'||!p.name.trim()||p.name.trim()!==p.name)return null;
-   seen.add(p.id);identities.push({id:p.id,name:p.name});
+   seen.add(p.id);identities.push({id:p.id,name:p.name,...(typeof p.nationality==='string'&&p.nationality.trim()?{nationality:p.nationality}:{}),...(p.portraitApproved===true?{portraitApproved:true}:{})});
   }
   slots.set(club,identities);
  }
  return slots;
+}
+// Resolve the same validated database XI on every player-facing Debug view.
+export async function loadDevMatchPlayerSlots(){
+ if(typeof window==='undefined'||window.fcDevPreviewMode!==true||window.fcDebugEnabled!==true)return null;
+ try{return readDevMatchPlayerSlots(await window.fcDevMatchRosterLoader?.());}catch{return null;}
+}
+function databaseIdentity(slots,syntheticId){
+ const profile=debugMatchDataset.profiles[syntheticId];
+ const ordinal=(syntheticId-DEBUG_PLAYER_BASE)%11;
+ return profile&&Number.isInteger(ordinal)&&ordinal>=0?slots?.get(profile[1])?.[ordinal]??null:null;
+}
+function internalIdentity(slots,id){
+ for(const [club,players] of slots??[]){
+  const ordinal=players.findIndex(p=>p.id===id);
+  if(ordinal>=0)return firstPlayerId(club)+ordinal;
+ }
+ return null;
+}
+export function projectDebugMatchPlayers(match,slots){
+ if(!match?.result)return match;
+ const projected=projectDebugDirectoryPlayers([match],slots)[0];
+ // If a side has no verified XI, retain the score but no invented players.
+ const stats=match.playerStatistics;
+ const playerStatistics=stats?{...stats,...Object.fromEntries(['home','away'].map(side=>{
+  const players=stats[side].players.map(p=>{
+   const person=databaseIdentity(slots,p.playerId);
+   return person?{...p,playerId:person.id,name:person.name,nationality:person.nationality??null,portraitApproved:person.portraitApproved===true}:null;
+  });
+  return [side,players.every(Boolean)?{...stats[side],players}:null];
+ }))}:null;
+ const timeline=match.recordedTimeline?.map(event=>{
+  const next={...event};
+  for(const key of Object.keys(next))if((key==='playerId'||key.endsWith('PlayerId'))&&next[key]!==null)
+   next[key]=databaseIdentity(slots,next[key])?.id??null;
+  return next;
+ }).filter(event=>event.playerId!==null)??null;
+ return {...projected,playerStatistics,recordedTimeline:timeline};
+}
+export function projectDebugCompetitionPlayers(statistics,slots){
+ return {...statistics,players:statistics.players.flatMap(row=>{
+  const person=databaseIdentity(slots,row.playerId);
+  return person?[{...row,playerId:person.id,name:person.name}]:[];
+ })};
+}
+export function readDatabaseDebugPlayerStats(id,progress,slots){
+ const internal=internalIdentity(slots,id);
+ const result=internal===null?null:readDebugPlayerStats(internal,progress);
+ return result?{...result,playerId:id}:null;
+}
+export function readDatabaseDebugPlayerMatchPage(id,progress,filters,slots){
+ const internal=internalIdentity(slots,id);
+ const result=internal===null?null:readDebugPlayerMatchPage(internal,progress,filters);
+ return result?{...result,playerId:id,items:result.items.map(row=>({...row,performance:{...row.performance,playerId:id,name:databaseIdentity(slots,internal).name,nationality:databaseIdentity(slots,internal).nationality??null}}))}:null;
+}
+export function projectDebugClubRosterPlayers(raw,slots,roster){
+ if(!raw||!Array.isArray(roster))return null;
+ const byId=new Map(roster.map(p=>[p.id,p]));
+ const players=raw.players.flatMap(row=>{
+  const person=databaseIdentity(slots,row.id),actual=person&&byId.get(person.id);
+  if(!actual||actual.display_name!==person.name)return [];
+  return [{...row,id:actual.id,display_name:actual.display_name,nationality:actual.nationality,primary_position:actual.primary_position,secondary_positions:actual.secondary_positions}];
+ }).sort((a,b)=>a.id-b.id);
+ return {...raw,count:players.length,players};
 }
 /** Reuse the already generated score, time and event type; only associate the
  * isolated positional actor slot with the current DEV XI on the correct side.

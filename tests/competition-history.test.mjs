@@ -736,7 +736,7 @@ test('NAV-PERSIST-01 Competition History disposal releases dialogs, listeners an
   const publisher=client.slice(start,end);
   assert.match(publisher,/\.\.\.progress/);
   assert.match(publisher,/participants:division\.clubs,fixtures:fixtureData/);
-  assert.match(publisher,/statistics,status:"partial"/);
+  assert.match(publisher,/statistics:projectedStatistics,status:"partial"/);
   assert.doesNotMatch(publisher,/statistics:null/);
  });
 

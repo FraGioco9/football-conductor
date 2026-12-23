@@ -116,7 +116,7 @@
  const idMatch=!preview&&/^\/players\/([1-9][0-9]*)$/.exec(location.pathname);
  const id=idMatch&&numeric(idMatch[1])?Number(idMatch[1]):null;
  const reservedDebugId=id>=1000000000000;
- const protectedDebugPlayer=()=>reservedDebugId&&window.fcDevPreviewMode===true&&window.fcDebugEnabled===true;
+ const protectedDebugPlayer=()=>!reservedDebugId&&window.fcDevPreviewMode===true&&window.fcDebugEnabled===true;
  if(reservedDebugId){if(!['stats','matches'].includes(view))view='stats';for(const tab of views)if(!['stats','matches'].includes(tab.dataset.detailView)){tab.hidden=true;tab.disabled=true;}}
  const debugPlayerSource=async()=>{if(!protectedDebugPlayer()||typeof window.fcDevMatchLoader!=='function')throw Error('not-found');const source=await window.fcDevMatchLoader();if(!protectedDebugPlayer())throw Error('not-found');return source;};
  const validPreview=preview&&draftPattern.test(context.draftId||'')&&numeric(context.index)&&Number(context.index)<=1000
@@ -404,7 +404,7 @@
     competitionName:key=>competitionLookup?.({competitionId:key})?.competitions?.[0]?.name,
     fetchStats:(number,readSignal)=>{
      const source=globalThis.fcWorldState?.get?.();
-     if(reservedDebugId)return debugPlayerSource().then(data=>data.readDebugPlayerStats(number,data.readDebugMatchProgress(sessionStorage)));
+     if(protectedDebugPlayer())return debugPlayerSource().then(async data=>data.readDatabaseDebugPlayerStats(number,data.readDebugMatchProgress(sessionStorage),await data.loadDevMatchPlayerSlots())??module.projectDebugPlayerStats(number,player,source?.current));
      return source?.source==='dev'?module.projectDebugPlayerStats(number,player,source.current):readPlayerStatistics(number,readSignal);
     }});
    if(view==='stats')await statsController.load();
@@ -439,7 +439,7 @@
     debugSource:()=>globalThis.fcWorldState?.get?.().source==='dev'||(window.fcDevPreviewMode===true&&window.fcDebugEnabled===true),
     debugPlayerSource:protectedDebugPlayer,
     fetchMatches:async(number,filters)=>{
-     if(reservedDebugId){const data=await debugPlayerSource();return data.readDebugPlayerMatchPage(number,data.readDebugMatchProgress(sessionStorage),filters);}
+     if(protectedDebugPlayer()){const data=await debugPlayerSource();return data.readDatabaseDebugPlayerMatchPage(number,data.readDebugMatchProgress(sessionStorage),filters,await data.loadDevMatchPlayerSlots());}
      if(globalThis.fcWorldState?.get?.().source==='dev'||(window.fcDevPreviewMode===true&&window.fcDebugEnabled===true))throw Error('Debug individual match evidence unavailable');
      const query=new URLSearchParams();
      if(filters.season!=='all')query.set('season',String(filters.season));
@@ -786,7 +786,8 @@
   try{
    if(preview&&!validPreview)throw Error('expired');
    if(!preview&&(!id||[...new URLSearchParams(location.search).keys()].some(k=>!['view','group',...(view==='progression'?['period','season','attributes']:[])].includes(k))))throw Error('not-found');
-   const response=reservedDebugId?await (async()=>{const source=await debugPlayerSource();const p=source.readDebugPlayerProfile(id);if(!p)throw Error('not-found');return {player:{...p,clubKey:p.clubId,display_name:p.display_name,secondary_positions:[],attributes:{}}};})():preview?{player:await authorizedDraft()}:await (async()=>{
+   if(reservedDebugId)throw Error('not-found');
+   const response=preview?{player:await authorizedDraft()}:await (async()=>{
     // Acquire the shared world before the initial public profile GET on every
     // detail view, so Overview can reuse the same verified profile.
     // The app owns the world request; importing its adapter does not start another read.

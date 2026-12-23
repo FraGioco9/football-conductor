@@ -1,4 +1,4 @@
-import {readPreviewProgress,previewSeasonMatchdays,competitionModel,createPreviewClubSummary,createPreviewClubHistory,readPreviewClubProgress,createPreviewClubFixtures,previewClubCups,readDebugCompetitionStatistics,readDebugMatchProgress} from "./dev-standings-preview-data.mjs";
+import {readPreviewProgress,previewSeasonMatchdays,competitionModel,createPreviewClubSummary,createPreviewClubHistory,readPreviewClubProgress,createPreviewClubFixtures,previewClubCups,readDebugCompetitionStatistics,readDebugMatchProgress,loadDevMatchPlayerSlots,projectDebugCompetitionPlayers} from "./dev-standings-preview-data.mjs";
 
 async function startClubSummary(){
 const enabled=()=>{try{return window.fcDebugEnabled===true&&sessionStorage.getItem('football-conductor:standings-dev-preview')==='on'}catch{return false}};
@@ -71,7 +71,8 @@ function createStatsPreviewProvider(){
     !Array.isArray(data.results)||data.results.length!==days*definition.metrics.phases[league.id].matchesPerRound)return false;
   const finishStats=window.fcStandingsLoading?.beginView?.('stats')||(()=>{});
   try{
-  const statistics=readDebugCompetitionStatistics(context.selectedSeason,definition.id,readDebugMatchProgress(sessionStorage));
+  const slots=await loadDevMatchPlayerSlots();
+  const statistics=projectDebugCompetitionPlayers(readDebugCompetitionStatistics(context.selectedSeason,definition.id,readDebugMatchProgress(sessionStorage)),slots);
   const current=window.fcCompetitionContext;
   if(destroyed||token!==epoch||!enabled()||current?.revision!==context.revision||current.selectedSeason!==context.selectedSeason||
     readPreviewProgress(sessionStorage).season===0||document.documentElement.dataset.fcDevCurrentSeason==='0')return false;
