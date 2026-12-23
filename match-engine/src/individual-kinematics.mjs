@@ -88,6 +88,8 @@ export function advanceGoalkeeperBallOrientation(keeper,ball,limits){
 export function advanceContextPlayerOrientation(player,ball,limits,mode='velocity'){
  if(mode==='keeper-ball')return advanceGoalkeeperBallOrientation(player,ball,limits);
  if(mode==='ball')return advancePlayerOrientation(player.facingRad,ball.x-player.x,ball.y-player.y,limits);
+ // A short adjustment step keeps the body heading while the feet move.
+ if(mode==='hold')return player.facingRad;
  if(mode==='velocity')return advancePlayerOrientation(player.facingRad,player.vx,player.vy,limits);
  throw new TypeError('Unknown canonical facing intent');
 }

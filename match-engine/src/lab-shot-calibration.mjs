@@ -135,7 +135,9 @@ export function calculateCurrentLabShotCalibration({target,position,velocity,mas
  // Match existing spin to the actual post-impulse translation, not a setter.
  const outgoingX=velocity.x+impulseNs.x/massKg,outgoingY=velocity.y+impulseNs.y/massKg;
  const targetAngularVelocity=groundShot?Object.freeze({x:-outgoingY/ballRadiusM,y:outgoingX/ballRadiusM,z:0}):
-  profile==='curled'?Object.freeze({x:0,y:0,z:spinZ}):null;
+  // A clean strike also stops the spin the ball arrived with. Without this a
+  // rolling ball keeps turning in flight and drifts away from the aim.
+  Object.freeze({x:0,y:0,z:profile==='curled'?spinZ:0});
  return Object.freeze({source:LAB_SHOT_CALIBRATION_VERSION,profile,distanceM,targetY,targetCentreZM,targetSelection,
   plannedHorizontalSpeedMps:speed,plannedFlightTimeS:timeS,originalImpulseNs,impulseNs,
   targetAngularVelocity,preImpulseVelocity:Object.freeze({...velocity}),
