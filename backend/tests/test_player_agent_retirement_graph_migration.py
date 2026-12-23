@@ -187,6 +187,13 @@ def candidate(db):
                    " WHERE NOT EXISTS(SELECT 1 FROM sqlite_sequence WHERE name='player_signed_contracts')",
                    "UPDATE sqlite_sequence SET seq=(SELECT seq FROM __agent_probe_seq)"
                    " WHERE name='player_signed_contracts' AND EXISTS(SELECT 1 FROM __agent_probe_seq)",
+                   # SQLite creates a zero sequence on an empty INSERT SELECT.
+                   # Restore absence only when it was absent in the source;
+                   # fail closed rather than discard an unexpected nonzero sequence.
+                   guard + "NOT EXISTS(SELECT 1 FROM __agent_probe_seq)"
+                   " AND EXISTS(SELECT 1 FROM sqlite_sequence WHERE name='player_signed_contracts' AND seq IS NOT 0)",
+                   "DELETE FROM sqlite_sequence WHERE name='player_signed_contracts' AND seq=0"
+                   " AND NOT EXISTS(SELECT 1 FROM __agent_probe_seq)",
                    "DROP TABLE __agent_probe_seq"]
     statements += [sql for kind, _, table, sql in definitions if kind == "index" and table in GRAPH and sql is not None]
     statements += [sql for kind, _, _, sql in ordered if kind == "view"]
