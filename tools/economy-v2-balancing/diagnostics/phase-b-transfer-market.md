@@ -208,6 +208,30 @@ Roster rule and current-division prizes together, engine at `24faf0f`, four seed
 - No run of 50 seasons has only one of the two rules, so the higher debt cannot be assigned to either.
 - No accepted rule was found for debt a club cannot repay. That is an owner decision.
 
+## Relegation parachute, fifty seasons (23 Dec 2026, trial, not in the baseline)
+
+Option `parachute`, off by default, run together with the two trial rules above. A relegated club receives 50% of the drop between its last D1 prizes (league and cups) and the mean prizes of the D2 clubs that season, then 25% one season later if it is still in D2. D1 league prizes of the same season pay for it, so issuance stays at 4.88bn. The money is locked until the close of the second season: spending checks ignore it, and it covers wages and debts only when ordinary cash falls short. What is left then becomes ordinary cash. A new relegation starts again without adding to the previous parachute. It does not count as expected prizes.
+
+Engine at `39df0d0`, four seeds, all complete with the cash, debt and lock checks holding. Means per seed.
+
+| Seasons | Debt (M), baseline / both rules / + parachute | Clubs in debt | Clubs under 18 | Cash (M) | Mean suitability |
+|---|---:|---:|---:|---:|---:|
+| 1–10 | 36 / 28 / 15 | 5.7 / 4.7 / 2.7 | 7.6 / 6.7 / 5.1 | 6,850 / 7,305 / 7,315 | 73.31 / 73.16 / 73.14 |
+| 11–20 | 87 / 127 / 62 | 14.2 / 12.5 / 8.4 | 42.8 / 22.4 / 19.9 | 6,471 / 7,016 / 7,187 | 73.15 / 72.99 / 73.09 |
+| 21–30 | 199 / 211 / 158 | 23.9 / 23.2 / 21.7 | 23.3 / 19.6 / 21.7 | 7,777 / 8,589 / 9,757 | 73.51 / 73.65 / 73.84 |
+| 31–40 | 277 / 355 / 264 | 24.6 / 28.4 / 21.9 | 51.8 / 43.5 / 38.3 | 7,918 / 8,705 / 10,598 | 72.95 / 72.52 / 72.45 |
+| 41–50 | 176 / 263 / 175 | 15.7 / 17.3 / 12.3 | 22.6 / 18.3 / 16.7 | 8,689 / 10,693 / 12,882 | 73.07 / 72.92 / 73.01 |
+
+- Debt at season 50: 275.8M / 394.7M / 200.7M. By seed, both rules against parachute: 308 to 341, 433 to 168, 353 to 151, 485 to 143. One seed of four ends higher.
+- Clubs entering debt in the season after relegation: 321 / 216 / 75 of 4,704. New debt in the first three D2 seasons falls from 571M to 263M per seed; new debt in D1 goes from 773M to 719M, so the lower D1 prizes do not raise it.
+- Cost: 115.8M per season on average. Most of it is not needed: about 73% is still there at the unlock and becomes ordinary cash, at least 7% covers wages or debts. Total cash rises further, to 12.7bn at season 50 (10.8bn with both rules, 8.4bn in the baseline).
+- Long debts remain: 21 clubs have been in debt for ten seasons or more at season 50 (18 / 24) and hold 62% of the debt (39% / 45%).
+- Wage waves remain: 4.4bn a season in 21–30, 3.5bn in 31–40.
+
+Debt that keeps growing for years. Episodes in which a club's debt rises in at least four further seasons make up 44–46% of new debt in all three runs. PT-29 on seed 52841542 earns 2–4M a season and carries a wage bill of 11–15M from season 26 to 39 with 12–18 players; its debt reaches 166M, and the bill drops to 0.9M in one season. Likely cause, read from the code and not traced to a player: a contract that expires is renewed at no less than the old salary whenever the club has no spare player in that role, even in debt. The same role check also blocks the release with a penalty.
+
+- Checks: with the option off, three seasons on seeds 52841542 and 1268400334 match the previous engine byte for byte. The first four seasons of the long run match a separate short run on the same two seeds. The payment rule was tested on relegation, promotion and second relegation.
+
 ## Open points for Phase C
 
 - With the current baseline: rosters too short for a starting eleven, more tier 5 clubs in debt, debt waves and late unsigned free agents (see Fifty seasons). In the ten-season trial a roster floor of 18 without Academy credit reduces the short rosters but does not remove them, and slightly raises debt; adopting it needs an owner decision.
