@@ -561,9 +561,10 @@ function stitchLikeness(light, mask, w, h, z) {
   return raw.map((v, i) => seen[i] ? clamp(v / (near[i] / Math.max(share[i], 0.05) * 0.7 + usual * 0.5 + 0.003), -1.5, 2) : NaN);
 }
 
-// Distance in pixels below the seam of the shorts' hem (negative above it), leg by leg. The hem hangs in the same soft curve
-// on every photo, so that curve is laid where the stitching shows best. Most photos end around the hem: then its outer
-// corners count most, and where even those are faint only their height is looked for, close to the edge of the picture.
+// Distance in pixels below the seam of the shorts' hem (negative above it), leg by leg. The hem has the same depth on every
+// photo and hangs in the same soft curve, so that curve is laid where the end of the cloth and the stitching above it agree
+// best. Most photos end around the hem: then its outer corners count most, and where even those are faint only their height
+// is looked for, close to the edge of the picture.
 function shortsHem({ w, h, shorts, shortsLight }, pants) {
   const below = new Float32Array(w * h).fill(-1e3), low = new Int32Array(w).fill(-1), z = w / 768, reach = Math.round(w * 0.12);
   for (const i of pants) if (shorts[i] > 0.5) low[i % w] = Math.max(low[i % w], Math.floor(i / w));
@@ -572,53 +573,75 @@ function shortsHem({ w, h, shorts, shortsLight }, pants) {
   // The legs part at the column where the cloth ends highest.
   let gap = (w >> 1) - reach; for (let x = gap; x <= (w >> 1) + reach; x++) if (low[x] < low[gap]) gap = x;
   const like = stitchLikeness(shortsLight.slice(top * w, end * w), Float32Array.from(shorts.subarray(top * w, end * w), v => v > 0.5 ? 1 : 0), w, tall, z);
-  const legs = [-1, 1].map(out => {
+  const root = Math.sqrt(z), legs = [-1, 1].map(out => {
     const xs = []; for (let x = out < 0 ? gap - 1 : gap; x >= 0 && x < w; x += out) if (low[x] >= 0) xs.push(x);
     const lowest = Math.max(...xs.map(x => low[x])), ends = xs.filter(x => low[x] > lowest - 45 * z), inner = ends[0], width = Math.abs(ends.at(-1) - inner);
     return { out, inner, width, xs, cut: xs.filter(x => low[x] === h - 1).length / xs.length };
   });
   if (legs.some(l => !(l.width > w * 0.1))) return below;
-  // Height of the curve below its outer end; t runs from the inner side of the leg (0) to the outer one (1).
+  // Height of the end of the cloth below its outer corner; t runs from the inner side of the leg (0) to the outer one (1).
   const shape = (leg, bend, rise) => t => leg.width * (bend * t * t + (rise - bend) * t - rise);
-  // Score of one shape at every height in `ends` (row of the outer end, counted in the lower part of the picture).
+  // The seam runs above it at the depth of the hem, measured across the band and not straight down.
+  const depth = (bend, rise) => t => HEM_DEPTH * z * Math.hypot(1, 2 * bend * t + rise - bend);
+  // Score of one shape at every height in `ends` (row of the outer corner, counted in the lower part of the picture).
   const scores = (leg, bend, rise, ends, from, to, rate) => {
-    const drop = shape(leg, bend, rise), points = [];
-    for (const x of leg.xs) { const t = Math.abs(x - leg.inner) / leg.width; if (t > from && t < to) points.push([x, t, drop(t)]); }
-    const cloth = percentile(points.map(([x, , d]) => low[x] - top - d), 0.9);
+    const drop = shape(leg, bend, rise), deep = depth(bend, rise), points = [];
+    for (const x of leg.xs) { const t = Math.abs(x - leg.inner) / leg.width; if (t > from && t < to) points.push([x, t, drop(t), deep(t), low[x] - top, low[x] === h - 1]); }
     return ends.map(e => {
-      let sum = 0, n = 0, outer = 0, m = 0;
-      for (const [x, t, d] of points) { const y = Math.round(e + d); if (y < 0 || y >= tall) continue; const v = like[y * w + x]; if (v !== v) continue; sum += v; n++; if (t > 0.7) { outer += v; m++; } }
-      return rate({ sum, n, outer, m, cloth: cloth - e, e });
+      let sum = 0, n = 0, outer = 0, m = 0, off = 0, seen = 0;
+      for (const [x, t, d, deep, last, cut] of points) {
+        // How far the cloth ends from the curve; cloth cut by the picture may go on below it.
+        const miss = cut ? Math.max(0, last - e - d) : t < 0.93 ? last - e - d : 0;
+        off += Math.min((miss / (2 * z)) ** 2, 9); seen++;
+        const y = Math.round(e + d - deep); if (y < 0 || y >= tall) continue; const v = like[y * w + x]; if (v !== v) continue; sum += v; n++; if (t > 0.7) { outer += v; m++; }
+      }
+      return rate({ sum, n, outer, m, e }) - 0.5 * off / Math.sqrt(seen + 15 * z) / root;
     });
   };
   const span = (from, to, step) => Array.from({ length: Math.round((to - from) / step) + 1 }, (_, k) => from + k * step);
   // Both legs together: their hems hang at about the same height.
   const pair = (rows, ends, slack, cost) => { let best = [-Infinity]; ends.forEach((a, i) => ends.forEach((b, j) => { const v = rows[0][i] + rows[1][j] - Math.max(0, Math.abs(a - b) - slack) * cost / z; if (v > best[0]) best = [v, a, b]; })); return best; };
-  const root = Math.sqrt(z), whole = (leg, bend, rise, ends) => scores(leg, bend, rise, ends, 0.02, 0.985, s => (s.cloth > 21 * z || s.m < 12 * z ? -9 : (s.sum / Math.sqrt(s.n + 15 * z) * 0.5 + 1.5 * s.outer / Math.sqrt(s.m + 8 * z)) / root)
-    - Math.abs(bend + 0.4) * 5 - Math.abs(rise + 0.02) * 6 - (leg.cut ? 0 : Math.abs(s.cloth / z - 15) * 0.15));
-  const heights = span(Math.max(0, tall - 74 * z), tall - 4 * z, 1); let best = [-Infinity];
+  const whole = (leg, bend, rise, ends) => scores(leg, bend, rise, ends, 0.02, 0.985, s => (s.m < 12 * z ? -9 : (s.sum / Math.sqrt(s.n + 15 * z) * 0.5 + 1.5 * s.outer / Math.sqrt(s.m + 8 * z)) / root)
+    - Math.abs(bend + 0.4) * 5 - Math.abs(rise + 0.02) * 6);
+  const heights = span(Math.max(0, tall - 59 * z), tall + 11 * z, 1); let best = [-Infinity];
   for (const bend of span(-0.52, -0.28, 0.04)) for (const rise of span(-0.12, 0.03, 0.03)) {
     const found = pair(legs.map(l => whole(l, bend, rise, heights)), heights, 3 * z, 0.4); if (found[0] > best[0]) best = [...found, bend, rise];
   }
+  // Then each leg on its own; the less of its end is in the picture, the closer it stays to the shape they share.
   let seams = legs.map((leg, k) => {
     let own = [-Infinity];
     for (const bend of span(best[3] - 0.09, best[3] + 0.09, 0.03)) for (const rise of span(best[4] - 0.06, best[4] + 0.06, 0.02)) {
-      const near = span(best[k + 1] - 5 * z, best[k + 1] + 5 * z, 1); whole(leg, bend, rise, near).forEach((v, i) => { if (v > own[0]) own = [v, near[i], bend, rise]; });
+      const near = span(best[k + 1] - 5 * z, best[k + 1] + 5 * z, 1); const apart = 30 * leg.cut * (Math.abs(bend - best[3]) + Math.abs(rise - best[4]));
+      whole(leg, bend, rise, near).forEach((v, i) => { if (v - apart > own[0]) own = [v - apart, near[i], bend, rise]; });
     }
     return own;
   });
   if (seams[0][0] + seams[1][0] < FAINT && legs.every(l => l.cut > 0.7) && legs.some(l => l.cut > 0.85)) {
-    const near = span(tall - 24 * z, tall - 3 * z, 1), corner = leg => scores(leg, -0.4, -0.02, near, 0.6, 0.965, s => s.sum / Math.sqrt(s.n + 10 * z) / root - ((tall - s.e - 13 * z) / (9 * z)) ** 2);
+    const near = span(tall - 9 * z, tall + 12 * z, 1), corner = leg => scores(leg, -0.4, -0.02, near, 0.6, 0.965, s => s.sum / Math.sqrt(s.n + 10 * z) / root - ((tall - s.e + 2 * z) / (9 * z)) ** 2);
     seams = pair(legs.map(corner), near, 0, 0.3).slice(1).map(e => [0, e, -0.4, -0.02]);
   }
+  // Where the end of the cloth is in sight the seam keeps its depth from it; one smooth line joins that with the rest of the
+  // curve, so nothing shows where the picture begins to cut the cloth.
+  const lines = legs.map((leg, k) => {
+    const [, e, bend, rise] = seams[k], drop = shape(leg, bend, rise), deep = depth(bend, rise), points = [];
+    leg.xs.forEach((x, j) => {
+      const t = Math.abs(x - leg.inner) / leg.width, end = e + drop(t), miss = low[x] - top - end;
+      if (t > 1) return;
+      if (t > 0.06 && t < 0.92 && low[x] < h - 1 && Math.abs(miss) < 5 * z) points.push([t, end + miss - deep(t)]);
+      else if (j % 4 === 0) points.push([t, end - deep(t)]);
+    });
+    return polynomial(points, 4);
+  });
   for (const i of pants) {
-    const x = i % w, k = x < gap ? 0 : 1, leg = legs[k], [, e, bend, rise] = seams[k];
-    below[i] = (i - x) / w - top - e - shape(leg, bend, rise)(clamp((x - leg.inner) * leg.out / leg.width, -0.05, 1.05));
+    const x = i % w, k = x < gap ? 0 : 1, leg = legs[k];
+    below[i] = (i - x) / w - top - lines[k](clamp((x - leg.inner) * leg.out / leg.width, 0, 1));
   }
   return below;
 }
 // Below this score the stitching is too faint, or too little of it is in the picture, to tell the shape of the hem.
 const FAINT = 26;
+// Depth of the hem in a portrait 768 pixels wide: the usual distance between the stitching and the end of the cloth.
+const HEM_DEPTH = 14;
 
 // The stripes down the sides of the shorts: d is the distance in pixels from the outer edge, fall goes from 0 at the waist
 // to 1 at the bottom, size is the width the user picked in per cent. Returns how far inside a stripe the pixel is.
