@@ -248,7 +248,7 @@
     },
     {
       "path": "backend/src/opening-world-inventory.ts",
-      "gitObject": "b6fc08d85a57076dd8217d3f52f8ebafb8ff5717",
+      "gitObject": "3032a2b13a0255550749056a7796eaf184baa0a8",
       "type": "blob"
     },
     {
@@ -309,6 +309,16 @@
     {
       "path": "backend/src/player-portrait-name-origins.mjs",
       "gitObject": "a3010b0204e8588ea7186be1ee6229a835d13a85",
+      "type": "blob"
+    },
+    {
+      "path": "backend/src/player-portrait-v43-catalog.mjs",
+      "gitObject": "bae8e65f8e28183b3bdd8ebe3a1012d8d8ca4cad",
+      "type": "blob"
+    },
+    {
+      "path": "backend/src/player-portrait-v43.mjs",
+      "gitObject": "c6e52c39ca8b4a2bd6af07f681943f50ac867a5a",
       "type": "blob"
     },
     {
