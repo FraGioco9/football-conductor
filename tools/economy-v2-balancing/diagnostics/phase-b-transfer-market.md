@@ -232,6 +232,32 @@ Debt that keeps growing for years. Episodes in which a club's debt rises in at l
 
 - Checks: with the option off, three seasons on seeds 52841542 and 1268400334 match the previous engine byte for byte. The first four seasons of the long run match a separate short run on the same two seeds. The payment rule was tested on relegation, promotion and second relegation.
 
+## Renewals only when payable, with and without the parachute (23 Dec 2026, trial, not in the baseline)
+
+Option `payableRenewals`, off by default. A club's wages, renewals included, must fit in its expected prizes plus the unlocked cash left after its debt. If they do not, expiring players leave, even when their role has no spare or the roster is at its minimum. Contracts still running are not touched. A club left short of a formation role may sign a free agent for it within the same limit, even in debt.
+
+The parachute changes too: it is now new money on top of the D1 (500M), D2 (50M) and cup prizes, and no longer comes out of D1 prizes. In the fifty-season run above it averaged 3.9M in the first payment and 1.9M in the second.
+
+Engine at `b3686f1`, ten seasons, four seeds, all complete with the cash, debt, issuance and lock checks holding. Means per seed; all arms after the baseline include the two earlier trial rules. The parachute-only arm is the first ten seasons of the run above, still paid from D1 prizes.
+
+| Seasons 1–10 | Baseline | Two rules | + parachute only | + renewal rule only | + both |
+|---|---:|---:|---:|---:|---:|
+| Mean debt (M) | 35.7 | 28.0 | 14.8 | 12.0 | 12.6 |
+| Debt at season 10 (M) | 94.5 | 78.4 | 47.5 | 30.1 | 19.9 |
+| Clubs in debt at season 10 | 13.5 | 11.3 | 7.3 | 6.5 | 3.8 |
+| Relegated clubs entering debt (of 216) | 11.5 | 6.3 | 2.3 | 1.5 | 0.5 |
+| Clubs under 18 players, per season | 7.6 | 6.7 | 5.1 | 6.6 | 4.8 |
+| Club-seasons under 11, all four seeds | 0 | 0 | 0 | 8 | 9 |
+| Smallest roster | 12 | 12 | 12 | 9 | 7 |
+| Mean suitability at season 10 | 73.83 | 73.58 | 73.57 | 73.57 | 73.57 |
+| Issuance per season (bn) | 4.88 | 4.88 | 4.88 | 4.88 | 4.99 |
+
+- The renewal rule alone cuts the debt at season 10 by 62% against the two rules. Adding the parachute gives no lower mean debt; at season 10 it is lower on two seeds (69 to 26, 24 to 15) and higher on two (11 to 20, 16 to 18), so its extra effect is not established.
+- Defect: some rosters fall under 11, which cannot field a team. The clubs come from a richer period: the contracts still running already exceed the lower prizes, so every expiring player leaves, cheap ones included, and no replacement fits the limit. NL-4 on seed 3943702941 goes from 18 players to 7 in three seasons.
+- The remaining debt mostly comes from running contracts, which the rule does not touch.
+- Ten seasons do not test long debts, which appear after about season 20.
+- Checks: with both options off, three seasons on seeds 52841542 and 1268400334 match the previous engine byte for byte. The first four seasons match separate short runs, one per arm. The parachute payment rule was tested again with D1 and D2 prizes left untouched.
+
 ## Open points for Phase C
 
 - With the current baseline: rosters too short for a starting eleven, more tier 5 clubs in debt, debt waves and late unsigned free agents (see Fifty seasons). In the ten-season trial a roster floor of 18 without Academy credit reduces the short rosters but does not remove them, and slightly raises debt; adopting it needs an owner decision.
