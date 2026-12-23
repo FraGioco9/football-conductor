@@ -29,6 +29,7 @@ test('Kit Editor opens on the local app host, in the Development group beside Ma
  assert.equal(body.split('id="me-nav-development"').length,2);
  assert.match(body,/is-active" href="\/dev\/kit-editor" data-kit-dev-link aria-current="page"/);
  assert.doesNotMatch(body,/admin-contracts\.js/);
+ assert.doesNotMatch(body,/data-kit-copy="kitsDescription"|Choose a club, edit its kits/);
  for(const page of ['/dashboard','/dev/match-engine']){
   const other=(await get(page)).body;
   assert.equal(other.split('data-kit-dev-link').length>1,true,page);
