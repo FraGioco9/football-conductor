@@ -35,12 +35,24 @@ beforeAll(async()=>{
  await db.prepare(`INSERT INTO player_generation_drafts
   (id,world_generation,season_number,account_id,options_json,candidates_json,count,seed,status,created_at,expires_at,committed_at)
   VALUES(?,?,?,?,?,?,?,?,?,?,?,?)`)
-  .bind(draftId,generation,0,accountId,'{}','[]',3,'kits-test','committed',now-100,now+100,now-50).run();
- for(const id of [1,2267,2369])
+  .bind(draftId,generation,0,accountId,'{}','[]',6,'kits-test','committed',now-100,now+100,now-50).run();
+ for(const id of [1,44,45,46,47,48])
   await db.prepare('INSERT INTO generated_players(id,batch_id,world_generation,entry_season,payload_json,created_at) VALUES(?,?,?,?,?,?)')
    .bind(id,draftId,generation,0,JSON.stringify({id,display_name:'Player '+id,initial_age:18,career_status:'active'}),now-10).run();
  await seedSignedTestTerm(db,generation,1,'IT-1',0,now,'kits-1');
- await seedSignedTestTerm(db,generation,2369,'IT-2',0,now,'kits-2');
+ await seedSignedTestTerm(db,generation,44,'IT-3',0,now,'kits-44');
+ await seedSignedTestTerm(db,generation,45,'IT-2',0,now,'kits-45');
+ await seedSignedTestTerm(db,generation,46,'IT-2',0,now,'kits-46');
+ await seedSignedTestTerm(db,generation,47,'IT-2',56,now,'kits-47');
+ await seedSignedTestTerm(db,generation,48,'IT-2',0,now,'kits-48');
+ for(const id of [1,44,45,46,47,48]){
+  const approved=id!==46,asset=approved?'assets/players/portraits/'+id+'.webp':null;
+  await db.prepare(`INSERT INTO player_portrait_profiles
+    (player_id,schema_version,prompt_version,snapshot_json,status,asset_key,created_at)
+    VALUES(?,'player-portraits-v5','player-portrait-v4.2',?,?,?,?)`)
+   .bind(id,JSON.stringify({player_id:id,schema_version:'player-portraits-v5',prompt_version:'player-portrait-v4.2'}),
+    approved?'approved':'pending',asset,now-1).run();
+ }
 });
 
 it('rejects unmarked Preview and Production; admits authenticated marked Preview',async()=>{
@@ -67,11 +79,11 @@ it('reads clubs, deterministic defaults and the player who can wear the shirt',a
  expect(clubs.data.clubs.find((c:any)=>c.clubKey==='IT-1')).toMatchObject({league:'IT-1',primaryColor:expect.stringMatching(/^#[0-9A-F]{6}$/)});
  expect(new Set(clubs.data.clubs.map((c:any)=>c.league)).size).toBe(17);
  for(const query of ['?bad=1','?club=it-1','?club=IT-41','?club=IT-1&club=IT-2','?club='])expect((await call('GET',query)).status).toBe(422);
- // Player 1 is signed but has no photo that can wear the shirt, so the fallback player is offered.
+ // Player 1 is signed and D1-approved, but not in the DEV release registry. Never offer it.
  const fallback=await call('GET','?club=IT-1');
- expect(fallback.data).toMatchObject({clubKey:'IT-1',version:0,savable:true,signed:false,players:[{id:2267,name:'Player 2267'}]});
+ expect(fallback.data).toMatchObject({clubKey:'IT-1',version:0,savable:true,signed:false,players:[],fallbackPlayers:[{id:44,name:'Player 44'},{id:45,name:'Player 45'},{id:48,name:'Player 48'}]});
  expect(fallback.data.kits.third).toBeNull();
- expect((await call('GET','?club=IT-2')).data).toMatchObject({signed:true,players:[{id:2369,name:'Player 2369'}]});
+ expect((await call('GET','?club=IT-2')).data).toMatchObject({signed:true,players:[{id:45,name:'Player 45'},{id:48,name:'Player 48'}],fallbackPlayers:[{id:44,name:'Player 44'}]});
  expect(JSON.stringify(fallback.data)).not.toMatch(/initial_age|batch_id|csrf|actor/);
 });
 

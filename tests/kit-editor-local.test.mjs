@@ -8,7 +8,7 @@ import {createPreviewServer} from '../tools/dev-standings-preview.mjs';
 import {renderKitsShell} from '../kit-editor/shell.mjs';
 import {isAllowlistedPublicPath,planPublicFiles} from '../tools/publication-guard.mjs';
 
-const files=['editor.mjs','editor.css','kit-garment.mjs','kit-model.mjs','kit-worker.mjs','players/2267.webp'];
+const files=['editor.mjs','editor.css','kit-garment.mjs','kit-model.mjs','kit-worker.mjs'];
 const paths=['/dev/kit-editor',...files.map(file=>'/__fc_kit_editor__/'+file)];
 async function withServer(options,run){
  const server=createPreviewServer(options);server.listen(0,'127.0.0.1');await once(server,'listening');
@@ -25,6 +25,7 @@ test('Kit Editor opens on the local app host, in the Development group beside Ma
   const result=await get(path);assert.equal(result.status,200,path);
   assert.match(result.headers['cache-control'],/no-store/);assert.match(result.headers['content-security-policy'],/default-src 'none'/);
  }
+ assert.equal((await get('/assets/players/portraits/44.webp')).headers['content-type'],'image/webp');
  const {body}=await get('/dev/kit-editor');
  assert.equal(body.split('id="me-nav-development"').length,2);
  assert.match(body,/is-active" href="\/dev\/kit-editor" data-kit-dev-link aria-current="page"/);
@@ -36,7 +37,7 @@ test('Kit Editor opens on the local app host, in the Development group beside Ma
   assert.doesNotMatch(other,/data-kit-dev-link aria-current/);
  }
  assert.equal((await get('/dev/kit-editor','app.localhost:2000','HEAD')).body,'');
- for(const path of ['/__fc_kit_editor__/shell.mjs','/__fc_kit_editor__/../CLAUDE.md','/kit-editor/editor.mjs','/admin/kits'])
+ for(const path of ['/__fc_kit_editor__/players/2267.webp','/__fc_kit_editor__/shell.mjs','/__fc_kit_editor__/../CLAUDE.md','/kit-editor/editor.mjs','/admin/kits'])
   assert.ok([400,403,404].includes((await get(path)).status),path);
 }));
 
@@ -52,6 +53,7 @@ test('Kit Editor is served in shared DEV on loopback only; Match Engine and debu
   const result=await get(path);assert.equal(result.status,200,path);
   assert.match(result.headers['cache-control'],/no-store/);
  }
+ assert.equal((await get('/assets/players/portraits/44.webp')).headers['content-type'],'image/webp');
  for(const page of ['/dashboard','/dev/kit-editor','/404.html']){
   const {body}=await get(page);
   assert.match(body,/href="\/dev\/kit-editor" data-kit-dev-link/);

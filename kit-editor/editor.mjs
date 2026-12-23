@@ -1,19 +1,20 @@
 /** Admin Kit Editor: choose a club, edit its kits on a real player photo and save them. */
-import { KIT_PLAYERS, PATTERNS, SLEEVES, createState, hasCount, hasSleevesChoice, hasWidth, languages, neutrals, palette, patchChoices, sleevesStyle, toRender, translate } from './kit-model.mjs';
+import { PATTERNS, SLEEVES, createState, hasCount, hasSleevesChoice, hasWidth, languages, neutrals, palette, patchChoices, sleevesStyle, toRender, translate } from './kit-model.mjs';
 import { engineLoop } from './kit-worker.mjs';
+import { segment } from './kit-garment.mjs';
 
 const host = document.getElementById('app-admin'), root = host.querySelector('[data-admin-kits]');
 const $ = name => root.querySelector('[data-kit="' + name + '"]');
 const { crests, competitions } = JSON.parse($('data').textContent), withCrest = new Set(crests);
 const crestOf = c => withCrest.has(c.clubKey) ? '/assets/clubs/' + c.clubKey.replace('-', '/') + '/crest.svg' : null;
 const patchOf = id => { const found = competitions.find(c => c.id === id); return found ? { src: '/assets/competitions/' + found.id + '/primary.svg', cloth: found.cloth } : null; };
-const photoOf = id => '/__fc_kit_editor__/players/' + id + '.webp';
-let clubs = [], club, state, version = 0, storable = true, players = [], signed = false, player = KIT_PLAYERS[0];
+const photoOf = id => '/assets/players/portraits/' + id + '.webp';
+let clubs = [], club, state, version = 0, storable = true, players = [], signed = false, player = null;
 let slot = 'home', openSection = 'shirt', patch = null, note = '', gateKey = 'checking', working = false, switching = false, opening = 0;
 const lang = () => languages.includes(document.documentElement.lang) ? document.documentElement.lang : 'en';
 const t = key => translate(lang(), key);
 const element = (tag, attrs = {}, text = '') => { const el = document.createElement(tag); for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v); el.textContent = text; return el; };
-const playerName = () => players.find(p => p.id === player)?.name || t('player') + ' ' + player;
+const playerName = () => player === null ? '' : players.find(p => p.id === player)?.name || t('player') + ' ' + player;
 
 // One worker for each player: reading a new photo never delays the one on screen.
 const status = {}, workers = {};
@@ -47,6 +48,28 @@ function paint(img, width, height, area) {
 async function photoPixels(src) {
   const img = await picture(src), { naturalWidth: w, naturalHeight: h } = img;
   return paint(img, w, h, [0, 0, w, h]).getImageData(0, 0, w, h);
+}
+// A release-approved asset must also decode and pass the exact garment segmenter.
+const compatible = new Map();
+async function canWearKit(id) {
+  if (!compatible.has(id)) {
+    try { compatible.set(id, segment(await photoPixels(photoOf(id))).ok === true); }
+    catch { return false; } // A temporary asset failure can be retried on the next club visit.
+  }
+  return compatible.get(id);
+}
+async function compatiblePlayers(result, requestTicket) {
+  const members = [];
+  for (const candidate of result.players) {
+    if (requestTicket !== opening) return null;
+    if (await canWearKit(candidate.id)) members.push(candidate);
+  }
+  if (members.length) return { players: members, signed: true };
+  for (const candidate of result.fallbackPlayers ?? []) {
+    if (requestTicket !== opening) return null;
+    if (await canWearKit(candidate.id)) return { players: [candidate], signed: false };
+  }
+  return { players: [], signed: false };
 }
 // Logos lose their empty margin; competition patches are printed on their own light cloth.
 async function logoPixels({ src, cloth }) {
@@ -87,6 +110,11 @@ async function draw() {
   if (!state || switching) return;
   const kit = state.kit(slot);
   if (!kit) return show('absent');
+  if (player === null) {
+    const canvas = $('portrait');
+    canvas.getContext('2d').clearRect(0, 0, canvas.width, canvas.height);
+    return show('noCompatiblePlayer');
+  }
   if (status[player] === 'failed') return show('failed');
   if (status[player] !== 'ready') { show('loading'); load(player); return; }
   if (busy) { again = true; return; }
@@ -186,7 +214,7 @@ function refresh() {
   $('third-tools').hidden = slot !== 'third'; $('create').hidden = !!kit; $('remove').hidden = !kit; $('reset').disabled = !kit || working;
   $('create').disabled = $('remove').disabled = working;
   $('warning').textContent = state.similar(slot) ? t('similar') : '';
-  $('name').textContent = playerName(); $('fallback').textContent = signed ? '' : t('testPlayer');
+  $('name').textContent = playerName(); $('fallback').textContent = !signed && player !== null ? t('fallbackPlayer') : '';
   $('portrait').setAttribute('aria-label', playerName() + ' — ' + club.primaryName + ' — ' + t(slot));
   $('save').disabled = working || !savable(); $('save').textContent = t(working ? 'saving' : 'save');
   $('sections').inert = working;
@@ -257,8 +285,10 @@ async function openClub(next, keepNote = false) {
   try {
     const result = await request('/api/dev/club-kits?club=' + next.clubKey);
     if (requestTicket !== opening) return false;
-    club = next; state = createState(club, result.kits); version = result.version; storable = result.savable; players = result.players; signed = result.signed; patch = club.league;
-    if (!players.some(p => p.id === player)) player = players[0].id;
+    const eligible = await compatiblePlayers(result, requestTicket);
+    if (!eligible || requestTicket !== opening) return false;
+    club = next; state = createState(club, result.kits); version = result.version; storable = result.savable; players = eligible.players; signed = eligible.signed; patch = club.league;
+    if (!players.some(p => p.id === player)) player = players[0]?.id ?? null;
     if (!keepNote) note = '';
     lockClubSwitch(false); announce(true); gate(null); pickerOptions(); buildFields(); refresh(); return true;
   } catch (error) {

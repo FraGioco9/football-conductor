@@ -1,7 +1,6 @@
 import {proxyAdminApi} from './dev-admin-api-proxy.mjs';
 import {addDevelopmentToAppHtml,renderMatchEngineLab,labFirstPaintBootstrap,renderKitEditorSidebar} from '../match-engine/src/sidebar-shell.mjs';
 import {renderKitsShell} from '../kit-editor/shell.mjs';
-import {KIT_PLAYERS} from '../kit-editor/kit-model.mjs';
 import {readSharedPublicWorld} from './shared-nonproduction-proxy.mjs';
 import {embedCanonicalDebugDatasetAsync} from './dev-match-dataset-build.mjs';
 import {request as httpRequest} from 'node:http';
@@ -112,8 +111,7 @@ const MATCH_ENGINE_LAB = Object.freeze({
 // IMG-01: the Kit Editor follows the same rule. Its page is built from the canonical Admin shell.
 const KIT_EDITOR = Object.freeze({
   '/dev/kit-editor': 'admin/contracts/index.html',
-  ...Object.fromEntries(['editor.mjs','editor.css','kit-garment.mjs','kit-model.mjs','kit-worker.mjs',
-    ...KIT_PLAYERS.map(id => 'players/' + id + '.webp')].map(file => ['/__fc_kit_editor__/' + file, 'kit-editor/' + file]))
+  ...Object.fromEntries(['editor.mjs','editor.css','kit-garment.mjs','kit-model.mjs','kit-worker.mjs'].map(file => ['/__fc_kit_editor__/' + file, 'kit-editor/' + file]))
 });
 const LOCAL_TOOLS = Object.freeze({...MATCH_ENGINE_LAB, ...KIT_EDITOR});
 const TYPES = {
@@ -419,7 +417,7 @@ export function createPreviewServer({ root = ROOT, subdomains = false, devPrevie
         const file = publicRequestFile(appHost && (raw === "/" || raw === "/index.html") ? "/dashboard" : raw);
         // The public release helper defaults to no portraits: a local server is
         // a DEV target, not an unreleased Production artifact. Verify the same
-        // SHA-pinned 26-image V4.2 DEV allowlist before serving WebP bytes.
+        // SHA-pinned V4.2 DEV allowlist before serving WebP bytes.
         const devPortrait=file.startsWith('assets/players/portraits/')&&
           approvedPortraitPaths(root,{target:'dev-preview'}).has(file);
         if (!devPortrait&&!isAllowlistedPublicPath(file,root)) return respondMissingDocument(req,res,root,raw,{devPreview,kitPreview,sharedBackend,subdomains,remote:req.socket.remoteAddress});

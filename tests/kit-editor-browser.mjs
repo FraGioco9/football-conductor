@@ -8,10 +8,10 @@ import {createPreviewServer} from '../tools/dev-standings-preview.mjs';
 const catalogue=JSON.parse(readFileSync(new URL('../data/clubs.json',import.meta.url),'utf8'));
 const clubs=catalogue.map(c=>({clubKey:c.countryId+'-'+c.clubId,name:c.primaryName,primaryColor:c.primaryColor.toUpperCase(),
  secondaryColor:c.secondaryColor.toUpperCase(),league:c.clubId<=16?c.countryId+'-1':c.clubId<=32?c.countryId+'-2':null}));
-const names={2267:'Eric Holness',2369:'Second Player',2526:'Third Player'};
+const names={44:'Fallback Player',45:'Second Player',46:'Third Player',47:'Unavailable Player',48:'Incompatible Player'};
 
 /** Serves the editor data and keeps saves in memory; `stale` makes the next save lose against another admin. */
-export async function mockKitApi(page,{status=200,permissions=['admin.access','admin.world.read','admin.world.write'],signed={'IT-1':[2369,2526]},readOnly=false,savable=true}={}){
+export async function mockKitApi(page,{status=200,permissions=['admin.access','admin.world.read','admin.world.write'],signed={'IT-1':[45,46]},fallback=[44],readOnly=false,savable=true}={}){
  const api={saved:new Map(),posts:[],stale:false,holdClub:null,failClub:null},json=(route,code,body)=>route.fulfill({status:code,contentType:'application/json',body:JSON.stringify(body)});
  await page.route('**/api/**',route=>json(route,503,{error:{code:'fixture_unavailable'}}));
  await page.route('**/api/account/permissions',route=>status===200?json(route,200,{permissions}):json(route,status,{error:{code:'unauthorized'}}));
@@ -30,9 +30,9 @@ export async function mockKitApi(page,{status=200,permissions=['admin.access','a
   if(!key)return json(route,200,{clubs});
   if(api.holdClub?.key===key)await api.holdClub.until;
   if(api.failClub===key)return json(route,503,{error:{code:'fixture_unavailable'}});
-  const ids=signed[key]??[2267];
+  const ids=signed[key]??[];
   return json(route,200,{clubKey:key,savable,...(api.saved.get(key)??{version:0,kits:defaultKits(clubs.find(c=>c.clubKey===key))}),
-   signed:key in signed,players:ids.map(id=>({id,name:names[id]}))});
+   signed:ids.length>0,players:ids.map(id=>({id,name:names[id]})),fallbackPlayers:fallback.filter(id=>!ids.includes(id)).map(id=>({id,name:names[id]}))});
  });
  return api;
 }
@@ -56,6 +56,8 @@ async function checkPages(browser,origin){
   const context=await browser.newContext({viewport:{width:options?.width??1440,height:900},locale:'en'}),page=await context.newPage();
   page.on('pageerror',e=>errors.push(e.message));
   const api=await mockKitApi(page,options);
+  if(options?.unavailable)await page.route('**/assets/players/portraits/'+options.unavailable+'.webp',route=>route.fulfill({status:404,body:''}));
+  if(options?.incompatible)await page.route('**/assets/players/portraits/'+options.incompatible+'.webp',route=>route.fulfill({status:200,contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="320" height="362"><rect width="320" height="362" fill="white"/></svg>'}));
   await page.goto(origin+'/dev/kit-editor');
   return {context,page,api};
  };
@@ -110,7 +112,7 @@ async function checkPages(browser,origin){
   assert.equal(await save.isEnabled(),true,'Starting kits can be saved as they are');
   if(await selected()!=='IT-1')await chooseKitOption(page,'club','IT-1');
   await page.waitForFunction(()=>document.body.innerText.includes('Second Player'));
-  await chooseKitOption(page,'player','2526');
+  await chooseKitOption(page,'player','46');
   await page.waitForFunction(()=>document.querySelector('[data-kit="name"]').textContent.includes('Third Player'));
   // A delayed club request leaves the editor mounted and only the player preview loading.
   let releaseClub;
@@ -129,9 +131,10 @@ async function checkPages(browser,origin){
    assert.ok(Math.abs(layoutDuring.y-layoutBefore.y)<=1,'Club switching preserves the editor position');
    assert.equal(api.posts.length,0);
   }finally{releaseClub();api.holdClub=null}
-  // A club without a suitable signed player shows the fallback player by name.
-  await page.waitForFunction(()=>document.querySelector('[data-kit="name"]').textContent.includes('Eric Holness'));
+  // A club without a suitable signed player shows the real fallback player by name.
+  await page.waitForFunction(()=>document.querySelector('[data-kit="name"]').textContent.includes('Fallback Player'));
   await kitReady(page);
+  assert.match(await kit('fallback').innerText(),/Preview on another player/);
   api.failClub='IT-1';
   await chooseKitOption(page,'club','IT-1');
   await page.waitForFunction(()=>document.querySelector('[data-kit="status"]').textContent==='Service unavailable. Try again.');
@@ -152,13 +155,31 @@ async function checkPages(browser,origin){
   assert.ok(api.posts[0].kits.third);
   await page.reload();await kitReady(page);
   await chooseKitOption(page,'club','IT-2');
-  await page.waitForFunction(()=>document.querySelector('[data-kit="name"]').textContent.includes('Eric Holness'));
+  await page.waitForFunction(()=>document.querySelector('[data-kit="name"]').textContent.includes('Fallback Player'));
   await kit('slots').locator('button').nth(2).click();
   assert.equal(await kit('remove').isVisible(),true,'The saved third kit is still there');
   await kit('remove').click();api.stale=true;await save.click();
   await page.waitForFunction(()=>document.querySelector('[data-kit="status"]').textContent.startsWith('Another admin just saved')&&!document.querySelector('[data-kit="remove"]').hidden);
   assert.equal(await save.isDisabled(),true);
   assert.equal(await kit('remove').isVisible(),true,'A conflict reloads the kits saved by the other admin');
+  await context.close();
+ }
+ {
+  // Candidates can fail to decode or fail the garment segmenter: neither appears in the picker.
+  const {context,page}=await open({signed:{'IT-1':[47,48]},fallback:[44],unavailable:47,incompatible:48});
+  await kitReady(page);
+  if(await page.locator('[data-kit="club"]').inputValue()!=='IT-1')await chooseKitOption(page,'club','IT-1');
+  await kitReady(page);
+  assert.equal(await page.locator('[data-kit="player"] option').count(),1);
+  assert.equal(await page.locator('[data-kit="player"]').inputValue(),'44');
+  await context.close();
+ }
+ {
+  const {context,page}=await open({signed:{},fallback:[]});
+  await page.waitForFunction(()=>document.querySelector('[data-kit="message"]').textContent==='No compatible portrait available.');
+  assert.equal(await page.locator('[data-kit="player"] option').count(),0);
+  assert.equal(await page.locator('[data-kit="download"]').isDisabled(),true);
+  assert.equal(await page.locator('[data-kit="save"]').isEnabled(),true);
   await context.close();
  }
  for(const status of [401,403]){

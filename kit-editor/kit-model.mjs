@@ -16,7 +16,8 @@ const rows = {
   conflict: ['Un altro admin ha appena salvato queste divise: ora vedi la versione più recente.', 'Another admin just saved these kits: you now see the latest version.', 'Ein anderer Admin hat diese Trikots gerade gespeichert: Du siehst jetzt die neueste Version.', 'Un autre admin vient d’enregistrer ces tenues : la version la plus récente est affichée.', 'Otro administrador acaba de guardar estas equipaciones: ahora ves la versión más reciente.'],
   saveDenied: ['Il tuo account può vedere le divise ma non salvarle.', 'Your account can view kits but cannot save them.', 'Dein Konto kann Trikots ansehen, aber nicht speichern.', 'Votre compte peut voir les maillots mais pas les enregistrer.', 'Tu cuenta puede ver las equipaciones, pero no guardarlas.'],
   saveFailed: ['Salvataggio non riuscito. Le modifiche sono ancora qui: riprova.', 'Saving failed. Your changes are still here: try again.', 'Speichern fehlgeschlagen. Deine Änderungen sind noch da: Versuche es erneut.', 'Échec de l’enregistrement. Vos modifications sont toujours là : réessayez.', 'No se pudo guardar. Tus cambios siguen aquí: inténtalo de nuevo.'],
-  testPlayer: ['Giocatore di prova: nessun tesserato di questo club ha una foto adatta.', 'Test player: no signed player of this club has a suitable photo.', 'Testspieler: Kein Spieler dieses Vereins hat ein passendes Foto.', 'Joueur de test : aucun joueur du club n’a de photo adaptée.', 'Jugador de prueba: ningún jugador del club tiene una foto adecuada.'],
+  fallbackPlayer: ['Anteprima su un altro giocatore: nessun tesserato del club ha un ritratto compatibile.', 'Preview on another player: no signed player of this club has a compatible portrait.', 'Vorschau mit einem anderen Spieler: Kein Spieler dieses Vereins hat ein passendes Porträt.', 'Aperçu sur un autre joueur : aucun joueur du club n’a de portrait compatible.', 'Vista previa con otro jugador: ningún jugador del club tiene un retrato compatible.'],
+  noCompatiblePlayer: ['Nessun ritratto compatibile disponibile.', 'No compatible portrait available.', 'Kein kompatibles Porträt verfügbar.', 'Aucun portrait compatible disponible.', 'No hay retratos compatibles disponibles.'],
   country: ['Paese', 'Country', 'Land', 'Pays', 'País'], club: ['Club', 'Club', 'Verein', 'Club', 'Club'],
   competition: ['Patch competizione (manica)', 'Competition patch (sleeve)', 'Wettbewerbs-Patch (Ärmel)', 'Badge de compétition (manche)', 'Parche de competición (manga)'], noPatch: ['Nessuna patch', 'No patch', 'Kein Patch', 'Aucun badge', 'Sin parche'],
   player: ['Giocatore', 'Player', 'Spieler', 'Joueur', 'Jugador'], kits: ['Divise', 'Kits', 'Trikots', 'Tenues', 'Equipaciones'],
@@ -122,4 +123,3 @@ export const toRender = kit => ({
 });
 
 // Players whose photo wears the plain garment the renderer can dress. The first one is the default test player.
-export const KIT_PLAYERS = Object.freeze([2267, 2369, 2526, 2575, 3374]);
