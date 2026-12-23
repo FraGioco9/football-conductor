@@ -251,7 +251,7 @@ async function checkPages(browser,origin){
  // Sliders, their boxes, opacity and the pattern menu.
  {
   const {context,page,api}=await open();await kitReady(page);
-  const menu=page.locator('#kit-field-pattern + .admin-licenses-dropdown'),choosePattern=value=>page.evaluate(value=>{const select=document.querySelector('#kit-field-pattern');select.value=value;select.dispatchEvent(new Event('change',{bubbles:true}));},value);
+  const menu=page.locator('#kit-field-pattern + .admin-licenses-dropdown'),choose=(field,value)=>page.evaluate(([field,value])=>{const select=document.querySelector('#kit-field-'+field);select.value=value;select.dispatchEvent(new Event('change',{bubbles:true}));},[field,value]),choosePattern=value=>choose('pattern',value);
   // The menu opens on the chosen option, wherever it is in the list.
   for(const value of ['sides','waves','solid']){
    await choosePattern(value);await menu.locator('button').first().click();
@@ -281,6 +281,21 @@ async function checkPages(browser,origin){
   await page.locator('#kit-field-width').focus();await page.keyboard.press('Control+z');assert.equal(await width(),'40');await page.keyboard.press('Control+Shift+z');assert.equal(await width(),'95');
   await page.locator('#kit-field-width-value').focus();await page.keyboard.press('Control+z');assert.equal(await redo.isEnabled(),false,'The box keeps its own undo');
   await page.locator('#kit-field-width-value').fill('5');await page.locator('#kit-field-width-value').press('Enter');
+  // Sections fold like the rest of the site: one open at a time, in the same moment, and never taller than the two sections alone.
+  const folds=await page.evaluate(async()=>{
+   const sections=[...document.querySelectorAll('.kit-section')],fold=s=>s.querySelector('.kit-fold'),total=()=>sections.reduce((n,s)=>n+fold(s).getBoundingClientRect().height,0),open=()=>sections.filter(s=>s.firstChild.getAttribute('aria-expanded')==='true').map(s=>s.dataset.section);
+   const from=total(),seen=[];sections[2].firstChild.click();const at=open();
+   for(const end=performance.now()+400;performance.now()<end;){await new Promise(requestAnimationFrame);seen.push(total());}
+   const to=total();return {at,seen,from,to,visible:sections.map(s=>getComputedStyle(fold(s)).visibility)};
+  });
+  assert.deepEqual(folds.at,['shorts']);assert.deepEqual(folds.visible,['hidden','hidden','visible']);
+  assert.ok(Math.max(...folds.seen)<=Math.max(folds.from,folds.to)+1,'Two sections are never fully open together');
+  assert.ok(folds.seen.some(n=>Math.abs(n-folds.from)>1&&Math.abs(n-folds.to)>1),'The change is animated');
+  // The shorts have their own pattern; choosing it keeps the section open and its menu fully reachable.
+  await choose('shortsPattern','checks');assert.equal(await page.locator('#kit-field-shortsStripes').isVisible(),true);assert.equal(await page.locator('#kit-field-pattern').inputValue()==='checks',false);
+  assert.equal(await page.locator('[data-section="shorts"]>button').getAttribute('aria-expanded'),'true');
+  await undo.click();assert.equal(await page.locator('#kit-field-shortsStripes').count(),0);
+  await page.locator('[data-section="shirt"]>button').click();
   // An undone edit of another kit brings that kit into view.
   await page.locator('[data-slot="third"]').click();assert.equal(await page.locator('[data-kit="warning"]').textContent(),'');
   await page.locator('[data-kit="create"]').click();assert.match(await page.locator('[data-kit="warning"]').textContent(),/^Shirt too similar to: Home/);

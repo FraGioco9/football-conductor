@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { patterns } from '../kit-editor/kit-garment.mjs';
-import { PATTERNS, SLEEVES, SLOTS, countLabel, createState, defaultKits, labelRows, languages, palette, patchChoices, toRender, translate, validateKits } from '../kit-editor/kit-model.mjs';
+import { PATTERNS, SHORTS_PATTERNS, SLEEVES, SLOTS, countLabel, createState, defaultKits, labelRows, languages, palette, patchChoices, toRender, translate, validateKits } from '../kit-editor/kit-model.mjs';
 import { kitArtwork } from '../kit-editor/shell.mjs';
 
 const club = { countryId: 'IT', clubId: 1, primaryName: 'Example', primaryColor: '#a52332', secondaryColor: '#d5aa46' };
@@ -70,6 +70,21 @@ test('kits saved before opacity existed stay valid, with solid colours', () => {
   assert.deepEqual(validateKits(club, old), defaultKits(club));
   const state = createState(club, old); assert.equal(state.dirty(), false);
   state.change('home', 'secondaryOpacity', 40); assert.equal(toRender(state.kit('home')).opacity.secondary, 40); assert.equal(state.dirty(), true);
+});
+test('the shorts have a pattern of their own, and kits saved before keep plain shorts', () => {
+  assert.ok(SHORTS_PATTERNS.every(p => PATTERNS.includes(p))); assert.ok(!SHORTS_PATTERNS.includes('yoke'));
+  const old = Object.fromEntries(Object.entries(defaultKits(club)).map(([slot, kit]) => [slot, kit && Object.fromEntries(Object.entries(kit).filter(([k]) => !/^shorts(Pattern|Secondary|Stripes|Width)/.test(k)))]));
+  assert.ok(!('shortsPattern' in old.home)); assert.deepEqual(validateKits(club, old), defaultKits(club));
+  const { sideColor, ...missing } = old.home; assert.ok(sideColor); assert.ok(!validateKits(club, { ...old, home: missing }));
+  const state = createState(club, old); assert.equal(state.dirty(), false);
+  for (const pattern of SHORTS_PATTERNS) {
+    state.change('home', 'shortsPattern', pattern); const kit = state.kit('home');
+    assert.ok(validateKits(club, state.kits()), pattern); assert.equal(kit.pattern, 'solid', 'the shirt stays as it is');
+    assert.equal(toRender(kit).shortsPattern, pattern);
+    state.change('away', 'pattern', pattern); assert.deepEqual([kit.shortsStripes, kit.shortsWidth], [state.kit('away').stripes, state.kit('away').width], pattern);
+  }
+  const kits = defaultKits(club);
+  for (const fields of [{ shortsPattern: 'yoke' }, { shortsStripes: 4 }, { shortsWidth: 96 }, { shortsSecondary: '#123456' }, { shortsSecondaryOpacity: 4 }]) assert.ok(!validateKits(club, { ...kits, home: { ...kits.home, ...fields } }), JSON.stringify(fields));
 });
 test('sleeves alike the shirt follow its opacity, and stop once they differ', () => {
   const state = createState(club), sleeves = () => state.kit('home').sleevesOpacity;

@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { segment,renderKit,patterns } from '../kit-editor/kit-garment.mjs';
+import { SHORTS_PATTERNS } from '../kit-editor/kit-model.mjs';
 
 // Synthetic figure on the approved baseline; `fold` adds one shaded diagonal crease.
 const w=384,h=512,WHITE=[222,223,226],SKIN=[196,146,118],DARK=[51,51,51];
@@ -108,6 +109,16 @@ test('both colours stay visible at every number and width the editor offers',()=
     assert.ok(share>0.003&&share<0.985,`${pattern} ${stripes}/${width}: ${share.toFixed(3)}`);
     assert.deepEqual(renderKit(photo,options),out,'same picture every time');
   }
+});
+test('patterned shorts show both colours at every size and never touch the shirt',()=>{
+  const photo=segment(figure()),legs=[],shirt=[];for(let i=0;i<w*h;i++){ if(photo.shorts[i]===1&&!photo.shirt[i])legs.push(i);if(photo.shirt[i]===1)shirt.push(i); }
+  const options={ ...kit,pattern:'solid',primary:'#ffffff',shorts:'#ffffff',shortsSecondary:'#000000' },plain=renderKit(photo,options);
+  for(const shortsPattern of SHORTS_PATTERNS.filter(p=>p!=='solid'))for(const shortsStripes of [3,11,21])for(const shortsWidth of [5,50,95]){
+    const out=renderKit(photo,{ ...options,shortsPattern,shortsStripes,shortsWidth }),share=legs.filter(i=>out[i*4]<128).length/legs.length;
+    assert.ok(share>0.003&&share<0.995,`${shortsPattern} ${shortsStripes}/${shortsWidth}: ${share.toFixed(3)}`);
+    assert.ok(shirt.every(i=>out[i*4]===plain[i*4]),shortsPattern);
+  }
+  assert.deepEqual(renderKit(photo,{ ...options,shortsPattern:'checks',opacity:{ shortsSecondary:0 } }),plain);
 });
 test('the sleeves carry on the rows and the column count of the chest',()=>{
   const photo=segment(figure()),{ seam,pit,top,part }=photo.surface,render=(pattern,stripes,width=50)=>renderKit(photo,{ ...kit,pattern,stripes,width,primary:'#ffffff',secondary:'#000000',sleeves:'pattern' });

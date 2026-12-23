@@ -1,5 +1,5 @@
 /** Admin Kit Editor: choose a club, edit its kits on a real player photo and save them. */
-import { PATTERNS, RANGES, SLEEVES, createState, countLabel, hasCount, hasOpacity, hasSleevesChoice, hasWidth, languages, neutrals, opacityOf, palette, patchChoices, sleevesStyle, toRender, translate } from './kit-model.mjs';
+import { PATTERNS, RANGES, SHORTS_PATTERNS, SLEEVES, createState, countLabel, hasCount, hasOpacity, hasSleevesChoice, hasWidth, languages, neutrals, opacityOf, palette, patchChoices, sleevesStyle, toRender, translate } from './kit-model.mjs';
 import { engineLoop } from './kit-worker.mjs';
 import { segment } from './kit-garment.mjs';
 
@@ -14,6 +14,7 @@ let slot = 'home', openSection = 'shirt', patch = null, note = '', gateKey = 'ch
 const lang = () => languages.includes(document.documentElement.lang) ? document.documentElement.lang : 'en';
 const t = key => translate(lang(), key);
 const element = (tag, attrs = {}, text = '') => { const el = document.createElement(tag); for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v); el.textContent = text; return el; };
+const chevron = '<svg class="language-chevron" viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="m5 7 5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const playerName = () => player === null ? '' : players.find(p => p.id === player)?.name || t('player') + ' ' + player;
 
 // One worker for each player: reading a new photo never delays the one on screen.
@@ -209,14 +210,14 @@ function buildFields() {
   };
   const field = (parent, key, type) => {
     const id = 'kit-field-' + key, labelId = id + '-label', row = element('div', { class: 'kit-field admin-licenses-field' }), native = type === 'range' || type === 'boolean';
-    row.append(element(native ? 'label' : 'span', native ? { id: labelId, for: id } : { id: labelId, class: 'admin-licenses-caption' }, t(key === 'stripes' ? countLabel(kit.pattern) : key)));
+    row.append(element(native ? 'label' : 'span', native ? { id: labelId, for: id } : { id: labelId, class: 'admin-licenses-caption' }, t(key === 'stripes' ? countLabel(kit.pattern) : key === 'shortsStripes' ? countLabel(kit.shortsPattern) : key)));
     const change = v => {
       state.change(slot, key, v); edited();
-      if (['pattern', 'side', 'sleevesStyle', 'primary'].includes(key)) { const at = document.activeElement?.getAttribute('aria-label'); buildFields(); const node = document.getElementById(id); (type === 'color' ? [...node.children].find(b => b.getAttribute('aria-label') === at) : node?.trigger ?? node)?.focus({ preventScroll: true }); }
+      if (['pattern', 'shortsPattern', 'side', 'sleevesStyle', 'primary'].includes(key)) { const at = document.activeElement?.getAttribute('aria-label'); buildFields(); const node = document.getElementById(id); (type === 'color' ? [...node.children].find(b => b.getAttribute('aria-label') === at) : node?.trigger ?? node)?.focus({ preventScroll: true }); }
     };
     if (type === 'select' || type === 'sleeves') {
       const select = element('select', { id, 'aria-labelledby': labelId });
-      if (type === 'select') fill(select, PATTERNS, kit[key], t); else fill(select, SLEEVES, sleevesStyle(kit), t);
+      if (type === 'select') fill(select, key === 'shortsPattern' ? SHORTS_PATTERNS : PATTERNS, kit[key], t); else fill(select, SLEEVES, sleevesStyle(kit), t);
       row.append(select); fieldDropdowns.push(mountSelect(select)); select.addEventListener('change', () => change(select.value));
     }
     else if (type === 'color') { row.classList.add('kit-palette-field'); row.append(paletteControl(id, labelId, kit[key], change)); if (hasOpacity(key)) row.append(opacityControl(key, labelId)); }
@@ -241,17 +242,30 @@ function buildFields() {
       // Cuffs, collar and the optional bottom hem always share one colour.
       field(box, 'edges', 'color'); field(box, 'hem', 'boolean');
     },
-    shorts(box) { field(box, 'shortsColor', 'color'); field(box, 'side', 'boolean'); if (kit.side) field(box, 'sideColor', 'color'); }
+    shorts(box) {
+      field(box, 'shortsPattern', 'select'); field(box, 'shortsColor', 'color');
+      if (kit.shortsPattern !== 'solid') field(box, 'shortsSecondary', 'color');
+      if (hasCount(kit.shortsPattern)) field(box, 'shortsStripes', 'range');
+      if (hasWidth(kit.shortsPattern)) field(box, 'shortsWidth', 'range');
+      field(box, 'side', 'boolean'); if (kit.side) field(box, 'sideColor', 'color');
+    }
   };
   for (const [name, build] of Object.entries(sections)) {
-    const details = element('details', { 'data-section': name }), content = element('div', { class: 'kit-fields' });
-    details.open = name === openSection; details.append(element('summary', {}, t(name)), content); build(content);
-    details.addEventListener('toggle', () => {
-      if (!details.isConnected) return;
-      if (details.open) { openSection = name; for (const other of box.querySelectorAll('details')) if (other !== details) other.open = false; }
-      else if (openSection === name) openSection = '';
-    });
-    box.append(details);
+    const section = element('div', { class: 'kit-section', 'data-section': name }), id = 'kit-section-' + name, open = name === openSection;
+    const toggle = element('button', { type: 'button', class: 'kit-section-toggle', 'aria-controls': id, 'aria-expanded': String(open) }, t(name));
+    const fold = element('div', { id, class: 'kit-fold' }), content = element('div', { class: 'kit-fields' });
+    toggle.insertAdjacentHTML('beforeend', chevron); fold.classList.toggle('is-folded', !open);
+    toggle.addEventListener('click', () => showSection(name === openSection ? '' : name));
+    build(content); fold.append(element('div')); fold.firstChild.append(content); section.append(toggle, fold); box.append(section);
+  }
+}
+// One section at a time: the open one closes in the same moment the new one opens.
+function showSection(name) {
+  openSection = name;
+  for (const section of $('sections').children) {
+    const open = section.dataset.section === name;
+    section.firstChild.setAttribute('aria-expanded', String(open)); section.lastChild.classList.toggle('is-folded', !open);
+    section.lastChild.classList.toggle('is-opening', open);
   }
 }
 function refresh() {
