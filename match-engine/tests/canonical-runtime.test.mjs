@@ -547,14 +547,17 @@ async function auditIndependentLargeContexts(seeds,receiptPrefix,{certifiedBasel
   // ME01-F step 2 (#1112): re-measured (28 and 4259 before). Real tackles make
   // these worlds diverge, so no ground delivery coincides between families.
   assert.equal(matches.ground,0,'preserve certified independent ground matches');
-  assert.equal(matches.motion,3364,'preserve certified independent motion matches');
+  // ME01-F step 4 (#1112) re-measured the motion matches (3364 before): struck
+  // balls no longer keep their arrival spin.
+  assert.equal(matches.motion,3411,'preserve certified independent motion matches');
  }
  if(certifiedExtended){
   assert.equal(matches.motion,13019,'preserve certified B.10 independent motion matches');
   assert.equal(matches.ground,0);assert.equal(matches.namedAerial,0);assert.equal(matches.freeAerial,0);
   // ME01-F step 2 (#1112) re-measured these totals (motion matches 8337,
   // motion 115312 and negative 486 before): players in a duel keep moving.
-  assert.equal(totals.motion,145828);assert.equal(totals.negative,147);
+  // Step 4 re-measured the motion total (145828 before).
+  assert.equal(totals.motion,146557);assert.equal(totals.negative,147);
  }
  if(fullVariants){
   assert.deepEqual(observedReplay,{ground:totals.ground,namedAerial:totals.namedAerial,freeAerial:totals.freeAerial});
@@ -669,8 +672,9 @@ test('SE-04B.13 cross-batch independent delivery matching and native policy boun
  }
  // Observation counters re-measured after ME01-F step 2 (#1112)
  // (557/800/237 before): real tackles and shoulders leave fewer named aerials.
- assert.deepEqual(byKind,{ground:602,namedAerial:496,freeAerial:394});
- assert.equal(crossBatchDeliveryWitnesses.length,1492);
+ // Step 4 re-measured them again (602/496/394 before): no arrival spin is kept.
+ assert.deepEqual(byKind,{ground:630,namedAerial:409,freeAerial:405});
+ assert.equal(crossBatchDeliveryWitnesses.length,1444);
  const read=name=>readFileSync(new URL('../src/'+name,import.meta.url),'utf8');
  const mover=read('player-movement.mjs'),mask=read('native-fundamental-mask.mjs');
  assert.ok(!mover.includes('resolveLabMovementPolicy'));
@@ -733,10 +737,10 @@ test('SE-04B.14 observed native actor projection distinguishes stable and change
    else{counts.unreduced++;assert.ok(row.equal);}
   }
  }
- assert.equal(totals.observations,1492);
+ assert.equal(totals.observations,1444);
  assert.equal(totals.reduced+totals.unreduced,totals.observations);
  assert.equal(totals.stable+totals.changed,totals.reduced);
- assert.deepEqual(Object.fromEntries(Object.entries(byKind).map(([k,v])=>[k,v.observations])),{ground:602,namedAerial:496,freeAerial:394});
+ assert.deepEqual(Object.fromEntries(Object.entries(byKind).map(([k,v])=>[k,v.observations])),{ground:630,namedAerial:409,freeAerial:405});
  console.log('SE_04B14_OBSERVED_ACTOR_PROJECTION '+JSON.stringify({...totals,byKind,byFamily,independentWorldMatches:0,status:'PASS'}));
 });
 

@@ -608,7 +608,8 @@ test('F1-B7 collective and full-field lead candidates preserve exact original de
   // ME01-F step 2 (#1112): real tackles moved the natural lead passes; these
   // are the ones the unmodified policy plays now.
   {id:'duel-3v3',side:'away',variantIndex:15,full:false,lead:{tick:89,actor:'away-9',recipient:'away-11'}},
-  {id:'full-field-native',side:'home',variantIndex:10,full:true,lead:{tick:528,actor:'away-8',recipient:'away-6'}}
+  // Step 4: a struck ball no longer keeps its arrival spin (home V10 before).
+  {id:'full-field-native',side:'away',variantIndex:16,full:true,lead:{tick:533,actor:'home-10',recipient:'home-9'}}
  ];
  for(const {id,side,variantIndex,full,lead} of cases){
   const lab=full?

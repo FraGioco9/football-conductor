@@ -411,7 +411,10 @@ export function smallSidedSetup(id,side,canonicalPlayers,{
   const angles=[Math.PI/2,-Math.PI/2,Math.PI/3,-Math.PI/3,2*Math.PI/3,-2*Math.PI/3];
   const angle=angles[variantIndex%angles.length];
   const speed=4+Math.floor(variantIndex/angles.length)*0.75;
-  const ux=Math.cos(angle),uy=Math.sin(angle),travel=1.05;
+  const ux=Math.cos(angle),uy=Math.sin(angle);
+  // The ball starts far enough to leave the striker time to read its line
+  // and take a short adjustment step.
+  const travel=0.30+speed*0.35;
   for(let attempt=0;attempt<96;attempt++){
    const contactX=tapInStart?48.0+random()*2.7:26+random()*12;
    const contactY=tapInStart?-1.7+random()*3.4:-10+random()*20;
