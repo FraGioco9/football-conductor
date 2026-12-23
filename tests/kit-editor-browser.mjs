@@ -60,6 +60,13 @@ async function checkPages(browser,origin){
  {
   const {context,page,api}=await open(),kit=name=>page.locator(`[data-kit="${name}"]`),save=kit('save');
   await kitReady(page);
+  const titleGap=await page.evaluate(()=>{
+   const view=document.querySelector('.app-admin-view');
+   const heading=view.querySelector('.admin-page-heading').getBoundingClientRect();
+   const pickers=view.querySelector('.kit-pickers').getBoundingClientRect();
+   return {actual:pickers.top-heading.bottom,expected:parseFloat(getComputedStyle(view).rowGap)};
+  });
+  assert.ok(Math.abs(titleGap.actual-titleGap.expected)<=1,'Kit Editor uses the standard page section gap: '+JSON.stringify(titleGap));
   const selected=()=>page.evaluate(()=>document.querySelector('[data-kit="club"]').value);
   assert.equal(await page.locator('[data-kit-dev-link][aria-current="page"]').innerText(),'Kit Editor');
   assert.equal(await page.locator('[aria-labelledby="me-nav-development"] [data-kit-dev-link]').count(),1,'Kit Editor sits in the Development group');

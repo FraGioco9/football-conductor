@@ -31,7 +31,7 @@
 @media(hover:hover){.app-admin-view [data-admin-kits] .kit-color-choice:hover{border-color:var(--focus);background:var(--fc-field-hover-bg)}}
 /* Portrait preview: the player stays in view while the controls scroll. */
 .app-admin-view [data-admin-kits] [hidden]{display:none!important}
-.app-admin-view [data-admin-kits] .kit-pickers{display:grid;grid-template-columns:minmax(0,1fr) repeat(3,minmax(0,1.6fr));gap:var(--fc-space-3);margin-top:16px;align-items:end}
+.app-admin-view [data-admin-kits] .kit-pickers{display:grid;grid-template-columns:minmax(0,1fr) repeat(3,minmax(0,1.6fr));gap:var(--fc-space-3);align-items:end}
 .app-admin-view [data-admin-kits] .kit-stage{position:relative;display:grid;place-items:center}
 .app-admin-view [data-admin-kits] [data-kit="portrait"]{display:block;max-width:100%;height:min(56vh,640px);width:auto;object-fit:contain;transition:opacity .15s}
 .app-admin-view [data-admin-kits] [data-kit="portrait"].is-waiting{opacity:.25}
