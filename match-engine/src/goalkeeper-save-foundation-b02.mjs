@@ -68,7 +68,7 @@ export function createKeeperShotObserver(side){
  if(!['home','away'].includes(side))throw new TypeError('Attacking side required');
  const keeperId=(side==='home'?'away':'home')+'-1',shooterId=side+'-10';
  let state=Object.freeze({keeperId,shooterId,shots:0,shotTick:null,
-  launchSpeedMps:null,keeperContactTick:null,parryTick:null,
+  launchSpeedMps:null,keeperContactTick:null,parryTick:null,handParryTick:null,
   crossing:null,diveTick:null,gloveContactTick:null,deflection:null,reboundTick:null,
   secondShots:0,secondShotTick:null,reboundRecoveryTick:null,reboundReleaseTick:null,
   catchTick:null,officialSave:false,officialGoal:false});
@@ -80,7 +80,7 @@ export function createKeeperShotObserver(side){
    state=Object.freeze({...state,shots:state.shots+1,shotTick:tick,
     launchSpeedMps:Math.hypot(ball.velocity.x,ball.velocity.y,ball.velocity.z),
     secondShots:state.secondShots+(followUp?1:0),secondShotTick:followUp?tick:null,
-    keeperContactTick:null,parryTick:null,crossing:null,diveTick:null,gloveContactTick:null,
+    keeperContactTick:null,parryTick:null,handParryTick:null,crossing:null,diveTick:null,gloveContactTick:null,
     deflection:null,reboundTick:null,catchTick:null,reboundRecoveryTick:null,reboundReleaseTick:null});
   }
   if(state.shotTick!==null&&tick>state.shotTick&&!state.crossing){
@@ -114,7 +114,8 @@ export function createKeeperShotObserver(side){
     diveTick:state.diveTick??(dive&&keeperDive.started?tick:null),
     gloveContactTick:state.gloveContactTick??(glove?tick:null),
     keeperContactTick:state.keeperContactTick??(contact?tick:null),
-    parryTick:state.parryTick??(parry?tick:null),crossing});
+    parryTick:state.parryTick??(parry?tick:null),
+    handParryTick:state.handParryTick??(glove&&keeperDive.highHandAction?.kind==='parry'?tick:null),crossing});
   }
   return state;
  }});

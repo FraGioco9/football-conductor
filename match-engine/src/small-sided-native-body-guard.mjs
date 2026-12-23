@@ -434,10 +434,11 @@ export function planNativeKeeperDive(keeper,ball,attackPolarity=1){
  const dy=intended.y-start.y,dz=intended.z-start.z,gap=Math.hypot(dy,dz);
  // A keeper may stretch for a shot beyond his maximum reach and miss.
  // Reject implausible projected points, not all attempts at the corners.
- if(gap<0.08||intended.z>2.55||gap>DIVE_REACH_M+1.25)return null;
+ // A shot straight at the ready hands still needs the hands behind it.
+ if(intended.z>2.55||gap>DIVE_REACH_M+1.25)return null;
  const reachTicks=Math.max(6,Math.min(51,Math.round(eta/PLAYER_DT)));
  const travel=Math.min(gap,DIVE_REACH_M,DIVE_SPEED_MPS*reachTicks*PLAYER_DT);
- const scale=travel/gap;
+ const scale=gap>1e-9?travel/gap:1;
  const target={x:start.x,y:start.y+dy*scale,z:Math.min(2.45,start.z+dz*scale)};
  return freeze({start:freeze(start),target:freeze(target),intended:freeze(intended),
   eta,reachTicks,limited:travel<gap-1e-8});
@@ -455,13 +456,79 @@ export function planNativeKeeperHighClaim(keeper,ball,attackPolarity=1){
  const travel=Math.min(DIVE_REACH_M,DIVE_SPEED_MPS*reachTicks*PLAYER_DT);
  if(distance<0.1||distance>travel+0.30)return null;
  const scale=Math.min(1,travel/distance);
+ // Still running towards the ball with time to spare: keep running, so the
+ // hands leave when they can arrive in full instead of a few centimetres short.
+ const closing=((keeper.vx??0)*dx+(keeper.vy??0)*dy)/Math.max(Math.hypot(dx,dy),1e-9);
+ if(scale<1&&closing>1&&(reachTicks-1)*PLAYER_DT*DIVE_SPEED_MPS>=DIVE_REACH_M)return null;
  return freeze({kind:'high-claim',start:freeze(start),target:freeze({x:start.x+dx*scale,y:start.y+dy*scale,z:start.z+dz*scale}),
   intended,eta:forecast.eta,reachTicks,limited:scale<1});
+}
+// Shared bounds for every deliberate hand action: how fast a ball two hands
+// can absorb, and how much extra impulse a hold or a push can add.
+const HAND_HOLD_MAX_BALL_MPS=22,HAND_HOLD_MAX_RELATIVE_MPS=23,HAND_HOLD_MAX_IMPULSE_NS=6,HAND_PUSH_MAX_IMPULSE_NS=8;
+const HAND_CONTACT_DISTANCE_M=DIVE_GLOVE_RADIUS_M+0.11;
+// After the contact step the ball may already have rebounded a little.
+// The joint still starts at its CURRENT centre, never further than this.
+// Within about 45 degrees of the palm centre: both hands behind the ball.
+const SHOT_HOLD_MIN_CENTREDNESS=0.7,SHOT_PARRY_VELOCITY=freeze({out:4,side:10,up:1.5});
+const GRIP_MAX_POST_STEP_GAP_M=0.50,GRIP_GATHER_M_PER_TICK=0.008;
+// Where ball and glove really met inside one fixed step. Both paths are the
+// measured pre-step states; this locates a solver contact, it never makes one.
+export function nativeHandContactMoment({ballFrom,incoming,handFrom,handVelocity,dt=PLAYER_DT}={}){
+ if(![ballFrom,incoming,handFrom,handVelocity].every(v=>v&&['x','y','z'].every(k=>finite(v[k])))||!finite(dt)||dt<=0)return null;
+ const at=(p,v,u)=>({x:p.x+v.x*dt*u,y:p.y+v.y*dt*u,z:p.z+v.z*dt*u});
+ const r=at(ballFrom,handFrom,0),d={};
+ for(const k of ['x','y','z']){r[k]=ballFrom[k]-handFrom[k];d[k]=(incoming[k]-handVelocity[k])*dt;}
+ const a=d.x*d.x+d.y*d.y+d.z*d.z,b=r.x*d.x+r.y*d.y+r.z*d.z,c=r.x*r.x+r.y*r.y+r.z*r.z-HAND_CONTACT_DISTANCE_M**2;
+ const disc=b*b-a*c,closest=a>1e-12?Math.max(0,Math.min(1,-b/a)):0;
+ const u=c<=0?0:a>1e-12&&disc>=0&&b<0?Math.max(0,Math.min(1,(-b-Math.sqrt(disc))/a)):closest;
+ const ball=at(ballFrom,incoming,u),hand=at(handFrom,handVelocity,u);
+ const n={x:ball.x-hand.x,y:ball.y-hand.y,z:ball.z-hand.z},gap=Math.hypot(n.x,n.y,n.z),speed=Math.sqrt(a);
+ // 1 = ball driven straight into the hand, 0 = a grazing fingertip.
+ const centredness=gap>1e-9&&speed>1e-9?Math.max(0,Math.min(1,-(n.x*d.x+n.y*d.y+n.z*d.z)/(gap*speed))):0;
+ return freeze({fraction:u,ball:freeze(ball),hand:freeze(hand),gapM:gap,centredness});
+}
+// Deliberate hand response to a shot after an exclusive solver contact.
+// A well reached, absorbable ball is held. Otherwise it is pushed towards a
+// flank; the push is weaker the more the ball only grazes the hand, so a
+// fingertip touch can still end in the net.
+export function planNativeShotHandAction({keeper,players,ballPosition,incoming,velocity,handPosition,handVelocity,massKg,centredness,limited=false,contact=false,conflict=false,attackPolarity=1}={}){
+ validateAttackPolarity(attackPolarity);
+ if(!keeper||keeper.role!=='goalkeeper'||!['home','away'].includes(keeper.team)||!Array.isArray(players)||contact!==true||conflict!==false||typeof limited!=='boolean'||
+    ![ballPosition,incoming,velocity,handPosition,handVelocity].every(v=>v&&['x','y','z'].every(k=>finite(v[k])))||
+    !finite(massKg)||massKg<=0||!finite(centredness)||centredness<0||centredness>1)return null;
+ const dir=attackDirection(keeper.team,attackPolarity),p=ballPosition;
+ if(dir*incoming.x>=-0.5||-dir*p.x<36||-dir*p.x>=52.39||Math.abs(p.y)>20.16||p.z<0.10||p.z>HIGH_CLAIM_BALL_MAX_Z||
+    Math.hypot(p.x-handPosition.x,p.y-handPosition.y,p.z-handPosition.z)>0.36)return null;
+ const impulse=(target,limit)=>{
+  const raw={x:massKg*(target.x-velocity.x),y:massKg*(target.y-velocity.y),z:massKg*(target.z-velocity.z)};
+  const norm=Math.hypot(raw.x,raw.y,raw.z),scale=Math.min(1,limit/Math.max(norm,1e-9));
+  return{norm,residual:(1-scale)*norm/massKg,impulseNs:freeze({x:raw.x*scale,y:raw.y*scale,z:raw.z*scale})};
+ };
+ const incomingSpeed=Math.hypot(incoming.x,incoming.y,incoming.z);
+ const relative=Math.hypot(incoming.x-handVelocity.x,incoming.y-handVelocity.y,incoming.z-handVelocity.z);
+ if(!limited&&centredness>=SHOT_HOLD_MIN_CENTREDNESS&&p.z<=2.2&&incomingSpeed<=HAND_HOLD_MAX_BALL_MPS&&relative<=HAND_HOLD_MAX_RELATIVE_MPS){
+  const hold=impulse(handVelocity,HAND_HOLD_MAX_IMPULSE_NS);
+  if(hold.residual<=3.0)return freeze({kind:'catch',impulseNs:hold.impulseNs,decisionOnly:true,officialPossession:false});
+ }
+ // Nearer flank by default; the other one only when an opponent is waiting
+ // where the ball would go and the alternative is really freer.
+ const opponents=players.filter(q=>q.team!==keeper.team&&finite(q.x)&&finite(q.y));
+ const near=p.y===0?(incoming.y>=0?1:-1):Math.sign(p.y);
+ const freedom=side=>Math.min(9,...opponents.map(q=>{
+  const vx=dir*SHOT_PARRY_VELOCITY.out,vy=side*SHOT_PARRY_VELOCITY.side,rx=q.x-p.x,ry=q.y-p.y;
+  const u=Math.max(0,Math.min(1,(rx*vx+ry*vy)/(vx*vx+vy*vy)));
+  return Math.hypot(rx-vx*u,ry-vy*u);
+ }));
+ const side=freedom(near)<2&&freedom(-near)>freedom(near)+1.5?-near:near;
+ const push=impulse({x:dir*SHOT_PARRY_VELOCITY.out,y:side*SHOT_PARRY_VELOCITY.side,z:SHOT_PARRY_VELOCITY.up},HAND_PUSH_MAX_IMPULSE_NS*centredness);
+ if(Math.hypot(...Object.values(push.impulseNs))<0.025)return null;
+ return freeze({kind:'parry',impulseNs:push.impulseNs,decisionOnly:true,officialPossession:false});
 }
 // GK-05: a provisional grip only after a native solver contact. No
 // setTranslation/setLinvel on the ball. The constraint joins at the ball's
 // CURRENT centre and is verified over subsequent real world steps.
-export function eligibleKeeperGrip({team,contact,ballPosition,before,after,glovePosition,gloveVelocity,attackPolarity=1,highClaim=false}){
+export function eligibleKeeperGrip({team,contact,ballPosition,before,after,glovePosition,gloveVelocity,attackPolarity=1,highClaim=false,shotHold=false}){
  validateAttackPolarity(attackPolarity);
  if(!['home','away'].includes(team)||contact!==true||
     ![ballPosition,before,after,glovePosition,gloveVelocity].every(v=>v&&['x','y','z'].every(k=>finite(v[k]))))return false;
@@ -470,7 +537,7 @@ export function eligibleKeeperGrip({team,contact,ballPosition,before,after,glove
  const relative=Math.hypot(after.x-gloveVelocity.x,after.y-gloveVelocity.y,after.z-gloveVelocity.z);
  return -dir*ballPosition.x>=36&&-dir*ballPosition.x<52.39&&Math.abs(ballPosition.y)<=20.16&&
   ballPosition.z>=0.10&&ballPosition.z<=(highClaim?HIGH_CLAIM_BALL_MAX_Z:2.2)&&gap<=0.36&&
-  (!highClaim||ballPosition.z>=1.40)&&Math.hypot(before.x,before.y,before.z)<=(highClaim?22:8)&&relative<=3.5;
+  (!highClaim||ballPosition.z>=1.40)&&Math.hypot(before.x,before.y,before.z)<=(highClaim||shotHold?HAND_HOLD_MAX_BALL_MPS:8)&&relative<=3.5;
 }
 // High claims can absorb a faster delivery than a low scoop, but only
 // after an exclusive legal solver contact. Pressure or excessive relative
@@ -488,15 +555,15 @@ export function planNativeHighHandAction({keeper,players,ballPosition,incoming,v
  const relative=Math.hypot(incoming.x-handVelocity.x,incoming.y-handVelocity.y,incoming.z-handVelocity.z);
  const catchDelta={x:massKg*(handVelocity.x-velocity.x),y:massKg*(handVelocity.y-velocity.y),z:massKg*(handVelocity.z-velocity.z)};
  const catchNorm=Math.hypot(catchDelta.x,catchDelta.y,catchDelta.z);
- const catchScale=Math.min(1,6/Math.max(catchNorm,1e-9));
+ const catchScale=Math.min(1,HAND_HOLD_MAX_IMPULSE_NS/Math.max(catchNorm,1e-9));
  const residual=(1-catchScale)*catchNorm/massKg;
- if(!pressure&&incomingSpeed<=22&&relative<=23&&residual<=3.0)
+ if(!pressure&&incomingSpeed<=HAND_HOLD_MAX_BALL_MPS&&relative<=HAND_HOLD_MAX_RELATIVE_MPS&&residual<=3.0)
   return freeze({kind:'catch',impulseNs:freeze({x:catchDelta.x*catchScale,y:catchDelta.y*catchScale,z:catchDelta.z*catchScale}),decisionOnly:true,officialPossession:false});
  // Clear away from own goal, favouring a flank when the centre is crowded.
  const flank=p.y===0?(incoming.y>=0?1:-1):Math.sign(p.y);
  const desired={x:dir*11,y:flank*4,z:2.2};
  const raw={x:massKg*(desired.x-velocity.x),y:massKg*(desired.y-velocity.y),z:massKg*(desired.z-velocity.z)};
- const norm=Math.hypot(raw.x,raw.y,raw.z),scale=Math.min(1,8/Math.max(norm,1e-9));
+ const norm=Math.hypot(raw.x,raw.y,raw.z),scale=Math.min(1,HAND_PUSH_MAX_IMPULSE_NS/Math.max(norm,1e-9));
  if(norm<0.025||dir*(velocity.x+raw.x*scale/massKg)<=0)return null;
  return freeze({kind:'punch',impulseNs:freeze({x:raw.x*scale,y:raw.y*scale,z:raw.z*scale}),decisionOnly:true,officialPossession:false});
 }
@@ -537,8 +604,9 @@ export function createNativeKeeperGrip(R,world,hand,ballBody,team,allowedFundame
  function tryGrip(tick,evidence,attackPolarity=1){
   validateAttackPolarity(attackPolarity);
   if(!nativeFundamentalAllowed(mask,'save')||joint||!eligibleKeeperGrip({team,...evidence,attackPolarity}))return false;
-  gripPolarity=attackPolarity;
   const p=ballBody.translation(),h=hand.translation();
+  if(Math.hypot(p.x-h.x,p.y-h.y,p.z-h.z)>GRIP_MAX_POST_STEP_GAP_M)return false;
+  gripPolarity=attackPolarity;
   // The kinematic glove does not rotate. Local anchor at the measured
   // ball centre avoids an initial positional snap; ball stays dynamic.
   anchor={x:p.x-h.x,y:p.y-h.y,z:p.z-h.z};
@@ -560,6 +628,12 @@ export function createNativeKeeperGrip(R,world,hand,ballBody,team,allowedFundame
     confirmedTick=tick;
    }else if(confirmedTick===null&&tick-heldSince>=12){
     release();released=true;
+   }
+   // Bring a ball held at the fingertips gently onto the hand surface.
+   const length=anchor?Math.hypot(anchor.x,anchor.y,anchor.z):0;
+   if(joint&&length>HAND_CONTACT_DISTANCE_M+0.02){
+    const scale=Math.max(HAND_CONTACT_DISTANCE_M,length-GRIP_GATHER_M_PER_TICK)/length;
+    anchor={x:anchor.x*scale,y:anchor.y*scale,z:anchor.z*scale};joint.setAnchor1(anchor);
    }
   }
   lastObservedTick=tick;
@@ -718,6 +792,7 @@ export function createNativeKeeperDive(R,world,ballCollider,keeper,ballBody=null
   }
   body.setNextKinematicTranslation(target);
   prepared={tick,phase,started,actor,physicalPlayers,priorVelocity:freeze({...ball.velocity}),
+   ballFrom:freeze({...ball.position}),handFrom:freeze({...body.translation()}),opponents:freeze((physicalPlayers??frame.players).filter(p=>p.team!==keeper.team)),
    plan:plan?freeze({kind:plan.kind,eta:plan.eta,limited:plan.limited,intended:plan.intended,target:plan.target}):null};
  }
  function contactEvidence(tick){
@@ -737,39 +812,49 @@ export function createNativeKeeperDive(R,world,ballCollider,keeper,ballBody=null
   const {hit}=contactEvidence(tick);
   const pos=body.translation();
   let highHandAction=null,highHandDiagnostic=null;
+  // One execution path for every deliberate hand action, high or low.
+  const act=(handPlan,evidence)=>{
+   const before=freeze({...ballBody.linvel()});
+   const magnitude=Math.hypot(...Object.values(handPlan.impulseNs));
+   if(magnitude>0.025)ballBody.applyImpulse(handPlan.impulseNs,true);
+   const after=freeze({...ballBody.linvel()});
+   const accepted=handPlan.kind==='catch'&&grip.tryGrip(tick,{...evidence,after,shotHold:!evidence.highClaim},attackPolarity);
+   highHandAction=freeze({tick,keeperId:keeper.id,kind:handPlan.kind!=='catch'?handPlan.kind:accepted?'catch-attempt':'deflection',
+    impulseNs:handPlan.impulseNs,before,after,nativeExclusiveHandStart:true,actualNativeSolverContact:true,
+    actualPhysicsImpulseApplied:magnitude>0.025,officialPossession:false,officialSave:false});
+   if(accepted)highGripSettling=freeze({tick,velocity:freeze({...evidence.gloveVelocity})});
+   if(accepted||handPlan.kind!=='catch'){
+    plan=null;glove.setCollisionGroups(0);
+    if(!accepted)active=false;
+   }
+  };
   if(keeperSequence!==null&&sequenceInterrupted)sequenceDelivery=null;
   const sequenceEligible=nativeKeeperSequenceClaimAllowed(keeperSequence,keeper.id,sequenceDelivery,tick,{conflict:keeperSequence!==null&&otherBallContact});
   if(canSave&&sequenceEligible&&hit&&grip&&!grip.active()&&prepared.phase!=='recovering'){
    const high=prepared.plan?.kind==='high-claim';
-   const evidence={contact:true,ballPosition:ballBody.translation(),
-    before:prepared.priorVelocity,after:postVelocity,glovePosition:pos,gloveVelocity:body.linvel(),highClaim:high};
+   const shot=prepared.plan?.kind==='shot';
+   // Judge the hand contact where it happened, not after the rebound.
+   const moment=nativeHandContactMoment({ballFrom:prepared.ballFrom,incoming:prepared.priorVelocity,handFrom:prepared.handFrom,handVelocity:body.linvel()});
+   const post=ballBody.translation(),postGap=Math.hypot(post.x-pos.x,post.y-pos.y,post.z-pos.z);
+   const measured=moment&&moment.gapM<=postGap;
+   const evidence={contact:true,ballPosition:measured?moment.ball:post,
+    before:prepared.priorVelocity,after:postVelocity,glovePosition:measured?moment.hand:pos,gloveVelocity:body.linvel(),highClaim:high};
    if(high){
     const handPlan=!priorHit?planNativeHighHandAction({keeper:prepared.actor,players:prepared.physicalPlayers??[],
-     ballPosition:evidence.ballPosition,incoming:evidence.before,velocity:postVelocity,handPosition:pos,handVelocity:evidence.gloveVelocity,
+     ballPosition:evidence.ballPosition,incoming:evidence.before,velocity:postVelocity,handPosition:evidence.glovePosition,handVelocity:evidence.gloveVelocity,
      massKg:ballBody.mass(),contact:true,conflict:otherBallContact,attackPolarity}):null;
     if(!priorHit)highHandDiagnostic=freeze({tick,decision:handPlan?.kind??null,otherBallContact,
      position:freeze({...evidence.ballPosition}),incomingSpeedMps:Math.hypot(...Object.values(evidence.before)),
      handRelativeSpeedMps:Math.hypot(evidence.before.x-evidence.gloveVelocity.x,evidence.before.y-evidence.gloveVelocity.y,evidence.before.z-evidence.gloveVelocity.z),
      nearestOpponentM:Math.min(150,...(prepared.physicalPlayers??[]).filter(q=>q.team!==keeper.team).map(q=>Math.hypot(q.x-evidence.ballPosition.x,q.y-evidence.ballPosition.y))),
-     handGapM:Math.hypot(evidence.ballPosition.x-pos.x,evidence.ballPosition.y-pos.y,evidence.ballPosition.z-pos.z),incomingVerticalMps:evidence.before.z});
-    if(handPlan){
-     const before=freeze({...ballBody.linvel()});
-     const magnitude=Math.hypot(...Object.values(handPlan.impulseNs));
-     if(magnitude>0.025)ballBody.applyImpulse(handPlan.impulseNs,true);
-     const after=freeze({...ballBody.linvel()});
-     const accepted=handPlan.kind==='catch'&&grip.tryGrip(tick,{...evidence,after},attackPolarity);
-     highHandAction=freeze({tick,keeperId:keeper.id,kind:handPlan.kind==='punch'?'punch':accepted?'catch-attempt':'deflection',
-      impulseNs:handPlan.impulseNs,before,after,nativeExclusiveHandStart:true,actualNativeSolverContact:true,
-      actualPhysicsImpulseApplied:magnitude>0.025,officialPossession:false,officialSave:false});
-     if(accepted)highGripSettling=freeze({tick,velocity:freeze({...evidence.gloveVelocity})});
-     if(accepted||handPlan.kind==='punch'){
-      plan=null;glove.setCollisionGroups(0);
-      if(!accepted)active=false;
-     }
-    }
+     handGapM:Math.hypot(evidence.ballPosition.x-evidence.glovePosition.x,evidence.ballPosition.y-evidence.glovePosition.y,evidence.ballPosition.z-evidence.glovePosition.z),incomingVerticalMps:evidence.before.z});
+    if(handPlan)act(handPlan,evidence);
    }else if(nativeKeeperExclusiveGripStart(hit,priorHit,otherBallContact)){
-    const accepted=grip.tryGrip(tick,evidence,attackPolarity);
-    if(accepted){plan=null;glove.setCollisionGroups(0);}
+    const handPlan=shot?planNativeShotHandAction({keeper:prepared.actor,players:prepared.opponents,ballPosition:evidence.ballPosition,
+     incoming:evidence.before,velocity:postVelocity,handPosition:evidence.glovePosition,handVelocity:evidence.gloveVelocity,massKg:ballBody.mass(),
+     centredness:moment?.centredness??0,limited:prepared.plan.limited,contact:true,conflict:otherBallContact,attackPolarity}):null;
+    if(handPlan)act(handPlan,evidence);
+    else if(grip.tryGrip(tick,evidence,attackPolarity)){plan=null;glove.setCollisionGroups(0);}
    }
   }
   let catchState=grip?.observe(tick)??null;
@@ -787,7 +872,7 @@ export function createNativeKeeperDive(R,world,ballCollider,keeper,ballBody=null
    glove:active?freeze({x:pos.x,y:pos.y,z:pos.z}):null,
    contact:hit,contactStarted:hit&&!priorHit,
    contactMotion:hit?freeze({before:prepared.priorVelocity,after:freeze({...postVelocity})}):null,
-   catchState,...(boundedRelease?{boundedRelease}:{}),...(nativeOpenPlay?{distribution,highHandAction,highHandDiagnostic}:{}),
+   catchState,...(boundedRelease?{boundedRelease}:{}),...(nativeOpenPlay?{distribution,highHandAction,highHandDiagnostic}:highHandAction?{highHandAction}:{}),
    ...(keeperSequence!==null?{sequenceDeliveryTick:sequenceDelivery?.tick??null,sequenceAirborne:sequenceDelivery?.airborne??false}:{}),
    officialSave:false,source:'native-rapier-solver-manifold'});
   if(keeperSequence!==null&&hit)sequenceDelivery=null;
