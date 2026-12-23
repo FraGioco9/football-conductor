@@ -5,15 +5,16 @@ import { SHORTS_PATTERNS, SIDE_STYLES } from '../kit-editor/kit-model.mjs';
 
 // Synthetic figure on the approved baseline; `fold` adds one shaded diagonal crease.
 const w=384,h=512,WHITE=[222,223,226],SKIN=[196,146,118],DARK=[51,51,51];
+// `flare` opens the shorts towards the bottom, by that many pixels a row on each side.
 // `sewn` curves the hem up at the sides, rounds its corners, sews it 10 px up and softens the outline.
 const hemRow=d=>405-12*(d/88)**2;
-function figure({ shorts=DARK,fold=false,sewn=false }={}){
+function figure({ shorts=DARK,fold=false,sewn=false,flare=0 }={}){
   const data=new Uint8ClampedArray(w*h*4);
   const put=(x,y,c,k=1)=>data.set([c[0]*k,c[1]*k,c[2]*k,255],(y*w+x)*4);
   for(let y=0;y<h;y++)for(let x=0;x<w;x++){
     const d=Math.abs(x-192+0.5),shoulder=120+Math.max(0,d-40)*0.32;
     if(d<30&&y>20&&y<140)put(x,y,SKIN);
-    if(y>=400&&d<(sewn?89:98))put(x,y,shorts);
+    if(y>=400&&d<(sewn?89:98+flare*(y-400)))put(x,y,shorts);
     if(y>=230&&y<440&&d>100&&d<128)put(x,y,SKIN);
     if(y>=shoulder&&y<405&&d<88&&!(d<30&&y<140))put(x,y,WHITE,fold?1-0.16*Math.exp(-((((x-192)*0.6+(y-300))/9)**2)):1);
     if(y>=shoulder&&y<236&&d>=88&&d<132)put(x,y,WHITE);
@@ -86,6 +87,19 @@ test('trims, sleeves, crest and patch change only their own cloth',()=>{
   // The patch stays inside the sleeve: off the chest and off the cuff.
   const { part,cuff }=photo.surface;
   assert.ok(changed({ patch:{ ...crest,height:6,data:new Uint8ClampedArray(96).fill(255).map((v,i)=>i%4===1?0:v) } }).every(([x,y])=>part[y*w+x]===-1&&cuff[y*w+x]>w*0.022));
+});
+test('the crest on the shorts leans with the leg',()=>{
+  // A tall narrow crest, so that the direction it points in can be measured.
+  const crest={ width:4,height:12,data:new Uint8ClampedArray(192).fill(255).map((v,i)=>i%4===1?0:v) };
+  const lean=flare=>{
+    const photo=segment(figure({ flare })),plain={ pattern:'solid',primary:'#ffffff',shorts:'#ffffff' },base=renderKit(photo,plain),out=renderKit(photo,{ ...plain,crest }),at=[];
+    for(let y=400;y<h;y++)for(let x=0;x<w;x++)if(base[(y*w+x)*4+1]-out[(y*w+x)*4+1]>30)at.push([x,y]);
+    assert.ok(at.length>100);
+    const mean=k=>at.reduce((sum,p)=>sum+p[k],0)/at.length,mx=mean(0),my=mean(1),sum=f=>at.reduce((total,[x,y])=>total+f(x-mx,y-my),0);
+    return -Math.tan(Math.atan2(2*sum((x,y)=>x*y),sum((x,y)=>y*y-x*x))/2);
+  };
+  assert.ok(Math.abs(lean(0))<0.03,`straight ${lean(0)}`);
+  assert.ok(Math.abs(lean(0.15)-0.15)<0.04,`open ${lean(0.15)}`);
 });
 test('every pattern can go on over both sleeves or leave them plain',()=>{
   // Skip the few pixels next to the shoulder seam, where sleeve and chest are blended on purpose.

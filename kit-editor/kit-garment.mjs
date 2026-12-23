@@ -526,7 +526,7 @@ function shortsSurface({ w, h, hem, surface: s }, pants, edges) {
     U[i] = Math.asin(clamp((2 * x - a - b) / (b - a), -1, 1) * 0.8) / Math.asin(0.8) * half * 1.12;
     V[i] = y - middle - (waist(at(x)) - middle) * (1 - 0.6 * clamp((y - middle) / length)) - length;
   }
-  return { w, half, length, unit: s.unit, U, V, FX: U, FY: V, sleeves: [], part: new Int8Array(w * h), round: [], pit: 0, hemY: 0 };
+  return { w, half, length, lean: l(1) - l(0), unit: s.unit, U, V, FX: U, FY: V, sleeves: [], part: new Int8Array(w * h), round: [], pit: 0, hemY: 0 };
 }
 
 // Mean over a small window, with the border repeated outwards.
@@ -718,6 +718,11 @@ function outerSide(s, cloth, part, u0, v0, size, tall) {
     return { u: (d < r ? r * Math.acos(1 - d / r) : r * Math.PI / 2 + d - r) * -part, v: middle + (v + lean * (out(i) - mean)) / unit };
   };
 }
+// Square to the right leg of the shorts, which opens outwards: turned by as much as its outer side leans.
+function alongLeg(s, cloth, part, u0, v0, size, tall) {
+  const flat = upright(s, cloth, part, u0, v0, size, tall), u = u0 + size / 2, v = v0 + tall / 2, unit = Math.hypot(1, s.lean);
+  return i => { const at = flat(i), x = at.u - u, y = at.v - v; return { u: u + (x - s.lean * y) / unit, v: v + (y + s.lean * x) / unit }; };
+}
 // Prints an image (RGBA) on one part of the shirt, centred on (u, v), keeping only the curve and the folds.
 function badge(s, cloth, lay, part, art, u, v, size, wrap = upright) {
   const tall = size * art.height / art.width, u0 = u - size / 2, v0 = v - tall / 2, level = wrap(s, cloth, part, u0, v0, size, tall);
@@ -786,7 +791,7 @@ export function renderKit(photo, kit) {
     const u = -hips.half * 0.72, size = crestSize * 0.6;
     let from = 0, to = -hips.length;
     for (const i of legsAt) if (Math.abs(hips.U[i] - u) < size / 2 && !photo.shirt[i] && !(seam[i] > 0)) { from = Math.min(from, hips.V[i]); to = Math.max(to, hips.V[i]); }
-    badge(hips, legsAt, (i, colour, share) => legCrest.set(i, [colour, share]), 0, crest, u, from + (to - from) * 0.7, size * Math.min(1, (to - from) * 0.5 / (size * crest.height / crest.width)));
+    badge(hips, legsAt, (i, colour, share) => legCrest.set(i, [colour, share]), 0, crest, u, from + (to - from) * 0.7, size * Math.min(1, (to - from) * 0.5 / (size * crest.height / crest.width)), alongLeg);
   }
   // Sewn on the outer side of the arm: its far edge lies right where the arm turns out of sight.
   const across = s.half * 0.28;
