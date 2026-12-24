@@ -185,6 +185,7 @@
     "tests/players-responsive-layout-532.test.mjs",
     "tests/players-secondary-frequency-audit.test.mjs",
     "tests/players-suitability-v2.test.mjs",
+    "tests/portrait-server.test.mjs",
     "tests/postseason-preview.test.mjs",
     "tests/profile-destination.test.mjs",
     "tests/profile-sidebar.test.mjs",
