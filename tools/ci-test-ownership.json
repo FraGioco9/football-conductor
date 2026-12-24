@@ -518,6 +518,7 @@
     "backend/tests/daily-event-admission-domain-v2-runtime.test.ts": "backend-runtime",
     "backend/tests/progression-domains.test.ts": "backend-contract",
     "tests/players-qa-seeds.test.mjs": "site-node",
+    "tests/portrait-server.test.mjs": "site-node",
     "backend/tests/test_deterministic_generation_domains_migration.py": "migration",
     "backend/tests/daily-event-admission-calibrated-domain-v2-runtime.test.ts": "backend-runtime"
   }
