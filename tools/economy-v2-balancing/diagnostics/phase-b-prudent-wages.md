@@ -1,6 +1,6 @@
 # ECOV2 Phase B — prudent wages
 
-Diagnostic evidence for Phase C: not certification, not parameter approval. The rule is an option of the calibration engine (`prudentWages:true`), off by default and not part of the baseline.
+Diagnostic evidence for Phase C: not certification, not parameter approval. The rule has been part of the baseline since the owner decision of 24 Dec 2026 (`70fd55f`); `prudentWages:false` turns it off. The prize distribution used here is not.
 
 **Result: fewer clubs in debt on all four seeds, with the same squad quality. The cost is more idle cash, almost all in D1.**
 
