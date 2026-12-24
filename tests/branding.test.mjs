@@ -481,7 +481,6 @@ if(process.env.GITHUB_ACTIONS==='true')test('BRAND-CLEANUP-01 exact checkout nam
   ["docs/superpowers/specs/2026-10-23-configurable-competition-pages-design.md","Phase 5 historical design or behavioral evidence review",[["~L-division",1],["~LCompetitionContext",1],["~LCompetitionDivision",1]]],
   ["docs/superpowers/specs/2026-10-31-shared-nonproduction-backend-design.md","Phase 3/4 security and operator documentation",[["~L_player",1],["~L_player_local",1]]],
   ["docs/world-history-581.md","Phase 5 historical design or behavioral evidence review",[["__~L_dev__",1],["~LBindCompetitionMenu",1]]],
-  ["match-engine/research/ME-CLEAN-ACTION-LABS-MIGRATION.md","Phase 5 historical design or behavioral evidence review",[["__~L_match_engine__",1]]]
  ];
  const decodeReview=name=>name.replace(/~[LUMN]/g,token=>({'~L':'f'+'a','~U':'F'+'A','~M':'F'+'a','~N':'f'+'A'})[token]);
  const assertReviewedScope=(inventory,reviewed,inScope,label)=>{
