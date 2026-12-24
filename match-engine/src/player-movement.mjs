@@ -2311,7 +2311,7 @@ export function createPlayerMovement(options={},sessionBinding=undefined,evidenc
   }
   const shoulderBalance=directedDribble?Object.fromEntries(players.map(p=>[p.id,planShoulderBalanceRecovery(p,duelTransition,tick+1)])):{};
   const perception=smallActive?observeActiveMovementParticipants(players,smallActive):null;
-  const nativeApproaches=modernBehavior||options.researchCollectiveApproaches===true?planNativeFootballMovement(perception.outfield,{...ball,z:ballPosition.z},realBallVelocity??{x:0,y:0},collectiveControl,perception.goalkeepers,attackPolarity):null;
+  const nativeApproaches=modernBehavior||options.researchCollectiveApproaches===true?planNativeFootballMovement(perception.outfield,{...ball,z:ballPosition.z},realBallVelocity??{x:0,y:0},collectiveControl,perception.goalkeepers,attackPolarity,{contestRestingBall:modernBehavior}):null;
   const collectiveApproaches=options.researchCollectiveApproaches===true?nativeApproaches:null;
   const firstTimeStrikers=new Set();
   const {plans:nativeDeliveryPlans,facing:groundReceivingFacing}=observeNativeDeliveryMovement({
@@ -2369,7 +2369,7 @@ export function createPlayerMovement(options={},sessionBinding=undefined,evidenc
      ...(requestProfile(p)?{playerAttributes:researchCarryAttributes}:{})});
    if(motion)openCarryMotion[p.id]=motion;
    else{
-    const opposed=planNativeOpposedCarryMotion({player:p,ball,velocity:realBallVelocity,opponent,attackPolarity,
+    const opposed=planNativeOpposedCarryMotion({player:p,ball,velocity:realBallVelocity,opponent,attackPolarity,contestRestingBall:modernBehavior,
       previousPhase:previousNativeCarryPhase(lastSmallSidedMovementDecisions,p.id,tick),previousCycle,
       witnessTick:collectiveControl?.playerId===p.id?collectiveControl.sourceTick:null,
       ...(modernBehavior&&requestedCarry?.stop&&p.id===explicitCarryActorId&&collectiveControl?.kind==='controlled'&&
@@ -2778,6 +2778,7 @@ export function createPlayerMovement(options={},sessionBinding=undefined,evidenc
     const facingIntent=restartPlacement&&p.id===restartPlacement.takerId&&duelBallGap<1.65?'ball':keeperDuel?'keeper-ball':
      ((pacedCarry(p.id)?.cycle?.rearRecovery===true||
        pacedCarry(p.id)?.cycle?.faceBall===true||
+       opposedCarryMotion[p.id]?.faceBall===true||
        pacedCarry(p.id)?.cycle?.turnContactHandoff===true)&&duelBallGap>.12||
        faceIncomingGroundBall||turnAway||faceDuelBall)?'ball':firstTimeStrikers.has(p.id)?'hold':'velocity';
     const wantedFacing=advanceContextPlayerOrientation(p,faceIncomingGroundBall&&receivingFacing.direction?

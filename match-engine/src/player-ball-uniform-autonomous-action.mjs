@@ -40,6 +40,8 @@ export const CROSS_LANE_MIN_CLEARANCE_M=1.4;
 export const SHOT_MAX_RANGE_M=NATIVE_GROUND_SHOT_MAX_RANGE_M;
 export const SHOT_HALF_GOAL_AIM_Y_M=3.1;
 const IMMEDIATE_PRESSURE_M=3.0;
+// Closer than this an opponent can reach the ball before it is under control.
+const CLEARANCE_PRESSURE_M=1.5;
 export const BASIC_KEEPER_SAVE_VERSION='actions-b02-authentic-keeper-foot-parry-v1';
 // No catch, gloves or airborne body simulated yet: one native shoe parry
 // of an ACTUAL incoming ball is an attempt, never an official save.
@@ -55,11 +57,14 @@ export function eligibleLiveKeeperSave(player,ballPosition,ballVelocity,attackPo
 // A current canonical Carry intent is not limited to an arbitrary attacking
 // zone. Shot/pass ranking still decides among the permitted affordances;
 // the executor still requires exclusive real contact and its existing cap.
-export function nativeCarryActionGeometry({ball,velocity,attack,collective=false,liveRanking=false,movement=null,shotAllowed=true,playerId,tick}={}){
+export function nativeCarryActionGeometry({ball,velocity,attack,collective=false,liveRanking=false,movement=null,shotAllowed=true,playerId,tick,nearestOpponentM=0}={}){
  if(![ball?.x,ball?.y,velocity?.x,velocity?.y].every(Number.isFinite)||Math.hypot(velocity.x,velocity.y)>8)return false;
  const current=liveRanking&&movement?.id===playerId&&movement.tick===tick&&
   movement.kind==='carry-ball'&&movement.originalCanonicalMover===true&&movement.readOnly===true;
- if(current||liveRanking&&!shotAllowed)
+ // Outside the attacking zone too, a player with room keeps the ball at his
+ // feet; only an opponent already on top of him justifies a hurried clearance.
+ const unhurried=liveRanking&&nearestOpponentM>=CLEARANCE_PRESSURE_M;
+ if(current||unhurried||liveRanking&&!shotAllowed)
   return Math.abs(ball.x)<=52.61&&Math.abs(ball.y)<=34.11;
  return Math.abs(ball.y)<=20&&(collective||attack*ball.x>=-30)&&
   attack*ball.x<=45&&Math.abs(52.5*attack-ball.x)>5;
@@ -546,7 +551,9 @@ export function selectUniformAutonomousContactAction({
    chooseRecipient(player,ballPosition,actors,attackPolarity,{requiredRecipientId}):null;
   const movement=playerFrame.smallSidedMovementDecisions?.find(d=>d.id===id&&d.tick===tick);
   const carryGeometryPossible=contextualAttacker&&permits('carry')&&allowPhysicalCarry&&
-   nativeCarryActionGeometry({ball:ballPosition,velocity:ballVelocity,attack,collective,liveRanking,movement,shotAllowed:permits('shot'),playerId:id,tick});
+   nativeCarryActionGeometry({ball:ballPosition,velocity:ballVelocity,attack,collective,liveRanking,movement,shotAllowed:permits('shot'),playerId:id,tick,
+    // Historical diagnostic sessions keep their recorded choices.
+    ...(modernLive?{nearestOpponentM}:{})});
   const currentCarryIntent=movement?.kind==='carry-ball'&&movement.originalCanonicalMover===true&&
    movement.readOnly===true?movement.carryIntent??null:null;
   const nativeCarryProposal=()=>planNativeCarryTouch({attacker:player,attackingSide:player.team,
