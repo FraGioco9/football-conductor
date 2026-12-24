@@ -1,15 +1,106 @@
 # Football Conductor — agent policy
 
-These rules apply to any AI agent working in this repository. They are **boundaries, not execution authorization**. Read `CLAUDE.md` for project context, tech stack, commands and working conventions.
+These rules apply to any AI agent working in this repository. They are **boundaries, not execution authorization**. This is the single source for every shared rule; tool-specific files such as `CLAUDE.md` only add what concerns that tool.
+
+## What is this
+
+An online football management game where players handle both the presidential and managerial side of running a club. Alternative football universe with real countries, fictional clubs and divisions. Season 0, not yet playable. Solo project; the owner has limited coding experience — keep explanations simple, show next steps clearly, and avoid unnecessary jargon.
+
+## Tech stack
+
+- **Frontend:** static HTML generated from `templates/app-page.html` by Node.js generators (`tools/generate-app-pages.mjs`, `tools/generate-club-pages.mjs`, `tools/render-competition-page.mjs`). Vanilla JS, custom CSS — no frameworks.
+- **Backend:** Cloudflare Worker + D1 (SQLite). Source in `backend/src/`.
+- **i18n:** inline translation objects in JS files, keyed by `data-app-i18n` attributes. Five languages: EN (default), DE, ES, FR, IT.
+- **Themes:** dark/light via CSS, toggled in settings.
+- **Hosting:** Vercel (frontend), Cloudflare (Worker/D1).
+- **Publishing:** by the owner's choice, Vercel does **not** publish the site automatically when a PR is merged into `main`. Merging and publishing are separate steps: publishing always needs explicit owner approval. Authorizing a merge never authorizes publishing.
+
+## Essential commands (Node.js 22)
+
+```bash
+npm --prefix backend ci                        # install backend deps
+node tools/dev.mjs                             # local Worker + shared remote DEV D1
+node tools/dev.mjs --local                     # fully isolated local Worker/D1
+node tools/generate-app-pages.mjs --check      # read-only generation consistency check
+npm --prefix backend run typecheck             # TypeScript check
+npm --prefix backend run test:contracts        # backend contract tests
+node tools/ci-discovery.mjs                    # CI discovery
+```
+
+## Key source files
+
+| Area | Files |
+|------|-------|
+| Page template + generators | `templates/app-page.html`, `tools/generate-*.mjs`, `tools/render-competition-page.mjs` |
+| Registries (routes, rules, sport) | `assets/routes-registry.js`, `assets/sporting-contract.js`, `assets/rules-registry.js` |
+| Core CSS | `assets/app.css`, `assets/landing.css` |
+| Core JS | `assets/app.js`, `assets/landing.js` |
+| Backend API | `backend/src/index.ts`, `backend/src/http-player.ts`, `backend/src/http-admin.ts` |
+| D1 persistence + migrations | `backend/src/world-repository.ts`, `backend/migrations/` |
+| Match Engine (DEV-only lab) | `match-engine/src/`, `match-engine/README.md` |
+| World data | `data/clubs.json`, `data/divisions-registry.csv` |
+| Competition/club page JS | `assets/competition-page.js`, `assets/club-page.js` |
+
+## World facts (do not invent)
+
+- 8 countries, 16 domestic divisions (2 per country), 320 club identities.
+- 2 international cups (Sovereign Cup, Federation Cup), 56 sporting days.
+- Season 0 is unstarted. D1 is the source of truth for verified world state.
+- **The world is unique and shared** — there are no save files, multiple careers or parallel universes. Every player shares the same persistent world.
+- Canonical sporting data comes from registries and D1 — never fabricate results, scores or historical data.
+
+## Working rules
+
+1. **Never hand-edit generated HTML or manifests.** Always use the generators.
+2. **Visual consistency is mandatory.** New pages must reuse existing UI components (dropdowns, tooltips, skeletons, buttons, layout patterns). Reference competition and club detail pages as the style model.
+3. **DRY code.** Generalize logic to avoid repetition; extract shared utilities rather than copy-pasting.
+4. **Plan first.** Always propose a plan and wait for approval before implementing.
+5. **Language:** GitHub (commits, PRs, code comments) in English. Chat in Italian.
+6. **Keep it simple.** The owner is not a developer — summaries over technical deep-dives, always show the next step.
+7. **Economy calibration:** see [issue #1068](https://github.com/FraGioco9/football-conductor/issues/1068) for current parameters and decisions.
+8. **Keep docs current:** when a PR changes a rule or behavior described in `docs/`, update that page in the same PR. One page per topic, listed in `docs/README.md`: edit the existing page instead of adding a new file, and keep progress and status in issues.
 
 ## Working agreement
 
 1. Start from **current `main`**, check existing PRs/issues, and read acceptance criteria before editing.
 2. Work only within a separately authorized issue or task. An issue's existence, a label or an AI-authored comment does **not** grant permission to implement, merge, deploy or spend money.
-3. One task branch, grouped commits, as few PRs as practical. Prepare a **Draft** PR in **English** with issue link, changes, evidence and risks. Follow the title and body rules in `CLAUDE.md`, and keep issue and PR bodies short and up to date after every significant step.
+3. One task branch, grouped commits, as few PRs as practical. Prepare a **Draft** PR in **English** with issue link, changes, evidence and risks. Follow the title and body rules below, and keep issue and PR bodies short and up to date after every significant step.
 4. Reuse existing UI components (dropdowns, tooltips, skeletons, design tokens). Do not change unrelated designs, public APIs, persistent IDs or schema.
 5. Report check results truthfully as PASS/FAIL/PENDING/UNKNOWN. Do not duplicate or manually re-dispatch existing CI.
 6. If blocked, stop, document the blocker, and leave the PR in Draft.
+
+## Branch naming
+
+Format: `type/issue-short-description` — English, lowercase, hyphens, 2-5 descriptive words. Omit the number when there is no issue.
+
+- `feat` new functionality · `fix` bug fix · `refactor` same behavior, cleaner code · `perf` speed
+- `assets` crests, photos, images · `ci` automated checks and tests · `docs` documentation · `chore` other maintenance
+
+Examples: `fix/1147-tied-records`, `ci/842-impact-planner`, `docs/branch-naming`.
+
+- **One branch per task.** Do not reuse a branch for unrelated work.
+- Do not rename or delete existing branches because of this rule.
+
+## Issue and PR titles
+
+English, short, no trailing period. Existing titles are not renamed.
+
+| | Format | Example |
+|---|---|---|
+| Issue | `AREA-NN — Short summary` | `KITS-05 — Show club kits on the club home page` |
+| PR | `type(issue): short summary` | `fix(1119): serve archived player photos` |
+| PR without issue | `type: short summary` | `docs: add title conventions` |
+
+- **Issue:** reuse an existing area when one fits, with its next free number (check open and closed issues).
+- **PR:** use the same types as branch names. The PR title becomes the commit title on `main`.
+- **No status in titles** (`[HOLD]`, `[Draft]`): use GitHub's Draft state for PRs and the body for issues.
+
+## Issue and PR bodies
+
+- **Keep them short and simple:** what, why, current status. No long logs or technical deep-dives; link to them instead.
+- **Every issue has a checklist** (`- [ ]` / `- [x]`) that tracks progress, one line per step.
+- **Update the body after every significant step** (scope change, completed step, blocker, new decision), in the issue, the PR or both. Edit the existing text so it always shows the current state; do not append a history.
+- Tick an item only when it is really done.
 
 ## Merging — when the owner authorizes it
 
@@ -18,11 +109,19 @@ An explicit owner instruction in chat to merge a specific PR authorizes these st
 1. Update the PR body, then mark the PR ready for review. This starts the full pre-merge gate.
 2. Enable **auto-merge (squash)**. GitHub merges only once **CI Result** passes. Never bypass or weaken a check.
 3. If `main` moves ahead, update the PR branch, otherwise the merge stays blocked.
-4. After the merge, update the issue checklist and the roadmap (#681).
+4. After the merge, update the issue checklist and the roadmap (see **Roadmap** below).
 
 - The authorization covers closing the issues the PR lists with `Closes #N` and the automatic deletion of its branch.
 - Fixes needed to pass CI within the same scope are covered. If the scope changes, disable auto-merge and ask again.
 - It never covers deploys, publication or remote D1 migrations: those need a separate approval.
+
+## Roadmap
+
+[Issue #681](https://github.com/FraGioco9/football-conductor/issues/681) is the only roadmap. It lists issues by priority, one line each; details stay in the issues.
+
+- **When an issue listed there is resolved, update the roadmap right away:** tick it, move it to **Done** if it is a main milestone (otherwise remove the line), remove "after #N" notes that no longer apply, and refresh the date.
+- Do not list single PRs. Use GitHub checklists (`- [ ]` / `- [x]`), no tables for status.
+- Adding items or changing priorities (**Now**, **Next**) needs the owner's approval. **Now** holds three items at most.
 
 ## Hard stops — owner approval required
 

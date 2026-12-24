@@ -1,7 +1,7 @@
 <!--
 Title: type(issue): short summary — e.g. fix(1119): serve archived player photos
 English, short and simple. Update this body after every significant step.
-Rules: CLAUDE.md (titles, bodies) and AGENTS.md (merging, hard stops).
+Rules: AGENTS.md (titles, bodies, merging, hard stops).
 -->
 
 ## Summary
