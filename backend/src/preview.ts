@@ -18,6 +18,16 @@ function eligibleMissingDocument(request:Request,url:URL,file:string){
  return !accept||accept.includes('text/html')||accept.includes('*/*');
 }
 const appOrigin='https://app.preview.footballconductor.com', siteOrigin='https://preview.footballconductor.com';
+// Approved photos are never packaged: their public path is answered from the
+// private archive by the same API route the local site uses.
+const portraitPath=/^\/assets\/players\/portraits\/([1-9][0-9]{0,8})\.webp$/;
+async function archivedPortrait(request:Request,url:URL,env:PreviewEnv,playerId:string):Promise<Response>{
+ const known=request.headers.get('If-None-Match');
+ // Cookies and authorization stay out of this public read.
+ const response=await api.fetch(new Request(new URL('/api/players/'+playerId+'/portrait.webp',url.origin),
+  {headers:known?{'If-None-Match':known}:{}}),env);
+ return request.method==='HEAD'?new Response(null,response):response;
+}
 const publicDocument=(path:string)=>['/','/index.html','/guide','/guide/','/guide/index.html'].includes(path);
 const publicAsset=(path:string)=>path.startsWith('/assets/')||['/favicon.svg','/favicon.ico','/robots.txt'].includes(path);
 const error=(status:number,code:string)=>new Response(JSON.stringify({error:{code}}),{status,headers:{...privateHeaders,'Content-Type':'application/json; charset=utf-8'}});
@@ -74,6 +84,8 @@ export default {
    const suffix=lang&&['en','de','es','fr','it'].includes(lang)?'?lang='+lang:'';
    return new Response(null,{status:302,headers:{...privateHeaders,Location:(landing?siteOrigin+'/guide':appOrigin+'/dashboard')+suffix}});
   }
+  const portrait=site?null:portraitPath.exec(url.pathname);
+  if(portrait)return archivedPortrait(request,url,env,portrait[1]!);
   const target=route(url);
   if(target.retired&&!eligibleMissingDocument(request,url,target.file!))return error(404,'not_found');
   if(target.redirect)return new Response(null,{status:308,headers:{...privateHeaders,Location:target.redirect}});

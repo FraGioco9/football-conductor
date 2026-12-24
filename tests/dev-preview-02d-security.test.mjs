@@ -120,6 +120,7 @@ test("02D: downloaded canonical Cloudflare Preview package fails closed on tampe
    no_bundle:true,workers_dev:false,preview_urls:false,vars:{PLAYER_MODE:"preview",PLAYER_ORIGIN:origin,
     PLAYER_TRUSTED_SOURCE:"cloudflare",PREVIEW_SOURCE_SHA:sha},
    d1_databases:[{binding:"DB",database_name:"football-conductor-dev",database_id:db}],
+   r2_buckets:[{binding:"PORTRAITS",bucket_name:"fc-player-portraits-dev",jurisdiction:"eu"}],
    assets:{directory:"./assets",binding:"ASSETS",run_worker_first:true}};
   sources["wrangler.json"]=JSON.stringify(config);
   for(const [path,data] of Object.entries(sources))writeFileSync(join(target,path),data);
@@ -159,6 +160,16 @@ test("02D: downloaded canonical Cloudflare Preview package fails closed on tampe
   attempt(({target,manifest,config,save})=>{
    config.d1_databases[0][field]=field==="database_id"?"6a6c7803-56d3-4e7f-bd01-752d06a32341":"football-architect-dev";
    if(field==="database_id")manifest.target.databaseId="6a6c7803-56d3-4e7f-bd01-752d06a32341";
+   const data=JSON.stringify(config);
+   writeFileSync(join(target,"wrangler.json"),data);
+   Object.assign(manifest.files.find(f=>f.path==="wrangler.json"),{sha256:hash(data),bytes:Buffer.byteLength(data)});
+   save();
+  },false);
+ }
+ // A correctly hashed package with a missing or different photo archive must fail closed.
+ for(const change of [c=>{delete c.r2_buckets;},c=>{c.r2_buckets[0].bucket_name="other-bucket";},c=>{delete c.r2_buckets[0].jurisdiction;}]){
+  attempt(({target,manifest,config,save})=>{
+   change(config);
    const data=JSON.stringify(config);
    writeFileSync(join(target,"wrangler.json"),data);
    Object.assign(manifest.files.find(f=>f.path==="wrangler.json"),{sha256:hash(data),bytes:Buffer.byteLength(data)});

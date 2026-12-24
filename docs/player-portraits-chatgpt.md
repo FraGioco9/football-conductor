@@ -40,7 +40,7 @@ Admin → Players refuses a new request while a photo of that player waits in Ph
 ## Public assets and first paint
 
 - `assets/player-detail.js` constructs the canonical portrait URL only for a loaded, confirmed numeric player ID, **never** for protected Admin draft preview.
-- Photos keep the address `/assets/players/portraits/<id>.webp`, but it is answered by the server from the archive, and only for an approved player. `tools/publication-guard.mjs` refuses any photo file, PNG, QA export or per-player SQL in the public package.
+- Photos keep the address `/assets/players/portraits/<id>.webp`, but it is answered by the server from the archive, and only for an approved player. The hosted DEV package connects the same private archive (`PORTRAITS`); it only reads photos there, because the key needed to request or approve one stays on the owner's PC. `tools/publication-guard.mjs` refuses any photo file, PNG, QA export or per-player SQL in the public package.
 - Image/error handlers keep the portrait and fallback mutually exclusive; layout dimensions remain reserved during loading. The public package is checked against the source files by the publication guard.
 
 ## V4.2 — only supported portrait workflow (rollout staged)
