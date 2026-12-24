@@ -385,6 +385,7 @@
       if(version===lookup){
        more.disabled=false;
        more.textContent=tr().photoMore;
+       if(!menu.hidden)menu.dispatchEvent(new win.CustomEvent('fc:dropdown-resize',{bubbles:true}));
       }
      }
     }

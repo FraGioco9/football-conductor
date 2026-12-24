@@ -114,6 +114,7 @@ test('Photo picker loads the next page once at the bottom, shows progress and ke
  const browser=await chromium.launch();
  try{
   const {page,input}=await open(browser,['admin.access','admin.world.read','admin.world.write']);
+  await page.addScriptTag({path:'assets/sidebar-evolution.js'});
   const offsets=[],initial=Promise.withResolvers(),pending=Promise.withResolvers();
   await page.route('**/api/players?*',async route=>{
    const offset=Number(new URL(route.request().url()).searchParams.get('offset'));
@@ -137,7 +138,13 @@ test('Photo picker loads the next page once at the bottom, shows progress and ke
   await assertTextOnly();
   const firstStyle=await loadingStyle();
   assert.equal(firstStyle[0],'center');
+  await input.locator('.language-menu[data-menu-placement]').waitFor({timeout:3000});
+  const height=()=>menu.evaluate(el=>el.offsetHeight);
+  const loadingHeight=await height();
+  assert.equal(loadingHeight,200);
   initial.resolve();
+  await page.waitForFunction(()=>document.querySelector('[data-players-dropdown="photos"] .language-menu').offsetHeight>200,null,{timeout:4000});
+  assert(await height()<=420);
   await input.getByRole('option',{name:'Test Player #1',exact:true}).click();
   assert.equal(await more.textContent(),'Load more');
   await assertTextOnly();
@@ -153,5 +160,11 @@ test('Photo picker loads the next page once at the bottom, shows progress and ke
   assert(await more.isHidden());
   assert.equal(await menu.locator('[aria-selected=true]').textContent(),'Test Player #1');
   assert(await menu.evaluate(el=>el.scrollTop>0));
+  await page.setViewportSize({width:390,height:640});
+  await input.getByRole('combobox').scrollIntoViewIfNeeded();
+  await menu.getByRole('searchbox').fill('#2301');
+  await menu.getByRole('option',{name:'Marco Rossi #2301'}).waitFor({timeout:4000});
+  await page.waitForFunction(()=>document.querySelector('[data-players-dropdown="photos"] .language-menu').offsetHeight===200,null,{timeout:4000});
+  assert(await menu.evaluate(el=>el.getBoundingClientRect().top>=0&&el.getBoundingClientRect().bottom<=innerHeight));
  }finally{await browser.close();}
 });
