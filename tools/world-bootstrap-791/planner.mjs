@@ -83,10 +83,10 @@ export function manifestDigest(manifest){return createHash('sha256').update(JSON
 // Keep generic contract policy and all other demographic inputs unchanged.
 export const REFERENCE_PROFILE_VERSION="opening-demography-draft-v3";
 
-export function approvedReferenceProfile(){
+export function approvedReferenceProfile(rosterOverride){
  const entryWeights=[30,35,20,15];
  const retirementHazards=Array.from({length:24},(_,i)=>({33:.02,34:.05,35:.12,36:.25,37:.45,38:.70,39:.90,40:1}[i+17]??0));
- const roster={GK:3,RB:2,CB:4,LB:2,RWB:1,LWB:1,DM:2,CM:3,AM:1,RM:1,LM:1,RW:1,LW:1,ST:2};
+ const roster=rosterOverride??{GK:3,RB:2,CB:4,LB:2,RWB:1,LWB:1,DM:2,CM:3,AM:1,RM:1,LM:1,RW:1,LW:1,ST:2};
  const agePolicies=[
   {minAge:16,maxAge:19,d1Mean:61,d2Mean:61,sigma:7,termWeights:[0,50,50]},
   {minAge:20,maxAge:23,d1Mean:65,d2Mean:61,sigma:7,termWeights:[0,60,40]},
@@ -95,8 +95,10 @@ export function approvedReferenceProfile(){
   {minAge:33,maxAge:35,d1Mean:68,d2Mean:64,sigma:7,termWeights:[0,95,5]},
   {minAge:36,maxAge:39,d1Mean:68,d2Mean:64,sigma:7,termWeights:[0,100,0]}
  ];
- const equilibrium=stationaryAgeQuotas(6400,entryWeights,retirementHazards);
- return {profileVersion:REFERENCE_PROFILE_VERSION,activeClubs:256,playersPerClub:25,entryWeights,retirementHazards,roster,agePolicies,localPercent:65,...equilibrium};
+ const playersPerClub=Object.values(roster).reduce((a,b)=>a+b,0);
+ requireThat(int(playersPerClub,14,25),"opening roster exceeds persistence capacity");
+ const equilibrium=stationaryAgeQuotas(256*playersPerClub,entryWeights,retirementHazards);
+ return {profileVersion:REFERENCE_PROFILE_VERSION,activeClubs:256,playersPerClub,entryWeights,retirementHazards,roster,agePolicies,localPercent:65,...equilibrium};
 }
 
 // Approved 50/50 foreign pool probability: 7*6 = 42*1 after excluding home.
@@ -106,10 +108,10 @@ export function approvedForeignWeights(){
  return COUNTRIES.map(c=>({code:c.code,weight:playable.has(c.code)?6:1})).sort((a,b)=>order(a.code,b.code));
 }
 // Explicit opt-in to the reviewed reference. Generic planner remains configurable.
-export function planApprovedReference({seed,versions,clubs,foreignWeights}){
+export function planApprovedReference({seed,versions,clubs,foreignWeights,roster}){
  requireThat(Array.isArray(clubs)&&clubs.filter(c=>c?.active===true&&c.division===1).length===128&&clubs.filter(c=>c?.active===true&&c.division===2).length===128,"reference needs 128 active clubs per division");
  requireThat(versions?.policy===REFERENCE_PROFILE_VERSION,"reference policy version mismatch");
- const p=approvedReferenceProfile(),weights=approvedForeignWeights();
+ const p=approvedReferenceProfile(roster),weights=approvedForeignWeights();
  requireThat(clubs.every(c=>c&&["BRA","GER","ENG","ESP","FRA","ITA","NED","POR"].includes(c.nationality)),"unsupported reference club nationality");
  if(foreignWeights!==undefined)requireThat(Array.isArray(foreignWeights)&&JSON.stringify(foreignWeights.slice().sort((a,b)=>order(a.code,b.code)).map(x=>({code:x.code,weight:x.weight})))===JSON.stringify(weights),"reference foreign weights mismatch");
  return planOpeningPopulation({seed,versions,clubs,foreignWeights:weights,roster:p.roster,ageCounts:p.ageCounts,agePolicies:p.agePolicies,localPercent:p.localPercent});
@@ -205,7 +207,7 @@ export function fitOpeningYouthSlots(manifest,inventory){
 /** E1: reserve retained players before allocating any remaining age/nationality slots. */
 export function reserveRetainedFirst(base,inventory){
  const {clubs,config,seed}=base,slots=base.slots.map(s=>({...s,age:null,primaryNationality:null,intendedTermSeasons:null}));
- requireThat(slots.length===6400&&inventory.complete===true&&inventory.worldGeneration===base.versions.worldGeneration&&inventory.worldRevision===base.versions.worldRevision,"stale retained inventory");
+ requireThat(slots.length>0&&inventory.complete===true&&inventory.worldGeneration===base.versions.worldGeneration&&inventory.worldRevision===base.versions.worldRevision,"stale retained inventory");
  const home=new Map(clubs.map(c=>[c.key,c.nationality])),left=new Map(config.ageCounts.map(x=>[x.age,x.count])),used=new Map(),ids=new Set(),reserved=[];
  const players=inventory.players.slice(),demand=new Map();
  for(const p of players){const k=p.primaryNationality+":"+p.primaryPosition;demand.set(k,(demand.get(k)??0)+1)}
@@ -220,12 +222,12 @@ export function reserveRetainedFirst(base,inventory){
  const ages=shuffle([...left].flatMap(([age,n])=>Array(n).fill(age)),stream("ages"));
  requireThat(remaining.length===ages.length,"age quota mismatch");
  shuffle(remaining,stream("age-slots")).forEach((s,i)=>s.age=ages[i]);
- const playable=new Set(clubs.map(c=>c.nationality)),local=4160-reserved.length;
+ const playable=new Set(clubs.map(c=>c.nationality)),localTotal=apportion(slots.length,[config.localPercent,100-config.localPercent])[0],local=localTotal-reserved.length,otherPlayable=apportion(slots.length-localTotal,[1,1])[0];
  requireThat(local>=0,"domestic quota exhausted");
  shuffle(remaining,stream("nationality")).forEach((s,i)=>{
   const nation=home.get(s.clubKey);
   if(i<local){s.primaryNationality=nation;return}
-  const choices=config.foreignWeights.filter(x=>x.code!==nation&&playable.has(x.code)===(i<local+1120));
+  const choices=config.foreignWeights.filter(x=>x.code!==nation&&playable.has(x.code)===(i<local+otherPlayable));
   let draw=stream("foreign",s.slotKey)()*choices.reduce((a,b)=>a+b.weight,0);
   for(const c of choices){draw-=c.weight;if(draw<0){s.primaryNationality=c.code;break}}
   requireThat(!!s.primaryNationality,"foreign selection failed");

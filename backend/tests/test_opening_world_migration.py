@@ -51,6 +51,41 @@ class OpeningWorldMigrationTest(unittest.TestCase):
                 finally:
                     db.close()
 
+    def test_flexible_root_and_legacy_fail_closed(self):
+        for schema,size,accepted in [('opening-persistence-v3',23,True),('opening-persistence-v2',23,False),
+                                     ('opening-persistence-v3',25,False),('opening-persistence-v3',0,False)]:
+            with self.subTest(schema=schema,size=size):
+                db=sqlite3.connect(':memory:')
+                try:
+                    db.execute('PRAGMA foreign_keys=ON')
+                    for path in sorted(MIGRATIONS.glob('*.sql')):
+                        db.executescript(path.read_text(encoding='utf-8'))
+                    generation=db.execute('SELECT generation FROM world_state WHERE id=1').fetchone()[0]
+                    root='a'*64
+                    body={'schema':schema,'runKey':root,'worldGeneration':generation,'worldRevision':0,
+                          'slotCount':256*size,'batchSize':size,'initialHighWater':0,
+                          'batchIntentHashes':['b'*64]*256,'contractClubs':['club-'+str(i) for i in range(256)],
+                          'contractTerms':[1]*(256*size),'baseline':[]}
+                    def insert():
+                        db.execute('INSERT INTO opening_world_runs VALUES(?,?,-1,?,0,0,?,NULL,1)',(root,generation,root,json.dumps(body)))
+                    if not accepted:
+                        with self.assertRaisesRegex(sqlite3.IntegrityError,'invalid opening root'):
+                            insert()
+                        continue
+                    body['slotCount']+=1
+                    with self.assertRaisesRegex(sqlite3.IntegrityError,'invalid opening root'):
+                        insert()
+                    body['slotCount']-=1
+                    insert()
+                    with self.assertRaises(sqlite3.IntegrityError):
+                        db.execute('DELETE FROM opening_world_runs')
+                    with self.assertRaisesRegex(sqlite3.IntegrityError,'opening publication incomplete'):
+                        db.execute('INSERT INTO opening_world_runs VALUES(?,?,256,?,0,0,?,NULL,1)',(root,generation,'c'*64,json.dumps({'schema':'opening-publication-v1','runKey':root})))
+                    self.assertEqual(db.execute('SELECT COUNT(*) FROM opening_world_staging').fetchone()[0],1)
+                    self.assertEqual(db.execute('PRAGMA foreign_key_check').fetchall(),[])
+                finally:
+                    db.close()
+
     def test_upgrade_preserves_existing_player_and_sporting_generation(self):
         files=sorted(MIGRATIONS.glob('*.sql'))
         prefix=[p for p in files if int(p.name[:4])<=41]
