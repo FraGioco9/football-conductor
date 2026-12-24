@@ -53,7 +53,7 @@ test('CLUB-ROSTER-01 keeps all current players, across five locales and five sub
  const players=Array.from({length:65},(_,i)=>({
   id:i+1,display_name:i===0?'<Private & Name>':'Player '+(i+1),
   nationality:'ITA',age:17,primary_position:'CM',secondary_positions:['DM'],
-  height_cm:180,preferred_foot:'left',attributes:attrs
+  height_cm:180,preferred_foot:i===0?'both':'left',attributes:attrs
  }));
  const snapshot={source:'ready',clubKey:'IT-1',count:65,players};
  const locales=['en','de','es','fr','it'];
@@ -66,6 +66,8 @@ test('CLUB-ROSTER-01 keeps all current players, across five locales and five sub
   assert.match(html,/href="\/players\/1"/);
   assert.match(html,/href="\/players\/65"/);
   assert.match(html,/&lt;Private &amp; Name&gt;/);
+  const both={en:'Ambidextrous',de:'Beidfüßig',es:'Ambidiestro',fr:'Ambidextre',it:'Ambidestro'};
+  assert.ok(html.includes('<td>180 cm</td><td>'+both[language]+'</td>'),language);
   assert.match(html,/CM, DM/);
   assert.match(html,/href="\/clubs\/it\/1\/roster\?view=info"/);
   assert.match(html,/href="\/clubs\/it\/1\/roster\?view=attributes&amp;group=technical"/);
@@ -413,7 +415,7 @@ test('#763 Roster Overview preserves identity and Age tracks and distributes sur
  assert.match(css,/--app-players-flag-width:32px;--app-players-name-width:128px;--app-players-positions-width:112px/);
  assert.match(css,/--app-players-flag-width:30px;--app-players-name-width:120px;--app-players-positions-width:104px/);
  assert.doesNotMatch(tail,/--app-players-agent-width/);
- const cases=[{identity:[54,248,200],fields:[78,96,90,196],widths:[962,1108,1172,1280,1600]},{identity:[32,128,112],fields:[62,76,74,172],widths:[656,720,780,800]},{identity:[30,120,104],fields:[60,72,70,172],widths:[628,680,752,772]}];
+ const cases=[{identity:[54,248,200],fields:[78,96,136,196],widths:[962,1108,1172,1280,1600]},{identity:[32,128,112],fields:[62,76,120,172],widths:[656,720,780,800]},{identity:[30,120,104],fields:[60,72,118,172],widths:[628,680,752,772]}];
  for(const {identity,fields,widths:tableWidths} of cases){
   const min=[...identity,...fields].reduce((a,b)=>a+b,0);
   for(const total of tableWidths){
@@ -435,7 +437,7 @@ test('Contracts internal roster mode exposes only public signed salary and expir
  assert.deepEqual(Array.from(model.rosterSortKeys('contracts')),['nationality','name','positions','age','expiresSeason','currentSeasonalSalaryCc']);
  const q=model.rosterViewQuery('?view=stats&competition=domestic&sort=goals&order=desc','contracts');
  assert.equal(q.toString(),'view=contracts&sort=goals&order=desc&sortCompetition=domestic');
- const row={id:1,display_name:'Example Player',nationality:'ITA',primary_position:'GK',secondary_positions:[],age:21,contract:{expiresSeason:2,currentSeasonalSalaryCc:125,representation:{kind:'human',username:'Agent01'}}};
+ const row={id:1,display_name:'Example Player',nationality:'ITA',primary_position:'GK',secondary_positions:[],age:21,contract:{expiresSeason:2,currentSeasonalSalaryCc:125}};
  const html=model.renderRoster('IT-1','en',model.copies.en,{source:'ready',clubKey:'IT-1',count:1,players:[row]},'?view=contracts');
  assert.match(html,/data-roster-mode="contracts"/);assert.match(html,/Season 2/);assert.match(html,/125 \$CC/);assert.doesNotMatch(html,/Agent01|club-roster-agent/);
  assert.match(html,/class="club-roster-player-link" href="\/players\/1"/);
@@ -570,7 +572,7 @@ test('TABLE-SORT-STATE-02 cold hidden sort waits for its source and reuses both 
  await new Promise(resolve=>setImmediate(resolve));
  assert.equal(controller.snapshot().source,'loading','never paint the destination in the wrong order');
  assert.equal(paints,0);
- deliver(contracts,players.map((p,i)=>({...p,contract:{expiresSeason:2,currentSeasonalSalaryCc:[300,100,200][i],representation:{kind:'ai',username:null}}})));
+ deliver(contracts,players.map((p,i)=>({...p,contract:{expiresSeason:2,currentSeasonalSalaryCc:[300,100,200][i]}})));
  await new Promise(resolve=>setImmediate(resolve));
  assert.equal(controller.snapshot().players,players,'only destination projection is published');
  assert.deepEqual(controller.order(),[1,3,2]);
@@ -611,7 +613,7 @@ test('TABLE-SORT-STATE-02 source failures do not expose falsely sorted data and 
  controller.refresh(false);
  assert.equal(controller.snapshot().source,'ready');
  const ready=controller.snapshot();
- deliver(contracts,[{...player,contract:{expiresSeason:2,currentSeasonalSalaryCc:100,representation:{kind:'ai',username:null}}}]);
+ deliver(contracts,[{...player,contract:{expiresSeason:2,currentSeasonalSalaryCc:100}}]);
  await new Promise(resolve=>setImmediate(resolve));
  assert.equal(controller.snapshot(),ready,'offscreen source completion cannot repaint the current projection');
  assert.equal(controller.order(),null);
@@ -631,7 +633,7 @@ test('TABLE-SORT-STATE-02 every Attributes transition derives the same order fro
   reads.push(url);
   const stats=url.includes('/stats'),contracts=url.includes('/contracts');
   const rows=players.map((p,i)=>stats?{id:p.id,display_name:p.display_name,nationality:p.nationality,primary_position:p.primary_position,stats:metrics([5,3,2][i]),competitionStats:{'IT-1':metrics([1,3,2][i])}}:
-   contracts?{id:p.id,display_name:p.display_name,nationality:p.nationality,primary_position:p.primary_position,age:p.age,contract:{expiresSeason:2,currentSeasonalSalaryCc:[300,100,200][i],representation:{kind:'ai',username:null}}}:p);
+   contracts?{id:p.id,display_name:p.display_name,nationality:p.nationality,primary_position:p.primary_position,age:p.age,contract:{expiresSeason:2,currentSeasonalSalaryCc:[300,100,200][i]}}:p);
   return {ok:true,json:async()=>({ccDenomination:'cc-denomination-v2',clubKey:'IT-1',count:3,players:rows,...(stats?{season:1,competitions:['IT-1']}:{})})};
  };
  const controller=new Function('selected','fetch','history','location','window','paintRoster','model',
@@ -657,7 +659,7 @@ test('TABLE-SORT-STATE-02 every Attributes transition derives the same order fro
 test('S0-24: confirmed Season 0 Stats omits only the empty sporting table',async()=>{
  const {default:model}=await import('../assets/club-model.js');
  const zero={appearances:0,starts:0,minutes:0,goals:0,ratedAppearances:0,subAppearances:0,assists:0,cleanSheets:0,yellowCards:0,redCards:0,mvpAwards:0,mvpCoveredAppearances:0,averageRating:null,goalsAssistsPer90:null};
- const player={id:1,display_name:'First Player',nationality:'ITA',primary_position:'ST',secondary_positions:[],stats:zero,competitionStats:{},contract:{expiresSeason:2,currentSeasonalSalaryCc:1000,representation:{kind:'ai',username:null}}};
+ const player={id:1,display_name:'First Player',nationality:'ITA',primary_position:'ST',secondary_positions:[],stats:zero,competitionStats:{},contract:{expiresSeason:2,currentSeasonalSalaryCc:1000}};
  const snapshot={source:'ready',clubKey:'IT-1',count:1,season:0,competitions:[],players:[player]};
  const render=(view='stats',data=snapshot,confirmed=true,lang='en')=>model.renderRoster('IT-1',lang,model.copies[lang],data,'?view='+view,null,confirmed);
  for(const lang of ['en','de','es','fr','it']){

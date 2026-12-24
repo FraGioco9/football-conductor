@@ -47,23 +47,23 @@ it('seals balanced postings, enforces atomic guards, exact retries, route and st
  await expect(postEconomicOperation(db,intent('unauthorized','PAYROLL_AI','club:IT-1','reserve',10),{access:[]},now)).rejects.toMatchObject({code:'economic_authority_required'});
  await expect(postEconomicOperation(db,intent('late-fail','PAYROLL_AI','club:IT-1','reserve',100),{...guards(),effects:[economicAssert(db,'SELECT 1 WHERE 0')]},now)).rejects.toThrow();
  expect(await balance('club:IT-1')).toBe(3000);
- const human=await post(intent('human','PAYROLL_HUMAN','club:IT-1','user:economy-fixture',1000));
+ const credit=await post(intent('credit','ARC_ACQUISITION','reserve','user:economy-fixture',1000));
  expect(await balance('user:economy-fixture')).toBe(1000);
  await post(intent('ai','PAYROLL_AI','club:IT-1','reserve',200));
- expect(await balance('club:IT-1')).toBe(1800);
- const reverse={...intent('reverse','REVERSAL','user:economy-fixture','club:IT-1',1000),reversalOf:human.id};
+ expect(await balance('club:IT-1')).toBe(2800);
+ const reverse={...intent('reverse','REVERSAL','user:economy-fixture','reserve',1000),reversalOf:credit.id};
  await post(reverse);
  await expect(post({...reverse,businessKey:'reverse-again',requestKey:'reverse-again'})).rejects.toThrow();
  expect(await balance('user:economy-fixture')).toBe(0);
  expect(await balance('club:IT-1')).toBe(2800);
  const filtered=async(q:string)=>readAdminEconomyLedger(db,access(),parseEconomyPage(new URLSearchParams(q),'ledger'));
- const reversed=await filtered('purpose=PAYROLL_HUMAN&accountKind=USER_WALLET&reversal=reversed');
+ const reversed=await filtered('purpose=ARC_ACQUISITION&accountKind=USER_WALLET&reversal=reversed');
  expect(reversed.rows).toHaveLength(1);
- expect(reversed.rows[0]).toMatchObject({id:human.id,amountBaseCc:'1000',reversalOf:null});
+ expect(reversed.rows[0]).toMatchObject({id:credit.id,amountBaseCc:'1000',reversalOf:null});
  expect(reversed.rows[0]).not.toHaveProperty('owner_id');
  const reversals=await filtered('reversal=reversal');
- expect(reversals.rows[0]).toMatchObject({reversalOf:human.id,id:reversed.rows[0].reversedBy});
- expect((await filtered('purpose=PAYROLL_HUMAN&reversal=unreversed')).rows).toEqual([]);
+ expect(reversals.rows[0]).toMatchObject({reversalOf:credit.id,id:reversed.rows[0].reversedBy});
+ expect((await filtered('purpose=ARC_ACQUISITION&reversal=unreversed')).rows).toEqual([]);
  const date=new Date(now*1000).toISOString().slice(0,10);
  expect((await filtered('from='+date+'&to='+date+'&purpose=PAYROLL_AI')).rows).toHaveLength(1);
  expect((await filtered('from=2099-01-01')).rows).toEqual([]);
@@ -99,35 +99,23 @@ it('reserves and releases capital atomically; blocks unreserved debits and permi
  expect(await reserveEconomicFunds(db,h,guards(),now)).toMatchObject({remaining_cc:0});
  expect((await readEconomicBalance(db,'reserve',access()))!.reserved_cc).toBe(0);
 });
-it('validates explicit multi-leg settlement and reversal without enabling club ARC sales',async()=>{
+it('rejects retired player-agent postings and extra legs without changing balances',async()=>{
  await db.prepare("INSERT INTO player_accounts(id,email_normalized,password_verifier,email_verified_at,status,created_at,updated_at) VALUES(?,?,?,?,'active',?,?)")
  .bind('economy-seller','economy-seller@example.invalid','fixture',now,now,now).run();
  await provisionWallet(db,'economy-seller',now,access());
- await post(intent('buyer-funds','ARC_ACQUISITION','reserve','user:economy-fixture',1000));
- const trade={...intent('mandate-trade','MANDATE_TRADE','user:economy-fixture','user:economy-seller',1000),
- lines:[line('user:economy-fixture',-1000),line('user:economy-seller',950),line('reserve',50)]};
- const tx=await post(trade);
- expect(await balance('user:economy-seller')).toBe(950);
- await expect(post({...trade,businessKey:'bad-multi',requestKey:'bad-multi',purpose:'CAPITAL_PURCHASE'})).rejects.toThrow();
- await expect(post({...intent('partial-reverse','REVERSAL','user:economy-seller','user:economy-fixture',950),reversalOf:tx.id})).rejects.toThrow();
- await post({...trade,businessKey:'trade-reversal',requestKey:'trade-reversal',purpose:'REVERSAL',reversalOf:tx.id,lines:trade.lines.map(l=>line(l.accountId,-l.amountCc))});
- expect(await balance('user:economy-fixture')).toBe(1000);
- expect(await balance('user:economy-seller')).toBe(0);
-});
-it('separates existing primary mandate receipts from youth and secondary trades, with atomic entitlement guard',async()=>{
- const before=await balance('user:economy-fixture'),reserveBefore=await balance('reserve');
- const purchase=intent('existing-mandate-purchase','PRIMARY_MANDATE_PURCHASE','user:economy-fixture','reserve',100,'synthetic-primary-event');
- await expect(postEconomicOperation(db,purchase,{...guards(),preconditions:[economicAssert(db,'SELECT 1 WHERE 0')]},now)).rejects.toThrow();
- expect(await balance('user:economy-fixture')).toBe(before);
- await expect(postEconomicOperation(db,purchase,{...guards(),effects:[economicAssert(db,'SELECT 1 WHERE 0')]},now)).rejects.toThrow();
- expect(await balance('reserve')).toBe(reserveBefore);
- const receipt=await post(purchase);
- expect((await post(purchase)).id).toBe(receipt.id);
- expect(receipt.purpose).toBe('PRIMARY_MANDATE_PURCHASE');
- expect(await balance('user:economy-fixture')).toBe(before!-100);
- expect(await balance('reserve')).toBe(reserveBefore!+100);
- await expect(post(intent('primary-bad-route','PRIMARY_MANDATE_PURCHASE','club:IT-1','reserve',1))).rejects.toThrow();
- await expect(post(intent('primary-unfunded','PRIMARY_MANDATE_PURCHASE','user:economy-fixture','reserve',before!+1))).rejects.toThrow();
+ const funding=await post(intent('buyer-funds','ARC_ACQUISITION','reserve','user:economy-fixture',1000));
+ const accounts=['user:economy-fixture','user:economy-seller','reserve','club:IT-1'];
+ const balances=()=>Promise.all(accounts.map(balance)),before=await balances();
+ const lines=[line('user:economy-fixture',-1000),line('user:economy-seller',950),line('reserve',50)];
+ for(const retired of [
+  {...intent('retired-trade','MANDATE_TRADE','user:economy-fixture','user:economy-seller',1000),lines},
+  intent('retired-trade-two-legs','MANDATE_TRADE','user:economy-fixture','user:economy-seller',100),
+  intent('retired-primary','PRIMARY_MANDATE_PURCHASE','user:economy-fixture','reserve',100),
+  intent('retired-human-payroll','PAYROLL_HUMAN','club:IT-1','user:economy-fixture',1),
+  {...intent('bad-multi','CAPITAL_PURCHASE','user:economy-fixture','reserve',1000),lines}
+ ])await expect(post(retired)).rejects.toMatchObject({code:'economic_invalid_intent'});
+ await expect(post({...intent('partial-reverse','REVERSAL','user:economy-fixture','reserve',950),reversalOf:funding.id})).rejects.toThrow();
+ expect(await balances()).toEqual(before);
  expect(await reconcileEconomy(db,access())).toMatchObject({ok:true,stockBaseCc:'2400000'});
 });
 

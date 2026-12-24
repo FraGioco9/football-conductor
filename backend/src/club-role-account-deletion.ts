@@ -6,16 +6,12 @@ import {abortUnless} from './atomic-guard.ts';
 import {readWorld} from './world-repository.ts';
 import {hashText} from './auth.ts';
 const rightsSql=`SELECT 1 WHERE NOT EXISTS(SELECT 1 FROM club_license_state WHERE account_id=?)
- AND NOT EXISTS(SELECT 1 FROM club_coach_contracts WHERE coach_id=? AND closed_at IS NULL)
- AND NOT EXISTS(SELECT 1 FROM player_agent_mandates WHERE account_id=? AND end_tick IS NULL)`;
+ AND NOT EXISTS(SELECT 1 FROM club_coach_contracts WHERE coach_id=? AND closed_at IS NULL)`;
 type Offer=[string,string,string,string,number,number,string];
 export async function prepareAccountRoleDeletion(db:Database,accountId:string,now:number){
- const args=[accountId,accountId,accountId];
+ const args=[accountId,accountId];
  if(!Number.isSafeInteger(now)||now<=0)throw new ApiError(409,'account_changed');
  if(!await db.prepare(rightsSql).bind(...args).first())throw new ApiError(409,'account_active_roles');
- // Existing #777 historical FK must not be bypassed by removing immutable mandates.
- if(await db.prepare('SELECT 1 FROM player_agent_mandates WHERE account_id=? LIMIT 1').bind(accountId).first())
-  throw new ApiError(409,'account_mandate_history_unavailable');
  const world=await readWorld(db);
  const pending="status='pending' AND (inviter_id=? OR candidate_id=?)";
  const query=`SELECT COALESCE(json_group_array(json_array(id,club_key,inviter_id,candidate_id,created_at,expires_at,generation)),'[]') AS snapshot
@@ -26,7 +22,6 @@ export async function prepareAccountRoleDeletion(db:Database,accountId:string,no
  // One exact snapshot, one set-based update, immutable terminal events and
  // source-bound notices. Constant statement count even at 256 invitations.
  const guards:Statement[]=[abortUnless(db,rightsSql,args),
- abortUnless(db,'SELECT 1 WHERE NOT EXISTS(SELECT 1 FROM player_agent_mandates WHERE account_id=?)',[accountId]),
  abortUnless(db,'SELECT 1 FROM world_state WHERE id=1 AND generation=? AND revision=? AND season_number=? AND day=? AND phase=?',[world.generation,world.revision,world.seasonNumber,world.day,world.phase]),
  abortUnless(db,'SELECT 1 WHERE ('+query.replace(' AS snapshot','')+')=?',[accountId,accountId,bytes])];
  const effects:Statement[]=[];

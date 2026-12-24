@@ -20,6 +20,7 @@ export const ADMIN_ROUTE_METHODS=Object.freeze({
   "/api/admin/players/preview": "POST",
   "/api/admin/players/draft": "POST",
   "/api/admin/players/commit": "POST",
+  "/api/admin/players/photo": "POST",
   "/api/admin/contracts": "GET",
   "/api/admin/contracts/preview": "POST",
   "/api/admin/contracts/sign": "POST",
@@ -153,6 +154,13 @@ export const API_ROUTE_INVENTORY=Object.freeze([
   {
     "path": "/api/players/:id/contracts",
     "example": "/api/players/42/contracts",
+    "method": "GET",
+    "access": "public",
+    "query": "none"
+  },
+  {
+    "path": "/api/players/:id/portrait.webp",
+    "example": "/api/players/42/portrait.webp",
     "method": "GET",
     "access": "public",
     "query": "none"
@@ -536,6 +544,13 @@ export const API_ROUTE_INVENTORY=Object.freeze([
     "query": "none"
   },
   {
+    "path": "/api/admin/players/photo",
+    "example": "/api/admin/players/photo",
+    "method": "POST",
+    "access": "admin",
+    "query": "none"
+  },
+  {
     "path": "/api/admin/players/preview",
     "example": "/api/admin/players/preview",
     "method": "POST",
@@ -728,6 +743,11 @@ export const API_ROUTE_INVENTORY=Object.freeze([
 export const DEV_ROUTE_EXCEPTIONS=Object.freeze([
   {
     "path": "/api/dev/club-kits",
+    "method": "GET|POST",
+    "policy": "local or verified DEV/Preview bridge; Admin permissions and write CSRF required; never Production or LAN clients"
+  },
+  {
+    "path": "/api/dev/player-photo",
     "method": "GET|POST",
     "policy": "local or verified DEV/Preview bridge; Admin permissions and write CSRF required; never Production or LAN clients"
   },

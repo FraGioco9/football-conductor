@@ -88,7 +88,7 @@ it('prepares real dates only for authorized initial free agents and never signs'
  expect(quote.status).toBe(200);
  expect(quote.data.blockers).toContain('salary_reference_unavailable');
  expect((await call('POST','/sign',{...request,quoteHash:'0'.repeat(64)},undefined,'missing-policy-sign-test')).data.error.code).toBe('salary_reference_unavailable');
- expect(quote.data).toMatchObject({playerId:2,clubKey:club,durationSeasons:2,startTick:0,endTick:112,representation:'ai',minimumCc:40000,annualSalaryCc:null,signable:false});
+ expect(quote.data).toMatchObject({playerId:2,clubKey:club,durationSeasons:2,startTick:0,endTick:112,minimumCc:40000,annualSalaryCc:null,signable:false});
  expect((await call('POST','/preview',request,'bad')).status).toBe(403);
  expect((await call('POST','/preview',{...request,annualSalaryArc:1})).status).toBe(422);
  expect((await call('POST','/preview',{...request,expectedRevision:revision+1})).status).toBe(409);
@@ -130,9 +130,6 @@ it('signs an initial AI term atomically with certified synthetic forecast and ac
  await expect(signInitialAiContract(db,session,request,key,Math.floor(Date.now()/1000),async()=>({...await authority(),expectedAnnualRewardsBaseCc:0}))).rejects.toMatchObject({code:'salary_reference_unavailable'});
  await expect(signInitialAiContract(db,session,request,key,Math.floor(Date.now()/1000),async()=>({...await authority(),guards:[]}))).rejects.toMatchObject({code:'salary_reference_unavailable'});
  await expect(signInitialAiContract(db,session,request,key,Math.floor(Date.now()/1000),async()=>({...await authority(),expectedAnnualRewardsBaseCc:10000000000}))).rejects.toMatchObject({code:'contract_insufficient_cash_proof'});
- const noConsent={...request,playerId:3};
- await db.prepare('INSERT INTO player_agent_mandates(player_id,world_generation,account_id,start_tick,acquired_at_ms,acquisition_key) VALUES(?,?,?,0,?,?)').bind(3,generation,accountId,now*1000,'synthetic-mandate-3').run();
- await expect(signInitialAiContract(db,session,noConsent,'initial-signing-test-003',Math.floor(Date.now()/1000),authority)).rejects.toMatchObject({code:'contract_player_ineligible'});
 
  await expect(signInitialAiContract(db,session,request,key,Math.floor(Date.now()/1000),async()=>({...await authority(),guards:[abortUnless(db,'SELECT 1 WHERE 0',[])]}))).rejects.toMatchObject({code:'contract_signing_preconditions_changed'});
  expect((await db.prepare('SELECT COUNT(*) n FROM player_signed_contracts').first<{n:number}>())?.n).toBe(0);

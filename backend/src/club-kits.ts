@@ -1,13 +1,13 @@
 /** Local Kit Editor custody of club kits. Visual only: no gameplay, economy or contract authority. */
 import clubs from '../../data/clubs.json' with {type:'json'};
 import participants from '../catalogues/season-1.participants.json' with {type:'json'};
-import {defaultKits,validateKits} from '../../kit-editor/kit-model.mjs';
-import {approvedDevPortraitSha256} from '../../tools/approved-dev-portraits.mjs';
+import {defaultKits,storedKits,validateKits} from '../../kit-editor/kit-model.mjs';
 import {CURRENT_PLAYER_CONTRACTS_SQL} from './effective-player-contracts.mjs';
 import {ApiError} from './errors.ts';
 import type {Database} from './database.ts';
 import type {AdminSession} from './auth.ts';
 import {abortUnless,sessionGuard} from './command-guards.ts';
+import {archivedPlayerIds,type PortraitArchiveEnv} from './player-portrait-archive.ts';
 
 const catalogue=new Map(clubs.map(c=>[c.countryId+'-'+c.clubId,c] as const));
 const leagues=new Map(participants.bindings.filter(b=>!b.competitionId.startsWith('int-'))
@@ -37,8 +37,8 @@ const current=async(db:Database,key:string)=>{
 
 export const readKitClubs=()=>({clubs:list});
 
-/** Current kits and released portrait candidates from effective signed terms. The renderer checks garment compatibility. */
-export async function readClubKits(db:Database,search:string){
+/** Current kits and archived portrait candidates from effective signed terms. The renderer checks garment compatibility. */
+export async function readClubKits(db:Database,search:string,env:PortraitArchiveEnv={}){
  const params=new URLSearchParams(search),key=params.get('club')??'',club=catalogue.get(key);
  if(!club||search!=='?club='+key)throw invalid();
  const [{row,savable},approved]=await Promise.all([current(db,key),db.prepare(
@@ -48,21 +48,22 @@ export async function readClubKits(db:Database,search:string){
     JOIN ${CURRENT_PLAYER_CONTRACTS_SQL} c ON c.player_id=p.id
     WHERE p.world_generation=(SELECT generation FROM world_state WHERE id=1)
       AND portrait.status='approved'
-      AND portrait.schema_version='player-portraits-v5'
-      AND portrait.prompt_version='player-portrait-v4.2'
+      AND ((portrait.schema_version='player-portraits-v5' AND portrait.prompt_version='player-portrait-v4.2')
+     OR (portrait.schema_version='player-portraits-v6' AND portrait.prompt_version='player-portrait-v4.3'))
       AND portrait.asset_key=('assets/players/portraits/' || p.id || '.webp')
     ORDER BY p.id`
  ).all<{id:number;name:string|null;clubKey:string}>()]);
- // The canonical DEV release registry is the second fence, not a Kit Editor player catalogue.
+ // The photo archive is the second fence, not a Kit Editor player catalogue.
  // Do not expose a portrait solely because a D1 row says it is approved.
- const candidates=approved.results.filter(p=>Object.hasOwn(approvedDevPortraitSha256,String(p.id)));
+ const archived=approved.results.length?await archivedPlayerIds(env):new Set<number>();
+ const candidates=approved.results.filter(p=>archived.has(p.id));
  const identity=({id,name}:{id:number;name:string|null})=>({id,name});
  const players=candidates.filter(p=>p.clubKey===key).map(identity);
  const fallbackPlayers=candidates.filter(p=>p.clubKey!==key).map(identity);
  let kits=defaultKits(club);
  if(row){
   // Colours follow the official club identity, so a stored kit may only be shown while it is still within the rules.
-  const stored=validateKits(club,JSON.parse(row.kits_json));
+  const stored=storedKits(club,JSON.parse(row.kits_json));
   if(!stored)throw new ApiError(503,'club_kits_unavailable');
   kits=stored;
  }

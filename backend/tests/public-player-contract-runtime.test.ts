@@ -6,7 +6,7 @@ import {readPublicPlayerContract} from '../src/public-player-contract-read.ts';
 const generation='550e8400-e29b-41d4-a716-446655440000';
 const active={career_status:'active',contract_id:1,club_key:'IT-1',signed_at_ms:1700000000000,
  start_tick:0,end_tick:168,duration_seasons:3,signed_salary_cc:240,effective_salary_cc:240,
- mandate_id:null,agent_username:null,paid_cc:120};
+ paid_cc:120};
 function fixture(row:Record<string,unknown>|null=active,season=1,day=28,changed=false){
  let reads=0;
  const db={prepare(sql:string){
@@ -16,7 +16,7 @@ function fixture(row:Record<string,unknown>|null=active,season=1,day=28,changed=
     if(sql.startsWith('SELECT schema_version'))return {schema_version:1,generation,revision:changed?reads++:0,season_number:season,day,phase:season===0?'unstarted':'active'};
     if(sql.includes('sqlite_schema'))return null;
     if(sql.includes('FROM generated_players p')){
-     assert.deepEqual(args,[Math.max(0,(season-1)*56)+Math.max(day,1)-1,Math.max(0,(season-1)*56)+Math.max(day,1)-1,Math.max(0,(season-1)*56)+Math.max(day,1)-1,42]);
+     assert.deepEqual(args,[Math.max(0,(season-1)*56)+Math.max(day,1)-1,42]);
      assert.match(sql,/FROM player_signed_contracts/);
      assert.match(sql,/payroll_claim_outstanding/);
      assert.doesNotMatch(sql,/player_club_affiliations|email_normalized|password_verifier/);
@@ -31,7 +31,7 @@ function fixture(row:Record<string,unknown>|null=active,season=1,day=28,changed=
 test('public contract returns only effective terms and certified contract-level amounts',async()=>{
  const result=await readPublicPlayerContract(fixture(),42);
  assert.deepEqual(result,{schemaVersion:1,playerId:42,season:1,day:28,status:'under_contract',
- representation:{kind:'ai',username:null},contract:{clubKey:'IT-1',signedAt:new Date(active.signed_at_ms).toISOString(),
+ contract:{clubKey:'IT-1',signedAt:new Date(active.signed_at_ms).toISOString(),
  startTick:0,endTick:168,durationSeasons:3,remainingDays:140,signedSalaryBaseCc:240,
  currentSeasonalSalaryBaseCc:240,earnedThisSeasonBaseCc:120,paidThisSeasonBaseCc:120}});
  assert.doesNotMatch(JSON.stringify(result),/arrears|promotionAdjustment|mandate_id|account_id|referenceBaseCc/);
@@ -41,10 +41,10 @@ test('signed opening term is pending and does not earn salary in season zero',as
  assert.equal(result.status,'signed_pending');
  assert.equal(result.contract?.earnedThisSeasonBaseCc,0);
 });
-test('confirmed free agent, retired, unavailable, and actual human representation are distinct',async()=>{
- const free=await readPublicPlayerContract(fixture({...active,contract_id:null,mandate_id:5,agent_username:'Agent_42'}),42);
+test('confirmed free agent, retired and unavailable are distinct',async()=>{
+ const free=await readPublicPlayerContract(fixture({...active,contract_id:null}),42);
  assert.equal(free.status,'free_agent');assert.equal(free.contract,null);
- assert.deepEqual(free.representation,{kind:'human',username:'Agent_42'});
+ assert.equal(Object.hasOwn(free,'representation'),false);
  assert.equal((await readPublicPlayerContract(fixture({...active,career_status:'retired'}),42)).status,'retired');
  assert.equal((await readPublicPlayerContract(fixture({...active,career_status:'unknown'}),42)).status,'unavailable');
 });

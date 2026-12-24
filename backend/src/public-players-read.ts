@@ -200,6 +200,12 @@ export async function readPublicPlayers(db:Database,page:number,filters:PublicPl
  };
 }
 
+/** #1159: keep the unit chosen by the signed-term reader; at most one key is present. */
+function seasonalSalary(term:{currentSeasonalSalaryBaseCc?:number;currentSeasonalSalaryProvisionalCc?:number}):{salaryPerSeasonBaseCc?:number;salaryPerSeasonProvisionalCc?:number}{
+ return term.currentSeasonalSalaryProvisionalCc===undefined?{salaryPerSeasonBaseCc:term.currentSeasonalSalaryBaseCc}
+  :{salaryPerSeasonProvisionalCc:term.currentSeasonalSalaryProvisionalCc};
+}
+
 /** Public single-player read, sharing the directory projection and lifetime rules. */
 export async function readPublicPlayer(db:Database,id:number){
  if(!Number.isSafeInteger(id)||id<1)throw new ApiError(422,'invalid_public_request');
@@ -226,8 +232,8 @@ export async function readPublicPlayer(db:Database,id:number){
   p.entry_season AS legacy_entry_season,p.world_generation AS legacy_generation,p.created_at AS legacy_created_at,
   a.contract_id AS effective_contract_id,
   CASE WHEN portrait.status='approved'
-    AND portrait.schema_version='player-portraits-v5'
-    AND portrait.prompt_version='player-portrait-v4.2'
+    AND ((portrait.schema_version='player-portraits-v5' AND portrait.prompt_version='player-portrait-v4.2')
+     OR (portrait.schema_version='player-portraits-v6' AND portrait.prompt_version='player-portrait-v4.3'))
     AND portrait.asset_key=('assets/players/portraits/' || p.id || '.webp')
     THEN 1 ELSE 0 END AS portrait_approved
   FROM generated_players p
@@ -255,10 +261,10 @@ export async function readPublicPlayer(db:Database,id:number){
  const contract=contractDetails&&term?{
   status:contractDetails.status,clubKey:term.clubKey,signedAt:term.signedAt,
   startTick:term.startTick,endTick:term.endTick,durationSeasons:term.durationSeasons,
-  remainingDays:term.remainingDays,salaryPerSeasonBaseCc:term.currentSeasonalSalaryBaseCc,
+  remainingDays:term.remainingDays,...seasonalSalary(term),
   paidThisSeasonBaseCc:term.paidThisSeasonBaseCc
  }:{status:contractDetails?.status??'unavailable'};
  return {player:{...projectPublicFootballerDirectoryRecord(payload,{publicId:row.id,currentAge:payload.age}),
   clubKey,portraitApproved:row.portrait_approved===1,
-  careerMilestones:projectCareerMilestones(row,payload,before)},contract,representation:contractDetails?.representation??null};
+  careerMilestones:projectCareerMilestones(row,payload,before)},contract};
 }

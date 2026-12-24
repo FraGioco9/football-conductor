@@ -10,7 +10,7 @@ const payload={first_name:'Andrea',last_name:'Rossi',nationality:'ITA',secondary
  formationClubId:'BR-40',age:18,initial_age:16,career_status:'active',height_cm:180,preferred_foot:'right',primary_position:'CM',
  secondary_positions:['DM'],attributes:Object.fromEntries(PUBLIC_FOOTBALLER_ATTRIBUTE_KEYS.map((k,i)=>[k,i+1])),
  development_aptitude:99,seed:'never-public',preview_id:'not-persisted'};
-function fixture(found=true,changed=false,clubKey:string|null=null,portraitApproved=false,contractRow:Record<string,unknown>|null={career_status:'active',contract_id:null,mandate_id:null,agent_username:null},contractError=false){
+function fixture(found=true,changed=false,clubKey:string|null=null,portraitApproved=false,contractRow:Record<string,unknown>|null={career_status:'active',contract_id:null},contractError=false){
  let worldReads=0;
  const calls:{sql:string;args:unknown[]}[]=[];
  const db={prepare(sql:string){
@@ -19,7 +19,7 @@ function fixture(found=true,changed=false,clubKey:string|null=null,portraitAppro
    async first(){
     calls.push({sql,args});
     if(sql.includes('payroll_claim_outstanding')){
-     assert.deepEqual(args,[clubKey===null?null:1,0,0,0,42]);
+     assert.deepEqual(args,[clubKey===null?null:1,0,42]);
      assert.doesNotMatch(sql,/LEFT JOIN \(\s*SELECT c\.player_id/);
      if(contractError)throw Error('contract projection failure');
      return contractRow;
@@ -60,6 +60,7 @@ test('GET player profile projects the same permitted fields as the directory and
  assert.match(statement!.sql,/portrait.status='approved'/);
  assert.match(statement!.sql,/portrait.prompt_version='player-portrait-v4.2'/);
  assert.match(statement!.sql,/portrait.schema_version='player-portraits-v5'/);
+ assert.match(statement!.sql,/portrait.schema_version='player-portraits-v6' AND portrait.prompt_version='player-portrait-v4.3'/);
  assert.match(statement!.sql,/portrait.asset_key=/);
  assert.match(statement!.sql,/w\.generation=c\.world_generation/,'Only the effective signed term is scoped to the current world');
  assert.match(statement!.sql,/WHERE p\.id=\?$/,'Persisted player identity remains independent of world generation');
@@ -99,12 +100,11 @@ test('approved V4.2 status is a boolean; the API contains no image path',async()
 });
 
 
-test('#839 profile includes public contract and representation within one revision fence',async()=>{
+test('#839 profile includes public contract within one revision fence',async()=>{
  const {db,calls}=fixture();
  const result=await readPublicPlayer(db,42);
- assert.deepEqual(Object.keys(result).sort(),['contract','player','representation']);
+ assert.deepEqual(Object.keys(result).sort(),['contract','player']);
  assert.deepEqual(result.contract,{status:'free_agent'});
- assert.deepEqual(result.representation,{kind:'ai',username:null});
  assert.equal(calls.filter(x=>x.sql.startsWith('SELECT schema_version')).length,2);
  assert.equal(calls.filter(x=>x.sql.includes('payroll_claim_outstanding')).length,1);
 });
@@ -112,10 +112,9 @@ test('#839 contract-only failure leaves the valid profile available',async()=>{
  const result=await readPublicPlayer(fixture(true,false,null,false,null,true).db,42);
  assert.equal(result.player.id,42);
  assert.deepEqual(result.contract,{status:'unavailable'});
- assert.equal(result.representation,null);
 });
 test('#839 pending contract retains future club distinct from current affiliation',async()=>{
- const row={career_status:'active',contract_id:1,club_key:'IT-1',signed_at_ms:1700000000000,start_tick:0,end_tick:112,duration_seasons:2,signed_salary_cc:40,effective_salary_cc:40,mandate_id:null,agent_username:null,paid_cc:0};
+ const row={career_status:'active',contract_id:1,club_key:'IT-1',signed_at_ms:1700000000000,start_tick:0,end_tick:112,duration_seasons:2,signed_salary_cc:40,effective_salary_cc:40,paid_cc:0};
  const result=await readPublicPlayer(fixture(true,false,null,false,row).db,42);
  assert.equal(result.player.clubKey,null);
  assert.equal(result.contract.status,'signed_pending');
@@ -124,15 +123,23 @@ test('#839 pending contract retains future club distinct from current affiliatio
 });
 
 
-test('#830 detail projection preserves three-field response, representation and absent terms',async()=>{
- const row={career_status:'active',contract_id:1,club_key:'IT-1',signed_at_ms:1700000000000,start_tick:0,end_tick:112,duration_seasons:2,signed_salary_cc:40,effective_salary_cc:40,mandate_id:null,agent_username:null,paid_cc:0};
+test('#1159 provisional opening salary is public CC in Player Detail, other policies still scale',async()=>{
+ const row={career_status:'active',contract_id:1,club_key:'IT-1',signed_at_ms:1700000000000,start_tick:0,end_tick:112,duration_seasons:2,signed_salary_cc:20500,effective_salary_cc:20500,paid_cc:0};
+ for(const [policy_version,salary] of [['C1-genesis-provisional',20500],['contract-draft-v1',20500000]] as const){
+  const wire=projectCcDetail(await readPublicPlayer(fixture(true,false,null,false,{...row,policy_version}).db,42)) as {contract:Record<string,unknown>};
+  assert.equal(wire.contract.salaryPerSeasonCc,salary);assert.equal(wire.contract.paidThisSeasonCc,0);
+  assert.doesNotMatch(JSON.stringify(wire),/ProvisionalCc|policy_version/);
+ }
+});
+
+test('#830 detail projection preserves two-field response and absent terms',async()=>{
+ const row={career_status:'active',contract_id:1,club_key:'IT-1',signed_at_ms:1700000000000,start_tick:0,end_tick:112,duration_seasons:2,signed_salary_cc:40,effective_salary_cc:40,paid_cc:0};
  const legacy=await readPublicPlayer(fixture(true,false,null,false,row).db,42);
- const modern=projectCcDetail(legacy) as {player:{market_value_cc:number|null};contract:unknown;representation:unknown};
- assert.deepEqual(Object.keys(modern).sort(),['contract','player','representation']);
- const {salaryPerSeasonBaseCc,paidThisSeasonBaseCc,...term}=legacy.contract;
+ const modern=projectCcDetail(legacy) as {player:{market_value_cc:number|null};contract:unknown};
+ assert.deepEqual(Object.keys(modern).sort(),['contract','player']);
+ const {salaryPerSeasonBaseCc,paidThisSeasonBaseCc,...term}=legacy.contract as Record<string,unknown>;
  assert.deepEqual(modern.contract,{...term,salaryPerSeasonCc:40000,paidThisSeasonCc:0});
- assert.equal(legacy.contract.salaryPerSeasonBaseCc,40);
- assert.deepEqual(modern.representation,legacy.representation);
+ assert.equal(salaryPerSeasonBaseCc,40);assert.equal(paidThisSeasonBaseCc,0);
  assert.equal(modern.player.market_value_cc,legacy.player.marketValueBaseCc===null?null:legacy.player.marketValueBaseCc*1000);
  assert.equal(legacy.player.formationClubId,'BR-40');
  assert.equal((modern.player as {formationClubId?:string}).formationClubId,'BR-40');

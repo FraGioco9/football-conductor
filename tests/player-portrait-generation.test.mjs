@@ -3,6 +3,7 @@ import test from 'node:test';
 import {spawnSync} from 'node:child_process';
 import {FLARE_DEMONYMS,composeFlarePortraitPrompt,flarePortraitRequest} from '../backend/src/player-portrait-flare.mjs';
 import {buildFamilyV42PortraitSnapshotForPlayer} from '../backend/src/player-portrait-family-v42.mjs';
+import {buildV43PortraitSnapshotForPlayer,renderV43PortraitPromptFromSnapshot} from '../backend/src/player-portrait-v43.mjs';
 import {COUNTRY_NAMES,V4_BODY_ARCHETYPES} from '../backend/src/player-portrait-core.mjs';
 import {DIVERSE_V4_TRAIT_OPTIONS} from '../backend/src/player-portrait-diversity-v41.mjs';
 import {checkPortraitPhoto,clearInvisibleResidue,encodeRgbaPng,generatePlayerPortrait} from '../tools/player-portrait-generation.mjs';
@@ -114,4 +115,16 @@ test('real FFmpeg conversion works from the cleaned photo',t=>{
  const {webp,report}=checkPortraitPhoto(photo({residue:1}),{garment:()=>({ok:true})});
  assert.equal(report.status,'PASS');
  assert.equal(webp.readUInt32LE(4)+8,webp.length);
+});
+
+test('V4.3 reuses the existing provider-neutral request envelope, with its exact canonical prompt',async()=>{
+ const newSnapshot=await buildV43PortraitSnapshotForPlayer({id:6445,nationality:'ITA',attributes:{strength:73,speed:69,agility:82,stamina:64},name_origins:{first:'primary',last:'primary'}});
+ const req=await flarePortraitRequest(newSnapshot);
+ assert.equal(req.prompt,await renderV43PortraitPromptFromSnapshot(newSnapshot));
+ assert.deepEqual({...req,prompt:''},{...await flarePortraitRequest(snapshot),prompt:''});
+ assert.doesNotMatch(req.prompt,/undefined|null|\[object/);
+ for(const invalid of [{...newSnapshot,prompt_version:'player-portrait-v4.2'},
+  {...newSnapshot,appearance_fingerprint:'0000000000000000'},
+  {...newSnapshot,appearance_traits:{...newSnapshot.appearance_traits,face:'forged'}}])
+  await assert.rejects(flarePortraitRequest(invalid),TypeError);
 });

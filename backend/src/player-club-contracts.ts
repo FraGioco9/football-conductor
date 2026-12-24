@@ -16,6 +16,7 @@ import {loadSeasonSnapshotAuthority} from './season-snapshot-authority.ts';
 import {CONTRACT_POLICY,salaryBounds} from './player-contract-policy.ts';
 import {parsePrepareRequest,parseIdempotencyKey} from './command-contract.ts';
 import {CURRENT_PLAYER_CONTRACTS_SQL} from './effective-player-contracts.mjs';
+import {publicSalaryFact} from './public-signed-term-read.ts';
 
 const canonical=new Map(clubs.map(c=>[c.countryId+'-'+c.clubId,c.primaryName] as const));
 if(canonical.size!==320)throw Error('Invalid canonical club catalogue');
@@ -25,7 +26,7 @@ const invalid=()=>new ApiError(422,'invalid_player_contract');
 const validId=(v:unknown):v is number=>Number.isSafeInteger(v)&&Number(v)>0;
 interface Row {
  id:number;first_name:string|null;last_name:string|null;club_key:string|null;
- can_prepare:number;contract_id:number|null;annual_salary_cc:number|null;duration_seasons:number|null;start_tick:number|null;end_tick:number|null;signed_at_ms:number|null;
+ can_prepare:number;contract_id:number|null;annual_salary_cc:number|null;policy_version:string|null;duration_seasons:number|null;start_tick:number|null;end_tick:number|null;signed_at_ms:number|null;
  nationality:string|null;age:number|null;height_cm:number|null;
  preferred_foot:string|null;primary_position:string|null;secondary_positions:string|null;
 }
@@ -45,7 +46,7 @@ const presentation=(r:Row)=>{
   ...(r.preferred_foot==='left'||r.preferred_foot==='right'?{preferred_foot:r.preferred_foot}:{}),
   ...(typeof r.primary_position==='string'?{primary_position:r.primary_position}:{}),
   secondary_positions:secondary,
-  contract:r.contract_id===null?null:{id:r.contract_id,annualSalaryBaseCc:r.annual_salary_cc,durationSeasons:r.duration_seasons,startTick:r.start_tick,endTick:r.end_tick,signedAt:new Date(r.signed_at_ms!).toISOString()}};
+  contract:r.contract_id===null?null:{id:r.contract_id,...(r.annual_salary_cc===null?{annualSalaryBaseCc:null}:publicSalaryFact('annualSalary',r.annual_salary_cc,r.policy_version)),durationSeasons:r.duration_seasons,startTick:r.start_tick,endTick:r.end_tick,signedAt:new Date(r.signed_at_ms!).toISOString()}};
 
 };
 /** Report a missing forward-only local/DEV schema without leaking SQL or D1 details. */
@@ -69,7 +70,7 @@ const listSql=`SELECT p.id,
  CASE WHEN json_extract(p.payload_json,'$.career_status')='active' AND NOT EXISTS(SELECT 1 FROM player_signed_contracts pending WHERE pending.player_id=p.id AND pending.closed_tick IS NULL) THEN 1 ELSE 0 END AS can_prepare,
  a.club_key,a.contract_id,CASE WHEN (SELECT season_number FROM world_state WHERE id=1)>=2
   THEN COALESCE((SELECT annual_salary_cc FROM player_contract_promotion_salary WHERE contract_id=c.id),c.annual_salary_cc)
-  ELSE c.annual_salary_cc END AS annual_salary_cc,c.duration_seasons,c.start_tick,
+  ELSE c.annual_salary_cc END AS annual_salary_cc,c.policy_version,c.duration_seasons,c.start_tick,
  MIN(c.scheduled_end_tick,COALESCE(c.closed_tick,c.scheduled_end_tick)) AS end_tick,c.signed_at_ms
  FROM generated_players p
  LEFT JOIN ${CURRENT_PLAYER_CONTRACTS_SQL} a ON a.player_id=p.id
@@ -136,11 +137,10 @@ export async function previewAdminContract(db:Database,input:unknown){
  const startTick=world.seasonNumber===0?0:(world.seasonNumber-1)*56+world.day;
  const player=await db.prepare("SELECT id FROM generated_players WHERE id=? AND json_extract(payload_json,'$.career_status')='active' AND NOT EXISTS(SELECT 1 FROM player_signed_contracts c WHERE c.player_id=generated_players.id AND (c.closed_tick IS NULL OR c.closed_tick>?))").bind(v.playerId,startTick).first();
  if(!player)throw new ApiError(409,'contract_player_ineligible');
- const mandate=await db.prepare("SELECT id FROM player_agent_mandates WHERE player_id=? AND world_generation=? AND start_tick<=? AND (end_tick IS NULL OR end_tick>?)").bind(v.playerId,world.generation,startTick,startTick).first();
  const after=await readWorld(db);
  if(after.generation!==world.generation||after.revision!==world.revision)throw new ApiError(409,'stale_world');
  const base={playerId:v.playerId,clubKey:v.clubKey,durationSeasons:v.durationSeasons,startTick,
-  endTick:(Math.floor(startTick/56)+Number(v.durationSeasons))*56,representation:mandate?'human':'ai',
+  endTick:(Math.floor(startTick/56)+Number(v.durationSeasons))*56,
   minimumBaseCc:CONTRACT_POLICY.floors[division],worldGeneration:world.generation,worldRevision:world.revision};
  try{
   const prepared=await prepareInitialAiContract(db,parseInitialContract(input),readOpeningSalaryAuthority);
@@ -159,7 +159,7 @@ export async function previewAdminContract(db:Database,input:unknown){
 /** Internal-only Phase C signing boundary. The adapter is server code, never JSON.
  * It must certify a destination-specific forecast and supply atomic source guards.
  * The hosted adapter reads only an explicitly configured immutable policy version.
- * Scope: initial AI-represented players at AI-managed clubs, Season 0 only.
+ * Scope: initial players at AI-managed clubs, Season 0 only.
  * Cash-only proof is sufficient, never assumes an unpaid guaranteed reward.
  * No human consent, active-season arrears, payroll settlement or opening release bypass. */
 export type OpeningSalaryAuthority=(db:Database,world:WorldV1,clubKey:string)=>Promise<{
@@ -221,9 +221,9 @@ async function prepareInitialAiContract(db:Database,parsed:ReturnType<typeof par
  if(!domestic)throw new ApiError(422,'contract_club_ineligible');
  const division=domestic.competitionId.endsWith('-1')?1:2;
  const aiClubSql="SELECT 1 WHERE NOT EXISTS(SELECT 1 FROM club_license_state WHERE club_key=? AND account_id IS NOT NULL)";
- const eligibleSql="SELECT payload_json FROM generated_players WHERE id=? AND world_generation=? AND entry_season=0 AND json_extract(payload_json,'$.career_status')='active' AND NOT EXISTS(SELECT 1 FROM player_signed_contracts WHERE player_id=?) AND NOT EXISTS(SELECT 1 FROM player_agent_mandates WHERE player_id=?)";
+ const eligibleSql="SELECT payload_json FROM generated_players WHERE id=? AND world_generation=? AND entry_season=0 AND json_extract(payload_json,'$.career_status')='active' AND NOT EXISTS(SELECT 1 FROM player_signed_contracts WHERE player_id=?)";
  if(!await db.prepare(aiClubSql).bind(club).first())throw new ApiError(409,'contract_human_consent_required');
- const player=await db.prepare(eligibleSql).bind(id,world.generation,id,id).first<{payload_json:string}>();
+ const player=await db.prepare(eligibleSql).bind(id,world.generation,id).first<{payload_json:string}>();
  if(!player)throw new ApiError(409,'contract_player_ineligible');
  const forecast=await authority(db,world,club);
  if(!forecast||typeof forecast.sourceVersion!=='string'||!forecast.sourceVersion.trim()||forecast.sourceVersion.length>100||
@@ -279,7 +279,7 @@ export async function signInitialAiContract(
    abortUnless(db,"SELECT 1 FROM world_state WHERE id=1 AND generation=? AND revision=? AND season_number=0 AND day=0 AND phase='unstarted'",[world.generation,world.revision]),
    ...forecast.guards,stageGuard,
    abortUnless(db,aiClubSql,[club]),
-   abortUnless(db,"SELECT 1 FROM generated_players WHERE id=? AND world_generation=? AND entry_season=0 AND payload_json=? AND NOT EXISTS(SELECT 1 FROM player_signed_contracts WHERE player_id=?) AND NOT EXISTS(SELECT 1 FROM player_agent_mandates WHERE player_id=?)",[id,world.generation,player.payload_json,id,id]),
+   abortUnless(db,"SELECT 1 FROM generated_players WHERE id=? AND world_generation=? AND entry_season=0 AND payload_json=? AND NOT EXISTS(SELECT 1 FROM player_signed_contracts WHERE player_id=?)",[id,world.generation,player.payload_json,id]),
    ...funding.guards,...coachFundingGuards,
    ...(openingRunKey===undefined?[]:[audit]),
    db.prepare("INSERT INTO player_signed_contracts(player_id,world_generation,club_key,signed_at_ms,start_tick,duration_seasons,scheduled_end_tick,annual_salary_cc,minimum_cc,reference_cc,maximum_cc,policy_version,ai_demand_cc,signing_key) VALUES(?,?,?,?,0,?,?,?,?,?,?,?,?,?)")

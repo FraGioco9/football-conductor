@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {createServer,request} from 'node:http';
 import {once} from 'node:events';
 import {proxyAdminApi} from '../tools/dev-admin-api-proxy.mjs';
-import {DEV_OPERATOR_MAX_BYTES,DEV_OPERATOR_TIMEOUT_MS} from '../backend/src/dev-operator-wire.mjs';
+import {DEV_OPERATOR_MAX_BYTES,DEV_OPERATOR_TIMEOUT_MS,DEV_PHOTO_MAX_BYTES} from '../backend/src/dev-operator-wire.mjs';
 import {upstreamTimeoutMs} from '../tools/shared-nonproduction-proxy.mjs';
 const response=()=>({status:0,body:'',writeHead(status,headers){this.status=status;this.headers=headers},end(body=''){this.body=body}});
 const req=(url='/api/world',remoteAddress='127.0.0.1',host='localhost:2000')=>({url,method:'GET',headers:{host},socket:{remoteAddress}});
@@ -991,5 +991,35 @@ test('Kit Editor API remains loopback-only even when LAN is enabled',async()=>{
    const denied=response();await proxyAdminApi(incoming,denied,{...options,requestUpstream});assert.ok(denied.status>=400,incoming.url);
   }
   assert.equal(calls.length,4);
+ }finally{upstream.closeAllConnections();await new Promise(r=>upstream.close(r))}
+});
+
+test('Photo Review API reads the queue, saves one approval and is loopback-only, in local and approved shared mode',async()=>{
+ const path='/api/dev/player-photo',target='http://127.0.0.1:8787',calls=[];
+ const upstream=createServer((r,res)=>{calls.push(r.method+' '+r.url);r.resume();
+  res.writeHead(200,{'Content-Type':'application/json'});res.end('{}')});
+ upstream.listen(0,'127.0.0.1');await once(upstream,'listening');
+ const requestUpstream=(options,callback)=>request({...options,port:upstream.address().port},callback);
+ const make=(url=path,method='GET',host='app.localhost:2000',remote='127.0.0.1')=>({
+  ...req(url,remote,host),method,headers:{host},async *[Symbol.asyncIterator](){}
+ });
+ try{
+  for(const options of [{target},{target,lanEnabled:true}]){
+   const valid=response();await proxyAdminApi(make(),valid,{...options,requestUpstream});assert.equal(valid.status,200);
+  }
+  assert.deepEqual(calls,['GET '+path,'GET '+path]);
+  const one=path+'?sha256='+'a'.repeat(64),opened=response();await proxyAdminApi(make(one),opened,{target,requestUpstream});
+  assert.equal(opened.status,200);assert.equal(calls.pop(),'GET '+one);
+  const approval=size=>({...make(path,'POST'),async *[Symbol.asyncIterator](){yield Buffer.alloc(size,32)}});
+  const saved=response();await proxyAdminApi(approval(DEV_PHOTO_MAX_BYTES),saved,{target,requestUpstream});
+  assert.equal(saved.status,200);assert.equal(calls.pop(),'POST '+path);
+  const large=response();await proxyAdminApi(approval(DEV_PHOTO_MAX_BYTES+1),large,{target,requestUpstream});assert.equal(large.status,413);
+  for(const [incoming,options] of [[make(path+'?player=1'),{target}],[make(path+'?sha256=a'),{target}],[make(one+'&player=1'),{target}],[make(one,'POST'),{target}],[make(path,'DELETE'),{target}],
+   [make(path,'POST','192.168.1.3:2000','192.168.1.3'),{target,lanEnabled:true}],
+   [make(path,'GET','localhost:2000'),{target}],[make(path,'GET','192.168.1.3:2000','192.168.1.3'),{target,lanEnabled:true}],
+   [make(),{target:'https://example.invalid'}],[make(),{target,pool:'dev-preview'}]]){
+   const denied=response();await proxyAdminApi(incoming,denied,{...options,requestUpstream});assert.ok(denied.status>=400,incoming.method+' '+incoming.url);
+  }
+  assert.equal(calls.length,2);
  }finally{upstream.closeAllConnections();await new Promise(r=>upstream.close(r))}
 });

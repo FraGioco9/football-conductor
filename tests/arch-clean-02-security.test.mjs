@@ -24,9 +24,11 @@ test('ARCH-CLEAN-02 security: approved hosting routes include exactly two Player
   assert.deepEqual(hosting.redirects[0],{source:'/matches/:id([1-9][0-9]*)/',destination:'/matches/:id',permanent:true});
   for(const suffix of ['', '/', '/index.html'])assert.ok(hosting.redirects.some(rule=>rule.source.endsWith('/stats'+suffix)&&rule.destination==='/clubs/:country/:club/records'&&rule.permanent));
   for(const suffix of ['/', '/index.html'])assert.deepEqual(hosting.redirects.find(route=>route.source==='/admin/players/preview'+suffix),{source:'/admin/players/preview'+suffix,destination:'/admin/players/preview',permanent:true});
-  assert.equal(hosting.rewrites.length,15);
+  assert.equal(hosting.rewrites.length,16);
+  const portraitSource="/assets/players/portraits/:id([1-9][0-9]*).webp";
+  assert.deepEqual(hosting.rewrites.filter(rule=>rule.source===portraitSource),[{"source":portraitSource,"has":[{"type":"host","value":"app.preview.footballconductor.com"}],"destination":"https://app.preview.footballconductor.com/api/players/:id/portrait.webp"}]);
   assert.deepEqual(hosting.rewrites.filter(rule=>rule.source.startsWith(trainingSource)),[{"source":"/clubs/:country(it|eng|es|de|fr|pt|nl|br)/:club([1-9]|[1-3][0-9]|40)/training","destination":"/clubs/_training/index.html"}]);
-  assert.equal(hosting.rewrites.filter(rule=>rule.source!=='/history'&&!rule.source.startsWith('/profile/')&&!rule.source.startsWith('/inbox')&&!rule.source.startsWith(trainingSource)).length,11,
+  assert.equal(hosting.rewrites.filter(rule=>rule.source!=='/history'&&rule.source!==portraitSource&&!rule.source.startsWith('/profile/')&&!rule.source.startsWith('/inbox')&&!rule.source.startsWith(trainingSource)).length,11,
    'retain the original 11 approved rewrites');
   assert.deepEqual(hosting.rewrites.find(rule=>rule.source==='/history'),
    {source:'/history',destination:'/history/index.html'});

@@ -1193,8 +1193,9 @@ test('#763 public overview width tracks preserve the first three columns and res
  const ages=[...css.matchAll(/\.app-players-table,\.training-individual-table\{[^}]*--app-players-age-width:(\d+)px\}/g)].map(m=>Number(m[1]));
  assert.deepEqual(ages,[78,62,60]);
  const tracks=[...block.matchAll(/--app-players-height-width:(\d+)px;--app-players-foot-width:(\d+)px;--app-players-market-width:(\d+)px;--app-players-club-min:(\d+)px/g)].map((m,i)=>[ages[i],...m.slice(1).map(Number)]);
- assert.deepEqual(tracks,[[78,96,90,196,210],[62,76,74,172,176],[60,72,70,172,156]]);
- assert.deepEqual(tracks.map((t,i)=>t.reduce((a,b)=>a+b,[502,272,254][i])),[1172,832,784]);
+ assert.deepEqual([...css.matchAll(/--preview-foot:(\d+)px/g)].map(m=>Number(m[1])),tracks.map(t=>t[2]));
+ assert.deepEqual(tracks,[[78,96,136,196,210],[62,76,120,172,176],[60,72,118,172,156]]);
+ assert.deepEqual(tracks.map((t,i)=>t.reduce((a,b)=>a+b,[502,272,254][i])),[1218,878,832]);
  assert.match(block,/th\.app-market-value-col \.app-players-sort-chevron\{left:calc\(100% \+ 5px\);right:auto\}/);
  assert.match(block,/th\.app-players-club-col\{width:calc\(100% - var\(--app-players-flag-width\)/);
  assert.equal((html.match(/colspan="8"/g)||[]).length,5);
@@ -1323,6 +1324,18 @@ test('Contracts salary link displays the localized public CC amount',()=>{
  render({}, {id:42,contract:{status:'under_contract',currentSeasonalSalaryCc:265000}});
  assert.equal(cells[1].link.textContent,'265 mila $CC');
  assert.equal(cells[1].link.href,'/players/42?view=contract');
+ cells.length=0;
+ context.contractLocale=()=>['Contracts','Expires','Salary / season','Season','Unavailable','Signed, pending start'];
+ render({}, {id:42,contract:{status:'signed_pending',expiresSeason:3,currentSeasonalSalaryCc:429000}});
+ assert.equal(cells[0].textContent,'Season 3');
+ assert.equal(cells[1].link.href,'/players/42?view=contract');
+ assert.equal(cells[1].link.textContent,'429 mila $CC');
+ assert.equal(cells[0].title,undefined);
+ assert.equal(cells[1].title,undefined);
+ cells.length=0;
+ render({}, {id:42,contract:{status:'unavailable'}});
+ assert.equal(cells[0].title,'Unavailable');
+ assert.equal(cells[1].title,'Unavailable');
 });
 
 test('Players Back ignores older entries and writes only the current return key',()=>{

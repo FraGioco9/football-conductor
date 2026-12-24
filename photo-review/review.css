@@ -1,0 +1,23 @@
+/* Photo Review: only the layout. Panels and buttons come from app.css and admin-licenses.css.
+   Every part keeps its place and size, whatever the page has to say and whether or not a photo is on screen. */
+.app-admin-view.app-photo-review-view{row-gap:16px}
+.app-admin-view [data-admin-photo] [hidden]{display:none!important}
+.app-admin-view [data-admin-photo] button:disabled{opacity:.55;cursor:default}
+.app-admin-view [data-admin-photo] button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.app-admin-view [data-admin-photo] .photo-toolbar{display:grid;grid-template-columns:minmax(0,28rem) minmax(0,1fr) auto;align-items:center;gap:var(--fc-space-3)}
+.app-admin-view [data-admin-photo] .photo-counts{display:flex;flex-wrap:wrap;gap:0 var(--fc-space-3)}
+.app-admin-view [data-admin-photo] .photo-message{height:2.5rem;margin:var(--fc-space-3) 0 0;overflow:hidden;color:var(--muted);font-size:var(--fc-text-control);line-height:1.25rem}
+.app-admin-view [data-admin-photo] .photo-layout{margin-top:var(--fc-space-4);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:var(--fc-space-4);align-items:stretch}
+.app-admin-view [data-admin-photo] h2{margin:0 0 var(--fc-space-3);font-size:1rem}
+.app-admin-view [data-admin-photo] [data-photo="name"]{height:1.75rem;overflow:hidden;font-size:1.25rem;line-height:1.75rem;text-overflow:ellipsis;white-space:nowrap}
+.app-admin-view [data-admin-photo] .photo-picture .admin-licenses-actions{margin-top:var(--fc-space-3)}
+.app-admin-view [data-admin-photo] ul+h2{margin-top:var(--fc-space-4)}
+/* The checkerboard shows what is really transparent. */
+.app-admin-view [data-admin-photo] canvas{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:var(--fc-radius-control);background:transparent}
+.app-admin-view [data-admin-photo] ul{margin:0;padding:0;list-style:none;display:grid;gap:8px;font-size:var(--fc-text-control)}
+.app-admin-view [data-admin-photo] .photo-checks li{display:flex;justify-content:space-between;gap:var(--fc-space-3);padding-bottom:8px;border-bottom:1px solid var(--line)}
+.app-admin-view [data-admin-photo] .photo-checks [data-level="note"]>strong::before{content:"! "}
+.app-admin-view [data-admin-photo] .photo-checks [data-level="pass"]>strong::before{content:"✓ "}
+.app-admin-view [data-admin-photo] .photo-checks [data-level="fail"]>strong::before{content:"✕ "}
+.app-admin-view [data-admin-photo] .photo-traits{height:22rem;align-content:start;overflow:auto;line-height:1.45}
+@media(max-width:720px){.app-admin-view [data-admin-photo] .photo-toolbar{grid-template-columns:minmax(0,1fr) auto}.app-admin-view [data-admin-photo] .photo-toolbar>.admin-licenses-field{grid-column:1/-1}.app-admin-view [data-admin-photo] .photo-layout{grid-template-columns:minmax(0,1fr)}}

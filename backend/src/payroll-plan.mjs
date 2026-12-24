@@ -8,31 +8,16 @@ function key(s){if(typeof s!=='string'||!s.length||s.length>160)throw new TypeEr
 function compare(a,b){return a<b?-1:a>b?1:0;}
 function total(values){return integer(values.reduce((s,n)=>s+integer(n),0),0,Number.MAX_SAFE_INTEGER);}
 function period(season,day){id(season);if(day!==28&&day!==56)throw new RangeError('invalid_payday');const first=integer((season-1)*DAYS,0,Number.MAX_SAFE_INTEGER-DAYS);return {first,start:first+day-28,end:first+day};}
-export function planContractClaims(contract,mandates,season,day,effectiveAnnualSalary){
+export function planContractClaims(contract,season,day,effectiveAnnualSalary){
  const {first,start,end}=period(season,day);
  id(contract.id);id(contract.playerId);key(contract.clubKey);key(contract.generation);
  integer(contract.startTick,0,Number.MAX_SAFE_INTEGER);integer(contract.endTick,contract.startTick,Number.MAX_SAFE_INTEGER);
  const wage=integer(effectiveAnnualSalary,1);
- const history=mandates.slice().sort((a,b)=>a.startTick-b.startTick||a.id-b.id);
- const seen=new Set();let previousEnd=-1;
- for(const m of history){
-  id(m.id);key(m.accountId);integer(m.startTick,0,Number.MAX_SAFE_INTEGER);
-  if(m.endTick!==null)integer(m.endTick,m.startTick,Number.MAX_SAFE_INTEGER);
-  if(m.playerId!==contract.playerId||m.generation!==contract.generation||seen.has(m.id)||m.startTick<previousEnd)throw new Error('invalid_mandate_history');
-  seen.add(m.id);previousEnd=m.endTick??Infinity;
- }
  const origin=Math.max(first,contract.startTick),from=Math.max(start,origin),to=Math.min(end,contract.endTick);
  if(from>=to)return [];
- const effective=history.filter(m=>m.endTick===null||m.endTick>m.startTick);
- const cuts=[...new Set([from,to,...effective.flatMap(m=>[m.startTick,m.endTick]).filter(t=>t!==null&&t>from&&t<to)])].sort((a,b)=>a-b);
- const claims=[];
- for(let i=1;i<cuts.length;i++){
-  const a=cuts[i-1],b=cuts[i],m=effective.find(x=>x.startTick<=a&&(x.endTick===null||x.endTick>a));
-  const due=earnedBetween(wage,a-origin,b-origin);
-  if(due===0)continue;
-  claims.push({id:`payroll:${contract.generation}:${contract.id}:${season}:${day}:${a}:${b}`,generation:contract.generation,contractId:contract.id,playerId:contract.playerId,clubKey:contract.clubKey,season,day,fromTick:a,toTick:b,annualSalaryBaseCc:wage,mandateId:m?.id??null,accountId:m?.accountId??null,dueBaseCc:due,previousPaidBaseCc:0});
- }
- return claims;
+ const due=earnedBetween(wage,from-origin,to-origin);
+ if(due===0)return [];
+ return [{id:`payroll:${contract.generation}:${contract.id}:${season}:${day}:${from}:${to}`,generation:contract.generation,contractId:contract.id,playerId:contract.playerId,clubKey:contract.clubKey,season,day,fromTick:from,toTick:to,annualSalaryBaseCc:wage,dueBaseCc:due,previousPaidBaseCc:0}];
 }
 export function allocateClubPayroll(clubKey,claims,cashBaseCc,season,day,generation){
  key(clubKey);key(generation);integer(cashBaseCc);

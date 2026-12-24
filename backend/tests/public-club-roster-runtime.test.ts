@@ -19,7 +19,7 @@ function fixture(count:number,clubKey='IT-1'){
  const queries:{sql:string;args:unknown[]}[]=[];
  let worldGeneration=generation,advanceDuringRead=false;
  const rows=Array.from({length:count},(_,i)=>({
-  id:i+1,club_key:clubKey,payload_json:JSON.stringify(footballer(i+1)),start_tick:0,end_tick:112,effective_salary_cc:125,mandate_id:null as number|null,agent_username:null as string|null
+  id:i+1,club_key:clubKey,payload_json:JSON.stringify(footballer(i+1)),start_tick:0,end_tick:112,effective_salary_cc:125
  }));
  const db={
   prepare(sql:string){
@@ -143,22 +143,27 @@ test('Stats defaults to the canonical season, retains every current member and d
  assert.equal((await get('?season=2&season=1')).status,422);
 });
 
+test('#1159 Contracts roster keeps provisional salaries distinct from base units',async()=>{
+ const {db,rows}=fixture(2);
+ Object.assign(rows[1],{policy_version:'C1-genesis-provisional',effective_salary_cc:20500});
+ const result=await readPublicClubRosterContracts(db,'IT-1');
+ assert.deepEqual(result.players.map(player=>player.contract),[
+  {expiresSeason:2,currentSeasonalSalaryBaseCc:125},{expiresSeason:2,currentSeasonalSalaryProvisionalCc:20500}]);
+});
+
 test('public Contracts roster adds only actual seasonal wage and expiry to canonical rows',async()=>{
  const {db,queries,rows}=fixture(3);
  rows[1].end_tick=56;rows[1].effective_salary_cc=300;
- rows[1].mandate_id=12;rows[1].agent_username='Agent01';
- rows[2].mandate_id=13;rows[2].agent_username=null;
  const result=await readPublicClubRosterContracts(db,'IT-1');
  assert.equal(result.count,3);
  assert.deepEqual(result.players.map(p=>p.contract),[
-  {expiresSeason:2,currentSeasonalSalaryBaseCc:125,representation:{kind:'ai',username:null}},
-  {expiresSeason:1,currentSeasonalSalaryBaseCc:300,representation:{kind:'human',username:'Agent01'}},
-  {expiresSeason:2,currentSeasonalSalaryBaseCc:125,representation:{kind:'human',username:null}}
+  {expiresSeason:2,currentSeasonalSalaryBaseCc:125},
+  {expiresSeason:1,currentSeasonalSalaryBaseCc:300},
+  {expiresSeason:2,currentSeasonalSalaryBaseCc:125}
  ]);
  const sql=queries.find(q=>q.sql.includes('FROM player_signed_contracts'))!.sql;
  assert.match(sql,/c.id=a.contract_id/);assert.match(sql,/player_contract_promotion_salary/);
- assert.match(sql,/player_agent_mandates/);assert.match(sql,/m.world_generation=w.generation/);
- assert.doesNotMatch(sql,/player_club_affiliations|payroll_claim/);
+ assert.doesNotMatch(sql,/player_club_affiliations|payroll_claim|player_agent_mandates/);
  assert.doesNotMatch(JSON.stringify(result),/effective_salary_cc|start_tick|end_tick|private-seed|mandate_id|account_id|agent_username/);
  rows[0].effective_salary_cc=0;
  await assert.rejects(readPublicClubRosterContracts(db,'IT-1'),/roster_unavailable/);
@@ -183,17 +188,15 @@ test('Contracts route is anonymous read-only, strict and fails closed on stale w
  mutateWorld();assert.equal((await call(path)).status,409);
 });
 
-test('#931 roster Info exposes the same public representation as Contracts with a single bounded read',async()=>{
- const {db,rows,queries}=fixture(3);
- rows[1].mandate_id=12;rows[1].agent_username='Agent01';
- rows[2].mandate_id=13;rows[2].agent_username=null;
+test('#931 roster Info and Contracts expose no representation and use a single bounded read each',async()=>{
+ const {db,queries}=fixture(3);
  const info=await readPublicClubRoster(db,'IT-1');
  const contracts=await readPublicClubRosterContracts(db,'IT-1');
- assert.deepEqual(info.players.map(p=>p.representation),contracts.players.map(p=>p.contract.representation));
- assert.deepEqual(info.players.map(p=>p.representation),[{kind:'ai',username:null},{kind:'human',username:'Agent01'},{kind:'human',username:null}]);
+ assert.deepEqual(info.players.map(p=>p.id),contracts.players.map(p=>p.id));
+ assert.doesNotMatch(JSON.stringify([info,contracts]),/representation/);
  assert.doesNotMatch(JSON.stringify(info),/mandate_id|account_id|agent_username|effective_salary_cc|start_tick|end_tick/);
  const sql=queries.filter(q=>q.sql.includes('FROM player_signed_contracts'))[0].sql;
- assert.match(sql,/player_agent_mandates/);assert.match(sql,/m.world_generation=w.generation/);
+ assert.doesNotMatch(sql,/player_agent_mandates/);
  assert.equal(queries.filter(q=>q.sql.includes('FROM player_signed_contracts')).length,2);
 });
 

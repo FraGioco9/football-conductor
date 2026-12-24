@@ -7,7 +7,6 @@ import {join,resolve,dirname} from "node:path";
 import {fileURLToPath} from "node:url";
 import {validateDivisionAssets} from "./validate-division-assets.mjs";
 import {clubCrestAssets} from "./club-crest-assets.mjs";
-import {approvedPortraitPaths} from "./portrait-release-gate.mjs";
 import competitionModel from "../assets/competition-model.js";
 
 export const repositoryRoot=fileURLToPath(new URL("../",import.meta.url));
@@ -47,9 +46,11 @@ competitionRouting.headers.push({"source":"/inbox/:path*","headers":[{"key":"Cac
 competitionRouting.redirects.push(...[{"source":"/clubs/:country(it|eng|es|de|fr|pt|nl|br)/:club([1-9]|[1-3][0-9]|40)/training/","destination":"/clubs/:country/:club/training","permanent":true},{"source":"/clubs/:country(it|eng|es|de|fr|pt|nl|br)/:club([1-9]|[1-3][0-9]|40)/training/index.html","destination":"/clubs/:country/:club/training","permanent":true}]);
 competitionRouting.rewrites.push(...[{"source":"/clubs/:country(it|eng|es|de|fr|pt|nl|br)/:club([1-9]|[1-3][0-9]|40)/training","destination":"/clubs/_training/index.html"}]);
 competitionRouting.headers.push(...[{"source":"/clubs/:country(it|eng|es|de|fr|pt|nl|br)/:club([1-9]|[1-3][0-9]|40)/training","headers":[{"key":"Cache-Control","value":"private, no-store, max-age=0"},{"key":"Referrer-Policy","value":"no-referrer"},{"key":"X-Robots-Tag","value":"noindex, nofollow"},{"key":"X-Content-Type-Options","value":"nosniff"}]},{"source":"/clubs/_training/:path*","headers":[{"key":"Cache-Control","value":"private, no-store, max-age=0"},{"key":"Referrer-Policy","value":"no-referrer"},{"key":"X-Robots-Tag","value":"noindex, nofollow"},{"key":"X-Content-Type-Options","value":"nosniff"}]}]);
+// Player photos live in the private archive, never as files: only the DEV site asks the server for the approved ones.
+competitionRouting.rewrites.push({"source":"/assets/players/portraits/:id([1-9][0-9]*).webp","has":[{"type":"host","value":"app.preview.footballconductor.com"}],"destination":"https://app.preview.footballconductor.com/api/players/:id/portrait.webp"});
 
 
-function isAllowedPublicPath(path,sourceRoot,approvedPortraits) {
+export function isAllowlistedPublicPath(path,sourceRoot=repositoryRoot) {
  if(path.startsWith("clubs/_profiles/"))
   return /^clubs\/_profiles\/(?:IT|ENG|ES|DE|FR|PT|NL|BR)-(?:[1-9]|[1-3][0-9]|40)\.json$/.test(path);
  if(path.startsWith("assets/clubs/"))return clubCrestAssets(sourceRoot).paths.has(path);
@@ -57,17 +58,13 @@ function isAllowedPublicPath(path,sourceRoot,approvedPortraits) {
  if(rootFiles.has(path)||divisions.includes(path))return true;
  if(path.startsWith("assets/brand/"))
   return /^assets\/brand\/[a-z0-9-]+\.(?:svg|png)$/.test(path);
- if(path.startsWith("assets/players/portraits/"))
-  return approvedPortraits.has(path);
+ // Player photos live in the private archive: a file here is never public.
+ if(path.startsWith("assets/players/portraits/"))return false;
  if(path.startsWith("assets/flags/"))
   return path==="assets/flags/LICENSE"||/^assets\/flags\/[a-z0-9-]+\.svg$/.test(path);
  if(path.startsWith("assets/"))
   return runtimeAssets.has(path.slice("assets/".length));
  return false;
-}
-// Unqualified checks never authorize a portrait, even when a file exists.
-export function isAllowlistedPublicPath(path,sourceRoot=repositoryRoot) {
- return isAllowedPublicPath(path,sourceRoot,new Set());
 }
 export function listFiles(root,relative="") {
  const files=[];
@@ -81,8 +78,7 @@ export function listFiles(root,relative="") {
  }
  return files.sort();
 }
-export function planPublicFiles(sourceRoot=repositoryRoot,{target="unreleased",portraitReleaseSha256=null}={}) {
- const approvedPortraits=approvedPortraitPaths(sourceRoot,{target,expectedManifestSha256:portraitReleaseSha256});
+export function planPublicFiles(sourceRoot=repositoryRoot) {
  const routing=JSON.parse(readFileSync(join(sourceRoot,"vercel.json"),"utf8"));
  if(!isDeepStrictEqual(routing,competitionRouting))throw Error("Unexpected competition routing configuration");
  const crests=clubCrestAssets(sourceRoot);
@@ -92,8 +88,7 @@ export function planPublicFiles(sourceRoot=repositoryRoot,{target="unreleased",p
  if(!isDeepStrictEqual(compact,competitionModel.packCompactManifest(manifest))||
     !isDeepStrictEqual(competitionModel.expandCompactManifest(compact),manifest))
   throw Error("Compact competition catalogue does not match canonical manifest");
- const files=listFiles(sourceRoot).filter(path=>isAllowedPublicPath(path,sourceRoot,approvedPortraits));
- for(const path of approvedPortraits)if(!files.includes(path))throw Error("Approved portrait missing from public inventory: "+path);
+ const files=listFiles(sourceRoot).filter(path=>isAllowlistedPublicPath(path,sourceRoot));
  const clubIdentity=JSON.parse(readFileSync(join(sourceRoot,'clubs/_shared/identity.json'),'utf8'));
  if(clubIdentity?.projection!=='club-identity-v1'||!Array.isArray(clubIdentity.clubs)||clubIdentity.clubs.length!==320)
   throw Error('Club identity catalogue missing or invalid');
@@ -109,15 +104,14 @@ export function planPublicFiles(sourceRoot=repositoryRoot,{target="unreleased",p
   if(!files.includes(path))throw Error("Required approved division asset missing: "+path);
  return files;
 }
-export function assertPublicArtifact(publicRoot,{sourceRoot=repositoryRoot,target="unreleased",portraitReleaseSha256=null}={}) {
- const approvedPortraits=approvedPortraitPaths(sourceRoot,{target,expectedManifestSha256:portraitReleaseSha256});
+export function assertPublicArtifact(publicRoot,{sourceRoot=repositoryRoot}={}) {
  if(resolve(publicRoot)===resolve(sourceRoot))
   throw Error("Repository root is not a safe public artifact");
  if(!existsSync(publicRoot))throw Error("Public artifact missing");
  const actual=listFiles(publicRoot);
- const expected=planPublicFiles(sourceRoot,{target,portraitReleaseSha256});
+ const expected=planPublicFiles(sourceRoot);
  for(const path of actual)
-  if(!isAllowedPublicPath(path,sourceRoot,approvedPortraits))throw Error("Not allowlisted for publication: "+path);
+  if(!isAllowlistedPublicPath(path,sourceRoot))throw Error("Not allowlisted for publication: "+path);
  if(actual.length!==expected.length||actual.some((path,i)=>path!==expected[i]))
   throw Error("Public artifact does not match exact approved manifest");
  for(const path of expected){
@@ -130,17 +124,17 @@ export function assertPublicArtifact(publicRoot,{sourceRoot=repositoryRoot,targe
  }
  return actual;
 }
-export function stagePublicArtifact(sourceRoot,destination,{target="unreleased",portraitReleaseSha256=null}={}) {
+export function stagePublicArtifact(sourceRoot,destination) {
  if(existsSync(destination))throw Error("Refusing to overwrite an artifact");
  if(resolve(destination)===resolve(sourceRoot))
   throw Error("Repository root cannot be published");
- const files=planPublicFiles(sourceRoot,{target,portraitReleaseSha256});
+ const files=planPublicFiles(sourceRoot);
  for(const path of files){
   const target=join(destination,path);
   mkdirSync(dirname(target),{recursive:true});
   copyFileSync(join(sourceRoot,path),target);
  }
- assertPublicArtifact(destination,{sourceRoot,target,portraitReleaseSha256});
+ assertPublicArtifact(destination,{sourceRoot});
  return files;
 }
 

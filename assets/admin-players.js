@@ -155,7 +155,14 @@
    es:{club:'Club','group.birthplace':'Lugar de nacimiento',birthplaceCountry:'País',birthplaceRegion:'Región',birthplaceCity:'Ciudad'},
    fr:{club:'Club','group.birthplace':'Lieu de naissance',birthplaceCountry:'Pays',birthplaceRegion:'Région',birthplaceCity:'Ville'}
   };
-  const tr=()=>({...(translations[doc.documentElement.lang]||translations.en),...(stageTranslations[doc.documentElement.lang]||stageTranslations.en),...(geoTranslations[doc.documentElement.lang]||geoTranslations.en)});
+  const photoTranslations={
+   en:{'group.photo':'Player photo',photoPlayer:'Players',photoEmpty:'No matching players',photoMore:'Load more',photoLoading:'Loading...',photoLoadFailed:'Unable to load players',photoWait:'Waiting for the queue. Keep this page open.',photoSkipped:'Not sent',photoGenerate:'Generate photo',photoBusy:'Sending the request…',photoSent:'Request sent to ChatGPT for player #{id}.',photoNotListening:'ChatGPT is not connected: player #{id} is ready, but no photo has started.',photoExists:'Player #{id} already has a photo.',photoInProgress:'Photo generation is already in progress.',photoMissing:'This player does not exist or has no saved appearance.',photoNotConfigured:'The photo service is not configured in this environment.',photoFailed:'Request not completed. Check ChatGPT before trying again.'},
+   it:{'group.photo':'Foto del giocatore',photoPlayer:'Giocatori',photoEmpty:'Nessun giocatore trovato',photoMore:'Carica altri',photoLoading:'Caricamento...',photoLoadFailed:'Impossibile caricare i giocatori',photoWait:'In attesa della coda. Tieni aperta questa pagina.',photoSkipped:'Non inviata',photoGenerate:'Genera foto',photoBusy:'Invio della richiesta…',photoSent:'Richiesta inviata a ChatGPT per il giocatore #{id}.',photoNotListening:'ChatGPT non è collegato: il giocatore #{id} è pronto, ma nessuna foto è partita.',photoExists:'Il giocatore #{id} ha già una foto.',photoInProgress:'La generazione di una foto è già in corso.',photoMissing:'Il giocatore non esiste o non ha un aspetto salvato.',photoNotConfigured:'Il servizio foto non è configurato in questo ambiente.',photoFailed:'Richiesta non completata. Controlla ChatGPT prima di riprovare.'},
+   de:{'group.photo':'Spielerfoto',photoPlayer:'Spieler',photoEmpty:'Keine Treffer',photoMore:'Mehr laden',photoLoading:'Lädt...',photoLoadFailed:'Spieler konnten nicht geladen werden',photoWait:'Bitte diese Seite geöffnet lassen.',photoSkipped:'Nicht gesendet',photoGenerate:'Foto generieren',photoBusy:'Anfrage wird gesendet…',photoSent:'Anfrage für Spieler #{id} an ChatGPT gesendet.',photoNotListening:'ChatGPT ist nicht verbunden: Spieler #{id} ist bereit, aber es wurde kein Foto gestartet.',photoExists:'Spieler #{id} hat bereits ein Foto.',photoInProgress:'Eine Fotogenerierung läuft bereits.',photoMissing:'Dieser Spieler existiert nicht oder hat kein gespeichertes Aussehen.',photoNotConfigured:'Der Fotodienst ist in dieser Umgebung nicht eingerichtet.',photoFailed:'Anfrage nicht abgeschlossen. Prüfe ChatGPT, bevor du es erneut versuchst.'},
+   es:{'group.photo':'Foto del jugador',photoPlayer:'Jugadores',photoEmpty:'Sin resultados',photoMore:'Cargar más',photoLoading:'Cargando...',photoLoadFailed:'Error al cargar jugadores',photoWait:'En espera. Mantén esta página abierta.',photoSkipped:'Sin enviar',photoGenerate:'Generar foto',photoBusy:'Enviando la solicitud…',photoSent:'Solicitud enviada a ChatGPT para el jugador #{id}.',photoNotListening:'ChatGPT no está conectado: el jugador #{id} está listo, pero no se ha iniciado ninguna foto.',photoExists:'El jugador #{id} ya tiene una foto.',photoInProgress:'Ya se está generando una foto.',photoMissing:'El jugador no existe o no tiene un aspecto guardado.',photoNotConfigured:'El servicio de fotos no está configurado en este entorno.',photoFailed:'Solicitud no completada. Comprueba ChatGPT antes de volver a intentarlo.'},
+   fr:{'group.photo':'Photo du joueur',photoPlayer:'Joueurs',photoEmpty:'Aucun résultat',photoMore:'Afficher plus',photoLoading:'Chargement...',photoLoadFailed:'Chargement impossible',photoWait:'En attente. Gardez cette page ouverte.',photoSkipped:'Non envoyée',photoGenerate:'Générer la photo',photoBusy:'Envoi de la demande…',photoSent:'Demande envoyée à ChatGPT pour le joueur #{id}.',photoNotListening:'ChatGPT n’est pas connecté : le joueur #{id} est prêt, mais aucune photo n’a démarré.',photoExists:'Le joueur nº {id} a déjà une photo.',photoInProgress:'La génération d’une photo est déjà en cours.',photoMissing:'Ce joueur n’existe pas ou n’a pas d’apparence enregistrée.',photoNotConfigured:'Le service photo n’est pas configuré dans cet environnement.',photoFailed:'Demande non terminée. Vérifiez ChatGPT avant de réessayer.'}
+  };
+  const tr=()=>({...(translations[doc.documentElement.lang]||translations.en),...(stageTranslations[doc.documentElement.lang]||stageTranslations.en),...(geoTranslations[doc.documentElement.lang]||geoTranslations.en),...(photoTranslations[doc.documentElement.lang]||photoTranslations.en)});
   const geoIso='ES AR FR GB-ENG PT BR MA BE NL MX CO CH DE HR IT US JP SN NO UY DK AT IR EC EG AU CA DZ CI NG TR KR PY SE RU UA PL HU GB-WLS CD GR CM GB-SCT RS SK PA ML ZA VE CL'.split(' ');
   function geoCountryName(code){
    const lang=doc.documentElement.lang||'en';
@@ -278,15 +285,19 @@
    }finally{choosingSeed=false;update();}
   }
   // Auto is a form setting, not a server-generated seed to be pinned.
+  const photoForm=root.querySelector('[data-admin-player-photo-form]'),photoInput=root.querySelector('[data-admin-player-photo-id]'),
+   photoButton=root.querySelector('[data-admin-player-photo-submit]'),photoFeedback=root.querySelector('[data-admin-player-photo-feedback]');
+  let photoResults=[],photoPending=false,photoBatch=0;
   let allowed=false,canWrite=false,validation=null,options=null,signature='',ticket=0;
   let pending=false,draft=null,draftPage=0,operation=0,saved=false;
 
   // Keep native selects as the data model; render the same custom listbox pattern as the site.
   function mountDropdowns(){
    if(!form)return [];
-   return [...form.querySelectorAll('select[data-players-option]')].map((select,index)=>{
+   return [...form.querySelectorAll('select[data-players-option]'),photoInput].filter(Boolean).map((select,index)=>{
     const control=doc.createElement('div');control.className='language-control admin-players-dropdown';
-    control.dataset.playersDropdown=select.dataset.playersOption;
+    const photos=select===photoInput;
+    control.dataset.playersDropdown=photos?'photos':select.dataset.playersOption;
     const label=select.closest('.admin-players-field').querySelector('[data-admin-players-label]');
     const trigger=doc.createElement('button');trigger.type='button';trigger.className='language-trigger';
     trigger.setAttribute('role','combobox');trigger.setAttribute('aria-haspopup','listbox');
@@ -305,7 +316,8 @@
     const menu=doc.createElement('div');menu.className='language-menu';menu.id=id;
     menu.setAttribute('role','listbox');menu.hidden=true;
     const dynamic=['club','birthplaceCountry','birthplaceRegion','birthplaceCity'].includes(select.dataset.playersOption);
-    const searchable=dynamic||select.options.length>15;
+    if(photos)menu.setAttribute('aria-multiselectable','true');
+    const searchable=photos||dynamic||select.options.length>15;
     const search=searchable?doc.createElement('input'):null;
     if(search){
      search.type='search';search.className='admin-players-dropdown-search';
@@ -313,6 +325,70 @@
      menu.append(search);
     }
     let items=[];
+    // Keep selections across directory searches. Only load a page when the picker is opened.
+    const hint=doc.createElement('div'),more=doc.createElement('button');
+    let lookup=0,timer,offset=0;
+    if(photos){
+     more.type='button';more.hidden=true;more.setAttribute('aria-live','polite');
+     menu.addEventListener('scroll',()=>{
+      if(menu.hidden||more.hidden||more.disabled||hint.textContent)return;
+      if(menu.scrollHeight-menu.scrollTop-menu.clientHeight<=2)void loadPlayers(offset);
+     },{passive:true});
+     more.addEventListener('click',()=>{search.focus({preventScroll:true});void loadPlayers(offset);});
+     more.addEventListener('keydown',event=>{if(event.key==='Escape')close(true);else if(event.key==='Tab'&&!event.shiftKey)close();});
+     menu.append(hint,more);
+    }
+    function showLoading(){
+     hint.textContent='';
+     more.disabled=true;
+     more.textContent=tr().photoLoading;
+     more.hidden=false;
+    }
+    function searchPlayers(){
+     clearTimeout(timer);++lookup;
+     showLoading();
+     for(const item of items)item.hidden=true;
+     search.removeAttribute('aria-activedescendant');
+     timer=win.setTimeout(()=>loadPlayers(0),200);
+    }
+    async function loadPlayers(start){
+     const version=++lookup,q=search.value.trim().normalize('NFC');
+     const byId=/^#?[1-9]\d{0,8}$/.test(q);
+     const params=new URLSearchParams({offset:String(start)});
+     if(q)params.set('name',q);
+     if(start)showLoading();
+     try{
+      const response=await win.fetch(byId?'/api/players/'+q.replace('#',''):'/api/players?'+params,{credentials:'omit'});
+      if(!response.ok&&response.status!==404)throw Error('directory');
+      const data=response.ok?await response.json():{players:[]};
+      if(version!==lookup)return;
+      const rows=byId&&data.player?[data.player]:data.players;
+      const selected=new Set([...select.selectedOptions].map(option=>option.value));
+      const options=new Map([...(start?select.options:select.selectedOptions)].map(option=>[option.value,option]));
+      for(const player of rows){
+       const id=String(player.id);
+       if(!options.has(id))options.set(id,new win.Option(player.display_name+' #'+id,id));
+      }
+      select.replaceChildren(...options.values());
+      for(const option of select.options)option.selected=selected.has(option.value);
+      current=start?items.length:0;
+      sync();
+      offset=start+rows.length;
+      more.hidden=byId||!rows.length||!(offset<data.count);
+      hint.textContent=rows.length?'':tr().photoEmpty;
+     }catch{
+      if(version===lookup){
+       more.hidden=!start;
+       hint.textContent=tr().photoLoadFailed;
+      }
+     }finally{
+      if(version===lookup){
+       more.disabled=false;
+       more.textContent=tr().photoMore;
+       if(!menu.hidden)menu.dispatchEvent(new win.CustomEvent('fc:dropdown-resize',{bubbles:true}));
+      }
+     }
+    }
     function rebuild(){
      for(const item of items)item.remove();
      items=[...select.options].map((source,i)=>{
@@ -321,6 +397,7 @@
      node.dataset.menuValue=source.value;node.textContent=source.textContent;
      node.setAttribute('aria-selected','false');menu.append(node);return node;
     });
+     if(photos)menu.append(more);
      for(const item of items){
       item.addEventListener('click',()=>choose(item));
       item.addEventListener('pointermove',()=>{const i=visible().indexOf(item);if(i>=0&&!menu.hidden){current=i;highlight()}});
@@ -346,7 +423,8 @@
     function filter(){
      const q=normalized(search?.value||'');
      for(const item of items)item.hidden=Boolean(q)&&!normalized(item.textContent+' '+item.dataset.menuValue).includes(q);
-     current=0;if(!menu.hidden)highlight();
+     if(!photos)current=0;
+     if(!menu.hidden)highlight();
     }
     function close(focus=false){
      menu.hidden=true;trigger.setAttribute('aria-expanded','false');
@@ -364,7 +442,7 @@
      if(trigger.disabled)return;
      // Only one dropdown may be open at a time.
      doc.querySelectorAll('.admin-players-dropdown .language-trigger[aria-expanded="true"]').forEach(other=>{if(other!==trigger)other.click()});
-     if(search){search.value='';filter();}
+     if(search){search.value='';if(photos)searchPlayers();else filter();}
      const list=visible(),index=list.findIndex(item=>item.dataset.menuValue===select.value);
      current=index<0?0:index;menu.hidden=false;
      trigger.setAttribute('aria-expanded','true');
@@ -372,8 +450,15 @@
     }
     function choose(item){
      if(!item)return;
-     select.value=item.dataset.menuValue;
-     close(true);
+     if(photos){
+      const option=select.options[items.indexOf(item)];
+      current=visible().indexOf(item);
+      option.selected=!option.selected;
+      search.focus({preventScroll:true});
+     }else{
+      select.value=item.dataset.menuValue;
+      close(true);
+     }
      select.dispatchEvent(new win.Event('change',{bubbles:true}));
     }
     function onKey(event){
@@ -387,12 +472,12 @@
      else if(key==='Enter'||(key===' '&&event.target!==search)){
       if(trigger.disabled)return;event.preventDefault();
       if(menu.hidden)open();else choose(visible()[current]);
-     }else if(key==='Tab')close();
+     }else if(key==='Tab'&&!(photos&&!more.hidden&&!event.shiftKey&&event.target===search))close();
     }
     trigger.addEventListener('click',()=>menu.hidden?open():close(true));
     trigger.addEventListener('keydown',onKey);
     search?.addEventListener('keydown',onKey);
-    search?.addEventListener('input',filter);
+    search?.addEventListener('input',photos?searchPlayers:filter);
     rebuild();
     doc.addEventListener('pointerdown',event=>{if(!control.contains(event.target)&&!menu.hidden)close()},true);
     win.addEventListener('resize',()=>{if(!menu.hidden)place()},{passive:true});
@@ -401,14 +486,18 @@
      trigger.disabled=select.disabled;
      if(trigger.disabled&&!menu.hidden)close();
      items.forEach((item,i)=>{item.textContent=select.options[i].textContent;
-      item.setAttribute('aria-selected',String(item.dataset.menuValue===select.value));});
-     value.textContent=select.selectedOptions[0]?.textContent||select.options[0]?.textContent||'Auto';
+      item.setAttribute('aria-selected',String(select.options[i].selected));});
+     if(photos){
+      more.textContent=more.disabled?tr().photoLoading:tr().photoMore;
+      const selected=[...select.selectedOptions];
+      value.textContent=selected.length?selected.length+' · '+selected.map(o=>o.textContent).join(', '):tr().photoPlayer;
+     }else value.textContent=select.selectedOptions[0]?.textContent||select.options[0]?.textContent||'Auto';
      trigger.setAttribute('aria-label',(label?.textContent||'Option')+': '+value.textContent);
      if(search){search.placeholder=doc.documentElement.lang==='it'?'Cerca…':doc.documentElement.lang==='de'?'Suchen…':doc.documentElement.lang==='es'?'Buscar…':doc.documentElement.lang==='fr'?'Rechercher…':'Search…';search.setAttribute('aria-label',search.placeholder);}
      if(!menu.hidden)filter();
     };
     select.addEventListener('change',sync);
-    sync();return {sync,close};
+    sync();return {sync,close,select};
    });
   }
   const dropdowns=mountDropdowns();
@@ -434,7 +523,9 @@
    rows.replaceChildren();
    for(const [i,player] of all.slice(draftPage*pageSize,(draftPage+1)*pageSize).entries()){
     const tr=doc.createElement('tr');
-    const values=[draftPage*pageSize+i+1,player.display_name,player.nationality,player.initial_age,player.primary_position,player.preferred_foot,player.height_cm];
+    const foot=player.preferred_foot;
+    const footLabel=['left','right','both'].includes(foot)?text[foot]:'—';
+    const values=[draftPage*pageSize+i+1,player.display_name,player.nationality,player.initial_age,player.primary_position,footLabel,player.height_cm];
     for(const value of values){const td=doc.createElement('td');td.textContent=String(value??'');tr.append(td);}
     rows.append(tr);
    }
@@ -447,6 +538,7 @@
    root.querySelectorAll('[data-admin-players-label]').forEach(node=>{const key=node.dataset.adminPlayersLabel;node.textContent=text[key]||node.textContent});
    doc.querySelectorAll('[data-admin-directory-copy]').forEach(node=>{const key=node.dataset.adminDirectoryCopy;node.textContent=text[key]||node.textContent});
    if(!isPlayers)return;
+   updatePhoto(text);
    form.querySelectorAll('input[data-players-option]').forEach(input=>{input.placeholder=text.automatic});
    const mode=form.querySelector('[data-players-option="secondaryMode"]').value;
    for(const [field,show] of [['secondaryCountry',mode==='exact'],['secondaryAllowed',mode==='allowed']]){
@@ -497,6 +589,53 @@
    const data=await response.json();
    if(!response.ok){if(response.status===401||response.status===403)permissionCache?.clear();throw Object.assign(Error(data?.error?.code||'http_'+response.status),{status:response.status});}
    return data;
+  }
+  function updatePhoto(text=tr()){
+   if(!photoForm)return;
+   photoInput.disabled=!allowed||!canWrite||photoPending;
+   photoButton.disabled=photoInput.disabled||!photoInput.selectedOptions.length;
+   dropdowns.find(entry=>entry.select===photoInput)?.sync();
+   photoFeedback.textContent=photoResults.map(({id,name,state})=>
+    (photoResults.length>1?name+' · ':'')+text[state].replace('{id}',id)).join('\n');
+  }
+  // The external service accepts only one generation at a time. Poll availability,
+  // never retry a generation POST (a lost response may still mean it was accepted).
+  async function waitForSlot(batch){
+   const deadline=Date.now()+15*60*1000;
+   while(batch===photoBatch&&allowed&&canWrite&&Date.now()<deadline){
+    const status=await authorizedPost('/api/admin/players/photo',{action:'status'});
+    if(status.waiting===false)return true;
+    if(status.waiting!==true)break;
+    await new Promise(resolve=>win.setTimeout(resolve,5000));
+   }
+   return false;
+  }
+  async function requestPhoto(){
+   if(!allowed||!canWrite||photoPending||!photoInput.selectedOptions.length)return;
+   const batch=++photoBatch;
+   photoResults=[...photoInput.selectedOptions].map(o=>({id:Number(o.value),name:o.textContent,state:'photoSkipped'}));
+   photoPending=true;
+   try{
+    for(const result of photoResults){
+     if(batch!==photoBatch||!allowed||!canWrite)break;
+     try{
+      if(photoResults.length>1){
+       result.state='photoWait';updatePhoto();
+       if(!await waitForSlot(batch)){result.state='photoSkipped';break;}
+      }
+      if(batch!==photoBatch||!allowed||!canWrite)break;
+      result.state='photoBusy';updatePhoto();
+      const data=await authorizedPost('/api/admin/players/photo',{playerId:result.id});
+      result.state={sent:'photoSent',not_listening:'photoNotListening',in_progress:'photoInProgress'}[data?.state]||'photoFailed';
+      if(result.state!=='photoSent')break;
+     }catch(error){
+      result.state={portrait_already_exists:'photoExists',portrait_in_progress:'photoInProgress',
+       portrait_not_found:'photoMissing',portrait_request_not_configured:'photoNotConfigured'}[error.message]||'photoFailed';
+      if(error.message.startsWith('authorization_')||error.status===401||error.status===403)paint(false,false);
+      if(!['photoExists','photoMissing'].includes(result.state))break;
+     }
+    }
+   }finally{if(batch===photoBatch){photoPending=false;updatePhoto();}}
   }
   async function previewPlayers(){
    if(!allowed||!canWrite||pending||!options||previewButton.disabled)return;
@@ -634,10 +773,22 @@
    previous?.addEventListener('click',()=>{if(draft){draftPage--;renderPage()}});
    next?.addEventListener('click',()=>{if(draft){draftPage++;renderPage()}});
   }
+  photoForm?.addEventListener('submit',event=>{event.preventDefault();void requestPhoto();});
+  photoInput?.addEventListener('change',()=>{if(!photoPending)photoResults=[];updatePhoto();});
   new MutationObserver(update).observe(doc.documentElement,{attributes:true,attributeFilter:['lang']});
   // Recheck permissions before restoring either directory or generator from
   // BFCache. Restore only a new handoff, never one already consumed.
-  win.addEventListener('pagehide',()=>{++ticket;++operation;pending=false;host.hidden=true;host.dataset.adminAccess='pending';root.querySelector('[data-player-replay-choice]')?.close();});
+  function stopPhotoBatch(){
+   ++photoBatch;
+   if(photoPending){
+    for(const result of photoResults){
+     if(result.state==='photoWait')result.state='photoSkipped';
+     if(result.state==='photoBusy')result.state='photoFailed';
+    }
+    photoPending=false;
+   }
+  }
+  win.addEventListener('pagehide',()=>{++ticket;++operation;stopPhotoBatch();pending=false;host.hidden=true;host.dataset.adminAccess='pending';root.querySelector('[data-player-replay-choice]')?.close();});
   win.addEventListener('pageshow',event=>{if(event.persisted){if(isPlayers)restoreHandoff();permissionCache?.clear();void check();}});
   update();void check();
  }

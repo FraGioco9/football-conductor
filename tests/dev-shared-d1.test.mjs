@@ -47,6 +47,7 @@ test('remote D1 local Worker configuration targets the approved nonproduction re
  assert.match(config,/database_id = "49fd05a0-47c1-4861-a9ca-1852e2ab11a7"/);
  assert.doesNotMatch(config,/6a6c7803-56d3-4e7f-bd01-752d06a32341|football-architect-dev/);
  assert.match(config,/remote = true/);
+ assert.match(config,/\[\[r2_buckets\]\]\nbinding = "PORTRAITS"\nbucket_name = "fc-player-portraits-dev"\njurisdiction = "eu"\nremote = true/);
  assert.match(config,/PLAYER_MODE = "local"/);
  assert.match(config,/PLAYER_ORIGIN = "http:\/\/app.localhost:2000"/);
  assert.match(config,/PLAYER_LOCAL_INBOX_ENABLED = "false"/);
