@@ -21,6 +21,7 @@ export async function mockPhotoApi(page,review,{status=200,code='unauthorized'}=
    if(api.approveCode)return json(route,api.approveCode==='portrait_archive_full'?409:503,{error:{code:api.approveCode}});
    const {webp,...approval}=route.request().postDataJSON();
    assert.equal(Buffer.from(webp,'base64').toString('latin1',8,12),'WEBP');
+   assert.ok(Buffer.from(webp,'base64').includes('VP8L'),'the saved photo is lossless');
    api.approved.push(approval);api.review={...api.review,photos:api.review.photos.filter(item=>item.sha256!==approval.sha256)};
    return json(route,200,{playerId:approval.playerId,state:'approved'});
   }

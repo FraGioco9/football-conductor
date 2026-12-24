@@ -98,10 +98,12 @@ async function pick(sha256) {
 }
 /** The photo on screen in the game format: the same pixels the automatic checks looked at. */
 async function gameFormat() {
-  const blob = await new Promise(resolve => $('canvas').toBlob(resolve, 'image/webp', .92));
+  // Quality 1 is lossless WebP, the project format, in Chromium browsers. Others stay lossy and are refused.
+  const blob = await new Promise(resolve => $('canvas').toBlob(resolve, 'image/webp', 1));
   if (blob?.type !== 'image/webp') throw Error('This browser cannot write WebP');
   const bytes = new Uint8Array(await blob.arrayBuffer());
   let binary = ''; for (let at = 0; at < bytes.length; at += 32768) binary += String.fromCharCode(...bytes.subarray(at, at + 32768));
+  if (!binary.includes('VP8L')) throw Error('This browser cannot write lossless WebP');
   return btoa(binary);
 }
 async function approve() {
