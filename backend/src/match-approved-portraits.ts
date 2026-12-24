@@ -1,4 +1,4 @@
-/** Single read of all approved V4.2 images for a verified frozen starting XI.
+/** Single read of all approved versioned images for a verified frozen starting XI.
  * This avoids per-player API fetches until the deployment static manifest (#733).
  */
 import type {Database} from './database.ts';
@@ -13,8 +13,8 @@ export async function approvedMatchPortraitKeys(db:Database,stats:MatchStatistic
  if(ids.length){
   const sql=`SELECT player_id FROM player_portrait_profiles
    WHERE player_id IN (${ids.map(()=>'?').join(',')})
-   AND status='approved' AND schema_version='player-portraits-v5'
-   AND prompt_version='player-portrait-v4.2'
+   AND status='approved' AND ((schema_version='player-portraits-v5' AND prompt_version='player-portrait-v4.2')
+     OR (schema_version='player-portraits-v6' AND prompt_version='player-portrait-v4.3'))
    AND asset_key=('assets/players/portraits/' || player_id || '.webp')`;
   const rows=(await db.prepare(sql).bind(...ids).all<ApprovedRow>()).results;
   for(const row of rows){

@@ -8,7 +8,7 @@ import {verifyRetainedOpeningEvidence,type RetainedEvidence} from './opening-wor
 import {ATTRIBUTES,COUNTRIES,calculatePositionSuitability} from './players-generator-core.mjs';
 import {projectPublicFootballerDirectoryRecord} from './footballer-public-projection.ts';
 import {marketValueIndexVersion} from './player-market-value-index.ts';
-import {renderFamilyV42PortraitPromptFromSnapshot} from './player-portrait-family-v42.mjs';
+import {renderVersionedAppearancePrompt} from './player-portrait-v43.mjs';
 
 const positions=new Set('GK RB CB LB RWB LWB DM CM AM RM LM RW LW ST'.split(' '));
 const countries=new Set(COUNTRIES.map(c=>c.code));
@@ -62,8 +62,8 @@ async function inspectOpeningInventory(db:Database,retained:RetainedOpeningInput
   const lifecycle=Number.isSafeInteger(p.retirement_age)&&p.retirement_age>=33&&p.retirement_age<=40&&p.retirement_age>p.age;
   let portraitValid=false;
   try{
-   if(row.schema_version==='player-portraits-v5'&&row.prompt_version==='player-portrait-v4.2'&&snapshot.player_id===row.id&&snapshot.nationality===p.nationality&&snapshot.secondary_nationality===(p.secondary_nationality??null)){
-    await renderFamilyV42PortraitPromptFromSnapshot(snapshot);
+   if(row.schema_version===snapshot.schema_version&&row.prompt_version===snapshot.prompt_version&&snapshot.player_id===row.id&&snapshot.nationality===p.nationality&&snapshot.secondary_nationality===(p.secondary_nationality??null)){
+    await renderVersionedAppearancePrompt(snapshot);
     portraitValid=['pending','approved'].includes(row.status)&&(row.status==='approved'?typeof row.asset_key==='string'&&row.asset_key.length>0:row.asset_key===null);
    }
   }catch{/* require reconciliation; never overwrite the portrait */}

@@ -5,6 +5,7 @@ import {clearTestWorld} from './fixtures/test-world.ts';
 import {seedUnifiedAdminHttp} from './fixtures/unified-admin-http.ts';
 import {seedSignedTestTerm} from './fixtures/signed-contracts.ts';
 import {handleAdmin} from '../src/http-admin.ts';
+import {buildV43PortraitSnapshotForPlayer} from '../src/player-portrait-v43.mjs';
 import {readWorld} from '../src/world-repository.ts';
 import type {Database} from '../src/database.ts';
 
@@ -47,10 +48,13 @@ beforeAll(async()=>{
  await seedSignedTestTerm(db,generation,48,'IT-2',0,now,'kits-48');
  for(const id of [1,44,45,46,47,48]){
   const approved=id!==46,asset=approved?'assets/players/portraits/'+id+'.webp':null;
+  // Synthetic version mix: 1 proves the release fence still blocks unregistered V4.3;
+  // 48 proves a registry-approved test ID remains eligible for the kit editor.
+  const snapshot=[1,48].includes(id)?await buildV43PortraitSnapshotForPlayer({id,nationality:'ITA',attributes:{strength:58,speed:58,stamina:58,agility:58}}):{player_id:id,schema_version:'player-portraits-v5',prompt_version:'player-portrait-v4.2'};
   await db.prepare(`INSERT INTO player_portrait_profiles
     (player_id,schema_version,prompt_version,snapshot_json,status,asset_key,created_at)
-    VALUES(?,'player-portraits-v5','player-portrait-v4.2',?,?,?,?)`)
-   .bind(id,JSON.stringify({player_id:id,schema_version:'player-portraits-v5',prompt_version:'player-portrait-v4.2'}),
+    VALUES(?,?,?,?,?,?,?)`)
+   .bind(id,snapshot.schema_version,snapshot.prompt_version,JSON.stringify(snapshot),
     approved?'approved':'pending',asset,now-1).run();
  }
 });

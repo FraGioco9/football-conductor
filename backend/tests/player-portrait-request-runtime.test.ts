@@ -5,6 +5,7 @@ import {clearTestWorld} from './fixtures/test-world.ts';
 import {seedUnifiedAdminHttp} from './fixtures/unified-admin-http.ts';
 import {handleAdmin} from '../src/http-admin.ts';
 import {buildFamilyV42PortraitSnapshotForPlayer} from '../src/player-portrait-family-v42.mjs';
+import {buildV43PortraitSnapshotForPlayer,renderV43PortraitPromptFromSnapshot} from '../src/player-portrait-v43.mjs';
 import {resolveCatalogueNameOrigins} from '../src/player-portrait-name-origins.mjs';
 import type {Database} from '../src/database.ts';
 
@@ -17,20 +18,21 @@ async function req(path:string,payload:unknown,overrides:Record<string,unknown>=
  return handleAdmin(new Request(origin+'/api/admin/players'+path,{method:'POST',
   headers:{Cookie:'fc_player_local='+token,Origin:origin,'Content-Type':'application/json','X-CSRF-Token':csrf},body:JSON.stringify(payload)}),{...service,...overrides});
 }
-async function player(id=7):Promise<number>{
+async function player(id=7,version:42|43=42):Promise<number>{
  const {generation}=(await db.prepare('SELECT generation FROM world_state WHERE id=1').first<{generation:number}>())!;
  const account=(await db.prepare('SELECT id FROM player_accounts').first<{id:string}>())!.id;
  const batch='00000000-0000-4000-8000-000000000076';
  const source={id,age:18,initial_age:18,retirement_age:39,first_name:'Marco',last_name:'Rossi',name:'Marco Rossi',career_status:'active',
   nationality:'ITA',secondary_nationality:null,height_cm:183,preferred_foot:'right',primary_position:'ST',secondary_positions:[],
   birthplace:{country:'ITA'},attributes:{strength:75,speed:64,agility:71,stamina:80}};
- const snapshot=await buildFamilyV42PortraitSnapshotForPlayer({...source,name_origins:resolveCatalogueNameOrigins(source)} as any,2);
+ const input={...source,name_origins:resolveCatalogueNameOrigins(source)} as any;
+ const snapshot=version===43?await buildV43PortraitSnapshotForPlayer(input):await buildFamilyV42PortraitSnapshotForPlayer(input,2);
  await db.prepare(`INSERT INTO player_generation_drafts(id,world_generation,season_number,account_id,options_json,candidates_json,count,seed,status,created_at,expires_at,committed_at)
   VALUES(?,?,0,?,'{}','[]',1,'s','committed',1,2,1)`).bind(batch,generation,account).run();
  await db.prepare('INSERT INTO generated_players(id,batch_id,world_generation,entry_season,payload_json,created_at) VALUES(?,?,?,0,?,1)')
   .bind(id,batch,generation,JSON.stringify(source)).run();
  await db.prepare(`INSERT INTO player_portrait_profiles(player_id,schema_version,prompt_version,snapshot_json,status,asset_key,created_at)
-  VALUES(?,'player-portraits-v5','player-portrait-v4.2',?,'pending',NULL,1)`).bind(id,JSON.stringify(snapshot)).run();
+  VALUES(?,?,?,?,'pending',NULL,1)`).bind(id,snapshot.schema_version,snapshot.prompt_version,JSON.stringify(snapshot)).run();
  return id;
 }
 const profiles=async()=>(await db.prepare('SELECT * FROM player_portrait_profiles').all<any>()).results;
@@ -124,4 +126,38 @@ it('blocks a concurrent submission and releases the reservation on network failu
  expect(await second?.json()).toMatchObject({error:{code:'portrait_in_progress'}});
  expect(fetchMock).toHaveBeenCalledTimes(1);
  expect(await profiles()).toEqual(before);
+});
+
+// Actual isolated Worker/D1 path, with a stubbed external queue, never a photo call.
+it('sends canonical V4.3 without rewriting its immutable profile',async()=>{
+ const playerId=await player(6445,43),before=await profiles();
+ const snapshot=JSON.parse(before[0].snapshot_json),fetched=queue(202,{delivered:true});
+ const response=await req('/photo',{playerId});
+ expect(response.status).toBe(200);
+ expect(fetched).toHaveBeenCalledTimes(1);
+ const payload=JSON.parse(String(fetched.mock.calls[0]![1].body));
+ expect(payload.player_id).toBe(playerId);
+ expect(payload.appearance_fingerprint).toBe(snapshot.appearance_fingerprint);
+ expect(payload.image_prompt).toContain(await renderV43PortraitPromptFromSnapshot(snapshot));
+ expect(await profiles()).toEqual(before);
+});
+it('rejects a tampered V4.3 descriptor before reserving or contacting the queue',async()=>{
+ const playerId=await player(6445,43);
+ const row=(await profiles())[0],snapshot=JSON.parse(row.snapshot_json);
+ snapshot.appearance_traits.face='forged face';
+ await db.prepare('UPDATE player_portrait_profiles SET snapshot_json=? WHERE player_id=?').bind(JSON.stringify(snapshot),playerId).run();
+ const before=await profiles(),fetched=queue(202,{delivered:true});
+ const response=await req('/photo',{playerId});
+ expect(response.status).toBe(409);
+ expect(await response.json()).toMatchObject({error:{code:'portrait_unsupported'}});
+ expect(fetched).not.toHaveBeenCalled();
+ expect(await profiles()).toEqual(before);
+});
+it('applies the same approved and in-progress fences to V4.3',async()=>{
+ const playerId=await player(6445,43),fetched=queue(202,{delivered:true});
+ await db.prepare('UPDATE player_portrait_profiles SET generation_started_at_ms=123 WHERE player_id=?').bind(playerId).run();
+ expect((await req('/photo',{playerId})).status).toBe(409);
+ await db.prepare("UPDATE player_portrait_profiles SET generation_started_at_ms=NULL,status='approved',asset_key=? WHERE player_id=?").bind('assets/players/portraits/6445.webp',playerId).run();
+ expect(await (await req('/photo',{playerId})).json()).toMatchObject({error:{code:'portrait_already_exists'}});
+ expect(fetched).not.toHaveBeenCalled();
 });

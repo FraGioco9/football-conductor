@@ -24,7 +24,7 @@ export async function requestPlayerPortrait(db:Database,env:PortraitRequestEnv,b
  if(!['local','preview'].includes(env.PLAYER_MODE??''))throw new ApiError(403,'permission_denied');
  const playerId=requestedPlayer(body);
  if(!env.PORTRAIT_REQUEST_KEY)throw new ApiError(503,'portrait_request_not_configured');
- const row=await db.prepare('SELECT snapshot_json,status,asset_key,generation_started_at_ms FROM player_portrait_profiles WHERE player_id=?').bind(playerId).first<{snapshot_json:string;status:string;asset_key:string|null;generation_started_at_ms:number|null}>();
+ const row=await db.prepare('SELECT schema_version,prompt_version,snapshot_json,status,asset_key,generation_started_at_ms FROM player_portrait_profiles WHERE player_id=?').bind(playerId).first<{schema_version:string;prompt_version:string;snapshot_json:string;status:string;asset_key:string|null;generation_started_at_ms:number|null}>();
  if(!row)throw new ApiError(404,'portrait_not_found');
  if(row.status==='approved'||row.asset_key!==null||Object.hasOwn(approvedDevPortraitSha256,String(playerId)))
   throw new ApiError(409,'portrait_already_exists');
@@ -32,6 +32,8 @@ export async function requestPlayerPortrait(db:Database,env:PortraitRequestEnv,b
  let payload:string;
  try{
   const snapshot=JSON.parse(row.snapshot_json);
+  if(snapshot?.player_id!==playerId||snapshot.schema_version!==row.schema_version||snapshot.prompt_version!==row.prompt_version)
+   throw new Error('portrait_version_or_identity_mismatch');
   const {prompt}=await flarePortraitRequest(snapshot);
   payload=JSON.stringify({player_id:playerId,appearance_fingerprint:snapshot.appearance_fingerprint,image_prompt:prompt+'\n\n'+FORMAT});
  }catch{throw new ApiError(409,'portrait_unsupported')}

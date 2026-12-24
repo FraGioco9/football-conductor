@@ -48,8 +48,8 @@ export async function readClubKits(db:Database,search:string){
     JOIN ${CURRENT_PLAYER_CONTRACTS_SQL} c ON c.player_id=p.id
     WHERE p.world_generation=(SELECT generation FROM world_state WHERE id=1)
       AND portrait.status='approved'
-      AND portrait.schema_version='player-portraits-v5'
-      AND portrait.prompt_version='player-portrait-v4.2'
+      AND ((portrait.schema_version='player-portraits-v5' AND portrait.prompt_version='player-portrait-v4.2')
+     OR (portrait.schema_version='player-portraits-v6' AND portrait.prompt_version='player-portrait-v4.3'))
       AND portrait.asset_key=('assets/players/portraits/' || p.id || '.webp')
     ORDER BY p.id`
  ).all<{id:number;name:string|null;clubKey:string}>()]);
