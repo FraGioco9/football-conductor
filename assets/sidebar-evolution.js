@@ -233,6 +233,7 @@ syncHistoryNav();
    const visibleBottom=Math.min(screenBottom,pane?.bottom??screenBottom)-8;
    const below=Math.max(0,visibleBottom-bounds.bottom-6);
    const above=Math.max(0,bounds.top-visibleTop-6);
+   menu.style.setProperty('--dropdown-space',Math.floor(Math.max(above,below))+'px');
    const limit=parseFloat(getComputedStyle(menu).maxHeight);
    const natural=Math.min(menu.scrollHeight+menu.offsetHeight-menu.clientHeight,
     Number.isFinite(limit)?limit:Infinity);
@@ -251,6 +252,7 @@ syncHistoryNav();
   }
  };
  const scheduleDropdownPositionUpdate=()=>{if(!pending){pending=true;requestAnimationFrame(positionOpenDropdowns);}};
+ document.addEventListener('fc:dropdown-resize',scheduleDropdownPositionUpdate);
  document.addEventListener('click',()=>{positionOpenDropdowns();scheduleDropdownPositionUpdate();},{passive:true});
  document.addEventListener('keydown',event=>{
   if(['Enter',' ','ArrowDown','ArrowUp','Home','End','Escape','Tab'].includes(event.key))scheduleDropdownPositionUpdate();

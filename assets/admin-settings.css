@@ -75,7 +75,7 @@
 .app-admin-view .admin-players .admin-players-dropdown .language-trigger{display:flex;align-items:center;justify-content:space-between;gap:12px;min-width:0;width:100%;height:42px;min-height:42px;max-width:none;margin:0;padding:8px 12px;background:var(--surface);border:1px solid var(--border);border-radius:var(--fc-radius-control);font:inherit;text-align:left;color:var(--text)}
 .app-admin-view .admin-players-dropdown .language-trigger span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .app-admin-view .admin-players-dropdown .language-menu{left:0;right:auto;width:100%;min-width:0;box-sizing:border-box;max-height:min(320px,calc(100svh - 120px))}
-.app-admin-view .admin-players-dropdown[data-menu-placement="above"] .language-menu{top:auto;bottom:calc(100% + 6px)}
+.app-admin-view .admin-players-dropdown[data-menu-placement="above"] .language-menu:not([data-menu-placement]){top:auto;bottom:calc(100% + 6px)}
 .app-admin-view .admin-players-dropdown:has(.language-trigger[aria-expanded="true"]){z-index:100}
 .app-admin-view .admin-players-dropdown .admin-players-dropdown-search{position:sticky;top:0;z-index:2;display:block;min-width:0;width:100%;height:38px;min-height:38px;box-sizing:border-box;margin:0 0 4px;padding:7px 10px;background:var(--background);border:1px solid var(--border);border-radius:var(--fc-radius-control);color:var(--text);font:inherit}
 .app-admin-view .admin-players-dropdown .language-option[hidden]{display:none!important}
@@ -303,3 +303,18 @@ html[data-theme="light"] .app-admin-view .admin-contracts-table thead th{backgro
 /* Settled empty and failed lists: visible copy, not an indefinite skeleton. */
 .app-admin-view .admin-contracts-table .admin-contracts-empty-row td{height:36px}
 .app-admin-view .admin-contracts-table .admin-contracts-empty-row .admin-contracts-empty-message{text-align:start;color:var(--muted);font-size:13px;white-space:normal}
+
+.app-admin-view [data-admin-player-photo-form] .admin-players-field{grid-column:1/-1}
+.app-admin-view [data-admin-player-photo-feedback]{white-space:pre-line}
+.app-admin-view [data-players-dropdown="photos"] [role="option"][aria-selected="true"]::before{content:"✓";margin-right:8px}
+.app-admin-view [data-players-dropdown="photos"] .language-menu > button{
+  appearance:none;background:none;border:0;box-shadow:none;border-radius:0;
+  width:100%;margin:0;padding:8px 0;font:inherit;color:var(--text);text-align:center;cursor:pointer
+}
+.app-admin-view [data-players-dropdown="photos"] .language-menu > button:enabled:hover{text-decoration:underline}
+.app-admin-view [data-players-dropdown="photos"] .language-menu > button:disabled{color:var(--muted);opacity:1;cursor:default}
+
+.app-admin-view [data-players-dropdown="photos"] .language-menu{
+  min-height:min(200px,var(--dropdown-space,100dvh));
+  max-height:min(420px,calc(100dvh - 60px));
+}

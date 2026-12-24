@@ -109,10 +109,38 @@ export async function readQueuedPhoto(db:Database,env:PortraitRequestEnv,sha256:
  return {playerId:photo.player_id,fingerprint:photo.appearance_fingerprint,current:(await plannedPlayer(db,photo)).current};
 }
 
-/** Best effort: the photo is already saved, and one left in the queue can still be discarded by hand. */
+function queueKey(env:PortraitRequestEnv):string{
+ if(!['local','preview'].includes(env.PLAYER_MODE??''))throw new ApiError(403,'permission_denied');
+ if(!env.PORTRAIT_REQUEST_KEY)throw new ApiError(503,'portrait_request_not_configured');
+ return env.PORTRAIT_REQUEST_KEY;
+}
+
+/** A batch needs only the availability of the single generation slot. */
+export async function photoQueueStatus(env:PortraitRequestEnv){
+ const key=queueKey(env);
+ const {waiting}=await readQueue(key).catch(()=>{throw unavailable()});
+ return {waiting};
+}
+
+async function removePhoto(key:string,sha256:string){
+ const response=await fetch(PORTRAIT_SERVICE+'discard',{method:'POST',redirect:'manual',signal:AbortSignal.timeout(5000),
+  headers:{Authorization:'Bearer '+key,'Content-Type':'application/json'},body:JSON.stringify({sha256})});
+ if(!response.ok)throw unavailable();
+}
+
+/** Manual discard must succeed even for an obsolete appearance, but only for the exact preview. */
+export async function discardReviewPhoto(env:PortraitRequestEnv,input:unknown){
+ const key=queueKey(env);
+ const {action,playerId,sha256}=(input??{}) as Record<string,unknown>;
+ if(action!=='discard'||Object.keys(input as object).length!==3||!positive(playerId)||typeof sha256!=='string'||!/^[0-9a-f]{64}$/.test(sha256))
+  throw new ApiError(400,'invalid_photo');
+ const queue=await readQueue(key).catch(()=>{throw unavailable()});
+ if(!queue.photos.some(item=>item.sha256===sha256&&item.player_id===playerId))throw new ApiError(404,'portrait_not_found');
+ await removePhoto(key,sha256).catch(()=>{throw unavailable()});
+ return {playerId,state:'discarded'};
+}
+
+/** After approval the photo is already saved, so cleanup remains best effort. */
 export async function discardQueuedPhoto(env:PortraitRequestEnv,sha256:string):Promise<void>{
- try{
-  await fetch(PORTRAIT_SERVICE+'discard',{method:'POST',redirect:'manual',signal:AbortSignal.timeout(5000),
-   headers:{Authorization:'Bearer '+env.PORTRAIT_REQUEST_KEY,'Content-Type':'application/json'},body:JSON.stringify({sha256})});
- }catch{/* the photo stays in the queue */}
+ if(env.PORTRAIT_REQUEST_KEY)await removePhoto(env.PORTRAIT_REQUEST_KEY,sha256).catch(()=>{});
 }

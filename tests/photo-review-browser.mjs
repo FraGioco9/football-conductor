@@ -18,6 +18,12 @@ export async function mockPhotoApi(page,review,{status=200,code='unauthorized'}=
   if(api.status!==200)return json(route,api.status,{error:{code:api.code}});
   if(route.request().method()==='POST'){
    assert.equal(route.request().headers()['x-csrf-token'],'fixture-csrf');
+   const payload=route.request().postDataJSON();
+   if(payload.action==='discard'){
+    assert.deepEqual(payload,{action:'discard',playerId:8,sha256:'c'.repeat(64)});
+    api.review={...api.review,photos:api.review.photos.filter(item=>item.sha256!==payload.sha256)};
+    return json(route,200,{playerId:8,state:'discarded'});
+   }
    if(api.approveCode)return json(route,api.approveCode==='portrait_archive_full'?409:503,{error:{code:api.approveCode}});
    const {webp,...approval}=route.request().postDataJSON();
    assert.equal(Buffer.from(webp,'base64').toString('latin1',8,12),'WEBP');
@@ -143,6 +149,14 @@ async function checkPage(browser,origin){
   await page.click('[data-photo="refresh"]');await name('Marco Rossi #7');
   await trigger.click();api.review=queue(sample(png,{sha256:'e'.repeat(64)}));
   await list.getByRole('option',{name:'Marco Rossi #7'}).last().click();await name('Marco Rossi #7');
+  api.review=several;
+  await page.click('[data-photo="refresh"]');await name('Marco Rossi #7');
+  await trigger.click();await list.getByRole('option',{name:'Luca Bianchi #8'}).click();await name('Luca Bianchi #8');
+  const before=api.posts.length;
+  await page.click('[data-photo="discardOnly"]');await name('Marco Rossi #7');
+  await page.click('[data-photo="refresh"]');await name('Marco Rossi #7');
+  assert.equal(await text(page,'queue-label'),'Photos to review (2)');
+  assert.equal(api.posts.length,before);
   await context.close();
  }
 
