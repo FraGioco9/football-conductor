@@ -16,6 +16,7 @@ import {loadSeasonSnapshotAuthority} from './season-snapshot-authority.ts';
 import {CONTRACT_POLICY,salaryBounds} from './player-contract-policy.ts';
 import {parsePrepareRequest,parseIdempotencyKey} from './command-contract.ts';
 import {CURRENT_PLAYER_CONTRACTS_SQL} from './effective-player-contracts.mjs';
+import {publicSalaryFact} from './public-signed-term-read.ts';
 
 const canonical=new Map(clubs.map(c=>[c.countryId+'-'+c.clubId,c.primaryName] as const));
 if(canonical.size!==320)throw Error('Invalid canonical club catalogue');
@@ -25,7 +26,7 @@ const invalid=()=>new ApiError(422,'invalid_player_contract');
 const validId=(v:unknown):v is number=>Number.isSafeInteger(v)&&Number(v)>0;
 interface Row {
  id:number;first_name:string|null;last_name:string|null;club_key:string|null;
- can_prepare:number;contract_id:number|null;annual_salary_cc:number|null;duration_seasons:number|null;start_tick:number|null;end_tick:number|null;signed_at_ms:number|null;
+ can_prepare:number;contract_id:number|null;annual_salary_cc:number|null;policy_version:string|null;duration_seasons:number|null;start_tick:number|null;end_tick:number|null;signed_at_ms:number|null;
  nationality:string|null;age:number|null;height_cm:number|null;
  preferred_foot:string|null;primary_position:string|null;secondary_positions:string|null;
 }
@@ -45,7 +46,7 @@ const presentation=(r:Row)=>{
   ...(r.preferred_foot==='left'||r.preferred_foot==='right'?{preferred_foot:r.preferred_foot}:{}),
   ...(typeof r.primary_position==='string'?{primary_position:r.primary_position}:{}),
   secondary_positions:secondary,
-  contract:r.contract_id===null?null:{id:r.contract_id,annualSalaryBaseCc:r.annual_salary_cc,durationSeasons:r.duration_seasons,startTick:r.start_tick,endTick:r.end_tick,signedAt:new Date(r.signed_at_ms!).toISOString()}};
+  contract:r.contract_id===null?null:{id:r.contract_id,...(r.annual_salary_cc===null?{annualSalaryBaseCc:null}:publicSalaryFact('annualSalary',r.annual_salary_cc,r.policy_version)),durationSeasons:r.duration_seasons,startTick:r.start_tick,endTick:r.end_tick,signedAt:new Date(r.signed_at_ms!).toISOString()}};
 
 };
 /** Report a missing forward-only local/DEV schema without leaking SQL or D1 details. */
@@ -69,7 +70,7 @@ const listSql=`SELECT p.id,
  CASE WHEN json_extract(p.payload_json,'$.career_status')='active' AND NOT EXISTS(SELECT 1 FROM player_signed_contracts pending WHERE pending.player_id=p.id AND pending.closed_tick IS NULL) THEN 1 ELSE 0 END AS can_prepare,
  a.club_key,a.contract_id,CASE WHEN (SELECT season_number FROM world_state WHERE id=1)>=2
   THEN COALESCE((SELECT annual_salary_cc FROM player_contract_promotion_salary WHERE contract_id=c.id),c.annual_salary_cc)
-  ELSE c.annual_salary_cc END AS annual_salary_cc,c.duration_seasons,c.start_tick,
+  ELSE c.annual_salary_cc END AS annual_salary_cc,c.policy_version,c.duration_seasons,c.start_tick,
  MIN(c.scheduled_end_tick,COALESCE(c.closed_tick,c.scheduled_end_tick)) AS end_tick,c.signed_at_ms
  FROM generated_players p
  LEFT JOIN ${CURRENT_PLAYER_CONTRACTS_SQL} a ON a.player_id=p.id
