@@ -253,7 +253,7 @@
     },
     {
       "path": "backend/src/opening-world-operator.ts",
-      "gitObject": "125fa01137e8a8d5f946b5523d73c92b3b37c2e3",
+      "gitObject": "91f8be8c4801aac5b668c1ef487cca8d8045190f",
       "type": "blob"
     },
     {
@@ -1153,7 +1153,7 @@
     },
     {
       "path": "tools/world-bootstrap-791",
-      "gitObject": "19d9bb3566dc6b23c90fbdeb0703b5292da16bee",
+      "gitObject": "22864174cb486bcfba8feb17413ce226556e5a84",
       "type": "tree"
     }
   ],
