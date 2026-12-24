@@ -23,7 +23,7 @@ export type OpeningPrivatePlan={schema:'opening-local-rehearsal-v1';seed:string;
 function checkWorld(world:WorldV1){
  assert(world.seasonNumber===0&&world.day===0&&world.revision===0&&world.phase==='unstarted','opening rehearsal requires fresh Season 0');
 }
-export async function buildOpeningManifest(world:WorldV1,seed:string,sourceDigest:string,roster?:Record<string,number>){
+export async function buildOpeningManifest(world:WorldV1,seed:string,sourceDigest:string){
  checkWorld(world);
  const snapshot=await loadApprovedSnapshot(),canonical=serverCanonicalCatalogue();
  const membership=new Map<string,1|2>();
@@ -39,7 +39,7 @@ export async function buildOpeningManifest(world:WorldV1,seed:string,sourceDiges
  const versions={worldGeneration:world.generation,worldRevision:world.revision,
   clubSnapshot:manifestDigest({participantsHash:snapshot.participantsHash,rulesHash:snapshot.rulesHash,clubs}),
   generator:sourceDigest,catalog:manifestDigest({given:[...catalog.given],surnames:[...catalog.surnames],surnameSource:catalog.surnameSource}),policy:REFERENCE_PROFILE_VERSION};
- return planApprovedReference({seed,versions,clubs,roster});
+ return planApprovedReference({seed,versions,clubs});
 }
 
 export function createOpeningRehearsal(db:Database,store:{read:()=>Promise<OpeningPrivatePlan>;save:(plan:OpeningPrivatePlan)=>Promise<void>},manifestFor:(world:WorldV1,seed:string)=>ReturnType<typeof buildOpeningManifest>){
@@ -115,7 +115,7 @@ export function createOpeningRehearsal(db:Database,store:{read:()=>Promise<Openi
   },
   async inspect(){
    const plan=await store.read(),seal=await db.prepare('SELECT payload_json FROM opening_world_runs WHERE run_key=? AND batch_index=256').bind(plan.root.runKey).first<{payload_json:string}>();
-   if(seal)return {runKey:plan.root.runKey,committedBatches:256,totalBatches:256,completedSlots:plan.root.slotCount,remainingSlots:0,idHighWater:plan.root.initialHighWater+plan.root.slotCount-plan.root.baseline.length,nextBatch:null,readyForReconciliation:true,published:true,publication:JSON.parse(seal.payload_json)};
+   if(seal)return {runKey:plan.root.runKey,committedBatches:256,totalBatches:256,completedSlots:6400,remainingSlots:0,idHighWater:plan.root.initialHighWater+6400-plan.root.baseline.length,nextBatch:null,readyForReconciliation:true,published:true,publication:JSON.parse(seal.payload_json)};
    return (await progress()).progress;
   },
   async reconcile(){
@@ -170,7 +170,7 @@ export function createOpeningRehearsal(db:Database,store:{read:()=>Promise<Openi
    const coachCohortGuards=await verifyOpeningCoachCommitments(db,world,plan.root.contractClubs);
    const f=finance!;
    const financeGuard=abortUnless(db,"SELECT 1 FROM ("+financeSql+") WHERE active_version=? AND posting_enabled=1 AND transactions=? AND entries=? AND holds=? AND releases=?",[f.active_version,f.transactions,f.entries,f.holds,f.releases]);
-   const receipt={schema:'opening-publication-v1',runKey:handoff.runKey,allocationHash:handoff.allocationHash,receiptHash:handoff.receiptHash,signedDigest:status.signedDigest,population:plan.root.slotCount,contracts:plan.root.slotCount,operationId,world:{...world,revision:world.revision+1}};
+   const receipt={schema:'opening-publication-v1',runKey:handoff.runKey,allocationHash:handoff.allocationHash,receiptHash:handoff.receiptHash,signedDigest:status.signedDigest,population:6400,contracts:6400,operationId,world:{...world,revision:world.revision+1}};
    const hash=manifestDigest(receipt),seq=current.observation.idHighWater;
    try{
     await db.batch([sessionGuard(db,session,now),requireEconomicGenesisGuard(db,world.generation),economicReconciliationGuard(db),financeGuard,...coachCohortGuards,

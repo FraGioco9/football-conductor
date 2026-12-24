@@ -4,13 +4,7 @@ const positiveInt=(x,min=0)=>Number.isSafeInteger(x)&&x>=min;
 const isHash=x=>typeof x==="string"&&/^[0-9a-f]{64}$/.test(x);
 const insist=(ok,msg)=>{if(!ok)throw Error(msg)};
 const equalJson=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
-// One atomic roster per canonical active club (D1 batch bound).
-function layout(manifest){
- const clubs=manifest.clubs.filter(c=>c.active).map(c=>c.key),size=manifest.slots.length/clubs.length;
- insist(clubs.length===256&&new Set(clubs).size===clubs.length&&positiveInt(size,1)&&size<=25,"invalid opening roster layout");
- insist(manifest.slots.every((s,i)=>s.clubKey===clubs[Math.floor(i/size)]&&s.slotKey===s.clubKey+'/'+String(i%size+1).padStart(3,'0')),"noncanonical opening slots");
- return {clubs,size};
-}
+const BATCH_SIZE=25;
 
 function verifiedRows(rows,highWater){
  insist(Array.isArray(rows)&&positiveInt(highWater),"invalid inventory");
@@ -26,10 +20,9 @@ function verifyWorld(world,generation,revision){
 
 // Only this canonical private projection is submitted to the local D1 adapter.
 function intentsFor(manifest,reuse,index){
- const {clubs,size}=layout(manifest);
- insist(positiveInt(index)&&index<clubs.length,"invalid batch index");
- const offset=index*size;
- return readChunk(manifest,offset,size).map((s,i)=>{
+ insist(positiveInt(index)&&index<256,"invalid batch index");
+ const offset=index*BATCH_SIZE;
+ return readChunk(manifest,offset,BATCH_SIZE).map((s,i)=>{
   const a=reuse.assignments[offset+i];
   insist(a.slotKey===s.slotKey,"slot alignment");
   if(a.kind==="reuse")return {slotKey:s.slotKey,kind:"reuse",playerId:a.playerId};
@@ -47,13 +40,13 @@ export function prepareOpeningBatchIntents(run,manifest,inventory,index){
 // Fingerprint covers player payload, portrait association and index evidence.
 function deriveOpeningPersistence(manifest,inventory,world){
  verifyWorld(world,manifest?.versions?.worldGeneration,manifest?.versions?.worldRevision);
- const {clubs,size}=layout(manifest);
+ insist(manifest.slots.length===6400,"reference population size mismatch");
  const reuse=planYouthReuse(manifest,inventory);
  insist(!reuse.requiresReconciliation,"unallocated existing player requires reconciliation");
  const baseline=verifiedRows(inventory.players,inventory.idHighWater);
  const manifestHash=manifestDigest(manifest),inventoryHash=manifestDigest({snapshotId:inventory.snapshotId,idHighWater:inventory.idHighWater,players:inventory.players.slice().sort((a,b)=>a.id-b.id)}),assignmentHash=manifestDigest(reuse.assignments);
- const batchIntentHashes=Array.from({length:clubs.length},(_,i)=>manifestDigest(intentsFor(manifest,reuse,i)));
- const identity={schema:size===25?"opening-persistence-v2":"opening-persistence-v3",worldGeneration:world.generation,worldRevision:world.revision,manifestHash,inventoryHash,assignmentHash,batchSize:size,slotCount:manifest.slots.length,initialHighWater:inventory.idHighWater,batchIntentHashes,contractClubs:clubs,contractTerms:manifest.slots.map(s=>s.intendedTermSeasons)};
+ const batchIntentHashes=Array.from({length:256},(_,i)=>manifestDigest(intentsFor(manifest,reuse,i)));
+ const identity={schema:"opening-persistence-v2",worldGeneration:world.generation,worldRevision:world.revision,manifestHash,inventoryHash,assignmentHash,batchSize:BATCH_SIZE,slotCount:manifest.slots.length,initialHighWater:inventory.idHighWater,batchIntentHashes,contractClubs:manifest.slots.filter((_,i)=>i%25===0).map(s=>s.clubKey),contractTerms:manifest.slots.map(s=>s.intendedTermSeasons)};
  return {root:{...identity,runKey:manifestDigest(identity),baseline},reuse};
 }
 export function createOpeningPersistenceRun(manifest,inventory,world){
@@ -139,7 +132,7 @@ function completeOpeningAudit(run,manifest,inventory,receipts,observation){
   const p=JSON.parse(row.payload_json);
   insist(p.id===entry.playerId&&p.age===slot.age&&p.initial_age===slot.age&&p.nationality===slot.primaryNationality&&p.primary_position===slot.primaryPosition&&p.career_status==="active","opening payload differs from planned slot");
   const correctOrigin=row.world_generation===run.worldGeneration&&row.entry_season===0;
-  insist(correctOrigin&&((row.schema_version==="player-portraits-v5"&&row.prompt_version==="player-portrait-v4.2")||(row.schema_version==="player-portraits-v6"&&row.prompt_version==="player-portrait-v4.3"))&&typeof row.config_version==="string"&&row.config_version.length>0,"opening profile/index evidence missing");
+  insist(correctOrigin&&row.schema_version==="player-portraits-v5"&&row.prompt_version==="player-portrait-v4.2"&&typeof row.config_version==="string"&&row.config_version.length>0,"opening profile/index evidence missing");
   if(entry.kind==="reuse")reused++;
   else{generated++;insist(p.retirement_age===sampleOpeningRetirementAge(slot),"opening retirement differs from pinned slot")}
   club.count++;
@@ -151,10 +144,10 @@ function completeOpeningAudit(run,manifest,inventory,receipts,observation){
   allocations.push({slotKey:slot.slotKey,clubKey:slot.clubKey,playerId:entry.playerId,kind:entry.kind,intendedTermSeasons:slot.intendedTermSeasons,fingerprint:entry.fingerprint});
  }
  const clubCounts=[...clubs.values()];
- insist(clubCounts.length===320&&clubCounts.filter(c=>c.active&&c.division===1).length===128&&clubCounts.filter(c=>c.active&&c.division===2).length===128&&clubCounts.every(c=>c.count===(c.active?run.batchSize:0)),"opening roster count mismatch");
- insist(domestic===manifest.slots.filter(s=>s.primaryNationality===home.get(s.clubKey)).length&&reused===run.baseline.length&&generated+reused===run.slotCount,"opening population totals mismatch");
+ insist(clubCounts.length===320&&clubCounts.filter(c=>c.active&&c.division===1).length===128&&clubCounts.filter(c=>c.active&&c.division===2).length===128&&clubCounts.every(c=>c.count===(c.active?25:0)),"opening roster count mismatch");
+ insist(domestic===4160&&reused===run.baseline.length&&generated+reused===6400,"opening population totals mismatch");
  for(const expected of manifest.config.ageCounts)insist((ages[expected.age]??0)===expected.count,"opening age quota mismatch");
- const report={schema:"opening-local-reconciliation-v1",runKey:run.runKey,manifestHash:run.manifestHash,allocationHash:manifestDigest(allocations),receiptHash:manifestDigest(receipts.slice().sort((a,b)=>a.index-b.index)),population:run.slotCount,reused,generated,activeClubs:256,inactiveClubs:64,clubCounts,ages,positions,nationalities,terms,domestic,otherPlayable,otherCountries,stagedOnly:true};
+ const report={schema:"opening-local-reconciliation-v1",runKey:run.runKey,manifestHash:run.manifestHash,allocationHash:manifestDigest(allocations),receiptHash:manifestDigest(receipts.slice().sort((a,b)=>a.index-b.index)),population:6400,reused,generated,activeClubs:256,inactiveClubs:64,clubCounts,ages,positions,nationalities,terms,domestic,otherPlayable,otherCountries,stagedOnly:true};
  return {report,allocations};
 }
 export function reconcileCompletedOpening(run,manifest,inventory,receipts,observation){
@@ -178,9 +171,9 @@ export function prepareOpeningContractHandoff(run,manifest,inventory,receipts,ob
 // missing funding/quote authority must still block every signing in #801.
 export function inspectOpeningContractHandoff(handoff,rows){
  const {digest,...payload}=handoff;
- insist(payload.schema==="opening-contract-handoff-v1"&&manifestDigest(payload)===digest&&Array.isArray(payload.intents)&&payload.intents.length>0&&payload.intents.length<=6400&&payload.intents.length%256===0,"invalid opening contract handoff");
+ insist(payload.schema==="opening-contract-handoff-v1"&&manifestDigest(payload)===digest&&Array.isArray(payload.intents)&&payload.intents.length===6400,"invalid opening contract handoff");
  const expected=new Map(payload.intents.map(x=>[x.playerId,x]));
- insist(expected.size===payload.intents.length&&Array.isArray(rows),"invalid opening contract inventory");
+ insist(expected.size===6400&&Array.isArray(rows),"invalid opening contract inventory");
  const seen=new Set(),ids=new Set();
  for(const row of rows){
   const intent=expected.get(row.player_id);

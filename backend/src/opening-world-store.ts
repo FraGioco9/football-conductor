@@ -64,7 +64,7 @@ function sameRows(a:Fingerprint[],b:Fingerprint[]){
 }
 export async function beginLocalOpeningRun(db:Database,session:AdminSession,root:Root,now:number){
  const {runKey,baseline,...identity}=root;
- insist(((identity.schema==='opening-persistence-v2'&&identity.batchSize===25)||(identity.schema==='opening-persistence-v3'&&Number.isSafeInteger(identity.batchSize)&&identity.batchSize>=1&&identity.batchSize<25))&&Array.isArray(identity.batchIntentHashes)&&identity.batchIntentHashes.length===256&&identity.batchIntentHashes.every(isHash)&&identity.contractClubs.length===256&&new Set(identity.contractClubs).size===256&&identity.contractTerms.length===identity.slotCount&&identity.contractTerms.every(t=>Number.isInteger(t)&&t>=1&&t<=3)&&identity.worldRevision===0&&identity.slotCount===identity.batchSize*identity.contractClubs.length&&[identity.manifestHash,identity.inventoryHash,identity.assignmentHash,runKey].every(isHash)&&await openingDigest(identity)===runKey,'invalid opening run identity');
+ insist(identity.schema==='opening-persistence-v2'&&Array.isArray(identity.batchIntentHashes)&&identity.batchIntentHashes.length===256&&identity.batchIntentHashes.every(isHash)&&identity.contractClubs.length===256&&new Set(identity.contractClubs).size===256&&identity.contractTerms.length===6400&&identity.contractTerms.every(t=>Number.isInteger(t)&&t>=1&&t<=3)&&identity.worldRevision===0&&identity.batchSize===25&&identity.slotCount===6400&&[identity.manifestHash,identity.inventoryHash,identity.assignmentHash,runKey].every(isHash)&&await openingDigest(identity)===runKey,'invalid opening run identity');
  const observed=await readOpeningObservation(db);
  insist(observed.world.generation===root.worldGeneration&&observed.idHighWater===root.initialHighWater&&sameRows(observed.rows,baseline),'initial inventory mismatch');
  await db.batch([sessionGuard(db,session,now),worldGuard(db,root.worldGeneration),sequenceGuard(db,root.initialHighWater,baseline.length),requireEconomicGenesisGuard(db,root.worldGeneration),economicReconciliationGuard(db),receiptInsert(db,root,-1,runKey,root.initialHighWater,root.initialHighWater,root,null,now)]);
@@ -82,7 +82,7 @@ function reconcile(root:Root,receipts:Receipt[],observation:Awaited<ReturnType<t
  const expected=new Map(root.baseline.map(r=>[r.id,r.fingerprint]));
  const used=new Set<number>(),slots=new Set<string>();let seq=root.initialHighWater;
  for(const [i,r] of receipts.entries()){
-  insist(r.runKey===root.runKey&&r.index===i&&r.beforeHighWater===seq&&r.entries.length===root.batchSize,'invalid opening receipt');
+  insist(r.runKey===root.runKey&&r.index===i&&r.beforeHighWater===seq&&r.entries.length===25,'invalid opening receipt');
   for(const e of r.entries){
    insist(!used.has(e.playerId)&&!slots.has(e.slotKey)&&isHash(e.fingerprint),'duplicate opening receipt entry');
    if(e.kind==='reuse')insist(expected.get(e.playerId)===e.fingerprint,'reused player changed');
@@ -100,11 +100,11 @@ function reconcile(root:Root,receipts:Receipt[],observation:Awaited<ReturnType<t
  * New identity/attributes, portraits and values use the canonical generators.
  */
 export async function commitLocalOpeningBatch(db:Database,session:AdminSession,runKey:string,index:number,requestHash:string,intents:Intent[],now:number){
- insist(Number.isInteger(index)&&index>=0&&index<256&&intents.length>=1&&intents.length<=25&&new Set(intents.map(e=>e.slotKey)).size===intents.length,'invalid opening batch');
+ insist(Number.isInteger(index)&&index>=0&&index<256&&intents.length===25&&new Set(intents.map(e=>e.slotKey)).size===25,'invalid opening batch');
  const descriptor=intents.map(e=>e.kind==='reuse'?{slotKey:e.slotKey,kind:e.kind,playerId:e.playerId}:{slotKey:e.slotKey,kind:e.kind});
  insist(await openingDigest({runKey,index,entries:descriptor})===requestHash,'opening request hash mismatch');
  const {root,receipts}=await readLocalOpeningJournal(db,runKey),observed=await readOpeningObservation(db);
- insist(intents.length===root.batchSize&&await openingDigest(intents)===root.batchIntentHashes[index],'opening batch parameters differ from pinned manifest');
+ insist(await openingDigest(intents)===root.batchIntentHashes[index],'opening batch parameters differ from pinned manifest');
  const {used,slots}=reconcile(root,receipts,observed);
  // Live authorization also required on retries.
  if(index<receipts.length){

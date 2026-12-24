@@ -1,6 +1,5 @@
 // #791 — offline pure planner tests; owned by Site FULL.
 import test from 'node:test';
-import {admitOpeningC1} from '../tools/world-bootstrap-791/opening-c1-admission.mjs';
 import assert from 'node:assert/strict';
 import {createOpeningPersistenceRun,inspectOpeningProgress,prepareOpeningBatchIntents,createCertifiedOpeningPersistenceRun,reconcileCompletedOpening,prepareOpeningContractHandoff,inspectOpeningContractHandoff} from '../tools/world-bootstrap-791/persistence.mjs';
 import {loadRuntimePlayerCatalog} from '../backend/src/players-catalog.mjs';
@@ -275,21 +274,4 @@ test('retained-first fills the exact DEV-sized cohort before assigning new slots
  for(const {age,count} of manifest.config.ageCounts)eq(fitted.slots.filter(s=>s.age===age).length,count);
  for(const c of clubs)eq(fitted.slots.filter(s=>s.clubKey===c.key).length,c.active?25:0);
  throws(()=>reserveRetainedFirst(manifest,{...inv,players:[{...players[0],readyForReuse:false},...players.slice(1)]}));
-});
-
- test('OPENING-FLEX-01: pin the 23-player layout without changing the historical default',()=>{
- const input=fixture(),roster={...input.roster,GK:2,CB:3};
- const manifest=planOpeningPopulation({...input,roster,ageCounts:stationaryAgeQuotas(5888,[30,35,20,15],approvedReferenceProfile().retirementHazards).ageCounts});
- const inventory={snapshotId:'fixture',worldGeneration:manifest.versions.worldGeneration,worldRevision:0,complete:true,idHighWater:6444,players:[]};
- const world={generation:manifest.versions.worldGeneration,revision:0,seasonNumber:0,day:0,phase:'unstarted'};
- const root=createOpeningPersistenceRun(manifest,inventory,world);
- assert.equal(root.schema,'opening-persistence-v3');assert.equal(root.slotCount,5888);assert.equal(root.batchSize,23);assert.equal(root.contractTerms.length,5888);
- assert.equal(prepareOpeningBatchIntents(root,manifest,inventory,255).length,23);
- assert.throws(()=>prepareOpeningBatchIntents(root,manifest,inventory,256));
- assert.throws(()=>createOpeningPersistenceRun({...manifest,slots:manifest.slots.slice(1)},inventory,world));
- assert.equal(approvedReferenceProfile().playersPerClub,25);
- });
-
-test('OPENING-FLEX-01: C1 admission rejects an unpinned candidate before parsing',()=>{
- assert.throws(()=>admitOpeningC1(Buffer.from('{}'),Buffer.from(''),Buffer.from('')),/candidate digest mismatch/);
 });
