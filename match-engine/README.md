@@ -41,4 +41,4 @@ npm --prefix match-engine run bench -- 6000
 - Unknown options are rejected, so a removed experiment cannot be switched on by mistake.
 - Without a canonical profile the engine reproduces the certified reference used by the comparison tests. No page uses that mode.
 
-Research notes and the history of past experiments are in [`research/`](research/); they describe their own date, not the current code.
+Two notes are still in use: the [data access request](research/data-access-request.md) and the [trajectory hold-out protocol](research/trajectory-holdout-protocol.md). Design decisions are in [#452](https://github.com/FraGioco9/football-conductor/issues/452) and progress in [#1022](https://github.com/FraGioco9/football-conductor/issues/1022). Logs of finished experiments are only in the Git history.

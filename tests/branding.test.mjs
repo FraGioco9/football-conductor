@@ -429,17 +429,8 @@ if(process.env.GITHUB_ACTIONS==='true')test('BRAND-CLEANUP-01 exact checkout nam
   ["docs/ci/legacy-workflow-fixtures/ci-opt-03-full-gate.yml.txt","Byte-exact retired CI source fixture",[["~L-candidate",2],["~L-trusted-base",2]]],
   ["docs/ci/legacy-workflow-fixtures/int24-browser-qa.yml.txt","Byte-exact retired CI source fixture",[["~L-browser-",1],["~L-browser-lane-",1],["~L-ci-arti~Lcts",1],["~L-trusted-public",2]]],
   ["docs/ci/legacy-workflow-fixtures/landing-checks.yml.txt","Byte-exact retired CI source fixture",[["~L-ci-arti~Lcts",8],["~L-site-",2],["~L-trusted-public",2]]],
-  ["docs/architecture/api-cleanup-01.md","currency transport #891/#894", [["X-~U-CC-Denomination",1]]],
-  ["backend/docs-account-shared-controls-profile.md","Phase 5 historical design or behavioral evidence review",[["~LBindCompetitionMenu",1]]],
-  ["backend/docs-auth-security-be-05.md","Phase 3/4 security and operator documentation",[["X-~U-Expected-Pool",1],["~L-admin-csrf-v1",1],["~L-player-csrf-v1",1],["~L_player",1],["~L_player_local",1]]],
-  ["backend/docs-shared-nonproduction.md","Phase 3/4 security and operator documentation",[["X-~U-Expected-Pool",1],["~L_player",1],["~L_player_local",1]]],
   ["backend/wrangler.shared-dev.toml","#804 Worker/D1 configuration",[["~L-admin-world-shared-d1-local",1]]],
   ["backend/wrangler.toml","#804 Worker/D1 configuration",[["~L-admin-world-local",2]]],
-  ["docs/admin-club-licenses.md","#804/Phase 3 historical environment documentation",[["~L-admin-world-local",1]]],
-  ["docs/admin-world-01-operations.md","Phase 3/4 security and operator documentation",[["~U_ADMIN_API_TARGET",4],["~L_admin",1],["~L_admin_local",1]]],
-  ["docs/arc-denomination-830.md","#891/#894 currency contract documentation",[["X-~U-ARC-Denomination",1]]],
-  ["docs/architecture/fe-01-design-system.md","Phase 5 historical design or behavioral evidence review",[["~L-shell-",1]]],
-  ["docs/architecture/nav-persist-01.md","Phase 5 historical design or behavioral evidence review",[["~LClubCrests",1]]],
   ["docs/brand/conductor/horizontal-dark.svg","Phase 5 wordmark glyph identity review",[["~L-b-A",2],["~L-b-B",2],["~L-b-F",2],["~L-b-L",3],["~L-b-O",3],["~L-b-T",2],["~L-r-C",3],["~L-r-D",2],["~L-r-N",2],["~L-r-O",3],["~L-r-R",2],["~L-r-T",2],["~L-r-U",2]]],
   ["docs/brand/conductor/horizontal-light.svg","Phase 5 wordmark glyph identity review",[["~L-b-A",2],["~L-b-B",2],["~L-b-F",2],["~L-b-L",3],["~L-b-O",3],["~L-b-T",2],["~L-r-C",3],["~L-r-D",2],["~L-r-N",2],["~L-r-O",3],["~L-r-R",2],["~L-r-T",2],["~L-r-U",2]]],
   ["docs/brand/conductor/horizontal-mono-graphite.svg","Phase 5 wordmark glyph identity review",[["~L-b-A",2],["~L-b-B",2],["~L-b-F",2],["~L-b-L",3],["~L-b-O",3],["~L-b-T",2],["~L-r-C",3],["~L-r-D",2],["~L-r-N",2],["~L-r-O",3],["~L-r-R",2],["~L-r-T",2],["~L-r-U",2]]],
@@ -448,14 +439,7 @@ if(process.env.GITHUB_ACTIONS==='true')test('BRAND-CLEANUP-01 exact checkout nam
   ["docs/brand/conductor/vertical-light.svg","Phase 5 wordmark glyph identity review",[["~L-b-A",2],["~L-b-B",2],["~L-b-F",2],["~L-b-L",3],["~L-b-O",3],["~L-b-T",2],["~L-r-C",3],["~L-r-D",2],["~L-r-N",2],["~L-r-O",3],["~L-r-R",2],["~L-r-T",2],["~L-r-U",2]]],
   ["docs/brand/conductor/vertical-mono-graphite.svg","Phase 5 wordmark glyph identity review",[["~L-b-A",2],["~L-b-B",2],["~L-b-F",2],["~L-b-L",3],["~L-b-O",3],["~L-b-T",2],["~L-r-C",3],["~L-r-D",2],["~L-r-N",2],["~L-r-O",3],["~L-r-R",2],["~L-r-T",2],["~L-r-U",2]]],
   ["docs/brand/conductor/vertical-mono-white.svg","Phase 5 wordmark glyph identity review",[["~L-b-A",2],["~L-b-B",2],["~L-b-F",2],["~L-b-L",3],["~L-b-O",3],["~L-b-T",2],["~L-r-C",3],["~L-r-D",2],["~L-r-N",2],["~L-r-O",3],["~L-r-R",2],["~L-r-T",2],["~L-r-U",2]]],
-  ["docs/calendar/world-calendar.en.md","Phase 5 historical design or behavioral evidence review",[["~LWorldCalendarModel",1]]],
   ["docs/ci/README.md","Phase 3 diagnostic documentation and retained report protocols",[["~U_CI_SERIAL_CHROME",1],["~U_PERF",1],["~U_PERF_SUMMARY",1],["~U_VISUAL_FRAME",1],["~L-ci-arti~Lcts",1]]],
-  ["docs/currency-brand-891-cutover.md","#891/#894 currency contract documentation",[["X-~U-CC-Denomination",1]]],
-  ["docs/currency-brand-891.md","#891/#894 currency contract documentation",[["X-~U-ARC-Denomination",1],["X-~U-CC-Denomination",1]]],
-  ["docs/dashboard-world-overview-575.md","Phase 5 historical design or behavioral evidence review",[["~LWorldState",1]]],
-  ["docs/player-contract-view-822.md","#891/#894 currency contract documentation",[["X-~U-CC-Denomination",1]]],
-  ["docs/world-history-581.md","Phase 5 historical design or behavioral evidence review",[["__~L_dev__",1],["~LBindCompetitionMenu",1]]],
-  ["match-engine/research/ME-CLEAN-ACTION-LABS-MIGRATION.md","Phase 5 historical design or behavioral evidence review",[["__~L_match_engine__",1]]]
  ];
  const decodeReview=name=>name.replace(/~[LUMN]/g,token=>({'~L':'f'+'a','~U':'F'+'A','~M':'F'+'a','~N':'f'+'A'})[token]);
  const assertReviewedScope=(inventory,reviewed,inScope,label)=>{
