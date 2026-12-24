@@ -7,7 +7,7 @@ import type {Database} from './database.ts';
 import {ApiError} from './errors.ts';
 import {httpHeaders,httpJson} from './http-contract.ts';
 import {discardQueuedPhoto,readQueuedPhoto} from './player-photo-review.ts';
-import type {PortraitRequestEnv} from './player-portrait-request.ts';
+import type {PortraitRequestEnv} from './player-photo-queue.ts';
 import {PORTRAIT_IMAGE_SIZE} from './player-portrait-image-size.mjs';
 
 interface ArchiveCondition {etagMatches?:string;etagDoesNotMatch?:string}

@@ -154,14 +154,14 @@ async function discard() {
     if (!photos.some(item => item.sha256 === sha256)) { await show(ticket); if (ticket === opening) note = 'changed'; return; }
     const { csrfToken } = await request('/api/admin/session');
     if (ticket !== opening) return;
-    const sent = await request('/api/admin/players/photo', csrfToken, { playerId });
+    const sent = await request('/api/admin/players/photo', csrfToken, { playerId, replaces: sha256 });
     if (ticket !== opening) return;
     photos = photos.filter(item => item.playerId !== playerId); waiting = true; listening = sent.state === 'sent'; photo = null;
     note = !listening ? 'notListening' : photos.length ? 'discardedNext' : '';
     try { await show(ticket); } catch { if (ticket === opening) note = 'nextFailed'; }
   }, error => {
     if ([401, 403].includes(error.status)) return refused(error);
-    note = { portrait_already_exists: 'alreadyHasPhoto', portrait_in_progress: 'inProgress' }[error.code] ?? 'requestFailed';
+    note = { portrait_already_exists: 'alreadyHasPhoto', portrait_in_progress: 'inProgress', portrait_not_found: 'changed' }[error.code] ?? 'requestFailed';
   });
 }
 
