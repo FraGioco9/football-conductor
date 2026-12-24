@@ -307,3 +307,9 @@ html[data-theme="light"] .app-admin-view .admin-contracts-table thead th{backgro
 .app-admin-view [data-admin-player-photo-form] .admin-players-field{grid-column:1/-1}
 .app-admin-view [data-admin-player-photo-feedback]{white-space:pre-line}
 .app-admin-view [data-players-dropdown="photos"] [role="option"][aria-selected="true"]::before{content:"✓";margin-right:8px}
+.app-admin-view [data-players-dropdown="photos"] .language-menu > button{
+  appearance:none;background:none;border:0;box-shadow:none;border-radius:0;
+  width:100%;margin:0;padding:8px 0;font:inherit;color:var(--text);text-align:center;cursor:pointer
+}
+.app-admin-view [data-players-dropdown="photos"] .language-menu > button:enabled:hover{text-decoration:underline}
+.app-admin-view [data-players-dropdown="photos"] .language-menu > button:disabled{color:var(--muted);opacity:1;cursor:default}

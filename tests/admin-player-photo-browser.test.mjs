@@ -125,10 +125,16 @@ test('Photo picker loads the next page once at the bottom, shows progress and ke
   await input.getByRole('combobox').click();
   await input.getByRole('option',{name:'Test Player #1',exact:true}).click();
   const menu=input.getByRole('listbox'),more=menu.getByRole('button');
+  const assertTextOnly=async()=>assert.deepEqual(await more.evaluate(el=>{
+   const style=getComputedStyle(el);
+   return [style.backgroundColor,style.backgroundImage,style.borderWidth,style.boxShadow];
+  }),['rgba(0, 0, 0, 0)','none','0px','none']);
   assert.equal(await more.textContent(),'Load more');
+  await assertTextOnly();
   await menu.evaluate(el=>{el.scrollTop=el.scrollHeight;});
   await menu.getByRole('button',{name:'Loading...'}).waitFor({timeout:4000});
   assert(await more.isDisabled());
+  await assertTextOnly();
   await menu.evaluate(el=>el.dispatchEvent(new Event('scroll')));
   pending.resolve();
   await input.getByRole('option',{name:'Test Player #51'}).waitFor();
