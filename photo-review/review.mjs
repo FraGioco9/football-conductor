@@ -11,7 +11,7 @@ const t = key => translate(lang(), key);
 const updatePageTitle = pageTitle(host, root, '/dev/photo-review', t);
 const element = (tag, text) => { const el = document.createElement(tag); el.textContent = text; return el; };
 
-const nameOf = ({ name, playerId }) => name || t('player') + ' #' + playerId;
+const nameOf = ({ name, playerId }) => (name || t('player')) + ' #' + playerId;
 
 // The site's Admin listbox over a native select, which stays the source of truth.
 const syncPicker = window.fcAdminDropdowns(window, 'admin-photo')($('picker'), false, 0);

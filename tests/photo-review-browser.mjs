@@ -68,7 +68,7 @@ async function checkPage(browser,origin){
  assert.equal(await page.locator('[data-photo="approve"]').isDisabled(),true);assert.equal(await visible(page,'refresh'),true);
  const png=await samplePng(page);
  api.review=answer(png);await page.click('[data-photo="refresh"]');await photoReady(page);
- assert.equal(await text(page,'name'),'Marco Rossi');
+ assert.equal(await text(page,'name'),'Marco Rossi #7');
  assert.equal(await page.locator('[data-photo="checks"] li').count(),6);
  assert.equal(await page.locator('[data-photo="checks"] [data-level="fail"]').count(),0,await text(page,'checks'));
  assert.equal(await page.locator('[data-photo="traits"] li').count(),2);
@@ -77,7 +77,7 @@ async function checkPage(browser,origin){
  // A photo that could not be saved stays on screen; once saved it leaves the queue.
  for(const [code,pattern] of [['portrait_archive_not_configured',/not active yet/],['portrait_archive_full',/archive is full/],['portrait_archive_unavailable',/not saved/]]){
   api.approveCode=code;await page.click('[data-photo="approve"]');await photoReady(page);
-  assert.match(await text(page,'message'),pattern);assert.equal(await text(page,'name'),'Marco Rossi');
+  assert.match(await text(page,'message'),pattern);assert.equal(await text(page,'name'),'Marco Rossi #7');
  }
  api.approveCode='';await page.click('[data-photo="approve"]');await photoReady(page);
  assert.match(await text(page,'message'),/Photo approved/);assert.equal(await text(page,'name'),'—');
@@ -91,7 +91,7 @@ async function checkPage(browser,origin){
  api.review=answer(png,{sha256:'b'.repeat(64)});await page.click('[data-photo="discard"]');await photoReady(page);
  assert.equal(api.posts.length,0);assert.match(await text(page,'message'),/different photo/);
  api.postStatus=503;await page.click('[data-photo="discard"]');await photoReady(page);
- assert.equal(api.posts.length,1);assert.match(await text(page,'message'),/Not confirmed/);assert.equal(await text(page,'name'),'Marco Rossi');
+ assert.equal(api.posts.length,1);assert.match(await text(page,'message'),/Not confirmed/);assert.equal(await text(page,'name'),'Marco Rossi #7');
  assert.equal(await text(page,'pending'),'Pending arrival (0)');
  api.postStatus=200;await page.click('[data-photo="discard"]');await photoReady(page);
  assert.equal(await text(page,'pending'),'Pending arrival (1)');assert.equal(await text(page,'message'),'');
@@ -123,16 +123,16 @@ async function checkPage(browser,origin){
  for(const width of [1440,390]){
   const {context,page,api}=await open(several,{width});await photoReady(page);
   const list=page.locator('[data-photo="queue"]'),trigger=list.getByRole('combobox'),name=async expected=>{await photoReady(page);assert.equal(await text(page,'name'),expected)};
-  assert.equal(await text(page,'queue-label'),'Photos to review (3)');await name('Marco Rossi');
-  await trigger.click();assert.deepEqual(await list.getByRole('option').allTextContents(),['Marco Rossi','Luca Bianchi','Player #9']);
+  assert.equal(await text(page,'queue-label'),'Photos to review (3)');await name('Marco Rossi #7');
+  await trigger.click();assert.deepEqual(await list.getByRole('option').allTextContents(),['Marco Rossi #7','Luca Bianchi #8','Player #9']);
   await list.getByRole('option',{name:'Player #9'}).click();await name('Player #9');
-  await trigger.press('Enter');await trigger.press('Home');await page.keyboard.press('Enter');await name('Marco Rossi');
+  await trigger.press('Enter');await trigger.press('Home');await page.keyboard.press('Enter');await name('Marco Rossi #7');
   assert.equal(await trigger.evaluate(node=>node===document.activeElement),true);
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
-  await page.click('[data-photo="approve"]');await name('Luca Bianchi');
+  await page.click('[data-photo="approve"]');await name('Luca Bianchi #8');
   assert.equal(await text(page,'message'),'Approved. Here is the next one.');assert.equal(await text(page,'queue-label'),'Photos to review (2)');
   page.on('dialog',dialog=>dialog.accept());
-  api.postStatus=409;await page.click('[data-photo="discard"]');await name('Luca Bianchi');assert.match(await text(page,'message'),/Another photo/);
+  api.postStatus=409;await page.click('[data-photo="discard"]');await name('Luca Bianchi #8');assert.match(await text(page,'message'),/Another photo/);
   api.postStatus=200;await page.click('[data-photo="discard"]');await name('Player #9');
   assert.deepEqual(api.posts.at(-1),{playerId:8});
   api.review=queue(sample(png,{playerId:9,name:null,sha256:'d'.repeat(64)}));
@@ -140,9 +140,9 @@ async function checkPage(browser,origin){
   assert.match(await text(page,'message'),/Photo approved/);
   // A photo that left the queue while the list was open is replaced by what is waiting now.
   api.review=queue(sample(png,{sha256:'e'.repeat(64)}),sample(png,{playerId:8,sha256:'c'.repeat(64)}));
-  await page.click('[data-photo="refresh"]');await name('Marco Rossi');
+  await page.click('[data-photo="refresh"]');await name('Marco Rossi #7');
   await trigger.click();api.review=queue(sample(png,{sha256:'e'.repeat(64)}));
-  await list.getByRole('option',{name:'Marco Rossi'}).last().click();await name('Marco Rossi');
+  await list.getByRole('option',{name:'Marco Rossi #7'}).last().click();await name('Marco Rossi #7');
   await context.close();
  }
 
