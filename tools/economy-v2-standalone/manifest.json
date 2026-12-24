@@ -248,7 +248,7 @@
     },
     {
       "path": "backend/src/opening-world-inventory.ts",
-      "gitObject": "3032a2b13a0255550749056a7796eaf184baa0a8",
+      "gitObject": "0af621c73bf088b4b593887c7f134d3b2ee1359f",
       "type": "blob"
     },
     {
@@ -287,6 +287,11 @@
       "type": "blob"
     },
     {
+      "path": "backend/src/player-portrait-demonyms.mjs",
+      "gitObject": "b1e99c9fad4e79ccf8038f5a84f67481ad5faee5",
+      "type": "blob"
+    },
+    {
       "path": "backend/src/player-portrait-diversity-v41.mjs",
       "gitObject": "cf7af53d2e19a634932d44b0c23793479de7bb3f",
       "type": "blob"
@@ -318,7 +323,12 @@
     },
     {
       "path": "backend/src/player-portrait-v43.mjs",
-      "gitObject": "c6e52c39ca8b4a2bd6af07f681943f50ac867a5a",
+      "gitObject": "3f96b3d5cbd5c8efb591c48175cf36b0775fd918",
+      "type": "blob"
+    },
+    {
+      "path": "backend/src/player-portrait-v44.mjs",
+      "gitObject": "552d7d947fcae4fcf3a861cc0d4b4c6b4648fa4c",
       "type": "blob"
     },
     {

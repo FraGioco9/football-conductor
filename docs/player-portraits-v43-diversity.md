@@ -1,5 +1,7 @@
 # PLAYER-DIVERSITY-01 — V4.3 appearance catalog (#1153)
 
+> V4.4 restores origin-aware weights over this catalogue: see `player-portraits-v44-origin.md`.
+
 ## Scope and compatibility
 
 V4.3 is a new revision of the existing immutable appearance algorithm, not a player or contract generator. Its pure builder accepts only the caller's already allocated player ID and frozen initial data. Citizenship/name provenance and body class use the existing V4.2 identity context and initial attribute classifier; visible facial choices are seeded by ID and named trait domains independently of country and gameplay values. No API, D1 access, image generation, network or filesystem writes occur in the implementation.

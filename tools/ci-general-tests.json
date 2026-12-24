@@ -168,6 +168,7 @@
     "tests/player-portrait-v42-family.test.mjs",
     "tests/player-portrait-v42-preparation.test.mjs",
     "tests/player-portrait-v43-diversity.test.mjs",
+    "tests/player-portrait-v44-origin.test.mjs",
     "tests/player-progression-view.test.mjs",
     "tests/player-season-statistics.test.mjs",
     "tests/player-stats-view.test.mjs",

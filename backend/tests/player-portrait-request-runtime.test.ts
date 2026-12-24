@@ -6,6 +6,7 @@ import {seedUnifiedAdminHttp} from './fixtures/unified-admin-http.ts';
 import {handleAdmin} from '../src/http-admin.ts';
 import {buildFamilyV42PortraitSnapshotForPlayer} from '../src/player-portrait-family-v42.mjs';
 import {buildV43PortraitSnapshotForPlayer,renderV43PortraitPromptFromSnapshot} from '../src/player-portrait-v43.mjs';
+import {buildV44PortraitSnapshotForPlayer,renderV44PortraitPromptFromSnapshot} from '../src/player-portrait-v44.mjs';
 import {resolveCatalogueNameOrigins} from '../src/player-portrait-name-origins.mjs';
 import type {Database} from '../src/database.ts';
 
@@ -18,7 +19,7 @@ async function req(path:string,payload:unknown,overrides:Record<string,unknown>=
  return handleAdmin(new Request(origin+'/api/admin/players'+path,{method:'POST',
   headers:{Cookie:'fc_player_local='+token,Origin:origin,'Content-Type':'application/json','X-CSRF-Token':csrf},body:JSON.stringify(payload)}),{...service,...overrides});
 }
-async function player(id=7,version:42|43=42):Promise<number>{
+async function player(id=7,version:42|43|44=42):Promise<number>{
  const {generation}=(await db.prepare('SELECT generation FROM world_state WHERE id=1').first<{generation:number}>())!;
  const account=(await db.prepare('SELECT id FROM player_accounts').first<{id:string}>())!.id;
  const batch='00000000-0000-4000-8000-000000000076';
@@ -26,7 +27,7 @@ async function player(id=7,version:42|43=42):Promise<number>{
   nationality:'ITA',secondary_nationality:null,height_cm:183,preferred_foot:'right',primary_position:'ST',secondary_positions:[],
   birthplace:{country:'ITA'},attributes:{strength:75,speed:64,agility:71,stamina:80}};
  const input={...source,name_origins:resolveCatalogueNameOrigins(source)} as any;
- const snapshot=version===43?await buildV43PortraitSnapshotForPlayer(input):await buildFamilyV42PortraitSnapshotForPlayer(input,2);
+ const snapshot=version===44?await buildV44PortraitSnapshotForPlayer(input):version===43?await buildV43PortraitSnapshotForPlayer(input):await buildFamilyV42PortraitSnapshotForPlayer(input,2);
  await db.prepare(`INSERT INTO player_generation_drafts(id,world_generation,season_number,account_id,options_json,candidates_json,count,seed,status,created_at,expires_at,committed_at)
   VALUES(?,?,0,?,'{}','[]',1,'s','committed',1,2,1)`).bind(batch,generation,account).run();
  await db.prepare('INSERT INTO generated_players(id,batch_id,world_generation,entry_season,payload_json,created_at) VALUES(?,?,?,0,?,1)')
@@ -171,8 +172,9 @@ it.each([['refused',()=>Response.json({},{status:401})],['malformed',()=>Respons
 });
 
 // Actual isolated Worker/D1 path, with a stubbed external queue, never a photo call.
-it('sends canonical V4.3 without rewriting its immutable profile',async()=>{
- const playerId=await player(6445,43),before=await profiles();
+it.each([[43,renderV43PortraitPromptFromSnapshot],[44,renderV44PortraitPromptFromSnapshot]] as const)(
+ 'sends canonical version %s without rewriting its immutable profile',async(version,render)=>{
+ const playerId=await player(6445,version),before=await profiles();
  const snapshot=JSON.parse(before[0].snapshot_json),fetched=queue(202,{delivered:true});
  const response=await req('/photo',{playerId});
  expect(response.status).toBe(200);
@@ -180,11 +182,11 @@ it('sends canonical V4.3 without rewriting its immutable profile',async()=>{
  const payload=JSON.parse(String(fetched.sent()[0]![1].body));
  expect(payload.player_id).toBe(playerId);
  expect(payload.appearance_fingerprint).toBe(snapshot.appearance_fingerprint);
- expect(payload.image_prompt).toContain(await renderV43PortraitPromptFromSnapshot(snapshot));
+ expect(payload.image_prompt).toContain(await render(snapshot));
  expect(await profiles()).toEqual(before);
 });
-it('rejects a tampered V4.3 descriptor before reserving or contacting the queue',async()=>{
- const playerId=await player(6445,43);
+it.each([43,44] as const)('rejects a tampered version %s descriptor before reserving or contacting the queue',async version=>{
+ const playerId=await player(6445,version);
  const row=(await profiles())[0],snapshot=JSON.parse(row.snapshot_json);
  snapshot.appearance_traits.face='forged face';
  await db.prepare('UPDATE player_portrait_profiles SET snapshot_json=? WHERE player_id=?').bind(JSON.stringify(snapshot),playerId).run();
