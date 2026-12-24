@@ -23,7 +23,8 @@ test('one batch read for both sides, only started IDs and approval booleans',asy
  assert.equal(sqls.length,1);
  assert.deepEqual(bindings,[[44,45]]);
  for(const x of ["status='approved'","schema_version='player-portraits-v5'",
-  "prompt_version='player-portrait-v4.2'","schema_version='player-portraits-v6'","prompt_version='player-portrait-v4.3'","asset_key=('assets/players/portraits/' || player_id || '.webp')"])
+  "prompt_version='player-portrait-v4.2'","schema_version='player-portraits-v6'","prompt_version='player-portrait-v4.3'",
+  "schema_version='player-portraits-v7'","prompt_version='player-portrait-v4.4'","asset_key=('assets/players/portraits/' || player_id || '.webp')"])
   assert.ok(sqls[0].includes(x));
  assert.equal(output.home.players[0].portraitApproved,true);
  assert.equal(output.home.players[1].portraitApproved,false);

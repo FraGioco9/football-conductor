@@ -6,7 +6,7 @@ import {seedUnifiedAdminHttp} from './fixtures/unified-admin-http.ts';
 import app from '../src/index.ts';
 import preview from '../src/preview.ts';
 import {ARCHIVE_MAX_BYTES,archivedPlayerIds,isPortraitWebP} from '../src/player-portrait-archive.ts';
-import {buildV43PortraitSnapshotForPlayer} from '../src/player-portrait-v43.mjs';
+import {buildV44PortraitSnapshotForPlayer} from '../src/player-portrait-v44.mjs';
 import {resolveCatalogueNameOrigins} from '../src/player-portrait-name-origins.mjs';
 import type {Database} from '../src/database.ts';
 
@@ -36,7 +36,7 @@ async function player(id=7){
  const source={id,age:18,initial_age:18,retirement_age:39,first_name:'Marco',last_name:'Rossi',name:'Marco Rossi',career_status:'active',
   nationality:'ITA',secondary_nationality:null,height_cm:183,preferred_foot:'right',primary_position:'ST',secondary_positions:[],
   birthplace:{country:'ITA'},attributes:{strength:75,speed:64,agility:71,stamina:80}};
- const snapshot=await buildV43PortraitSnapshotForPlayer({...source,name_origins:resolveCatalogueNameOrigins(source)} as any);
+ const snapshot=await buildV44PortraitSnapshotForPlayer({...source,name_origins:resolveCatalogueNameOrigins(source)} as any);
  await db.prepare(`INSERT INTO player_generation_drafts(id,world_generation,season_number,account_id,options_json,candidates_json,count,seed,status,created_at,expires_at,committed_at)
   VALUES(?,?,0,?,'{}','[]',1,'s','committed',1,2,1)`).bind(batch,generation,account).run();
  await db.prepare('INSERT INTO generated_players(id,batch_id,world_generation,entry_season,payload_json,created_at) VALUES(?,?,?,0,?,1)')

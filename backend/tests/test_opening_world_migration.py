@@ -88,9 +88,17 @@ class OpeningWorldMigrationTest(unittest.TestCase):
                     db.close()
 
     def test_v43_compatibility_preserves_rows_and_opening_locks(self):
+        self.check_portrait_compatibility('0077_','43','player-portraits-v6','player-portrait-v4.3',3)
+
+    def test_v44_compatibility_preserves_rows_and_opening_locks(self):
+        self.check_portrait_compatibility('0078_','44','player-portraits-v7','player-portrait-v4.4',4,
+            stored=('player-portraits-v6','player-portrait-v4.3',3))
+
+    def check_portrait_compatibility(self,number,suffix,schema_version,prompt_version,identity,
+            stored=('player-portraits-v5','player-portrait-v4.2',2)):
         files=sorted(MIGRATIONS.glob('*.sql'))
-        migration=next(p for p in files if p.name.startswith('0077_'))
-        prefix=[p for p in files if int(p.name[:4])<77]
+        migration=next(p for p in files if p.name.startswith(number))
+        prefix=[p for p in files if p.name<number]
         for staging in (False,True):
             with self.subTest(staging=staging):
                 db=sqlite3.connect(':memory:')
@@ -105,9 +113,9 @@ class OpeningWorldMigrationTest(unittest.TestCase):
                     for pid in (193,194,195):
                         payload=json.dumps({'id':pid,'age':18,'initial_age':18,'retirement_age':39,'first_name':'Synthetic','last_name':'Player','career_status':'active','nationality':'ITA','attributes':{'speed':50}})
                         db.execute("INSERT INTO generated_players(id,batch_id,world_generation,entry_season,payload_json,created_at) VALUES(?,?,?,0,?,1)",(pid,draft,generation,payload))
-                    for pid,status,asset,lock in ((193,'approved','assets/players/portraits/193.webp',None),(194,'pending',None,1234567)):
-                        snapshot=json.dumps({'schema_version':'player-portraits-v5','prompt_version':'player-portrait-v4.2','player_id':pid,'appearance_fingerprint':format(pid,'016x')},indent=2)
-                        db.execute("INSERT INTO player_portrait_profiles VALUES(?,'player-portraits-v5','player-portrait-v4.2',?,?,?,?,?)",(pid,snapshot,status,asset,17,lock))
+                    for pid,(schema,prompt,revision),status,asset,lock in ((193,('player-portraits-v5','player-portrait-v4.2',2),'approved','assets/players/portraits/193.webp',None),(194,stored,'pending',None,1234567)):
+                        snapshot=json.dumps({'schema_version':schema,'prompt_version':prompt,'identity_version':revision,'player_id':pid,'appearance_fingerprint':format(pid,'016x')},indent=2)
+                        db.execute("INSERT INTO player_portrait_profiles VALUES(?,?,?,?,?,?,?,?)",(pid,schema,prompt,snapshot,status,asset,17,lock))
                     if staging:
                         root='a'*64
                         body={'schema':'opening-persistence-v2','runKey':root,'worldGeneration':generation,'worldRevision':0,'slotCount':6400,'batchSize':25,'initialHighWater':195,
@@ -120,28 +128,28 @@ class OpeningWorldMigrationTest(unittest.TestCase):
                     db.executescript(migration.read_text(encoding='utf-8'))
                     self.assertEqual([db.execute(q).fetchall() for q in queries],original)
                     self.assertEqual(db.execute('PRAGMA foreign_key_check').fetchall(),[])
-                    self.assertEqual(db.execute("SELECT COUNT(*) FROM sqlite_master WHERE name IN ('player_portrait_profiles_v43_next','player_portrait_v43_copy_guard')").fetchone()[0],0)
+                    self.assertEqual(db.execute("SELECT COUNT(*) FROM sqlite_master WHERE name IN (?,?)",(f'player_portrait_profiles_v{suffix}_next',f'player_portrait_v{suffix}_copy_guard')).fetchone()[0],0)
                     if staging:
                         for sql in ("UPDATE player_portrait_profiles SET generation_started_at_ms=NULL WHERE player_id=194","DELETE FROM player_portrait_profiles WHERE player_id=193"):
                             with self.assertRaisesRegex(sqlite3.IntegrityError,'opening world staging lock'):
                                 db.execute(sql)
                     else:
-                        v43={'schema_version':'player-portraits-v6','prompt_version':'player-portrait-v4.3','identity_version':3,'player_id':195,'appearance_fingerprint':'0123456789abcdef'}
+                        current={'schema_version':schema_version,'prompt_version':prompt_version,'identity_version':identity,'player_id':195,'appearance_fingerprint':'0123456789abcdef'}
                         sql="INSERT INTO player_portrait_profiles(player_id,schema_version,prompt_version,snapshot_json,status,asset_key,created_at) VALUES(?,?,?,?,'pending',NULL,17)"
-                        for schema,prompt,snapshot in [('player-portraits-v5','player-portrait-v4.3',v43),
-                            ('player-portraits-v6','player-portrait-v4.2',v43),
-                            ('player-portraits-v6','player-portrait-v4.3',dict(v43,identity_version=2)),
-                            ('player-portraits-v6','player-portrait-v4.3',dict(v43,player_id=196)),
-                            ('player-portraits-v6','player-portrait-v4.3',dict(v43,prompt_version='player-portrait-v4.2')),
-                            ('player-portraits-v6','player-portrait-v4.3',dict(v43,appearance_fingerprint='forged'))]:
+                        for schema,prompt,snapshot in [('player-portraits-v5',prompt_version,current),
+                            (schema_version,'player-portrait-v4.2',current),
+                            (schema_version,prompt_version,dict(current,identity_version=2)),
+                            (schema_version,prompt_version,dict(current,player_id=196)),
+                            (schema_version,prompt_version,dict(current,prompt_version='player-portrait-v4.2')),
+                            (schema_version,prompt_version,dict(current,appearance_fingerprint='forged'))]:
                             with self.assertRaises(sqlite3.IntegrityError):
                                 db.execute(sql,(195,schema,prompt,json.dumps(snapshot)))
-                        db.execute(sql,(195,v43['schema_version'],v43['prompt_version'],json.dumps(v43)))
+                        db.execute(sql,(195,current['schema_version'],current['prompt_version'],json.dumps(current)))
                         self.assertEqual(db.execute('SELECT COUNT(*) FROM player_portrait_profiles').fetchone()[0],3)
                         db.execute("UPDATE player_portrait_profiles SET status='approved',asset_key='assets/players/portraits/195.webp' WHERE player_id=195")
                         self.assertEqual(db.execute("SELECT COUNT(*) FROM player_portrait_profiles WHERE status='approved'").fetchone()[0],2)
                         with self.assertRaises(sqlite3.IntegrityError):
-                            db.execute(sql,(196,v43['schema_version'],v43['prompt_version'],json.dumps(dict(v43,player_id=196))))
+                            db.execute(sql,(196,current['schema_version'],current['prompt_version'],json.dumps(dict(current,player_id=196))))
                         self.assertEqual(db.execute('PRAGMA foreign_key_check').fetchall(),[])
                 finally:
                     db.close()

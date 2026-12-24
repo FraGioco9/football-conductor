@@ -14,7 +14,8 @@ export async function approvedMatchPortraitKeys(db:Database,stats:MatchStatistic
   const sql=`SELECT player_id FROM player_portrait_profiles
    WHERE player_id IN (${ids.map(()=>'?').join(',')})
    AND status='approved' AND ((schema_version='player-portraits-v5' AND prompt_version='player-portrait-v4.2')
-     OR (schema_version='player-portraits-v6' AND prompt_version='player-portrait-v4.3'))
+     OR (schema_version='player-portraits-v6' AND prompt_version='player-portrait-v4.3')
+     OR (schema_version='player-portraits-v7' AND prompt_version='player-portrait-v4.4'))
    AND asset_key=('assets/players/portraits/' || player_id || '.webp')`;
   const rows=(await db.prepare(sql).bind(...ids).all<ApprovedRow>()).results;
   for(const row of rows){

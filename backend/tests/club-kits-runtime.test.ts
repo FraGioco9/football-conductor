@@ -6,6 +6,7 @@ import {seedUnifiedAdminHttp} from './fixtures/unified-admin-http.ts';
 import {seedSignedTestTerm} from './fixtures/signed-contracts.ts';
 import {handleAdmin} from '../src/http-admin.ts';
 import {buildV43PortraitSnapshotForPlayer} from '../src/player-portrait-v43.mjs';
+import {buildV44PortraitSnapshotForPlayer} from '../src/player-portrait-v44.mjs';
 import {readWorld} from '../src/world-repository.ts';
 import type {Database} from '../src/database.ts';
 
@@ -49,8 +50,8 @@ beforeAll(async()=>{
  for(const id of [44,45,46,47,48])await bindings.PORTRAITS.put('assets/players/portraits/'+id+'.webp','photo');
  for(const id of [1,44,45,46,47,48]){
   const approved=id!==46,asset=approved?'assets/players/portraits/'+id+'.webp':null;
-  // Both portrait versions are eligible; 1 is approved but not archived, 46 is archived but not approved.
-  const snapshot=[1,48].includes(id)?await buildV43PortraitSnapshotForPlayer({id,nationality:'ITA',attributes:{strength:58,speed:58,stamina:58,agility:58}}):{player_id:id,schema_version:'player-portraits-v5',prompt_version:'player-portrait-v4.2'};
+  // Every portrait version is eligible; 1 is approved but not archived, 46 is archived but not approved.
+  const snapshot=[1,48].includes(id)?await (id===48?buildV44PortraitSnapshotForPlayer:buildV43PortraitSnapshotForPlayer)({id,nationality:'ITA',attributes:{strength:58,speed:58,stamina:58,agility:58}}):{player_id:id,schema_version:'player-portraits-v5',prompt_version:'player-portrait-v4.2'};
   await db.prepare(`INSERT INTO player_portrait_profiles
     (player_id,schema_version,prompt_version,snapshot_json,status,asset_key,created_at)
     VALUES(?,?,?,?,?,?,?)`)
