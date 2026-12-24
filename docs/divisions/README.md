@@ -1,6 +1,6 @@
 # Competition identity catalogue — #955 / #981 / #1113 (Draft/HOLD)
 
-The canonical catalogue consists of 18 identities and exactly 72 runtime SVG files. The Light `primary.svg` is the canonical editable artwork for each identity; the other three variants derive deterministically from it. Redundant `source.svg` and `master.svg` copies are removed for all 18 identities; prior source evidence remains in Git history. Do not distribute the font. See [pilot lettering reconstruction](pilot-lettering-reconstruction.md) for the four updated candidates and [catalogue review](catalogue-review.html) for the offline visual comparison.
+The canonical catalogue consists of 18 identities and exactly 72 runtime SVG files. The Light `primary.svg` is the canonical editable artwork for each identity; the other three variants derive deterministically from it. Redundant `source.svg` and `master.svg` copies are removed for all 18 identities; prior source evidence remains in Git history. Do not distribute the font. See the [catalogue review](catalogue-review.html) for the offline visual comparison.
 
 - Runtime paths: `assets/competitions/<ID>/{primary,compact,primary-dark,compact-dark}.svg`.
 - Canonical identity palette: `data/competition-identities.json`; domestic source and generated projections use the same Light primary.

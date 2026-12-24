@@ -55,7 +55,7 @@ The matrix describes baseline authorization, not guaranteed success or an exhaus
 - Local app Origin must be loopback HTTP with local D1. Separate opt-in local inbox and Debug boundaries remain unchanged.
 - Dev bridge + hosted Preview can share an explicitly stamped `dev-preview` D1 and world; each browser frontend signs in independently and has a separate host-only cookie/session. The bridge checks the pool before forwarding cookies and sends `X-FC-Expected-Pool: dev-preview`; Production rejects this request claim.
 - Preview requires exact HTTPS configured Origin, Cloudflare trusted source, and `dev-preview` pool marker. Production must use a separate Worker, D1 and account pool and the secure cookie configuration. **Known exception:** unstamped local/Production D1 is still accepted for legacy compatibility; a missing marker does not demonstrate isolation. Changing that requires separately authorized rollout.
-- Neither the source tree nor disposable CI proves actual remote D1 bindings, Cloudflare edge source behavior, DNS, email delivery, Gmail sender, physical iPhone Safari, or completed operator cutover. These remain **UNKNOWN pending separately approved live QA**, not silent PASS. See `docs-shared-nonproduction.md`, `docs-gmail-preview.md`, `docs-cloudflare-auth-environments.md` and owner runbooks.
+- Neither the source tree nor disposable CI proves actual remote D1 bindings, Cloudflare edge source behavior, DNS, email delivery, Gmail sender, physical iPhone Safari, or completed operator cutover. These remain **UNKNOWN pending separately approved live QA**, not silent PASS. See `docs-shared-nonproduction.md`, `docs-cloudflare-auth-environments.md` and owner runbooks.
 
 ## Measured duplication and intentionally distinct boundaries
 
