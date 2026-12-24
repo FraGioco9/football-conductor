@@ -17,3 +17,9 @@ database_id = "REPLACE-with-approved-nonproduction-database-id"
 migrations_dir = "migrations"
 # The existing database must contain immutable pool metadata 'dev-preview'.
 # Migration alone does not stamp the pool, create an account or grant Admin.
+
+# Private photo archive; the approved shared DEV bucket is EU-only.
+[[r2_buckets]]
+binding = "PORTRAITS"
+bucket_name = "REPLACE-existing-approved-nonproduction-bucket"
+jurisdiction = "eu"
