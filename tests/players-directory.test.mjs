@@ -1323,6 +1323,18 @@ test('Contracts salary link displays the localized public CC amount',()=>{
  render({}, {id:42,contract:{status:'under_contract',currentSeasonalSalaryCc:265000}});
  assert.equal(cells[1].link.textContent,'265 mila $CC');
  assert.equal(cells[1].link.href,'/players/42?view=contract');
+ cells.length=0;
+ context.contractLocale=()=>['Contracts','Expires','Salary / season','Season','Unavailable','Signed, pending start'];
+ render({}, {id:42,contract:{status:'signed_pending',expiresSeason:3,currentSeasonalSalaryCc:429000}});
+ assert.equal(cells[0].textContent,'Season 3');
+ assert.equal(cells[1].link.href,'/players/42?view=contract');
+ assert.equal(cells[1].link.textContent,'429 mila $CC');
+ assert.equal(cells[0].title,undefined);
+ assert.equal(cells[1].title,undefined);
+ cells.length=0;
+ render({}, {id:42,contract:{status:'unavailable'}});
+ assert.equal(cells[0].title,'Unavailable');
+ assert.equal(cells[1].title,'Unavailable');
 });
 
 test('Players Back ignores older entries and writes only the current return key',()=>{

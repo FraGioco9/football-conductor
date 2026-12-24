@@ -507,7 +507,6 @@
     const formatted=globalThis.fcMarketValue?.formatCompactCc(contract.currentSeasonalSalaryCc,language())||'—';
     const a=document.createElement('a');a.className='app-players-contract-link';a.href='/players/'+player.id+'?view=contract';a.textContent=formatted;salary.textContent='';salary.append(a);
    }
-   if(contract.status==='signed_pending'){expires.title=t[5];salary.title=t[5];}
   }
   function playerRows(players){
    const t=locale(),fragment=document.createDocumentFragment();
