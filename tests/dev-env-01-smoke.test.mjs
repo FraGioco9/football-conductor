@@ -112,7 +112,7 @@ test('#1119: the local site reads player photos from the archive through the loc
   const port=await listen(server),path=id=>'/assets/players/portraits/'+id+'.webp';
   const found=await get(port,path(44),'app.localhost:2000');
   assert.equal(found.status,200);assert.equal(found.headers['content-type'],'image/webp');
-  assert.equal(Number(found.headers['content-length']),photo.length);
+  assert.match(found.body,/^RIFF[\s\S]{4}WEBP/);
   const head=await get(port,path(44),'app.localhost:2000','HEAD');
   assert.equal(head.status,200);assert.equal(head.body,'');
   for(const id of ['64','63','01'])assert.equal((await get(port,path(id),'app.localhost:2000')).status,404,id);
