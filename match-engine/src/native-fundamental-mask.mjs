@@ -32,6 +32,9 @@ export function nativeLabFundamentalMask({id=null,collective=false,interceptionS
  // but may only perform the duel fundamentals, not unrestricted football.
  if(id==='carry-solo')return createNativeFundamentalMask(['carry']);
  if(collective&&id==='dribble-1v1')return createNativeDuelFundamentalMask(commonRestrictedDuel?duelTackleProfile:'mixed');
+ // The crossing pair on the common policy: one cross, then the receiver
+ // may control it in the air or on the ground and restart.
+ if(collective&&id==='cross-pair')return createNativeFundamentalMask(['cross','reception','aerial-control','carry']);
  if(collective)return createNativeFundamentalMask();
  if(interceptionStart)return createNativeFundamentalMask(['pass','interception','carry','reception']);
  if(blockStart)return createNativeFundamentalMask(['shot','save','block']);
@@ -87,7 +90,13 @@ export function nativeObservedActionAllowed(mask,action){
 
 // Generic bounded delivery exercise configuration; only the boundary
 // translates a scenario into actor, recipient, profile and surface.
-export function nativeLabAerialSequence({id,side}={}){
+export function nativeLabAerialSequence({id,side}={},{collective=false}={}){
+ // The cross keeps its original aim; the receiver may meet it with any
+ // surface the mask permits, so the two are described separately.
+ if(collective&&id==='cross-pair'){
+  if(!['home','away'].includes(side))throw new TypeError('Known delivery team required');
+  return Object.freeze({actorId:side+'-10',recipientId:side+'-9',team:side,kind:'cross',profile:null,surface:null,crossProfile:'landing'});
+ }
  const surfaces={'header-pair':'head','chest-control':'chest','volley-solo':'foot','lofted-pass':'foot','lofted-short':'foot','lofted-switch':'foot','keeper-high-cross':'glove','keeper-high-intercept':'glove'};
  if(!Object.hasOwn(surfaces,id))return null;
  if(!['home','away'].includes(side))throw new TypeError('Known delivery team required');
@@ -107,7 +116,7 @@ export function nativeSequenceAerialAllowed(sequence,delivery,contact,tick){
   (sequence.profile===null||delivery.profile===sequence.profile)&&
   Number.isSafeInteger(tick)&&Number.isSafeInteger(delivery.tick)&&tick>delivery.tick&&tick-delivery.tick<=180&&
   delivery.airborne===true&&contact?.actorId===sequence.recipientId&&contact.team===sequence.team&&
-  contact.surface===sequence.surface&&contact.contactStarted===true&&contact.actualNativeSolverContact===true&&
+  (sequence.surface===null?['chest','foot'].includes(contact.surface):contact.surface===sequence.surface)&&contact.contactStarted===true&&contact.actualNativeSolverContact===true&&
   contact.sameOriginalRapierWorld===true&&contact.incomingVelocity?.z<0;
 }
 export function nativeSequenceGroundMask(mask,sequence,actorId,deliveryApplied){

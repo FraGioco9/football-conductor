@@ -108,11 +108,11 @@ export function planFirstTimeStrikeStance(player,ball,velocity){
  * exercise intent. It cannot grant an action or change physical state. */
 export function createNativeDeliveryRequestProvider(request=null){
  if(request===null)return ()=>null;
- const {mode,actorId,defenderId=null,startTarget,movingReceiver=null,firstTime=false,liveGroundReception=false,liveAerialReception=false,liveRecoveryCarry=false}=request;
+ const {mode,actorId,defenderId=null,startTarget,movingReceiver=null,firstTime=false,liveGroundReception=false,liveRecoveryCarry=false}=request;
  if(!['uncontested','contested-shot','contested-pass'].includes(mode)||
     typeof actorId!=='string'||!actorId||![startTarget?.x,startTarget?.y].every(Number.isFinite)||
     (mode!=='uncontested'&&(typeof defenderId!=='string'||defenderId===actorId))||
-    typeof firstTime!=='boolean'||typeof liveGroundReception!=='boolean'||typeof liveAerialReception!=='boolean'||typeof liveRecoveryCarry!=='boolean')
+    typeof firstTime!=='boolean'||typeof liveGroundReception!=='boolean'||typeof liveRecoveryCarry!=='boolean')
   throw new TypeError('Bounded native delivery movement request required');
  const holdBase=Object.freeze({kind:'hold-base'}),holdCurrent=Object.freeze({kind:'hold-current'});
  const destination=target=>Object.freeze({kind:'destination',target});
@@ -121,8 +121,7 @@ export function createNativeDeliveryRequestProvider(request=null){
   defensiveKind,blockTarget,interceptionTarget,recover,strikeStance}={})=>{
   if(mode==='uncontested'){
    if(firstTime)return player.id===actorId&&strikeStance?destination(strikeStance()):holdBase;
-   if((liveGroundReception&&liveDelivery?.kind==='ground-receive-approach')||
-      (liveAerialReception&&liveDelivery?.kind==='aerial-approach'))return destination(liveDelivery.plan.target);
+   if(liveGroundReception&&liveDelivery?.kind==='ground-receive-approach')return destination(liveDelivery.plan.target);
    if(movingReceiver&&player.id===movingReceiver.receiverId){
     // The pass duty ends when the real delivery does. Ordinary carry and
     // loose-ball movement then apply, exactly as for any other player.

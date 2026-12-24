@@ -614,7 +614,7 @@ export function createPrivatePhysicalActionExecutor({
    // only the initial impulse. Never steer or teleport the live ball.
    const crossCalibration=sharedDynamics&&chosen.action==='cross'&&chosen.crossTarget?
     calculateNativeCrossImpulse({origin:ballBody.translation(),massKg:ballBody.mass(),target:chosen.crossTarget,originalImpulseNs:chosen.impulseNs,
-     profile:selectNativeCrossProfile(fundamentalMask,aerialSequence?.surface??null)}):null;
+     profile:selectNativeCrossProfile(fundamentalMask,aerialSequence?.crossProfile??aerialSequence?.surface??null)}):null;
    if(sharedDynamics&&chosen.action==='cross'&&!crossCalibration)throw new Error('Cross outside permitted delivery envelope');
    const shotCalibration=sharedDynamics&&chosen.action==='shot'&&chosen.shotTarget?
      calculateCurrentLabShotCalibration({target:chosen.shotTarget,position:ballBody.translation(),

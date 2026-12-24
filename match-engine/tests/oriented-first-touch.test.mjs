@@ -1,5 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import * as rapier from '@dimforge/rapier3d-deterministic-compat';
+import {initializeRapier} from '../src/core.mjs';
+import {createModernSessionFromSelection} from '../src/canonical-scenario.mjs';
 import {
  chooseReceivingDirection,clearsOwnLegs,openReceivingFacingPoint,planAerialDropFollow,planOpenAerialStance,planOpenReceivingStance
 } from '../src/oriented-first-touch.mjs';
@@ -41,4 +44,26 @@ test('after an aerial control the player lets the ball pass, then follows it',()
  assert.equal(plan({x:.4,y:.1,z:.25}),null,'ordinary carry takes a low ball in front');
  assert.equal(plan({x:2,y:0,z:.9}),null,'out of reach');
  assert.equal(planAerialDropFollow({player:receiver,ball:{x:.4,y:.5,z:.5},velocity:{x:-1,y:0,z:0},direction:goalward}),null,'wrong way');
+});
+
+test('cross receiver really controls the ball, keeps it close and carries it away',async()=>{
+ const R=await initializeRapier(rapier);
+ for(const side of ['home','away'])for(const variantIndex of [0,8,14,26]){
+  const label=side+' '+variantIndex,mate=side+'-9';
+  const session=createModernSessionFromSelection(R,'action:cross-pair',{side,variantIndex});
+  let controlTick=null,carries=0,maxGap=0,last=0;
+  for(let i=0;i<420;i++){
+   const x=session.step(),action=x.action,player=x.players.find(p=>p.id===mate);
+   if(controlTick===null&&x.collectiveControl?.lastReception?.playerId===mate)controlTick=x.collectiveControl.lastReception.tick;
+   if(controlTick!==null)maxGap=Math.max(maxGap,Math.hypot(player.x-x.ball.position.x,player.y-x.ball.position.y));
+   if(!action?.actualPhysicsImpulseApplied||action.tick===last)continue;
+   last=action.tick;
+   if(action.playerId===mate&&action.action==='carry'){
+    assert.ok(controlTick!==null&&action.tick>controlTick,label+' carry only after the real control');carries++;
+   }
+  }
+  assert.ok(controlTick>0,label+' real control');
+  assert.ok(carries>=1,label+' carries on after the control');
+  assert.ok(maxGap<2,label+' ball stays close: '+maxGap.toFixed(2));
+ }
 });
