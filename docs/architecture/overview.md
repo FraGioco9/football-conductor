@@ -1,38 +1,50 @@
-# Football Conductor — current architecture and naming
+# Architecture overview
 
-**Living baseline:** `main@f9b595636d02d4a1ebfdbd967e1a97c18f2dd41d` (2026-11-06). [Document index](../README.md). Football Conductor implements a generated multilingual UI and a D1/Cloudflare Worker backend, but not a finished manager career or automatically verified hosted Production.
+## Parts
 
-## Components and authority
+| Part | Where | Notes |
+|---|---|---|
+| Site and app pages | Generated HTML, `assets/`, `templates/app-page.html` | Vanilla JS and CSS, hosted on Vercel |
+| API | `backend/src/` | Cloudflare Worker |
+| Database | `backend/migrations/` | Cloudflare D1. See [database](../database.md) |
+| Portrait files | Private R2 bucket | See [portraits](../portraits.md) |
+| Match Engine | `match-engine/` | DEV-only lab, not connected to the game |
 
-| Layer | Actual owners | Boundaries |
-| --- | --- | --- |
-| Static UI/locale/theming | `templates/app-page.html`, `assets/landing.js`, `assets/app.js`, shared CSS | EN/DE/ES/FR/IT, dark/light, keyboard focus, static reserved first paint |
-| Generated competition/club pages | `tools/generate-app-pages.mjs`, `render-competition-page.mjs`, `generate-club-pages.mjs` | Deterministic outputs; never hand-edit generated pages |
-| Canonical routes/hosting | `assets/routes-registry.js`, `vercel.json` | Public path and redirect compatibility |
-| Sporting identities/rules | `assets/sporting-contract.js`, `assets/rules-registry.js`, `assets/competition-rules.js` | 8 countries, 16 domestic divisions, 2 cups, versioned snapshots |
-| World and Debug | [SH-03](../state/sh-03.md), clock/provider coordination | D1 owns generation/revision/season/day; viewed URL and protected fictional Debug do not |
-| Public and private Worker | `backend/src/index.ts`, `http-player.ts`, `http-admin.ts` | Public projection, verified Player session and separately granted Admin commands |
-| Persistence/lifecycle | `backend/src/world-repository.ts`, `backend/src/domain/`, `backend/migrations/` | D1 transactions, receipts, archived history and 56-day cycle |
-| Local DEV/CI | `tools/dev.mjs`, `backend/wrangler.toml`, `.github/workflows/` | Local loopback; fail-closed public allowlist and exact-head CI |
+## Who owns what
 
-Season 0 is unstarted, not completed results. Provisional club membership is not approved sporting history; protected DEV projections cannot be published as canonical output. Competition paths: `/competitions/<id>/<view>`; club paths: `/clubs/<country>/<clubId>/<view>`. International cups do not have an invented Overview. [Routing](routes-contract.md), [rules](sh-01-sporting-contracts.md), [HTTP](../../backend/docs-http-contracts-be-02.md), [lifecycle](../../backend/docs-season-lifecycle-be-04.md), [D1](../../backend/docs-d1-repositories-be-03.md).
+| Information | Single source |
+|---|---|
+| World state, results, rosters, accounts | D1, read through the API |
+| Page addresses | `assets/routes-registry.js` |
+| Competition and season identifiers | `assets/sporting-contract.js` |
+| Competition rules | `data/divisions.json`, `data/international-competitions.json`, `assets/rules-registry.js` |
+| Club identities and allocation | `data/clubs.json`, `data/divisions-registry.csv` |
+| Calendar model | `assets/world-calendar-model.js` |
 
-## #370 private naming choices — merged PR #404
+Pages never build their own copy of these lists. If the API is unavailable, a page says so; it never fills the gap with invented data. The fictional data in `tools/dev-*` exists only for local development.
 
-The private OLD → NEW decisions changed **no file paths, published URLs, exported APIs, DOM IDs, persistent schema/keys or CLI**:
+## Generated files
 
-| Unchanged module filename | Current private identifiers |
-| --- | --- |
-| `assets/competition-page.js` | `mainContent` (was local `status`) |
-| `assets/calendar-simplified.js` | `calendarTexts`, `currentWeekShortcutButton` |
-| `assets/sidebar-evolution.js` | `positionOpenDropdowns`, `scheduleDropdownPositionUpdate` |
-| `tools/competition-view-skeletons.mjs` | `renderHistorySkeletonMarkup`, `renderRecordSkeletonCards`, `renderAwardSkeletonCards` |
-| `backend/src/temporary-simulation.ts` | `parseMatchContext` |
+HTML pages and manifests are generated: never edit them by hand. Change the template or the generator, regenerate, then run `node tools/generate-app-pages.mjs --check`.
 
-Filenames such as `calendar-simplified.js`, `sidebar-evolution.js`, `backend/src/commands.ts`, `tools/dev-standings-preview*.mjs` and phase-coded tests remain deliberately unchanged. No blind rename or old-branch restoration.
+## Page addresses
 
-## #357 cleanup and open questions
+- Competition: `/competitions/<id>/<view>`, with view `standings`, `postseason`, `fixtures`, `stats`, `history`, `rules` or `awards`.
+- Club: `/clubs/<country>/<1-40>/<view>`, with view `overview`, `roster`, `fixtures`, `records` or `history`.
+- Match `/matches/<id>`, player `/players/<id>`, public profile `/profile/<name>`.
+- `vercel.json` owns redirects and rewrites. The competition `overview` and `teams` views and the old `/app/` addresses are retired and return 404.
+- Only Fixtures puts the matchday in the address. History and Rules ignore the time filter.
 
-[PR #403](https://github.com/FraGioco9/football-conductor/pull/403) removed only demonstrably unused bindings/guards and **deleted zero files**. The [KEEP/REMOVE/UNKNOWN ledger](../maintenance/repo-02-candidate-ledger.md) preserves reasons and dynamic import/CLI exceptions. Static graph absence is not proof that a public asset or external script is dead.
+## Sporting identifiers
 
-Default `node tools/dev.mjs` is loopback-only and disables inherited shared-pool values. Shared Dev/Preview requires an independent opt-in to a nonproduction Worker/D1 and is not Production. [DEV](dev-env-01-startup.md), [shared pool](../../backend/docs-shared-nonproduction.md), [Auth](../../backend/docs-auth-security-be-05.md), [CI/QA](../ci/README.md). Live remote infrastructure, physical Safari/VoiceOver and third-party deploy hooks are UNKNOWN until independently checked.
+There are 18 competitions: 16 domestic divisions and 2 cups. Three rule versions exist: `domestic-top-v1`, `domestic-second-v1` and `international-int24-v1`. A published rule version is never changed: create a new one.
+
+`assets/world-calendar-model.js` is checked byte by byte by the season catalogue (`backend/tools/season-one-candidate.mts`), so even a formatting change breaks the check.
+
+## API
+
+- The full list of endpoints, with access level and method, is in `backend/src/api-route-inventory.mjs`; a test keeps it aligned with the Worker.
+- Errors, request format and limits: [access and administration](../access-and-admin.md).
+- Data provider contract used by competition pages: [provider contract](provider-contract.md).
+
+See also [frontend](frontend.md).
