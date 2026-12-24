@@ -21,7 +21,7 @@ The world is stored in Cloudflare D1 (SQLite). D1 is the source of truth for the
 | Coach, progression, training | 0053–0066, 0072 |
 | International coefficients | 0071 |
 | Club kits | 0073 |
-| Portraits | 0074, 0075, 0077 |
+| Portraits | 0074, 0075, 0077, 0078 |
 
 ## Reading and writing
 

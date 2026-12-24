@@ -19,12 +19,11 @@ const sha=async value=>new Uint8Array(await crypto.subtle.digest('SHA-256',new T
 const hex=bytes=>Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('');
 
 // Named independent entropy domains ensure a future axis cannot silently
-// shift other draws; all visible facial traits are independent of citizenship,
-// names, club, position and gameplay attributes. Version is frozen forever.
-async function namedRolls(id){
+// shift other draws. Each revision owns one seed domain, frozen forever.
+async function namedRolls(seedDomain,id){
  const keys=[...V43_TRAIT_KEYS,'body_variation'];
  const rolls=await Promise.all(keys.map(async key=>{
-  const bytes=await sha([V43_SEED_DOMAIN,id,key].join(':'));
+  const bytes=await sha([seedDomain,id,key].join(':'));
   return new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength).getUint32(0,false)/4294967296;
  }));
  return Object.fromEntries(keys.map((key,i)=>[key,rolls[i]]));
@@ -69,9 +68,10 @@ function bodyDetail(body,roll){
  if(!options)throw new TypeError('invalid_v43_body_profile');
  return options[Math.floor(roll*options.length)];
 }
-async function canonicalFace(id){
- const rolls=await namedRolls(id),traits={};
- for(const [key,rows] of Object.entries(V43_TRAITS)){
+async function canonicalFace(id,seedDomain,weightedRows){
+ const rolls=await namedRolls(seedDomain,id),traits={};
+ for(const key of Object.keys(V43_TRAITS)){
+  const rows=weightedRows[key]??V43_TRAITS[key];
   let eligible=rows;
   if(key==='jaw')eligible=rows.filter(row=>compatibleV43Jaw(traits.face,row[0]));
   if(key==='chin')eligible=rows.filter(row=>compatibleV43Chin(traits.face,traits.jaw,row[0]));
@@ -89,46 +89,11 @@ async function canonicalFace(id){
   appearance_fingerprint:hex(await sha(JSON.stringify(traits))).slice(0,16),bodyRoll:rolls.body_variation};
 }
 
-/** Candidate only: caller provides a newly allocated ID and frozen initial
- * physical attributes. Existing V4.2 snapshots must NEVER pass through this
- * builder in a migration; preserve them byte-for-byte instead.
- */
-export async function buildV43PortraitSnapshotForPlayer(player){
- const base=await buildFamilyV42PortraitSnapshotForPlayer(player,2);
- const {appearance_traits,appearance_fingerprint,bodyRoll}=await canonicalFace(base.player_id);
- return Object.freeze({schema_version:V43_SCHEMA_VERSION,prompt_version:V43_PROMPT_VERSION,
-  identity_version:V43_IDENTITY_VERSION,player_id:base.player_id,nationality:base.nationality,
-  secondary_nationality:base.secondary_nationality,name_origins:base.name_origins,
-  family_background:base.family_background,appearance_traits,appearance_fingerprint,
-  body_profile:base.body_profile,body_variation:bodyDetail(base.body_profile,bodyRoll)});
-}
-export async function validateV43PortraitSnapshot(snapshot){
- if(!snapshot||typeof snapshot!=='object'||Array.isArray(snapshot)||
-  snapshot.schema_version!==V43_SCHEMA_VERSION||snapshot.prompt_version!==V43_PROMPT_VERSION||
-  snapshot.identity_version!==V43_IDENTITY_VERSION||
-  Object.keys(snapshot).sort().join(',')!==FIELDS.join(',')||
-  !V4_BODY_ARCHETYPES.includes(snapshot.body_profile))throw new TypeError('invalid_v43_snapshot');
- const base=await buildFamilyV42PortraitSnapshotForPlayer({id:snapshot.player_id,
-  nationality:snapshot.nationality,secondary_nationality:snapshot.secondary_nationality,
-  name_origins:snapshot.name_origins,attributes:NEUTRAL},2);
- const expected=await canonicalFace(base.player_id);
- if(snapshot.secondary_nationality!==base.secondary_nationality||
-  JSON.stringify(snapshot.name_origins)!==JSON.stringify(base.name_origins)||
-  snapshot.family_background!==base.family_background||
-  snapshot.appearance_fingerprint!==expected.appearance_fingerprint||
-  JSON.stringify(snapshot.appearance_traits)!==JSON.stringify(expected.appearance_traits)||
-  snapshot.body_variation!==bodyDetail(snapshot.body_profile,expected.bodyRoll))
-  throw new TypeError('noncanonical_v43_snapshot');
- return snapshot;
-}
-
-/** Pure prompt, no image call. Retains the approved modern kit and framing;
- * citizenship/family context remains metadata, not visual instructions.
- */
-export async function renderV43PortraitPromptFromSnapshot(snapshot){
- const s=await validateV43PortraitSnapshot(snapshot),t=s.appearance_traits;
+/** Wording shared by every catalogue-based revision; only the opening differs. */
+function appearancePrompt(opening,s){
+ const t=s.appearance_traits;
  return [
-  'Unretouched documentary photograph of exactly one fictional adult male association footballer in his early twenties. An ordinary real-looking athlete, not a fashion model. Follow each frozen visible feature specifically; do not infer anatomy from nationality, name, club or position.',
+  opening,
   'Face: '+[t.face,t.cheekFullness,t.forehead,t.jaw,t.chin,t.ears].join('; ')+'.',
   'Eyes and brows: '+[t.eyeColor,t.eyeShape,t.eyeSpacing,t.eyebrows].join('; ')+'.',
   'Nose: '+[t.noseBridge,t.noseTip].join('; ')+'. Mouth: '+[t.mouth,t.lips].join('; ')+'.',
@@ -143,7 +108,60 @@ export async function renderV43PortraitPromptFromSnapshot(snapshot){
  ].join('\n\n');
 }
 
-/** Explicit version dispatch for isolated consumers; no stored-path activation.
+/** One immutable appearance revision over the shared V4.3 catalogue.
+ * weightedRows(base) may replace the weights of selected axes from the frozen
+ * identity context; opening(snapshot) is the first prompt paragraph.
+ * build: caller provides an allocated ID and frozen initial physical attributes.
+ * Approved snapshots must NEVER pass through a builder in a migration.
+ */
+export function defineAppearanceRevision({label,schemaVersion,promptVersion,identityVersion,seedDomain,weightedRows,opening}){
+ const face=base=>canonicalFace(base.player_id,seedDomain,weightedRows(base));
+ async function build(player){
+  const base=await buildFamilyV42PortraitSnapshotForPlayer(player,2);
+  const {appearance_traits,appearance_fingerprint,bodyRoll}=await face(base);
+  return Object.freeze({schema_version:schemaVersion,prompt_version:promptVersion,
+   identity_version:identityVersion,player_id:base.player_id,nationality:base.nationality,
+   secondary_nationality:base.secondary_nationality,name_origins:base.name_origins,
+   family_background:base.family_background,appearance_traits,appearance_fingerprint,
+   body_profile:base.body_profile,body_variation:bodyDetail(base.body_profile,bodyRoll)});
+ }
+ async function validate(snapshot){
+  if(!snapshot||typeof snapshot!=='object'||Array.isArray(snapshot)||
+   snapshot.schema_version!==schemaVersion||snapshot.prompt_version!==promptVersion||
+   snapshot.identity_version!==identityVersion||
+   Object.keys(snapshot).sort().join(',')!==FIELDS.join(',')||
+   !V4_BODY_ARCHETYPES.includes(snapshot.body_profile))throw new TypeError(`invalid_${label}_snapshot`);
+  const base=await buildFamilyV42PortraitSnapshotForPlayer({id:snapshot.player_id,
+   nationality:snapshot.nationality,secondary_nationality:snapshot.secondary_nationality,
+   name_origins:snapshot.name_origins,attributes:NEUTRAL},2);
+  const expected=await face(base);
+  if(snapshot.secondary_nationality!==base.secondary_nationality||
+   JSON.stringify(snapshot.name_origins)!==JSON.stringify(base.name_origins)||
+   snapshot.family_background!==base.family_background||
+   snapshot.appearance_fingerprint!==expected.appearance_fingerprint||
+   JSON.stringify(snapshot.appearance_traits)!==JSON.stringify(expected.appearance_traits)||
+   snapshot.body_variation!==bodyDetail(snapshot.body_profile,expected.bodyRoll))
+   throw new TypeError(`noncanonical_${label}_snapshot`);
+  return snapshot;
+ }
+ /** Pure prompt, no image call. */
+ async function render(snapshot){
+  const valid=await validate(snapshot);
+  return appearancePrompt(opening(valid),valid);
+ }
+ return Object.freeze({build,validate,render});
+}
+
+// V4.3: all visible facial traits are independent of citizenship and names;
+// the family context is stored metadata, not a visual instruction.
+const V43=defineAppearanceRevision({label:'v43',schemaVersion:V43_SCHEMA_VERSION,promptVersion:V43_PROMPT_VERSION,
+ identityVersion:V43_IDENTITY_VERSION,seedDomain:V43_SEED_DOMAIN,weightedRows:()=>({}),
+ opening:()=>'Unretouched documentary photograph of exactly one fictional adult male association footballer in his early twenties. An ordinary real-looking athlete, not a fashion model. Follow each frozen visible feature specifically; do not infer anatomy from nationality, name, club or position.'});
+export const buildV43PortraitSnapshotForPlayer=V43.build;
+export const validateV43PortraitSnapshot=V43.validate;
+export const renderV43PortraitPromptFromSnapshot=V43.render;
+
+/** V4.2/V4.3 dispatch. Consumers use the complete one in player-portrait-v44.mjs.
  * The V4.2 renderer is invoked unchanged for every historical snapshot.
  */
 export async function renderVersionedAppearancePrompt(snapshot){

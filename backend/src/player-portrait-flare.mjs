@@ -5,19 +5,12 @@
  */
 import {PORTRAIT_IMAGE_SIZE} from './player-portrait-image-size.mjs';
 import {renderFamilyV42PortraitPromptFromSnapshot,FAMILY_V42_SCHEMA_VERSION,FAMILY_V42_PROMPT_VERSION} from './player-portrait-family-v42.mjs';
-import {renderVersionedAppearancePrompt} from './player-portrait-v43.mjs';
+import {renderVersionedAppearancePrompt} from './player-portrait-v44.mjs';
+import {PORTRAIT_DEMONYMS} from './player-portrait-demonyms.mjs';
 
 export const FLARE_PROMPT_VERSION='player-portrait-flare-v1';
 const freeze=Object.freeze;
-export const FLARE_DEMONYMS=freeze({
- ITA:'Italian',NGA:'Nigerian',FRA:'French',URU:'Uruguayan',GER:'German',ENG:'English',ESP:'Spanish',NED:'Dutch',
- POR:'Portuguese',BRA:'Brazilian',SEN:'Senegalese',CIV:'Ivorian',MAR:'Moroccan',EGY:'Egyptian',JPN:'Japanese',
- KOR:'South Korean',MEX:'Mexican',COL:'Colombian',ARG:'Argentine',SWE:'Swedish',POL:'Polish',TUR:'Turkish',
- IRN:'Iranian',USA:'American',RSA:'South African',AUS:'Australian',BEL:'Belgian',SUI:'Swiss',CRO:'Croatian',
- NOR:'Norwegian',DEN:'Danish',AUT:'Austrian',ECU:'Ecuadorian',CAN:'Canadian',ALG:'Algerian',PAR:'Paraguayan',
- RUS:'Russian',UKR:'Ukrainian',HUN:'Hungarian',WAL:'Welsh',COD:'Congolese',GRE:'Greek',CMR:'Cameroonian',
- SCO:'Scottish',SRB:'Serbian',SVK:'Slovak',PAN:'Panamanian',MLI:'Malian',VEN:'Venezuelan',CHI:'Chilean'
-});
+export {PORTRAIT_DEMONYMS as FLARE_DEMONYMS};
 const SKIN=freeze({
  'very fair complexion':'very fair, pale skin, clearly light on the face, neck and arms, not tanned',
  'fair complexion':'fair, light skin on the face, neck and arms, not tanned, not olive',
@@ -83,7 +76,7 @@ const sentence=text=>text.charAt(0).toUpperCase()+text.slice(1).toLowerCase();
 export function composeFlarePortraitPrompt({family_background,body_profile,body_variation,appearance_traits:t}){
  const mark=optional(SKIN_MARK,t.skinMark),beard=optional(FACIAL_HAIR,t.facialHair);
  return [
-  `Unretouched documentary photograph of one real young man, an ordinary footballer in his early twenties of ${required(FLARE_DEMONYMS,family_background,'background')} family background, with ${required(SKIN,t.complexion,'complexion')}.`,
+  `Unretouched documentary photograph of one real young man, an ordinary footballer in his early twenties of ${required(PORTRAIT_DEMONYMS,family_background,'background')} family background, with ${required(SKIN,t.complexion,'complexion')}.`,
   `He has ${optional(FACE,t.face)}, with ${t.cheekFullness}, ${t.forehead}, ${t.jaw}, ${t.chin} and ${t.ears}. ${sentence(t.eyeColor)}, ${t.eyeShape}, ${t.eyeSpacing}, ${t.eyebrows}. The nose has a ${t.noseBridge} and ${t.noseTip}. ${sentence(t.mouth)}, ${t.lips}. ${sentence(t.skinTexture)}${mark&&', '+mark}. He is ${t.facialHair==='clean shaven'?beard:'not clean shaven: he has '+beard}.`,
   t.hairLength==='bald'
    ?'Hair: none, a naturally bald scalp with no visible scalp hair or hairline. Natural eyebrows.'
