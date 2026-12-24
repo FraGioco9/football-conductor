@@ -123,14 +123,23 @@ test('#839 pending contract retains future club distinct from current affiliatio
 });
 
 
+test('#1159 provisional opening salary is public CC in Player Detail, other policies still scale',async()=>{
+ const row={career_status:'active',contract_id:1,club_key:'IT-1',signed_at_ms:1700000000000,start_tick:0,end_tick:112,duration_seasons:2,signed_salary_cc:20500,effective_salary_cc:20500,paid_cc:0};
+ for(const [policy_version,salary] of [['C1-genesis-provisional',20500],['contract-draft-v1',20500000]] as const){
+  const wire=projectCcDetail(await readPublicPlayer(fixture(true,false,null,false,{...row,policy_version}).db,42)) as {contract:Record<string,unknown>};
+  assert.equal(wire.contract.salaryPerSeasonCc,salary);assert.equal(wire.contract.paidThisSeasonCc,0);
+  assert.doesNotMatch(JSON.stringify(wire),/ProvisionalCc|policy_version/);
+ }
+});
+
 test('#830 detail projection preserves two-field response and absent terms',async()=>{
  const row={career_status:'active',contract_id:1,club_key:'IT-1',signed_at_ms:1700000000000,start_tick:0,end_tick:112,duration_seasons:2,signed_salary_cc:40,effective_salary_cc:40,paid_cc:0};
  const legacy=await readPublicPlayer(fixture(true,false,null,false,row).db,42);
  const modern=projectCcDetail(legacy) as {player:{market_value_cc:number|null};contract:unknown};
  assert.deepEqual(Object.keys(modern).sort(),['contract','player']);
- const {salaryPerSeasonBaseCc,paidThisSeasonBaseCc,...term}=legacy.contract;
+ const {salaryPerSeasonBaseCc,paidThisSeasonBaseCc,...term}=legacy.contract as Record<string,unknown>;
  assert.deepEqual(modern.contract,{...term,salaryPerSeasonCc:40000,paidThisSeasonCc:0});
- assert.equal(legacy.contract.salaryPerSeasonBaseCc,40);
+ assert.equal(salaryPerSeasonBaseCc,40);assert.equal(paidThisSeasonBaseCc,0);
  assert.equal(modern.player.market_value_cc,legacy.player.marketValueBaseCc===null?null:legacy.player.marketValueBaseCc*1000);
  assert.equal(legacy.player.formationClubId,'BR-40');
  assert.equal((modern.player as {formationClubId?:string}).formationClubId,'BR-40');
