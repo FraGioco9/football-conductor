@@ -16,10 +16,10 @@ export const renderPhotoReviewShell = html => renderLocalAdminShell(html, {
               <div class="photo-counts admin-licenses-caption"><span id="photo-queue-label" data-photo="queue-label"></span><span data-photo="pending" role="status"></span></div>
               ${button('refresh')}
             </div>
-            <p class="photo-message" data-photo="message" role="status"></p>
             <div class="photo-layout">
               <section class="app-panel photo-picture" aria-label="${t('photo')}" data-photo-aria="photo"><h2 data-photo="name"></h2><canvas data-photo="canvas" width="768" height="1024" role="img"></canvas>
                 <div class="admin-licenses-actions">${button('discard')}${button('approve', 'primary')}</div>
+                <p class="photo-message" data-photo="message" role="status"></p>
               </section>
               <section class="app-panel photo-details">
                 ${label('h2', 'checks')}<ul class="photo-checks" data-photo="checks"></ul>
