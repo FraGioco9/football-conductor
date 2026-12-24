@@ -26,4 +26,4 @@ the relevant issue if permitted. Do not upload, replace approved assets,
 alter the database, merge or deploy.
 ```
 
-Related: [technical QA](player-portraits-v4-qa.md) and [generic generation workflow](player-portraits-chatgpt.md).
+Related: [photo server](portrait-server.md), [technical QA](player-portraits-v4-qa.md) and [generic generation workflow](player-portraits-chatgpt.md).
