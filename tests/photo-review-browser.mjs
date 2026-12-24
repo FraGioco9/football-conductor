@@ -92,7 +92,9 @@ async function checkPage(browser,origin){
  assert.equal(api.posts.length,0);assert.match(await text(page,'message'),/different photo/);
  api.postStatus=503;await page.click('[data-photo="discard"]');await photoReady(page);
  assert.equal(api.posts.length,1);assert.match(await text(page,'message'),/Not confirmed/);assert.equal(await text(page,'name'),'Marco Rossi');
+ assert.equal(await text(page,'pending'),'Pending arrival (0)');
  api.postStatus=200;await page.click('[data-photo="discard"]');await photoReady(page);
+ assert.equal(await text(page,'pending'),'Pending arrival (1)');assert.equal(await text(page,'message'),'');
  assert.deepEqual(api.posts[1],{playerId:7});assert.equal(api.posts.length,2);assert.equal(await page.locator('[data-photo="approve"]').isDisabled(),true);
 
  // Nothing moves or changes size: no photo, a photo without traits, a problem, any message.

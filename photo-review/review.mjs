@@ -22,7 +22,7 @@ function gate(key) {
   $('retry').hidden = !['unavailable', 'notConfigured'].includes(key); root.setAttribute('aria-busy', String(key === 'checking'));
 }
 const refused = error => gate(error.code === 'portrait_request_not_configured' ? 'notConfigured' : refusal(error));
-const message = () => note ? t(note) : waiting ? t(listening ? 'waiting' : 'notListening') : '';
+const message = () => note ? t(note) : waiting && !listening ? t('notListening') : '';
 function renderPicker() {
   const select = $('picker');
   // The photo on screen stays listed even if it was replaced meanwhile; with nothing to show, the list says so.
@@ -35,6 +35,8 @@ function renderPicker() {
 }
 function render() {
   $('message').textContent = message();
+  // ChatGPT makes one photo at a time, so at most one is still to arrive.
+  $('pending').textContent = t('pending') + ' (' + Number(waiting) + ')';
   $('refresh').disabled = working;
   $('discard').disabled = working || !photo;
   // A photo with a problem can only be made again.
