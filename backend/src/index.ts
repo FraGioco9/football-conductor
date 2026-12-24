@@ -46,7 +46,7 @@ export default {
     let unexpectedPool=false;
     request.headers.forEach((_,name)=>{if(/^x-[a-z0-9]+-expected-pool$/i.test(name)&&name.toLowerCase()!=='x-fc-expected-pool')unexpectedPool=true;});
     if(unexpectedPool||(expected!==null&&(expected!=='dev-preview'||env.PLAYER_MODE!=='preview')))return json(503,{error:{code:'environment_unavailable'}});
-    if(url.pathname==='/api/dev/club-kits')return handleAdmin(request,env);
+    if(url.pathname==='/api/dev/club-kits'||url.pathname==='/api/dev/player-photo')return handleAdmin(request,env);
     if(url.pathname==='/api/dev/inbox')return handleLocalInbox(request,env);
     if(url.pathname==='/api/dev/environment'){
       const denied=routeMethod(request,'GET','public',false);if(denied)return denied;

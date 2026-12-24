@@ -1,0 +1,130 @@
+/** Photo Review acceptance against an in-memory API. The real one is covered by the backend runtime suite. */
+import assert from 'node:assert/strict';
+import {once} from 'node:events';
+import {createPreviewServer} from '../tools/dev-standings-preview.mjs';
+
+export const photoReady=page=>page.waitForFunction(()=>{
+ const root=document.querySelector('[data-admin-photo]');
+ return root?.getAttribute('aria-busy')==='false'&&!root.querySelector('[data-photo="refresh"]').disabled;
+});
+/** `api.review` is the current queue, with each photo in full; every request for a new photo is recorded in `api.posts`. */
+export async function mockPhotoApi(page,review,{status=200,code='unauthorized'}={}){
+ const api={review,status,code,posts:[],postStatus:200,sent:'sent'},json=(route,code,body)=>route.fulfill({status:code,contentType:'application/json',body:JSON.stringify(body)});
+ await page.route('**/api/**',route=>json(route,503,{error:{code:'fixture_unavailable'}}));
+ await page.route('**/api/account/permissions',route=>json(route,200,{permissions:['admin.access','admin.world.read','admin.world.write']}));
+ await page.route('**/api/admin/session',route=>json(route,200,{csrfToken:'fixture-csrf'}));
+ await page.route(/\/api\/dev\/player-photo(?:\?|$)/,route=>{
+  if(api.status!==200)return json(route,api.status,{error:{code:api.code}});
+  const wanted=new URL(route.request().url()).searchParams.get('sha256'),photo=api.review.photos.find(item=>item.sha256===wanted);
+  if(wanted)return photo?json(route,200,{photo}):json(route,404,{error:{code:'portrait_not_found'}});
+  return json(route,200,{...api.review,photos:api.review.photos.map(({png,traits,current,...summary})=>summary)});
+ });
+ await page.route('**/api/admin/players/photo',route=>{
+  assert.equal(route.request().headers()['x-csrf-token'],'fixture-csrf');api.posts.push(route.request().postDataJSON());
+  return api.postStatus===200?json(route,200,{playerId:api.posts.at(-1).playerId,state:api.sent}):json(route,api.postStatus,{error:{code:api.postStatus===409?'portrait_in_progress':'portrait_request_unavailable'}});
+ });
+ return api;
+}
+/** A 3:4 PNG of a centred figure on a transparent background. */
+const samplePng=page=>page.evaluate(()=>{
+ const canvas=document.createElement('canvas');canvas.width=768;canvas.height=1024;const c=canvas.getContext('2d');
+ c.fillStyle='#96705a';c.beginPath();c.ellipse(384,225,120,200,0,0,7);c.fill();c.fillStyle='#eee';c.fillRect(100,420,568,604);
+ return canvas.toDataURL('image/png').split(',')[1];
+});
+const queue=(...photos)=>({waiting:false,listening:true,photos});
+const sample=(png,changes={})=>({playerId:7,name:'Marco Rossi',receivedAt:'2026-12-23T22:14:00.000Z',
+ width:768,height:1024,bytes:1000,sha256:'a'.repeat(64),current:true,traits:['Planned height and build.','Planned face.'],png,...changes});
+const answer=(png,changes)=>queue(sample(png,changes));
+
+/** The page exists only on the local development server, so the check starts its own. */
+export async function checkPhotoReview(browser){
+ const server=createPreviewServer({subdomains:true,devPreview:true});
+ server.listen(2000,'127.0.0.1');await once(server,'listening');
+ try{await checkPage(browser,'http://app.localhost:2000')}
+ finally{server.closeAllConnections();await new Promise(resolve=>server.close(resolve))}
+}
+async function checkPage(browser,origin){
+ const errors=[],open=async(review,options)=>{
+  const context=await browser.newContext({viewport:{width:options?.width??1440,height:900},locale:'en'}),page=await context.newPage();
+  page.on('pageerror',e=>errors.push(e.message));
+  const api=await mockPhotoApi(page,review,options);
+  await page.goto(origin+'/dev/photo-review');await page.waitForFunction(()=>document.querySelector('[data-admin-photo]')?.getAttribute('aria-busy')==='false');
+  return {context,page,api};
+ };
+ const text=(page,name)=>page.locator(`[data-photo="${name}"]`).textContent(),visible=(page,name)=>page.locator(`[data-photo="${name}"]`).isVisible();
+
+ const {context,page,api}=await open(queue());
+ await photoReady(page);
+ assert.equal(await visible(page,'review'),false);assert.equal(await visible(page,'refresh'),true);
+ const png=await samplePng(page);
+ api.review=answer(png);await page.click('[data-photo="refresh"]');await photoReady(page);
+ assert.equal(await text(page,'name'),'Marco Rossi · #7');
+ assert.equal(await page.locator('[data-photo="checks"] li').count(),6);
+ assert.equal(await page.locator('[data-photo="checks"] [data-level="fail"]').count(),0,await text(page,'checks'));
+ assert.equal(await page.locator('[data-photo="traits"] li').count(),2);
+ assert.equal(await page.evaluate(()=>document.querySelector('[data-photo="canvas"]').getContext('2d').getImageData(384,240,1,1).data[3]),255);
+
+ // Approving downloads the original file and is remembered for that file only.
+ const [download]=await Promise.all([page.waitForEvent('download'),page.click('[data-photo="approve"]')]);
+ assert.equal(download.suggestedFilename(),'7.png');
+ assert.match(await text(page,'message'),/Approved in this browser/);
+ assert.equal(api.posts.length,0);
+ await page.reload();await photoReady(page);assert.match(await text(page,'message'),/Approved in this browser/);
+
+ // Discarding asks first, never discards a photo that was not on screen, then requests exactly one new photo.
+ page.once('dialog',dialog=>dialog.dismiss());await page.click('[data-photo="discard"]');
+ assert.equal(api.posts.length,0);
+ page.on('dialog',dialog=>dialog.accept());
+ api.review=answer(png,{sha256:'b'.repeat(64)});await page.click('[data-photo="discard"]');await photoReady(page);
+ assert.equal(api.posts.length,0);assert.match(await text(page,'message'),/different photo/);
+ api.postStatus=503;await page.click('[data-photo="discard"]');await photoReady(page);
+ assert.equal(api.posts.length,1);assert.match(await text(page,'message'),/not completed/);assert.equal(await visible(page,'review'),true);
+ api.postStatus=200;await page.click('[data-photo="discard"]');await photoReady(page);
+ assert.deepEqual(api.posts[1],{playerId:7});assert.equal(api.posts.length,2);assert.equal(await visible(page,'review'),false);
+
+ // Same words in every language, no horizontal scroll on a phone, both themes.
+ api.review=answer(png,{current:false,name:null,traits:[]});await page.click('[data-photo="refresh"]');await photoReady(page);
+ assert.equal(await page.locator('[data-photo="checks"] [data-level="fail"]').count(),1);
+ for(const lang of ['it','de','fr','es','en']){
+  await page.evaluate(lang=>{document.documentElement.lang=lang},lang);
+  await page.waitForFunction(lang=>document.querySelector('[data-photo="discard"]').textContent==={it:'Scarta e rigenera',en:'Discard and regenerate',de:'Verwerfen und neu erzeugen',fr:'Rejeter et régénérer',es:'Descartar y regenerar'}[lang],lang);
+ }
+ await context.close();
+
+ // Several photos: choose one from the list, and every decision brings up the next one.
+ const several=queue(sample(png),sample(png,{playerId:8,name:'Luca Bianchi',sha256:'c'.repeat(64)}),sample(png,{playerId:9,name:null,sha256:'d'.repeat(64),traits:[]}));
+ for(const width of [1440,390]){
+  const {context,page,api}=await open(several,{width});await photoReady(page);
+  const list=page.locator('[data-photo="queue"]'),trigger=list.getByRole('combobox'),name=async expected=>{await photoReady(page);assert.equal(await text(page,'name'),expected)};
+  assert.equal(await text(page,'queue-label'),'Photos to review (3)');await name('Marco Rossi · #7');
+  await trigger.click();assert.deepEqual(await list.getByRole('option').allTextContents(),['Marco Rossi · #7','Luca Bianchi · #8','Player #9']);
+  await list.getByRole('option',{name:'Player #9'}).click();await name('Player #9');
+  await trigger.press('Enter');await trigger.press('Home');await page.keyboard.press('Enter');await name('Marco Rossi · #7');
+  assert.equal(await trigger.evaluate(node=>node===document.activeElement),true);
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+  await Promise.all([page.waitForEvent('download'),page.click('[data-photo="approve"]')]);await name('Luca Bianchi · #8');
+  assert.match(await text(page,'message'),/next one/);assert.equal(await text(page,'queue-label'),'Photos to review (2)');
+  page.on('dialog',dialog=>dialog.accept());
+  api.postStatus=409;await page.click('[data-photo="discard"]');await name('Luca Bianchi · #8');assert.match(await text(page,'message'),/another photo/);
+  api.postStatus=200;await page.click('[data-photo="discard"]');await name('Player #9');
+  assert.deepEqual(api.posts.at(-1),{playerId:8});assert.equal(await list.isVisible(),false);
+  api.review=queue(sample(png),sample(png,{playerId:9,name:null,sha256:'d'.repeat(64)}));
+  await Promise.all([page.waitForEvent('download'),page.click('[data-photo="approve"]')]);await page.reload();await photoReady(page);
+  assert.match(await text(page,'message'),/Approved in this browser/);assert.equal(await list.isVisible(),false);
+  // A photo that left the queue while the list was open is replaced by what is waiting now.
+  api.review=queue(sample(png,{sha256:'e'.repeat(64)}),sample(png,{playerId:8,sha256:'c'.repeat(64)}));
+  await page.click('[data-photo="refresh"]');await name('Marco Rossi · #7');
+  await trigger.click();api.review=queue(sample(png,{sha256:'e'.repeat(64)}));
+  await list.getByRole('option',{name:'#8'}).click();await name('Marco Rossi · #7');assert.equal(await list.isVisible(),false);
+  await context.close();
+ }
+
+ const phone=await open(answer(png),{width:390});await photoReady(phone.page);
+ assert.equal(await phone.page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);await phone.context.close();
+ for(const [status,code,retry,pattern] of [[401,'unauthorized',false,/sign in/i],[403,'permission_denied',false,/permission|access|admin/i],[503,'portrait_request_not_configured',true,/PORTRAIT_REQUEST_KEY|configur|set up/i],[503,'portrait_request_unavailable',true,/./]]){
+  const denied=await open(null,{status,code});
+  assert.equal(await visible(denied.page,'content'),false);assert.equal(await visible(denied.page,'retry'),retry,code);
+  assert.match(await text(denied.page,'gate'),pattern,code);await denied.context.close();
+ }
+ assert.deepEqual(errors,[]);
+}

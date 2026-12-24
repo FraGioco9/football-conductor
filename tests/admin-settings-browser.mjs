@@ -6,6 +6,7 @@ import {once} from 'node:events';
 import {createRequire} from 'node:module';
 import {createPreviewServer} from '../tools/dev-standings-preview.mjs';
 import {checkKitEditor} from './kit-editor-browser.mjs';
+import {checkPhotoReview} from './photo-review-browser.mjs';
 const require=createRequire(new URL('../backend/package.json',import.meta.url));
 const playwright=await import(process.env.FC_ADMIN_PLAYWRIGHT||require.resolve('playwright'));
 const timing=createBrowserTiming('admin-settings',process.env.FC_ADMIN_ENGINE||'chromium');
@@ -1472,6 +1473,7 @@ try{
  // The local-only Kit Editor needs the development server on the same port, after this one.
  preview.closeAllConnections();await new Promise(resolve=>preview.close(resolve));
  await checkKitEditor(browser);checks++;timing.mark('kit-editor-complete');
+ await checkPhotoReview(browser);checks++;timing.mark('photo-review-complete');
  timing.mark('cases-complete');
   console.log('Dedicated Admin page browser contracts PASS: '+checks+' cases');
 }finally{

@@ -14,6 +14,10 @@ const DEV_GROUP = [
   '      <svg class="fc-icon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m8 3-6 4 3 5 2-1v10h10V11l2 1 3-5-6-4a4 4 0 0 1-8 0Z"/></svg>',
   '      <span>Kit Editor</span>',
   '    </a>',
+  '    <a class="fc-shell-link" href="/dev/photo-review" data-photo-dev-link aria-label="Photo Review">',
+  '      <svg class="fc-icon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="12" cy="9" r="3"/><path d="M6 21c0-4 2.5-6 6-6s6 2 6 6"/></svg>',
+  '      <span>Photo Review</span>',
+  '    </a>',
   '  </div>',
   '</section>'
 ].join('\n');
@@ -27,7 +31,7 @@ const LAB_BOOTSTRAP = '<script src="/__fc_match_engine__/sidebar-first-paint.js"
 const BOOTSTRAP_SELECTED = "const selected=path==='/transfers'?";
 const LAB_SELECTED = "const selected=path==='/dev/match-engine'?nav.querySelector('[data-me-dev-link]'):path==='/transfers'?";
 
-const KIT_SELECTED = "const selected=path==='/dev/kit-editor'?nav.querySelector('[data-kit-dev-link]'):path==='/transfers'?";
+const DEV_LINK = /data-(?:me|kit|photo)-dev-link/;
 
 function asideRange(markup) {
   const start = markup.indexOf(SIDEBAR_START);
@@ -38,7 +42,7 @@ function asideRange(markup) {
 }
 
 function insertOnlyDevelopment(aside, includeMatchEngine = true) {
-  if (aside.includes('data-me-dev-link') || aside.includes('data-kit-dev-link')) throw new Error('Duplicate Development entry');
+  if (DEV_LINK.test(aside)) throw new Error('Duplicate Development entry');
   const start = aside.indexOf('<nav class="fc-shell-nav"');
   const end = aside.indexOf('</nav>', start);
   if (start < 0 || end < 0) throw new Error('Canonical navigation missing');
@@ -62,7 +66,7 @@ export function sidebarFromAppPage(html) {
 export function addDevelopmentToAppHtml(html, includeMatchEngine = true) {
   const range = asideRange(html);
   if (!range) return html;
-  if (/data-(?:me|kit)-dev-link/.test(html.slice(range.start, range.end))) return html;
+  if (DEV_LINK.test(html.slice(range.start, range.end))) return html;
   const aside = html.slice(range.start, range.end);
   return html.slice(0, range.start) + insertOnlyDevelopment(aside, includeMatchEngine) + html.slice(range.end);
 }
@@ -97,18 +101,23 @@ export function labFirstPaintBootstrap(canonicalSource) {
   return canonicalSource.replace(BOOTSTRAP_SELECTED, LAB_SELECTED);
 }
 
-/** Same Development group on the local Kit Editor, whose page comes from a canonical Admin page. */
-export function renderKitEditorSidebar(html, includeMatchEngine = true) {
+/** Same Development group on a local tool whose page comes from a canonical Admin page. */
+function renderLocalToolSidebar(html, includeMatchEngine, path, attribute) {
   const range = asideRange(html);
   if (!range) throw new Error('Canonical generated sidebar unavailable');
   let aside = insertOnlyDevelopment(sidebarFromAppPage(html), includeMatchEngine);
   if (aside.split(BOOTSTRAP_SELECTED).length !== 2) throw new Error('Canonical navigation selection contract changed');
-  aside = aside.replace(BOOTSTRAP_SELECTED, KIT_SELECTED)
+  const link = `href="${path}" ${attribute}`;
+  aside = aside.replace(BOOTSTRAP_SELECTED, `const selected=path==='${path}'?nav.querySelector('[${attribute}]'):path==='/transfers'?`)
     .replace(/(<a class="fc-shell-link[^"]*?) is-active(?=[ "])/g, '$1')
     .replace(/(<a class="fc-shell-link"[^>]*?) aria-current="page"/g, '$1')
-    .replace('class="fc-shell-link" href="/dev/kit-editor" data-kit-dev-link',
-      'class="fc-shell-link is-active" href="/dev/kit-editor" data-kit-dev-link aria-current="page"');
-  if (aside.split(/<a [^>]*aria-current="page"/).length !== 2 || !aside.includes('data-kit-dev-link aria-current="page"'))
-    throw new Error('Kit Editor active state missing');
+    .replace(`class="fc-shell-link" ${link}`, `class="fc-shell-link is-active" ${link} aria-current="page"`);
+  if (aside.split(/<a [^>]*aria-current="page"/).length !== 2 || !aside.includes(`${attribute} aria-current="page"`))
+    throw new Error('Local tool active state missing');
   return html.slice(0, range.start) + aside + html.slice(range.end);
 }
+
+export const renderKitEditorSidebar = (html, includeMatchEngine = true) =>
+  renderLocalToolSidebar(html, includeMatchEngine, '/dev/kit-editor', 'data-kit-dev-link');
+export const renderPhotoReviewSidebar = (html, includeMatchEngine = true) =>
+  renderLocalToolSidebar(html, includeMatchEngine, '/dev/photo-review', 'data-photo-dev-link');

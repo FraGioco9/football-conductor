@@ -2,6 +2,7 @@
 import { PATTERNS, RANGES, SHORTS_PATTERNS, SIDE_STYLES, SLEEVES, createState, countLabel, hasCount, hasOpacity, hasSleevesChoice, hasWidth, isPlain, keeperColors, languages, neutrals, opacityOf, palette, patchChoices, sleevesStyle, toRender, translate } from './kit-model.mjs';
 import { engineLoop } from './kit-worker.mjs';
 import { segment } from './kit-garment.mjs';
+import { announce, followLanguage, pageTitle, refusal, request } from './local-tool.mjs';
 
 const host = document.getElementById('app-admin'), root = host.querySelector('[data-admin-kits]');
 const $ = name => root.querySelector('[data-kit="' + name + '"]');
@@ -306,13 +307,7 @@ function pickerOptions() {
 }
 // The shared app shell falls back to Dashboard for unregistered DEV-only paths.
 // Keep the Kit Editor's own title authoritative without touching public routes.
-function updatePageTitle() {
-  if (!root.isConnected || location.pathname !== '/dev/kit-editor') return;
-  const title = t('title') + ' — Football Conductor';
-  if (document.title !== title) document.title = title;
-  const heading = host.querySelector('#admin-title');
-  if (heading && heading.textContent !== t('title')) heading.textContent = t('title');
-}
+const updatePageTitle = pageTitle(host, root, '/dev/kit-editor', t);
 function translatePage() {
   updatePageTitle();
   for (const node of root.querySelectorAll('[data-kit-copy]')) node.textContent = t(node.dataset.kitCopy);
@@ -323,25 +318,11 @@ function translatePage() {
   else if (state) { pickerOptions(); buildFields(); refresh(); }
 }
 
-class RequestError extends Error { constructor(code, httpStatus) { super(code); this.code = code; this.status = httpStatus; } }
-async function request(path, csrf, body) {
-  const response = await fetch(path, { credentials: 'same-origin', cache: 'no-store', redirect: 'error', signal: AbortSignal.timeout(20000),
-    ...body && { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': csrf }, body: JSON.stringify(body) } });
-  const value = await response.json().catch(() => null);
-  if (response.ok && value) return value;
-  if (response.status === 401) window.fcInboxNavigation?.clear();
-  throw new RequestError(value?.error?.code ?? 'http_' + response.status, response.status);
-}
-const announce = allowed => { window.fcAdminAccess = allowed; dispatchEvent(new CustomEvent('fc:admin-access', { detail: allowed })); };
 function gate(key) {
   gateKey = key; $('gate').textContent = key ? t(key) : ''; $('gate').hidden = !key; $('content').hidden = !!key;
   $('retry').hidden = key !== 'unavailable'; root.setAttribute('aria-busy', String(key === 'checking'));
 }
-function refused(error) {
-  const denied = [401, 403].includes(error.status);
-  if (denied) announce(false);
-  gate(error.status === 401 ? 'signIn' : denied ? 'denied' : 'unavailable');
-}
+const refused = error => gate(refusal(error));
 // Keep the existing layout and controls mounted during a club-data request.
 function lockClubSwitch(active) {
   switching = active;
@@ -437,6 +418,5 @@ addEventListener('beforeunload', event => { if (state?.dirty()) event.preventDef
 // A page restored by the Back button checks the permission again before showing anything.
 addEventListener('pagehide', () => { opening++; });
 addEventListener('pageshow', event => { if (event.persisted) start(); });
-new MutationObserver(translatePage).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
-new MutationObserver(updatePageTitle).observe(document.querySelector('title'), { childList: true, characterData: true, subtree: true });
+followLanguage(translatePage, updatePageTitle);
 host.hidden = false; translatePage(); start();
