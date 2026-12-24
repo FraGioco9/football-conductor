@@ -13,7 +13,7 @@ export const renderPhotoReviewShell = html => renderLocalAdminShell(html, {
           <div data-photo="content" hidden>
             <div class="photo-toolbar">
               <div class="admin-licenses-field" data-photo="queue"><select data-photo="picker" aria-labelledby="photo-queue-label"></select></div>
-              <span class="admin-licenses-caption" id="photo-queue-label" data-photo="queue-label"></span>
+              <div class="photo-counts admin-licenses-caption"><span id="photo-queue-label" data-photo="queue-label"></span><span data-photo="pending" role="status"></span></div>
               ${button('refresh')}
             </div>
             <p class="photo-message" data-photo="message" role="status"></p>

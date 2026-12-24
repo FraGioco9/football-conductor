@@ -27,7 +27,7 @@ function gate(key) {
   $('retry').hidden = !['unavailable', 'notConfigured'].includes(key); root.setAttribute('aria-busy', String(key === 'checking'));
 }
 const refused = error => gate(error.code === 'portrait_request_not_configured' ? 'notConfigured' : refusal(error));
-const message = () => note ? t(note) : photo && approvedPhotos().includes(photo.sha256) ? t('approved') : waiting ? t(listening ? 'waiting' : 'notListening') : '';
+const message = () => note ? t(note) : photo && approvedPhotos().includes(photo.sha256) ? t('approved') : waiting && !listening ? t('notListening') : '';
 function renderPicker() {
   const left = toReview(), select = $('picker');
   // The photo on screen stays listed after its approval; with nothing to show, the list says so.
@@ -40,6 +40,8 @@ function renderPicker() {
 }
 function render() {
   $('message').textContent = message();
+  // ChatGPT makes one photo at a time, so at most one is still to arrive.
+  $('pending').textContent = t('pending') + ' (' + Number(waiting) + ')';
   $('refresh').disabled = working;
   for (const name of ['approve', 'discard']) $(name).disabled = working || !photo;
   renderPicker();

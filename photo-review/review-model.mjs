@@ -12,7 +12,7 @@ const rows = {
   retry: ['Riprova', 'Try again', 'Erneut versuchen', 'Réessayer', 'Reintentar'],
   refresh: ['Aggiorna', 'Refresh', 'Aktualisieren', 'Actualiser', 'Actualizar'],
   none: ['Nessuna foto da controllare.', 'No photo to review.', 'Kein Foto zu prüfen.', 'Aucune photo à vérifier.', 'No hay fotos que revisar.'],
-  waiting: ['Nuova foto in arrivo.', 'New photo on its way.', 'Neues Foto unterwegs.', 'Nouvelle photo en route.', 'Nueva foto en camino.'],
+  pending: ['In arrivo', 'Pending arrival', 'Unterwegs', 'En attente', 'En camino'],
   notListening: ['ChatGPT non è collegato.', 'ChatGPT is not connected.', 'ChatGPT ist nicht verbunden.', 'ChatGPT n’est pas connecté.', 'ChatGPT no está conectado.'],
   queue: ['Foto da controllare', 'Photos to review', 'Zu prüfende Fotos', 'Photos à vérifier', 'Fotos por revisar'],
   photo: ['Foto ricevuta', 'Received photo', 'Erhaltenes Foto', 'Photo reçue', 'Foto recibida'],

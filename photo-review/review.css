@@ -5,6 +5,7 @@
 .app-admin-view [data-admin-photo] button:disabled{opacity:.55;cursor:default}
 .app-admin-view [data-admin-photo] button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 .app-admin-view [data-admin-photo] .photo-toolbar{display:grid;grid-template-columns:minmax(0,28rem) minmax(0,1fr) auto;align-items:center;gap:var(--fc-space-3)}
+.app-admin-view [data-admin-photo] .photo-counts{display:flex;flex-wrap:wrap;gap:0 var(--fc-space-3)}
 .app-admin-view [data-admin-photo] .photo-message{height:1.5rem;margin:var(--fc-space-2) 0;overflow:hidden;color:var(--muted);font-size:var(--fc-text-control);line-height:1.5rem;text-overflow:ellipsis;white-space:nowrap}
 .app-admin-view [data-admin-photo] .photo-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:var(--fc-space-4);align-items:stretch}
 .app-admin-view [data-admin-photo] h2{margin:0 0 var(--fc-space-3);font-size:1rem}
