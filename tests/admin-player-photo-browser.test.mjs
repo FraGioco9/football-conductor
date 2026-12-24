@@ -114,27 +114,38 @@ test('Photo picker loads the next page once at the bottom, shows progress and ke
  const browser=await chromium.launch();
  try{
   const {page,input}=await open(browser,['admin.access','admin.world.read','admin.world.write']);
-  const offsets=[],pending=Promise.withResolvers();
+  const offsets=[],initial=Promise.withResolvers(),pending=Promise.withResolvers();
   await page.route('**/api/players?*',async route=>{
    const offset=Number(new URL(route.request().url()).searchParams.get('offset'));
    offsets.push(offset);
-   if(offset===50)await pending.promise;
+   await (offset===0?initial:pending).promise;
    const players=Array.from({length:offset?1:50},(_,i)=>({id:offset+i+1,display_name:'Test Player'}));
    await route.fulfill({json:{players,count:51}});
   });
   await input.getByRole('combobox').click();
-  await input.getByRole('option',{name:'Test Player #1',exact:true}).click();
   const menu=input.getByRole('listbox'),more=menu.getByRole('button');
   const assertTextOnly=async()=>assert.deepEqual(await more.evaluate(el=>{
    const style=getComputedStyle(el);
    return [style.backgroundColor,style.backgroundImage,style.borderWidth,style.boxShadow];
   }),['rgba(0, 0, 0, 0)','none','0px','none']);
+  const loadingStyle=()=>more.evaluate(el=>{
+   const style=getComputedStyle(el);
+   return [style.textAlign,style.color,style.font,style.padding,style.opacity];
+  });
+  await menu.getByRole('button',{name:'Loading...'}).waitFor({timeout:4000});
+  assert(await more.isDisabled());
+  await assertTextOnly();
+  const firstStyle=await loadingStyle();
+  assert.equal(firstStyle[0],'center');
+  initial.resolve();
+  await input.getByRole('option',{name:'Test Player #1',exact:true}).click();
   assert.equal(await more.textContent(),'Load more');
   await assertTextOnly();
   await menu.evaluate(el=>{el.scrollTop=el.scrollHeight;});
   await menu.getByRole('button',{name:'Loading...'}).waitFor({timeout:4000});
   assert(await more.isDisabled());
   await assertTextOnly();
+  assert.deepEqual(await loadingStyle(),firstStyle);
   await menu.evaluate(el=>el.dispatchEvent(new Event('scroll')));
   pending.resolve();
   await input.getByRole('option',{name:'Test Player #51'}).waitFor();

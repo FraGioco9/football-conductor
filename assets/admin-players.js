@@ -338,9 +338,15 @@
      more.addEventListener('keydown',event=>{if(event.key==='Escape')close(true);else if(event.key==='Tab'&&!event.shiftKey)close();});
      menu.append(hint,more);
     }
+    function showLoading(){
+     hint.textContent='';
+     more.disabled=true;
+     more.textContent=tr().photoLoading;
+     more.hidden=false;
+    }
     function searchPlayers(){
      clearTimeout(timer);++lookup;
-     more.hidden=true;more.disabled=false;hint.textContent=tr().photoLoading;
+     showLoading();
      for(const item of items)item.hidden=true;
      search.removeAttribute('aria-activedescendant');
      timer=win.setTimeout(()=>loadPlayers(0),200);
@@ -350,11 +356,7 @@
      const byId=/^#?[1-9]\d{0,8}$/.test(q);
      const params=new URLSearchParams({offset:String(start)});
      if(q)params.set('name',q);
-     if(start){
-      more.disabled=true;
-      more.textContent=tr().photoLoading;
-      hint.textContent='';
-     }
+     if(start)showLoading();
      try{
       const response=await win.fetch(byId?'/api/players/'+q.replace('#',''):'/api/players?'+params,{credentials:'omit'});
       if(!response.ok&&response.status!==404)throw Error('directory');
@@ -374,9 +376,13 @@
       offset=start+rows.length;
       more.hidden=byId||!rows.length||!(offset<data.count);
       hint.textContent=rows.length?'':tr().photoEmpty;
-     }catch{if(version===lookup)hint.textContent=tr().photoLoadFailed;}
-     finally{
-      if(version===lookup&&start){
+     }catch{
+      if(version===lookup){
+       more.hidden=!start;
+       hint.textContent=tr().photoLoadFailed;
+      }
+     }finally{
+      if(version===lookup){
        more.disabled=false;
        more.textContent=tr().photoMore;
       }
