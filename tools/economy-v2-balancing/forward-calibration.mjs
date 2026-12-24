@@ -516,7 +516,7 @@ async function emergencyIntake(state,rosters,floor,seed,prizes,paid,fieldEleven,
 // sign a free agent for that role within the same limit and its own tier's Academy ceiling
 // salary. Contracts still running are not touched.
 //
-// prudentWages (rule under test, off by default): above `rosterFloor` players a club may not
+// prudentWages (part of the baseline, owner decision, 24 Dec 2026): above `rosterFloor` players a club may not
 // renew, refill a formation role or pay for an Academy youngster when its season wages would
 // pass its expected prizes; cash reserves no longer count. Up to `rosterFloor` players the
 // baseline limits stay. Free agents and transfers already had this limit. The free Academy
@@ -899,22 +899,22 @@ function newPlayerFromCanonical(raw,club,numericId,tier){
 // with the shared calculator, forced sales for clubs in debt, the C1 contract rules,
 // replacement sales, contract exits, the roster floor of 18, prizes expected in the current
 // division, payable renewals, the eleven-player rule, the Academy department choice,
-// squad planning and spread reserves.
+// squad planning, spread reserves and prudent wages.
 // Comparison arms: allowUpgrades:false (R4 upgrade rule off), prudentUpgrades:true
 // (three-season cover for upgrades), forcedSales:false (free market; also turns replacement
-// sales and contract exits off), squadPlanning:false with spreadReserves:false (the baseline
-// before those two rules), academyRoles:false with spreadReserves:false (the baseline before
+// sales and contract exits off), prudentWages:false (the baseline before that rule; the
+// earlier baselines below need it off too), squadPlanning:false with spreadReserves:false
+// (the baseline before those two rules), academyRoles:false with spreadReserves:false (the baseline before
 // the department choice; also turns squadPlanning off), rosterFloor:0 with
 // currentPrizes:false and payableRenewals:false (the baseline before the roster and renewal
-// rules; also turns fieldEleven, academyRoles, squadPlanning and spreadReserves off),
+// rules; also turns fieldEleven, academyRoles, squadPlanning, spreadReserves and prudentWages off),
 // fixedContracts:false with replacementSales:false (the baseline before the contract
-// rules; also turns contract exits and the seven later rules off), parachute:true (rule
-// under test, see parachutes), earlySales:true and
-// prudentWages:true (rules under test, see transferMarket),
+// rules; also turns contract exits and the eight later rules off), parachute:true (rule
+// under test, see parachutes), earlySales:true (rule under test, see transferMarket),
 // transfers:false (static market, which turns all of these off) and prizes:'C1-split'
 // (former C1-shaped split of the same pools; static market, because transfer prices are
 // measured on curve B and on the trial curve 'B-overlap', see PRIZES_OVERLAP).
-export async function runForward(state0,seasons,{onSeason,allowUpgrades=true,prudentUpgrades=false,prizes='B',transfers=prizes in SLOPES,forcedSales=transfers,replacementSales=forcedSales,fixedContracts=transfers,contractExits=forcedSales&&fixedContracts,rosterFloor=fixedContracts?18:0,currentPrizes=fixedContracts,parachute=false,payableRenewals=fixedContracts,fieldEleven=rosterFloor>0,academyRoles=payableRenewals,squadPlanning=academyRoles,spreadReserves=payableRenewals,earlySales=false,prudentWages=false}={}){
+export async function runForward(state0,seasons,{onSeason,allowUpgrades=true,prudentUpgrades=false,prizes='B',transfers=prizes in SLOPES,forcedSales=transfers,replacementSales=forcedSales,fixedContracts=transfers,contractExits=forcedSales&&fixedContracts,rosterFloor=fixedContracts?18:0,currentPrizes=fixedContracts,parachute=false,payableRenewals=fixedContracts,fieldEleven=rosterFloor>0,academyRoles=payableRenewals,squadPlanning=academyRoles,spreadReserves=payableRenewals,earlySales=false,prudentWages=payableRenewals&&rosterFloor>0}={}){
  if(prudentWages&&!(payableRenewals&&rosterFloor))throw Error('prudent wages need payable renewals and the roster floor');
  if(earlySales&&!(payableRenewals&&replacementSales))throw Error('early sales need payable renewals and replacement sales');
  if(squadPlanning&&!academyRoles)throw Error('squad planning needs the Academy department choice');
