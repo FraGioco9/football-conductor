@@ -143,6 +143,14 @@ test('Stats defaults to the canonical season, retains every current member and d
  assert.equal((await get('?season=2&season=1')).status,422);
 });
 
+test('#1159 Contracts roster keeps provisional salaries distinct from base units',async()=>{
+ const {db,rows}=fixture(2);
+ Object.assign(rows[1],{policy_version:'C1-genesis-provisional',effective_salary_cc:20500});
+ const result=await readPublicClubRosterContracts(db,'IT-1');
+ assert.deepEqual(result.players.map(player=>player.contract),[
+  {expiresSeason:2,currentSeasonalSalaryBaseCc:125},{expiresSeason:2,currentSeasonalSalaryProvisionalCc:20500}]);
+});
+
 test('public Contracts roster adds only actual seasonal wage and expiry to canonical rows',async()=>{
  const {db,queries,rows}=fixture(3);
  rows[1].end_tick=56;rows[1].effective_salary_cc=300;
