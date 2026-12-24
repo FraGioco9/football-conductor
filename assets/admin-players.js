@@ -156,11 +156,11 @@
    fr:{club:'Club','group.birthplace':'Lieu de naissance',birthplaceCountry:'Pays',birthplaceRegion:'Région',birthplaceCity:'Ville'}
   };
   const photoTranslations={
-   en:{'group.photo':'Player photo',photoPlayer:'Players',photoEmpty:'No matching players',photoMore:'Load more',photoLoadFailed:'Unable to load players',photoWait:'Waiting for the queue. Keep this page open.',photoSkipped:'Not sent',photoGenerate:'Generate photo',photoBusy:'Sending the request…',photoSent:'Request sent to ChatGPT for player #{id}.',photoNotListening:'ChatGPT is not connected: player #{id} is ready, but no photo has started.',photoExists:'Player #{id} already has a photo.',photoInProgress:'Photo generation is already in progress.',photoMissing:'This player does not exist or has no saved appearance.',photoNotConfigured:'The photo service is not configured in this environment.',photoFailed:'Request not completed. Check ChatGPT before trying again.'},
-   it:{'group.photo':'Foto del giocatore',photoPlayer:'Giocatori',photoEmpty:'Nessun giocatore trovato',photoMore:'Carica altri',photoLoadFailed:'Impossibile caricare i giocatori',photoWait:'In attesa della coda. Tieni aperta questa pagina.',photoSkipped:'Non inviata',photoGenerate:'Genera foto',photoBusy:'Invio della richiesta…',photoSent:'Richiesta inviata a ChatGPT per il giocatore #{id}.',photoNotListening:'ChatGPT non è collegato: il giocatore #{id} è pronto, ma nessuna foto è partita.',photoExists:'Il giocatore #{id} ha già una foto.',photoInProgress:'La generazione di una foto è già in corso.',photoMissing:'Il giocatore non esiste o non ha un aspetto salvato.',photoNotConfigured:'Il servizio foto non è configurato in questo ambiente.',photoFailed:'Richiesta non completata. Controlla ChatGPT prima di riprovare.'},
-   de:{'group.photo':'Spielerfoto',photoPlayer:'Spieler',photoEmpty:'Keine Treffer',photoMore:'Mehr laden',photoLoadFailed:'Spieler konnten nicht geladen werden',photoWait:'Bitte diese Seite geöffnet lassen.',photoSkipped:'Nicht gesendet',photoGenerate:'Foto generieren',photoBusy:'Anfrage wird gesendet…',photoSent:'Anfrage für Spieler #{id} an ChatGPT gesendet.',photoNotListening:'ChatGPT ist nicht verbunden: Spieler #{id} ist bereit, aber es wurde kein Foto gestartet.',photoExists:'Spieler #{id} hat bereits ein Foto.',photoInProgress:'Eine Fotogenerierung läuft bereits.',photoMissing:'Dieser Spieler existiert nicht oder hat kein gespeichertes Aussehen.',photoNotConfigured:'Der Fotodienst ist in dieser Umgebung nicht eingerichtet.',photoFailed:'Anfrage nicht abgeschlossen. Prüfe ChatGPT, bevor du es erneut versuchst.'},
-   es:{'group.photo':'Foto del jugador',photoPlayer:'Jugadores',photoEmpty:'Sin resultados',photoMore:'Cargar más',photoLoadFailed:'Error al cargar jugadores',photoWait:'En espera. Mantén esta página abierta.',photoSkipped:'Sin enviar',photoGenerate:'Generar foto',photoBusy:'Enviando la solicitud…',photoSent:'Solicitud enviada a ChatGPT para el jugador #{id}.',photoNotListening:'ChatGPT no está conectado: el jugador #{id} está listo, pero no se ha iniciado ninguna foto.',photoExists:'El jugador #{id} ya tiene una foto.',photoInProgress:'Ya se está generando una foto.',photoMissing:'El jugador no existe o no tiene un aspecto guardado.',photoNotConfigured:'El servicio de fotos no está configurado en este entorno.',photoFailed:'Solicitud no completada. Comprueba ChatGPT antes de volver a intentarlo.'},
-   fr:{'group.photo':'Photo du joueur',photoPlayer:'Joueurs',photoEmpty:'Aucun résultat',photoMore:'Afficher plus',photoLoadFailed:'Chargement impossible',photoWait:'En attente. Gardez cette page ouverte.',photoSkipped:'Non envoyée',photoGenerate:'Générer la photo',photoBusy:'Envoi de la demande…',photoSent:'Demande envoyée à ChatGPT pour le joueur #{id}.',photoNotListening:'ChatGPT n’est pas connecté : le joueur #{id} est prêt, mais aucune photo n’a démarré.',photoExists:'Le joueur nº {id} a déjà une photo.',photoInProgress:'La génération d’une photo est déjà en cours.',photoMissing:'Ce joueur n’existe pas ou n’a pas d’apparence enregistrée.',photoNotConfigured:'Le service photo n’est pas configuré dans cet environnement.',photoFailed:'Demande non terminée. Vérifiez ChatGPT avant de réessayer.'}
+   en:{'group.photo':'Player photo',photoPlayer:'Players',photoEmpty:'No matching players',photoMore:'Load more',photoLoading:'Loading...',photoLoadFailed:'Unable to load players',photoWait:'Waiting for the queue. Keep this page open.',photoSkipped:'Not sent',photoGenerate:'Generate photo',photoBusy:'Sending the request…',photoSent:'Request sent to ChatGPT for player #{id}.',photoNotListening:'ChatGPT is not connected: player #{id} is ready, but no photo has started.',photoExists:'Player #{id} already has a photo.',photoInProgress:'Photo generation is already in progress.',photoMissing:'This player does not exist or has no saved appearance.',photoNotConfigured:'The photo service is not configured in this environment.',photoFailed:'Request not completed. Check ChatGPT before trying again.'},
+   it:{'group.photo':'Foto del giocatore',photoPlayer:'Giocatori',photoEmpty:'Nessun giocatore trovato',photoMore:'Carica altri',photoLoading:'Caricamento...',photoLoadFailed:'Impossibile caricare i giocatori',photoWait:'In attesa della coda. Tieni aperta questa pagina.',photoSkipped:'Non inviata',photoGenerate:'Genera foto',photoBusy:'Invio della richiesta…',photoSent:'Richiesta inviata a ChatGPT per il giocatore #{id}.',photoNotListening:'ChatGPT non è collegato: il giocatore #{id} è pronto, ma nessuna foto è partita.',photoExists:'Il giocatore #{id} ha già una foto.',photoInProgress:'La generazione di una foto è già in corso.',photoMissing:'Il giocatore non esiste o non ha un aspetto salvato.',photoNotConfigured:'Il servizio foto non è configurato in questo ambiente.',photoFailed:'Richiesta non completata. Controlla ChatGPT prima di riprovare.'},
+   de:{'group.photo':'Spielerfoto',photoPlayer:'Spieler',photoEmpty:'Keine Treffer',photoMore:'Mehr laden',photoLoading:'Lädt...',photoLoadFailed:'Spieler konnten nicht geladen werden',photoWait:'Bitte diese Seite geöffnet lassen.',photoSkipped:'Nicht gesendet',photoGenerate:'Foto generieren',photoBusy:'Anfrage wird gesendet…',photoSent:'Anfrage für Spieler #{id} an ChatGPT gesendet.',photoNotListening:'ChatGPT ist nicht verbunden: Spieler #{id} ist bereit, aber es wurde kein Foto gestartet.',photoExists:'Spieler #{id} hat bereits ein Foto.',photoInProgress:'Eine Fotogenerierung läuft bereits.',photoMissing:'Dieser Spieler existiert nicht oder hat kein gespeichertes Aussehen.',photoNotConfigured:'Der Fotodienst ist in dieser Umgebung nicht eingerichtet.',photoFailed:'Anfrage nicht abgeschlossen. Prüfe ChatGPT, bevor du es erneut versuchst.'},
+   es:{'group.photo':'Foto del jugador',photoPlayer:'Jugadores',photoEmpty:'Sin resultados',photoMore:'Cargar más',photoLoading:'Cargando...',photoLoadFailed:'Error al cargar jugadores',photoWait:'En espera. Mantén esta página abierta.',photoSkipped:'Sin enviar',photoGenerate:'Generar foto',photoBusy:'Enviando la solicitud…',photoSent:'Solicitud enviada a ChatGPT para el jugador #{id}.',photoNotListening:'ChatGPT no está conectado: el jugador #{id} está listo, pero no se ha iniciado ninguna foto.',photoExists:'El jugador #{id} ya tiene una foto.',photoInProgress:'Ya se está generando una foto.',photoMissing:'El jugador no existe o no tiene un aspecto guardado.',photoNotConfigured:'El servicio de fotos no está configurado en este entorno.',photoFailed:'Solicitud no completada. Comprueba ChatGPT antes de volver a intentarlo.'},
+   fr:{'group.photo':'Photo du joueur',photoPlayer:'Joueurs',photoEmpty:'Aucun résultat',photoMore:'Afficher plus',photoLoading:'Chargement...',photoLoadFailed:'Chargement impossible',photoWait:'En attente. Gardez cette page ouverte.',photoSkipped:'Non envoyée',photoGenerate:'Générer la photo',photoBusy:'Envoi de la demande…',photoSent:'Demande envoyée à ChatGPT pour le joueur #{id}.',photoNotListening:'ChatGPT n’est pas connecté : le joueur #{id} est prêt, mais aucune photo n’a démarré.',photoExists:'Le joueur nº {id} a déjà une photo.',photoInProgress:'La génération d’une photo est déjà en cours.',photoMissing:'Ce joueur n’existe pas ou n’a pas d’apparence enregistrée.',photoNotConfigured:'Le service photo n’est pas configuré dans cet environnement.',photoFailed:'Demande non terminée. Vérifiez ChatGPT avant de réessayer.'}
   };
   const tr=()=>({...(translations[doc.documentElement.lang]||translations.en),...(stageTranslations[doc.documentElement.lang]||stageTranslations.en),...(geoTranslations[doc.documentElement.lang]||geoTranslations.en),...(photoTranslations[doc.documentElement.lang]||photoTranslations.en)});
   const geoIso='ES AR FR GB-ENG PT BR MA BE NL MX CO CH DE HR IT US JP SN NO UY DK AT IR EC EG AU CA DZ CI NG TR KR PY SE RU UA PL HU GB-WLS CD GR CM GB-SCT RS SK PA ML ZA VE CL'.split(' ');
@@ -329,14 +329,18 @@
     const hint=doc.createElement('div'),more=doc.createElement('button');
     let lookup=0,timer,offset=0;
     if(photos){
-     more.type='button';more.hidden=true;
+     more.type='button';more.hidden=true;more.setAttribute('aria-live','polite');
+     menu.addEventListener('scroll',()=>{
+      if(menu.hidden||more.hidden||more.disabled||hint.textContent)return;
+      if(menu.scrollHeight-menu.scrollTop-menu.clientHeight<=2)void loadPlayers(offset);
+     },{passive:true});
      more.addEventListener('click',()=>{search.focus({preventScroll:true});void loadPlayers(offset);});
      more.addEventListener('keydown',event=>{if(event.key==='Escape')close(true);else if(event.key==='Tab'&&!event.shiftKey)close();});
      menu.append(hint,more);
     }
     function searchPlayers(){
      clearTimeout(timer);++lookup;
-     more.hidden=true;hint.textContent='…';
+     more.hidden=true;more.disabled=false;hint.textContent=tr().photoLoading;
      for(const item of items)item.hidden=true;
      search.removeAttribute('aria-activedescendant');
      timer=win.setTimeout(()=>loadPlayers(0),200);
@@ -346,7 +350,11 @@
      const byId=/^#?[1-9]\d{0,8}$/.test(q);
      const params=new URLSearchParams({offset:String(start)});
      if(q)params.set('name',q);
-     more.hidden=true;
+     if(start){
+      more.disabled=true;
+      more.textContent=tr().photoLoading;
+      hint.textContent='';
+     }
      try{
       const response=await win.fetch(byId?'/api/players/'+q.replace('#',''):'/api/players?'+params,{credentials:'omit'});
       if(!response.ok&&response.status!==404)throw Error('directory');
@@ -367,6 +375,12 @@
       more.hidden=byId||!rows.length||!(offset<data.count);
       hint.textContent=rows.length?'':tr().photoEmpty;
      }catch{if(version===lookup)hint.textContent=tr().photoLoadFailed;}
+     finally{
+      if(version===lookup&&start){
+       more.disabled=false;
+       more.textContent=tr().photoMore;
+      }
+     }
     }
     function rebuild(){
      for(const item of items)item.remove();
@@ -467,7 +481,7 @@
      items.forEach((item,i)=>{item.textContent=select.options[i].textContent;
       item.setAttribute('aria-selected',String(select.options[i].selected));});
      if(photos){
-      more.textContent=tr().photoMore;
+      more.textContent=more.disabled?tr().photoLoading:tr().photoMore;
       const selected=[...select.selectedOptions];
       value.textContent=selected.length?selected.length+' · '+selected.map(o=>o.textContent).join(', '):tr().photoPlayer;
      }else value.textContent=select.selectedOptions[0]?.textContent||select.options[0]?.textContent||'Auto';

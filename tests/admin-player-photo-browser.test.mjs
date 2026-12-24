@@ -108,3 +108,33 @@ test('Photo selection survives search and waits for a free slot without duplicat
   assert.match(await feedback.textContent(),/Marco Rossi #2301.*sent.*\nLuca Bianchi #2302.*sent/);
  }finally{await browser.close();}
 });
+
+test('Photo picker loads the next page once at the bottom, shows progress and keeps selections',async()=>{
+ const {chromium}=await import('playwright');
+ const browser=await chromium.launch();
+ try{
+  const {page,input}=await open(browser,['admin.access','admin.world.read','admin.world.write']);
+  const offsets=[],pending=Promise.withResolvers();
+  await page.route('**/api/players?*',async route=>{
+   const offset=Number(new URL(route.request().url()).searchParams.get('offset'));
+   offsets.push(offset);
+   if(offset===50)await pending.promise;
+   const players=Array.from({length:offset?1:50},(_,i)=>({id:offset+i+1,display_name:'Test Player'}));
+   await route.fulfill({json:{players,count:51}});
+  });
+  await input.getByRole('combobox').click();
+  await input.getByRole('option',{name:'Test Player #1',exact:true}).click();
+  const menu=input.getByRole('listbox'),more=menu.getByRole('button');
+  assert.equal(await more.textContent(),'Load more');
+  await menu.evaluate(el=>{el.scrollTop=el.scrollHeight;});
+  await menu.getByRole('button',{name:'Loading...'}).waitFor({timeout:4000});
+  assert(await more.isDisabled());
+  await menu.evaluate(el=>el.dispatchEvent(new Event('scroll')));
+  pending.resolve();
+  await input.getByRole('option',{name:'Test Player #51'}).waitFor();
+  assert.deepEqual(offsets,[0,50]);
+  assert(await more.isHidden());
+  assert.equal(await menu.locator('[aria-selected=true]').textContent(),'Test Player #1');
+  assert(await menu.evaluate(el=>el.scrollTop>0));
+ }finally{await browser.close();}
+});
