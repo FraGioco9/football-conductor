@@ -16,7 +16,7 @@ const element = (tag, text) => { const el = document.createElement(tag); el.text
 const approvedPhotos = () => { try { const saved = JSON.parse(localStorage.getItem(APPROVED)); return Array.isArray(saved) ? saved : []; } catch { return []; } };
 const rememberApproval = sha256 => { try { localStorage.setItem(APPROVED, JSON.stringify([...approvedPhotos().filter(saved => saved !== sha256), sha256].slice(-500))); } catch { /* Private browsing: the download still holds the photo. */ } };
 const toReview = () => { const approved = approvedPhotos(); return photos.filter(({ sha256 }) => !approved.includes(sha256)); };
-const nameOf = ({ name, playerId }) => name || t('player') + ' #' + playerId;
+const nameOf = ({ name, playerId }) => (name || t('player')) + ' #' + playerId;
 
 // The site's Admin listbox over a native select, which stays the source of truth.
 const syncPicker = window.fcAdminDropdowns(window, 'admin-photo')($('picker'), false, 0);
