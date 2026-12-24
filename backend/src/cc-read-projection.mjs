@@ -25,17 +25,10 @@ const ccPlayer=row=>{
  if(Object.hasOwn(row,'market_value_arc'))throw new TypeError('invalid_cc_projection');
  return rename(row,[['marketValueBaseCc','market_value_cc']],ccInteger);
 };
-// #1159: provisional opening salaries are already whole public CC and never scale.
-function ccProvisional(row){
- return rename(row,['currentSeasonalSalary','salaryPerSeason','annualSalary'].map(name=>[name+'ProvisionalCc',name+'Cc']).filter(([from])=>Object.hasOwn(row,from)),value=>{
-  if(!Number.isSafeInteger(value)||value<1)throw new TypeError('invalid_cc_amount');
-  return value;
- });
-}
 // The contract API accepts only canonical base-unit facts, never retired fields.
 function ccContract(row,pairs){
  if(Object.keys(row).some(key=>/^(?:signedSalary|currentSeasonalSalary|earnedThisSeason|paidThisSeason|salaryPerSeason|annualSalary|minimum|reference|maximum)Arc$/.test(key)))throw new TypeError('invalid_cc_projection');
- return ccProvisional(rename(row,pairs,ccInteger));
+ return rename(row,pairs,ccInteger);
 }
 // Only canonical base-unit facts may enter monetary projections.
 function ccEconomyRow(row,pairs){

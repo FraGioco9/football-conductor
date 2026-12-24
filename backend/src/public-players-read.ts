@@ -200,12 +200,6 @@ export async function readPublicPlayers(db:Database,page:number,filters:PublicPl
  };
 }
 
-/** #1159: keep the unit chosen by the signed-term reader; at most one key is present. */
-function seasonalSalary(term:{currentSeasonalSalaryBaseCc?:number;currentSeasonalSalaryProvisionalCc?:number}):{salaryPerSeasonBaseCc?:number;salaryPerSeasonProvisionalCc?:number}{
- return term.currentSeasonalSalaryProvisionalCc===undefined?{salaryPerSeasonBaseCc:term.currentSeasonalSalaryBaseCc}
-  :{salaryPerSeasonProvisionalCc:term.currentSeasonalSalaryProvisionalCc};
-}
-
 /** Public single-player read, sharing the directory projection and lifetime rules. */
 export async function readPublicPlayer(db:Database,id:number){
  if(!Number.isSafeInteger(id)||id<1)throw new ApiError(422,'invalid_public_request');
@@ -261,7 +255,7 @@ export async function readPublicPlayer(db:Database,id:number){
  const contract=contractDetails&&term?{
   status:contractDetails.status,clubKey:term.clubKey,signedAt:term.signedAt,
   startTick:term.startTick,endTick:term.endTick,durationSeasons:term.durationSeasons,
-  remainingDays:term.remainingDays,...seasonalSalary(term),
+  remainingDays:term.remainingDays,salaryPerSeasonBaseCc:term.currentSeasonalSalaryBaseCc,
   paidThisSeasonBaseCc:term.paidThisSeasonBaseCc
  }:{status:contractDetails?.status??'unavailable'};
  return {player:{...projectPublicFootballerDirectoryRecord(payload,{publicId:row.id,currentAge:payload.age}),

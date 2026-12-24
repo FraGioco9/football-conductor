@@ -14,7 +14,7 @@ import {ATTRIBUTES} from './players-generator-core.mjs';
 const clubKeys=new Set(clubs.map(club=>club.countryId+'-'+club.clubId));
 if(clubKeys.size!==320)throw Error('Invalid canonical club catalogue');
 interface RosterRow {id:number;payload_json:string}
-interface ContractRosterRow extends RosterRow {start_tick:number;end_tick:number;effective_salary_cc:number;policy_version:string}
+interface ContractRosterRow extends RosterRow {start_tick:number;end_tick:number;effective_salary_cc:number}
 interface StoredPlayer extends InternalFootballer {age?:number}
 
 /** No LIMIT or OFFSET; contract source enforces effective generation/date. The returned count is always players.length. */
@@ -41,7 +41,7 @@ export async function readPublicClubRosterContracts(db:Database,clubKey:string){
  if(!clubKeys.has(clubKey))throw new ApiError(404,'club_not_found');
  const before=await readWorld(db);await assertOpeningPublished(db);
  const rows=(await db.prepare(`SELECT p.id,p.payload_json,c.start_tick,${PUBLIC_EFFECTIVE_END_SQL} AS end_tick,
-  ${PUBLIC_EFFECTIVE_SALARY_SQL} AS effective_salary_cc,c.policy_version FROM ${CURRENT_PLAYER_CONTRACTS_SQL} a
+  ${PUBLIC_EFFECTIVE_SALARY_SQL} AS effective_salary_cc FROM ${CURRENT_PLAYER_CONTRACTS_SQL} a
   INNER JOIN generated_players p ON p.id=a.player_id
   INNER JOIN player_signed_contracts c ON c.id=a.contract_id
   INNER JOIN world_state w ON w.id=1 AND w.generation=c.world_generation
@@ -53,7 +53,7 @@ export async function readPublicClubRosterContracts(db:Database,clubKey:string){
   if(index>0&&row.id<=rows[index-1].id)throw new ApiError(503,'roster_unavailable');
   const stored=JSON.parse(row.payload_json) as StoredPlayer;
   return {...projectPublicFootballerDirectoryRecord(stored,{publicId:row.id,currentAge:stored.age}),
-   contract:publicRosterContractFacts(row.start_tick,row.end_tick,row.effective_salary_cc,row.policy_version)};
+   contract:publicRosterContractFacts(row.start_tick,row.end_tick,row.effective_salary_cc)};
  });
  return {clubKey,count:players.length,players};
 }

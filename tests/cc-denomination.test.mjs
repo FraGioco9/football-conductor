@@ -135,11 +135,6 @@ test('#891 CC endpoints project canonical base amounts directly and reject marke
  for(const value of ['01','1e3','1.5','9007199254740991',1])assert.throws(()=>p.projectCcEconomyLedger({rows:[{amountBaseCc:value}]}));
  assert.throws(()=>p.projectCcPlayers({players:[{marketValueBaseCc:1,market_value_cc:1000}]}));
  assert.throws(()=>p.projectCcPlayers({players:[{market_value_arc:1}]}));
- // #1159: provisional public salaries pass once, unscaled, and never beside a base amount.
- assert.deepEqual(p.projectCcContractList({players:[{id:1,contract:{annualSalaryProvisionalCc:20500}}]}).players,[{id:1,contract:{annualSalaryCc:20500}}]);
- assert.deepEqual(p.projectCcRosterContracts({players:[{id:1,contract:{currentSeasonalSalaryProvisionalCc:429000}}]}).players,[{id:1,contract:{currentSeasonalSalaryCc:429000}}]);
- assert.throws(()=>p.projectCcContractList({players:[{id:1,contract:{annualSalaryBaseCc:20,annualSalaryProvisionalCc:20500}}]}));
- assert.throws(()=>p.projectCcContractList({players:[{id:1,contract:{annualSalaryProvisionalCc:20.5}}]}));
  assert.throws(()=>p.projectCcDetail({player:{market_value_arc:1},contract:{}}));
  assert.throws(()=>p.projectCcDetail({player:list.players[0],contract:{salaryPerSeasonArc:1}}));
  assert.throws(()=>p.projectCcRosterContracts({players:[{...list.players[0],contract:{currentSeasonalSalaryArc:1}}]}));
