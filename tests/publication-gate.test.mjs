@@ -328,7 +328,6 @@ test('#733: DEV reuses exactly the 266 owner-approved V4.2 WebPs; Production sta
  assert.throws(()=>planPublicFiles(repositoryRoot,{target:'production',portraitReleaseSha256:'0'.repeat(64)}),
   /manifest missing or unsafe/,'DEV approval never authorizes Production');
  const expected=[
-  1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,
   44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,68,73,74,81,82,86,87,88,93,94,97,98,101,105,110,
   119,121,124,126,128,132,139,140,141,142,145,146,148,150,151,152,154,155,156,157,163,168,171,178,182,189,190,
   192,193,195,204,234,248,290,300,330,366,382,413,424,449,491,511,529,565,585,597,632,638,666,687,711,731,764,
@@ -343,7 +342,7 @@ test('#733: DEV reuses exactly the 266 owner-approved V4.2 WebPs; Production sta
   6408,6439]
   .map(id=>'assets/players/portraits/'+id+'.webp').sort();
  const dev=planPublicFiles(repositoryRoot,{target:'dev-preview'}).filter(p=>p.startsWith('assets/players/portraits/'));
- assert.equal(expected.length,288,'266 approved photos plus 22 byte-identical #1159 paths');
+ assert.equal(expected.length,266);
  assert.deepEqual(dev,expected);
  for(const id of [2267,2369,2526,2575,3374])assert.equal(existsSync(join(repositoryRoot,`kit-editor/players/${id}.webp`)),false,'No legacy duplicate');
  for(const path of expected){
@@ -364,7 +363,7 @@ test('#733: DEV reuses exactly the 266 owner-approved V4.2 WebPs; Production sta
 test('#733: prior DEV approval is byte-bound and not transferable to arbitrary files',()=>{
  const root=mkdtempSync(join(tmpdir(),'fc-733-tamper-'));
  try {
-  const path='assets/players/portraits/1.webp';
+  const path='assets/players/portraits/44.webp';
   mkdirSync(join(root,'assets/players/portraits'),{recursive:true});
   assert.throws(()=>approvedPortraitPaths(root,{target:'dev-preview'}),/missing or unsafe/);
   writeFileSync(join(root,path),Buffer.from('RIFF0000WEBPVP8Ltampered'));
@@ -377,9 +376,9 @@ test('#733: independently pinned V4.2 manifests are target-bound and hash-verifi
  const root=mkdtempSync(join(tmpdir(),'fc-733-release-'));
  const sha=data=>createHash('sha256').update(data).digest('hex');
  const image=Buffer.from('RIFF0000WEBPVP8Lsynthetic');
- const portrait='assets/players/portraits/1.webp';
+ const portrait='assets/players/portraits/44.webp';
  const release='release-manifests/player-portraits-v42-dev-preview.json';
- const row={playerId:1,appearanceFingerprint:'a'.repeat(16),
+ const row={playerId:44,appearanceFingerprint:'a'.repeat(16),
   identitySnapshotSha256:'b'.repeat(64),approvalReceiptSha256:'c'.repeat(64),imageSha256:sha(image)};
  const manifest={schema:PORTRAIT_RELEASE_SCHEMA,target:'dev-preview',
   identitySchema:'player-portraits-v5',promptVersion:'player-portrait-v4.2',

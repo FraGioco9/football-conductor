@@ -8,7 +8,7 @@
 import {renderPortraitPromptFromSnapshot,renderV4PortraitPromptFromSnapshot} from './player-portrait-core.mjs';
 import {renderDiverseV4PortraitPromptFromSnapshot} from './player-portrait-diversity-v41.mjs';
 import {PORTRAIT_IMAGE_SIZE} from './player-portrait-image-size.mjs';
-import {renderFamilyV42PortraitPromptFromSnapshot} from './player-portrait-relocated-v42.mjs';
+import {renderFamilyV42PortraitPromptFromSnapshot} from './player-portrait-family-v42.mjs';
 
 export const CHATGPT_PORTRAIT_EXECUTION_VERSION='chatgpt-portrait-execution-v1';
 

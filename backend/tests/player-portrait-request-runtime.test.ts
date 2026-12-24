@@ -18,7 +18,7 @@ async function req(path:string,payload:unknown,overrides:Record<string,unknown>=
  return handleAdmin(new Request(origin+'/api/admin/players'+path,{method:'POST',
   headers:{Cookie:'fc_player_local='+token,Origin:origin,'Content-Type':'application/json','X-CSRF-Token':csrf},body:JSON.stringify(payload)}),{...service,...overrides});
 }
-async function player(id=7007,version:42|43=42):Promise<number>{
+async function player(id=7,version:42|43=42):Promise<number>{
  const {generation}=(await db.prepare('SELECT generation FROM world_state WHERE id=1').first<{generation:number}>())!;
  const account=(await db.prepare('SELECT id FROM player_accounts').first<{id:string}>())!.id;
  const batch='00000000-0000-4000-8000-000000000076';
@@ -98,13 +98,13 @@ it('refuses invalid, unknown, unconfigured and Production requests before any ou
 });
 
 it.each([
- ['approved',7007,'portrait_already_exists'],
+ ['approved',7,'portrait_already_exists'],
  ['approved file with pending profile',44,'portrait_already_exists'],
- ['busy',7007,'portrait_in_progress']
+ ['busy',7,'portrait_in_progress']
 ] as const)('blocks %s before contacting the queue',async(kind,id,code)=>{
  const playerId=await player(id);
- if(kind==='approved')await db.prepare("UPDATE player_portrait_profiles SET status='approved',asset_key='assets/players/portraits/7007.webp' WHERE player_id=7007").run();
- if(kind==='busy')await db.prepare('UPDATE player_portrait_profiles SET generation_started_at_ms=123 WHERE player_id=7007').run();
+ if(kind==='approved')await db.prepare("UPDATE player_portrait_profiles SET status='approved',asset_key='assets/players/portraits/7.webp' WHERE player_id=7").run();
+ if(kind==='busy')await db.prepare('UPDATE player_portrait_profiles SET generation_started_at_ms=123 WHERE player_id=7').run();
  const before=await profiles(),fetched=queue(202,{delivered:true});
  const response=await req('/photo',{playerId});
  expect(response.status).toBe(409);

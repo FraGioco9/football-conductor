@@ -4,8 +4,7 @@
  * The historical V4.2 prompt text stays untouched and acts as the validator here.
  */
 import {PORTRAIT_IMAGE_SIZE} from './player-portrait-image-size.mjs';
-import {FAMILY_V42_SCHEMA_VERSION,FAMILY_V42_PROMPT_VERSION} from './player-portrait-family-v42.mjs';
-import {renderFamilyV42PortraitPromptFromSnapshot} from './player-portrait-relocated-v42.mjs';
+import {renderFamilyV42PortraitPromptFromSnapshot,FAMILY_V42_SCHEMA_VERSION,FAMILY_V42_PROMPT_VERSION} from './player-portrait-family-v42.mjs';
 import {renderVersionedAppearancePrompt} from './player-portrait-v43.mjs';
 
 export const FLARE_PROMPT_VERSION='player-portrait-flare-v1';
