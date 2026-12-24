@@ -1,6 +1,5 @@
 /** Custody of approved photos outside the repository. A photo is public only when the stored
  * profile is approved AND its object exists; an approved photo is never replaced. */
-import {approvedDevPortraitSha256} from '../../tools/approved-dev-portraits.mjs';
 import {PORTRAIT_MAX_BYTES} from './api-response-bounds.mjs';
 import type {AdminSession} from './auth.ts';
 import {abortUnless,sessionGuard} from './command-guards.ts';
@@ -101,7 +100,6 @@ export async function approvePlayerPhoto(db:Database,env:PortraitArchiveEnv,sess
  const state=()=>db.prepare('SELECT status,asset_key FROM player_portrait_profiles WHERE player_id=?').bind(playerId).first<{status:string;asset_key:string|null}>();
  const row=await state();
  if(!row)throw new ApiError(404,'portrait_not_found');
- if(Object.hasOwn(approvedDevPortraitSha256,String(playerId)))throw new ApiError(409,'portrait_already_exists');
  if(row.status==='approved'){
   // Repeating a completed approval only clears the queue.
   const same=(await archive.head(key).catch(()=>{throw unavailable()}))?.customMetadata?.source===sha256;

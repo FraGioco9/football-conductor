@@ -5,6 +5,7 @@ import {once} from 'node:events';
 import {defaultKits} from '../kit-editor/kit-model.mjs';
 import {createPreviewServer} from '../tools/dev-standings-preview.mjs';
 
+const samplePhoto=readFileSync(new URL('./fixtures/portrait.webp',import.meta.url));
 const catalogue=JSON.parse(readFileSync(new URL('../data/clubs.json',import.meta.url),'utf8'));
 const clubs=catalogue.map(c=>({clubKey:c.countryId+'-'+c.clubId,name:c.primaryName,primaryColor:c.primaryColor.toUpperCase(),
  secondaryColor:c.secondaryColor.toUpperCase(),league:c.clubId<=16?c.countryId+'-1':c.clubId<=32?c.countryId+'-2':null}));
@@ -56,6 +57,8 @@ async function checkPages(browser,origin){
   const context=await browser.newContext({viewport:{width:options?.width??1440,height:900},locale:'en'}),page=await context.newPage();
   page.on('pageerror',e=>errors.push(e.message));
   const api=await mockKitApi(page,options);
+  // Photos come from the private archive: every player wears the same sample here.
+  await page.route('**/assets/players/portraits/*.webp',route=>route.fulfill({status:200,contentType:'image/webp',body:samplePhoto}));
   if(options?.unavailable)await page.route('**/assets/players/portraits/'+options.unavailable+'.webp',route=>route.fulfill({status:404,body:''}));
   if(options?.incompatible)await page.route('**/assets/players/portraits/'+options.incompatible+'.webp',route=>route.fulfill({status:200,contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="320" height="362"><rect width="320" height="362" fill="white"/></svg>'}));
   await page.goto(origin+'/dev/kit-editor');
@@ -181,7 +184,7 @@ async function checkPages(browser,origin){
   let release,requested;
   const held=new Promise(resolve=>{release=resolve}),seen=new Promise(resolve=>{requested=resolve});
   await page.route('**/assets/players/portraits/45.webp',async route=>{
-   requested();await held;await route.continue();
+   requested();await held;await route.fallback();
   });
   const switching=await page.evaluate(()=>{
    const c=document.querySelector('[data-kit="club"]');c.value='IT-2';c.dispatchEvent(new Event('change',{bubbles:true}));

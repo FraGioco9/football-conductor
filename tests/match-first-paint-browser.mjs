@@ -288,7 +288,7 @@ for(const [engine,driver] of Object.entries(engines)){
     await page.route('**/api/players/*',route=>{playerApiCalls++;return route.abort();});
     await page.route('**/assets/players/portraits/11.webp',route=>route.fulfill({
      status:200,contentType:'image/webp',
-     body:readFileSync(new URL('../assets/players/portraits/44.webp',import.meta.url))
+     body:readFileSync(new URL('./fixtures/portrait.webp',import.meta.url))
     }));
     let eventsRequested=0;
     await page.route('**/api/matches/123/events',route=>{eventsRequested++;return route.abort();});

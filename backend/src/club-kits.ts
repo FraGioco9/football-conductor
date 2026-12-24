@@ -2,7 +2,6 @@
 import clubs from '../../data/clubs.json' with {type:'json'};
 import participants from '../catalogues/season-1.participants.json' with {type:'json'};
 import {defaultKits,storedKits,validateKits} from '../../kit-editor/kit-model.mjs';
-import {approvedDevPortraitSha256} from '../../tools/approved-dev-portraits.mjs';
 import {CURRENT_PLAYER_CONTRACTS_SQL} from './effective-player-contracts.mjs';
 import {ApiError} from './errors.ts';
 import type {Database} from './database.ts';
@@ -38,7 +37,7 @@ const current=async(db:Database,key:string)=>{
 
 export const readKitClubs=()=>({clubs:list});
 
-/** Current kits and released portrait candidates from effective signed terms. The renderer checks garment compatibility. */
+/** Current kits and archived portrait candidates from effective signed terms. The renderer checks garment compatibility. */
 export async function readClubKits(db:Database,search:string,env:PortraitArchiveEnv={}){
  const params=new URLSearchParams(search),key=params.get('club')??'',club=catalogue.get(key);
  if(!club||search!=='?club='+key)throw invalid();
@@ -54,11 +53,10 @@ export async function readClubKits(db:Database,search:string,env:PortraitArchive
       AND portrait.asset_key=('assets/players/portraits/' || p.id || '.webp')
     ORDER BY p.id`
  ).all<{id:number;name:string|null;clubKey:string}>()]);
- // The canonical DEV release registry and the photo archive are the second fence, not a Kit Editor player catalogue.
+ // The photo archive is the second fence, not a Kit Editor player catalogue.
  // Do not expose a portrait solely because a D1 row says it is approved.
- const released=(p:{id:number})=>Object.hasOwn(approvedDevPortraitSha256,String(p.id));
- const archived=approved.results.every(released)?new Set<number>():await archivedPlayerIds(env);
- const candidates=approved.results.filter(p=>released(p)||archived.has(p.id));
+ const archived=approved.results.length?await archivedPlayerIds(env):new Set<number>();
+ const candidates=approved.results.filter(p=>archived.has(p.id));
  const identity=({id,name}:{id:number;name:string|null})=>({id,name});
  const players=candidates.filter(p=>p.clubKey===key).map(identity);
  const fallbackPlayers=candidates.filter(p=>p.clubKey!==key).map(identity);

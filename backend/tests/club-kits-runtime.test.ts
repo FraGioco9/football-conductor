@@ -46,10 +46,10 @@ beforeAll(async()=>{
  await seedSignedTestTerm(db,generation,46,'IT-2',0,now,'kits-46');
  await seedSignedTestTerm(db,generation,47,'IT-2',56,now,'kits-47');
  await seedSignedTestTerm(db,generation,48,'IT-2',0,now,'kits-48');
+ for(const id of [44,45,46,47,48])await bindings.PORTRAITS.put('assets/players/portraits/'+id+'.webp','photo');
  for(const id of [1,44,45,46,47,48]){
   const approved=id!==46,asset=approved?'assets/players/portraits/'+id+'.webp':null;
-  // Synthetic version mix: 1 proves the release fence still blocks unregistered V4.3;
-  // 48 proves a registry-approved test ID remains eligible for the kit editor.
+  // Both portrait versions are eligible; 1 is approved but not archived, 46 is archived but not approved.
   const snapshot=[1,48].includes(id)?await buildV43PortraitSnapshotForPlayer({id,nationality:'ITA',attributes:{strength:58,speed:58,stamina:58,agility:58}}):{player_id:id,schema_version:'player-portraits-v5',prompt_version:'player-portrait-v4.2'};
   await db.prepare(`INSERT INTO player_portrait_profiles
     (player_id,schema_version,prompt_version,snapshot_json,status,asset_key,created_at)
@@ -83,7 +83,7 @@ it('reads clubs, deterministic defaults and the player who can wear the shirt',a
  expect(clubs.data.clubs.find((c:any)=>c.clubKey==='IT-1')).toMatchObject({league:'IT-1',primaryColor:expect.stringMatching(/^#[0-9A-F]{6}$/)});
  expect(new Set(clubs.data.clubs.map((c:any)=>c.league)).size).toBe(17);
  for(const query of ['?bad=1','?club=it-1','?club=IT-41','?club=IT-1&club=IT-2','?club='])expect((await call('GET',query)).status).toBe(422);
- // Player 1 is signed and D1-approved, but not in the DEV release registry. It is offered only once its photo is archived.
+ // Player 1 is signed and D1-approved, but its photo is not archived yet.
  const fallback=await call('GET','?club=IT-1');
  expect(fallback.data).toMatchObject({clubKey:'IT-1',version:0,savable:true,signed:false,players:[],fallbackPlayers:[{id:44,name:'Player 44'},{id:45,name:'Player 45'},{id:48,name:'Player 48'}]});
  expect(fallback.data.kits.third).toBeNull();

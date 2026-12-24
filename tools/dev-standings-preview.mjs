@@ -18,7 +18,6 @@ import { resolve, dirname, relative, sep, extname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { networkInterfaces } from "node:os";
 import { isAllowlistedPublicPath, publicRequestFile } from "./publication-guard.mjs";
-import { approvedPortraitPaths } from "./portrait-release-gate.mjs";
 import {clubCrestAssets} from "./club-crest-assets.mjs";
 import { DEBUG_MODE_BOOTSTRAP, DEBUG_FIRST_PAINT, DEBUG_SEASONS, DEBUG_SEASON_BOOTSTRAP, CLUB_SUMMARY_INJECTION, DEBUG_MATCH_BOOTSTRAP } from "./dev-preview-artifact.mjs";
 
@@ -290,7 +289,7 @@ async function readPublicWorldForFirstPaint(){
   });
  }catch{return null}
 }
-/** A photo approved after the last release is not a file here: only the Worker has it. */
+/** Player photos are not files: only the Worker reads the archive. */
 async function readArchivedPortrait(playerId){
  const target=process.env.FC_ADMIN_API_TARGET?.replace(/\/$/,'');
  if(process.env.FC_ADMIN_API_POOL==='dev-preview')return target?readSharedPublicPortrait(target,playerId):null;
@@ -465,14 +464,9 @@ export function createPreviewServer({ root = ROOT, subdomains = false, devPrevie
       } else {
         const appHost = subdomains && req.headers.host === "app.localhost:2000";
         const file = publicRequestFile(appHost && (raw === "/" || raw === "/index.html") ? "/dashboard" : raw);
-        // The public release helper defaults to no portraits: a local server is
-        // a DEV target, not an unreleased Production artifact. Verify the same
-        // SHA-pinned V4.2 DEV allowlist before serving WebP bytes.
-        const devPortrait=file.startsWith('assets/players/portraits/')&&
-          approvedPortraitPaths(root,{target:'dev-preview'}).has(file);
-        const portraitId=!devPortrait&&/^assets\/players\/portraits\/([1-9]\d{0,8})\.webp$/.exec(file)?.[1];
+        const portraitId=/^assets\/players\/portraits\/([1-9]\d{0,8})\.webp$/.exec(file)?.[1];
         const archived=portraitId?await readArchivedPortrait(portraitId):null;
-        if (!archived&&!devPortrait&&!isAllowlistedPublicPath(file,root)) return respondMissingDocument(req,res,root,raw,{devPreview,kitPreview,sharedBackend,subdomains,remote:req.socket.remoteAddress});
+        if (!archived&&!isAllowlistedPublicPath(file,root)) return respondMissingDocument(req,res,root,raw,{devPreview,kitPreview,sharedBackend,subdomains,remote:req.socket.remoteAddress});
         body = archived ?? await safeFile(root, file);
         type = TYPES[extname(file)];
         if (!type) return respondMissingDocument(req,res,root,raw,{devPreview,kitPreview,sharedBackend,subdomains,remote:req.socket.remoteAddress});

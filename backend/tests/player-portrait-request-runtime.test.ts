@@ -99,7 +99,6 @@ it('refuses invalid, unknown, unconfigured and Production requests before any ou
 
 it.each([
  ['approved',7,'portrait_already_exists'],
- ['approved file with pending profile',44,'portrait_already_exists'],
  ['busy',7,'portrait_in_progress']
 ] as const)('blocks %s before contacting the queue',async(kind,id,code)=>{
  const playerId=await player(id);

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import {runInNewContext} from 'node:vm';
 import assert from 'node:assert/strict';
-import {readFileSync,readdirSync} from 'node:fs';
+import {existsSync,readFileSync} from 'node:fs';
 import {parseRoute,buildRoute} from '../assets/routes-registry.mjs';
 import {publicRequestFile,isAllowlistedPublicPath,planPublicFiles} from '../tools/publication-guard.mjs';
 import {renderPlayerDetailPage} from '../tools/render-player-detail.mjs';
@@ -619,17 +619,13 @@ test('#535 Info panel constrained to 680px on desktop, fluid on smaller screens'
 
 test('#623 public player portrait and fallback: staged/approved IDs only, stable geometry, protected preview isolation',()=>{
  const js=read('assets/player-detail.js'),css=read('assets/player-detail.css'),renderer=read('tools/render-player-detail.mjs');
- const paths=readdirSync(new URL('../assets/players/portraits/',import.meta.url))
-  .filter(name=>/^[1-9][0-9]*\.webp$/.test(name)).map(name=>'assets/players/portraits/'+name);
- assert.ok(paths.length>0,'portrait asset directory cannot be empty');
- // A committed V4.2 QA image is not a target-specific release approval.
- for(const path of paths)assert.equal(isAllowlistedPublicPath(path),false,'Unpinned portrait must not be published: '+path);
+ assert.equal(existsSync(new URL('../assets/players/portraits/',import.meta.url)),false,'photos live in the private archive');
  assert.ok(js.includes('player.portraitApproved===true'),
   'only approved V4.2 records can trigger the ID-derived image URL');
  assert.ok(js.includes("'/assets/players/portraits/'+id+'.webp'"));
  assert.ok(js.includes("portraitImage.src=source;"),'approved portrait key is the only displayed image source');
  assert.doesNotMatch(js,/const portraitSources=/,'no per-player JS portrait map');
- for(const path of ['assets/players/portraits/1.png','assets/players/portraits/01.webp','assets/players/portraits/does-not-exist.webp','assets/players/portraits/1.jpg','assets/players/portraits/1.svg'])
+ for(const path of ['assets/players/portraits/44.webp','assets/players/portraits/1.png','assets/players/portraits/01.webp','assets/players/portraits/does-not-exist.webp','assets/players/portraits/1.jpg','assets/players/portraits/1.svg'])
   assert.equal(isAllowlistedPublicPath(path),false,path);
  assert.match(js,/!preview&&state==='ready'&&player/);
  assert.match(js,/portraitImage\.onerror=\(\)=>\{/);
@@ -644,36 +640,6 @@ test('#623 public player portrait and fallback: staged/approved IDs only, stable
   assert.match(html,/data-detail-portrait/);
   assert.match(html,/data-detail-portrait-placeholder/);
   assert.match(html,/data-detail-portrait-photo[^>]*hidden/);
- }
-});
-
-test('committed portrait WebPs are structurally valid but not automatically public',()=>{
- const published=new Set(planPublicFiles());
- const root=new URL('../assets/players/portraits/',import.meta.url);
- const names=readdirSync(root).filter(name=>/^[1-9][0-9]*\.webp$/.test(name));
- assert.ok(names.length>0,'portrait asset directory is not empty');
- for(const name of names){
-  const path='assets/players/portraits/'+name;
-  const data=readFileSync(new URL(name,root));
-  assert.equal(data.toString('ascii',0,4),'RIFF',path);
-  assert.equal(data.toString('ascii',8,12),'WEBP',path);
-  const kind=data.toString('ascii',12,16);
-  let width,height,hasAlpha;
-  if(kind==='VP8L'){
-   assert.equal(data[20],0x2f,'WebP lossless signature '+path);
-   width=1+((data[21]|(data[22]<<8))&0x3fff);
-   height=1+(((data[22]>>6)|(data[23]<<2)|(data[24]<<10))&0x3fff);
-   hasAlpha=(data[24]&0x10)!==0;
-  }else if(kind==='VP8X'){
-   width=data.readUIntLE(24,3)+1;
-   height=data.readUIntLE(27,3)+1;
-   hasAlpha=(data[20]&0x10)!==0;
-  }else assert.fail('Unexpected WebP chunk '+kind+' for '+path);
-  assert.equal(width,768,path+' width');
-  assert.equal(height,1024,path+' height');
-  assert.equal(hasAlpha,true,path+' transparency');
-  assert.ok(data.length>0&&data.length<500_000,path+' size budget');
-  assert.equal(published.has(path),false,'Unpinned portrait must not publish: '+path);
  }
 });
 
