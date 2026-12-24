@@ -12,7 +12,8 @@ export const renderPhotoReviewShell = html => renderLocalAdminShell(html, {
           <p class="admin-licenses-message" data-photo="gate" role="status">${t('checking')}</p>${button('retry', 'secondary', ' hidden')}
           <div data-photo="content" hidden>
             <div class="photo-toolbar">
-              <div class="admin-licenses-field" data-photo="queue"><span class="admin-licenses-caption" id="photo-queue-label" data-photo="queue-label"></span><select data-photo="picker" aria-labelledby="photo-queue-label"></select></div>
+              <div class="admin-licenses-field" data-photo="queue"><select data-photo="picker" aria-labelledby="photo-queue-label"></select></div>
+              <span class="admin-licenses-caption" id="photo-queue-label" data-photo="queue-label"></span>
               ${button('refresh')}
             </div>
             <p class="photo-message" data-photo="message" role="status"></p>
