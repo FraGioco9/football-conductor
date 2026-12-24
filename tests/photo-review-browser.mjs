@@ -7,14 +7,24 @@ export const photoReady=page=>page.waitForFunction(()=>{
  const root=document.querySelector('[data-admin-photo]');
  return root?.getAttribute('aria-busy')==='false'&&!root.querySelector('[data-photo="refresh"]').disabled;
 });
-/** `api.review` is the current queue, with each photo in full; every request for a new photo is recorded in `api.posts`. */
+/** `api.review` is the current queue, with each photo in full; every request for a new photo is recorded in `api.posts`,
+ * every saved approval in `api.approved`. A code in `api.approveCode` refuses the next approvals. */
 export async function mockPhotoApi(page,review,{status=200,code='unauthorized'}={}){
- const api={review,status,code,posts:[],postStatus:200,sent:'sent'},json=(route,code,body)=>route.fulfill({status:code,contentType:'application/json',body:JSON.stringify(body)});
+ const api={review,status,code,posts:[],approved:[],approveCode:'',postStatus:200,sent:'sent'},json=(route,code,body)=>route.fulfill({status:code,contentType:'application/json',body:JSON.stringify(body)});
  await page.route('**/api/**',route=>json(route,503,{error:{code:'fixture_unavailable'}}));
  await page.route('**/api/account/permissions',route=>json(route,200,{permissions:['admin.access','admin.world.read','admin.world.write']}));
  await page.route('**/api/admin/session',route=>json(route,200,{csrfToken:'fixture-csrf'}));
  await page.route(/\/api\/dev\/player-photo(?:\?|$)/,route=>{
   if(api.status!==200)return json(route,api.status,{error:{code:api.code}});
+  if(route.request().method()==='POST'){
+   assert.equal(route.request().headers()['x-csrf-token'],'fixture-csrf');
+   if(api.approveCode)return json(route,api.approveCode==='portrait_archive_full'?409:503,{error:{code:api.approveCode}});
+   const {webp,...approval}=route.request().postDataJSON();
+   assert.equal(Buffer.from(webp,'base64').toString('latin1',8,12),'WEBP');
+   assert.ok(Buffer.from(webp,'base64').includes('VP8L'),'the saved photo is lossless');
+   api.approved.push(approval);api.review={...api.review,photos:api.review.photos.filter(item=>item.sha256!==approval.sha256)};
+   return json(route,200,{playerId:approval.playerId,state:'approved'});
+  }
   const wanted=new URL(route.request().url()).searchParams.get('sha256'),photo=api.review.photos.find(item=>item.sha256===wanted);
   if(wanted)return photo?json(route,200,{photo}):json(route,404,{error:{code:'portrait_not_found'}});
   return json(route,200,{...api.review,photos:api.review.photos.map(({png,traits,current,...summary})=>summary)});
@@ -64,12 +74,15 @@ async function checkPage(browser,origin){
  assert.equal(await page.locator('[data-photo="traits"] li').count(),2);
  assert.equal(await page.evaluate(()=>document.querySelector('[data-photo="canvas"]').getContext('2d').getImageData(384,240,1,1).data[3]),255);
 
- // Approving downloads the original file and is remembered for that file only.
- const [download]=await Promise.all([page.waitForEvent('download'),page.click('[data-photo="approve"]')]);
- assert.equal(download.suggestedFilename(),'7.png');
- assert.match(await text(page,'message'),/Photo approved/);
- assert.equal(api.posts.length,0);
- await page.reload();await photoReady(page);assert.match(await text(page,'message'),/Photo approved/);
+ // A photo that could not be saved stays on screen; once saved it leaves the queue.
+ for(const [code,pattern] of [['portrait_archive_not_configured',/not active yet/],['portrait_archive_full',/archive is full/],['portrait_archive_unavailable',/not saved/]]){
+  api.approveCode=code;await page.click('[data-photo="approve"]');await photoReady(page);
+  assert.match(await text(page,'message'),pattern);assert.equal(await text(page,'name'),'Marco Rossi #7');
+ }
+ api.approveCode='';await page.click('[data-photo="approve"]');await photoReady(page);
+ assert.match(await text(page,'message'),/Photo approved/);assert.equal(await text(page,'name'),'—');
+ assert.deepEqual(api.approved,[{playerId:7,sha256:'a'.repeat(64)}]);assert.equal(api.posts.length,0);
+ api.review=answer(png);await page.click('[data-photo="refresh"]');await photoReady(page);
 
  // Discarding asks first, never discards a photo that was not on screen, then requests exactly one new photo.
  page.once('dialog',dialog=>dialog.dismiss());await page.click('[data-photo="discard"]');
@@ -89,13 +102,16 @@ async function checkPage(browser,origin){
  const empty=await boxes();
  for(const [review,status] of [[answer(png,{sha256:'1'.repeat(64)}),200],[answer(png,{sha256:'2'.repeat(64),name:'A very long player name '.repeat(8),current:false,traits:[]}),200],[answer(png,{sha256:'3'.repeat(64),traits:Array(40).fill('Planned trait.')}),503]]){
   api.review=review;await page.click('[data-photo="refresh"]');await photoReady(page);assert.equal(await boxes(),empty);
-  api.postStatus=status;await page.click('[data-photo="discard"]');await photoReady(page);assert.equal(await boxes(),empty);
+  api.approveCode='portrait_archive_not_configured';if(await page.locator('[data-photo="approve"]').isEnabled()){await page.click('[data-photo="approve"]');await photoReady(page);assert.equal(await boxes(),empty);}
+  api.approveCode='';api.postStatus=status;await page.click('[data-photo="discard"]');await photoReady(page);assert.equal(await boxes(),empty);
  }
  api.postStatus=200;
 
  // Same words in every language, no horizontal scroll on a phone, both themes.
  api.review=answer(png,{current:false,name:null,traits:[]});await page.click('[data-photo="refresh"]');await photoReady(page);
  assert.equal(await page.locator('[data-photo="checks"] [data-level="fail"]').count(),1);
+ // A photo with a problem can only be made again.
+ assert.equal(await page.locator('[data-photo="approve"]').isDisabled(),true);
  for(const lang of ['it','de','fr','es','en']){
   await page.evaluate(lang=>{document.documentElement.lang=lang},lang);
   await page.waitForFunction(lang=>document.querySelector('[data-photo="discard"]').textContent==={it:'Scarta e rigenera',en:'Discard and regenerate',de:'Verwerfen und neu erzeugen',fr:'Rejeter et régénérer',es:'Descartar y regenerar'}[lang],lang);
@@ -113,14 +129,14 @@ async function checkPage(browser,origin){
   await trigger.press('Enter');await trigger.press('Home');await page.keyboard.press('Enter');await name('Marco Rossi #7');
   assert.equal(await trigger.evaluate(node=>node===document.activeElement),true);
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
-  await Promise.all([page.waitForEvent('download'),page.click('[data-photo="approve"]')]);await name('Luca Bianchi #8');
+  await page.click('[data-photo="approve"]');await name('Luca Bianchi #8');
   assert.equal(await text(page,'message'),'Approved. Here is the next one.');assert.equal(await text(page,'queue-label'),'Photos to review (2)');
   page.on('dialog',dialog=>dialog.accept());
   api.postStatus=409;await page.click('[data-photo="discard"]');await name('Luca Bianchi #8');assert.match(await text(page,'message'),/Another photo/);
   api.postStatus=200;await page.click('[data-photo="discard"]');await name('Player #9');
   assert.deepEqual(api.posts.at(-1),{playerId:8});
-  api.review=queue(sample(png),sample(png,{playerId:9,name:null,sha256:'d'.repeat(64)}));
-  await Promise.all([page.waitForEvent('download'),page.click('[data-photo="approve"]')]);await page.reload();await photoReady(page);
+  api.review=queue(sample(png,{playerId:9,name:null,sha256:'d'.repeat(64)}));
+  await page.click('[data-photo="approve"]');await photoReady(page);
   assert.match(await text(page,'message'),/Photo approved/);
   // A photo that left the queue while the list was open is replaced by what is waiting now.
   api.review=queue(sample(png,{sha256:'e'.repeat(64)}),sample(png,{playerId:8,sha256:'c'.repeat(64)}));

@@ -1,5 +1,5 @@
-/** Read-only review of the photos held by the external photo queue.
- * Never requests a photo, never writes anything, never returns the key. */
+/** Review of the photos held by the external photo queue.
+ * Never requests a photo, never writes to the database, never returns the key. */
 import type {Database} from './database.ts';
 import {ApiError} from './errors.ts';
 import {flarePortraitRequest} from './player-portrait-flare.mjs';
@@ -97,4 +97,22 @@ export async function readPlayerPhotoReview(db:Database,env:PortraitRequestEnv,q
   FROM generated_players WHERE id IN (SELECT value FROM json_each(?))`).bind(JSON.stringify(queue.photos.map(item=>item.player_id))).all<{id:number;name:string|null}>();
  const names=new Map(results.map(row=>[row.id,row.name]));
  return {waiting:queue.waiting,listening:queue.listening,photos:queue.photos.map(item=>summary(item,names.get(item.player_id)??null))};
+}
+
+/** The queued photo an approval refers to, checked again when the approval arrives. */
+export async function readQueuedPhoto(db:Database,env:PortraitRequestEnv,sha256:string):Promise<{playerId:number;fingerprint:string;current:boolean}>{
+ const key=env.PORTRAIT_REQUEST_KEY;
+ if(!key)throw new ApiError(503,'portrait_request_not_configured');
+ const queue=await readQueue(key).catch(()=>{throw unavailable()});
+ const photo=queue.photos.find(item=>item.sha256===sha256);
+ if(!photo)throw new ApiError(404,'portrait_not_found');
+ return {playerId:photo.player_id,fingerprint:photo.appearance_fingerprint,current:(await plannedPlayer(db,photo)).current};
+}
+
+/** Best effort: the photo is already saved, and one left in the queue can still be discarded by hand. */
+export async function discardQueuedPhoto(env:PortraitRequestEnv,sha256:string):Promise<void>{
+ try{
+  await fetch(PORTRAIT_SERVICE+'discard',{method:'POST',redirect:'manual',signal:AbortSignal.timeout(5000),
+   headers:{Authorization:'Bearer '+env.PORTRAIT_REQUEST_KEY,'Content-Type':'application/json'},body:JSON.stringify({sha256})});
+ }catch{/* the photo stays in the queue */}
 }

@@ -14,7 +14,7 @@ const origin='http://app.localhost:2000',now=Math.floor(Date.now()/1000);
 const actor='kit-test-operator',email='kits@example.invalid',token='7'.repeat(64);
 const draftId='00000000-0000-4000-8000-000000000073';
 let csrf='',cookie='',accountId='';
-const service={DB:db,PLAYER_MODE:'local',PLAYER_ORIGIN:origin};
+const service={DB:db,PLAYER_MODE:'local',PLAYER_ORIGIN:origin,PORTRAITS:bindings.PORTRAITS};
 async function call(method:'GET'|'POST'|'PUT',path='',payload?:unknown,overrides:{csrf?:string;cookie?:string;preview?:boolean}={}){
  const requestOrigin=overrides.preview?'https://app.preview.footballconductor.com':origin;
  const response=await handleAdmin(new Request(requestOrigin+'/api/dev/club-kits'+path,{
@@ -83,12 +83,16 @@ it('reads clubs, deterministic defaults and the player who can wear the shirt',a
  expect(clubs.data.clubs.find((c:any)=>c.clubKey==='IT-1')).toMatchObject({league:'IT-1',primaryColor:expect.stringMatching(/^#[0-9A-F]{6}$/)});
  expect(new Set(clubs.data.clubs.map((c:any)=>c.league)).size).toBe(17);
  for(const query of ['?bad=1','?club=it-1','?club=IT-41','?club=IT-1&club=IT-2','?club='])expect((await call('GET',query)).status).toBe(422);
- // Player 1 is signed and D1-approved, but not in the DEV release registry. Never offer it.
+ // Player 1 is signed and D1-approved, but not in the DEV release registry. It is offered only once its photo is archived.
  const fallback=await call('GET','?club=IT-1');
  expect(fallback.data).toMatchObject({clubKey:'IT-1',version:0,savable:true,signed:false,players:[],fallbackPlayers:[{id:44,name:'Player 44'},{id:45,name:'Player 45'},{id:48,name:'Player 48'}]});
  expect(fallback.data.kits.third).toBeNull();
  expect((await call('GET','?club=IT-2')).data).toMatchObject({signed:true,players:[{id:45,name:'Player 45'},{id:48,name:'Player 48'}],fallbackPlayers:[{id:44,name:'Player 44'}]});
  expect(JSON.stringify(fallback.data)).not.toMatch(/initial_age|batch_id|csrf|actor/);
+ const archived='assets/players/portraits/1.webp';
+ await bindings.PORTRAITS.put(archived,'photo');
+ try{expect((await call('GET','?club=IT-1')).data).toMatchObject({signed:true,players:[{id:1}]})}
+ finally{await bindings.PORTRAITS.delete(archived)}
 });
 
 it('reads kits stored before opacity existed as solid colours',async()=>{

@@ -133,7 +133,7 @@ export function startLocalDev({proc=process,spawnChild=spawn,interfaces=networkI
  proc.stdout.write('Local DEV: Site http://localhost:2000/ | App http://app.localhost:2000/dashboard\n');
  if(lanAddress)proc.stdout.write('LAN Safari QA frontend: http://'+lanAddress+':2000/dashboard (landing at /; backend/API unavailable over LAN)\n');
  if(sharedD1){
-  proc.stdout.write('Local Worker: http://127.0.0.1:8787; remote binding: football-conductor-dev D1 (shared with Preview)\n');
+  proc.stdout.write('Local Worker: http://127.0.0.1:8787; remote binding: football-conductor-dev D1 and fc-player-portraits-dev R2 (shared with Preview)\n');
   proc.stdout.write('Account sign-in: http://app.localhost:2000/account/login (separate session from hosted Preview)\n');
   proc.stdout.write('No deploy, schema migrations or database copy. Actions on this DEV may write to shared D1.\n');
  }else{

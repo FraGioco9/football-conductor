@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {proxyAdminApi} from '../tools/dev-admin-api-proxy.mjs';
+import {readSharedPublicPortrait} from '../tools/shared-nonproduction-proxy.mjs';
 import {ADMIN_ROUTE_METHODS,ACCOUNT_ROUTE_METHODS,API_ROUTE_INVENTORY,DEV_ROUTE_EXCEPTIONS} from '../backend/src/api-route-inventory.mjs';
 const origin='https://preview.example.invalid',token='a'.repeat(64);
 const response=()=>({status:0,writeHead(status,headers){this.status=status;this.headers=headers},end(body=''){this.body=body}});
@@ -276,6 +277,11 @@ test('canonical API inventory covers static methods and public/private shared DE
  for(const [map,access] of [[ADMIN_ROUTE_METHODS,'admin'],[ACCOUNT_ROUTE_METHODS,'account']])
   for(const [path,method] of Object.entries(map))assert.ok(API_ROUTE_INVENTORY.some(r=>r.path===path&&r.method===method&&r.access===access),path);
  for(const route of API_ROUTE_INVENTORY){
+  if(route.path==='/api/players/:id/portrait.webp'){
+   // An image, not JSON: the local preview reads it with readSharedPublicPortrait under the photo's own address.
+   const closed=await run(req({path:route.example}),async()=>{throw Error('image reached the JSON bridge')});
+   assert.equal(closed.status,404);continue;
+  }
   for(const method of route.method.split('|')){
    const path=route.example,seen=[];
    const res=await run(req({path,method,headers:{origin:'http://app.localhost:2000',cookie:'fc_player_local='+token,'x-csrf-token':'fixture','idempotency-key':'fixture'},body:method==='POST'?'{}':''}),async(url,options)=>{
@@ -330,6 +336,31 @@ test('Kit Editor bridge uses only verified Preview, with authenticated cookie, w
  const lan=req({path,headers:{...headers,host:'192.168.1.10:2000'}});lan.socket.remoteAddress='192.168.1.20';
  assert.equal((await run(lan,blocked,{target:kitOrigin,lanEnabled:true,lanHosts:['192.168.1.10']})).status,403);
  assert.equal(deniedCalls,0);
+});
+
+test('approved photos: the bridge saves one through verified Preview and reads it back from the public API',async()=>{
+ const kitOrigin='https://app.preview.footballconductor.com',path='/api/dev/player-photo',seen=[];
+ const send=async(url,options)=>{
+  seen.push({url,options});
+  return url.pathname==='/api/dev/environment'
+   ?{...context(),body:Buffer.from(JSON.stringify({...JSON.parse(context().body.toString()),origin:kitOrigin}))}
+   :{status:200,headers:{},body:Buffer.from('{}')};
+ };
+ const headers={origin:'http://app.localhost:2000',cookie:'fc_player_local='+token,'x-csrf-token':'photo-csrf','content-type':'application/json'};
+ assert.equal((await run(req({method:'POST',path,headers,body:'{}'}),send,{target:kitOrigin})).status,200);
+ assert.equal(seen.at(-1).options.method,'POST');assert.equal(seen.at(-1).options.headers['x-csrf-token'],'photo-csrf');
+ let calls=0;const blocked=async()=>{calls++;throw Error('denied photo reached upstream')};
+ for(const entry of [req({path,method:'DELETE',headers}),req({path:path+'?sha256='+'a'.repeat(64),method:'POST',headers,body:'{}'}),req({path,method:'POST',headers:{...headers,origin:'https://evil.invalid'}})])
+  assert.ok((await run(entry,blocked,{target:kitOrigin})).status>=400);
+ assert.equal(calls,0);
+ const photo=(changes={})=>async(url,options)=>{
+  assert.equal(url.href,kitOrigin+'/api/players/12/portrait.webp');assert.equal(options.headers.cookie,undefined);
+  return {status:200,headers:{'content-type':'image/webp'},body:Buffer.from('webp'),...changes};
+ };
+ const read=changes=>readSharedPublicPortrait(kitOrigin,'12',{send:photo(changes)});
+ assert.equal(String(await read()),'webp');
+ for(const changes of [{status:404},{headers:{'content-type':'application/json'}},{body:Buffer.alloc(1024*1024+1)}])assert.equal(await read(changes),null);
+ assert.equal(await readSharedPublicPortrait(kitOrigin,'12',{send:async()=>{throw Error('offline')}}),null);
 });
 
 test('shared proxy response caps are exact, including query-bearing ordinary routes',async()=>{
