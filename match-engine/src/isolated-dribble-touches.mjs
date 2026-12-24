@@ -55,7 +55,7 @@ export const observeDuelBallControl=observeNativeBallControl;
 // invalidates the witness, never assigns it to another player.
 const nativeControlObserverBindings=new WeakMap();
 // Same limits as the ordinary ground carry: above them it cannot start yet.
-const ballStillBouncing=ball=>ball.position.z>.23||Math.abs(ball.velocity.z)>.8;
+const ballStillBouncing=ball=>ball.position.z>.23||Math.abs(ball.velocity?.z??0)>.8;
 export function createNativeBallControlObserver(activeIds,outfieldIds,allowedFundamentals=null,{commonRecovery=false}={}){
  if(typeof commonRecovery!=='boolean')throw new TypeError('Native recovery evidence policy required');
  const mask=createNativeFundamentalMask(allowedFundamentals);

@@ -557,8 +557,9 @@ async function auditIndependentLargeContexts(seeds,receiptPrefix,{certifiedBasel
   // ME01-F step 2 (#1112) re-measured these totals (motion matches 8337,
   // motion 115312 and negative 486 before): players in a duel keep moving.
   // Step 4 re-measured the motion total (145828 before), step 5 again
-  // (146557 before): goalkeepers now parry shots.
-  assert.equal(totals.motion,146356);assert.equal(totals.negative,147);
+  // (146557 before): goalkeepers now parry shots. The oriented first touch
+  // re-measured it (146356 before, negative 147): receivers move the ball on sooner.
+  assert.equal(totals.motion,146191);assert.equal(totals.negative,143);
  }
  if(fullVariants){
   assert.deepEqual(observedReplay,{ground:totals.ground,namedAerial:totals.namedAerial,freeAerial:totals.freeAerial});
@@ -675,8 +676,10 @@ test('SE-04B.13 cross-batch independent delivery matching and native policy boun
  // (557/800/237 before): real tackles and shoulders leave fewer named aerials.
  // Step 4 re-measured them again (602/496/394 before): no arrival spin is kept.
  // Step 5 re-measured them (630/409/405 before): parried balls stay in play.
- assert.deepEqual(byKind,{ground:1050,namedAerial:632,freeAerial:470});
- assert.equal(crossBatchDeliveryWitnesses.length,2152);
+ // The oriented first touch re-measured them (1050/632/470 before): receivers
+ // move the ball on sooner, so fewer deliveries are observed.
+ assert.deepEqual(byKind,{ground:1012,namedAerial:634,freeAerial:396});
+ assert.equal(crossBatchDeliveryWitnesses.length,2042);
  const read=name=>readFileSync(new URL('../src/'+name,import.meta.url),'utf8');
  const mover=read('player-movement.mjs'),mask=read('native-fundamental-mask.mjs');
  assert.ok(!mover.includes('resolveLabMovementPolicy'));
@@ -739,10 +742,10 @@ test('SE-04B.14 observed native actor projection distinguishes stable and change
    else{counts.unreduced++;assert.ok(row.equal);}
   }
  }
- assert.equal(totals.observations,2152);
+ assert.equal(totals.observations,2042);
  assert.equal(totals.reduced+totals.unreduced,totals.observations);
  assert.equal(totals.stable+totals.changed,totals.reduced);
- assert.deepEqual(Object.fromEntries(Object.entries(byKind).map(([k,v])=>[k,v.observations])),{ground:1050,namedAerial:632,freeAerial:470});
+ assert.deepEqual(Object.fromEntries(Object.entries(byKind).map(([k,v])=>[k,v.observations])),{ground:1012,namedAerial:634,freeAerial:396});
  console.log('SE_04B14_OBSERVED_ACTOR_PROJECTION '+JSON.stringify({...totals,byKind,byFamily,independentWorldMatches:0,status:'PASS'}));
 });
 

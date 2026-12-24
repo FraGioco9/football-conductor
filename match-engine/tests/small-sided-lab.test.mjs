@@ -657,11 +657,13 @@ test('UME-06A/B full field native 22-player deterministic replay from midfield a
 // ME01-F step 4 (#1112): V3 leaves for its first throw-in on these ticks
 // (538 on both sides before struck balls stopped keeping their arrival spin).
 // Step 5: 688 on both sides (485/499 before), after a goalkeeper parry.
-const ME02_A1_LAST_TICK_THROWS=Object.freeze([['home',688],['away',688]]);
+// Oriented first touch (#1112): V3 no longer opens with a throw-in on both
+// sides, so each side names its own observed game: home V18 and away V14.
+const ME02_A1_LAST_TICK_THROWS=Object.freeze([['home',506,18],['away',298,14]]);
 test('ME02-A1 boundary on the last first-half live tick retains original restart before period placement',{timeout:120000},async()=>{
  const R=await initializeRapier(rapier);
- for(const [side,halfTicks] of ME02_A1_LAST_TICK_THROWS){
-  const session=createNativeFullFieldSession(R,{side,variantIndex:3,researchHalfTicks:halfTicks});
+ for(const [side,halfTicks,variantIndex] of ME02_A1_LAST_TICK_THROWS){
+  const session=createNativeFullFieldSession(R,{side,variantIndex,researchHalfTicks:halfTicks});
   try{
    for(let n=1;n<halfTicks;n++){
     const f=session.step();assert.equal(f.playedTicks,n);assert.equal(f.phase,'first-half');
@@ -708,8 +710,8 @@ test('ME02-A1 boundary on the last first-half live tick retains original restart
 // crossing. If a real ready boundary occurs, use its original ticket only.
 test('ME02-A1 P7 native second-half boundary observation and bounded terminal hold',{timeout:180000},async()=>{
  const R=await initializeRapier(rapier),reports=[];
- for(const [side,halfTicks] of ME02_A1_LAST_TICK_THROWS){
-  const session=createNativeFullFieldSession(R,{side,variantIndex:3,researchHalfTicks:halfTicks});
+ for(const [side,halfTicks,variantIndex] of ME02_A1_LAST_TICK_THROWS){
+  const session=createNativeFullFieldSession(R,{side,variantIndex,researchHalfTicks:halfTicks});
   const boundaries=[],takes=[];
   let paused=0,stop=null,halfTake=null,terminalCrossing=null;
   function gateHeld(f){
@@ -857,7 +859,9 @@ test('ME02-A1 P7 native second-half boundary observation and bounded terminal ho
   blocked:reports.filter(r=>r.stop.endsWith('budget')).length}));
 });
 // P8: exercise the direct diagnostic core API, not merely the session
-// facade. Reuse measured P7 HOME geometry; no fabricated boundary ticket.
+// facade. Reuse a measured native geometry; no fabricated boundary ticket.
+// Oriented first touch (#1112): away V3 (home V27, half 1635 before) is now the
+// game with a last-tick throw-in and a ready second-half exit.
 // ME01-F step 2 (#1112): a contested ball is reachable without passing
 // through the rival, and nobody blocks the ball chest to chest for good.
 test('ME01-F bounded head lean reaches a ball beside the body and no further',()=>{
@@ -891,7 +895,7 @@ test('ME01-F teammates in contact on the way to a kickoff never block it for goo
  }
 });
 test('ME02-A1 P8 direct native core closes restart placement at bounded full-time',{timeout:120000},async()=>{
- const R=await initializeRapier(rapier),side='home',variantIndex=27,halfTicks=1635,id='full-field-native';
+ const R=await initializeRapier(rapier),side='away',variantIndex=3,halfTicks=1327,id='full-field-native';
  const fixture=smallSidedSetup(id,side,INITIAL_PLAYERS,{variantIndex});
  const engine=createEngine(R,fixture.ball,{
   diagnosticSmallSidedSituation:id,diagnosticSmallSidedSide:side,diagnosticSmallSidedVariantIndex:variantIndex,
@@ -951,12 +955,12 @@ test('ME02-A1 P8 direct native core closes restart placement at bounded full-tim
   while(engine.nativePlayedTicksSnapshot()<2*halfTicks){
    const before=engine.snapshot(),f=step(),e=boundary(before,f);
    if(e&&engine.nativePlayedTicksSnapshot()<2*halfTicks){
-    assert.equal(e.restart.ready,true,'measured P7 HOME ready ticket');
+    assert.equal(e.restart.ready,true,'measured ready ticket');
     const t=take(engine.applyBasicRestartAtBoundary(e),1800);
     assert.equal(t.sourceEventTick,e.tick);
    }
   }
-  assert.ok(events.length>=2,'measured P7 HOME first- and second-half exits retained');
+  assert.ok(events.length>=2,'measured first- and second-half exits retained');
   const end=engine.snapshot(),ref=engine.nativeMatchRefereeSnapshot(),takeBefore=engine.nativeRestartTakeSnapshot();
   assert.equal(engine.nativePlayedTicksSnapshot(),2*halfTicks);
   assert.throws(()=>engine.step(mover.snapshot()),/Native regulation live gate closed/);
@@ -986,11 +990,15 @@ test('ME02-A1 P8 direct native core closes restart placement at bounded full-tim
 // other two away games still chain goal-kick, corner and throw-in.
 // Step 5: goalkeeper parries change the longer games, so the two long chains
 // are home V18 (away V14 before) and away V15, now followed to four takes.
+// Oriented first touch (#1112): receivers move the ball on sooner, so the games
+// changed again. The contested aerial with a genuine recovery is now home V4
+// before its second exit (away V8 before); the same two four-take chains are
+// home V22 (home V18 before) and home V20 (away V15 before). Away V24 is unchanged.
 const ME02_A1_CASES=Object.freeze([
- {side:'away',variantIndex:8,kinds:['throw-in','corner'],teams:['home','home'],contestedAt:0,budget:3600},
+ {side:'home',variantIndex:4,kinds:['throw-in','goal-kick'],teams:['away','home'],contestedAt:1,budget:3600},
  {side:'away',variantIndex:24,kinds:['kickoff'],teams:['home'],multiSurfaceAt:0},
- {side:'home',variantIndex:18,kinds:['corner','throw-in','throw-in','throw-in']},
- {side:'away',variantIndex:15,kinds:['goal-kick','corner','throw-in','goal-kick']}]);
+ {side:'home',variantIndex:22,kinds:['corner','throw-in','throw-in','throw-in']},
+ {side:'home',variantIndex:20,kinds:['goal-kick','corner','throw-in','goal-kick'],budget:3600}]);
 test('ME02-A1 consecutive native restart observation keeps clocks and ticket provenance',{timeout:180000},async()=>{
  const R=await initializeRapier(rapier);
  const reports=[];
@@ -3210,10 +3218,12 @@ test('ME02-A2 deterministic authenticated-opening lifecycle and bounded native r
   // ME01-F step 2 (#1112): these are the games that show each chain now that
   // defenders really tackle and shouldered players keep running. The corner
   // game names the team that takes it, so the witness stays exact.
-  {side:'home',variantIndex:13,researchHalfTicks:500,requireComplete:true,requireObservedThrow:true},
+  // Oriented first touch (#1112) moved them to away V25, home V18 and home V7
+  // (home V13, home V4 and away V17 before).
+  {side:'away',variantIndex:25,researchHalfTicks:500,requireComplete:true,requireObservedThrow:true},
   {side:'away',variantIndex:0,researchHalfTicks:1200,requireComplete:true},
-  {side:'home',variantIndex:4,researchHalfTicks:1801,requireComplete:true,requireObservedCorner:'away'},
-  {side:'away',variantIndex:17,researchHalfTicks:1801,requireComplete:true,requireOpening:true}]){
+  {side:'home',variantIndex:18,researchHalfTicks:1801,requireComplete:true,requireObservedCorner:'away'},
+  {side:'home',variantIndex:7,researchHalfTicks:1801,requireComplete:true,requireOpening:true}]){
   const {requireComplete,requireObservedThrow=false,requireObservedCorner=null,requireOpening=false,...options}=config;
   const a=createNativeFullFieldSession(R,{...options,nativeOpeningRequired:true,diagnosticPeriodClockPolicy});
   const b=createNativeFullFieldSession(R,{...options,nativeOpeningRequired:true});
@@ -3461,8 +3471,8 @@ test('ME02-A2 deterministic authenticated-opening lifecycle and bounded native r
     // P6 observed this complete chain after recovering the real blocker.
     // Require actual authenticated take identity and order, not exact ticks.
     assert.deepEqual(takes.map(t=>[t.kind,t.team,t.actor]),[
-     ['throw-in','home','home-11'],['goal-kick','away','away-3'],
-     ['throw-in','away','away-5']]);
+     ['throw-in','away','away-11'],['throw-in','away','away-11'],
+     ['throw-in','away','away-6'],['goal-kick','home','home-6']]);
     assert.equal(boundaries.length,takes.length);
     for(const t of takes){
      const event=boundaries.find(e=>e.tick===t.eventTick);
@@ -3517,9 +3527,10 @@ test('ME02-A3-P3b explicit native clock authority: period boundary, placed cance
  const policy=Object.freeze({policyVersion:'p3b-test-only',ordinaryAllowanceTicks:Object.freeze({'throw-in':120,corner:180,'goal-kick':120,kickoff:120}),
   physicalBudgetTicks:9000,maxContinuationTicks:0,neutralEnvelope:Object.freeze({maxAbsX:52,maxAbsY:33,maxHeight:10,maxSpeed:80})});
  for(const config of [
-  // ME01-F step 2 (#1112): away V17 leaves the pitch at live tick 299.
-  {side:'away',variantIndex:17,researchHalfTicks:299,expectedBoundary:true,expectedPlaced:false},
-  {side:'away',variantIndex:17,researchHalfTicks:338,expectedBoundary:true,expectedPlaced:true},
+  // Oriented first touch (#1112): away V14 leaves the pitch at live tick 283
+  // (away V17 at 299 before).
+  {side:'away',variantIndex:14,researchHalfTicks:283,expectedBoundary:true,expectedPlaced:false},
+  {side:'away',variantIndex:14,researchHalfTicks:322,expectedBoundary:true,expectedPlaced:true},
   {side:'home',researchHalfTicks:120,expectedBoundary:false,expectedPlaced:false}]){
   const {expectedBoundary,expectedPlaced,...options}=config;
   const session=createNativeFullFieldSession(R,{...options,nativeOpeningRequired:true,diagnosticPeriodAuthorityPolicy:policy});
@@ -3560,7 +3571,7 @@ test('ME02-A3-P3b explicit native clock authority: period boundary, placed cance
     assert.equal(half.timeline.outstandingDeadBall,false);assert.equal(half.timeline.nativeRestartAwaitingTake,false);
     assert.equal(half.timeline.matchEvents.filter(e=>e.type==='period-end-restart-cancelled').length,1);
     assert.equal(half.timeline.lastPhysicalSetPiece,null);
-    assert.equal(half.playedTicks,299);
+    assert.equal(half.playedTicks,283);
    }
    assert.throws(()=>session.step());assert.throws(()=>session.placeRestart());assert.throws(()=>session.advanceRestart());assert.equal(session.snapshot(),half);
    both('placeSecondHalf');const next=take();assert.equal(next.phase,'second-half');assert.equal(next.directionSwitchVerified,true);
@@ -3587,14 +3598,14 @@ test('ME02-A3-P4 native terminal and blocked evidence matrix',{timeout:240000},a
  const policy={policyVersion:'p4-test-only',ordinaryAllowanceTicks:{'throw-in':120,corner:180,'goal-kick':120,kickoff:120},
   physicalBudgetTicks:9000,maxContinuationTicks:0,neutralEnvelope:{maxAbsX:53,maxAbsY:35,maxHeight:100,maxSpeed:1000}};
  const cases=[
-  // ME01-F step 2 (#1112): away V17 kicks off at tick 414, sends the ball out
-  // at tick 713 (live tick 299) and throws it in at tick 905.
-  {id:'take-at-target',side:'away',variantIndex:17,half:491,second:120},
+  // Oriented first touch (#1112): away V14 (V17 before) kicks off at tick 440,
+  // sends the ball out at tick 723 (live tick 283), throws it in at tick 905.
+  {id:'take-at-target',side:'away',variantIndex:14,half:465,second:120},
   // Away V0 sends the ball out for the first time in the second half at
-  // tick 2664, on that period's sporting tick 1008.
-  {id:'final-boundary',side:'away',half:400,second:1008},
-  {id:'later-crossing',side:'away',variantIndex:17,half:299,second:1200},
-  {id:'missing-allowance',side:'away',variantIndex:17,half:299,second:299,overrides:{ordinaryAllowanceTicks:{}}},
+  // tick 2301, on that period's sporting tick 599 (2664 and 1008 before).
+  {id:'final-boundary',side:'away',half:400,second:599},
+  {id:'later-crossing',side:'away',variantIndex:14,half:283,second:1200},
+  {id:'missing-allowance',side:'away',variantIndex:14,half:283,second:283,overrides:{ordinaryAllowanceTicks:{}}},
   {id:'unknown-neutral',side:'home',half:120,second:120,overrides:{neutralEnvelope:{maxAbsX:0,maxAbsY:0,maxHeight:0,maxSpeed:0}}},
   {id:'budget',side:'home',half:120,second:120,overrides:{physicalBudgetTicks:240}}
  ];
@@ -3625,21 +3636,21 @@ test('ME02-A3-P4 native terminal and blocked evidence matrix',{timeout:240000},a
    assert.equal(a.snapshot(),end);
    if(c.id==='take-at-target'){
     assert.ok(half);const r=half.a3ClockComparison.endReceipt;
-    assert.equal(half.tick,905);assert.equal(half.playedTicks,299);assert.equal(r.clockReceipt.sportingTicks,491);
+    assert.equal(half.tick,905);assert.equal(half.playedTicks,283);assert.equal(r.clockReceipt.sportingTicks,465);
     assert.equal(r.boundaryEvent,null);assert.equal(r.clockReceipt.cancelledEpisode,null);
-    assert.equal(half.timeline.lastPhysicalSetPiece.tick,905);assert.equal(half.timeline.lastPhysicalSetPiece.sourceEventTick,713);
-    assert.equal(r.clockReceipt.qualifyingLossTicks,72);assert.equal(half.a3ClockComparison.state.lastClosedEpisode.closure,'authenticated-take');
+    assert.equal(half.timeline.lastPhysicalSetPiece.tick,905);assert.equal(half.timeline.lastPhysicalSetPiece.sourceEventTick,723);
+    assert.equal(r.clockReceipt.qualifyingLossTicks,62);assert.equal(half.a3ClockComparison.state.lastClosedEpisode.closure,'authenticated-take');
     assert.equal(end.phase,'full-time');
    }else if(c.id==='final-boundary'){
     assert.ok(half);assert.equal(half.tick,490);assert.equal(end.phase,'full-time');
-    assert.equal(cc.endReceipt.boundaryEvent.tick,2664);assert.equal(cc.endReceipt.clockReceipt.sportingTicks,1008);
+    assert.equal(cc.endReceipt.boundaryEvent.tick,2301);assert.equal(cc.endReceipt.clockReceipt.sportingTicks,599);
     assert.equal(end.referee.lastEvent,cc.endReceipt.boundaryEvent);assert.equal(end.timeline.lastNativeBoundaryEvent,end.referee.lastEvent);
     assert.equal(end.timeline.lastPhysicalSetPiece,null);assert.equal(end.pendingRestart,null);assert.equal(end.timeline.outstandingDeadBall,false);
    }else if(c.id==='later-crossing'){
-    assert.ok(half);assert.equal(half.a3ClockComparison.endReceipt.boundaryEvent.tick,713);
+    assert.ok(half);assert.equal(half.a3ClockComparison.endReceipt.boundaryEvent.tick,723);
     assert.equal(half.timeline.lastPhysicalSetPiece,null);assert.equal(half.timeline.outstandingDeadBall,false);
     // Later natural events are observations, not injected prerequisites.
-    if(boundaries.size>1)assert.ok(end.timeline.matchEvents.some(e=>e.originalRapierCrossing&&e.tick>713));
+    if(boundaries.size>1)assert.ok(end.timeline.matchEvents.some(e=>e.originalRapierCrossing&&e.tick>723));
    }else{
     assert.equal(end.phase,'diagnostic-clock-blocked');assert.equal(end.timeline.fullTimeVerified,false);
     assert.equal(cc.blocked.reason,{'missing-allowance':'unclassified-native-boundary','unknown-neutral':'terminal-classification-missing',budget:'diagnostic-physical-budget-exhausted'}[c.id]);
