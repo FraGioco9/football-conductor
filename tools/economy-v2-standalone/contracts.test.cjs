@@ -6,7 +6,7 @@ const C=globalThis.ECOV2,O=require("./oracle.cjs");
 test("D03 salary anchors and raw-band half-up, preserve off-grid floor",()=>{
  assert.equal(C.salaryQ(C.salaryBase("45")),20000n);
  assert.equal(C.salaryQ(C.salaryBase("99")),25000000n);
- for(const [x,y] of [["99749",99500n],["99750",100000n],["100500",101000n],["999500",1000000n],["1005000",1010000n]])assert.equal(C.salaryQ(C.decimal(x)),y);
+ for(const [x,y] of [["20124",20000n],["20125",20250n],["24874",24750n],["24875",25000n],["25249",25000n],["25250",25500n],["49749",49500n],["49750",50000n],["50499",50000n],["50500",51000n],["99499",99000n],["99500",100000n],["100500",101000n],["999500",1000000n],["1005000",1010000n]])assert.equal(C.salaryQ(C.decimal(x)),y);
  assert.equal(C.salaryRequest({suitability:"45",factor:"1",term:1,kind:"renewal",previous:100123n}),100123n);
  assert.throws(()=>C.salaryRequest({suitability:"45",factor:"1",term:2,kind:"academy"}));
 });

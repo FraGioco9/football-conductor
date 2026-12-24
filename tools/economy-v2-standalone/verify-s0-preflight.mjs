@@ -32,13 +32,15 @@ assert.equal(r.cohort.strata.reduce((n,x)=>n+x.count,0),5888);
 for(const d of [r.manifestDigest,r.cohort.digest,r.cohort.assignmentDigest,evidenceDigest])assert.match(d,/^[a-f0-9]{64}$/);
 const money=x=>{assert.match(x?.$cc??'',/^(0|[1-9][0-9]*)$/);return BigInt(x.$cc);};
 const max=(...xs)=>xs.reduce((a,b)=>a>b?a:b);
-// Independent frozen C1 oracle. These historical digests bind every club's
-// original salary obligations/term buckets and the original empirical cohorts.
+// Independent frozen C1 oracle. These digests bind every club's salary
+// obligations/term buckets and the original empirical cohorts. Obligations and
+// opening cash follow the owner-approved salary rounding bands (250/500/1,000/
+// 10,000 CC); the values frozen under the previous bands are in Git history.
 const historical={
-  52841542:['81ef41a32163df1bf34102f6f9451bae9c033a018bf2da08721c9263a5c7598b','4bae6d669420994343d512a1f68abd4f087b712cb8a422716bf6aa575f0abdda','26c8ede2d1384f5db3c03a0b5bffde9ee21190069c1b14f55721359d8f236753',4863456500n],
-  3943702941:['0d9927bfaaec806e0783cd82f36c0adaf6aed733fb46b9c0b469dc87da997c9c','22c0d43761aeafc62aa906ec15723438d94fdf744ba54a05455bd2cd6505cb78','c7334c0bb8eebc2d82af10747ece05da22cd9572196e7fae84abe171dee90c96',4871694500n],
-  1268400334:['83e0e1c59bdd693cf82dbbf2cb78f992d93aad0f4ee8cf177b27f1f1c20a6f72','f80417738ea4f79b60c024bb713ec55551ecf66f7dc27e5d1d1b25e377317cbd','14e7b8e7739fe46750c09c069234ed2999395f07d23708cae5961781f7c792a3',4857137500n],
-  1100082976:['4744d7e99b9f140037c87fc92d2873060ece0e2e353a345ba1f865130d189b31','8f45df0511e7ae7620f16962627f0441939d4880d78d9a4d37d50413bfb32816','124e9b9bd434e1e1d67dc6ec96b94c262a41f3214e41ff7ca7e3dece29fc3af7',4896024500n],
+  52841542:['23e12ab08f9c09aa61836895feae5bc6e9e858fa2859b62341f052a6f5edb7e4','4bae6d669420994343d512a1f68abd4f087b712cb8a422716bf6aa575f0abdda','26c8ede2d1384f5db3c03a0b5bffde9ee21190069c1b14f55721359d8f236753',4863459250n],
+  3943702941:['1dc657ab35846c1bf0429a7815f0d8221cbc5521429bb4db4871785e0c8d66f4','22c0d43761aeafc62aa906ec15723438d94fdf744ba54a05455bd2cd6505cb78','c7334c0bb8eebc2d82af10747ece05da22cd9572196e7fae84abe171dee90c96',4871700500n],
+  1268400334:['786cfdee43d590dc2b6a3641f19530f2977e08c36a01339594f2ed8711e4d8c6','f80417738ea4f79b60c024bb713ec55551ecf66f7dc27e5d1d1b25e377317cbd','14e7b8e7739fe46750c09c069234ed2999395f07d23708cae5961781f7c792a3',4857152500n],
+  1100082976:['7d2bb1d2b8f8bb547ea6a1ef34e60198b3277587c25eff0a8e1912f04a76d224','8f45df0511e7ae7620f16962627f0441939d4880d78d9a4d37d50413bfb32816','124e9b9bd434e1e1d67dc6ec96b94c262a41f3214e41ff7ca7e3dece29fc3af7',4896024500n],
 }[r.seed];
 const budgets=[30000000n,16000000n,10000000n,8000000n,1500000n],counts=[16,32,64,96,48];
 const rows=r.finance.rows;

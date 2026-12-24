@@ -44,7 +44,7 @@ function salaryBase(s){
  return ratio(20000n*den+27000n*x*d**7n+24953000n*x**8n,den);
 }
 function salaryQ(v){
- const step=v.n<100000n*v.d?500n:v.n<1000000n*v.d?1000n:10000n;
+ const step=v.n<25000n*v.d?250n:v.n<50000n*v.d?500n:v.n<1000000n*v.d?1000n:10000n;
  return half(v.n,v.d*step)*step;
 }
 function salaryRequest({suitability,factor,term,kind,previous,age}){
