@@ -36,9 +36,13 @@ async function player(id=7,version:42|43=42):Promise<number>{
  return id;
 }
 const profiles=async()=>(await db.prepare('SELECT * FROM player_portrait_profiles').all<any>()).results;
-function queue(status:number,body:unknown){
- const mock=vi.fn(async(_url:string,_init:RequestInit)=>Response.json(body,{status}));
- vi.stubGlobal('fetch',mock);return mock;
+const waitingPhoto=(player_id:number,sha256='a'.repeat(64))=>({player_id,sha256,bytes:900,width:1086,height:1448,appearance_fingerprint:'f',received_at:'2026-12-24T10:00:00.000Z'});
+/** The queue answers its status and the request separately; only `sent` calls ask for a photo. */
+function queue(status:number,body:unknown,photos:unknown[]=[]){
+ const mock=vi.fn(async(url:string,_init:RequestInit)=>url.endsWith('/status')
+  ?Response.json({waiting:false,listening:true,photos}):Response.json(body,{status}));
+ vi.stubGlobal('fetch',mock);
+ return Object.assign(mock,{sent:()=>mock.mock.calls.filter(([url])=>url.endsWith('/request'))});
 }
 beforeAll(async()=>{await applyD1Migrations(db,(env as any).TEST_MIGRATIONS)});
 beforeEach(async()=>{
@@ -57,8 +61,8 @@ it('sends the stored appearance once and releases the handoff lock',async()=>{
  const text=await response.text();
  expect(JSON.parse(text)).toEqual({playerId,state:'sent'});
  expect(text).not.toContain(key);
- expect(fetched).toHaveBeenCalledTimes(1);
- const [url,init]=fetched.mock.calls[0]!;
+ expect(fetched.sent()).toHaveLength(1);
+ const [url,init]=fetched.sent()[0]!;
  expect(url).toMatch(/^https:\/\//);
  expect((init.headers as any).Authorization).toBe('Bearer '+key);
  const sent=JSON.parse(String(init.body));
@@ -81,13 +85,13 @@ it('reports every queue outcome without retrying',async()=>{
   const fetched=queue(status,body),response=await req('/photo',{playerId});
   expect(response.status).toBe(expected);
   expect(await response.json()).toMatchObject(result);
-  expect(fetched).toHaveBeenCalledTimes(1);
+  expect(fetched.sent()).toHaveLength(1);
  }
 });
 
 it('refuses invalid, unknown, unconfigured and Production requests before any outbound call',async()=>{
  const fetched=queue(202,{delivered:true});
- for(const body of [{},{playerId:'1'},{playerId:0},{playerId:1.5},{playerId:1,extra:true},[1]])
+ for(const body of [{},{playerId:'1'},{playerId:0},{playerId:1.5},{playerId:1,extra:true},{playerId:1,replaces:'x'},{playerId:1,replaces:null},[1]])
   expect((await req('/photo',body)).status).toBe(400);
  expect((await req('/photo',{playerId:999999})).status).toBe(404);
  const missing=await req('/photo',{playerId:1},{PORTRAIT_REQUEST_KEY:undefined});
@@ -127,14 +131,53 @@ it('blocks a concurrent submission and releases the reservation on network failu
  expect(await profiles()).toEqual(before);
 });
 
+it('never asks for a second photo while one of that player waits for review',async()=>{
+ const playerId=await player(),before=await profiles();
+ const fetched=queue(202,{delivered:true},[waitingPhoto(8,'b'.repeat(64)),waitingPhoto(playerId)]);
+ const refused=await req('/photo',{playerId});
+ expect(refused.status).toBe(409);
+ expect(await refused.json()).toMatchObject({error:{code:'portrait_pending_review'}});
+ expect(fetched.sent()).toHaveLength(0);
+ expect(await profiles()).toEqual(before);
+ // Another player's waiting photo is no obstacle.
+ const free=queue(202,{delivered:true},[waitingPhoto(8)]);
+ expect((await req('/photo',{playerId})).status).toBe(200);
+ expect(free.sent()).toHaveLength(1);
+});
+
+it('lets Photo Review replace only the exact waiting photo of that player',async()=>{
+ const playerId=await player(),mine='a'.repeat(64),other='b'.repeat(64);
+ const fetched=queue(202,{delivered:true},[waitingPhoto(playerId,mine),waitingPhoto(8,other)]);
+ for(const replaces of [other,'c'.repeat(64)]){
+  const response=await req('/photo',{playerId,replaces});
+  expect(response.status).toBe(404);
+  expect(await response.json()).toMatchObject({error:{code:'portrait_not_found'}});
+ }
+ expect(fetched.sent()).toHaveLength(0);
+ expect(await (await req('/photo',{playerId,replaces:mine})).json()).toEqual({playerId,state:'sent'});
+ expect(fetched.sent()).toHaveLength(1);
+ expect(Object.keys(JSON.parse(String(fetched.sent()[0]![1].body))).sort()).toEqual(['appearance_fingerprint','image_prompt','player_id']);
+});
+
+it.each([['refused',()=>Response.json({},{status:401})],['malformed',()=>Response.json({photos:[{player_id:'7'}]})]] as const)(
+ 'asks for nothing when the waiting photos are %s',async(_kind,answer)=>{
+ const playerId=await player(),before=await profiles(),mock=vi.fn(async()=>answer());
+ vi.stubGlobal('fetch',mock);
+ const response=await req('/photo',{playerId});
+ expect(response.status).toBe(503);
+ expect(await response.json()).toMatchObject({error:{code:'portrait_request_unavailable'}});
+ expect(mock).toHaveBeenCalledTimes(1);
+ expect(await profiles()).toEqual(before);
+});
+
 // Actual isolated Worker/D1 path, with a stubbed external queue, never a photo call.
 it('sends canonical V4.3 without rewriting its immutable profile',async()=>{
  const playerId=await player(6445,43),before=await profiles();
  const snapshot=JSON.parse(before[0].snapshot_json),fetched=queue(202,{delivered:true});
  const response=await req('/photo',{playerId});
  expect(response.status).toBe(200);
- expect(fetched).toHaveBeenCalledTimes(1);
- const payload=JSON.parse(String(fetched.mock.calls[0]![1].body));
+ expect(fetched.sent()).toHaveLength(1);
+ const payload=JSON.parse(String(fetched.sent()[0]![1].body));
  expect(payload.player_id).toBe(playerId);
  expect(payload.appearance_fingerprint).toBe(snapshot.appearance_fingerprint);
  expect(payload.image_prompt).toContain(await renderV43PortraitPromptFromSnapshot(snapshot));

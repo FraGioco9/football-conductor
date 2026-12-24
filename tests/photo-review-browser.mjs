@@ -101,7 +101,7 @@ async function checkPage(browser,origin){
  assert.equal(await text(page,'pending'),'Pending arrival (0)');
  api.postStatus=200;await page.click('[data-photo="discard"]');await photoReady(page);
  assert.equal(await text(page,'pending'),'Pending arrival (1)');assert.equal(await text(page,'message'),'');
- assert.deepEqual(api.posts[1],{playerId:7});assert.equal(api.posts.length,2);assert.equal(await page.locator('[data-photo="approve"]').isDisabled(),true);
+ assert.deepEqual(api.posts[1],{playerId:7,replaces:'b'.repeat(64)});assert.equal(api.posts.length,2);assert.equal(await page.locator('[data-photo="approve"]').isDisabled(),true);
 
  // Nothing moves or changes size: no photo, a photo without traits, a problem, any message.
  const boxes=()=>page.evaluate(()=>{const top=document.querySelector('[data-admin-photo]').getBoundingClientRect().top;return JSON.stringify([...document.querySelectorAll('.photo-toolbar,.photo-toolbar button,[data-photo="message"],.photo-layout>section,.photo-layout h2,.photo-layout canvas,.photo-layout ul,.photo-layout button')].map(node=>{const {x,y,width,height}=node.getBoundingClientRect();return [x,y-top,width,height].map(Math.round)}))});
@@ -140,7 +140,7 @@ async function checkPage(browser,origin){
   page.on('dialog',dialog=>dialog.accept());
   api.postStatus=409;await page.click('[data-photo="discard"]');await name('Luca Bianchi #8');assert.match(await text(page,'message'),/Another photo/);
   api.postStatus=200;await page.click('[data-photo="discard"]');await name('Player #9');
-  assert.deepEqual(api.posts.at(-1),{playerId:8});
+  assert.deepEqual(api.posts.at(-1),{playerId:8,replaces:'c'.repeat(64)});
   api.review=queue(sample(png,{playerId:9,name:null,sha256:'d'.repeat(64)}));
   await page.click('[data-photo="approve"]');await photoReady(page);
   assert.match(await text(page,'message'),/Photo approved/);

@@ -33,6 +33,10 @@ The 261 owner-approved DEV WebPs from #1136 were originally 320 × 362 derivativ
 
 On 2026-12-24 all 266 repository photos were copied to the archive, compared with the originals, and then removed from the repository.
 
+## One waiting photo per player
+
+Admin → Players refuses a new request while a photo of that player waits in Photo Review (`portrait_pending_review`), and a batch continues with the other players. If the waiting photos cannot be read, nothing is requested. Only "Discard and regenerate" in Photo Review may ask again, by naming the exact waiting photo it replaces.
+
 ## Public assets and first paint
 
 - `assets/player-detail.js` constructs the canonical portrait URL only for a loaded, confirmed numeric player ID, **never** for protected Admin draft preview.

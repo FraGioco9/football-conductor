@@ -39,7 +39,7 @@ test('Admin photo request sends one player per click and explains every outcome'
  try{
   const replies=[
    {json:{playerId:2301,state:'sent'}},{json:{playerId:2301,state:'not_listening'}},{status:409,json:{error:{code:'portrait_in_progress'}}},
-   {status:409,json:{error:{code:'portrait_already_exists'}}},
+   {status:409,json:{error:{code:'portrait_already_exists'}}},{status:409,json:{error:{code:'portrait_pending_review'}}},
    {status:404,json:{error:{code:'portrait_not_found'}}},{status:503,json:{error:{code:'portrait_request_not_configured'}}},
    {status:503,json:{error:{code:'portrait_request_unavailable'}}}];
   const {page,requests,input,button,feedback}=await open(browser,['admin.access','admin.world.read','admin.world.write'],n=>replies[n-1]);
@@ -49,7 +49,7 @@ test('Admin photo request sends one player per click and explains every outcome'
   await input.getByRole('option',{name:'Marco Rossi #2301'}).click();
   await page.keyboard.press('Escape');
   await page.waitForFunction(()=>!document.querySelector('[data-admin-player-photo-submit]').disabled);
-  for(const [i,expected] of [/sent to ChatGPT for player #2301/,/not connected/,/already in progress/,/Player #2301 already has a photo/,/does not exist/,/not configured/,/not completed/].entries()){
+  for(const [i,expected] of [/sent to ChatGPT for player #2301/,/not connected/,/already in progress/,/Player #2301 already has a photo\./,/Player #2301 already has a photo waiting in Photo Review/,/does not exist/,/not configured/,/not completed/].entries()){
    await button.click();
    await page.waitForFunction(source=>new RegExp(source).test(document.querySelector('[data-admin-player-photo-feedback]').textContent),expected.source);
    assert.equal(requests.length,i+1);
@@ -57,7 +57,8 @@ test('Admin photo request sends one player per click and explains every outcome'
    const code=replies[i].json.error?.code;
    if(replies[i].status===409){
     await page.evaluate(()=>{document.documentElement.lang='it';});
-    const message=code==='portrait_in_progress'?'La generazione di una foto è già in corso.':'Il giocatore #2301 ha già una foto.';
+    const message={portrait_in_progress:'La generazione di una foto è già in corso.',portrait_already_exists:'Il giocatore #2301 ha già una foto.',
+     portrait_pending_review:'Il giocatore #2301 ha già una foto in attesa in Photo Review.'}[code];
     await page.waitForFunction(text=>document.querySelector('[data-admin-player-photo-feedback]').textContent===text,message);
     await page.evaluate(()=>{document.documentElement.lang='en';});
     await page.waitForFunction(()=>document.querySelector('[data-admin-player-photo-submit]').textContent==='Generate photo');
@@ -83,6 +84,22 @@ test('Admin photo request stays disabled without world write permission',async()
   await page.waitForTimeout(300);
   assert(await button.isDisabled());
   assert.equal(requests.length,0);
+ }finally{await browser.close();}
+});
+
+test('A batch skips a player whose photo already waits for review',async()=>{
+ const {chromium}=await import('playwright');
+ const browser=await chromium.launch();
+ try{
+  const {page,input,requests,button,feedback}=await open(browser,['admin.access','admin.world.read','admin.world.write'],
+   n=>n===1?{status:409,json:{error:{code:'portrait_pending_review'}}}:{json:{state:'sent'}});
+  await input.getByRole('combobox').click();
+  for(const name of ['Marco Rossi #2301','Luca Bianchi #2302'])await input.getByRole('option',{name}).click();
+  await page.keyboard.press('Escape');
+  await button.click();
+  await page.waitForFunction(()=>/2302.*sent/.test(document.querySelector('[data-admin-player-photo-feedback]').textContent)&&!document.querySelector('[data-admin-player-photo-submit]').disabled);
+  assert.deepEqual(requests,[{playerId:2301},{playerId:2302}]);
+  assert.match(await feedback.textContent(),/waiting in Photo Review/);
  }finally{await browser.close();}
 });
 

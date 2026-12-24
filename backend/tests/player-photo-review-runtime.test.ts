@@ -4,7 +4,7 @@ import {applyD1Migrations} from 'cloudflare:test';
 import {clearTestWorld} from './fixtures/test-world.ts';
 import {seedUnifiedAdminHttp} from './fixtures/unified-admin-http.ts';
 import app from '../src/index.ts';
-import {REVIEW_PHOTO_MAX_BYTES} from '../src/player-photo-review.ts';
+import {REVIEW_PHOTO_MAX_BYTES} from '../src/player-photo-queue.ts';
 import {protectedResponseLimit} from '../src/api-response-bounds.mjs';
 import {buildV43PortraitSnapshotForPlayer} from '../src/player-portrait-v43.mjs';
 import {resolveCatalogueNameOrigins} from '../src/player-portrait-name-origins.mjs';

@@ -3,12 +3,8 @@
 import type {Database} from './database.ts';
 import {ApiError} from './errors.ts';
 import {flarePortraitRequest} from './player-portrait-flare.mjs';
-import {PORTRAIT_SERVICE,type PortraitRequestEnv} from './player-portrait-request.ts';
+import {PORTRAIT_SERVICE,fromQueue,positive,readQueue,unavailable,type PortraitRequestEnv,type QueuePhoto} from './player-photo-queue.ts';
 
-/** Largest original PNG the review accepts; the API response limit is sized for its Base64 form. */
-export const REVIEW_PHOTO_MAX_BYTES=4*1024*1024;
-
-interface QueuePhoto {bytes:number;sha256:string;player_id:number;appearance_fingerprint:string;received_at:string;width:number;height:number}
 interface ReviewPlayer {name:string|null;traits:string[]}
 interface WaitingPhoto {playerId:number;name:string|null;receivedAt:string;width:number;height:number;bytes:number;sha256:string}
 /** The photos to review, oldest first, without their pixels. */
@@ -18,28 +14,6 @@ export interface PlayerPhotoReview {
   /** The photo was made for exactly the appearance stored now. */
   current:boolean;traits:string[];png:string};
 }
-/** More waiting photos than this means a broken queue, not a review. */
-const REVIEW_MAX_PHOTOS=100;
-
-const unavailable=()=>new ApiError(503,'portrait_request_unavailable');
-const positive=(value:unknown):value is number=>typeof value==='number'&&Number.isSafeInteger(value)&&value>0;
-
-function queuePhoto(value:unknown):QueuePhoto{
- const photo=value as QueuePhoto;
- if(typeof photo!=='object'||photo===null||!positive(photo.player_id)||!positive(photo.width)||!positive(photo.height)||
-    !positive(photo.bytes)||photo.bytes>REVIEW_PHOTO_MAX_BYTES||
-    typeof photo.sha256!=='string'||!/^[0-9a-f]{64}$/.test(photo.sha256)||
-    typeof photo.appearance_fingerprint!=='string'||
-    typeof photo.received_at!=='string'||!Number.isFinite(Date.parse(photo.received_at)))throw unavailable();
- return photo;
-}
-
-async function fromQueue(path:string,key:string):Promise<Response>{
- const response=await fetch(PORTRAIT_SERVICE+path,{redirect:'manual',signal:AbortSignal.timeout(15000),headers:{Authorization:'Bearer '+key}});
- if(response.status!==200)throw unavailable();
- return response;
-}
-
 async function originalPng(photo:QueuePhoto,key:string):Promise<string>{
  const bytes=new Uint8Array(await (await fromQueue('photo?sha256='+photo.sha256,key)).arrayBuffer());
  const digest=new Uint8Array(await crypto.subtle.digest('SHA-256',bytes));
@@ -65,13 +39,6 @@ async function plannedPlayer(db:Database,photo:QueuePhoto):Promise<ReviewPlayer&
  }catch{return {name:row.name,traits:[],current:false}}
 }
 
-/** A queue that keeps only its latest photo answers `photo`; one that keeps several answers `photos`. */
-async function readQueue(key:string):Promise<{waiting:boolean;listening:boolean;photos:QueuePhoto[]}>{
- const status=await (await fromQueue('status',key)).json() as {photo?:unknown;photos?:unknown;waiting?:unknown;listening?:unknown};
- const found=Array.isArray(status.photos)?status.photos:status.photo?[status.photo]:[];
- if(found.length>REVIEW_MAX_PHOTOS)throw unavailable();
- return {waiting:status.waiting===true,listening:status.listening===true,photos:found.map(queuePhoto)};
-}
 const summary=(photo:QueuePhoto,name:string|null):WaitingPhoto=>({playerId:photo.player_id,name,receivedAt:photo.received_at,
  width:photo.width,height:photo.height,bytes:photo.bytes,sha256:photo.sha256});
 
