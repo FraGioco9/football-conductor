@@ -171,8 +171,10 @@ test("DEBUG-INFRA-05: Cloudflare publishes only the public contract, not protect
  assert.match(workflow,/verifyPreviewPackage/);
  assert.match(workflow,/actions\/upload-artifact@v4/);
  assert.match(workflow,/actions\/download-artifact@v4/);
- assert.match(builder,/guard\.stagePublicArtifact\(source,join\(output,'assets'\),\{target:'dev-preview'\}\)/);
- assert.doesNotMatch(builder,/guard\.stagePublicArtifact\(source,join\(output,'assets'\)\);/,'Preview staging must name its target');
+ assert.match(builder,/guard\.stagePublicArtifact\(source,join\(output,'assets'\)\);/);
+ // Player photos live in the private archive: staging has no option that lets one through.
+ assert.equal(isAllowlistedPublicPath("assets/players/portraits/6445.webp"),false);
+ assert.ok(!planPublicFiles().some(p=>p.startsWith("assets/players/portraits/")));
  assert.doesNotMatch(workflow,/artifact_contract:|expected_debug_manifest_sha256:|stageProtectedDebugArtifact|assertProtectedDebugArtifact|protected_debug/);
  assert.doesNotMatch(builder,/stageProtectedDebugArtifact|assertProtectedDebugArtifact|__f[ac]_dev__/);
  assert.ok(planProtectedDebugFiles().some(p=>p.startsWith("__fc_dev__/")));
