@@ -444,7 +444,9 @@
    rows.replaceChildren();
    for(const [i,player] of all.slice(draftPage*pageSize,(draftPage+1)*pageSize).entries()){
     const tr=doc.createElement('tr');
-    const values=[draftPage*pageSize+i+1,player.display_name,player.nationality,player.initial_age,player.primary_position,player.preferred_foot,player.height_cm];
+    const foot=player.preferred_foot;
+    const footLabel=['left','right','both'].includes(foot)?text[foot]:'—';
+    const values=[draftPage*pageSize+i+1,player.display_name,player.nationality,player.initial_age,player.primary_position,footLabel,player.height_cm];
     for(const value of values){const td=doc.createElement('td');td.textContent=String(value??'');tr.append(td);}
     rows.append(tr);
    }
