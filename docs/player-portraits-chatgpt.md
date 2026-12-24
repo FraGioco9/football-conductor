@@ -33,10 +33,14 @@ The 261 owner-approved DEV WebPs from #1136 were originally 320 × 362 derivativ
 
 On 2026-12-24 all 266 repository photos were copied to the archive, compared with the originals, and then removed from the repository.
 
+## One waiting photo per player
+
+Admin → Players refuses a new request while a photo of that player waits in Photo Review (`portrait_pending_review`), and a batch continues with the other players. If the waiting photos cannot be read, nothing is requested. Only "Discard and regenerate" in Photo Review may ask again, by naming the exact waiting photo it replaces.
+
 ## Public assets and first paint
 
 - `assets/player-detail.js` constructs the canonical portrait URL only for a loaded, confirmed numeric player ID, **never** for protected Admin draft preview.
-- Photos keep the address `/assets/players/portraits/<id>.webp`, but it is answered by the server from the archive, and only for an approved player. `tools/publication-guard.mjs` refuses any photo file, PNG, QA export or per-player SQL in the public package.
+- Photos keep the address `/assets/players/portraits/<id>.webp`, but it is answered by the server from the archive, and only for an approved player. The hosted DEV package connects the same private archive (`PORTRAITS`); it only reads photos there, because the key needed to request or approve one stays on the owner's PC. `tools/publication-guard.mjs` refuses any photo file, PNG, QA export or per-player SQL in the public package.
 - Image/error handlers keep the portrait and fallback mutually exclusive; layout dimensions remain reserved during loading. The public package is checked against the source files by the publication guard.
 
 ## V4.2 — only supported portrait workflow (rollout staged)

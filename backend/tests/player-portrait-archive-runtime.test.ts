@@ -4,6 +4,7 @@ import {applyD1Migrations} from 'cloudflare:test';
 import {clearTestWorld} from './fixtures/test-world.ts';
 import {seedUnifiedAdminHttp} from './fixtures/unified-admin-http.ts';
 import app from '../src/index.ts';
+import preview from '../src/preview.ts';
 import {ARCHIVE_MAX_BYTES,archivedPlayerIds,isPortraitWebP} from '../src/player-portrait-archive.ts';
 import {buildV43PortraitSnapshotForPlayer} from '../src/player-portrait-v43.mjs';
 import {resolveCatalogueNameOrigins} from '../src/player-portrait-name-origins.mjs';
@@ -155,4 +156,27 @@ it('lists the archived players for the Kit Editor',async()=>{
 it('reads the header of extended photos too',()=>{
  const bytes=webp();bytes.set([...'VP8X'].map(c=>c.charCodeAt(0)),12);bytes[20]=0x10;bytes.set([0xff,2,0,0xff,3,0],24);
  expect(isPortraitWebP(bytes)).toBe(true);bytes[20]=0;expect(isPortraitWebP(bytes)).toBe(false);
+});
+
+it('the hosted DEV site answers the public photo path from the archive, only for approved players',async()=>{
+ await player();
+ await db.prepare("INSERT OR IGNORE INTO account_environment_pool(id,pool,initialized_at) VALUES(1,'dev-preview',?)").bind(now).run();
+ const app='https://app.preview.footballconductor.com',site='https://preview.footballconductor.com';
+ const assets=vi.fn(async()=>new Response(null,{status:404}));
+ const hosted={...(env as any),PLAYER_MODE:'preview',PLAYER_ORIGIN:app,PLAYER_TRUSTED_SOURCE:'cloudflare',ASSETS:{fetch:assets}};
+ const visit=(url:string,init:RequestInit={})=>preview.fetch(new Request(url,init),hosted as any);
+ await archive.put(asset,webp());
+ expect((await visit(app+'/'+asset)).status).toBe(404);
+ await db.prepare("UPDATE player_portrait_profiles SET status='approved',asset_key=? WHERE player_id=7").bind(asset).run();
+ const photo=await visit(app+'/'+asset);
+ expect([photo.status,photo.headers.get('Content-Type')]).toEqual([200,'image/webp']);
+ expect(new Uint8Array(await photo.arrayBuffer())).toEqual(webp());
+ const head=await visit(app+'/'+asset,{method:'HEAD'});
+ expect([head.status,(await head.arrayBuffer()).byteLength]).toEqual([200,0]);
+ expect((await visit(app+'/'+asset,{headers:{'If-None-Match':photo.headers.get('ETag')!}})).status).toBe(304);
+ expect((await visit(app+'/'+asset,{method:'POST'})).status).toBe(405);
+ expect(assets).not.toHaveBeenCalled();
+ // The public marketing host never reads player data.
+ expect((await visit(site+'/'+asset)).status).toBe(404);
+ expect(assets).toHaveBeenCalledTimes(1);
 });

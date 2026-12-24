@@ -223,6 +223,7 @@ test("PUBLIC-03: no repository-controlled deployment bypasses the artifact gate"
    assert.ok(verify>=0&&token>verify&&release>verify,"Verify package integrity before credentials and release");
    assert.match(publish,/c\.d1_databases\[0\]\.database_id!==db/);
    assert.match(publish,/c\.d1_databases\[0\]\.database_name!=='football-conductor-dev'/);
+   assert.match(publish,/c\.r2_buckets\[0\]\.bucket_name!=='fc-player-portraits-dev'/);
    assert.doesNotMatch(source,/6a6c7803-56d3-4e7f-bd01-752d06a32341|football-architect-dev/);
    assert.match(publish,/c\.assets\?\.run_worker_first!==true/);
    assert.match(publish,/\/api\/dev\/environment \/api\/world \/api\/players \/account\/login \/players/);
