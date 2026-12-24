@@ -3,7 +3,7 @@
 import {planAerialDropFollow,planOpenAerialStance,chooseReceivingDirection,planOpenReceivingStance} from './oriented-first-touch.mjs';
 import {observePendingNativeGroundReception} from './native-ground-lead-pass.mjs';
 import {planNativeDefensiveIntervention,isNativeRecoveryLocked} from './isolated-dribble-touches.mjs';
-import {isNativeAfterControl} from './solo-carry-phases.mjs';
+import {isNativeAfterControl,hasNativeOpenCarrySpace,nearestNativeCarryOpponent} from './solo-carry-phases.mjs';
 import {NATIVE_AERIAL_APPROACH_HEIGHTS,selectNativeCrossProfile,nativeCrossTargetHeight} from './native-fundamental-mask.mjs';
 import {planNativeBodyDrop,planNativeDescendingDeliveryTarget,planNativePermittedAerialContest} from './native-aerial-movement.mjs';
 
@@ -73,7 +73,8 @@ export function observeNativeDeliveryMovement({perception,collective=false,share
    }
    for(const actor of perception.active){
     const drop=!isNativeAfterControl(actor,collectiveControl)||isNativeRecoveryLocked(collectiveControl,actor.id,tick+1)?null:
-     (sharedControl?planAerialDropFollow({player:actor,ball:ballPosition,velocity:realBallVelocity,direction:chooseReceivingDirection({receiver:actor,
+     (sharedControl?planAerialDropFollow({player:actor,ball:ballPosition,velocity:realBallVelocity,
+      openSpace:hasNativeOpenCarrySpace(ballPosition,nearestNativeCarryOpponent(actor,ballPosition,perception.active)),direction:chooseReceivingDirection({receiver:actor,
       opponents:perception.active.filter(p=>p.team!==actor.team),attackPolarity})}):null)??planNativeBodyDrop(actor,ballPosition,realBallVelocity);
     if(drop)nativeDeliveryPlans[actor.id]=Object.freeze({kind:drop.kind,plan:drop});
    }

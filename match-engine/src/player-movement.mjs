@@ -11,7 +11,7 @@ import {advanceSlidingTackle,planSlidingTackle,SLIDE_MAX_SPEED_MPS,SLIDE_ACCEL_M
 // Research LAB only. No Rapier bodies, ball contact, official world or club data.
 import {advanceFreePlayerKinematics,advancePlayerOrientation,advanceContextPlayerOrientation,findActivePlayerBlocker,slideAlongPlayerContact,activePhysicalPair,resolvePlayerDestinationIntent,observeActiveMovementParticipants,selectLiveMovementDestination} from './individual-kinematics.mjs';
 import {runningLabIntent,validateRunningDestinationIntent,resolveRunningKinematicLimits,ordinaryOffBallRunningIntensity,referenceRunningCapacity,historicalRunningCapacity,createPlayerDutyKinematicResolver} from './running-capacity.mjs';
-import {validateCarryMovementIntent,resolveNativeCarryIntentActor,resolveDirectionalCarryRequest,advanceSoloCarryPhase,SOLO_CARRY_PHASES,planNativeOpenCarryMotion,nativeReferenceCarryKinematics,nearestNativeCarryOpponent,nativeLooseBallCarryIntent,nativeLooseCarryContinuation,planExplicitCarryLooseApproach,planNativeLooseBallFollow,nativeCarryMotionHasPriority,selectNativeOpenCarryPhase,previousNativeCarryPhase} from './solo-carry-phases.mjs';
+import {isNativeFirstPushOpen,validateCarryMovementIntent,resolveNativeCarryIntentActor,resolveDirectionalCarryRequest,advanceSoloCarryPhase,SOLO_CARRY_PHASES,planNativeOpenCarryMotion,nativeReferenceCarryKinematics,nearestNativeCarryOpponent,nativeLooseBallCarryIntent,nativeLooseCarryContinuation,planExplicitCarryLooseApproach,planNativeLooseBallFollow,nativeCarryMotionHasPriority,selectNativeOpenCarryPhase,previousNativeCarryPhase} from './solo-carry-phases.mjs';
 import {NATIVE_WITNESSED_CARRY_SPEED_MPS} from './native-open-carry-cycle.mjs';
 import {nativeCarryActionWitnessTick} from './native-carry-contact-events.mjs';
 import {proposeNativeSoleBrakeEntry,advanceNativeSoleBrakeTrial} from './native-sole-brake-policy.mjs';
@@ -2358,6 +2358,7 @@ export function createPlayerMovement(options={},sessionBinding=undefined,evidenc
    const activePlayers=players.filter(q=>smallActive.has(q.id));
    const opponent=nearestNativeCarryOpponent(p,ball,activePlayers);
    const motion=planNativeOpenCarryMotion({player:p,ball,tick,velocity:realBallVelocity,opponent,attackPolarity,runWithPassingBall:modernBehavior,
+    afterControl:modernBehavior&&isNativeFirstPushOpen(p,collectiveControl),
     previousPhase:previousNativeCarryPhase(lastSmallSidedMovementDecisions,p.id,tick),
     previousCycle,
     witnessTick:collectiveControl?.playerId===p.id?collectiveControl.sourceTick:null,

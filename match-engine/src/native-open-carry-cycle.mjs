@@ -35,6 +35,7 @@ const FREE_BOOT=Object.freeze({yieldClearanceM:.15,guardM:.40,legReachM:.60,step
 
 // Side clearance and extra speed of a ball that is already running ahead (m, m/s).
 const PASSING_BALL=Object.freeze({clearM:.26,fasterMps:1});
+const STALLED_CARRY=Object.freeze({ticks:60,easeMps:.8});
 export function planOpenCarryCycle({phase,configuration,player,ball,velocity,unit,previous=null,witnessTick=null,opposedRecovery=false,directionalReleaseHeading=null,directed=null,tick=null,opposed=false,runWithPassingBall=false}={}){
  const profile=carryGeometry(phase,opposed);
  if(!CARRY_STYLES.has(phase)||![configuration?.maxSpeedMps,configuration?.brakingMps2,player?.x,player?.y,player?.vx,player?.vy,ball?.x,ball?.y,velocity?.x,velocity?.y,unit?.x,unit?.y].every(Number.isFinite)||configuration.brakingMps2<=0||
@@ -113,6 +114,11 @@ export function planOpenCarryCycle({phase,configuration,player,ball,velocity,uni
   const closingRoom=Math.max(0,ahead-.30);
   const safeForward=Math.max(0,forward)+Math.sqrt(2*configuration.brakingMps2*closingRoom);
   requestedSpeed=Math.min(requestedSpeed,safeForward);
+  // Running level with a ball under the body leaves no room for the boot:
+  // after a long spell without a touch, ease off until it is in front again.
+  const since=witnessed??prior?.witnessTick??null;
+  if(ahead<.30&&Number.isSafeInteger(tick)&&since!==null&&tick-since>STALLED_CARRY.ticks)
+   requestedSpeed=Math.min(requestedSpeed,Math.max(0,forward-STALLED_CARRY.easeMps));
  }
  if(!ballAhead&&ahead<.08)requestedSpeed=Math.min(pace,Math.sqrt(2*configuration.brakingMps2*gap));
  // The canonical free mover uses a stopping-distance law. Supply a

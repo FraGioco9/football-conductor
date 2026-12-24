@@ -100,11 +100,15 @@ export function planOpenAerialStance({drop,ballVelocity,direction}){
  }
  return Object.freeze({x:drop.x+away.x*OPEN_AERIAL_STANCE_M,y:drop.y+away.y*OPEN_AERIAL_STANCE_M});
 }
-// After an aerial control that already sends the ball the wanted way, let it
-// drop: stay clear while it passes beside the body, then follow behind it.
-// Movement only; a ball going anywhere else keeps the ordinary approach.
-const DROP_FOLLOW_GAP_M=0.50,DROP_PASSED_M=0,DROP_MIN_SPEED_MPS=0.2,DROP_LOW_M=0.30;
-export function planAerialDropFollow({player,ball,velocity,direction}){
+// After an aerial control, stay clear while the ball passes beside the body,
+// then run behind its drop so the first push can come on the low bounces.
+// With open space the run follows the ball's own travel, instead of circling
+// round it; near an opponent only a ball already going the wanted way counts.
+// Movement only: the push itself still needs a real shoe contact.
+const DROP_PASSED_M=0,DROP_MIN_SPEED_MPS=0.2,DROP_LOW_M=0.45;
+const DROP_LEAD_S=0.30,DROP_FOLLOW_GAP_M=0.59,DROP_HIGH_GAP_M=0.50;
+export function planAerialDropFollow({player,ball,velocity,direction:wanted,openSpace=false}){
+ const direction=openSpace&&Math.hypot(velocity.x,velocity.y)>DROP_MIN_SPEED_MPS?Object.freeze(unit(velocity.x,velocity.y)):wanted;
  const airborne=ball.z>0.20||ball.z>0.12&&Math.abs(velocity.z)>0.4;
  if(!airborne||ball.z>1.60||velocity.x*direction.x+velocity.y*direction.y<DROP_MIN_SPEED_MPS)return null;
  const dx=ball.x-player.x,dy=ball.y-player.y;
@@ -113,8 +117,10 @@ export function planAerialDropFollow({player,ball,velocity,direction}){
  // Low and already in front: the ordinary carry takes over.
  const beside=Math.abs(dx*direction.y-dy*direction.x);
  if(ball.z<DROP_LOW_M&&ahead>0.25&&beside<0.30)return null;
+ // Stay further back while the ball is still at leg height.
+ const gap=DROP_FOLLOW_GAP_M+DROP_HIGH_GAP_M*Math.min(1,Math.max(0,(ball.z-.3)/.5));
  const target=ahead<DROP_PASSED_M?{x:player.x,y:player.y}:
-  {x:ball.x-direction.x*DROP_FOLLOW_GAP_M,y:ball.y-direction.y*DROP_FOLLOW_GAP_M};
+  {x:ball.x+velocity.x*DROP_LEAD_S-direction.x*gap,y:ball.y+velocity.y*DROP_LEAD_S-direction.y*gap};
  return Object.freeze({kind:'aerial-approach',target:Object.freeze(target),facingDirection:direction,
   dropFollow:true,decisionOnly:true,officialPossession:false});
 }

@@ -54,6 +54,8 @@ export const observeDuelBallControl=observeNativeBallControl;
 // A release, conflicting contact or witnessed successful physical challenge
 // invalidates the witness, never assigns it to another player.
 const nativeControlObserverBindings=new WeakMap();
+// Same limits as the ordinary ground carry: above them it cannot start yet.
+const ballStillBouncing=ball=>ball.position.z>.23||Math.abs(ball.velocity.z)>.8;
 export function createNativeBallControlObserver(activeIds,outfieldIds,allowedFundamentals=null,{commonRecovery=false}={}){
  if(typeof commonRecovery!=='boolean')throw new TypeError('Native recovery evidence policy required');
  const mask=createNativeFundamentalMask(allowedFundamentals);
@@ -186,13 +188,16 @@ export function createNativeBallControlObserver(activeIds,outfieldIds,allowedFun
   if(keeperDistribution){witness=null;delivery=keeperDistribution.kind==='pass'?Object.freeze({tick,playerId:keeperDistribution.keeperId,team:keeperDistribution.team,kind:'pass',recipientId:keeperDistribution.recipientId,source:'native-keeper-grip-release'}):null;}
   // Remember who has just received the ball for real: an applied aerial
   // control or an authenticated ground reception. It ends once ordinary
-  // Carry starts, anybody else or an unidentified surface touches the ball
+  // Carry starts (a push on a ball that still bounces is not yet one),
+  // anybody else or an unidentified surface touches the ball
   // (the receiver's own leg does not count), the ball is played away, or a
   // challenge, keeper or restart takes over. Evidence only, not possession.
   if(lastReception&&(otherSurfaceContact&&!touching.length||delivery||keeperHold||keeperDistribution||physicalChallengeReleased===true||shoulderReleased||
-     real&&action.action!=='aerial-control'||
+     real&&action.action!=='aerial-control'&&!(action.action==='carry'&&ballStillBouncing(ball))||
      [...started,...touching,...headStarts,...headActive,...aerialControlStarts,...aerialControlActive].some(id=>id!==lastReception.playerId)))lastReception=null;
   if(received!==null&&lastReception?.playerId!==received)lastReception=Object.freeze({playerId:received,tick});
+  // The one early push is spent: until the ball settles it is only followed.
+  if(lastReception&&!lastReception.pushed&&real&&action.action==='carry')lastReception=Object.freeze({...lastReception,pushed:true});
   const control=observeNativeBallControl({players:participants,ball,carryWitness:witness,tick,activePlayers:players.filter(p=>activeIds.includes(p.id)),attackPolarity});
   if(control.kind==='loose')witness=null;
   latest=Object.freeze({tick,...control,delivery,getUpUntil:Object.freeze({...getUpUntil}),shoulderByPlayer:Object.freeze({...shoulderByPlayer}),lastInterventions:Object.freeze({...lastInterventions}),lastBlock,blockCount,keeperHold,keeperDistribution,lastReception});
