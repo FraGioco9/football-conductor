@@ -18,11 +18,19 @@ An explicit owner instruction in chat to merge a specific PR authorizes these st
 1. Update the PR body, then mark the PR ready for review. This starts the full pre-merge gate.
 2. Enable **auto-merge (squash)**. GitHub merges only once **CI Result** passes. Never bypass or weaken a check.
 3. If `main` moves ahead, update the PR branch, otherwise the merge stays blocked.
-4. After the merge, update the issue checklist and the roadmap (#681).
+4. After the merge, update the issue checklist and the roadmap (see **Roadmap** below).
 
 - The authorization covers closing the issues the PR lists with `Closes #N` and the automatic deletion of its branch.
 - Fixes needed to pass CI within the same scope are covered. If the scope changes, disable auto-merge and ask again.
 - It never covers deploys, publication or remote D1 migrations: those need a separate approval.
+
+## Roadmap
+
+[Issue #681](https://github.com/FraGioco9/football-conductor/issues/681) is the only roadmap. It lists issues by priority, one line each; details stay in the issues.
+
+- **When an issue listed there is resolved, update the roadmap right away:** tick it, move it to **Done** if it is a main milestone (otherwise remove the line), remove "after #N" notes that no longer apply, and refresh the date.
+- Do not list single PRs. Use GitHub checklists (`- [ ]` / `- [x]`), no tables for status.
+- Adding items or changing priorities (**Now**, **Next**) needs the owner's approval. **Now** holds three items at most.
 
 ## Hard stops — owner approval required
 

@@ -51,9 +51,8 @@ node tools/ci-discovery.mjs                    # CI discovery
 4. **Plan first.** Always propose a plan and wait for approval before implementing.
 5. **Language:** GitHub (commits, PRs, code comments) in English. Chat in Italian.
 6. **Keep it simple.** The owner is not a developer — summaries over technical deep-dives, always show the next step.
-7. **Roadmap:** track progress against [Roadmap issue #681](https://github.com/FraGioco9/football-conductor/issues/681). Check off items on each merged PR. Always use GitHub checklists (`- [ ]` / `- [x]`) for roadmaps and progress tracking — no tables for status.
-8. **Economy calibration:** see [issue #1068](https://github.com/FraGioco9/football-conductor/issues/1068) for current parameters and decisions.
-9. **Keep docs current:** when a PR changes a rule or behavior described in `docs/`, update that page in the same PR. One page per topic, listed in `docs/README.md`: edit the existing page instead of adding a new file, and keep progress and status in issues.
+7. **Economy calibration:** see [issue #1068](https://github.com/FraGioco9/football-conductor/issues/1068) for current parameters and decisions.
+8. **Keep docs current:** when a PR changes a rule or behavior described in `docs/`, update that page in the same PR. One page per topic, listed in `docs/README.md`: edit the existing page instead of adding a new file, and keep progress and status in issues.
 
 ## Branch naming
 
