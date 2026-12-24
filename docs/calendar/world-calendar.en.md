@@ -186,7 +186,7 @@ the Federation/Sovereign finals and have full localized accessible labels.
 
 **Current presentation contract:** `calendarView` (`season` or `week`) and the bounded `week` query parameter are URL presentation state; the generated bootstrap and runtime resolve the selected day/view. `window.fcWorldCalendar.getSelection()` exposes a frozen copy of `{day, view}`. The API also exposes `getPublicWorld()` and bounded presentation-only `setWeek(1..8)`. It cannot advance simulation time. Retired session selection is ignored; the protected DEV clock has its separate canonical storage contract.
 
-[Historical CAL-IMP-02 selection and persistence evidence](../archive/legacy-brand/docs/calendar/world-calendar.en.md.cal-imp-02-selection.txt). The historical interaction description below is not a new authorization or a claim that every earlier UI detail is current.
+The historical interaction description below is not a new authorization or a claim that every earlier UI detail is current.
 
 Native buttons expose pressed state; the selected day is the single tab stop
 within the days group. Arrows navigate days (Up/Down moves seven days in Season

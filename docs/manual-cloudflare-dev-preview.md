@@ -30,7 +30,7 @@ Shared DEV uses the same backend and D1 only when explicitly selected:
 node tools/dev.mjs --shared https://app.preview.footballconductor.com
 ```
 
-The former Worker and platform endpoints are retired from the current source procedure. [Historical retirement record](archive/legacy-brand/docs/manual-cloudflare-dev-preview.md.retired-worker.txt). Do not infer live provider status from this source document.
+The former Worker and platform endpoints are retired from the current source procedure. Do not infer live provider status from this source document.
 
 ## Canonical repository identity (issue #864)
 
@@ -46,4 +46,4 @@ The public host rejects API requests; safe GET/HEAD app-path redirects use the f
 
 ## Replacement D1 cutover (#864) — historical procedure
 
-**Recorded state (1 Dec 2026):** #864 records the completed switch to the approved replacement D1, with owner QA. The source binding above is the current approved DEV configuration, not independent proof of live provider state. [Archived original cutover procedure and recovery conditions](archive/legacy-brand/docs/manual-cloudflare-dev-preview.md.replacement-d1-cutover.txt). Do not repeat the copy, restore the original database or retire any resource without separate owner approval; #804 remains separate.
+**Recorded state (1 Dec 2026):** #864 records the completed switch to the approved replacement D1, with owner QA. The source binding above is the current approved DEV configuration, not independent proof of live provider state. Do not repeat the copy, restore the original database or retire any resource without separate owner approval; #804 remains separate.

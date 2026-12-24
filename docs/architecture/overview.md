@@ -33,6 +33,6 @@ Filenames such as `calendar-simplified.js`, `sidebar-evolution.js`, `backend/src
 
 ## #357 cleanup and open questions
 
-[PR #403](https://github.com/FraGioco9/football-conductor/pull/403) removed only demonstrably unused bindings/guards and **deleted zero files**. The [KEEP/REMOVE/UNKNOWN ledger](../maintenance/repo-02-candidate-ledger.md) preserves reasons and dynamic import/CLI exceptions. Static graph absence is not proof that a public asset or external script is dead.
+[PR #403](https://github.com/FraGioco9/football-conductor/pull/403) removed only demonstrably unused bindings/guards and **deleted zero files**. Static graph absence is not proof that a public asset or external script is dead.
 
 Default `node tools/dev.mjs` is loopback-only and disables inherited shared-pool values. Shared Dev/Preview requires an independent opt-in to a nonproduction Worker/D1 and is not Production. [DEV](dev-env-01-startup.md), [shared pool](../../backend/docs-shared-nonproduction.md), [Auth](../../backend/docs-auth-security-be-05.md), [CI/QA](../ci/README.md). Live remote infrastructure, physical Safari/VoiceOver and third-party deploy hooks are UNKNOWN until independently checked.

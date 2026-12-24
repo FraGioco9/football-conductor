@@ -12,9 +12,9 @@ Phase D: Admin Reset #788 must be usable BEFORE full shared DEV generation rehea
 
 Owner authorized implementation on 24 Nov 2026. Base main 91d6683. This first slice is inert policy code and tests only; no routes, migration, grants, contract persistence or real postings. Remaining work is in this same PR, not a release candidate.
 
-## Cloudflare / D1 read-only inventory
+## Cloudflare / D1
 
-[Archived exact 24 November 2026 provider inventory](archive/legacy-brand/docs/player-contract-core-777.md.provider-inventory.txt). This is dated historical evidence, not current live state or an operational instruction. See [canonical Cloudflare Preview guide](manual-cloudflare-dev-preview.md). The staged contract proposals in this document remain historical decisions; they do not activate financial, contract or database operations.
+See [canonical Cloudflare Preview guide](manual-cloudflare-dev-preview.md). The staged contract proposals in this document remain historical decisions; they do not activate financial, contract or database operations.
 
 ## Minimal domain storage proposal (not yet migrated)
 Keep player_club_affiliations as current sporting affiliation projection; keep club_license_state/events and generated_players. Propose a mandate interval table (one current interval per player with partial unique index, no fabricated human assignment), signed contract term rows (real signing date, versions, immutable base terms, effective start/end and auditable closure/adjustment), offer revision rows (one actionable revision/thread, parties, recipient and authority versions, expiry, decision status), and only necessary lifecycle event storage. Decide exact FK/reset/retirement/legacy conversion and overlap guards before creating schema. A current affiliation alone is not a signed term. Avoid separate current-contract mirror if an indexed query suffices. Use existing D1 batch guard composition and ledger holds/balances; no independent wallet or transaction table. No signing money movement unless an independently approved domain transaction requires it.

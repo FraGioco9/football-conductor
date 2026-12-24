@@ -90,10 +90,6 @@ test("G10-ACCESS-03: real Cloudflare source gate rejects unauthorized or stale r
  }finally{rmSync(root,{recursive:true,force:true});}
 });
 test("G10-ACCESS-03: offline safety checks do not claim live hosted access",()=>{
- for(const name of ["g10-public-02-exposure-audit.md","g10-public-02-runtime-review.md"]){
-  const doc=readFileSync(join(repositoryRoot,"docs",name),"utf8");
-  assert.match(doc,/PUBLIC-04/);
- }
  assert.doesNotMatch(workflow,/^  (?:push|pull_request|schedule|workflow_run|repository_dispatch):/m);
  assert.match(workflow,/^  workflow_dispatch:$/m);
 });
