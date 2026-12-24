@@ -17,19 +17,6 @@ export const FAMILY_V42_CANONICAL_SEED_VERSION=portraitDomain(2,'v42');
 const FIELDS=['schema_version','prompt_version','player_id','nationality','secondary_nationality',
  'name_origins','family_background','appearance_traits','appearance_fingerprint','body_profile',
  'body_variation'].sort();
-/** #1159 one-time renumbering: new permanent ID -> ID the approved V4.2 face was derived from.
- * Closed list: a snapshot may name only its own registered anchor, never another identity. */
-export const RELOCATED_V42_PORTRAIT_ANCHORS=Object.freeze({
- 1:5906,2:5926,3:5967,4:5987,5:6010,6:6037,7:6054,8:6071,9:6101,10:6119,11:6155,12:6186,13:6209,14:6227,15:6247,16:6283,17:6317,18:6329,19:6344,20:6390,21:6408,22:6439
-});
-const ANCHOR_FIELD='identity_anchor_player_id';
-function portraitIdentityAnchor(s){
- if(!Object.hasOwn(s,ANCHOR_FIELD))return s.player_id;
- if(!Object.hasOwn(RELOCATED_V42_PORTRAIT_ANCHORS,s.player_id)||
-    s[ANCHOR_FIELD]!==RELOCATED_V42_PORTRAIT_ANCHORS[s.player_id])
-  throw new TypeError('invalid_v42_portrait_anchor');
- return s[ANCHOR_FIELD];
-}
 const SOURCES=['primary','secondary','unknown'];
 
 // Illustrative, broad casting priors. Not census data, ethnicity probabilities
@@ -169,9 +156,7 @@ export async function renderFamilyV42PortraitPromptFromSnapshot(s){
   throw new TypeError('invalid_v42_portrait_version');
  if(!s||typeof s!=='object'||Array.isArray(s))throw new TypeError('invalid_v42_portrait_snapshot');
  const version=snapshotIdentityVersion(s);
- const identity=portraitIdentityAnchor(s);
- const fields=identity===s.player_id?FIELDS:[...FIELDS,ANCHOR_FIELD];
- if(Object.keys(s).sort().join(',')!==portraitSnapshotFields(fields,version)||
+ if(Object.keys(s).sort().join(',')!==portraitSnapshotFields(FIELDS,version)||
     !Number.isSafeInteger(s.player_id)||s.player_id<1||
     !Object.hasOwn(COUNTRY_NAMES,s.nationality)||
     (s.secondary_nationality!==null&&
@@ -180,8 +165,8 @@ export async function renderFamilyV42PortraitPromptFromSnapshot(s){
     !V4_BODY_ARCHETYPES.includes(s.body_profile))
   throw new TypeError('invalid_v42_portrait_snapshot');
  const source=validatedOrigins(s.name_origins,Boolean(s.secondary_nationality));
- const face=await canonicalFace(identity,s.nationality,s.secondary_nationality,source,version);
- const expectedVariation=await v41VariationForBody(identity,s.body_profile,version);
+ const face=await canonicalFace(s.player_id,s.nationality,s.secondary_nationality,source,version);
+ const expectedVariation=await v41VariationForBody(s.player_id,s.body_profile,version);
  if(s.family_background!==face.family_background||
     s.appearance_fingerprint!==face.appearance_fingerprint||
     JSON.stringify(s.appearance_traits)!==JSON.stringify(face.appearance_traits)||

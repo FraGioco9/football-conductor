@@ -4,7 +4,8 @@ import {readFile} from 'node:fs/promises';
 import {buildPortraitSnapshotForPlayer,renderPortraitPromptFromSnapshot,buildV4PortraitSnapshotForPlayer,renderV4PortraitPromptFromSnapshot} from '../backend/src/player-portrait-core.mjs';
 import {buildDiverseV4PortraitSnapshotForPlayer,renderDiverseV4PortraitPromptFromSnapshot} from '../backend/src/player-portrait-diversity-v41.mjs';
 import {approvedDevPortraitSha256} from '../tools/approved-dev-portraits.mjs';
-import {RELOCATED_V42_PORTRAIT_ANCHORS,buildFamilyV42PortraitSnapshotForPlayer,renderFamilyV42PortraitPromptFromSnapshot,
+import {RELOCATED_V42_PORTRAIT_ANCHORS,renderFamilyV42PortraitPromptFromSnapshot as renderRelocated} from '../backend/src/player-portrait-relocated-v42.mjs';
+import {buildFamilyV42PortraitSnapshotForPlayer,renderFamilyV42PortraitPromptFromSnapshot,
  FAMILY_V42_SCHEMA_VERSION,FAMILY_V42_PROMPT_VERSION} from '../backend/src/player-portrait-family-v42.mjs';
 import {resolveCatalogueNameOrigins} from '../backend/src/player-portrait-name-origins.mjs';
 import {buildChatGptFamilyV42PortraitExecutionFromSnapshot} from '../backend/src/player-portrait-chatgpt.mjs';
@@ -195,13 +196,14 @@ test('#1159 relocated V4.2 identities keep their original face, anchor and exact
   for(const version of [1,2]){
    const original=await buildFamilyV42PortraitSnapshotForPlayer(specimen(anchor),version);
    const moved={...original,player_id:id,identity_anchor_player_id:anchor};
-   assert.equal(await renderFamilyV42PortraitPromptFromSnapshot(moved),
+   assert.equal(await renderRelocated(moved),
     await renderFamilyV42PortraitPromptFromSnapshot(original));
-   await assert.rejects(()=>renderFamilyV42PortraitPromptFromSnapshot({...original,player_id:id}),
+   assert.equal(await renderRelocated(original),await renderFamilyV42PortraitPromptFromSnapshot(original));
+   await assert.rejects(()=>renderRelocated({...original,player_id:id}),
     /noncanonical_v42_portrait_snapshot/,'an unanchored move stays rejected');
-   await assert.rejects(()=>renderFamilyV42PortraitPromptFromSnapshot({...moved,identity_anchor_player_id:anchor+1}),
+   await assert.rejects(()=>renderRelocated({...moved,identity_anchor_player_id:anchor+1}),
     /invalid_v42_portrait_anchor/);
-   await assert.rejects(()=>renderFamilyV42PortraitPromptFromSnapshot({...original,identity_anchor_player_id:anchor}),
+   await assert.rejects(()=>renderRelocated({...original,identity_anchor_player_id:anchor}),
     /invalid_v42_portrait_anchor/,'no other identity may carry an anchor');
   }
  }
