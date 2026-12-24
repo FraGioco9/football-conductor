@@ -16,7 +16,7 @@ A club offers a player in his last contract season when it expects not to be abl
 
 ## Comparison
 
-Means over seasons 11–50 and the four seeds, unless stated. "B" is the trial distribution `B-overlap`, not the baseline prize curve B.
+Means over seasons 11–50 and the four seeds, unless stated. "B" is the distribution `B-overlap` (in the baseline since 24 Dec 2026), not the earlier prize curve B.
 
 | | Baseline | B | B + early sales |
 |---|---:|---:|---:|

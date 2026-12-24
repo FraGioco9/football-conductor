@@ -1,6 +1,6 @@
 # ECOV2 Phase B — prudent wages
 
-Diagnostic evidence for Phase C: not certification, not parameter approval. The rule has been part of the baseline since the owner decision of 24 Dec 2026 (`70fd55f`); `prudentWages:false` turns it off. The prize distribution used here is not.
+Diagnostic evidence for Phase C: not certification, not parameter approval. The rule has been part of the baseline since the owner decision of 24 Dec 2026 (`70fd55f`); `prudentWages:false` turns it off. The prize distribution used here, `B-overlap`, joined the baseline the same day, so the right-hand column below is the current baseline.
 
 **Result: fewer clubs in debt on all four seeds, with the same squad quality. The cost is more idle cash, almost all in D1.**
 
@@ -20,7 +20,7 @@ Above 18 players a club commits to wages only up to the prizes it expects; cash 
 
 ## Comparison
 
-Means over seasons 11–50 and the four seeds, unless stated. "B" is the trial distribution `B-overlap`, not the baseline prize curve B.
+Means over seasons 11–50 and the four seeds, unless stated. "B" is the distribution `B-overlap`, not the earlier prize curve B.
 
 | | B | B + prudent wages |
 |---|---:|---:|
@@ -51,5 +51,5 @@ By seed (52841542, 3943702941, 1268400334, 1100082976):
 
 ## Limits
 
-- The rule was tried only on `B-overlap`, not on the baseline prizes. The baseline had 11.7 clubs in debt and 48.8M of debt, but with the old rounding, so the two are not directly comparable.
+- The rule was tried only on `B-overlap`, not on the earlier prize curve B. The earlier baseline had 11.7 clubs in debt and 48.8M of debt, but with the old rounding, so the two are not directly comparable.
 - One definition of the minimum (18 players) was tried.

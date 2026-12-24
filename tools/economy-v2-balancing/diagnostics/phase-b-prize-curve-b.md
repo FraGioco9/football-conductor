@@ -517,9 +517,11 @@ seas|players|retire|intake|upgr|meanSuit|wages|paid|academy|totCash|totDebt|inso
 50 | 5731 | 285 | 284 | 48 | 73.346 | 4.602 | 4.518 | 0.530 | 4.167 | 1.751 | 58 | 0.7676
 ```
 
-## Trial: overlapping domestic prizes (`B-overlap`), fifty seasons (23 Dec 2026)
+## Overlapping domestic prizes (`B-overlap`), fifty-season trial (23 Dec 2026)
 
-**Trial only, off by default, not part of the baseline.** The owner asked to explore a smaller gap between the last D1 place and the first D2 place, or an overlap, and chose this split for the trial. The pools stay at 500M and 50M per nation; cups and total issuance (4.88bn) do not change.
+**Update, 24 Dec 2026: this split is now the baseline by owner decision, together with prudent wages** (`phase-b-prudent-wages.md` holds that combination's results). In the text below "baseline" means the one at the time of the trial, curve B; `prizes:'B'` still selects it.
+
+The owner asked to explore a smaller gap between the last D1 place and the first D2 place, or an overlap, and chose this split for the trial. The pools stay at 500M and 50M per nation; cups and total issuance (4.88bn) do not change.
 
 | Per nation (M) | Participation | Points | Placement | Exponent |
 |---|---:|---:|---:|---:|

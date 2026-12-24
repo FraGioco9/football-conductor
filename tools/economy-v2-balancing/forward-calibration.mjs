@@ -117,7 +117,8 @@ export function scaleStreamD1(stream){
  return out;
 }
 
-// ---- prize curve B: calibration BASELINE split (owner decision, 22 Dec 2026) ----
+// ---- prize curve B: calibration baseline split from 22 to 24 Dec 2026 (prizes:'B', kept
+// for comparison); its cups are still the baseline ones ----
 // Final parameter approval stays in Phase C; C1 config.js is untouched. Same pools as
 // the former C1-shaped split (prizes:'C1-split', kept for comparison), but steeper. D1 500M = 100M participation + 125M
 // points + 275M placement with exponent 4. Cups: `band` is the amount for the round
@@ -132,7 +133,7 @@ export const PRIZES_B=Object.freeze({
   'int-2':{match:300_000n,band:[25_000_000n,14_800_000n,9_700_000n,5_800_000n,2_500_000n,500_000n]},
  },
 });
-// Trial curve (off by default): same pools and cups as B, but the last D1 places and the
+// Calibration BASELINE split (prizes:'B-overlap', owner decision, 24 Dec 2026): same pools and cups as B, but the last D1 places and the
 // first D2 places overlap. D1 500M = 55M participation + 125M points + 320M placement
 // (exponent 4); D2 50M = 12M + 10M + 28M (exponent 3, as in C1).
 export const PRIZES_OVERLAP=Object.freeze({
@@ -436,8 +437,8 @@ async function emergencyIntake(state,rosters,floor,seed,prizes,paid,fieldEleven,
  return {signings,academy,spend,eleven,elevenWages,short:short.filter(b=>b.roster.length<floor).length,shortWhy};
 }
 
-// ---- transfer market: calibration BASELINE (owner decision, 22 Dec 2026; needs prize
-// curve B). Final parameter approval stays in Phase C ----
+// ---- transfer market: calibration BASELINE (owner decision, 22 Dec 2026; needs a
+// prize curve measured in SLOPES). Final parameter approval stays in Phase C ----
 // Runs once a season after retirements and before Academy intake.
 // Price: every sale closes inside the low-high range of the shared calculator
 // (economy-v2-standalone/player-price.js: suitability, age, extra roles). MARKET_SLOPE,
@@ -538,7 +539,7 @@ export const MARKET_SLOPE=Object.freeze({
  1:{from:-12,step:3,m:[1.01,2.03,3.45,6.76,11.57,22.65,27.34,26.51]},
  2:{from:-21,step:3,m:[.14,.20,.32,.91,1.89,2.85,4.37,6.42]},
 });
-// Same measurement on the trial curve PRIZES_OVERLAP.
+// Same measurement on the baseline split PRIZES_OVERLAP.
 export const MARKET_SLOPE_OVERLAP=Object.freeze({
  1:{from:-12,step:3,m:[1.20,1.96,3.06,6.86,12.73,25.30,30.24,28.79]},
  2:{from:-21,step:3,m:[.12,.22,.40,1.13,2.00,2.67,4.23,7.10]},
@@ -895,12 +896,13 @@ function newPlayerFromCanonical(raw,club,numericId,tier){
 }
 
 // ---- top-level: run N seasons over a loaded S0 state, return per-season metrics ----
-// The defaults are the calibration baseline: prize curve B, the transfer market priced
+// The defaults are the calibration baseline: prize curve 'B-overlap', the transfer market priced
 // with the shared calculator, forced sales for clubs in debt, the C1 contract rules,
 // replacement sales, contract exits, the roster floor of 18, prizes expected in the current
 // division, payable renewals, the eleven-player rule, the Academy department choice,
 // squad planning, spread reserves and prudent wages.
-// Comparison arms: allowUpgrades:false (R4 upgrade rule off), prudentUpgrades:true
+// Comparison arms: prizes:'B' (the baseline before the overlapping divisions, 24 Dec 2026;
+// earlier baselines below need it too), allowUpgrades:false (R4 upgrade rule off), prudentUpgrades:true
 // (three-season cover for upgrades), forcedSales:false (free market; also turns replacement
 // sales and contract exits off), prudentWages:false (the baseline before that rule; the
 // earlier baselines below need it off too), squadPlanning:false with spreadReserves:false
@@ -913,8 +915,8 @@ function newPlayerFromCanonical(raw,club,numericId,tier){
 // under test, see parachutes), earlySales:true (rule under test, see transferMarket),
 // transfers:false (static market, which turns all of these off) and prizes:'C1-split'
 // (former C1-shaped split of the same pools; static market, because transfer prices are
-// measured on curve B and on the trial curve 'B-overlap', see PRIZES_OVERLAP).
-export async function runForward(state0,seasons,{onSeason,allowUpgrades=true,prudentUpgrades=false,prizes='B',transfers=prizes in SLOPES,forcedSales=transfers,replacementSales=forcedSales,fixedContracts=transfers,contractExits=forcedSales&&fixedContracts,rosterFloor=fixedContracts?18:0,currentPrizes=fixedContracts,parachute=false,payableRenewals=fixedContracts,fieldEleven=rosterFloor>0,academyRoles=payableRenewals,squadPlanning=academyRoles,spreadReserves=payableRenewals,earlySales=false,prudentWages=payableRenewals&&rosterFloor>0}={}){
+// measured on curves 'B' and 'B-overlap' only, see PRIZES_OVERLAP).
+export async function runForward(state0,seasons,{onSeason,allowUpgrades=true,prudentUpgrades=false,prizes='B-overlap',transfers=prizes in SLOPES,forcedSales=transfers,replacementSales=forcedSales,fixedContracts=transfers,contractExits=forcedSales&&fixedContracts,rosterFloor=fixedContracts?18:0,currentPrizes=fixedContracts,parachute=false,payableRenewals=fixedContracts,fieldEleven=rosterFloor>0,academyRoles=payableRenewals,squadPlanning=academyRoles,spreadReserves=payableRenewals,earlySales=false,prudentWages=payableRenewals&&rosterFloor>0}={}){
  if(prudentWages&&!(payableRenewals&&rosterFloor))throw Error('prudent wages need payable renewals and the roster floor');
  if(earlySales&&!(payableRenewals&&replacementSales))throw Error('early sales need payable renewals and replacement sales');
  if(squadPlanning&&!academyRoles)throw Error('squad planning needs the Academy department choice');
