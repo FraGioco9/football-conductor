@@ -755,8 +755,8 @@
   new MutationObserver(update).observe(doc.documentElement,{attributes:true,attributeFilter:['lang']});
   // Recheck permissions before restoring either directory or generator from
   // BFCache. Restore only a new handoff, never one already consumed.
-  win.addEventListener('pagehide',()=>{
-   ++ticket;++operation;++photoBatch;
+  function stopPhotoBatch(){
+   ++photoBatch;
    if(photoPending){
     for(const result of photoResults){
      if(result.state==='photoWait')result.state='photoSkipped';
@@ -764,7 +764,8 @@
     }
     photoPending=false;
    }
-   pending=false;host.hidden=true;host.dataset.adminAccess='pending';root.querySelector('[data-player-replay-choice]')?.close();});
+  }
+  win.addEventListener('pagehide',()=>{++ticket;++operation;stopPhotoBatch();pending=false;host.hidden=true;host.dataset.adminAccess='pending';root.querySelector('[data-player-replay-choice]')?.close();});
   win.addEventListener('pageshow',event=>{if(event.persisted){if(isPlayers)restoreHandoff();permissionCache?.clear();void check();}});
   update();void check();
  }
