@@ -437,6 +437,16 @@
     {
       "source": "/clubs/:country(it|eng|es|de|fr|pt|nl|br)/:club([1-9]|[1-3][0-9]|40)/training",
       "destination": "/clubs/_training/index.html"
+    },
+    {
+      "source": "/assets/players/portraits/:id([1-9][0-9]*).webp",
+      "has": [
+        {
+          "type": "host",
+          "value": "app.preview.footballconductor.com"
+        }
+      ],
+      "destination": "https://app.preview.footballconductor.com/api/players/:id/portrait.webp"
     }
   ],
   "headers": [

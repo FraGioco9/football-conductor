@@ -2,7 +2,8 @@ import {proxyAdminApi} from './dev-admin-api-proxy.mjs';
 import {addDevelopmentToAppHtml,renderMatchEngineLab,labFirstPaintBootstrap,renderKitEditorSidebar,renderPhotoReviewSidebar} from '../match-engine/src/sidebar-shell.mjs';
 import {renderKitsShell} from '../kit-editor/shell.mjs';
 import {renderPhotoReviewShell} from '../photo-review/shell.mjs';
-import {readSharedPublicWorld} from './shared-nonproduction-proxy.mjs';
+import {PORTRAIT_MAX_BYTES} from '../backend/src/api-response-bounds.mjs';
+import {readSharedPublicPortrait,readSharedPublicWorld} from './shared-nonproduction-proxy.mjs';
 import {embedCanonicalDebugDatasetAsync,embedDatabaseDebugDatasetAsync} from './dev-match-dataset-build.mjs';
 import {request as httpRequest} from 'node:http';
 import {createRequire} from 'node:module';
@@ -289,6 +290,22 @@ async function readPublicWorldForFirstPaint(){
   });
  }catch{return null}
 }
+/** A photo approved after the last release is not a file here: only the Worker has it. */
+async function readArchivedPortrait(playerId){
+ const target=process.env.FC_ADMIN_API_TARGET?.replace(/\/$/,'');
+ if(process.env.FC_ADMIN_API_POOL==='dev-preview')return target?readSharedPublicPortrait(target,playerId):null;
+ if(target!=='http://127.0.0.1:8787')return null;
+ return new Promise(resolve=>{
+  const req=httpRequest({hostname:'127.0.0.1',port:8787,path:'/api/players/'+playerId+'/portrait.webp',method:'GET',timeout:15000,
+   headers:{host:'app.localhost:2000'}},res=>{
+   let size=0;const chunks=[];
+   res.on('data',part=>{size+=part.length;if(size>PORTRAIT_MAX_BYTES)req.destroy(Error('portrait too large'));else chunks.push(part);});
+   res.on('end',()=>resolve(res.statusCode===200&&res.complete&&res.headers['content-type']==='image/webp'?Buffer.concat(chunks):null));
+   res.on('error',()=>resolve(null));
+  });
+  req.on('timeout',()=>req.destroy());req.on('error',()=>resolve(null));req.end();
+ });
+}
 // The same fixed local Worker and external host as the protected roster proxy.
 async function readDebugSimulationRoster(){
  if(process.env.FC_ADMIN_API_POOL==='dev-preview'||process.env.FC_ADMIN_API_TARGET?.replace(/\/$/,'')!=='http://127.0.0.1:8787')throw Error('DEV database Worker unavailable');
@@ -453,8 +470,10 @@ export function createPreviewServer({ root = ROOT, subdomains = false, devPrevie
         // SHA-pinned V4.2 DEV allowlist before serving WebP bytes.
         const devPortrait=file.startsWith('assets/players/portraits/')&&
           approvedPortraitPaths(root,{target:'dev-preview'}).has(file);
-        if (!devPortrait&&!isAllowlistedPublicPath(file,root)) return respondMissingDocument(req,res,root,raw,{devPreview,kitPreview,sharedBackend,subdomains,remote:req.socket.remoteAddress});
-        body = await safeFile(root, file);
+        const portraitId=!devPortrait&&/^assets\/players\/portraits\/([1-9]\d{0,8})\.webp$/.exec(file)?.[1];
+        const archived=portraitId?await readArchivedPortrait(portraitId):null;
+        if (!archived&&!devPortrait&&!isAllowlistedPublicPath(file,root)) return respondMissingDocument(req,res,root,raw,{devPreview,kitPreview,sharedBackend,subdomains,remote:req.socket.remoteAddress});
+        body = archived ?? await safeFile(root, file);
         type = TYPES[extname(file)];
         if (!type) return respondMissingDocument(req,res,root,raw,{devPreview,kitPreview,sharedBackend,subdomains,remote:req.socket.remoteAddress});
         // Isolated DEV only: loopback or the existing explicit private LAN opt-in.

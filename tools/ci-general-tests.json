@@ -300,6 +300,7 @@
     "backend/tests/player-password-reset-runtime.test.ts",
     "backend/tests/player-portrait-generations-runtime.test.ts",
     "backend/tests/player-photo-review-runtime.test.ts",
+    "backend/tests/player-portrait-archive-runtime.test.ts",
     "backend/tests/player-portrait-request-runtime.test.ts",
     "backend/tests/player-portrait-runtime.test.ts",
     "backend/tests/player-registration-runtime.test.ts",

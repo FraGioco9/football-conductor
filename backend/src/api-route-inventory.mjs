@@ -159,6 +159,13 @@ export const API_ROUTE_INVENTORY=Object.freeze([
     "query": "none"
   },
   {
+    "path": "/api/players/:id/portrait.webp",
+    "example": "/api/players/42/portrait.webp",
+    "method": "GET",
+    "access": "public",
+    "query": "none"
+  },
+  {
     "path": "/api/players/:id/progression",
     "example": "/api/players/42/progression?view=chart&period=season&season=1",
     "method": "GET",
@@ -741,8 +748,8 @@ export const DEV_ROUTE_EXCEPTIONS=Object.freeze([
   },
   {
     "path": "/api/dev/player-photo",
-    "method": "GET",
-    "policy": "local or verified DEV/Preview bridge; Admin read permission required; never Production or LAN clients"
+    "method": "GET|POST",
+    "policy": "local or verified DEV/Preview bridge; Admin permissions and write CSRF required; never Production or LAN clients"
   },
   {
     "path": "/api/dev/environment",

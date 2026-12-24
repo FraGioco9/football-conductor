@@ -21,6 +21,7 @@ Public GET: anonymous and optionally LAN, credential stripping, default DEV resp
 | GET | `/api/players/:id` | none |
 | GET | `/api/players/:id/stats` | none |
 | GET | `/api/players/:id/contracts` | none |
+| GET | `/api/players/:id/portrait.webp` | none |
 | GET | `/api/players/:id/progression` | view, period, season (conditional) |
 | GET | `/api/players/:id/matches` | season, competition, cursor, limit |
 | GET | `/api/clubs/:clubId/roster` | none |
@@ -116,7 +117,7 @@ Public GET: anonymous and optionally LAN, credential stripping, default DEV resp
 | GET | `/api/dev/environment` | upstream Preview handshake only |
 | GET | `/api/dev/inbox` | explicit local mode only; not a shared Preview browser route |
 | GET / POST | `/api/dev/club-kits` | local Kit Editor or verified DEV/Preview bridge; Admin permissions and write CSRF required; never Production or LAN clients |
-| GET | `/api/dev/player-photo` | local Photo Review or verified DEV/Preview bridge; Admin read permission required; read-only; never Production or LAN clients |
+| GET, POST | `/api/dev/player-photo` | local Photo Review or verified DEV/Preview bridge; Admin permissions and write CSRF required; POST saves one approved photo; never Production or LAN clients |
 | GET / POST | `/api/dev/operator` | special local shared-D1 operator source only; never LAN/shared proxy |
 
 `/api/dev/operator` has its isolated 8 MiB request/response envelope and long timeout. Training in #974 uses GET/POST /api/clubs/:clubId/training, protected account dispatch, 256 KiB DEV request and response caps, no anonymous/LAN forwarding. This is branch integration, not deployment evidence. Root namespace dispatch is not an endpoint. Retired routes have no aliases. The inventory is a starting point for full tracked caller and open PR reconciliation, not proof of exhaustive dynamic pattern coverage or response-size measurements.

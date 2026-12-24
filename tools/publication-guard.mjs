@@ -47,6 +47,8 @@ competitionRouting.headers.push({"source":"/inbox/:path*","headers":[{"key":"Cac
 competitionRouting.redirects.push(...[{"source":"/clubs/:country(it|eng|es|de|fr|pt|nl|br)/:club([1-9]|[1-3][0-9]|40)/training/","destination":"/clubs/:country/:club/training","permanent":true},{"source":"/clubs/:country(it|eng|es|de|fr|pt|nl|br)/:club([1-9]|[1-3][0-9]|40)/training/index.html","destination":"/clubs/:country/:club/training","permanent":true}]);
 competitionRouting.rewrites.push(...[{"source":"/clubs/:country(it|eng|es|de|fr|pt|nl|br)/:club([1-9]|[1-3][0-9]|40)/training","destination":"/clubs/_training/index.html"}]);
 competitionRouting.headers.push(...[{"source":"/clubs/:country(it|eng|es|de|fr|pt|nl|br)/:club([1-9]|[1-3][0-9]|40)/training","headers":[{"key":"Cache-Control","value":"private, no-store, max-age=0"},{"key":"Referrer-Policy","value":"no-referrer"},{"key":"X-Robots-Tag","value":"noindex, nofollow"},{"key":"X-Content-Type-Options","value":"nosniff"}]},{"source":"/clubs/_training/:path*","headers":[{"key":"Cache-Control","value":"private, no-store, max-age=0"},{"key":"Referrer-Policy","value":"no-referrer"},{"key":"X-Robots-Tag","value":"noindex, nofollow"},{"key":"X-Content-Type-Options","value":"nosniff"}]}]);
+// Repository photos are files and win; only a missing one is looked up among the photos approved online, on the DEV site only.
+competitionRouting.rewrites.push({"source":"/assets/players/portraits/:id([1-9][0-9]*).webp","has":[{"type":"host","value":"app.preview.footballconductor.com"}],"destination":"https://app.preview.footballconductor.com/api/players/:id/portrait.webp"});
 
 
 function isAllowedPublicPath(path,sourceRoot,approvedPortraits) {

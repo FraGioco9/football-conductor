@@ -26,6 +26,7 @@ import {readPublicClubRoster,readPublicClubRosterContracts,readDevMatchPlayerSlo
 import {readPublicMatchLineupV1 as readPublicMatch,readPublicMatchStatisticsV1,readPublicMatchEventsV1,readPublishedCompetitionMatchesLineupV1 as readPublishedCompetitionMatches,readPublishedClubFixturesBeforeCalendarLineupV1 as readPublishedClubFixturesBeforeCalendar} from './public-match-read-lineup-v1.ts';
 import {parsePublicPlayerQuery} from './public-players-filters.mjs';
 import {parseMatchDirectoryQuery,parseMatchContextQuery,parsePlayerMatchesQuery} from './public-match-query.mjs';
+import {readPublicPortrait} from './player-portrait-archive.ts';
 import { readWorld, type WorldDatabase } from './world-repository.ts';
 
 export interface Env extends AdminEnv, PlayerEnv, CloudflareDeliveryEnv, LocalInboxEnv {
@@ -254,6 +255,13 @@ export default {
         if(error instanceof ApiError&&error.code==='stale_world')return json(409,{error:{code:'stale_world'}});
         return json(503,{error:{code:'players_unavailable'}});
       }
+    }
+    const portrait=url.pathname.match(/^\/api\/players\/([1-9][0-9]{0,8})\/portrait\.webp$/);
+    if(portrait){
+      const denied=routeMethod(request,'GET','public',false);if(denied)return denied;
+      if(url.search)return json(422,{error:{code:'invalid_public_request'}});
+      try{return await readPublicPortrait(requireDatabase(env.DB),env,Number(portrait[1]),request)}
+      catch{return json(503,{error:{code:'portrait_unavailable'}})}
     }
     const rosterStats=url.pathname.match(/^\/api\/clubs\/((?:IT|ENG|ES|DE|FR|PT|NL|BR)-(?:[1-9]|[1-3][0-9]|40))\/roster\/stats$/);
     if(rosterStats){

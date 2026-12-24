@@ -10,7 +10,7 @@ import {isPublicMatchId,referenceFromPublicMatch} from '../assets/match-referenc
 // ordinary proxy requests short, but do not abandon a committed day at 15 s.
 export const upstreamTimeoutMs=(path,method)=>
  path==='/api/admin/seasons/advance'&&method==='POST'?120000:15000;
-import {protectedResponseLimit} from '../backend/src/api-response-bounds.mjs';
+import {PORTRAIT_MAX_BYTES,protectedResponseLimit} from '../backend/src/api-response-bounds.mjs';
 export {protectedResponseLimit};
 const fail=res=>{res.writeHead(503,{'Content-Type':'application/json','Cache-Control':'no-store'});res.end('{"error":{"code":"environment_unavailable"}}');return true};
 const forbidden=res=>{res.writeHead(403,{'Content-Type':'application/json','Cache-Control':'no-store'});res.end('{"error":{"code":"forbidden"}}');return true};
@@ -66,6 +66,14 @@ export async function readSharedPublicWorld(target,{send=sendSharedHttps,timeout
   if(!env||env.schemaVersion!==1||env.pool!=='dev-preview'||env.origin!==url.origin||env.sharedWorld!==true||env.separateSignIn!==true)return null;
   const response=validResponse(await send(new URL('/api/world',url),{headers:marker,limit:4096,timeoutMs}),4096);
   return response.status===200?JSON.parse(response.body.toString('utf8'))?.world??null:null;
+ }catch{return null}
+}
+/** One approved photo from the public API of the shared DEV world, or null. */
+export async function readSharedPublicPortrait(target,playerId,{send=sendSharedHttps,timeoutMs=5000}={}){
+ try{
+  const response=validResponse(await send(new URL('/api/players/'+playerId+'/portrait.webp',targetOrigin(target)),
+   {headers:{'x-fc-expected-pool':'dev-preview'},limit:PORTRAIT_MAX_BYTES,timeoutMs}),PORTRAIT_MAX_BYTES);
+  return response.status===200&&response.headers['content-type']==='image/webp'?response.body:null;
  }catch{return null}
 }
 /** Read-only preflight used by the opt-in shared DEV launcher: never starts a
