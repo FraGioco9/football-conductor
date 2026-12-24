@@ -12,7 +12,7 @@
 .app-admin-view [data-admin-photo] .photo-picture .admin-licenses-actions{margin-top:var(--fc-space-3)}
 .app-admin-view [data-admin-photo] ul+h2{margin-top:var(--fc-space-4)}
 /* The checkerboard shows what is really transparent. */
-.app-admin-view [data-admin-photo] canvas{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:var(--fc-radius-control);background:repeating-conic-gradient(#c9ced6 0 25%,#fff 0 50%) 0 0/24px 24px}
+.app-admin-view [data-admin-photo] canvas{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:var(--fc-radius-control);background:transparent}
 .app-admin-view [data-admin-photo] ul{margin:0;padding:0;list-style:none;display:grid;gap:8px;font-size:var(--fc-text-control)}
 .app-admin-view [data-admin-photo] .photo-checks li{display:flex;justify-content:space-between;gap:var(--fc-space-3);padding-bottom:8px;border-bottom:1px solid var(--line)}
 .app-admin-view [data-admin-photo] .photo-checks [data-level="note"]>strong::before{content:"! "}
