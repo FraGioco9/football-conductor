@@ -25,7 +25,6 @@ test('Kit Editor opens on the local app host, in the Development group beside Ma
   const result=await get(path);assert.equal(result.status,200,path);
   assert.match(result.headers['cache-control'],/no-store/);assert.match(result.headers['content-security-policy'],/default-src 'none'/);
  }
- assert.equal((await get('/assets/players/portraits/44.webp')).headers['content-type'],'image/webp');
  const {body}=await get('/dev/kit-editor');
  assert.equal(body.split('id="me-nav-development"').length,2);
  assert.match(body,/is-active" href="\/dev\/kit-editor" data-kit-dev-link aria-current="page"/);
@@ -53,7 +52,6 @@ test('Kit Editor is served in shared DEV on loopback only; Match Engine and debu
   const result=await get(path);assert.equal(result.status,200,path);
   assert.match(result.headers['cache-control'],/no-store/);
  }
- assert.equal((await get('/assets/players/portraits/44.webp')).headers['content-type'],'image/webp');
  for(const page of ['/dashboard','/dev/kit-editor','/404.html']){
   const {body}=await get(page);
   assert.match(body,/href="\/dev\/kit-editor" data-kit-dev-link/);

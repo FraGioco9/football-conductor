@@ -1,6 +1,5 @@
 /** Manual "Generate photo" request: hands one player's immutable appearance to the
  * external photo queue. Never retries, never returns the photo or the key. */
-import {approvedDevPortraitSha256} from '../../tools/approved-dev-portraits.mjs';
 import {startPortraitGeneration,finishPortraitGeneration} from './player-portrait-generations.ts';
 import type {Database} from './database.ts';
 import {ApiError} from './errors.ts';
@@ -26,7 +25,7 @@ export async function requestPlayerPortrait(db:Database,env:PortraitRequestEnv,b
  if(!env.PORTRAIT_REQUEST_KEY)throw new ApiError(503,'portrait_request_not_configured');
  const row=await db.prepare('SELECT schema_version,prompt_version,snapshot_json,status,asset_key,generation_started_at_ms FROM player_portrait_profiles WHERE player_id=?').bind(playerId).first<{schema_version:string;prompt_version:string;snapshot_json:string;status:string;asset_key:string|null;generation_started_at_ms:number|null}>();
  if(!row)throw new ApiError(404,'portrait_not_found');
- if(row.status==='approved'||row.asset_key!==null||Object.hasOwn(approvedDevPortraitSha256,String(playerId)))
+ if(row.status==='approved'||row.asset_key!==null)
   throw new ApiError(409,'portrait_already_exists');
  if(row.generation_started_at_ms!==null)throw new ApiError(409,'portrait_in_progress');
  let payload:string;

@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {EventEmitter, once} from 'node:events';
+import {readFileSync} from 'node:fs';
 import {createServer, request} from 'node:http';
 import {localDevPlan, startLocalDev, validateLanAddress, selectDevMode} from '../tools/dev.mjs';
 import {createPreviewServer} from '../tools/dev-standings-preview.mjs';
@@ -92,6 +93,38 @@ test('explicit Safari QA LAN binds only an owned RFC1918 interface and never exp
  assert.ok(start.children.every(child=>child.killed));
 });
 
+test('#1119: the local site reads player photos from the archive through the local Worker',async()=>{
+ const oldTarget=process.env.FC_ADMIN_API_TARGET,oldPool=process.env.FC_ADMIN_API_POOL;
+ const photo=readFileSync(new URL('./fixtures/portrait.webp',import.meta.url)),asked=[];
+ const worker=createServer((req,res)=>{
+  asked.push(req.url);
+  const found=req.url==='/api/players/44/portrait.webp';
+  // 63 answers with something that is not a photo: it must never reach the page.
+  const wrong=req.url==='/api/players/63/portrait.webp';
+  res.writeHead(found||wrong?200:404,{'Content-Type':found?'image/webp':'application/json'});
+  res.end(found?photo:'{}');
+ });
+ let server;
+ try{
+  worker.listen(8787,'127.0.0.1');await once(worker,'listening');
+  process.env.FC_ADMIN_API_TARGET='http://127.0.0.1:8787';process.env.FC_ADMIN_API_POOL='';
+  server=createPreviewServer({subdomains:true,devPreview:true});
+  const port=await listen(server),path=id=>'/assets/players/portraits/'+id+'.webp';
+  const found=await get(port,path(44),'app.localhost:2000');
+  assert.equal(found.status,200);assert.equal(found.headers['content-type'],'image/webp');
+  assert.match(found.body,/^RIFF[\s\S]{4}WEBP/);
+  const head=await get(port,path(44),'app.localhost:2000','HEAD');
+  assert.equal(head.status,200);assert.equal(head.body,'');
+  for(const id of ['64','63','01'])assert.equal((await get(port,path(id),'app.localhost:2000')).status,404,id);
+  assert.deepEqual(asked,['44','44','64','63'].map(id=>'/api/players/'+id+'/portrait.webp'));
+ }finally{
+  if(server)await close(server);
+  await close(worker);
+  if(oldTarget===undefined)delete process.env.FC_ADMIN_API_TARGET;else process.env.FC_ADMIN_API_TARGET=oldTarget;
+  if(oldPool===undefined)delete process.env.FC_ADMIN_API_POOL;else process.env.FC_ADMIN_API_POOL=oldPool;
+ }
+});
+
 test('canonical site/app routing, hard refresh, assets and local API bridge remain isolated',async()=>{
  const oldTarget=process.env.FC_ADMIN_API_TARGET,oldPool=process.env.FC_ADMIN_API_POOL;
  const seen=[];
@@ -123,20 +156,9 @@ test('canonical site/app routing, hard refresh, assets and local API bridge rema
   for(const path of ['/assets/app.js','/assets/app.css','/assets/competition-tabs.js','/competitions/_shared/manifest.json']){
    assert.equal((await get(port,path,'app.localhost:2000')).status,200,path);
   }
-  // #733: localhost must serve the same already-approved DEV V4.2 WebPs.
-  // Publication without a target still rejects them; new/unapproved IDs stay 404.
-  for(const id of [44,63,190]){
-   const path='/assets/players/portraits/'+id+'.webp';
-   const image=await get(port,path,'app.localhost:2000');
-   assert.equal(image.status,200,path);
-   assert.equal(image.headers['content-type'],'image/webp');
-   assert.equal(image.body.slice(0,4),'RIFF',path);
-   assert.equal(image.body.slice(8,12),'WEBP',path);
-  }
-  const portraitHead=await get(port,'/assets/players/portraits/44.webp','app.localhost:2000','HEAD');
-  assert.equal(portraitHead.status,200);assert.equal(portraitHead.body,'');
-  for(const path of ['/assets/players/portraits/64.webp','/assets/players/portraits/01.webp'])
-   assert.equal((await get(port,path,'app.localhost:2000')).status,404,path);
+  // #1119: photos are not files; this Worker is not the photo archive, so every one is missing.
+  for(const id of ['44','64','01'])
+   assert.equal((await get(port,'/assets/players/portraits/'+id+'.webp','app.localhost:2000')).status,404,id);
   const head=await get(port,'/assets/app.css','app.localhost:2000','HEAD');
   assert.equal(head.status,200);assert.equal(head.body,'');
   const legacy=await get(port,'/competitions/it-1?season=1&view=standings','app.localhost:2000');

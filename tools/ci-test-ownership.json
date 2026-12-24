@@ -323,6 +323,7 @@
     "tests/club-fixtures-source.test.mjs": "site-node",
     "tests/club-history-mobile.test.mjs": "site-node",
     "tests/club-history-source.test.mjs": "site-node",
+    "tests/fixtures/portrait.webp": "support",
     "tests/kit-editor-browser.mjs": "support",
     "tests/kit-editor-local.test.mjs": "site-node",
     "tests/club-pages-browser.test.mjs": "site-node",
