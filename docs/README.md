@@ -1,6 +1,6 @@
 # Football Conductor — documentation index
 
-One short, current page per topic. The code, `CLAUDE.md` and `AGENTS.md` win over anything written here.
+One short, current page per topic. The code and `AGENTS.md` win over anything written here.
 
 ## The project
 
