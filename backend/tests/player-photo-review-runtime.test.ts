@@ -14,7 +14,7 @@ const db=(env as any).DB as Database;
 const origin='http://app.localhost:2000',actor='photo-review-admin',email='photo-review@example.invalid',token='d'.repeat(64);
 const key='synthetic-photo-key',now=Math.floor(Date.now()/1000),bytes=new Uint8Array(70000).map((_,i)=>i%251);
 const service={...(env as any),PLAYER_MODE:'local',PLAYER_ORIGIN:origin,PORTRAIT_REQUEST_KEY:key};
-let sha256='';
+let sha256='',csrf='';
 const review=(overrides:Record<string,unknown>={},query='',method='GET',cookie='fc_player_local='+token)=>
  app.fetch(new Request(origin+'/api/dev/player-photo'+query,{method,headers:{...(cookie?{Cookie:cookie}:{}),Origin:origin}}),{...service,...overrides} as any);
 async function player(id=7){
@@ -47,7 +47,7 @@ beforeAll(async()=>{
 beforeEach(async()=>{
  await clearTestWorld(db);
  await db.prepare('INSERT INTO admin_accounts(id,email_normalized,password_verifier,created_at) VALUES(?,?,?,?)').bind(actor,email,'test-no-real-login',now-100).run();
- await seedUnifiedAdminHttp(db,actor,email,now,token);
+ ({csrf}=await seedUnifiedAdminHttp(db,actor,email,now,token));
 });
 afterEach(()=>vi.unstubAllGlobals());
 
@@ -108,4 +108,21 @@ it('needs the key, an administrator, a non-production mode and an exact GET',asy
 });
 it('fits the largest accepted photo in the API response limit',()=>{
  expect(Math.ceil(REVIEW_PHOTO_MAX_BYTES/3)*4+65536).toBeLessThanOrEqual(protectedResponseLimit('/api/dev/player-photo?sha256='+'a'.repeat(64),false));
+});
+
+it('discards only the selected preview without starting generation or approving it',async()=>{
+ const body={action:'discard',playerId:7,sha256};
+ const discard=(payload=body,secret=csrf)=>app.fetch(new Request(origin+'/api/dev/player-photo',{method:'POST',
+  headers:{Cookie:'fc_player_local='+token,Origin:origin,'Content-Type':'application/json','X-CSRF-Token':secret},
+  body:JSON.stringify(payload)}),service);
+ const mock=queue([received(),received({player_id:8,sha256:'b'.repeat(64)})]);
+ expect((await discard(body,'invalid')).status).toBe(403);
+ expect((await discard({...body,sha256:'wrong'})).status).toBe(400);
+ expect(mock).not.toHaveBeenCalled();
+ expect((await discard({...body,playerId:8})).status).toBe(404);
+ expect((await discard()).status).toBe(200);
+ expect(mock.mock.calls.map(call=>String(call[0]).split('/').pop())).toEqual(['status','status','discard']);
+ expect(JSON.parse((mock.mock.calls.at(-1) as unknown as [string,RequestInit])[1].body as string)).toEqual({sha256});
+ mock.mockResolvedValueOnce(Response.json({photos:[received()]})).mockResolvedValueOnce(new Response(null,{status:503}));
+ expect((await discard()).status).toBe(503);
 });

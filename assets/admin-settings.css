@@ -303,3 +303,7 @@ html[data-theme="light"] .app-admin-view .admin-contracts-table thead th{backgro
 /* Settled empty and failed lists: visible copy, not an indefinite skeleton. */
 .app-admin-view .admin-contracts-table .admin-contracts-empty-row td{height:36px}
 .app-admin-view .admin-contracts-table .admin-contracts-empty-row .admin-contracts-empty-message{text-align:start;color:var(--muted);font-size:13px;white-space:normal}
+
+.app-admin-view [data-admin-player-photo-form] .admin-players-field{grid-column:1/-1}
+.app-admin-view [data-admin-player-photo-feedback]{white-space:pre-line}
+.app-admin-view [data-players-dropdown="photos"] [role="option"][aria-selected="true"]::before{content:"✓";margin-right:8px}

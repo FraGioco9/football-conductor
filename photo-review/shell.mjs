@@ -18,7 +18,7 @@ export const renderPhotoReviewShell = html => renderLocalAdminShell(html, {
             </div>
             <div class="photo-layout">
               <section class="app-panel photo-picture" aria-label="${t('photo')}" data-photo-aria="photo"><h2 data-photo="name"></h2><canvas data-photo="canvas" width="768" height="1024" role="img"></canvas>
-                <div class="admin-licenses-actions">${button('discard')}${button('approve', 'primary')}</div>
+                <div class="admin-licenses-actions">${button('discardOnly')}${button('discard')}${button('approve', 'primary')}</div>
                 <p class="photo-message" data-photo="message" role="status"></p>
               </section>
               <section class="app-panel photo-details">

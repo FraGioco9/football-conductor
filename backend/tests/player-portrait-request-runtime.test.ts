@@ -160,3 +160,12 @@ it('applies the same approved and in-progress fences to V4.3',async()=>{
  expect(await (await req('/photo',{playerId})).json()).toMatchObject({error:{code:'portrait_already_exists'}});
  expect(fetched).not.toHaveBeenCalled();
 });
+
+it('checks the generation slot without submitting a job or returning preview data',async()=>{
+ const mock=vi.fn(async()=>Response.json({waiting:true,photos:[],listening:true}));
+ vi.stubGlobal('fetch',mock);
+ expect(await (await req('/photo',{action:'status'})).json()).toEqual({waiting:true});
+ expect((await req('/photo',{action:'status',playerId:7})).status).toBe(400);
+ expect(mock).toHaveBeenCalledTimes(1);
+ expect(mock).toHaveBeenCalledWith(expect.stringMatching(/\/status$/),expect.anything());
+});

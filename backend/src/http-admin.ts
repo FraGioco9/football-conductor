@@ -52,7 +52,7 @@ const json=(status:number,body:unknown,extra:Record<string,string>={})=>httpJson
 import {sessionInboxCount} from './inbox.ts';
 import {requestPlayerPortrait} from './player-portrait-request.ts';
 import {readKitClubs,readClubKits,saveClubKits} from './club-kits.ts';
-import {readPlayerPhotoReview} from './player-photo-review.ts';
+import {readPlayerPhotoReview,discardReviewPhoto,photoQueueStatus} from './player-photo-review.ts';
 import {DEV_PHOTO_MAX_BYTES} from './dev-operator-wire.mjs';
 import {approvePlayerPhoto,type PortraitArchiveEnv} from './player-portrait-archive.ts';
 import {ADMIN_ROUTE_METHODS,staticRouteMethod,requiresGenericAdminQueryGuard} from './api-route-inventory.mjs';
@@ -112,7 +112,9 @@ export async function handleAdmin(request:Request,env:AdminEnv,devOperator?:DevO
   if(path==='/api/dev/player-photo'){
    if(!isWrite)return json(200,await readPlayerPhotoReview(db,env,url.search));
    if(url.search)throw new ApiError(422,'invalid_query');
-   return json(200,await approvePlayerPhoto(db,env,session,await readJsonBody(request,DEV_PHOTO_MAX_BYTES),now));
+   const body=await readJsonBody(request,DEV_PHOTO_MAX_BYTES);
+   if((body as {action?:unknown})?.action==='discard')return json(200,await discardReviewPhoto(env,body));
+   return json(200,await approvePlayerPhoto(db,env,session,body,now));
   }
   if(path==='/api/admin/session')return json(200,{actor:player.actor,csrfToken:await playerCsrfForSession(playerToken,player.csrfDigest),inboxUnreadCount:await sessionInboxCount(db,player.actor.id)});
   if(path==='/api/admin/audit')return json(200,await readAdminAudit(db,{actorId:player.actor.id,legacyId,sessionDigest:player.digest,csrfDigest:player.csrfDigest,now},parseAuditQuery(url.searchParams)));
@@ -237,7 +239,12 @@ export async function handleAdmin(request:Request,env:AdminEnv,devOperator?:DevO
   // Player previews and explicit approvals have their own strict contracts; an
   // ordinary Admin calendar idempotency key is not accepted as authorization.
   if(path==='/api/admin/players/preview')return json(200,projectCcDraft(await previewPlayerGeneration(db,session,await readJsonBody(request),now)));
-  if(path==='/api/admin/players/photo')return json(200,await requestPlayerPortrait(db,env,await readJsonBody(request)));
+  if(path==='/api/admin/players/photo'){
+   const body=await readJsonBody(request);
+   if((body as {action?:unknown})?.action==='status'&&Object.keys(body as object).length===1)
+    return json(200,await photoQueueStatus(env));
+   return json(200,await requestPlayerPortrait(db,env,body));
+  }
   if(path==='/api/admin/players/commit')return json(200,await commitPlayerGeneration(db,session,await readJsonBody(request),now));
   if(path==='/api/admin/club-licenses'&&request.method==='POST'){
    if(url.search)throw new ApiError(422,'invalid_club_license');

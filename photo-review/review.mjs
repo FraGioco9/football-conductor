@@ -1,4 +1,4 @@
-/** Admin Photo Review: look at the photos ChatGPT sent, one at a time, then approve each or have it made again from scratch. */
+/** Admin Photo Review: look at the photos ChatGPT sent, one at a time, then approve, discard or regenerate each. */
 import { announce, followLanguage, pageTitle, refusal, request } from '../kit-editor/local-tool.mjs';
 import { CHECKS, SIZE, languages, reviewChecks, translate } from './review-model.mjs';
 
@@ -39,7 +39,7 @@ function render() {
   $('pending').textContent = t('pending') + ' (' + Number(waiting) + ')';
   $('refresh').disabled = working;
   $('discard').disabled = working || !photo;
-  // A photo with a problem can only be made again.
+  $('discardOnly').disabled = working || !photo;
   $('approve').disabled = working || !photo || checks.some(({ level }) => level === 'fail');
   renderPicker();
   $('name').textContent = photo ? nameOf(photo) : '—';
@@ -125,6 +125,24 @@ async function approve() {
       portrait_archive_not_configured: 'archiveMissing', portrait_archive_full: 'archiveFull' }[error.code] ?? 'approveFailed';
   });
 }
+async function discardOnly() {
+  if (!confirm(t('confirmOnly'))) return;
+  const { playerId, sha256 } = photo;
+  note = '';
+  await run(async ticket => {
+    const { csrfToken } = await request('/api/admin/session');
+    if (ticket !== opening) return;
+    await request('/api/dev/player-photo', csrfToken, { action: 'discard', playerId, sha256 });
+    if (ticket !== opening) return;
+    photos = photos.filter(item => item.sha256 !== sha256);
+    photo = null;
+    note = photos.length ? 'discardedNext' : 'removed';
+    try { await show(ticket); } catch { if (ticket === opening) note = 'nextFailed'; }
+  }, error => {
+    if ([401, 403].includes(error.status)) return refused(error);
+    note = error.status === 404 ? 'changed' : 'removeFailed';
+  });
+}
 async function discard() {
   if (!confirm(t('confirmDiscard'))) return;
   const { playerId, sha256 } = photo;
@@ -151,6 +169,7 @@ $('refresh').addEventListener('click', start);
 $('picker').addEventListener('change', event => pick(event.target.value));
 $('retry').addEventListener('click', start);
 $('approve').addEventListener('click', approve);
+$('discardOnly').addEventListener('click', discardOnly);
 $('discard').addEventListener('click', discard);
 addEventListener('pagehide', () => { opening++; });
 addEventListener('pageshow', event => { if (event.persisted) start(); });

@@ -4,14 +4,24 @@ import {readFileSync} from 'node:fs';
 
 const html=readFileSync('admin/players/index.html','utf8').replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,'');
 async function open(browser,permissions,reply){
- const page=await browser.newPage({viewport:{width:1440,height:900}}),requests=[];
+ const page=await browser.newPage({viewport:{width:1440,height:900}}),requests=[],checks=[];
  await page.route('http://fc.test/**',async route=>{
   const path=new URL(route.request().url()).pathname;
   if(path==='/admin/players')return route.fulfill({contentType:'text/html',body:html});
   if(/^\/assets\/[a-z-]+\.css$/.test(path))return route.fulfill({contentType:'text/css',body:readFileSync('.'+path,'utf8')});
   if(path==='/api/account/permissions')return route.fulfill({json:{permissions}});
   if(path==='/api/admin/session')return route.fulfill({json:{csrfToken:'synthetic'}});
+  const players=[{id:2301,display_name:'Marco Rossi'},{id:2302,display_name:'Luca Bianchi'},{id:2303,display_name:'Ella Rossi'}];
+  if(path==='/api/players'){
+   const name=new URL(route.request().url()).searchParams.get('name')||'';
+   return route.fulfill({json:{players:players.filter(row=>row.display_name.includes(name)),count:3}});
+  }
+  if(path==='/api/players/2301')return route.fulfill({json:{player:players[0]}});
   if(path==='/api/admin/players/photo'){
+   if(route.request().postDataJSON().action==='status'){
+    checks.push(requests.length);
+    return route.fulfill({json:{waiting:checks.length===2}});
+   }
    requests.push(route.request().postDataJSON());
    return route.fulfill(reply(requests.length));
   }
@@ -19,7 +29,7 @@ async function open(browser,permissions,reply){
  });
  await page.goto('http://fc.test/admin/players');
  for(const path of ['assets/admin-birthplace-catalog.js','assets/admin-player-replay.js','assets/admin-players.js'])await page.addScriptTag({path});
- return {page,requests,input:page.locator('[data-admin-player-photo-id]'),button:page.locator('[data-admin-player-photo-submit]'),
+ return {page,requests,checks,input:page.locator('[data-players-dropdown=photos]'),button:page.locator('[data-admin-player-photo-submit]'),
   feedback:page.locator('[data-admin-player-photo-feedback]')};
 }
 
@@ -34,8 +44,10 @@ test('Admin photo request sends one player per click and explains every outcome'
    {status:503,json:{error:{code:'portrait_request_unavailable'}}}];
   const {page,requests,input,button,feedback}=await open(browser,['admin.access','admin.world.read','admin.world.write'],n=>replies[n-1]);
   assert(await button.isDisabled());
-  for(const invalid of ['0','abc','12.5','-3']){await input.fill(invalid);assert(await button.isDisabled(),invalid);}
-  await input.fill('2301');
+  await input.getByRole('combobox').click();
+  await input.getByRole('searchbox').fill('#2301');
+  await input.getByRole('option',{name:'Marco Rossi #2301'}).click();
+  await page.keyboard.press('Escape');
   await page.waitForFunction(()=>!document.querySelector('[data-admin-player-photo-submit]').disabled);
   for(const [i,expected] of [/sent to ChatGPT for player #2301/,/not connected/,/already in progress/,/Player #2301 already has a photo/,/does not exist/,/not configured/,/not completed/].entries()){
    await button.click();
@@ -56,7 +68,8 @@ test('Admin photo request sends one player per click and explains every outcome'
    await page.waitForFunction(value=>document.querySelector('[data-admin-player-photo-submit]').textContent===value,label);
    assert.notEqual(await feedback.textContent(),'');
   }
-  await input.fill('2302');
+  await input.getByRole('combobox').click();
+  await input.getByRole('option',{name:'Luca Bianchi #2302'}).click();
   assert.equal(await feedback.textContent(),'');
  }finally{await browser.close();}
 });
@@ -66,9 +79,32 @@ test('Admin photo request stays disabled without world write permission',async()
  const browser=await chromium.launch({headless:true});
  try{
   const {page,requests,input,button}=await open(browser,['admin.access','admin.world.read'],()=>({json:{}}));
-  await input.fill('2301',{force:true}).catch(()=>{});
+  assert(await input.getByRole('combobox').isHidden());
   await page.waitForTimeout(300);
   assert(await button.isDisabled());
   assert.equal(requests.length,0);
+ }finally{await browser.close();}
+});
+
+test('Photo selection survives search and waits for a free slot without duplicate submissions',async()=>{
+ const {chromium}=await import('playwright');
+ const browser=await chromium.launch();
+ try{
+  const {page,input,requests,checks,button,feedback}=await open(browser,['admin.access','admin.world.read','admin.world.write'],()=>({json:{state:'sent'}}));
+  await input.getByRole('combobox').click();
+  const pick=name=>input.getByRole('option',{name}).click();
+  await pick('Marco Rossi #2301');
+  await pick('Ella Rossi #2303');
+  await pick('Ella Rossi #2303');
+  await input.getByRole('searchbox').fill('Bianchi');
+  await pick('Luca Bianchi #2302');
+  await page.keyboard.press('Escape');
+  await button.click();
+  await page.waitForFunction(()=>document.querySelector('[data-admin-player-photo-feedback]').textContent.includes('Keep this page open')&&document.querySelector('[data-admin-player-photo-feedback]').textContent.includes('sent to ChatGPT'));
+  assert(await button.isDisabled());
+  await page.waitForFunction(()=>!document.querySelector('[data-admin-player-photo-submit]').disabled);
+  assert.deepEqual(requests,[{playerId:2301},{playerId:2302}]);
+  assert.deepEqual(checks,[0,1,1]);
+  assert.match(await feedback.textContent(),/Marco Rossi #2301.*sent.*\nLuca Bianchi #2302.*sent/);
  }finally{await browser.close();}
 });
