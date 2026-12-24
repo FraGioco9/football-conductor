@@ -1,11 +1,13 @@
 name: Task
 description: A scoped work item for Football Conductor (English, acceptance-criteria driven).
-title: "AREA-NN — short imperative summary"
+title: "AREA-NN — Short summary"
 body:
   - type: markdown
     attributes:
       value: |
         Read [AGENTS.md](https://github.com/FraGioco9/football-conductor/blob/main/AGENTS.md) and [docs/ci/README.md](https://github.com/FraGioco9/football-conductor/blob/main/docs/ci/README.md) first.
+        Title: `AREA-NN — Short summary`, reusing an existing area with its next free number. No `[HOLD]` or `[Draft]`.
+        Keep the text short, and update it after every significant step.
         This form records intent. It does **not** authorize implementation, merge, deploy or spend.
   - type: dropdown
     id: area
@@ -41,8 +43,8 @@ body:
   - type: textarea
     id: acceptance
     attributes:
-      label: Acceptance criteria
-      description: Verifiable, checkable statements. Avoid "works correctly".
+      label: Checklist
+      description: Tracks progress. One short, verifiable step per line; tick it only when done.
       value: |
         - [ ] 
         - [ ] 
