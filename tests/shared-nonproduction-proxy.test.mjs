@@ -297,7 +297,7 @@ test('canonical API inventory covers static methods and public/private shared DE
    assert.equal(denied.status,403,route.path);assert.equal(calls,0);
   }
  }
- for(const route of DEV_ROUTE_EXCEPTIONS.filter(route=>route.path!=='/api/dev/club-kits'))for(const method of ['GET','POST','DELETE']){
+ for(const route of DEV_ROUTE_EXCEPTIONS.filter(route=>!['/api/dev/club-kits','/api/dev/player-photo'].includes(route.path)))for(const method of ['GET','POST','DELETE']){
   let calls=0;const denied=await run(req({path:route.path,method,headers:{origin:'http://app.localhost:2000',cookie:'fc_player_local='+token}}),async()=>{calls++;throw Error('DEV exception exposed')});
   assert.equal(denied.status,404,method+' '+route.path);assert.equal(calls,0);
  }

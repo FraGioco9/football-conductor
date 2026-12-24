@@ -52,16 +52,18 @@ const json=(status:number,body:unknown,extra:Record<string,string>={})=>httpJson
 import {sessionInboxCount} from './inbox.ts';
 import {requestPlayerPortrait,type PortraitRequestEnv} from './player-portrait-request.ts';
 import {readKitClubs,readClubKits,saveClubKits} from './club-kits.ts';
+import {readPlayerPhotoReview} from './player-photo-review.ts';
 import {ADMIN_ROUTE_METHODS,staticRouteMethod,requiresGenericAdminQueryGuard} from './api-route-inventory.mjs';
 // R1 is a fixed source-only rollback floor. No request or environment can unfreeze it.
 const playerReplayCreationFrozen:boolean=true;
 export type DevOperatorHandler=(request:Request,db:Database,session:AdminSession,now:number)=>Promise<unknown>;
+const DEV_TOOL_METHODS:Readonly<Record<string,string>>=Object.freeze({'/api/dev/club-kits':'GET|POST','/api/dev/player-photo':'GET'});
 export async function handleAdmin(request:Request,env:AdminEnv,devOperator?:DevOperatorHandler):Promise<Response>{
  const url=new URL(request.url);
  const path=url.pathname,method=staticRouteMethod(ADMIN_ROUTE_METHODS,path)??(devOperator&&path==='/api/dev/operator'?'GET|POST':undefined)??
-  // Kit Editor: local or explicitly marked DEV/Preview bridge, never Production.
-  (path==='/api/dev/club-kits'&&(env.PLAYER_MODE==='local'||
-   (env.PLAYER_MODE==='preview'&&request.headers.get('X-FC-Expected-Pool')==='dev-preview'))?'GET|POST':undefined);
+  // Kit Editor and Photo Review: local or explicitly marked DEV/Preview bridge, never Production.
+  (Object.hasOwn(DEV_TOOL_METHODS,path)&&(env.PLAYER_MODE==='local'||
+   (env.PLAYER_MODE==='preview'&&request.headers.get('X-FC-Expected-Pool')==='dev-preview'))?DEV_TOOL_METHODS[path]:undefined);
  if(!method)return json(404,{error:{code:'not_found'}});
  const denied=method==='GET|POST'
   ?(['GET','POST'].includes(request.method)?null:json(405,{error:{code:'method_not_allowed'}},{Allow:'GET, POST'}))
@@ -105,6 +107,7 @@ export async function handleAdmin(request:Request,env:AdminEnv,devOperator?:DevO
    if(url.search)throw new ApiError(422,'invalid_club_kits');
    return json(200,await saveClubKits(db,session,await readJsonBody(request),now));
   }
+  if(path==='/api/dev/player-photo')return json(200,await readPlayerPhotoReview(db,env,url.search));
   if(path==='/api/admin/session')return json(200,{actor:player.actor,csrfToken:await playerCsrfForSession(playerToken,player.csrfDigest),inboxUnreadCount:await sessionInboxCount(db,player.actor.id)});
   if(path==='/api/admin/audit')return json(200,await readAdminAudit(db,{actorId:player.actor.id,legacyId,sessionDigest:player.digest,csrfDigest:player.csrfDigest,now},parseAuditQuery(url.searchParams)));
   if(path==='/api/admin/matches')return json(200,await readAdminMatches(db,url.searchParams,{actorId:player.actor.id,legacyId,sessionDigest:player.digest,csrfDigest:player.csrfDigest,now}));

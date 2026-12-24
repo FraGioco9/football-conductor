@@ -740,6 +740,11 @@ export const DEV_ROUTE_EXCEPTIONS=Object.freeze([
     "policy": "local or verified DEV/Preview bridge; Admin permissions and write CSRF required; never Production or LAN clients"
   },
   {
+    "path": "/api/dev/player-photo",
+    "method": "GET",
+    "policy": "local or verified DEV/Preview bridge; Admin read permission required; never Production or LAN clients"
+  },
+  {
     "path": "/api/dev/environment",
     "method": "GET",
     "policy": "upstream Preview handshake only"

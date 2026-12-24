@@ -9,7 +9,7 @@ import {flarePortraitRequest} from './player-portrait-flare.mjs';
 export interface PortraitRequestEnv {PLAYER_MODE?:string;PORTRAIT_REQUEST_KEY?:string}
 export type PortraitRequestState='sent'|'not_listening';
 
-const ENDPOINT='https://fc-portrait-plus-test.football-conductor.workers.dev/owner/request';
+export const PORTRAIT_SERVICE='https://fc-portrait-plus-test.football-conductor.workers.dev/owner/';
 // The queue's image model takes its format from the text: it has no size parameter.
 const FORMAT='Image format: vertical portrait, aspect ratio exactly 3:4 (width:height), such as 768 x 1024. Not 2:3.';
 
@@ -53,7 +53,7 @@ export async function requestPlayerPortrait(db:Database,env:PortraitRequestEnv,b
 async function sendToQueue(playerId:number,payload:string,key:string):Promise<{playerId:number;state:PortraitRequestState}>{
  let status:number,answer:{delivered?:unknown;error?:unknown}|null;
  try{
-  const response=await fetch(ENDPOINT,{method:'POST',redirect:'manual',signal:AbortSignal.timeout(15000),
+  const response=await fetch(PORTRAIT_SERVICE+'request',{method:'POST',redirect:'manual',signal:AbortSignal.timeout(15000),
    headers:{Authorization:'Bearer '+key,'Content-Type':'application/json'},body:payload});
   status=response.status;answer=await response.json();
  }catch{throw new ApiError(503,'portrait_request_unavailable')}
