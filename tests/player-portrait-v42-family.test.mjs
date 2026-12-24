@@ -3,7 +3,8 @@ import test from 'node:test';
 import {readFile} from 'node:fs/promises';
 import {buildPortraitSnapshotForPlayer,renderPortraitPromptFromSnapshot,buildV4PortraitSnapshotForPlayer,renderV4PortraitPromptFromSnapshot} from '../backend/src/player-portrait-core.mjs';
 import {buildDiverseV4PortraitSnapshotForPlayer,renderDiverseV4PortraitPromptFromSnapshot} from '../backend/src/player-portrait-diversity-v41.mjs';
-import {buildFamilyV42PortraitSnapshotForPlayer,renderFamilyV42PortraitPromptFromSnapshot,
+import {approvedDevPortraitSha256} from '../tools/approved-dev-portraits.mjs';
+import {RELOCATED_V42_PORTRAIT_ANCHORS,buildFamilyV42PortraitSnapshotForPlayer,renderFamilyV42PortraitPromptFromSnapshot,
  FAMILY_V42_SCHEMA_VERSION,FAMILY_V42_PROMPT_VERSION} from '../backend/src/player-portrait-family-v42.mjs';
 import {resolveCatalogueNameOrigins} from '../backend/src/player-portrait-name-origins.mjs';
 import {buildChatGptFamilyV42PortraitExecutionFromSnapshot} from '../backend/src/player-portrait-chatgpt.mjs';
@@ -181,5 +182,27 @@ test('LEG-02 historical V3, V4 and V4.1 renderers preserve V1 and verify V2 with
   await assert.rejects(()=>render({...current,identity_version:3}));
   const {identity_version,...unpinned}=current;
   await assert.rejects(()=>render(unpinned));
+ }
+});
+
+test('#1159 relocated V4.2 identities keep their original face, anchor and exact photo bytes',async()=>{
+ const pairs=Object.entries(RELOCATED_V42_PORTRAIT_ANCHORS).map(([id,anchor])=>[Number(id),anchor]);
+ assert.deepEqual(pairs.map(([id])=>id),Array.from({length:22},(_,i)=>i+1));
+ assert.deepEqual(pairs.map(([,anchor])=>anchor),
+  Object.keys(approvedDevPortraitSha256).map(Number).filter(id=>id>5888).sort((a,b)=>a-b));
+ for(const [id,anchor] of pairs){
+  assert.equal(approvedDevPortraitSha256[id],approvedDevPortraitSha256[anchor]);
+  for(const version of [1,2]){
+   const original=await buildFamilyV42PortraitSnapshotForPlayer(specimen(anchor),version);
+   const moved={...original,player_id:id,identity_anchor_player_id:anchor};
+   assert.equal(await renderFamilyV42PortraitPromptFromSnapshot(moved),
+    await renderFamilyV42PortraitPromptFromSnapshot(original));
+   await assert.rejects(()=>renderFamilyV42PortraitPromptFromSnapshot({...original,player_id:id}),
+    /noncanonical_v42_portrait_snapshot/,'an unanchored move stays rejected');
+   await assert.rejects(()=>renderFamilyV42PortraitPromptFromSnapshot({...moved,identity_anchor_player_id:anchor+1}),
+    /invalid_v42_portrait_anchor/);
+   await assert.rejects(()=>renderFamilyV42PortraitPromptFromSnapshot({...original,identity_anchor_player_id:anchor}),
+    /invalid_v42_portrait_anchor/,'no other identity may carry an anchor');
+  }
  }
 });

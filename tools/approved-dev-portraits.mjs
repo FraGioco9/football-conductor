@@ -3,10 +3,34 @@
  * and 210 more players get their first one (one per club that has players).
  * The owner supplied all 261 native 768 x 1024 sources for the #1138 update.
  * Five native Kit Editor trial portraits from #1129 are also owner-approved in #1138.
+ * #1159 adds byte-identical copies of 22 of them at their renumbered paths (IDs 1-22);
+ * the original paths stay until the one-time renumbering has been completed.
  * SHA-256 locks each DEV WebP to its accepted bytes.
  * This is NOT a Production approval or an authorization for new portraits.
  */
 export const approvedDevPortraitSha256=Object.freeze({
+  "1": "8413439924efb15c543beee959c4dc2575a1b48fcab61d233a3396721a87a6fc",
+  "2": "3223d6a7bc83fd8fb85686cf99f6ddab1ed9f43cd27c6eff7c7d96e9efd585aa",
+  "3": "8c231131141fb5a1f71c2db204a34bc4210f02c7caa92706c272b06cff046dd8",
+  "4": "3933aed508684b3cd175464978372e3d282ebc3160a95b3b8fc5aa43ecd520a4",
+  "5": "d1994a60543e45d31c3339ab19b9cabfba0dd3116380bc3e225621b3b67f062e",
+  "6": "5cbaa8f73997a2668201be1ac6bef9c3e1649ce9710ff9fa97af55b8a161a04a",
+  "7": "a215bacbd97f9342f1e695abf89bb27194d569f84169bfa635cbd868bbb6f71c",
+  "8": "a89775dd9ec7e9bef58dd1fc570620db1f43f5b514d8c57b7fcc5e693b8854af",
+  "9": "2f74f64458f8e26d4fdab4fb4e41c93a99f00a66a61a69f67a5f7a190d62302c",
+  "10": "e15331ab6911dd4f3b63abb29c2d9b63e064cb6806203f8c1d7c3a4d9d25c683",
+  "11": "57208c9e47ad2c312060591378ede24fac364c30df5184113508101b78919f9d",
+  "12": "451f0de29bdc057d4d04c16e9a3dcfc1753a92321895d9826fc644fcae591cba",
+  "13": "db244caecce0e4251615c4dd11673351aca96ed425918de8532e896ee02a5a4b",
+  "14": "890a78fe032df11be2b85111221723b18f3ee99542e6370827498b8aaf719451",
+  "15": "58350a0789c5b01959406ae796afbf4dd4bc4cc2660da95590c0ccfff0f972e9",
+  "16": "f7f480143a8af947cf29f725fba5cda1653bad05365051e1ad29e4d26c2125ed",
+  "17": "5ba20c211f13f6a551e61f5b46e019f1be1d68218c19eda1b32321bbd878922c",
+  "18": "447edba0fb58d94234d452956a7aaf9ee89b9f28bee6e7bf53741ea491c45cdf",
+  "19": "54ea8ee0c53810518d6afdf38e1a45b0fe8be41809c812a5828a696a14e5c3c2",
+  "20": "ac66ef806c2932262eb6c07e283b14e2cf4cdc906dc5d35429251437633dbd2b",
+  "21": "fda5bde414581b79a2a244ca04c0ab6b87b017b6e228b1fe653340cc8ab733d5",
+  "22": "2809f6cb23d0fc60587f4e493511fb1bd47d742c8161105cd43e68f4641c3991",
   "44": "5ef6e530c761d09499aaa93c805268471607923a680a9256ba03a8fc23bc1e9a",
   "45": "c9150e305cc92270683f0410e4e02a981de5a7b683f159c57ef2597da816bae1",
   "46": "bdb4eb979219ac7cd0b18b0df87327b62382c3793de15ed830e36f5a8a1a50c1",
