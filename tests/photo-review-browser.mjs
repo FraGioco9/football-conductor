@@ -55,10 +55,10 @@ async function checkPage(browser,origin){
 
  const {context,page,api}=await open(queue());
  await photoReady(page);
- assert.equal(await visible(page,'review'),false);assert.equal(await visible(page,'refresh'),true);
+ assert.equal(await page.locator('[data-photo="approve"]').isDisabled(),true);assert.equal(await visible(page,'refresh'),true);
  const png=await samplePng(page);
  api.review=answer(png);await page.click('[data-photo="refresh"]');await photoReady(page);
- assert.equal(await text(page,'name'),'Marco Rossi · #7');
+ assert.equal(await text(page,'name'),'Marco Rossi');
  assert.equal(await page.locator('[data-photo="checks"] li').count(),6);
  assert.equal(await page.locator('[data-photo="checks"] [data-level="fail"]').count(),0,await text(page,'checks'));
  assert.equal(await page.locator('[data-photo="traits"] li').count(),2);
@@ -67,9 +67,9 @@ async function checkPage(browser,origin){
  // Approving downloads the original file and is remembered for that file only.
  const [download]=await Promise.all([page.waitForEvent('download'),page.click('[data-photo="approve"]')]);
  assert.equal(download.suggestedFilename(),'7.png');
- assert.match(await text(page,'message'),/Approved in this browser/);
+ assert.match(await text(page,'message'),/Photo approved/);
  assert.equal(api.posts.length,0);
- await page.reload();await photoReady(page);assert.match(await text(page,'message'),/Approved in this browser/);
+ await page.reload();await photoReady(page);assert.match(await text(page,'message'),/Photo approved/);
 
  // Discarding asks first, never discards a photo that was not on screen, then requests exactly one new photo.
  page.once('dialog',dialog=>dialog.dismiss());await page.click('[data-photo="discard"]');
@@ -78,9 +78,18 @@ async function checkPage(browser,origin){
  api.review=answer(png,{sha256:'b'.repeat(64)});await page.click('[data-photo="discard"]');await photoReady(page);
  assert.equal(api.posts.length,0);assert.match(await text(page,'message'),/different photo/);
  api.postStatus=503;await page.click('[data-photo="discard"]');await photoReady(page);
- assert.equal(api.posts.length,1);assert.match(await text(page,'message'),/not completed/);assert.equal(await visible(page,'review'),true);
+ assert.equal(api.posts.length,1);assert.match(await text(page,'message'),/Not confirmed/);assert.equal(await text(page,'name'),'Marco Rossi');
  api.postStatus=200;await page.click('[data-photo="discard"]');await photoReady(page);
- assert.deepEqual(api.posts[1],{playerId:7});assert.equal(api.posts.length,2);assert.equal(await visible(page,'review'),false);
+ assert.deepEqual(api.posts[1],{playerId:7});assert.equal(api.posts.length,2);assert.equal(await page.locator('[data-photo="approve"]').isDisabled(),true);
+
+ // Nothing moves or changes size: no photo, a photo without traits, a problem, any message.
+ const boxes=()=>page.evaluate(()=>{const top=document.querySelector('[data-admin-photo]').getBoundingClientRect().top;return JSON.stringify([...document.querySelectorAll('.photo-toolbar,.photo-toolbar button,[data-photo="message"],.photo-layout>section,.photo-layout h2,.photo-layout canvas,.photo-layout ul,.photo-layout button')].map(node=>{const {x,y,width,height}=node.getBoundingClientRect();return [x,y-top,width,height].map(Math.round)}))});
+ const empty=await boxes();
+ for(const [review,status] of [[answer(png,{sha256:'1'.repeat(64)}),200],[answer(png,{sha256:'2'.repeat(64),name:'A very long player name '.repeat(8),current:false,traits:[]}),200],[answer(png,{sha256:'3'.repeat(64),traits:Array(40).fill('Planned trait.')}),503]]){
+  api.review=review;await page.click('[data-photo="refresh"]');await photoReady(page);assert.equal(await boxes(),empty);
+  api.postStatus=status;await page.click('[data-photo="discard"]');await photoReady(page);assert.equal(await boxes(),empty);
+ }
+ api.postStatus=200;
 
  // Same words in every language, no horizontal scroll on a phone, both themes.
  api.review=answer(png,{current:false,name:null,traits:[]});await page.click('[data-photo="refresh"]');await photoReady(page);
@@ -96,26 +105,26 @@ async function checkPage(browser,origin){
  for(const width of [1440,390]){
   const {context,page,api}=await open(several,{width});await photoReady(page);
   const list=page.locator('[data-photo="queue"]'),trigger=list.getByRole('combobox'),name=async expected=>{await photoReady(page);assert.equal(await text(page,'name'),expected)};
-  assert.equal(await text(page,'queue-label'),'Photos to review (3)');await name('Marco Rossi · #7');
-  await trigger.click();assert.deepEqual(await list.getByRole('option').allTextContents(),['Marco Rossi · #7','Luca Bianchi · #8','Player #9']);
+  assert.equal(await text(page,'queue-label'),'Photos to review (3)');await name('Marco Rossi');
+  await trigger.click();assert.deepEqual(await list.getByRole('option').allTextContents(),['Marco Rossi','Luca Bianchi','Player #9']);
   await list.getByRole('option',{name:'Player #9'}).click();await name('Player #9');
-  await trigger.press('Enter');await trigger.press('Home');await page.keyboard.press('Enter');await name('Marco Rossi · #7');
+  await trigger.press('Enter');await trigger.press('Home');await page.keyboard.press('Enter');await name('Marco Rossi');
   assert.equal(await trigger.evaluate(node=>node===document.activeElement),true);
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
-  await Promise.all([page.waitForEvent('download'),page.click('[data-photo="approve"]')]);await name('Luca Bianchi · #8');
-  assert.match(await text(page,'message'),/next one/);assert.equal(await text(page,'queue-label'),'Photos to review (2)');
+  await Promise.all([page.waitForEvent('download'),page.click('[data-photo="approve"]')]);await name('Luca Bianchi');
+  assert.equal(await text(page,'message'),'Approved. Here is the next one.');assert.equal(await text(page,'queue-label'),'Photos to review (2)');
   page.on('dialog',dialog=>dialog.accept());
-  api.postStatus=409;await page.click('[data-photo="discard"]');await name('Luca Bianchi · #8');assert.match(await text(page,'message'),/another photo/);
+  api.postStatus=409;await page.click('[data-photo="discard"]');await name('Luca Bianchi');assert.match(await text(page,'message'),/Another photo/);
   api.postStatus=200;await page.click('[data-photo="discard"]');await name('Player #9');
-  assert.deepEqual(api.posts.at(-1),{playerId:8});assert.equal(await list.isVisible(),false);
+  assert.deepEqual(api.posts.at(-1),{playerId:8});
   api.review=queue(sample(png),sample(png,{playerId:9,name:null,sha256:'d'.repeat(64)}));
   await Promise.all([page.waitForEvent('download'),page.click('[data-photo="approve"]')]);await page.reload();await photoReady(page);
-  assert.match(await text(page,'message'),/Approved in this browser/);assert.equal(await list.isVisible(),false);
+  assert.match(await text(page,'message'),/Photo approved/);
   // A photo that left the queue while the list was open is replaced by what is waiting now.
   api.review=queue(sample(png,{sha256:'e'.repeat(64)}),sample(png,{playerId:8,sha256:'c'.repeat(64)}));
-  await page.click('[data-photo="refresh"]');await name('Marco Rossi · #7');
+  await page.click('[data-photo="refresh"]');await name('Marco Rossi');
   await trigger.click();api.review=queue(sample(png,{sha256:'e'.repeat(64)}));
-  await list.getByRole('option',{name:'#8'}).click();await name('Marco Rossi · #7');assert.equal(await list.isVisible(),false);
+  await list.getByRole('option',{name:'Marco Rossi'}).last().click();await name('Marco Rossi');
   await context.close();
  }
 

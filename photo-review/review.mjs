@@ -1,6 +1,6 @@
 /** Admin Photo Review: look at the photos ChatGPT sent, one at a time, then approve each or have it made again from scratch. */
 import { announce, followLanguage, pageTitle, refusal, request } from '../kit-editor/local-tool.mjs';
-import { SIZE, languages, reviewChecks, translate } from './review-model.mjs';
+import { CHECKS, SIZE, languages, reviewChecks, translate } from './review-model.mjs';
 
 const host = document.getElementById('app-admin'), root = host.querySelector('[data-admin-photo]');
 const $ = name => root.querySelector('[data-photo="' + name + '"]');
@@ -16,7 +16,7 @@ const element = (tag, text) => { const el = document.createElement(tag); el.text
 const approvedPhotos = () => { try { const saved = JSON.parse(localStorage.getItem(APPROVED)); return Array.isArray(saved) ? saved : []; } catch { return []; } };
 const rememberApproval = sha256 => { try { localStorage.setItem(APPROVED, JSON.stringify([...approvedPhotos().filter(saved => saved !== sha256), sha256].slice(-500))); } catch { /* Private browsing: the download still holds the photo. */ } };
 const toReview = () => { const approved = approvedPhotos(); return photos.filter(({ sha256 }) => !approved.includes(sha256)); };
-const nameOf = ({ name, playerId }) => name ? name + ' · #' + playerId : t('player') + ' #' + playerId;
+const nameOf = ({ name, playerId }) => name || t('player') + ' #' + playerId;
 
 // The site's Admin listbox over a native select, which stays the source of truth.
 const syncPicker = window.fcAdminDropdowns(window, 'admin-photo')($('picker'), false, 0);
@@ -27,26 +27,27 @@ function gate(key) {
   $('retry').hidden = !['unavailable', 'notConfigured'].includes(key); root.setAttribute('aria-busy', String(key === 'checking'));
 }
 const refused = error => gate(error.code === 'portrait_request_not_configured' ? 'notConfigured' : refusal(error));
-const message = () => note ? t(note) : photo && approvedPhotos().includes(photo.sha256) ? t('approved') : waiting ? t(listening ? 'waiting' : 'notListening') : photo ? '' : t('none');
+const message = () => note ? t(note) : photo && approvedPhotos().includes(photo.sha256) ? t('approved') : waiting ? t(listening ? 'waiting' : 'notListening') : '';
 function renderPicker() {
-  const list = toReview(), select = $('picker');
-  $('queue').hidden = list.length < 2;
-  $('queue-label').textContent = t('queue') + ' (' + list.length + ')';
-  select.replaceChildren(...list.map(item => { const option = element('option', nameOf(item)); option.value = item.sha256; return option; }));
-  select.value = photo?.sha256 ?? ''; select.disabled = working; syncPicker();
+  const left = toReview(), select = $('picker');
+  // The photo on screen stays listed after its approval; with nothing to show, the list says so.
+  const list = photo && !left.some(({ sha256 }) => sha256 === photo.sha256) ? [photo, ...left] : left;
+  $('queue-label').textContent = t('queue') + ' (' + left.length + ')';
+  const options = list.map(item => { const option = element('option', nameOf(item)); option.value = item.sha256; return option; });
+  if (!photo) { const empty = element('option', t('none')); empty.value = ''; options.unshift(empty); }
+  select.replaceChildren(...options);
+  select.value = photo?.sha256 ?? ''; select.disabled = working || !list.length; syncPicker();
 }
 function render() {
   $('message').textContent = message();
-  $('review').hidden = !photo;
-  for (const name of ['refresh', 'approve', 'discard']) $(name).disabled = working;
+  $('refresh').disabled = working;
+  for (const name of ['approve', 'discard']) $(name).disabled = working || !photo;
   renderPicker();
-  if (!photo) return;
-  $('name').textContent = nameOf(photo);
-  $('canvas').setAttribute('aria-label', t('photo') + ': ' + $('name').textContent);
-  $('facts').textContent = photo.width + ' × ' + photo.height + ' px · ' + new Date(photo.receivedAt).toLocaleString(lang());
-  $('checks').replaceChildren(...checks.map(({ key, level }) => { const row = element('li', ''); row.dataset.level = level; row.append(element('span', t(key)), element('strong', t(level))); return row; }));
-  $('traits').replaceChildren(...photo.traits.map(text => element('li', text)));
-  $('compare').textContent = t(photo.traits.length ? 'compare' : 'noTraits');
+  $('name').textContent = photo ? nameOf(photo) : '—';
+  $('canvas').setAttribute('aria-label', photo ? t('photo') + ': ' + nameOf(photo) : t('none'));
+  if (!photo) $('canvas').getContext('2d', { willReadFrequently: true }).clearRect(0, 0, SIZE.width, SIZE.height);
+  $('checks').replaceChildren(...(photo ? checks : CHECKS.map(key => ({ key }))).map(({ key, level }) => { const row = element('li', ''); if (level) row.dataset.level = level; row.append(element('span', t(key)), element('strong', level ? t(level) : '—')); return row; }));
+  $('traits').replaceChildren(...(!photo ? [] : photo.traits.length ? photo.traits : [t('noTraits')]).map(text => element('li', text)));
 }
 function translatePage() {
   updatePageTitle();

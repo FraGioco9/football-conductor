@@ -12,15 +12,14 @@ const rows = {
   retry: ['Riprova', 'Try again', 'Erneut versuchen', 'Réessayer', 'Reintentar'],
   refresh: ['Aggiorna', 'Refresh', 'Aktualisieren', 'Actualiser', 'Actualizar'],
   none: ['Nessuna foto da controllare.', 'No photo to review.', 'Kein Foto zu prüfen.', 'Aucune photo à vérifier.', 'No hay fotos que revisar.'],
-  waiting: ['Foto richiesta a ChatGPT. Premi Aggiorna quando è pronta.', 'Photo requested from ChatGPT. Press Refresh when it is ready.', 'Foto bei ChatGPT angefordert. Drücke Aktualisieren, wenn es fertig ist.', 'Photo demandée à ChatGPT. Appuyez sur Actualiser quand elle est prête.', 'Foto solicitada a ChatGPT. Pulsa Actualizar cuando esté lista.'],
-  notListening: ['ChatGPT non è collegato: la foto non partirà da sola.', 'ChatGPT is not connected: the photo will not start by itself.', 'ChatGPT ist nicht verbunden: Das Foto startet nicht von selbst.', 'ChatGPT n’est pas connecté : la photo ne démarrera pas toute seule.', 'ChatGPT no está conectado: la foto no se iniciará sola.'],
+  waiting: ['Nuova foto in arrivo.', 'New photo on its way.', 'Neues Foto unterwegs.', 'Nouvelle photo en route.', 'Nueva foto en camino.'],
+  notListening: ['ChatGPT non è collegato.', 'ChatGPT is not connected.', 'ChatGPT ist nicht verbunden.', 'ChatGPT n’est pas connecté.', 'ChatGPT no está conectado.'],
   queue: ['Foto da controllare', 'Photos to review', 'Zu prüfende Fotos', 'Photos à vérifier', 'Fotos por revisar'],
   photo: ['Foto ricevuta', 'Received photo', 'Erhaltenes Foto', 'Photo reçue', 'Foto recibida'],
   player: ['Giocatore', 'Player', 'Spieler', 'Joueur', 'Jugador'],
   checks: ['Controlli automatici', 'Automatic checks', 'Automatische Prüfungen', 'Contrôles automatiques', 'Comprobaciones automáticas'],
   traits: ['Tratti previsti', 'Planned traits', 'Geplante Merkmale', 'Traits prévus', 'Rasgos previstos'],
-  compare: ['Confronta tu questi tratti con la foto: è il testo inviato a ChatGPT, in inglese.', 'Compare these traits with the photo yourself: this is the text sent to ChatGPT.', 'Vergleiche diese Merkmale selbst mit dem Foto: Es ist der an ChatGPT gesendete englische Text.', 'Comparez vous-même ces traits avec la photo : c’est le texte anglais envoyé à ChatGPT.', 'Compara tú estos rasgos con la foto: es el texto en inglés enviado a ChatGPT.'],
-  noTraits: ['Aspetto non trovato per questo giocatore.', 'No saved appearance for this player.', 'Kein gespeichertes Aussehen für diesen Spieler.', 'Aucune apparence enregistrée pour ce joueur.', 'No hay aspecto guardado para este jugador.'],
+  noTraits: ['Nessun tratto trovato.', 'No traits found.', 'Keine Merkmale gefunden.', 'Aucun trait trouvé.', 'No se han encontrado rasgos.'],
   pass: ['Bene', 'Good', 'Gut', 'Bien', 'Bien'],
   note: ['Da guardare', 'Take a look', 'Ansehen', 'À regarder', 'Para mirar'],
   fail: ['Problema', 'Problem', 'Problem', 'Problème', 'Problema'],
@@ -32,22 +31,23 @@ const rows = {
   checkEdges: ['Contorni', 'Edges', 'Konturen', 'Contours', 'Contornos'],
   approve: ['Approva e scarica', 'Approve and download', 'Genehmigen und laden', 'Approuver et télécharger', 'Aprobar y descargar'],
   discard: ['Scarta e rigenera', 'Discard and regenerate', 'Verwerfen und neu erzeugen', 'Rejeter et régénérer', 'Descartar y regenerar'],
-  confirmDiscard: ['Scartare questa foto? ChatGPT ne creerà una nuova da zero e questa non sarà più recuperabile.', 'Discard this photo? ChatGPT will create a new one from scratch and this one cannot be recovered.', 'Dieses Foto verwerfen? ChatGPT erzeugt ein neues von Grund auf und dieses ist nicht wiederherstellbar.', 'Rejeter cette photo ? ChatGPT en créera une nouvelle de zéro et celle-ci sera perdue.', '¿Descartar esta foto? ChatGPT creará una nueva desde cero y esta no se podrá recuperar.'],
-  approved: ['Approvata su questo browser. La foto è stata scaricata, ma non è ancora sul sito.', 'Approved in this browser. The photo was downloaded, but it is not on the site yet.', 'In diesem Browser genehmigt. Das Foto wurde geladen, ist aber noch nicht auf der Website.', 'Approuvée dans ce navigateur. La photo a été téléchargée, mais n’est pas encore sur le site.', 'Aprobada en este navegador. La foto se ha descargado, pero aún no está en el sitio.'],
-  approvedNext: ['Foto approvata e scaricata. Ora vedi la prossima da controllare.', 'Photo approved and downloaded. You are now looking at the next one to review.', 'Foto genehmigt und geladen. Du siehst jetzt das nächste zu prüfende Foto.', 'Photo approuvée et téléchargée. Voici la prochaine à vérifier.', 'Foto aprobada y descargada. Ahora ves la siguiente por revisar.'],
-  discardedNext: ['Nuova foto richiesta a ChatGPT. Intanto vedi la prossima da controllare.', 'New photo requested from ChatGPT. Meanwhile you are looking at the next one to review.', 'Neues Foto bei ChatGPT angefordert. Inzwischen siehst du das nächste zu prüfende Foto.', 'Nouvelle photo demandée à ChatGPT. En attendant, voici la prochaine à vérifier.', 'Nueva foto solicitada a ChatGPT. Mientras tanto, ves la siguiente por revisar.'],
-  nextFailed: ['Nuova foto richiesta a ChatGPT, ma la prossima non si apre. Premi Aggiorna.', 'New photo requested from ChatGPT, but the next one does not open. Press Refresh.', 'Neues Foto bei ChatGPT angefordert, aber das nächste öffnet sich nicht. Drücke Aktualisieren.', 'Nouvelle photo demandée à ChatGPT, mais la suivante ne s’ouvre pas. Appuyez sur Actualiser.', 'Nueva foto solicitada a ChatGPT, pero la siguiente no se abre. Pulsa Actualizar.'],
-  approveHint: ['Approva scarica la foto originale: non la mette ancora sul sito.', 'Approve downloads the original photo: it does not put it on the site yet.', 'Genehmigen lädt das Originalfoto: Es kommt noch nicht auf die Website.', 'Approuver télécharge la photo originale : elle n’est pas encore mise sur le site.', 'Aprobar descarga la foto original: todavía no la pone en el sitio.'],
+  confirmDiscard: ['Scartare questa foto? Ne verrà creata una nuova da zero.', 'Discard this photo? A new one will be created from scratch.', 'Dieses Foto verwerfen? Ein neues wird von Grund auf erstellt.', 'Rejeter cette photo ? Une nouvelle sera créée de zéro.', '¿Descartar esta foto? Se creará una nueva desde cero.'],
+  approved: ['Foto approvata.', 'Photo approved.', 'Foto genehmigt.', 'Photo approuvée.', 'Foto aprobada.'],
+  approvedNext: ['Approvata. Ecco la prossima.', 'Approved. Here is the next one.', 'Genehmigt. Hier ist das nächste.', 'Approuvée. Voici la suivante.', 'Aprobada. Aquí está la siguiente.'],
+  discardedNext: ['Scartata. Ecco la prossima.', 'Discarded. Here is the next one.', 'Verworfen. Hier ist das nächste.', 'Rejetée. Voici la suivante.', 'Descartada. Aquí está la siguiente.'],
+  nextFailed: ['Scartata. Premi Aggiorna.', 'Discarded. Press Refresh.', 'Verworfen. Drücke Aktualisieren.', 'Rejetée. Appuyez sur Actualiser.', 'Descartada. Pulsa Actualizar.'],
   requesting: ['Invio della richiesta…', 'Sending the request…', 'Anfrage wird gesendet…', 'Envoi de la demande…', 'Enviando la solicitud…'],
-  changed: ['È arrivata una foto diversa: controllala prima di decidere.', 'A different photo has arrived: check it before deciding.', 'Ein anderes Foto ist angekommen: Prüfe es, bevor du entscheidest.', 'Une autre photo est arrivée : vérifiez-la avant de décider.', 'Ha llegado otra foto: revísala antes de decidir.'],
-  alreadyHasPhoto: ['Questo giocatore ha già una foto approvata nel gioco.', 'This player already has an approved photo in the game.', 'Dieser Spieler hat bereits ein genehmigtes Foto im Spiel.', 'Ce joueur a déjà une photo approuvée dans le jeu.', 'Este jugador ya tiene una foto aprobada en el juego.'],
-  inProgress: ['ChatGPT sta già creando un’altra foto: aspetta che arrivi, poi riprova.', 'ChatGPT is already creating another photo: wait for it to arrive, then try again.', 'ChatGPT erstellt bereits ein anderes Foto: Warte, bis es ankommt, und versuche es dann erneut.', 'ChatGPT crée déjà une autre photo : attendez son arrivée, puis réessayez.', 'ChatGPT ya está creando otra foto: espera a que llegue y vuelve a intentarlo.'],
-  requestFailed: ['Richiesta non completata. Controlla ChatGPT prima di riprovare.', 'Request not completed. Check ChatGPT before trying again.', 'Anfrage nicht abgeschlossen. Prüfe ChatGPT, bevor du es erneut versuchst.', 'Demande non terminée. Vérifiez ChatGPT avant de réessayer.', 'Solicitud no completada. Comprueba ChatGPT antes de volver a intentarlo.']
+  changed: ['È arrivata una foto diversa.', 'A different photo has arrived.', 'Ein anderes Foto ist angekommen.', 'Une autre photo est arrivée.', 'Ha llegado otra foto.'],
+  alreadyHasPhoto: ['Ha già una foto approvata.', 'Already has an approved photo.', 'Hat bereits ein genehmigtes Foto.', 'A déjà une photo approuvée.', 'Ya tiene una foto aprobada.'],
+  inProgress: ['Un’altra foto è già in arrivo.', 'Another photo is already on its way.', 'Ein anderes Foto ist bereits unterwegs.', 'Une autre photo est déjà en route.', 'Ya hay otra foto en camino.'],
+  requestFailed: ['Non confermata: controlla ChatGPT.', 'Not confirmed: check ChatGPT.', 'Nicht bestätigt: Prüfe ChatGPT.', 'Non confirmée : vérifiez ChatGPT.', 'Sin confirmar: revisa ChatGPT.']
 };
 export const texts = Object.freeze(rows);
 export const translate = (lang, key) => rows[key]?.[languages.indexOf(lang)] ?? key;
 
 export const SIZE = Object.freeze({ width: 768, height: 1024 });
+/** The visible checks, in page order. */
+export const CHECKS = Object.freeze(['checkPlayer', 'checkRatio', 'checkTransparency', 'checkMargins', 'checkCentre', 'checkEdges']);
 /** Which visible check each finding of the shared portrait inspection belongs to. */
 const GROUPS = Object.freeze({
   missing_genuine_transparency: 'checkTransparency', missing_visible_subject: 'checkTransparency', nontransparent_corner: 'checkTransparency',
@@ -58,8 +58,9 @@ const GROUPS = Object.freeze({
 
 /** Automatic checks: `photo` is the review answer, `pixels` the photo scaled to SIZE as a Uint8Array. */
 export function reviewChecks(photo, pixels) {
-  const levels = { checkPlayer: photo.current ? 'pass' : 'fail', checkRatio: Math.abs(photo.width / photo.height - 3 / 4) <= 0.002 ? 'pass' : 'fail',
-    checkTransparency: 'pass', checkMargins: 'pass', checkCentre: 'pass', checkEdges: 'pass' };
+  const levels = Object.fromEntries(CHECKS.map(key => [key, 'pass']));
+  if (!photo.current) levels.checkPlayer = 'fail';
+  if (Math.abs(photo.width / photo.height - 3 / 4) > 0.002) levels.checkRatio = 'fail';
   for (const { code, level: found } of inspectV4Rgba({ ...SIZE, pixels, stage: 'derivative' }).findings) {
     const group = GROUPS[code] ?? 'checkTransparency', level = found === 'NOTE' ? 'note' : 'fail';
     if (levels[group] !== 'fail') levels[group] = level;
