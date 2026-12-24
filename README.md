@@ -37,7 +37,7 @@ Optional frontend-only iPhone Safari QA on trusted Wi-Fi (replace with the PC's 
 node tools/dev.mjs --local --lan 192.168.1.90
 ```
 
-Open `http://192.168.1.90:2000/dashboard` on the phone. The old command `node tools/dev.mjs --lan 192.168.1.90` is also supported and uses the **shared D1** for localhost while exposing only the static site over LAN. Use `--local --lan` when testing with isolated data. LAN `/api/*` is denied; **login and authenticated API access on the phone are not supported**. This does not expose Player/Admin, local inbox or D1. Never port-forward or bind to all interfaces. [Full DEV guidance](docs/architecture/dev-env-01-startup.md).
+Open `http://192.168.1.90:2000/dashboard` on the phone. The old command `node tools/dev.mjs --lan 192.168.1.90` is also supported and uses the **shared D1** for localhost while exposing only the static site over LAN. Use `--local --lan` when testing with isolated data. LAN `/api/*` is denied; **login and authenticated API access on the phone are not supported**. This does not expose Player/Admin, local inbox or D1. Never port-forward or bind to all interfaces. [Local environment](docs/local-environment.md).
 
 ## Source and contracts
 
@@ -46,7 +46,7 @@ Open `http://192.168.1.90:2000/dashboard` on the phone. The old command `node to
 | Static shell and generation | `templates/app-page.html`, `tools/generate-app-pages.mjs` |
 | Competition and club rendering | `tools/render-competition-page.mjs`, `tools/generate-club-pages.mjs` |
 | Canonical routes and sporting rules | `assets/routes-registry.js`, `assets/sporting-contract.js`, `assets/rules-registry.js` |
-| World and protected Debug | [SH-03](docs/state/sh-03.md) and validated Worker/DEV provider coordination |
+| World and protected Debug | [Calendar and world](docs/calendar-and-world.md) and validated Worker/DEV provider coordination |
 | Public API, Player and Admin | `backend/src/index.ts`, `backend/src/http-player.ts`, `backend/src/http-admin.ts` |
 | D1 persistence | `backend/src/world-repository.ts`, `backend/migrations/` |
 | Hosting/publication | `vercel.json`, `tools/publication-guard.mjs` |
@@ -57,7 +57,7 @@ Never edit generated HTML/manifests by hand. Read-only consistency check:
 node tools/generate-app-pages.mjs --check
 ```
 
-Domestic competitions use `/competitions/<id>/<view>`; clubs `/clubs/<country>/<clubId>/<view>`. International cups have explicit supported views, not invented Overview pages. Do not restore removed `/app/` routes. Viewed `season`/round is presentation state, not D1 authority. [Routing contract](docs/architecture/routes-contract.md), [sporting rules](docs/architecture/sh-01-sporting-contracts.md), [HTTP API](backend/docs-http-contracts-be-02.md).
+Domestic competitions use `/competitions/<id>/<view>`; clubs `/clubs/<country>/<clubId>/<view>`. International cups have explicit supported views, not invented Overview pages. Do not restore removed `/app/` routes. Viewed `season`/round is presentation state, not D1 authority. [Architecture and addresses](docs/architecture/overview.md), [sporting rules](docs/competitions-and-clubs.md).
 
 ## Verification and operating rules
 
@@ -69,6 +69,6 @@ node --test --test-concurrency=1 (Get-ChildItem .\tests\*.test.mjs | Select-Obje
 
 The broad Node command is **not necessary on every local documentation edit**; see [CI/QA guide](docs/ci/README.md). Backend commands after dependency installation include `npm --prefix backend run typecheck` and `npm --prefix backend run test:contracts`. FAST/TARGETED does not certify FULL, and physical Safari/VoiceOver is not certified by emulation.
 
-**Default shared DEV/Preview** runs the current Worker source locally with the **remote nonproduction D1** binding; hosted Preview independently runs its last published Worker against that same DB. **Isolated --local** Worker/D1/inbox remain loopback-specific. **Production** needs distinct Worker/D1/accounts, secrets, domain and owner approval. The manual Preview workflow and repository publication allowlist are not deployment authorization. [Auth](backend/docs-auth-security-be-05.md), [shared nonproduction](backend/docs-shared-nonproduction.md), [Preview](docs/manual-preview.md).
+**Default shared DEV/Preview** runs the current Worker source locally with the **remote nonproduction D1** binding; hosted Preview independently runs its last published Worker against that same DB. **Isolated --local** Worker/D1/inbox remain loopback-specific. **Production** needs distinct Worker/D1/accounts, secrets, domain and owner approval. The manual Preview workflow and repository publication allowlist are not deployment authorization. [Access](docs/access-and-admin.md), [environments](docs/local-environment.md).
 
 Authorized workflow: current `main` → one task branch / grouped commit → Draft/HOLD PR in English → exact-head CI → review → **separately authorized squash merge** → verify post-merge. Deploy, remote DB, branch deletion and secret changes need independent approval. #357 removed only proven dead guards/bindings (**zero files**); #370 renamed **private identifiers only**, leaving public filenames and routes unchanged. Preserve historical snapshots, migration receipts and discarded pre-#347 branches solely as audit evidence. Remote integrations and physical accessibility are **UNKNOWN** until independently verified.
