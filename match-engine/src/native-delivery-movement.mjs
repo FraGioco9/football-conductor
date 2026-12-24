@@ -1,8 +1,9 @@
 // SE-04B.7: live delivery movement proposals, shared by every native
 // roster. No LAB identity or physical authority enters this function.
+import {planAerialDropFollow,planOpenAerialStance,chooseReceivingDirection,planOpenReceivingStance} from './oriented-first-touch.mjs';
 import {observePendingNativeGroundReception} from './native-ground-lead-pass.mjs';
 import {planNativeDefensiveIntervention,isNativeRecoveryLocked} from './isolated-dribble-touches.mjs';
-import {isNativeAfterControl} from './solo-carry-phases.mjs';
+import {isNativeAfterControl,hasNativeOpenCarrySpace,nearestNativeCarryOpponent} from './solo-carry-phases.mjs';
 import {NATIVE_AERIAL_APPROACH_HEIGHTS,selectNativeCrossProfile,nativeCrossTargetHeight} from './native-fundamental-mask.mjs';
 import {planNativeBodyDrop,planNativeDescendingDeliveryTarget,planNativePermittedAerialContest} from './native-aerial-movement.mjs';
 
@@ -19,8 +20,17 @@ export function observeNativeDeliveryMovement({perception,collective=false,share
     velocity:realBallVelocity,perception,collective:collective||sharedControl,sharedControl,control:collectiveControl,
     restart,limits,
     isRecoveryLocked:id=>isNativeRecoveryLocked(collectiveControl,id,tick+1)});
-   if(observed?.plan)nativeDeliveryPlans[observed.receiverId]=observed.plan;
-   if(observed?.facing)groundReceivingFacing.set(observed.receiverId,observed.facing);
+   const receiver=observed?perception.active.find(p=>p.id===observed.receiverId):null;
+   const direction=receiver&&sharedControl?chooseReceivingDirection({receiver,
+    opponents:perception.active.filter(p=>p.team!==receiver.team),attackPolarity}):null;
+   if(observed?.plan){
+    // Wait half-turned, ready to let the ball run where the receiver wants
+    // to go. The meeting point itself stays the live prediction.
+    const stance=direction?planOpenReceivingStance({receiver,meeting:observed.plan.plan.target,ballVelocity:realBallVelocity,direction}):null;
+    nativeDeliveryPlans[observed.receiverId]=stance?Object.freeze({...observed.plan,plan:Object.freeze({...observed.plan.plan,
+     meetingPoint:observed.plan.plan.target,target:stance.target,ballSide:stance.ballSide})}):observed.plan;
+   }
+   if(observed?.facing)groundReceivingFacing.set(observed.receiverId,direction?Object.freeze({...observed.facing,direction}):observed.facing);
   }
   if((collective||sharedControl)&&collectiveControl?.kind==='loose'&&delivery&&Number.isSafeInteger(delivery.tick)&&tick>=delivery.tick&&tick-delivery.tick<180){
    const attacker=perception.find(delivery.playerId,delivery.team);
@@ -32,7 +42,11 @@ export function observeNativeDeliveryMovement({perception,collective=false,share
     const crossProfile=delivery.kind==='cross'?selectNativeCrossProfile(defensiveMask,crossSurface):null;
     const h=crossProfile&&crossProfile!=='landing'?nativeCrossTargetHeight(crossProfile,ballPosition.z):NATIVE_AERIAL_APPROACH_HEIGHTS[preferred]??(delivery.lofted===true?0.85:1.95);
     const target=planNativeDescendingDeliveryTarget(ball,ballPosition,realBallVelocity,h);
-    if(target)nativeDeliveryPlans[recipient.id]=Object.freeze({kind:'aerial-approach',plan:Object.freeze({target})});
+    // A ball to be controlled in the air is awaited so that it
+    // drops on the side where the receiver wants to go.
+    const wanted=target&&sharedControl&&delivery.lofted===true&&preferred==='foot'?chooseReceivingDirection({receiver:recipient,
+     opponents:perception.active.filter(p=>p.team!==recipient.team),attackPolarity}):null;
+    if(target)nativeDeliveryPlans[recipient.id]=Object.freeze({kind:'aerial-approach',plan:Object.freeze({target:wanted?planOpenAerialStance({drop:target,ballVelocity:realBallVelocity,direction:wanted}):target})});
    }
    if(attacker)for(const defender of perception.outfield.filter(p=>p.team!==attacker.team)){
     if(sharedControl&&isNativeRecoveryLocked(collectiveControl,defender.id,tick+1))continue;
@@ -58,7 +72,10 @@ export function observeNativeDeliveryMovement({perception,collective=false,share
     nativeDeliveryPlans[id]=Object.freeze({kind:receivePlan.kind,plan:receivePlan});
    }
    for(const actor of perception.active){
-    const drop=!isNativeAfterControl(actor,collectiveControl)||isNativeRecoveryLocked(collectiveControl,actor.id,tick+1)?null:planNativeBodyDrop(actor,ballPosition,realBallVelocity);
+    const drop=!isNativeAfterControl(actor,collectiveControl)||isNativeRecoveryLocked(collectiveControl,actor.id,tick+1)?null:
+     (sharedControl?planAerialDropFollow({player:actor,ball:ballPosition,velocity:realBallVelocity,
+      openSpace:hasNativeOpenCarrySpace(ballPosition,nearestNativeCarryOpponent(actor,ballPosition,perception.active)),direction:chooseReceivingDirection({receiver:actor,
+      opponents:perception.active.filter(p=>p.team!==actor.team),attackPolarity})}):null)??planNativeBodyDrop(actor,ballPosition,realBallVelocity);
     if(drop)nativeDeliveryPlans[actor.id]=Object.freeze({kind:drop.kind,plan:drop});
    }
   }
@@ -92,11 +109,11 @@ export function planFirstTimeStrikeStance(player,ball,velocity){
  * exercise intent. It cannot grant an action or change physical state. */
 export function createNativeDeliveryRequestProvider(request=null){
  if(request===null)return ()=>null;
- const {mode,actorId,defenderId=null,startTarget,movingReceiver=null,firstTime=false,liveGroundReception=false,liveAerialReception=false,liveRecoveryCarry=false}=request;
+ const {mode,actorId,defenderId=null,startTarget,movingReceiver=null,firstTime=false,liveGroundReception=false,liveRecoveryCarry=false}=request;
  if(!['uncontested','contested-shot','contested-pass'].includes(mode)||
     typeof actorId!=='string'||!actorId||![startTarget?.x,startTarget?.y].every(Number.isFinite)||
     (mode!=='uncontested'&&(typeof defenderId!=='string'||defenderId===actorId))||
-    typeof firstTime!=='boolean'||typeof liveGroundReception!=='boolean'||typeof liveAerialReception!=='boolean'||typeof liveRecoveryCarry!=='boolean')
+    typeof firstTime!=='boolean'||typeof liveGroundReception!=='boolean'||typeof liveRecoveryCarry!=='boolean')
   throw new TypeError('Bounded native delivery movement request required');
  const holdBase=Object.freeze({kind:'hold-base'}),holdCurrent=Object.freeze({kind:'hold-current'});
  const destination=target=>Object.freeze({kind:'destination',target});
@@ -105,8 +122,7 @@ export function createNativeDeliveryRequestProvider(request=null){
   defensiveKind,blockTarget,interceptionTarget,recover,strikeStance}={})=>{
   if(mode==='uncontested'){
    if(firstTime)return player.id===actorId&&strikeStance?destination(strikeStance()):holdBase;
-   if((liveGroundReception&&liveDelivery?.kind==='ground-receive-approach')||
-      (liveAerialReception&&liveDelivery?.kind==='aerial-approach'))return destination(liveDelivery.plan.target);
+   if(liveGroundReception&&liveDelivery?.kind==='ground-receive-approach')return destination(liveDelivery.plan.target);
    if(movingReceiver&&player.id===movingReceiver.receiverId){
     // The pass duty ends when the real delivery does. Ordinary carry and
     // loose-ball movement then apply, exactly as for any other player.

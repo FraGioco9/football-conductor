@@ -18,7 +18,7 @@ import {createRealPostContactBallContinuity}
 import {createBasicMatchRefereeB05,nativeRefereeKeeperEvidence} from './basic-match-referee-b05.mjs';
 import {createBasicMatchTimelineB06} from './basic-match-clock-score-b06.mjs';
 import {INITIAL_PLAYERS} from './player-movement.mjs';
-import {AERIAL_LAB_SCENARIOS,smallSidedSetup,supportsNativeOpenPlay} from './small-sided-lab-scenarios.mjs';
+import {AERIAL_LAB_SCENARIOS,smallSidedSetup,supportsNativeOpenPlay,isModernOpenPlayExercise} from './small-sided-lab-scenarios.mjs';
 import {SOLO_CARRY_PHASES,validateCarryMovementIntent} from './solo-carry-phases.mjs';
 import {CANONICAL_BEHAVIOR_PROFILE} from './native-fundamental-mask.mjs';
 import {uniformSoloCarryAttributes,validateSoloCarryAttributes}
@@ -161,7 +161,9 @@ export function createControlledActionLab(RAPIER,id,{
  if(!RAPIER||typeof RAPIER.World!=='function')
   throw new TypeError('Rapier required for real Action LAB');
  const aerialLab=['header-pair','chest-control','aerial-foot-control','aerial-duel','lofted-pass','volley-solo','keeper-high-cross','keeper-high-intercept','lofted-short','lofted-switch'].includes(id);
- if(aerialLab){bodyGuardEnabled=true;collectiveApproaches=true;}
+ // In the canonical profile the crossing pair plays on the common policy.
+ const modernOpenPlay=isModernOpenPlayExercise(id,canonicalBehaviorProfile);
+ if(aerialLab||modernOpenPlay){bodyGuardEnabled=true;collectiveApproaches=true;}
  // Modern restricted duels differ only in permitted fundamentals and staging.
  // Keep the directed observer for readout; it no longer selects a gameplay route.
  const commonRestrictedDuel=canonicalBehaviorProfile===CANONICAL_BEHAVIOR_PROFILE&&
@@ -169,7 +171,7 @@ export function createControlledActionLab(RAPIER,id,{
  if(commonRestrictedDuel&&typeof collectiveApproaches==='boolean')collectiveApproaches=true;
  if(canonicalBehaviorProfile===CANONICAL_BEHAVIOR_PROFILE&&directedDribble&&!commonRestrictedDuel)
   throw new TypeError('Canonical directed observer is limited to restricted native duels');
- if(typeof collectiveApproaches!=='boolean'||(collectiveApproaches&&(!supportsNativeOpenPlay(id)||!bodyGuardEnabled||keeperSingleShot||!commonRestrictedDuel&&(directedDribble||duelTackleProfile!=='mixed'))))
+ if(typeof collectiveApproaches!=='boolean'||(collectiveApproaches&&(!supportsNativeOpenPlay(id,canonicalBehaviorProfile)||!bodyGuardEnabled||keeperSingleShot||!commonRestrictedDuel&&(directedDribble||duelTackleProfile!=='mixed'))))
   throw new TypeError('Native open play requires guarded participants without isolated overrides');
  if(typeof carryRunwayStart!=='boolean'||
     (carryRunwayStart&&id!=='carry-solo'))
@@ -200,7 +202,7 @@ export function createControlledActionLab(RAPIER,id,{
  if(typeof keeperSingleShot!=='boolean'||(keeperSingleShot&&(id!=='keeper-1v1'||!bodyGuardEnabled)))
   throw new TypeError('Single-shot exercise requires native keeper duel');
  if(typeof bodyGuardEnabled!=='boolean'||
-    (bodyGuardEnabled&&(['pass-pair','cross-pair','shot-solo'].includes(id))))
+    (bodyGuardEnabled&&!modernOpenPlay&&(['pass-pair','cross-pair','shot-solo'].includes(id))))
   throw new TypeError('Native body-contact exercise only in a small-sided situation');
  if(typeof movingGroundReceiver!=='boolean'||movingGroundReceiver&&(id!=='pass-pair'||duelTackleProfile!=='mixed'||collectiveApproaches))throw new TypeError('Moving ground receiver requires current isolated pass pair');
  groundLeadEnabled=groundLeadEnabled||movingGroundReceiver;
@@ -228,7 +230,7 @@ export function createControlledActionLab(RAPIER,id,{
    diagnosticCarryRunwayStart:carryRunwayStart,
    diagnosticBodyRelativeCarryStance:bodyRelativeCarryStance,
    diagnosticSmallSidedBodyGuardEnabled:bodyGuardEnabled,
-   diagnosticCollectiveActions:collectiveApproaches,diagnosticNativeAerialEnabled:aerialLab,
+   diagnosticCollectiveActions:collectiveApproaches,diagnosticNativeAerialEnabled:aerialLab||modernOpenPlay,
    diagnosticKeeperSingleShot:keeperSingleShot,diagnosticDirectedDribble:directedDribble,diagnosticDuelTackleProfile:duelTackleProfile,
     diagnosticSmallSidedBodyFeedbackEnabled:bodyGuardEnabled
  },engine=>({

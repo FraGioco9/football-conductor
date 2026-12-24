@@ -367,11 +367,16 @@ export function hasNativeOpenCarrySpace(ball,opponent=null){
 // The player who has just controlled the ball may keep it while the nearest
 // opponent is at least one body separation further from it. With a smaller margin the ball is
 // genuinely contested and ordinary pursuit applies to both players.
+// Right after a control the player may already step into the low bounces.
+const AFTER_CONTROL_MAX_HEIGHT_M=.45,AFTER_CONTROL_MAX_VERTICAL_MPS=2.5,AFTER_CONTROL_MIN_ROLL_MPS=.3;
 // Movement eligibility only: open-space pace and impulses keep the 6 m rule.
 export const NATIVE_LOOSE_BALL_PRECEDENCE_M=.90;
 // True only for the player whose real reception or aerial control is the latest one on a ball
 // that is now free. A proposal condition, never possession.
 export const isNativeAfterControl=(player,control)=>typeof player?.id==='string'&&control?.kind==='loose'&&!control.delivery&&control.lastReception?.playerId===player.id;
+// The early push on a low bounce is allowed once; afterwards the ball is only
+// followed until the ordinary ground carry can start.
+export const isNativeFirstPushOpen=(player,control)=>isNativeAfterControl(player,control)&&control.lastReception.pushed!==true;
 export function hasNativeLooseBallPrecedence(player,ball,opponent=null){
  return hasNativeOpenCarrySpace(ball,opponent)||
   Math.hypot(opponent.x-ball.x,opponent.y-ball.y)-Math.hypot(player.x-ball.x,player.y-ball.y)>=NATIVE_LOOSE_BALL_PRECEDENCE_M;
@@ -390,7 +395,8 @@ function nativeGroundCarryApproachGeometry({player,ball,velocity,opponent=null,c
  if(!carryAllowed||control?.kind!=='loose'||control.delivery||control.keeperHold||
     player?.role==='goalkeeper'||!['home','away'].includes(player?.team)||
     ![player?.x,player?.y,ball?.x,ball?.y,ball?.z,velocity?.x,velocity?.y,velocity?.z].every(Number.isFinite)||
-    ball.z<.095||ball.z>.23||Math.abs(velocity.z)>.8||
+    ball.z<.095||ball.z>(afterControl?AFTER_CONTROL_MAX_HEIGHT_M:.23)||
+    Math.abs(velocity.z)>(afterControl?AFTER_CONTROL_MAX_VERTICAL_MPS:.8)||
     !(afterControl?hasNativeLooseBallPrecedence(player,ball,opponent):hasNativeOpenCarrySpace(ball,opponent)))return false;
  // Do not replace the ordinary loose-ball approach in the shared shot
  // envelope when shooting is permitted. Contact-time lane ranking still
@@ -436,7 +442,7 @@ export function nativeLooseCarryContinuation({player,ball,velocity,opponent=null
 // Use the same live open-space geometry for every participant count.
 export function nativeLooseBallCarryIntent({player,ball,velocity,opponent=null,control,attackPolarity=1,carryAllowed=false,shotAllowed=false,previousCycle=null,carryIntent=null}={}){
  const requested=validateCarryMovementIntent(carryIntent);
- const afterControl=requested===null&&isNativeAfterControl(player,control);
+ const afterControl=requested===null&&isNativeFirstPushOpen(player,control);
  // A previously witnessed open-space cycle may need to recover a rolling
  // ball after control is temporarily loose. This authorizes movement only.
  const continuing=Number.isSafeInteger(previousCycle?.witnessTick)&&
@@ -511,6 +517,13 @@ export function planNativeLooseBallFollow({player,ball,velocity,opponent=null,co
  if(gap<=.05||gap>1.35)return null;
  const unit={x:dx/gap,y:dy/gap},away=velocity.x*unit.x+velocity.y*unit.y;
  if(away<=.35)return null;
+ // Ordinary acquisition only opens on a ball in front. One rolling slowly
+ // to the side would be escorted for ever, even over a line: go and get it.
+ if((dx*attackDirection(player.team,attackPolarity)<.15||Math.abs(dy)>.40)&&
+  ball.z<=.23&&Math.abs(velocity.z??0)<=.8&&Math.hypot(velocity.x,velocity.y)<=4.5)return null;
+ // A ball escaping faster than the runner cannot be run into: chase it at
+ // the ordinary full pace instead of the gentler following one.
+ if(gap>NATIVE_LOOSE_BALL_FOLLOW_GAP_M&&away-(player.vx*unit.x+player.vy*unit.y)>.5)return null;
  const configuration=nativeReferenceCarryKinematics('sprint',playerAttributes);
  const speed=Math.min(configuration.maxSpeedMps,gap>=NATIVE_LOOSE_BALL_FOLLOW_GAP_M?
   away+Math.sqrt(2*configuration.brakingMps2*(gap-NATIVE_LOOSE_BALL_FOLLOW_GAP_M)):
@@ -792,7 +805,7 @@ export function slowDownWithBall({configuration,player,ball,velocity,unit}){
  const maxSpeedMps=Math.max(configuration.maxSpeedMps,Math.min(forward+closing,runner/SHARED_CARRY_GEOMETRY.cruiseFraction));
  return maxSpeedMps===configuration.maxSpeedMps?configuration:Object.freeze({...configuration,maxSpeedMps});
 }
-export function planNativeOpenCarryMotion({player,ball,velocity,tick=null,opponent=null,phase=null,previousPhase=null,attackPolarity=1,playerAttributes=uniformSoloCarryAttributes(50),sprintLeadM=0.25,historicalFixedCarry=false,previousCycle=null,witnessTick=null,carryIntent=null,priorBrakeApproach=false,pendingReversal=false}={}){
+export function planNativeOpenCarryMotion({player,ball,velocity,tick=null,opponent=null,phase=null,previousPhase=null,attackPolarity=1,playerAttributes=uniformSoloCarryAttributes(50),sprintLeadM=0.25,historicalFixedCarry=false,previousCycle=null,witnessTick=null,carryIntent=null,priorBrakeApproach=false,pendingReversal=false,runWithPassingBall=false,afterControl=false}={}){
  const requested=validateCarryMovementIntent(carryIntent);
  if(requested&&historicalFixedCarry)throw new TypeError('Explicit Carry intent is current physics only');
  if(!player||!hasNativeOpenCarrySpace(ball,opponent))return null;
@@ -800,7 +813,12 @@ export function planNativeOpenCarryMotion({player,ball,velocity,tick=null,oppone
   ballSpeedMps:Math.hypot(velocity.x,velocity.y),ballGapM:Math.hypot(player.x-ball.x,player.y-ball.y)});
  const paceConfiguration=nativeReferenceCarryKinematics(selected,playerAttributes,{historicalFixedCarry});
  const dir=attackDirection(player.team,attackPolarity);
- const unit=requested?(requested.stop?requested.heading:directionalCarryContactBearing(requested.heading,velocity)):
+ // The first touch after a control continues the ball's own travel; the
+ // goalward bearing returns with the next touch.
+ const rollMps=Math.hypot(velocity.x,velocity.y);
+ const firstTouch=afterControl&&!requested&&previousCycle?.witnessTick==null&&rollMps>AFTER_CONTROL_MIN_ROLL_MPS;
+ const unit=firstTouch?{x:velocity.x/rollMps,y:velocity.y/rollMps}:
+  requested?(requested.stop?requested.heading:directionalCarryContactBearing(requested.heading,velocity)):
   (opponent===null?(historicalFixedCarry?{x:dir,y:0}:nativeOpenCarryUnit(ball,player.team,attackPolarity)):goalwardCarryUnit(ball,player.team,attackPolarity));
  const configuration=historicalFixedCarry||!requested||requested.stop?paceConfiguration:
   slowDownWithBall({configuration:paceConfiguration,player,ball,velocity,unit});
@@ -820,7 +838,7 @@ export function planNativeOpenCarryMotion({player,ball,velocity,tick=null,oppone
    previousCycle?.phase===selected&&(
     freshWitness&&previousCycle.stage==='strike'&&previousCycle.strikeReady&&sameHeading(previousCycle.directionalPreparation)||
     continuingAlignment)?requested.heading:null;
-  const cycle=planOpenCarryCycle({phase:selected,configuration,player,ball,velocity,unit,previous:previousCycle,witnessTick,tick,opposedRecovery,directionalReleaseHeading,
+  const cycle=planOpenCarryCycle({phase:selected,configuration,player,ball,velocity,unit,previous:previousCycle,witnessTick,tick,opposedRecovery,directionalReleaseHeading,runWithPassingBall,
    directed:requested&&!requested.stop?requested.heading:null});
   if(requested?.stop){
    const dx=ball.x-player.x,dy=ball.y-player.y,gap=Math.hypot(dx,dy);

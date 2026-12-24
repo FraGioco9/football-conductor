@@ -621,7 +621,7 @@ export function createPrivateRapierFootContactBridge(R,world,ballCollider,
    hasExclusiveNativeShoeStart(current,previousPass.playerId)?previousPass.playerId:null;
   const passFoot=passActor===null?null:current.nativePairedFeet[passActor].started[0];
   const receivingActor=nativeCarryStride&&previousReception?.tick===tick&&
-   previousReception.deliveryKind==='pass'&&['motion','cushion'].includes(previousReception.groundControlMode)&&
+   previousReception.deliveryKind==='pass'&&['motion','cushion','oriented'].includes(previousReception.groundControlMode)&&
    previousReception.groundReceivingQuality?.quality>0&&previousReception.actualPhysicsImpulseApplied===true&&
    previousReception.originalRapierBallBody===true&&previousReception.nativeExclusiveShoeStart===true&&
    hasExclusiveNativeShoeStart(current,previousReception.actorId)?previousReception.actorId:null;

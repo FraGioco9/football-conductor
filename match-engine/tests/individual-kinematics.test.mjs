@@ -709,9 +709,12 @@ test('SE-04B.6 LAB capability and surface translation preserves prior movement p
      assert.equal(actual.defensiveMask,boundNativeFundamentals??actual.defensiveMask);
      assert.deepEqual(actual.defensiveMask,mask);
      assert.deepEqual(actual.aerialSurfaces,nativePermittedAerialSurfaces(mask,f?.aerialSurface??'all',collective));
-     assert.equal(actual.crossSurface,nativeLabAerialSequence(f??{})?.surface??null);
+     const sequence=nativeLabAerialSequence(f??{},{collective});
+     // The collective cross only picks its landing trajectory; the isolated one stays unselected.
+     const crossSurface=collective&&f?.id==='cross-pair'?'landing':sequence?.surface??null;
+     assert.equal(actual.crossSurface,crossSurface);
      assert.ok(Object.isFrozen(actual));cases++;
-     const native=resolveNativeMovementPolicy({defensiveMask:mask,collective,aerialRestriction:f?.aerialSurface??'all',crossSurface:nativeLabAerialSequence(f??{})?.surface??null});
+     const native=resolveNativeMovementPolicy({defensiveMask:mask,collective,aerialRestriction:f?.aerialSurface??'all',crossSurface});
      assert.deepEqual(native,actual);assert.equal(native.defensiveMask,mask);nativeCases++;
      if(binding){assert.deepEqual(binding.movementPolicy({boundNativeFundamentals,collective,directedDribble,duelTackleProfile}),actual);boundCases++;}
     }

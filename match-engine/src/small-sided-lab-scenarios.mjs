@@ -65,9 +65,9 @@ const definitions=freeze([
  freeze({id:ids[7],title:'Pass · ground',attackers:freeze([10,9]),
   defenders:freeze([]),includeGoalkeeper:false,
   description:'Two teammates only. One distance-calibrated ground impulse after a genuine exclusive shoe START; first receiving contact may use a bounded native cushion; control is measured, never assumed.'}),
- freeze({id:ids[8],title:'Cross · lofted',attackers:freeze([10,9]),
+ freeze({id:ids[8],title:'Cross · lofted',modernOpenPlay:true,attackers:freeze([10,9]),
   defenders:freeze([]),includeGoalkeeper:false,
-  description:'Two teammates only. One original M33 lofted cross after a genuine exclusive shoe START; observe flight and arrival, not aerial control.'}),
+  description:'Two teammates only. One lofted cross after a genuine exclusive shoe START; the teammate controls it from a real contact, then carries on like any other player.'}),
  freeze({id:ids[9],title:'Shot · Empty goal',attackers:freeze([10]),
   defenders:freeze([]),includeGoalkeeper:false,
   description:'One genuine shooter, stationary ball and empty goal. Observe actual flight and full-ball goal-line crossing; no official result.'})
@@ -186,7 +186,13 @@ export function getSmallSidedScenario(id){
 }
 // Only the fixture adapter declares whether an isolated exercise can run
 // unrestricted native football. This metadata never enters the action scores.
-export function supportsNativeOpenPlay(id){return byId.get(id)?.nativeOpenPlay===true;}
+// An exercise marked modernOpenPlay joins it in the canonical profile only.
+export function supportsNativeOpenPlay(id,canonicalBehaviorProfile=null){
+ return byId.get(id)?.nativeOpenPlay===true||isModernOpenPlayExercise(id,canonicalBehaviorProfile);
+}
+export function isModernOpenPlayExercise(id,canonicalBehaviorProfile){
+ return canonicalBehaviorProfile===CANONICAL_BEHAVIOR_PROFILE&&byId.get(id)?.modernOpenPlay===true;
+}
 export function smallSidedSetup(id,side,canonicalPlayers,{
  variantIndex=0,carryRunwayStart=false,tapInStart=false,firstTimeShot=false,shoulderStart=false,interceptionStart=false,blockStart=false,movingGroundReceiver=false
 }={}){
@@ -549,10 +555,12 @@ export function smallSidedSetup(id,side,canonicalPlayers,{
 // existing planner target object (also used by the movement receipt).
 export function createIsolatedDeliveryIntentProvider(fixture,modern=false){
  if(!fixture||fixture.interceptionStart||!['pass-pair','cross-pair','shot-solo'].includes(fixture.id))return ()=>null;
+ // An exercise on the common policy has no scripted standing points.
+ if(modern&&byId.get(fixture.id)?.modernOpenPlay===true)return ()=>null;
  return createNativeDeliveryRequestProvider({mode:'uncontested',actorId:fixture.side+'-10',
   startTarget:freeze({x:fixture.ball.x+(fixture.side==='home'?0.10:-0.10),y:fixture.ball.y}),
   firstTime:!!fixture.firstTimeShot,movingReceiver:fixture.movingGroundReceiver??null,liveRecoveryCarry:modern&&!!fixture.movingGroundReceiver,
-  liveGroundReception:fixture.id==='pass-pair',liveAerialReception:modern&&fixture.id==='cross-pair'});
+  liveGroundReception:fixture.id==='pass-pair'});
 }
 
 // Fixture adapter translates an explicit delivery or contest request once.
@@ -625,8 +633,9 @@ export function resolveLabMovementPolicy(fixture,{boundNativeFundamentals=null,c
  const defensiveMask=boundNativeFundamentals??nativeLabFundamentalMask({
   id:fixture?.id,collective,interceptionStart:fixture?.interceptionStart,movingReceiver:!!fixture?.movingGroundReceiver,
   blockStart:fixture?.blockStart,directedDribble,duelTackleProfile});
+ const sequence=nativeLabAerialSequence(fixture??{},{collective});
  return resolveNativeMovementPolicy({defensiveMask,collective,aerialRestriction:fixture?.aerialSurface??'all',
-  crossSurface:nativeLabAerialSequence(fixture??{})?.surface??null});
+  crossSurface:sequence?.crossProfile??sequence?.surface??null});
 }
 
 // SE-04B.23: the physical construction adapter translates the original
@@ -636,7 +645,7 @@ export function resolveLabPhysicalActionPolicy(fixture,{collective=false,keeperS
  const nativeFundamentals=nativeLabFundamentalMask({id:fixture?.id,collective,
   interceptionStart:fixture?.interceptionStart,blockStart:fixture?.blockStart,movingReceiver:!!fixture?.movingGroundReceiver,
   keeperSingleShot,directedDribble,duelTackleProfile,commonRestrictedDuel});
- const aerialSequence=nativeLabAerialSequence(fixture??{});
+ const aerialSequence=nativeLabAerialSequence(fixture??{},{collective});
  const aerialRestriction=fixture?.aerialSurface??'all';
  const aerialSurfaces=nativePermittedAerialSurfaces(nativeFundamentals,aerialRestriction,collective);
  return freeze({nativeFundamentals,aerialSequence,aerialRestriction,aerialSurfaces,
@@ -653,7 +662,7 @@ export function resolveLabExecutorContext(fixture,{keeperSingleShot=false,autono
   allowPhysicalCarry:autonomousCarry||isolatedCarry||collective||keeperSingleShot||
    (canonicalBehaviorProfile===null&&fixture?.variantIndex>0&&!['pass-pair','cross-pair','shot-solo'].includes(fixture.id)),
   ...(fixture?.id==='pass-pair'?(fixture.interceptionStart?{interceptionPassSide:fixture.side}:{isolatedPassSide:fixture.side}):{}),
-  ...(fixture?.id==='cross-pair'?{isolatedCrossSide:fixture.side}:{}),
+  ...(fixture?.id==='cross-pair'&&!collective?{isolatedCrossSide:fixture.side}:{}),
   ...(fixture?.id==='shot-solo'?{isolatedShotSide:fixture.side,isolatedShotProfile,firstTimeShot}:{}),
   ...(fixture?{activePlayerIds:fixture.activeIds}:{}),
   ...(isolatedCarry?{isolatedDribbleContext:freeze({
@@ -742,10 +751,10 @@ export function resolveLabResearchAdmissionScope(situation){
 // SE-04B.32: exercise classification for existing admission guards only.
  // Preserve exact legacy predicates, including unknown IDs; this is not a
  // validation result. Core still validates flags, authority, and fixture setup.
-export function resolveLabAdmissionScope(situation){
+export function resolveLabAdmissionScope(situation,canonicalBehaviorProfile=null){
  return freeze({
-  bodyGuardEligible:!(situation===null||['pass-pair','cross-pair','shot-solo'].includes(situation)),
-  collectiveEligible:supportsNativeOpenPlay(situation),
+  bodyGuardEligible:isModernOpenPlayExercise(situation,canonicalBehaviorProfile)||!(situation===null||['pass-pair','cross-pair','shot-solo'].includes(situation)),
+  collectiveEligible:supportsNativeOpenPlay(situation,canonicalBehaviorProfile),
   fullField:situation==='full-field-native',
   directedDribble:situation==='dribble-1v1',
   block:situation==='defender-1v1',
@@ -977,6 +986,8 @@ export function hasInvalidSmallSidedMovementOptions(options,soloCarryPhases,bind
  // binding and the exact native shoulder capability. Legacy and forged
  // bindings retain the old prohibition.
  const shoulderMask=createNativeDuelFundamentalMask('shoulder');
+ const modernOpenPlay=isModernOpenPlayExercise(options.researchSmallSidedSituation,binding?.canonicalBehaviorProfile)&&
+  movementSessionBindings.get(binding)?.key===JSON.stringify(movementFixtureConfiguration(options));
  const commonShoulderStart=options.researchShoulderStart===true&&
   options.researchSmallSidedSituation==='dribble-1v1'&&
   options.researchSmallSidedBodyFeedback===true&&
@@ -1009,7 +1020,7 @@ export function hasInvalidSmallSidedMovementOptions(options,soloCarryPhases,bind
       options.researchSoloCarryLockedPhase===undefined&&!(
        options.researchSmallSidedSituation==='carry-solo'&&options.researchCarryRunwayStart===true&&
        options.researchCollectiveApproaches===true&&options.researchSmallSidedBodyFeedback===true))||
-    (options.researchCollectiveApproaches!==undefined&&(options.researchCollectiveApproaches!==true||!supportsNativeOpenPlay(options.researchSmallSidedSituation)||options.researchSmallSidedBodyFeedback!==true||options.researchBlockStart!==undefined||options.researchShoulderStart!==undefined&&!commonShoulderStart||options.researchInterceptionStart!==undefined))||
+    (options.researchCollectiveApproaches!==undefined&&(options.researchCollectiveApproaches!==true||!supportsNativeOpenPlay(options.researchSmallSidedSituation)&&!modernOpenPlay||options.researchSmallSidedBodyFeedback!==true||options.researchBlockStart!==undefined||options.researchShoulderStart!==undefined&&!commonShoulderStart||options.researchInterceptionStart!==undefined))||
     (options.researchMovingGroundReceiver!==undefined&&(options.researchMovingGroundReceiver!==true||options.researchSmallSidedSituation!=='pass-pair'||options.researchInterceptionStart!==undefined||options.researchCollectiveApproaches!==undefined))||
     (options.researchBlockStart!==undefined&&(options.researchBlockStart!==true||options.researchSmallSidedSituation!=='defender-1v1'||options.researchSmallSidedBodyFeedback!==true))||
     (options.researchInterceptionStart!==undefined&&(options.researchInterceptionStart!==true||options.researchShoulderStart!==undefined||options.researchSmallSidedSituation!=='pass-pair'))||

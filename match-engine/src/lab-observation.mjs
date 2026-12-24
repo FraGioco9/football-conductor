@@ -2,6 +2,7 @@
 // construction, physical mutation, or official result authority.
 import {observeSolverCarryTouch,observedCarryPhase,carryPhaseLabel} from './native-carry-contact-events.mjs';
 import {SOLO_CARRY_PHASES} from './solo-carry-phases.mjs';
+import {LAB_SHOT_LABELS} from './lab-shot-calibration.mjs';
 /**
  * Compact read-only view of every actual small-sided field participant.
  * Each row is the canonical mover's SAME-tick chosen destination, not an
@@ -91,7 +92,9 @@ export function projectCanonicalLabActions(records,ids){
   if(evidence);
   else if(kind==='carry')label=carryPhaseLabel(r.carryPhase);
   else if(r.technique==='header'){label='Header · '+label;kind='header-'+kind;}
-  else if(r.technique==='volley'){label='Volley';kind='volley';}
+  else if(r.technique==='volley'){label='Shot · Volley';kind='volley';}
+  // Shot type comes from the recorded profile; an unknown one stays a plain Shot.
+  else if(kind==='shot')label=[label,LAB_SHOT_LABELS[r.profile],r.firstTime===true?'First-time':null].filter(Boolean).join(' · ');
   else if(kind==='pass'&&r.deliveryProfile==='lofted'){
    kind='lofted-pass';label=r.loftedProfile==='switch'?'Switch of play':r.loftedProfile==='short'?'Short lofted pass':'Lofted pass';
   }else if(kind==='reception'){

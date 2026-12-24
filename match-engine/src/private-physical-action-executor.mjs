@@ -11,6 +11,7 @@ import {inspectPhysicalActionRejection,selectUniformAutonomousContactAction,choo
 import {FOOT_CONTACT_VERSION,FOOT_CONTACT_CENTER_HEIGHT_M,footProxyTransform} from './player-foot-contact.mjs';
 import {hasExclusiveNativeShoeStart} from './rapier-foot-contact-bridge.mjs';
 import {CANONICAL_BEHAVIOR_PROFILE,createNativeContestRequest,createNativeCarryRequest,createNativeTerminalActionBudget,createNativeActionRestriction,evaluateNativeActionRestriction,createNativeFundamentalMask,nativeFundamentalAllowed,nativePhysicalActionAllowed,nativeSequenceDeliveryAllowed,nativeSequenceAerialAllowed,nativeSequenceGroundMask,nativeFollowOnCarryMask,nativeFollowOnCarryAllowed,selectNativeCrossProfile,nativeCrossTargetHeight,nativePendingDeliveryValid,nativeDeliveryFlight,nativeDeliveryGroundReceptionEligible,nativeKeeperDistributionAllowed} from './native-fundamental-mask.mjs';
+import {chooseReceivingDirection} from './oriented-first-touch.mjs';
 import {calculateNativeDeliveryFirstTouch,calculateLowCrossSpinCushion,inspectGroundReceivingOrientation,CURRENT_LAB_DYNAMICS_VERSION} from './physical-receiving-cushion-m25.mjs';
 import {calculateCurrentLabShotCalibration,LAB_SHOT_PROFILES} from './lab-shot-calibration.mjs';
 import {choosePhysicalReceiverSecondTouch}
@@ -368,7 +369,9 @@ export function createPrivatePhysicalActionExecutor({
         appliedByRapier:true,actualPhysicsImpulseApplied:true,officialMatchAction:false,officialPossession:false});
        lastActionTick=nextTick;
       }
-      const cushion=result?null:planNativeAerialCushion({surface:head.surface,incoming:head.incomingVelocity,velocity:before,massKg:mass,actor});
+      const cushion=result?null:planNativeAerialCushion({surface:head.surface,incoming:head.incomingVelocity,velocity:before,massKg:mass,actor,
+       wantedDirection:canonicalBehaviorProfile===CANONICAL_BEHAVIOR_PROFILE?chooseReceivingDirection({receiver:actor,attackPolarity,
+        opponents:playerFrame.players.filter(x=>x.team!==actor.team&&(activePlayerIds===null||activePlayerIds.includes(x.id)))}):null});
       if(cushion&&permits('aerial-control')){
        ballBody.applyImpulse(cushion.impulseNs,true);
        result=Object.freeze({version:NATIVE_AERIAL_CONTROL_VERSION,tick:nextTick,playerId:actor.id,team:actor.team,
@@ -491,7 +494,8 @@ export function createPrivatePhysicalActionExecutor({
        attackingSide:p.team,deliveryKind:d.kind,opponents
       };
       orientedCandidate=calculateNativeDeliveryFirstTouch(measured,{
-        groundPass,mode:canonicalBehaviorProfile===CANONICAL_BEHAVIOR_PROFILE?'contextual':groundControlMode});
+        groundPass,mode:canonicalBehaviorProfile===CANONICAL_BEHAVIOR_PROFILE?'contextual':groundControlMode,
+        wantedDirection:chooseReceivingDirection({receiver:p,opponents,attackPolarity})});
      }
      if(orientedCandidate)orientedDelivery=d;
     }
@@ -610,7 +614,7 @@ export function createPrivatePhysicalActionExecutor({
    // only the initial impulse. Never steer or teleport the live ball.
    const crossCalibration=sharedDynamics&&chosen.action==='cross'&&chosen.crossTarget?
     calculateNativeCrossImpulse({origin:ballBody.translation(),massKg:ballBody.mass(),target:chosen.crossTarget,originalImpulseNs:chosen.impulseNs,
-     profile:selectNativeCrossProfile(fundamentalMask,aerialSequence?.surface??null)}):null;
+     profile:selectNativeCrossProfile(fundamentalMask,aerialSequence?.crossProfile??aerialSequence?.surface??null)}):null;
    if(sharedDynamics&&chosen.action==='cross'&&!crossCalibration)throw new Error('Cross outside permitted delivery envelope');
    const shotCalibration=sharedDynamics&&chosen.action==='shot'&&chosen.shotTarget?
      calculateCurrentLabShotCalibration({target:chosen.shotTarget,position:ballBody.translation(),

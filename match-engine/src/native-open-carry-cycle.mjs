@@ -33,7 +33,10 @@ export const DIRECTED_STRIKE_SPACING_TICKS=24;
 // and a body more than a leg's reach away (metres, m/s).
 const FREE_BOOT=Object.freeze({yieldClearanceM:.15,guardM:.40,legReachM:.60,stepAroundMps:2});
 
-export function planOpenCarryCycle({phase,configuration,player,ball,velocity,unit,previous=null,witnessTick=null,opposedRecovery=false,directionalReleaseHeading=null,directed=null,tick=null,opposed=false}={}){
+// Side clearance and extra speed of a ball that is already running ahead (m, m/s).
+const PASSING_BALL=Object.freeze({clearM:.26,fasterMps:1});
+const STALLED_CARRY=Object.freeze({ticks:60,easeMps:.8});
+export function planOpenCarryCycle({phase,configuration,player,ball,velocity,unit,previous=null,witnessTick=null,opposedRecovery=false,directionalReleaseHeading=null,directed=null,tick=null,opposed=false,runWithPassingBall=false}={}){
  const profile=carryGeometry(phase,opposed);
  if(!CARRY_STYLES.has(phase)||![configuration?.maxSpeedMps,configuration?.brakingMps2,player?.x,player?.y,player?.vx,player?.vy,ball?.x,ball?.y,velocity?.x,velocity?.y,unit?.x,unit?.y].every(Number.isFinite)||configuration.brakingMps2<=0||
   Math.abs(Math.hypot(unit.x,unit.y)-1)>1e-6)throw new TypeError('Real carry geometry required');
@@ -111,6 +114,11 @@ export function planOpenCarryCycle({phase,configuration,player,ball,velocity,uni
   const closingRoom=Math.max(0,ahead-.30);
   const safeForward=Math.max(0,forward)+Math.sqrt(2*configuration.brakingMps2*closingRoom);
   requestedSpeed=Math.min(requestedSpeed,safeForward);
+  // Running level with a ball under the body leaves no room for the boot:
+  // after a long spell without a touch, ease off until it is in front again.
+  const since=witnessed??prior?.witnessTick??null;
+  if(ahead<.30&&Number.isSafeInteger(tick)&&since!==null&&tick-since>STALLED_CARRY.ticks)
+   requestedSpeed=Math.min(requestedSpeed,Math.max(0,forward-STALLED_CARRY.easeMps));
  }
  if(!ballAhead&&ahead<.08)requestedSpeed=Math.min(pace,Math.sqrt(2*configuration.brakingMps2*gap));
  // The canonical free mover uses a stopping-distance law. Supply a
@@ -138,7 +146,11 @@ export function planOpenCarryCycle({phase,configuration,player,ball,velocity,uni
  // Falling back behind a ball that still crosses the turn gives it away.
  const stillCrossing=directed!==null&&Math.abs(velocity.x*directed.y-velocity.y*directed.x)>TURN_STILL_CROSSING.acrossMps&&
   along>TURN_STILL_CROSSING.minAlong&&along<TURN_STILL_CROSSING.maxAlong;
- const reorient=!stillCrossing&&slowBall&&(gap<=.85||continueOpposed&&gap<=1.35)&&
+ // A ball already rolling the wanted way, clear of the legs and faster than the
+ // runner will be in front on its own: set off with it instead of falling back.
+ const passesAhead=runWithPassingBall&&directed===null&&!opposedRecovery&&Math.abs(lateral)>=PASSING_BALL.clearM&&
+  ahead>-.45&&forward-runner>=PASSING_BALL.fasterMps;
+ const reorient=!stillCrossing&&!passesAhead&&slowBall&&(gap<=.85||continueOpposed&&gap<=1.35)&&
   (ahead<.12||prior?.rearRecovery===true&&!rearAligned);
  let target,recoverySide=null;
  if(reorient){
@@ -182,6 +194,7 @@ export function planOpenCarryCycle({phase,configuration,player,ball,velocity,uni
   ...(lateralReleaseAlignment&&!reorient?{directionalReleaseAlignment:directionalReleaseHeading}:{}),
   ...(reorient?{rearRecovery:true,recoverySide,...(opposedRecovery?{opposedRecoveryBearing:Object.freeze({x:unit.x,y:unit.y})}:{})}:{}),
   ...(besideRoll>0?{besideRoll}:{}),
+  ...(passesAhead&&!reorient?{faceBall:true}:{}),
   ...(directed!==null?{directed:true}:{}),
   strikeReady:stage==='strike'&&!cutTooFar&&!tooSoon,requestedSpeedMps:requestedSpeed,releaseGapM:profile.releaseGap,
   aheadM:ahead,relativeForwardMps:forward-runner,target:Object.freeze(target)});

@@ -557,8 +557,9 @@ async function auditIndependentLargeContexts(seeds,receiptPrefix,{certifiedBasel
   // ME01-F step 2 (#1112) re-measured these totals (motion matches 8337,
   // motion 115312 and negative 486 before): players in a duel keep moving.
   // Step 4 re-measured the motion total (145828 before), step 5 again
-  // (146557 before): goalkeepers now parry shots.
-  assert.equal(totals.motion,146356);assert.equal(totals.negative,147);
+  // (146557 before): goalkeepers now parry shots. The oriented first touch
+  // re-measured it (146356 before, negative 147): receivers move the ball on sooner.
+  assert.equal(totals.motion,146191);assert.equal(totals.negative,143);
  }
  if(fullVariants){
   assert.deepEqual(observedReplay,{ground:totals.ground,namedAerial:totals.namedAerial,freeAerial:totals.freeAerial});
@@ -675,8 +676,10 @@ test('SE-04B.13 cross-batch independent delivery matching and native policy boun
  // (557/800/237 before): real tackles and shoulders leave fewer named aerials.
  // Step 4 re-measured them again (602/496/394 before): no arrival spin is kept.
  // Step 5 re-measured them (630/409/405 before): parried balls stay in play.
- assert.deepEqual(byKind,{ground:1050,namedAerial:632,freeAerial:470});
- assert.equal(crossBatchDeliveryWitnesses.length,2152);
+ // The oriented first touch re-measured them (1050/632/470 before): receivers
+ // move the ball on sooner, so fewer deliveries are observed.
+ assert.deepEqual(byKind,{ground:1012,namedAerial:634,freeAerial:396});
+ assert.equal(crossBatchDeliveryWitnesses.length,2042);
  const read=name=>readFileSync(new URL('../src/'+name,import.meta.url),'utf8');
  const mover=read('player-movement.mjs'),mask=read('native-fundamental-mask.mjs');
  assert.ok(!mover.includes('resolveLabMovementPolicy'));
@@ -739,10 +742,10 @@ test('SE-04B.14 observed native actor projection distinguishes stable and change
    else{counts.unreduced++;assert.ok(row.equal);}
   }
  }
- assert.equal(totals.observations,2152);
+ assert.equal(totals.observations,2042);
  assert.equal(totals.reduced+totals.unreduced,totals.observations);
  assert.equal(totals.stable+totals.changed,totals.reduced);
- assert.deepEqual(Object.fromEntries(Object.entries(byKind).map(([k,v])=>[k,v.observations])),{ground:1050,namedAerial:632,freeAerial:470});
+ assert.deepEqual(Object.fromEntries(Object.entries(byKind).map(([k,v])=>[k,v.observations])),{ground:1012,namedAerial:634,freeAerial:396});
  console.log('SE_04B14_OBSERVED_ACTOR_PROJECTION '+JSON.stringify({...totals,byKind,byFamily,independentWorldMatches:0,status:'PASS'}));
 });
 
@@ -1169,7 +1172,8 @@ test('SE-04B.23 physical action policy is translated at the LAB boundary',async(
   const {collective=false,keeperSingleShot=false,directedDribble=false,duelTackleProfile='mixed'}=policy;
   const mask=nativeLabFundamentalMask({id:fixture?.id,collective,interceptionStart:fixture?.interceptionStart,
    blockStart:fixture?.blockStart,keeperSingleShot,directedDribble,duelTackleProfile});
-  const sequence=nativeLabAerialSequence(fixture??{});
+  const sequence=nativeLabAerialSequence(fixture??{},{collective});
+  if(fixture?.id==='cross-pair')assert.equal(sequence?.crossProfile??null,collective?'landing':null);
   const restriction=fixture?.aerialSurface??'all';
   const surfaces=nativePermittedAerialSurfaces(mask,restriction,collective);
   const expected={nativeFundamentals:mask,aerialSequence:sequence,aerialRestriction:restriction,
@@ -1216,7 +1220,7 @@ test('SE-04B.24 isolated executor context is translated at the LAB boundary',asy
     allowPhysicalCarry:autonomousCarry||isolatedCarry||collective||keeperSingleShot||
      (fixture?.variantIndex>0&&!['pass-pair','cross-pair','shot-solo'].includes(fixture.id)),
     ...(fixture?.id==='pass-pair'?(fixture.interceptionStart?{interceptionPassSide:fixture.side}:{isolatedPassSide:fixture.side}):{}),
-    ...(fixture?.id==='cross-pair'?{isolatedCrossSide:fixture.side}:{}),
+    ...(fixture?.id==='cross-pair'&&!collective?{isolatedCrossSide:fixture.side}:{}),
     ...(fixture?.id==='shot-solo'?{isolatedShotSide:fixture.side,isolatedShotProfile,firstTimeShot}:{}),
     ...(fixture?{activePlayerIds:fixture.activeIds}:{}),
     ...(isolatedCarry?{isolatedDribbleContext:{situationId:fixture.id,attackingSide:fixture.side,variantIndex:fixture.variantIndex,...(directedDribble?{directed:true}:{})}}:{}),
@@ -1541,10 +1545,15 @@ test('SE-04B.32 admission scope isolates exercise classification without grantin
  for(const [options,message] of cases){
   assert.throws(()=>createEngine(R,{},options),{name:'TypeError',message});guardRejections++;
  }
+ // The canonical profile adds only the cross exercise to the common policy.
+ for(const id of inputs){
+  const base=resolveLabAdmissionScope(id),canonical=resolveLabAdmissionScope(id,CANONICAL_BEHAVIOR_PROFILE);
+  assert.deepEqual(canonical,id==='cross-pair'?{...base,bodyGuardEligible:true,collectiveEligible:true}:base);
+ }
  assert.equal(situations.length,20);assert.equal(inputs.length,26);assert.equal(comparisons,208);
  assert.equal(guardRejections,8);assert.equal(worldConstructions,0);
  const core=readFileSync(new URL('../src/core.mjs',import.meta.url),'utf8');
- assert.ok(core.includes('resolveLabAdmissionScope(diagnosticSmallSidedSituation)'));
+ assert.ok(core.includes('resolveLabAdmissionScope(diagnosticSmallSidedSituation,canonicalBehaviorProfile)'));
  for(const key of ['bodyGuardEligible','collectiveEligible','fullField','directedDribble','block','interception','keeperSingleShot'])assert.ok(core.includes('labAdmissionScope.'+key));
  assert.ok(!core.includes('supportsNativeOpenPlay(diagnosticSmallSidedSituation)'));
  console.log('SE_04B32_ADMISSION_SCOPE_BOUNDARY '+JSON.stringify({situations:situations.length,inputs:inputs.length,comparisons,guardRejections,worldConstructions,independentWorldMatches:0,status:'PASS'}));
@@ -1586,7 +1595,7 @@ test('SE-04B.33 early research scope preserves strict predicates and pre-world e
  assert.equal(guardRejections,8);assert.equal(worldConstructions,0);
  const core=readFileSync(new URL('../src/core.mjs',import.meta.url),'utf8');
  const start=core.indexOf('const labResearchAdmissionScope=resolveLabResearchAdmissionScope(diagnosticSmallSidedSituation)');
- const end=core.indexOf('const labAdmissionScope=resolveLabAdmissionScope(diagnosticSmallSidedSituation)');
+ const end=core.indexOf('const labAdmissionScope=resolveLabAdmissionScope(diagnosticSmallSidedSituation,canonicalBehaviorProfile)');
  assert.ok(start>=0&&end>start);
  const early=core.slice(start,end);
  for(const key of ['ordinary','isolatedShot','passPair','soloCarry','dribbleDuel'])assert.ok(early.includes('labResearchAdmissionScope.'+key));

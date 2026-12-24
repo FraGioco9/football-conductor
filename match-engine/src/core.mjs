@@ -196,7 +196,7 @@ export function createEngine(RAPIER, input = {}, {
    throw new TypeError('Body-relative stance requires current native Carry movement');
   if(labCarryStagingAdmission.invalidVariant)
    throw new TypeError('Small-sided variant requires a paired physical exercise');
-  const labAdmissionScope=resolveLabAdmissionScope(diagnosticSmallSidedSituation);
+  const labAdmissionScope=resolveLabAdmissionScope(diagnosticSmallSidedSituation,canonicalBehaviorProfile);
   const labBodyAdmission=resolveLabBodyAdmission({bodyGuardEligible:labAdmissionScope.bodyGuardEligible},{
      feedback:diagnosticSmallSidedBodyFeedbackEnabled,guard:diagnosticSmallSidedBodyGuardEnabled,
      feet:diagnosticPlayerFootContactsEnabled,actions:diagnosticAutonomousFixtureActionEnabled,

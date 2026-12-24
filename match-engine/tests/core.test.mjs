@@ -350,6 +350,17 @@ test('every real ball touch is listed once: inside an executed act or as a non-c
  assert.deepEqual(run({1:{body:{lowerLegBallStarts:[keeperId]},keepers:[{tick:1,keeperId,catchState:{active:true,heldSince:1}}]}}).rows,[]);
 });
 
+test('a listed shot names its recorded type and never guesses an unknown one',()=>{
+ const label=r=>projectCanonicalLabActions([{kind:'action',type:'SHOT',actorId:'home-10',recordId:'r',...r}],['home-10'])[0].label;
+ for(const [profile,name] of Object.entries({power:'Power',low:'Low',placed:'Placed',chip:'Chip',curled:'Curled','tap-in':'Tap-in'})){
+  assert.equal(label({profile}),'Shot · '+name);
+  assert.equal(label({profile,firstTime:true}),'Shot · '+name+' · First-time');
+ }
+ assert.equal(label({profile:null}),'Shot');assert.equal(label({profile:'other'}),'Shot');
+ assert.equal(label({profile:'volley',technique:'volley'}),'Shot · Volley');
+ assert.equal(label({profile:null,technique:'header'}),'Header · Shot');
+});
+
 test('slide, jump, keeper challenge and restart starts are listed immediately but never counted',()=>{
  const actor='home-2',keeperId='away-1',r=createCanonicalActionRecorder();
  const slide={tick:1,startTick:1,started:true,actorId:actor};
