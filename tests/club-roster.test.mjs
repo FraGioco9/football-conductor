@@ -53,7 +53,7 @@ test('CLUB-ROSTER-01 keeps all current players, across five locales and five sub
  const players=Array.from({length:65},(_,i)=>({
   id:i+1,display_name:i===0?'<Private & Name>':'Player '+(i+1),
   nationality:'ITA',age:17,primary_position:'CM',secondary_positions:['DM'],
-  height_cm:180,preferred_foot:'left',attributes:attrs
+  height_cm:180,preferred_foot:i===0?'both':'left',attributes:attrs
  }));
  const snapshot={source:'ready',clubKey:'IT-1',count:65,players};
  const locales=['en','de','es','fr','it'];
@@ -66,6 +66,8 @@ test('CLUB-ROSTER-01 keeps all current players, across five locales and five sub
   assert.match(html,/href="\/players\/1"/);
   assert.match(html,/href="\/players\/65"/);
   assert.match(html,/&lt;Private &amp; Name&gt;/);
+  const both={en:'Ambidextrous',de:'Beidfüßig',es:'Ambidiestro',fr:'Ambidextre',it:'Ambidestro'};
+  assert.ok(html.includes('<td>180 cm</td><td>'+both[language]+'</td>'),language);
   assert.match(html,/CM, DM/);
   assert.match(html,/href="\/clubs\/it\/1\/roster\?view=info"/);
   assert.match(html,/href="\/clubs\/it\/1\/roster\?view=attributes&amp;group=technical"/);
@@ -413,7 +415,7 @@ test('#763 Roster Overview preserves identity and Age tracks and distributes sur
  assert.match(css,/--app-players-flag-width:32px;--app-players-name-width:128px;--app-players-positions-width:112px/);
  assert.match(css,/--app-players-flag-width:30px;--app-players-name-width:120px;--app-players-positions-width:104px/);
  assert.doesNotMatch(tail,/--app-players-agent-width/);
- const cases=[{identity:[54,248,200],fields:[78,96,90,196],widths:[962,1108,1172,1280,1600]},{identity:[32,128,112],fields:[62,76,74,172],widths:[656,720,780,800]},{identity:[30,120,104],fields:[60,72,70,172],widths:[628,680,752,772]}];
+ const cases=[{identity:[54,248,200],fields:[78,96,136,196],widths:[962,1108,1172,1280,1600]},{identity:[32,128,112],fields:[62,76,120,172],widths:[656,720,780,800]},{identity:[30,120,104],fields:[60,72,118,172],widths:[628,680,752,772]}];
  for(const {identity,fields,widths:tableWidths} of cases){
   const min=[...identity,...fields].reduce((a,b)=>a+b,0);
   for(const total of tableWidths){

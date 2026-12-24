@@ -2340,7 +2340,7 @@ html:not([data-fc-fixture-hover-suspended]) .fc-bracket-card[data-fc-match-legs=
  * All value columns reserve room for 9,999,999 $CC plus the localized header and sort indicator. */
 .app-players-table :is(th,td).app-market-value-col{width:196px;text-align:center;font-variant-numeric:tabular-nums;white-space:nowrap}
 .app-players-table th.app-market-value-col .app-players-sort-button{justify-content:center}
-.app-players-table:is([data-players-public]:not([data-players-table-mode="attributes"]),.club-roster-table[data-players-table-mode="overview"]){--app-players-height-width:96px;--app-players-foot-width:90px;--app-players-market-width:196px;--app-players-club-min:210px;min-width:calc(var(--app-players-flag-width) + var(--app-players-name-width) + var(--app-players-positions-width) + var(--app-players-age-width) + var(--app-players-height-width) + var(--app-players-foot-width) + var(--app-players-market-width) + var(--app-players-club-min))}
+.app-players-table:is([data-players-public]:not([data-players-table-mode="attributes"]),.club-roster-table[data-players-table-mode="overview"]){--app-players-height-width:96px;--app-players-foot-width:136px;--app-players-market-width:196px;--app-players-club-min:210px;min-width:calc(var(--app-players-flag-width) + var(--app-players-name-width) + var(--app-players-positions-width) + var(--app-players-age-width) + var(--app-players-height-width) + var(--app-players-foot-width) + var(--app-players-market-width) + var(--app-players-club-min))}
 .app-players-table:is([data-players-public]:not([data-players-table-mode="attributes"]),.club-roster-table[data-players-table-mode="overview"]) th:nth-child(4){width:var(--app-players-age-width)}
 .app-players-table:is([data-players-public]:not([data-players-table-mode="attributes"]),.club-roster-table[data-players-table-mode="overview"]) th:nth-child(5){width:var(--app-players-height-width)}
 .app-players-table:is([data-players-public]:not([data-players-table-mode="attributes"]),.club-roster-table[data-players-table-mode="overview"]) th:nth-child(6){width:var(--app-players-foot-width)}
@@ -2352,10 +2352,10 @@ html:not([data-fc-fixture-hover-suspended]) .fc-bracket-card[data-fc-match-legs=
 .app-players-table:is([data-players-public]:not([data-players-table-mode="attributes"]),.club-roster-table[data-players-table-mode="overview"]) :is(th,td):nth-child(4),.app-players-table:is([data-players-public]:not([data-players-table-mode="attributes"]),.club-roster-table[data-players-table-mode="overview"]) :is(th,td):nth-child(5){text-align:center}
 .app-players-table:is([data-players-public]:not([data-players-table-mode="attributes"]),.club-roster-table[data-players-table-mode="overview"]) :is(th,td):nth-child(6),.app-players-table[data-players-public]:not([data-players-table-mode="attributes"]) :is(th,td).app-players-club-cell{text-align:left}
 @media(max-width:720px){
- .app-players-table:is([data-players-public]:not([data-players-table-mode="attributes"]),.club-roster-table[data-players-table-mode="overview"]){--app-players-height-width:76px;--app-players-foot-width:74px;--app-players-market-width:172px;--app-players-club-min:176px}
+ .app-players-table:is([data-players-public]:not([data-players-table-mode="attributes"]),.club-roster-table[data-players-table-mode="overview"]){--app-players-height-width:76px;--app-players-foot-width:120px;--app-players-market-width:172px;--app-players-club-min:176px}
 }
 @media(max-width:420px){
- .app-players-table:is([data-players-public]:not([data-players-table-mode="attributes"]),.club-roster-table[data-players-table-mode="overview"]){--app-players-height-width:72px;--app-players-foot-width:70px;--app-players-market-width:172px;--app-players-club-min:156px}
+ .app-players-table:is([data-players-public]:not([data-players-table-mode="attributes"]),.club-roster-table[data-players-table-mode="overview"]){--app-players-height-width:72px;--app-players-foot-width:118px;--app-players-market-width:172px;--app-players-club-min:156px}
 }
 
 .app-players-table:is([data-players-public]:not([data-players-table-mode="attributes"]),.club-roster-table[data-players-table-mode="overview"]) col.app-players-view-third-column{width:var(--app-players-positions-width)}
@@ -2376,14 +2376,14 @@ html:not([data-fc-fixture-hover-suspended]) .fc-bracket-card[data-fc-match-legs=
 .app-players-table.club-roster-table[data-players-table-mode="overview"] td.app-market-value-col{width:auto}
 
 /* #763: the protected preview has the same identity tracks and seven-digit value reserve. */
-.app-players-preview-page .app-players-table[data-players-table-mode="overview"]{--preview-age:78px;--preview-height:96px;--preview-foot:90px;--preview-value:196px;--preview-extra:calc((100% - var(--app-players-flag-width) - var(--app-players-name-width) - var(--app-players-positions-width) - var(--preview-age) - var(--preview-height) - var(--preview-foot) - var(--preview-value))/4);min-width:calc(var(--app-players-flag-width) + var(--app-players-name-width) + var(--app-players-positions-width) + var(--preview-age) + var(--preview-height) + var(--preview-foot) + var(--preview-value))}
+.app-players-preview-page .app-players-table[data-players-table-mode="overview"]{--preview-age:78px;--preview-height:96px;--preview-foot:136px;--preview-value:196px;--preview-extra:calc((100% - var(--app-players-flag-width) - var(--app-players-name-width) - var(--app-players-positions-width) - var(--preview-age) - var(--preview-height) - var(--preview-foot) - var(--preview-value))/4);min-width:calc(var(--app-players-flag-width) + var(--app-players-name-width) + var(--app-players-positions-width) + var(--preview-age) + var(--preview-height) + var(--preview-foot) + var(--preview-value))}
 .app-players-preview-page .app-players-table[data-players-table-mode="overview"] th:nth-child(4){width:calc(var(--preview-age) + var(--preview-extra))}
 .app-players-preview-page .app-players-table[data-players-table-mode="overview"] th:nth-child(5){width:calc(var(--preview-height) + var(--preview-extra))}
 .app-players-preview-page .app-players-table[data-players-table-mode="overview"] th:nth-child(6){width:calc(var(--preview-foot) + var(--preview-extra))}
 .app-players-preview-page .app-players-table[data-players-table-mode="overview"] th.app-market-value-col{width:calc(var(--preview-value) + var(--preview-extra))}
 .app-players-preview-page .app-players-table[data-players-table-mode="overview"] td.app-market-value-col{width:auto}
-@media(max-width:720px){.app-players-preview-page .app-players-table[data-players-table-mode="overview"]{--preview-age:62px;--preview-height:76px;--preview-foot:74px;--preview-value:172px}}
-@media(max-width:420px){.app-players-preview-page .app-players-table[data-players-table-mode="overview"]{--preview-age:60px;--preview-height:72px;--preview-foot:70px}}
+@media(max-width:720px){.app-players-preview-page .app-players-table[data-players-table-mode="overview"]{--preview-age:62px;--preview-height:76px;--preview-foot:120px;--preview-value:172px}}
+@media(max-width:420px){.app-players-preview-page .app-players-table[data-players-table-mode="overview"]{--preview-age:60px;--preview-height:72px;--preview-foot:118px}}
 
 .app-players-preview-page .app-preview-cell-skeleton{display:inline-block;width:var(--preview-skeleton-width);max-width:100%;height:14px;vertical-align:middle;margin:0}
 .app-players-preview-page .app-players-loading-row td:nth-child(2),.app-players-preview-page .app-players-loading-row td:nth-child(3),.app-players-preview-page .app-players-loading-row td:nth-child(6){text-align:left}
