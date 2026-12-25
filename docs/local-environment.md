@@ -28,17 +28,27 @@ node tools/dev-env.mjs setup --profile full      # install all components (skips
 
 | Environment | Configuration mechanism | Persistence across sessions | Manual owner step required |
 |---|---|---|---|
-| **Google Antigravity Cloud** | Repo-tracked `.agents/environment.json` (`node tools/dev-env.mjs setup --profile full`) | Persists within a paused conversation; each new conversation starts a fresh VM and re-runs `.agents/environment.json` automatically | None (active once merged to `main`) |
-| **Codex Cloud** | UI-managed environment (`Settings > Codex Cloud > Environments`) | **Persistent snapshot**: publishing captures the prepared filesystem and preserves dependency caches across new tasks | One-time: create/edit environment, set Install script to `node tools/dev-env.mjs setup --profile full` (or `--profile backend`), and click **Publish** |
-| **Claude Code Cloud** | UI-managed environment (`claude.ai/code` → environment selector → New/Edit environment) | **Cached VM**: Anthropic caches the environment after the Setup script runs on first boot | One-time: set Network access to `Limited` (Package managers) and Setup script to `node tools/dev-env.mjs setup --profile full` (or `--profile backend`), then save |
+| **Google Antigravity Cloud** | Repo-tracked `.agents/environment.json` (`node tools/dev-env.mjs setup --profile full`) | Persists within a paused conversation; each new conversation starts a fresh VM and re-runs `.agents/environment.json` automatically | None |
+| **Codex Cloud** | UI-managed environment (`Settings > Codex Cloud > Environments`) | **Persistent snapshot**: publishing captures the prepared filesystem and preserves dependency caches across new tasks | One-time: set Install script to `node tools/dev-env.mjs setup --profile full` (with Package managers network access, add `cdn.playwright.dev` under Additional allowed domains for Chromium, or use `--profile backend` + `--profile engine`), then click **Publish** |
+| **Claude Code Cloud** | UI-managed environment (`claude.ai/code` → environment selector → New/Edit environment) | **Cached VM**: Anthropic caches the environment after the Setup script runs on first boot | One-time: set Network access to `Limited` (Package managers) + `cdn.playwright.dev` in Allowed domains, and set the Setup script to enter `/home/user/football-conductor` before running `node tools/dev-env.mjs setup --profile full` (see snippet below) |
 | **Local (Windows 11 / Linux)** | `.nvmrc` + `node tools/dev-env.mjs setup --profile <name>` | **Persistent on disk**: repeat runs skip matching lockfile packages and Chromium in under 1 second | Run once per machine or after lockfile updates |
 | **GitHub Actions** | Native `actions/setup-node` npm cache, `mcr.microsoft.com/playwright` container image, and `actions/cache` for `~/.cache/ms-playwright` | **Cached across workflow runs** | None |
+
+Claude Code Cloud runs its setup script from `/home/user` rather than the repository root, so use:
+
+```bash
+set -euo pipefail
+if [ -f /home/user/football-conductor/tools/dev-env.mjs ]; then
+  cd /home/user/football-conductor
+fi
+node tools/dev-env.mjs setup --profile full
+```
 
 ### Known limitations
 
 - **Playwright root symlinks:** `tools/publication-guard.mjs` rejects any symlink inside the repository root. `tools/dev-env.mjs` installs root Playwright with `--no-bin-links` so root `node_modules/` stays symlink-free.
 - **Linux `backend/node_modules/.bin` + publication tests:** on Linux, `npm --prefix backend ci` creates symlinks in `backend/node_modules/.bin/` (needed by `wrangler`, `tsc`, and `vitest`). Running `tests/publication-gate.test.mjs` or `match-engine/tests/lab-route.test.mjs` in the same checkout on Linux will fail on those symlinks; CI avoids this by running `site`, `engine`, and `backend` in separate clean jobs.
-- **Cloud persistence verification:** cross-session reuse in Codex Cloud, Claude Code Cloud, and new Antigravity conversations can only be verified after the PR is merged and the one-time UI setup is saved on Codex/Claude.
+- **Cloud network allowlists:** both Claude Code Cloud (`Limited`) and Codex Cloud (`Package managers`) block `cdn.playwright.dev` by default; allow `cdn.playwright.dev` for `--profile full` / `--profile browser`, or run `--profile backend` and `--profile engine` instead.
 
 ## Which command to use
 
