@@ -408,10 +408,23 @@ export async function verifyMatchesDirectory(browser){
   await dense.waitForFunction(()=>document.querySelectorAll('#md-list .md-row').length===128);
   assert.equal(await dense.locator('#md-list section').count(),16,'all sixteen domestic groups render');
   await dense.waitForFunction(()=>document.querySelectorAll('#md-list h2 > .md-logo img').length===16);
+  const verifyHeadingSpacing=async(width,folded)=>{
+   const measured=await dense.locator('#md-list section').evaluateAll((sections,isFolded)=>sections.map((section,index)=>{
+    const heading=section.querySelector('h2'),logo=heading.querySelector('.md-logo').getBoundingClientRect(),text=heading.querySelector('.md-heading-text').getBoundingClientRect();
+    const topEdge=section.getBoundingClientRect().top+parseFloat(getComputedStyle(section).borderTopWidth);
+    const next=isFolded?section.nextElementSibling:section.querySelector('.md-row');
+    if(!next)return null;
+    const bottomEdge=next.getBoundingClientRect().top;
+    return {index,logoTop:logo.top-topEdge,logoBottom:bottomEdge-logo.bottom,textTop:text.top-topEdge,textBottom:bottomEdge-text.bottom};
+   }).filter(Boolean),folded);
+   assert(measured.length>=15&&measured.every(m=>m.logoTop>0&&Math.abs(m.logoTop-m.logoBottom)<=.5&&Math.abs(m.textTop-m.textBottom)<=1),
+    'competition heading spacing is symmetric ('+(folded?'folded':'expanded')+') at '+width+'px: '+JSON.stringify(measured.slice(0,3)));
+  };
   for(const width of [320,390,540,768,1440]){
    await dense.setViewportSize({width,height:800});
    const w=await dense.locator('#md-list').evaluate(n=>[n.scrollWidth,n.clientWidth]);
    assert(w[0]<=w[1]+1,'128 fixtures stay within the page at '+width+'px');
+   await verifyHeadingSpacing(width,false);
    const eventGeometry=await dense.locator('#md-list .md-row').evaluateAll(rows=>rows.map(row=>{
     const rect=row.getBoundingClientRect(),score=row.querySelector('.md-score').getBoundingClientRect();
     const [home,away]=[...row.querySelectorAll('.md-team .md-logo')].map(e=>e.getBoundingClientRect());
@@ -541,6 +554,10 @@ export async function verifyMatchesDirectory(browser){
   assert.equal(await openGroups(),0);
   assert.equal((await foldAll.textContent()).trim(),'Expand all');
   await dense.waitForFunction(()=>[...document.querySelectorAll('.md-group-rows')].every(n=>n.getBoundingClientRect().height===0));
+  for(const width of [320,390,540,768,1440]){
+   await dense.setViewportSize({width,height:800});
+   await verifyHeadingSpacing(width,true);
+  }
   await fold.click();
   assert.equal((await foldAll.textContent()).trim(),'Collapse all','one open competition can be closed again');
   await foldAll.click();
