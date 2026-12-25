@@ -6,11 +6,27 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      mode:
+        description: 'Validation mode (FULL certifies a candidate; REUSE verifies an existing FULL certification)'
+        required: false
+        default: 'FULL'
+        type: choice
+        options:
+          - FULL
+          - REUSE
+      pr_number:
+        description: 'Optional PR number to certify (for Draft PR pre-merge FULL certification)'
+        required: false
+        default: ''
+        type: string
 permissions:
   contents: read
+  actions: read
+  pull-requests: read
 concurrency:
-  group: general-ci-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: true
+  group: general-ci-${{ github.event.pull_request.number || inputs.pr_number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' && github.event.action != 'ready_for_review' }}
 env:
   EXPECTED_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
   # Reviewed workflow policy; no PR metadata or file-existence bypass.
@@ -167,14 +183,18 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 2
     outputs:
-      site: ${{ steps.filter.outputs.site }}
-      backend: ${{ steps.filter.outputs.backend }}
-      engine: ${{ steps.filter.outputs.engine }}
-      browser: ${{ steps.filter.outputs.browser }}
+      site: ${{ steps.certify.outputs.site }}
+      backend: ${{ steps.certify.outputs.backend }}
+      engine: ${{ steps.certify.outputs.engine }}
+      browser: ${{ steps.certify.outputs.browser }}
       docs_only: ${{ steps.filter.outputs.docs_only }}
       ecov2_inventory: ${{ steps.ecov2_inventory.outputs.inventory }}
       ecov2_scope: ${{ steps.ecov2_inventory.outputs.scope }}
-      economy: ${{ steps.ecov2_inventory.outputs.required }}
+      economy: ${{ steps.certify.outputs.economy }}
+      mode: ${{ steps.certify.outputs.mode }}
+      reused: ${{ steps.certify.outputs.reused }}
+      cert_context: ${{ steps.certify.outputs.cert_context }}
+      certification: ${{ steps.certify.outputs.certification }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -184,8 +204,8 @@ jobs:
       - name: Detect changed paths
         id: filter
         run: |
-          # Push to main, workflow_dispatch, or ready_for_review → run everything
-          if [ "${{ github.event_name }}" != "pull_request" ] || [ "${{ github.event.action }}" = "ready_for_review" ]; then
+          # Push to main or workflow_dispatch → full lane selection (reuse check runs after)
+          if [ "${{ github.event_name }}" != "pull_request" ]; then
             for key in site backend engine browser; do
               echo "$key=true" >> "$GITHUB_OUTPUT"
             done
@@ -231,8 +251,12 @@ jobs:
 
           # A mergeable (non-draft) PR must prove every lane: selective runs let
           # cross-area regressions reach main. Drafts keep the fast path filter.
-          if [ "${{ github.event.pull_request.draft }}" = "false" ] && [ "$DOCS_ONLY" = "false" ]; then
-            SITE=true; BACKEND=true; ENGINE=true; BROWSER=true
+          PR_DRAFT=true
+          if [ "${{ github.event.pull_request.draft }}" = "false" ]; then
+            PR_DRAFT=false
+            if [ "$DOCS_ONLY" = "false" ]; then
+              SITE=true; BACKEND=true; ENGINE=true; BROWSER=true
+            fi
           fi
 
           echo "site=$SITE" >> "$GITHUB_OUTPUT"
@@ -240,6 +264,7 @@ jobs:
           echo "engine=$ENGINE" >> "$GITHUB_OUTPUT"
           echo "browser=$BROWSER" >> "$GITHUB_OUTPUT"
           echo "docs_only=$DOCS_ONLY" >> "$GITHUB_OUTPUT"
+          echo "pr_draft=$PR_DRAFT" >> "$GITHUB_OUTPUT"
 
       - name: Verify Economy V2 exact-tree applicability and impact
         id: ecov2_inventory
@@ -274,10 +299,152 @@ jobs:
           appendFileSync(process.env.GITHUB_OUTPUT,'inventory='+JSON.stringify(inv)+'\n'+'scope='+JSON.stringify(scope)+'\n'+'required='+String(required)+'\n');
           ECOV2_INVENTORY
 
+      - name: Resolve certification and validation mode
+        id: certify
+        env:
+          GH_TOKEN: ${{ github.token }}
+          FILTER_SITE: ${{ steps.filter.outputs.site }}
+          FILTER_BACKEND: ${{ steps.filter.outputs.backend }}
+          FILTER_ENGINE: ${{ steps.filter.outputs.engine }}
+          FILTER_BROWSER: ${{ steps.filter.outputs.browser }}
+          FILTER_DOCS_ONLY: ${{ steps.filter.outputs.docs_only }}
+          FILTER_PR_DRAFT: ${{ steps.filter.outputs.pr_draft || 'false' }}
+          ECOV2_INVENTORY: ${{ steps.ecov2_inventory.outputs.inventory }}
+          ECOV2_REQUIRED: ${{ steps.ecov2_inventory.outputs.required }}
+          DISPATCH_MODE: ${{ inputs.mode || 'FULL' }}
+          DISPATCH_PR_NUMBER: ${{ inputs.pr_number || '' }}
+        run: |
+          node --input-type=module <<'CI_CERTIFY'
+          import assert from 'node:assert/strict';
+          import {readFileSync,appendFileSync} from 'node:fs';
+          import {execFileSync} from 'node:child_process';
+          import {
+            CERTIFICATION_ARTIFACT_NAME,
+            readGitCertificationContext,
+            selectReusableCertification,
+            determineValidationMode,
+            githubApiJson,
+            downloadCertificationArtifact
+          } from './tools/ci-general-certification.mjs';
+
+          const event=JSON.parse(readFileSync(process.env.GITHUB_EVENT_PATH,'utf8'));
+          const policy=await import('data:text/javascript;base64,'+Buffer.from(process.env.ECOV2_POLICY_SOURCE).toString('base64'));
+          const id=policy.identity(process.env,event);
+          const inv=JSON.parse(process.env.ECOV2_INVENTORY);
+          const git=(...args)=>execFileSync('git',args,{encoding:'utf8',maxBuffer:32*1024*1024});
+          const token=process.env.GH_TOKEN;
+          const currentRunId=Number(process.env.GITHUB_RUN_ID);
+
+          let pr=id.pr,baseSha=null,mergeCommitSha=null,headRepo=id.headRepo;
+          if(id.event==='pull_request'){
+            baseSha=event.pull_request.base.sha;
+            mergeCommitSha=event.pull_request.merge_commit_sha||null;
+          }else if(id.event==='workflow_dispatch'&&process.env.DISPATCH_PR_NUMBER){
+            const prNum=Number(process.env.DISPATCH_PR_NUMBER);
+            assert.ok(Number.isSafeInteger(prNum)&&prNum>0,'Invalid pr_number input');
+            const prData=await githubApiJson(`https://api.github.com/repos/${id.repository}/pulls/${prNum}`,token);
+            assert.equal(prData.state,'open','Target PR must be open');
+            assert.equal(prData.base?.ref,'main','Target PR base must be main');
+            assert.equal(prData.base?.repo?.full_name,id.repository,'Target PR base repository mismatch');
+            assert.equal(prData.head?.repo?.full_name,id.repository,'Target PR head repository mismatch');
+            assert.equal(prData.head?.sha,id.revision,'Target PR head SHA does not match exact dispatch HEAD');
+            pr=prNum;
+            baseSha=prData.base.sha;
+            mergeCommitSha=prData.merge_commit_sha||null;
+            headRepo=prData.head.repo.full_name;
+            try{git('cat-file','-e',baseSha+'^{commit}');}catch{git('fetch','--no-tags','origin',baseSha);}
+          }
+
+          const ctx=readGitCertificationContext(git,{
+            eventName:id.event,
+            repository:id.repository,
+            pr,
+            headRepo,
+            headSha:id.revision,
+            baseSha,
+            mergeCommitSha,
+            currentRunId
+          });
+
+          const isDraft=id.event==='pull_request'?process.env.FILTER_PR_DRAFT==='true':false;
+          const action=id.event==='pull_request'?event.action:null;
+          const docsOnly=process.env.FILTER_DOCS_ONLY==='true';
+          const economyRequired=process.env.ECOV2_REQUIRED==='true';
+
+          let reuseResult={reusable:false,reason:'not_checked',inspected:0};
+          const mayReuse=id.event!=='push'&&ctx.pr!==null&&ctx.baseSha!==null&&(!isDraft||action==='ready_for_review'||action==='reopened'||id.event==='workflow_dispatch');
+          if(mayReuse&&token){
+            try{
+              const runsData=await githubApiJson(
+                `https://api.github.com/repos/${id.repository}/actions/workflows/ci-general.yml/runs?head_sha=${id.revision}&status=completed&per_page=30`,
+                token
+              );
+              reuseResult=await selectReusableCertification({
+                runs:runsData.workflow_runs||[],
+                expectedContext:ctx,
+                economyPolicy:policy,
+                inv,
+                fetchJobs:async runId=>{
+                  const d=await githubApiJson(`https://api.github.com/repos/${id.repository}/actions/runs/${runId}/jobs?per_page=100`,token);
+                  return d.jobs||[];
+                },
+                fetchArtifactJson:async runId=>{
+                  const d=await githubApiJson(`https://api.github.com/repos/${id.repository}/actions/runs/${runId}/artifacts?name=${CERTIFICATION_ARTIFACT_NAME}`,token);
+                  const art=(d.artifacts||[]).find(a=>a.name===CERTIFICATION_ARTIFACT_NAME&&!a.expired);
+                  if(!art)return null;
+                  return downloadCertificationArtifact(art.archive_download_url,token);
+                }
+              });
+            }catch(error){
+              reuseResult={reusable:false,reason:'reuse_lookup_error:'+error.message,inspected:0};
+            }
+          }
+
+          const decision=determineValidationMode({
+            eventName:id.event,
+            action,
+            isDraft,
+            docsOnly,
+            economyRequired,
+            dispatchMode:process.env.DISPATCH_MODE,
+            reuseResult
+          });
+
+          const site=decision.reused?'false':(decision.runAllLanes?'true':process.env.FILTER_SITE);
+          const backend=decision.reused?'false':(decision.runAllLanes?'true':process.env.FILTER_BACKEND);
+          const engine=decision.reused?'false':(decision.runAllLanes?'true':process.env.FILTER_ENGINE);
+          const browser=decision.reused?'false':(decision.runAllLanes?'true':process.env.FILTER_BROWSER);
+          const economy=decision.reused?'false':process.env.ECOV2_REQUIRED;
+
+          console.log('CI_MODE_DECISION '+JSON.stringify({
+            mode:decision.mode,
+            reused:decision.reused,
+            reason:reuseResult.reason,
+            sourceRunId:reuseResult.sourceRunId||null,
+            inspected:reuseResult.inspected||0,
+            pr:ctx.pr,
+            headSha:ctx.headSha,
+            baseSha:ctx.baseSha
+          }));
+
+          const out=[
+            `site=${site}`,
+            `backend=${backend}`,
+            `engine=${engine}`,
+            `browser=${browser}`,
+            `economy=${economy}`,
+            `mode=${decision.mode}`,
+            `reused=${String(decision.reused)}`,
+            `cert_context=${JSON.stringify(ctx)}`,
+            `certification=${decision.reused?JSON.stringify(reuseResult.certification):''}`
+          ].join('\n')+'\n';
+          appendFileSync(process.env.GITHUB_OUTPUT,out);
+          CI_CERTIFY
+
   source:
     name: General source and site (${{ matrix.group }}/4)
     needs: [changes]
-    if: needs.changes.outputs.site == 'true'
+    if: needs.changes.outputs.reused != 'true' && needs.changes.outputs.site == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     strategy:
@@ -329,7 +496,7 @@ jobs:
   backend:
     name: General backend contracts and migrations
     needs: [changes]
-    if: needs.changes.outputs.backend == 'true'
+    if: needs.changes.outputs.reused != 'true' && needs.changes.outputs.backend == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
@@ -364,7 +531,7 @@ jobs:
   runtime:
     name: General local Worker and data integrity
     needs: [changes]
-    if: needs.changes.outputs.backend == 'true'
+    if: needs.changes.outputs.reused != 'true' && needs.changes.outputs.backend == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
@@ -390,7 +557,7 @@ jobs:
   engine:
     name: General match engine
     needs: [changes]
-    if: needs.changes.outputs.engine == 'true'
+    if: needs.changes.outputs.reused != 'true' && needs.changes.outputs.engine == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 12
     steps:
@@ -414,7 +581,7 @@ jobs:
   browser:
     name: General desktop browser
     needs: [changes]
-    if: needs.changes.outputs.browser == 'true' || needs.changes.outputs.site == 'true' || needs.changes.outputs.economy == 'true'
+    if: needs.changes.outputs.reused != 'true' && (needs.changes.outputs.browser == 'true' || needs.changes.outputs.site == 'true' || needs.changes.outputs.economy == 'true')
     outputs:
       ecov2_receipt: ${{ steps.ecov2_replay.outputs.receipt }}
     runs-on: ubuntu-24.04
@@ -509,22 +676,74 @@ jobs:
       - name: Evaluate lane results
         env:
           RESULTS: ${{ toJSON(needs) }}
+          RUN_ID: ${{ github.run_id }}
+          RUN_ATTEMPT: ${{ github.run_attempt }}
         run: |
           node --input-type=module <<'NODE'
           import assert from 'node:assert/strict';
+          import {mkdirSync,readFileSync,writeFileSync} from 'node:fs';
           const needs = JSON.parse(process.env.RESULTS);
 
           assert.deepEqual(Object.keys(needs).sort(),['backend','browser','changes','engine','runtime','source']);
           const changes = needs.changes;
           assert.equal(changes.result, 'success', 'Change detection must succeed');
           for(const key of ['site','backend','engine','browser','docs_only','economy'])assert.ok(['true','false'].includes(changes.outputs?.[key]),'Invalid change output: '+key);
-          const {readFileSync}=await import('node:fs');
+          const reusedFlag = changes.outputs?.reused ?? 'false';
+          assert.ok(['true','false'].includes(reusedFlag),'Invalid reused output: '+reusedFlag);
+          const reused = reusedFlag === 'true';
           const policy=await import('data:text/javascript;base64,'+Buffer.from(process.env.ECOV2_POLICY_SOURCE).toString('base64'));
           const event=JSON.parse(readFileSync(process.env.GITHUB_EVENT_PATH,'utf8'));
           const id=policy.identity(process.env,event);
           const inv=JSON.parse(changes.outputs.ecov2_inventory);
           const scope=JSON.parse(changes.outputs.ecov2_scope);
           assert.deepEqual(Object.keys(scope).sort(),['baselineModule','workflowChanged']);
+
+          if(reused){
+            assert.notEqual(id.event,'push','Post-merge push to main must never reuse prior CI');
+            assert.equal(changes.outputs?.mode,'REUSE','Reused run must declare REUSE mode');
+            for(const lane of ['source','backend','runtime','engine','browser']){
+              assert.equal(needs[lane]?.result,'skipped',`Reused run expects skipped lane "${lane}" (got: ${needs[lane]?.result})`);
+            }
+            const ctx=JSON.parse(changes.outputs.cert_context);
+            const cert=JSON.parse(changes.outputs.certification);
+            assert.equal(cert.schemaVersion,1,'Invalid certification schemaVersion');
+            assert.equal(cert.policyVersion,'CI-CERT-01','Invalid certification policyVersion');
+            assert.equal(cert.mode,'FULL','Only FULL certifications can be reused');
+            assert.equal(cert.repository,id.repository,'Certification repository mismatch');
+            assert.equal(cert.headRepo,id.headRepo,'Certification headRepo mismatch');
+            assert.equal(cert.headSha,id.revision,'Certification headSha mismatch');
+            assert.equal(cert.headTree,inv.tree,'Certification headTree mismatch');
+            assert.ok(Number.isSafeInteger(ctx.pr)&&ctx.pr>0&&cert.pr===ctx.pr,'Certification PR mismatch');
+            assert.ok(typeof ctx.baseSha==='string'&&/^[a-f0-9]{40}$/.test(ctx.baseSha)&&cert.baseSha===ctx.baseSha,'Certification baseSha mismatch');
+            assert.ok(typeof ctx.mergeBaseSha==='string'&&/^[a-f0-9]{40}$/.test(ctx.mergeBaseSha)&&cert.mergeBaseSha===ctx.mergeBaseSha,'Certification mergeBaseSha mismatch');
+            assert.ok(typeof ctx.workflowBlobSha==='string'&&/^[a-f0-9]{40}$/.test(ctx.workflowBlobSha)&&cert.workflowBlobSha===ctx.workflowBlobSha,'Certification workflowBlobSha mismatch');
+            assert.ok(typeof ctx.policyFilesDigest==='string'&&/^[a-f0-9]{64}$/.test(ctx.policyFilesDigest)&&cert.policyFilesDigest===ctx.policyFilesDigest,'Certification policyFilesDigest mismatch');
+            const currentRunId=Number(process.env.RUN_ID||0);
+            assert.ok(Number.isSafeInteger(cert.runId)&&cert.runId>0&&cert.runId!==currentRunId,'Invalid certification source runId');
+            for(const lane of ['source','backend','runtime','engine','browser']){
+              assert.equal(cert.lanes?.[lane],true,'Certification missing lane: '+lane);
+            }
+            const record=cert.ecov2Receipt;
+            assert.ok(record&&typeof record==='object','Missing Economy V2 receipt in reused certification');
+            assert.equal(record.version,'ECOV2-GENERAL-01','Economy V2 version mismatch');
+            assert.equal(record.repository,id.repository,'Economy V2 repository mismatch');
+            assert.equal(record.headRepo,id.headRepo,'Economy V2 headRepo mismatch');
+            assert.equal(record.revision,inv.revision,'Economy V2 revision mismatch');
+            assert.equal(record.tree,inv.tree,'Economy V2 tree mismatch');
+            assert.equal(record.module,inv.module,'Economy V2 module mismatch');
+            if(inv.module!==null){
+              assert.equal(record.status,'REQUIRED_PASS','Economy V2 status must be REQUIRED_PASS');
+              policy.evidence(inv,record.evidence.suite,record.evidence.replay,record.evidence.closure);
+            }else{
+              assert.equal(record.status,'LEGACY_NOT_APPLICABLE');
+              assert.equal(record.evidence,null);
+            }
+            console.log('ECOV2_GENERAL_GATE '+JSON.stringify({revision:id.revision,tree:inv.tree,status:'REUSED_EXACT_HEAD_PASS',sourceRunId:cert.runId,version:record.version}));
+            console.log('CI_CERTIFICATION_REUSED '+JSON.stringify({pr:cert.pr,headSha:cert.headSha,baseSha:cert.baseSha,sourceRunId:cert.runId,sourceRunAttempt:cert.runAttempt}));
+            console.log(`CI PASS — reused verified exact-head FULL certification from run #${cert.runId}.`);
+            process.exit(0);
+          }
+
           const economy=policy.replayRequired(id,event,inv,scope.baselineModule,scope.workflowChanged);
           assert.equal(changes.outputs.economy,String(economy),'Economy V2 impact mismatch');
 
@@ -551,14 +770,47 @@ jobs:
             }
           }
 
+          let ecov2Record=null;
           if(economy){
             const record=JSON.parse(needs.browser.outputs.ecov2_receipt);
             policy.gate(id,inv,record);
+            ecov2Record=record;
             console.log('ECOV2_GENERAL_GATE '+JSON.stringify({revision:id.revision,tree:inv.tree,status:record.status,version:record.version}));
           }else{
             assert.ok(!needs.browser.outputs?.ecov2_receipt,'Unexpected receipt for unchanged Economy V2 inputs');
             console.log('ECOV2_GENERAL_GATE '+JSON.stringify({revision:id.revision,tree:inv.tree,status:'NOT_RUN_UNCHANGED_DEPENDENCIES'}));
           }
+
+          const allFullExecuted = lanes.source && lanes.backend && lanes.runtime && lanes.engine && lanes.browser && economy && ecov2Record !== null;
+          if(allFullExecuted && changes.outputs?.cert_context){
+            const ctx=JSON.parse(changes.outputs.cert_context);
+            const runId=Number(process.env.RUN_ID||0),runAttempt=Number(process.env.RUN_ATTEMPT||1);
+            if(Number.isSafeInteger(ctx.pr)&&ctx.pr>0&&typeof ctx.baseSha==='string'&&/^[a-f0-9]{40}$/.test(ctx.baseSha)&&Number.isSafeInteger(runId)&&runId>0){
+              const cert={
+                schemaVersion:1,
+                policyVersion:'CI-CERT-01',
+                repository:ctx.repository,
+                pr:ctx.pr,
+                headRepo:ctx.headRepo,
+                headSha:ctx.headSha,
+                headTree:ctx.headTree,
+                baseSha:ctx.baseSha,
+                mergeBaseSha:ctx.mergeBaseSha,
+                mergeCommitSha:ctx.mergeCommitSha??null,
+                workflowBlobSha:ctx.workflowBlobSha,
+                policyFilesDigest:ctx.policyFilesDigest,
+                mode:'FULL',
+                lanes:{source:true,backend:true,runtime:true,engine:true,browser:true,economy:true},
+                ecov2Receipt:ecov2Record,
+                runId,
+                runAttempt
+              };
+              mkdirSync('ci-general-certification',{recursive:true});
+              writeFileSync('ci-general-certification/certification.json',JSON.stringify(cert,null,2)+'\n');
+              console.log('CI_CERTIFICATION_EMITTED '+JSON.stringify({pr:cert.pr,headSha:cert.headSha,baseSha:cert.baseSha,runId,runAttempt}));
+            }
+          }
+
           const docsOnly = changes.outputs.docs_only === 'true' && !economy;
           console.log(JSON.stringify({ docsOnly, ran, skipped }));
           if (docsOnly) {
@@ -569,3 +821,10 @@ jobs:
             console.log(`CI PASS — ${ran.length} lane(s) succeeded: ${ran.join(', ')}.`);
           }
           NODE
+      - uses: actions/upload-artifact@v4
+        if: ${{ success() && hashFiles('ci-general-certification/certification.json') != '' }}
+        with:
+          name: ci-general-certification
+          path: ci-general-certification/certification.json
+          if-no-files-found: error
+          retention-days: 7

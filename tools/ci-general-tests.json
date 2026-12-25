@@ -47,6 +47,7 @@
     "tests/ci-browser-timing.test.mjs",
     "tests/ci-diagnostics.test.mjs",
     "tests/ci-fast-scope.test.mjs",
+    "tests/ci-general-certification.test.mjs",
     "tests/ci-general-contract.test.mjs",
     "tests/ci-impact-planner.test.mjs",
     "tests/ci-opt-01-browser-matrix.test.mjs",

@@ -20,9 +20,19 @@ On each push to a **draft** PR, the workflow detects which files changed relativ
 
 **Economy V2 evidence:** the change-detection job verifies the exact Git tree and canonical manifest pins even on a docs-only run; any file pinned in `tools/economy-v2-standalone/manifest.json` must remain synchronized with its manifest entry. The existing browser job runs the standalone offline replay when the standalone tree or General workflow changes, or on every Level 2 run. Unchanged dependencies are explicitly reported as `NOT_RUN_UNCHANGED_DEPENDENCIES`, never as a replay PASS. The ordinary site/browser tests are still selected by the original path filter. The aggregate requires the exact-head receipt whenever replay is required; the sole historical exact SHA/tree exception remains unchanged. No old PR-number-specific S0 dispatches are restored.
 
-### Level 2 — pre-merge gate (full)
+### Level 2 — pre-merge certification (FULL) and exact-head REUSE
 
-Every ready (non-draft) PR with any non-docs change runs all lanes, on each push. Marking a draft ready (`ready_for_review` event) also runs them all. This is the full verification gate before merge. Push to `main` and `workflow_dispatch` also trigger full runs.
+Every ready (non-draft) PR with any non-docs change requires **FULL** validation (all lanes plus Economy V2 verification). A Draft PR can also be pre-certified in **FULL** mode before marking it ready:
+
+```bash
+gh workflow run ci-general.yml --ref <branch> -f mode=FULL -f pr_number=<N>
+```
+
+When all 10 required FULL jobs succeed and `CI Result` passes, the workflow uploads a `ci-general-certification` artifact bound to the exact repository, PR number, HEAD SHA, Git tree, base SHA, merge-base, workflow/policy digest, and Economy V2 receipt (`tools/ci-general-certification.mjs`).
+
+On `ready_for_review`, `reopened`, or duplicate `workflow_dispatch`, **REUSE** skips re-running test lanes only when `Detect changes` and `CI Result` both independently verify a prior completed, successful FULL run of `ci-general.yml` for the exact same candidate. Any new commit, update to `main` (`base.sha`), workflow/policy edit, IMPACT-only prior run, or missing/invalid receipt fails closed and runs **FULL**. Post-merge pushes to `main` never reuse.
+
+**Concurrency:** `opened`, `synchronize`, and `reopened` cancel obsolete in-progress runs on older commits (`cancel-in-progress: true`); `ready_for_review`, `workflow_dispatch`, and `push` queue cleanly (`cancel-in-progress: false`) so an in-progress FULL run is never cancelled unnecessarily and is immediately reused once complete. Ready → Draft (`converted_to_draft`) triggers no CI.
 
 ### Lane inventory
 

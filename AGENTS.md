@@ -108,10 +108,11 @@ English, short, no trailing period. Existing titles are not renamed.
 
 An explicit owner instruction in chat to merge a specific PR authorizes these steps, for **that PR only**:
 
-1. Update the PR body, then mark the PR ready for review. This starts the full pre-merge gate.
-2. Enable **auto-merge (squash)**. GitHub merges only once **CI Result** passes. Never bypass or weaken a check.
-3. If `main` moves ahead, update the PR branch, otherwise the merge stays blocked.
-4. After the merge, update the issue checklist and the roadmap (see **Roadmap** below).
+1. Check existing CI runs for the exact PR HEAD first. If a valid **FULL** certification already passed on the unchanged candidate, do not re-trigger CI manually.
+2. Update the PR body with exact-head evidence, then mark the PR ready for review (uses **REUSE** when a valid FULL certification exists for the exact candidate, otherwise runs **FULL**).
+3. Enable **auto-merge (squash)**. GitHub merges only once **CI Result** passes. Never bypass or weaken a check.
+4. If `main` moves ahead, update the PR branch (this invalidates prior certifications and triggers re-validation).
+5. After the merge, update the issue checklist and the roadmap (see **Roadmap** below).
 
 - The authorization covers closing the issues the PR lists with `Closes #N` and the automatic deletion of its branch.
 - Fixes needed to pass CI within the same scope are covered. If the scope changes, disable auto-merge and ask again.
@@ -134,12 +135,15 @@ An explicit owner instruction in chat to merge a specific PR authorizes these st
 
 ## CI and verification
 
-CI runs on every PR to `main` (`ci-general.yml`) with a two-level model — see [docs/ci/README.md](docs/ci/README.md) for the exact path filter and lane inventory, and [docs/ci/evidence-checklist.md](docs/ci/evidence-checklist.md) for evidence rules:
+CI runs on every PR to `main` (`ci-general.yml`) with three logical modes — see [docs/ci/README.md](docs/ci/README.md) for the exact path filter, lane inventory, and certification rules, and [docs/ci/evidence-checklist.md](docs/ci/evidence-checklist.md) for evidence rules:
 
-- **Level 1 (draft PR):** runs only the lanes matching changed files (docs-only PRs skip all lanes for an instant pass).
-- **Level 2 (pre-merge gate):** ready (non-draft) PRs with non-docs changes, `ready_for_review`, pushes to `main`, and manual dispatch run all lanes.
+- **IMPACT (draft PR):** runs only the lanes matching changed files (docs-only PRs skip all lanes for an instant pass).
+- **FULL (pre-merge certification):** runs all lanes plus Economy V2 verification and emits an exact-head `ci-general-certification` artifact. Triggered on ready PRs, pushes to `main`, or explicitly on a Draft PR via `gh workflow run ci-general.yml --ref <branch> -f mode=FULL -f pr_number=<N>`.
+- **REUSE (verified exact-head reuse):** on Draft → Ready, reopened PRs, or duplicate dispatches, skips re-running test lanes **only** when a prior completed successful FULL run of `ci-general.yml` matches exact repository, PR, HEAD SHA, Git tree, base SHA, merge-base, workflow/policy digest, all 10 required jobs, and Economy V2 receipt. Any mismatch fails closed to **FULL**. Post-merge pushes to `main` never reuse.
 - **FULL Regression** (`ci-periodic-full.yml`): nightly at 02:17 UTC on `main` (not a PR gate).
 - Required branch-protection check: **CI Result**.
+
+**Shared agent CI flow (Codex, Claude Code, Antigravity):** develop in Draft (**IMPACT**) → check existing runs before requesting CI → request **FULL** when the candidate is final (if Draft did not already run all lanes) → wait for exact-head PASS → verify candidate is unchanged → mark Ready only when authorized (**REUSE**) → enable auto-merge only when authorized.
 
 ### Local verification
 
