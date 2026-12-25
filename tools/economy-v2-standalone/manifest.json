@@ -12,11 +12,6 @@
   ],
   "pins": [
     {
-      "path": "AGENTS.md",
-      "gitObject": "843a09545c5989efa7a859593ccd64e29521b1fa",
-      "type": "blob"
-    },
-    {
       "path": "assets/competition-rewards.mjs",
       "gitObject": "5befd99c49203af803f22ef63884494dcaa77153",
       "type": "blob"

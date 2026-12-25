@@ -18,7 +18,7 @@ On each push to a **draft** PR, the workflow detects which files changed relativ
 | `.github/workflows/`, `tools/ci-*` | All lanes |
 | Mixed or unknown paths | All lanes |
 
-**Economy V2 evidence:** the change-detection job verifies the exact Git tree and canonical manifest pins even on a docs-only run; a pinned file such as AGENTS.md must remain synchronized with its manifest entry. The existing browser job runs the standalone offline replay when the standalone tree or General workflow changes, or on every Level 2 run. Unchanged dependencies are explicitly reported as `NOT_RUN_UNCHANGED_DEPENDENCIES`, never as a replay PASS. The ordinary site/browser tests are still selected by the original path filter. The aggregate requires the exact-head receipt whenever replay is required; the sole historical exact SHA/tree exception remains unchanged. No old PR-number-specific S0 dispatches are restored.
+**Economy V2 evidence:** the change-detection job verifies the exact Git tree and canonical manifest pins even on a docs-only run; any file pinned in `tools/economy-v2-standalone/manifest.json` must remain synchronized with its manifest entry. The existing browser job runs the standalone offline replay when the standalone tree or General workflow changes, or on every Level 2 run. Unchanged dependencies are explicitly reported as `NOT_RUN_UNCHANGED_DEPENDENCIES`, never as a replay PASS. The ordinary site/browser tests are still selected by the original path filter. The aggregate requires the exact-head receipt whenever replay is required; the sole historical exact SHA/tree exception remains unchanged. No old PR-number-specific S0 dispatches are restored.
 
 ### Level 2 — pre-merge gate (full)
 
@@ -31,7 +31,7 @@ Every ready (non-draft) PR with any non-docs change runs all lanes, on each push
 | **source** | General source and site (1/4 … 4/4) | Every site Node test, split into four parallel groups; group 1 also checks frontend syntax and generated pages |
 | **backend** | General backend contracts and migrations | TypeScript typecheck, pure contracts, import graph, Python migrations, RF-04 |
 | **runtime** | General local Worker and data integrity | Every Worker/D1 runtime test via Vitest except the ongoing-world lifecycle (~14 min, FULL only), GEN-04 formation backfill |
-| **engine** | General match engine | Full match engine suite (~70 files), physics, replays |
+| **engine** | General match engine | Full match engine suite (~40 files), physics, replays |
 | **browser** | General desktop browser | Playwright Chromium: navigation, rendering, accounts, crests, SB23 |
 | **result** | CI Result | Aggregator: validates that every required lane succeeded and every skipped lane is correctly skipped |
 

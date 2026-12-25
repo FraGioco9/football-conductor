@@ -28,7 +28,7 @@ node tools/dev-auth-admin.mjs grant <email>
 node tools/dev-auth-admin.mjs revoke <email>
 ```
 
-Run `node tools/dev-auth-admin.mjs init` once if the local database has never been prepared.
+Run `node tools/dev-auth-admin.mjs init` once if the local database has never been prepared. This wrapper applies changes immediately (`--apply`) via `backend/tools/admin-permissions.mts`; for dry-run inspection or finance grants (`economy-grant`/`economy-revoke`), see [Access and administration](access-and-admin.md).
 
 ## Troubleshooting
 

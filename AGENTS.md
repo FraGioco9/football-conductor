@@ -19,12 +19,12 @@ An online football management game where players handle both the presidential an
 
 ```bash
 npm --prefix backend ci                        # install backend deps
-node tools/dev.mjs                             # local Worker + shared remote DEV D1
-node tools/dev.mjs --local                     # fully isolated local Worker/D1
+node tools/dev.mjs --local                     # isolated local Worker/D1 (safe default for AI agents)
+node tools/dev.mjs                             # local Worker + shared remote DEV D1 & R2 (owner-authorized only)
 node tools/generate-app-pages.mjs --check      # read-only generation consistency check
 npm --prefix backend run typecheck             # TypeScript check
 npm --prefix backend run test:contracts        # backend contract tests
-node tools/ci-discovery.mjs                    # CI discovery
+node tools/ci-discovery.mjs                    # test ownership & CI discovery check
 ```
 
 ## Key source files
@@ -130,44 +130,32 @@ An explicit owner instruction in chat to merge a specific PR authorizes these st
 - Starting scheduled or unattended AI coding, chaining tasks to new issues, raising task/concurrency/spend limits.
 - New product rules, substantial UX decisions, identity/crest changes, schema changes or other unapproved scope. **Ask, don't improvise.**
 
-## CI — two-level architecture
+## CI and verification
 
-CI runs on every PR to main (`ci-general.yml`). A **draft** PR runs only the lanes for the files it changes:
+CI runs on every PR to `main` (`ci-general.yml`) with a two-level model — see [docs/ci/README.md](docs/ci/README.md) for the exact path filter and lane inventory, and [docs/ci/evidence-checklist.md](docs/ci/evidence-checklist.md) for evidence rules:
 
-| Changed files | Lanes triggered |
-|---|---|
-| Only docs (`docs/`, `*.md`, `AGENTS.md`, `CLAUDE.md`) | None — instant pass |
-| `tests/`, `templates/`, `assets/`, `data/`, `tools/generate-*` | **site** + **browser** |
-| `backend/` | **backend** + **runtime** |
-| `match-engine/` | **engine** |
-| `*.html`, `*.css` | **site** + **browser** |
-| `.github/workflows/`, `tools/ci-*` | All lanes (conservative) |
-| Mixed or unknown paths | All lanes (conservative) |
-
-**Pre-merge gate**: every ready (non-draft) PR with any non-docs change runs all lanes on every push. Marking a draft ready, pushes to main and manual dispatch also run everything. The gate runs every site test (four parallel groups) and every Worker test except the ongoing-world lifecycle, which stays in FULL.
-
-**FULL Regression** (`ci-periodic-full.yml`): runs nightly at 02:17 UTC on `main`; it adds the ongoing-world lifecycle and the heaviest browser proofs.
-
-The required branch-protection check is **CI Result**. It passes when every triggered lane succeeds and every skipped lane is correctly skipped.
+- **Level 1 (draft PR):** runs only the lanes matching changed files (docs-only PRs skip all lanes for an instant pass).
+- **Level 2 (pre-merge gate):** ready (non-draft) PRs with non-docs changes, `ready_for_review`, pushes to `main`, and manual dispatch run all lanes.
+- **FULL Regression** (`ci-periodic-full.yml`): nightly at 02:17 UTC on `main` (not a PR gate).
+- Required branch-protection check: **CI Result**.
 
 ### Local verification
 
 ```bash
-# Site tests (all)
-node tools/ci-general.mjs site
-
-# Backend contracts
-npm --prefix backend run test:contracts
-
-# Backend runtime (Worker/D1)
-node tools/ci-general.mjs runtime
-
-# Match engine
-node tools/ci-general.mjs engine
-
-# Generated pages consistency
-node tools/generate-app-pages.mjs --check
+node tools/ci-general.mjs site                 # all site tests
+npm --prefix backend run test:contracts        # backend contracts
+node tools/ci-general.mjs runtime              # backend runtime (Worker/D1)
+npm --prefix match-engine ci && node tools/ci-general.mjs engine  # match engine
+node tools/generate-app-pages.mjs --check      # generated pages consistency
 ```
+
+### Constrained files and CI traps
+
+- **New or removed tests:** register every file in `tests/` or `backend/tests/` in `tools/ci-test-ownership.json` and `tools/ci-general-tests.json` (or `tools/ci-general-scope.json`), otherwise `node tools/ci-discovery.mjs` fails.
+- **Backend API routes:** keep `backend/src/api-route-inventory.mjs` aligned with Worker handlers.
+- **Calendar model:** `assets/world-calendar-model.js` is checked byte-for-byte by `backend/tools/season-one-candidate.mts` — avoid formatting-only edits.
+- **Support migrations:** `backend/support-migrations/` belongs to the separate support DB — **never apply it to the game database**.
+- **Test-checked docs:** `tests/app-subdomain-preview.test.mjs` asserts key startup strings in `README.md`, and automated checks read `docs/architecture/provider-contract.md`.
 
 ## Safety
 
@@ -176,4 +164,4 @@ node tools/generate-app-pages.mjs --check
 - Never delete database migrations or historical game data (sporting results, world snapshots, receipts), and do not delete files merely because static references are missing.
 - Superseded documents, finished plans and old audit reports may be deleted with the owner's approval; Git history keeps them.
 - Never invent sporting results, future scores or historical snapshots. D1 and registries are the source of truth.
-- Default `dev.mjs` writes to the **shared remote DEV D1** — use `--local` for disposable experiments.
+- Default `node tools/dev.mjs` connects to the **shared remote DEV D1 and R2** — AI agents must always use `node tools/dev.mjs --local` unless the owner explicitly authorizes remote DEV access.
