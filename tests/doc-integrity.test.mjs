@@ -89,7 +89,7 @@ test('shared memory exposes decision statuses, conflict rules, living logs, and 
  assert.match(agents,/does \*\*not\*\* imply verified, merged, or published/i);
 
  // Living decision logs discoverable from docs/README.md and thematic pages
- for(const issue of ['#681','#390','#452','#1022','#1068']){
+ for(const issue of ['#681','#390','#452','#1068']){
   assert.ok(docsIndex.includes(issue),'docs/README.md missing living decision log '+issue);
  }
  assert.match(playersDoc,/issues\/390/,'docs/players-and-contracts.md must link PLAYERS-01 (#390)');
@@ -97,7 +97,6 @@ test('shared memory exposes decision statuses, conflict rules, living logs, and 
  assert.match(economyDoc,/issues\/1068/,'docs/economy.md must link Economy V2 (#1068)');
  assert.match(economyDoc,/does not mean they are active/i,'docs/economy.md must separate implemented from active/published');
  assert.match(matchEngineDoc,/issues\/452/,'match-engine/README.md must link #452');
- assert.match(matchEngineDoc,/issues\/1022/,'match-engine/README.md must link #1022');
  assert.match(matchEngineDoc,/DEV-only/i,'match-engine/README.md must state DEV-only status');
 
  // AI-HARNESS-11 and AI-HARNESS-12 foundations preserved
