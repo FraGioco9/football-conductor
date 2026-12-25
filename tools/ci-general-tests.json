@@ -108,6 +108,7 @@
     "tests/dev-admin-api-proxy.test.mjs",
     "tests/dev-env-01-smoke.test.mjs",
     "tests/dev-env.test.mjs",
+    "tests/doc-integrity.test.mjs",
     "tests/dev-fictional-provider.test.mjs",
     "tests/dev-match-simulator.test.mjs",
     "tests/dev-preview-02c-isolation.test.mjs",
