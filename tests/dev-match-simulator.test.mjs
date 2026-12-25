@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {ATTRIBUTES} from '../backend/src/players-generator-core.mjs';
-import {simulateMatchV1,LINEUP_SIMULATOR_VERSION} from '../backend/src/temporary-lineup-v1.mjs';
+import {simulateMatchV1,LINEUP_SIMULATOR_VERSION,attachTestRatingsV1} from '../backend/src/temporary-lineup-v1.mjs';
+import {sealMatchMvpV1} from '../backend/src/match-mvp-v1.mjs';
 import {debugRoster} from '../tools/dev-match-rosters.mjs';
 import {planRecordedMatchTimelineV2} from '../backend/src/match-recorded-events-v1.mjs';
 import {projectDirectoryEvents} from '../backend/src/match-directory-events.mjs';
@@ -35,6 +36,8 @@ async function checkParity(input){
  const enriched={...expected,...timeline,home:{...expected.home,...timeline.home},away:{...expected.away,...timeline.away},
   playerIdentityVersion:'player-identity-v1',
   playerIdentities:[...input.homeRoster,...input.awayRoster].map(p=>({playerId:p.id,name:p.name??null}))};
+ attachTestRatingsV1(enriched);
+ sealMatchMvpV1(enriched);
  assert.deepEqual(actual.eventSummary,projectDirectoryEvents(enriched));
  assert.deepEqual(actual.recordedTimeline,timeline.events);
  const {frozenMatchPlayerStatistics}=await import('../backend/src/match-player-statistics.mjs');
@@ -96,7 +99,9 @@ test('DS-02/03: all six seasons share one canonical corpus and every projection 
  const manifest=JSON.parse(await readFile(new URL('../competitions/_shared/manifest.json',import.meta.url),'utf8'));
  const {debugMatchDataset,generateDebugMatchDataset,createPreviewStandings,createPreviewPostseason,
   createPreviewCupSeasonData,createPreviewCoefficientRankings}=await import('../tools/dev-standings-preview-data.mjs');
- assert.equal(debugMatchDataset.version,'debug-match-dataset-v3');
+ assert.equal(debugMatchDataset.version,'debug-match-dataset-v4');
+ assert.equal(debugMatchDataset.ratingVersion,'test-rating-v1');
+ assert.equal(debugMatchDataset.mvpVersion,'match-mvp-v1');
  assert.equal(debugMatchDataset.simulator,LINEUP_SIMULATOR_VERSION);
  assert.equal(debugMatchDataset.rosterMode,'xi_vs_xi');
  assert.equal(Object.keys(debugMatchDataset.outcomes).length,24492);
@@ -124,7 +129,7 @@ test('DS-02/03: all six seasons share one canonical corpus and every projection 
   assert.equal(actual.winnerClubId,winner);assert.equal(actual.penalties?.away??null,pa);
   assert.equal(actual.mode,'xi_vs_xi');
   assert.equal(record.length,10);
-  assert.ok(Array.isArray(record[8])&&record[9].every(s=>atob(s).length===88));
+  assert.ok(Array.isArray(record[8])&&record[9].every(s=>atob(s).length===99));
   for(const [index,roster] of [homeRoster,awayRoster].entries()){
    const events=record[7][index],opponent=index===0?awayRoster:homeRoster;
    assert.ok(events.every(([minute,name,kind,id],i)=>minute>=1&&minute<=(eh===null?90:120)&&
@@ -469,7 +474,42 @@ test('live Debug pool uses database IDs and attributes, and never fills an absen
  const decoded=unpackPlayerStatistics(packed,'IT-1','IT-2',profiles);
  assert.deepEqual(decoded.away,actual.playerStatistics.away);
  assert.deepEqual(decoded.home.players.map(p=>p.playerId),players.map(p=>p.id));
+ assert.equal(decoded.ratingVersion,'test-rating-v1');
+ assert.deepEqual(decoded.mvp,actual.playerStatistics.mvp);
+ assert.equal(decoded.mvp.status,'awarded');
+ const highestRating=Math.max(...decoded.home.players.map(p=>p.rating));
+ assert.equal(decoded.mvp.rating,highestRating);
+ assert.deepEqual(decoded.home.players.map(p=>p.rating),actual.playerStatistics.home.players.map(p=>p.rating));
  await assert.rejects(simulateDebugMatchRequest({...request,awayRoster:undefined}),/Both Debug rosters/);
  assert.throws(()=>databaseDebugRosters({...snapshot,simulationRosterVersion:undefined}),/Invalid DEV database roster/);
  assert.throws(()=>databaseDebugRosters({...snapshot,slots:{'IT-1':players.map(p=>({...p,attributes:{}}))}}),/Invalid DEV database footballer/);
 });
+
+test('Debug matches record per-player ratings, award MVP to highest rating, and aggregate into stats and club records',async()=>{
+ const source=await import('../tools/dev-standings-preview-data.mjs');
+ const progress={season:1,day:56,matchdays:33};
+ const matches=Array.from({length:56},(_,i)=>source.readDebugMatchDay(1,i+1,progress)).flat().filter(m=>m.competitionId==='IT-1'&&m.playerStatistics);
+ assert.ok(matches.length>0);
+ for(const match of matches.slice(0,20)){
+  const stats=match.playerStatistics;
+  assert.equal(stats.ratingVersion,'test-rating-v1');
+  assert.equal(stats.mvp.status,'awarded');
+  const all=[...stats.home.players,...stats.away.players];
+  assert.equal(all.length,22);
+  assert.ok(all.every(p=>typeof p.rating==='number'&&p.rating>=4&&p.rating<=10));
+  assert.equal(stats.mvp.rating,Math.max(...all.map(p=>p.rating)));
+ }
+ const compStats=source.readDebugCompetitionStatistics(1,'IT-1',progress);
+ assert.ok(compStats.players.every(p=>p.ratedAppearances===p.appearances&&p.averageRating>=4&&p.averageRating<=10&&p.mvpCoveredAppearances===p.appearances));
+ assert.equal(compStats.players.reduce((sum,p)=>sum+p.mvpAwards,0),compStats.overview.matchesPlayed);
+ const sampleId=compStats.players[0].playerId;
+ const playerStats=source.readDebugPlayerStats(sampleId,progress);
+ const seasonRow=playerStats.seasons.find(s=>s.season===1)?.data?.total;
+ assert.ok(seasonRow&&seasonRow.ratedAppearances===seasonRow.appearances&&seasonRow.averageRating>=4&&seasonRow.averageRating<=10);
+ assert.equal(seasonRow.mvpCoveredAppearances,seasonRow.appearances);
+ const page=source.readDebugPlayerMatchPage(sampleId,progress,{limit:20});
+ assert.ok(page.items.length>0&&page.items.every(item=>typeof item.performance.rating==='number'&&item.performance.ratingVersion==='test-rating-v1'&&typeof item.performance.mvp==='boolean'));
+ const rosterStats=source.readDebugClubRosterStats(compStats.players[0].clubKey,1,progress);
+ assert.ok(rosterStats.players.every(p=>p.stats.ratedAppearances===p.stats.appearances&&p.stats.mvpCoveredAppearances===p.stats.appearances));
+});
+

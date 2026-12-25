@@ -1411,7 +1411,7 @@ test("DEV server keeps answering while the Debug match dataset is first built",a
   assert.equal(settled,false,"the build must not block the event loop");
   const [first,second]=await builds;
   assert.ok(first.equals(second));
-  assert.ok(first.includes('"version":"debug-match-dataset-v3"'));
+  assert.ok(first.includes('"version":"debug-match-dataset-v4"'));
   assert.ok(serverSource.includes("await embedDatabaseDebugDatasetAsync(body,ROOT,await readDebugSimulationRoster())"));
   assert.ok(!/\bembedCanonicalDebugDataset\(/.test(serverSource),"the server must never use the blocking build");
 });

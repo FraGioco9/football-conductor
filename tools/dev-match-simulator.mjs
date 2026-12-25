@@ -1,15 +1,16 @@
 // Protected Debug only. This module never reads or writes the authoritative world.
 // The score/ET/penalty authority remains the existing official simulator.
 import {createHash} from 'node:crypto';
-import {simulateMatchV1,LINEUP_SIMULATOR_VERSION} from '../backend/src/temporary-lineup-v1.mjs';
+import {simulateMatchV1,LINEUP_SIMULATOR_VERSION,attachTestRatingsV1} from '../backend/src/temporary-lineup-v1.mjs';
+import {sealMatchMvpV1} from '../backend/src/match-mvp-v1.mjs';
 
 import {planRecordedMatchTimelineV2,MATCH_EVENT_MODEL_VERSION} from '../backend/src/match-recorded-events-v1.mjs';
 import {validateRecordedMatchTimelineV1} from '../backend/src/match-event-validation-v1.mjs';
 import {frozenMatchPlayerStatistics} from '../backend/src/match-player-statistics.mjs';
 import {projectDirectoryEvents} from '../backend/src/match-directory-events.mjs';
 
-export const DEBUG_MATCH_DATASET_VERSION='debug-match-dataset-v3';
-// Keep the canonical v2 score identity; v3 regenerates only the events.
+export const DEBUG_MATCH_DATASET_VERSION='debug-match-dataset-v4';
+// Keep the canonical v2 score identity; v3 added events, v4 adds per-player ratings and MVP.
 const SCORE_IDENTITY_VERSION='debug-match-dataset-v2';
 const competitionPattern=/^(?:(?:IT|ENG|ES|DE|FR|PT|NL|BR)-[12]|int-[12])$/;
 const clubPattern=/^(?:IT|ENG|ES|DE|FR|PT|NL|BR)-(?:[1-9]|[1-3][0-9]|40)$/;
@@ -49,6 +50,8 @@ export async function simulateDebugMatch({datasetSeed,season,competitionId,fixtu
   playerIdentityVersion:'player-identity-v1',
   playerIdentities:[...homeRoster,...awayRoster].map(p=>({playerId:p.id,name:p.name??null}))};
  validateRecordedMatchTimelineV1(enriched);
+ attachTestRatingsV1(enriched);
+ sealMatchMvpV1(enriched);
  return {
   eventSummary:projectDirectoryEvents(enriched),
   recordedTimeline:timeline.events,playerStatistics:frozenMatchPlayerStatistics(enriched),

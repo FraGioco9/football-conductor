@@ -11,7 +11,8 @@ const cache=new Map(),pending=new Map();
 const command=root=>['--input-type=module','-e',script,pathToFileURL(join(root,'tools/dev-standings-preview-data.mjs')).href];
 function remember(root,json){
  const data=JSON.parse(json);
- if(data.version!=='debug-match-dataset-v3'||data.simulator!=='temporary-lineup-v1'||
+ if(data.version!=='debug-match-dataset-v4'||data.simulator!=='temporary-lineup-v1'||
+    data.ratingVersion!=='test-rating-v1'||data.mvpVersion!=='match-mvp-v1'||
     data.rosterMode!=='xi_vs_xi'||data.seasons!==6||data.membershipVersion!==1||data.eventStatisticsVersion!==1||Object.keys(data.cupEntrants??{}).length!==6||Object.keys(data.memberships??{}).length!==6||Object.keys(data.outcomes).length!==24492||Object.keys(data.profiles??{}).length!==2816)
   throw Error('Incomplete protected canonical Debug dataset');
  cache.set(root,json);
@@ -55,7 +56,8 @@ export async function embedDatabaseDebugDatasetAsync(bytes,sourceRoot,snapshot){
     if(err)return reject(err);
     try{
      const data=JSON.parse(stdout);
-     if(data.rosterSource!=='dev-database'||data.rosterGeneration!==snapshot.generation||data.rosterRevision!==snapshot.revision||
+     if(data.version!=='debug-match-dataset-v4'||data.ratingVersion!=='test-rating-v1'||data.mvpVersion!=='match-mvp-v1'||
+        data.rosterSource!=='dev-database'||data.rosterGeneration!==snapshot.generation||data.rosterRevision!==snapshot.revision||
         data.rosterMode!=='database-xi-or-team-fallback'||Object.keys(data.outcomes??{}).length!==24492||
         Object.keys(data.profiles??{}).some(id=>!Number.isSafeInteger(Number(id))||Number(id)<=0||Number(id)>=1000000000000))
       throw Error('Incomplete DEV database Debug dataset');
