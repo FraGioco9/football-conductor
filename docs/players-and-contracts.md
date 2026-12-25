@@ -1,5 +1,7 @@
 # Players and contracts
 
+Approved identity and attribute decisions live in [issue #390](https://github.com/FraGioco9/football-conductor/issues/390) (`PLAYERS-01`); economic balance decisions live in [issue #1068](https://github.com/FraGioco9/football-conductor/issues/1068).
+
 ## Creating players
 
 An administrator creates players from `/admin/players`:
