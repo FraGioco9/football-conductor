@@ -6,7 +6,7 @@ Players are fictional and so are their faces. A portrait never represents a real
 
 Each player has one fixed description of their appearance, stored in `player_portrait_profiles`. The image is made from that text only: never from another photo, a real person or current attributes.
 
-- Three versions are valid: V4.2 (`player-portraits-v5`), V4.3 (`player-portraits-v6`) and V4.4 (`player-portraits-v7`). Generating a photo never changes a saved description. New players still start with V4.2.
+- Three versions are valid: V4.2 (`player-portraits-v5`), V4.3 (`player-portraits-v6`) and V4.4 (`player-portraits-v7`). Generating a photo never changes a saved description. New players, from Admin → Players or the opening world, start with V4.4.
 - V4.4 uses the V4.3 catalogue, but skin, eye colour, hair texture and hair colour follow the family background: 85% the main one (chosen from both nationalities and the name origins), 15% the other nationality. Every option stays possible for every country. BRA, FRA, USA, CAN, AUS and RSA keep the worldwide mix. Face shape and physique do not depend on the origin.
 - Citizenship is not ethnicity. The family background is an artistic choice for fictional players and is never used for real people.
 - Code: `backend/src/player-portrait-family-v42.mjs`, `player-portrait-v43.mjs`, `player-portrait-v43-catalog.mjs` and `player-portrait-v44.mjs`.
