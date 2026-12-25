@@ -237,12 +237,13 @@
     node.replaceChildren(element("span","fc-player-full-name",full),element("span","fc-player-short-name",short));
     return node;
   }
-  function playerLabel(holder,tag,cls){
+  function playerLabel(holder,tag,cls,playerHref=null){
     if(!/^[1-9]\d*$/.test(holder.id))return responsivePlayerName(element(tag,cls,holder.name));
     const link=element("a",(cls+" app-world-standing-club-link").trim(),holder.name);
     const id=Number(holder.id);
-    link.href=id>=1000000000000&&window.fcDevPreviewMode===true&&window.fcDebugEnabled===true
-      ?"/players/"+id+"?view=stats":window.fcRoutesRegistry.buildRoute({kind:"player",id});
+    link.href=typeof playerHref==="function"?playerHref(id)
+      :id>=1000000000000&&window.fcDevPreviewMode===true&&window.fcDebugEnabled===true
+        ?"/players/"+id+"?view=stats":window.fcRoutesRegistry.buildRoute({kind:"player",id});
     return responsivePlayerName(link);
   }
   function render(){
@@ -272,7 +273,8 @@
       const line=element("div","app-history-player-name-row");
       line.append(playerLabel(holder,"span","app-history-player-name"));
       const contexts=holder.clubs;
-      const additionalContexts=card.dataset.historyScope==='season'?contexts.filter(item=>item.season===contexts[0]?.season).length-1:contexts.length-1;
+      const allTime=card.dataset.historyScope==='all-time';
+      const additionalContexts=allTime?new Set(contexts.map(c=>c.clubId)).size-1:contexts.filter(item=>item.season===contexts[0]?.season).length-1;
       if(record.holders.length>1||additionalContexts>0){
         const plus=element("button","app-history-player-detail","+"+(record.holders.length>1?record.holders.length-1:additionalContexts));
         plus.type="button";plus.dataset.historyDetail=metric;
@@ -288,7 +290,7 @@
         labels.append(metadata);
       }
       footer.append(portrait(holder.id),labels);
-      if(item){
+      if(item&&!allTime){
         const season=seasonLink(item.season);
         season.classList.add("app-history-dev-season-link");
         footer.append(season);
@@ -407,7 +409,7 @@
   const dialogApi={show:showDialog,close:closeDialog,header:dialogHeader,openClubs:openClubDialog};
   window.fcHistoryDialog=dialogApi;
   function close(){if(dialog)closeDialog(dialog);}
-  function openPlayers(record,source,{showClub=true,seasonHref=null}={}){
+  function openPlayers(record,source,{showClub=true,showSeasons=true,seasonHref=null,playerHref=null}={}){
     if(disposed||!record?.holders?.length)return;
     if(!dialog){
       dialog=element("dialog","app-history-player-dialog");
@@ -437,7 +439,7 @@
       const li=element("li","");
       const identity=element("div","app-history-dialog-player");
       const info=element("div","app-history-dialog-player-info");
-      info.append(playerLabel(holder,"strong",""));
+      info.append(playerLabel(holder,"strong","",playerHref));
       const groups=new Map();
       for(const item of holder.clubs){
         if(!groups.has(item.clubId))groups.set(item.clubId,new Set());
@@ -447,7 +449,7 @@
       for(const [clubId,seasons] of groups){
         const line=element("li","");
         if(showClub)line.append(clubLink(clubId));
-        for(const season of [...seasons].filter(Number.isSafeInteger).sort((a,b)=>a-b)){
+        if(showSeasons)for(const season of [...seasons].filter(Number.isSafeInteger).sort((a,b)=>a-b)){
           if(hasNodes(line))line.append(document.createTextNode(" · "));
           if(showClub)line.append(seasonLink(season));
           else if(typeof seasonHref==="function"){
@@ -495,7 +497,10 @@
   recordClick=event=>{
     if(disposed)return;
     const trigger=event.target.closest("[data-history-detail]");
-    if(trigger&&panel.contains(trigger))openPlayers(results?.[trigger.dataset.historyDetail],trigger);
+    if(trigger&&panel.contains(trigger)){
+      const allTime=trigger.closest("[data-history-player-record]")?.dataset.historyScope==="all-time";
+      openPlayers(results?.[trigger.dataset.historyDetail],trigger,{showSeasons:!allTime});
+    }
   };
   panel.addEventListener("click",recordClick);
   const previous=window.fcSyncHistoryRecords;
