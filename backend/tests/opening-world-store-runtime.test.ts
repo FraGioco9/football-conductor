@@ -10,6 +10,8 @@ import {handleAdmin} from '../src/http-admin.ts';
 import {openingDigest,readOpeningObservation,beginLocalOpeningRun,commitLocalOpeningBatch,readLocalOpeningJournal} from '../src/opening-world-store.ts';
 import {readLocalOpeningInventory} from '../src/opening-world-inventory.ts';
 import {fundOpeningFixture} from './fixtures/opening-funding.ts';
+import {buildV44PortraitSnapshotForPlayer,V44_PROMPT_VERSION,V44_SCHEMA_VERSION} from '../src/player-portrait-v44.mjs';
+import {resolveCatalogueNameOrigins} from '../src/player-portrait-name-origins.mjs';
 import {readPublicPlayers} from '../src/public-players-read.ts';
 import {readPublicClubRoster} from '../src/public-club-roster-read.ts';
 import {signStagedOpeningContract} from '../src/player-club-contracts.ts';
@@ -86,6 +88,12 @@ it('local opening journal preserves existing player, atomically rolls back and r
  }
  expect((await readOpeningObservation(db)).rows).toEqual(after.rows);
  expect(after.idHighWater).toBe(initial.idHighWater+24);
+ // Opening players get the current V4.4 appearance, built from their own record.
+ for(const row of after.rawRows.slice(1)){
+  const player=JSON.parse(row.payload_json);
+  expect([row.schema_version,row.prompt_version]).toEqual([V44_SCHEMA_VERSION,V44_PROMPT_VERSION]);
+  expect(JSON.parse(row.snapshot_json)).toEqual(await buildV44PortraitSnapshotForPlayer({...player,name_origins:resolveCatalogueNameOrigins(player)}));
+ }
  const adults=after.rawRows.slice(1).map(r=>JSON.parse(r.payload_json));
  expect(adults.every(p=>p.age===39&&p.retirement_age===40)).toBe(true);
  // GEN-03: persist the actual new generator vectors without rewriting the retained row.

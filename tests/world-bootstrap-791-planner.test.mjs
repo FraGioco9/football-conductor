@@ -220,13 +220,22 @@ function testPersistenceProtocol(){
  const bySlot=new Map(manifest.slots.map(s=>[s.slotKey,s]));
  const rawRows=receipts.flatMap(r=>r.entries.map(e=>{
   const s=bySlot.get(e.slotKey);
-  return {id:e.playerId,world_generation:world.generation,entry_season:0,schema_version:"player-portraits-v5",prompt_version:"player-portrait-v4.2",config_version:"fixture",payload_json:JSON.stringify({id:e.playerId,age:s.age,initial_age:s.age,nationality:s.primaryNationality,primary_position:s.primaryPosition,career_status:"active",retirement_age:sampleOpeningRetirementAge(s)})};
+  return {id:e.playerId,world_generation:world.generation,entry_season:0,schema_version:"player-portraits-v7",prompt_version:"player-portrait-v4.4",config_version:"fixture",payload_json:JSON.stringify({id:e.playerId,age:s.age,initial_age:s.age,nationality:s.primaryNationality,primary_position:s.primaryPosition,career_status:"active",retirement_age:sampleOpeningRetirementAge(s)})};
  }));
  const complete={...observation,rawRows};
  const report=reconcileCompletedOpening(run,manifest,inventory,receipts,complete);
  eq(report.population,6400);eq(report.reused,1);eq(report.generated,6399);eq(report.domestic,4160);eq(report.otherPlayable+report.otherCountries,2240);eq(report.stagedOnly,true);
  eq(report.clubCounts.filter(c=>c.active&&c.count===25).length,256);eq(report.clubCounts.filter(c=>!c.active&&c.count===0).length,manifest.clubs.length-256);
  eq(report,reconcileCompletedOpening(run,manifest,inventory,[...receipts].reverse(),{...complete,rawRows:[...rawRows].reverse()}));
+ // Reused players may keep any valid portrait version; new ones only the current one.
+ const withPortrait=(id,schema_version,prompt_version)=>({...complete,rawRows:rawRows.map(r=>r.id===id?{...r,schema_version,prompt_version}:r)});
+ const freshId=receipts.flatMap(r=>r.entries).find(e=>e.kind==="generate").playerId;
+ for(const [schema,prompt] of [["player-portraits-v5","player-portrait-v4.2"],["player-portraits-v6","player-portrait-v4.3"]]){
+  eq(reconcileCompletedOpening(run,manifest,inventory,receipts,withPortrait(44,schema,prompt)).population,6400);
+  throws(()=>reconcileCompletedOpening(run,manifest,inventory,receipts,withPortrait(freshId,schema,prompt)));
+ }
+ throws(()=>reconcileCompletedOpening(run,manifest,inventory,receipts,withPortrait(44,"player-portraits-v7","player-portrait-v4.2")));
+ throws(()=>reconcileCompletedOpening(run,manifest,inventory,receipts,withPortrait(44,undefined,undefined)));
  const handoff=prepareOpeningContractHandoff(run,manifest,inventory,receipts,complete);
  eq(handoff.intents.length,6400);requireThat(handoff.intents.every(i=>i.durationSeasons===2||i.durationSeasons===3),"opening contracts must cover both test seasons");eq(new Set(handoff.intents.map(x=>x.idempotencyKey)).size,6400);
  eq(handoff.intents.filter(x=>x.kind==="reuse").map(x=>x.playerId),[44]);
