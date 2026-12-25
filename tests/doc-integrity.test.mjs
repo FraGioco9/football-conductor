@@ -1,8 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {existsSync,readdirSync,readFileSync} from 'node:fs';
+import {existsSync,mkdirSync,mkdtempSync,readdirSync,readFileSync,rmSync,writeFileSync} from 'node:fs';
+import {tmpdir} from 'node:os';
 import {dirname,join,relative,resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
+import {CANONICAL_SKILLS_DIR,checkSkillsMirror,syncSkillsMirror} from '../tools/sync-agent-skills.mjs';
 
 const ROOT=resolve(dirname(fileURLToPath(import.meta.url)),'..');
 const read=rel=>readFileSync(join(ROOT,rel),'utf8');
@@ -18,13 +20,43 @@ function walkMarkdown(relDir){
  return out.sort();
 }
 
-const DOC_FILES=['AGENTS.md','CLAUDE.md','README.md','match-engine/README.md',...walkMarkdown('docs')];
+const EXPECTED_SKILLS=[
+ 'fc-backend-api',
+ 'fc-browser-qa',
+ 'fc-ci-certification',
+ 'fc-d1-migrations',
+ 'fc-dev-environment',
+ 'fc-economy',
+ 'fc-frontend',
+ 'fc-github-workflow',
+ 'fc-match-engine',
+ 'fc-player-generation',
+ 'fc-portraits-kits',
+ 'fc-sporting-world'
+];
+const SKILL_FILES=EXPECTED_SKILLS.map(name=>`${CANONICAL_SKILLS_DIR}/${name}/SKILL.md`);
+const DOC_FILES=['AGENTS.md','CLAUDE.md','README.md','match-engine/README.md',...walkMarkdown('docs'),...SKILL_FILES];
 const RUNTIME_OR_EXAMPLE_PATHS=new Set([
  'backend/.dev.vars',
  'backend/node_modules/.bin',
  'docs/branch-naming',
  'docs/ai'
 ]);
+
+function parseSkillFrontmatter(text){
+ const match=text.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n([\s\S]*)$/);
+ if(!match)return null;
+ const fields={};
+ for(const line of match[1].split(/\r?\n/)){
+  if(!line.trim())continue;
+  const idx=line.indexOf(':');
+  if(idx<=0)return null;
+  const key=line.slice(0,idx).trim();
+  const value=line.slice(idx+1).trim().replace(/^["']|["']$/g,'');
+  fields[key]=value;
+ }
+ return {fields,body:match[2]};
+}
 
 test('all internal relative markdown links in instructions and docs resolve to existing targets',()=>{
  const broken=[];
@@ -41,17 +73,17 @@ test('all internal relative markdown links in instructions and docs resolve to e
  assert.deepEqual(broken,[],'Broken internal documentation links found');
 });
 
-test('all tracked repository paths referenced in AGENTS.md and docs exist',()=>{
+test('all tracked repository paths referenced in AGENTS.md, docs, and skills exist',()=>{
  const broken=[];
  for(const rel of DOC_FILES){
   const text=read(rel);
-  for(const match of text.matchAll(/`((?:\.github|\.agents|assets|backend|data|docs|match-engine|scripts|templates|tests|tools)\/[A-Za-z0-9_.\-/]+)`/g)){
+  for(const match of text.matchAll(/`((?:\.github|\.agents|\.claude|assets|backend|data|docs|match-engine|scripts|templates|tests|tools)\/[A-Za-z0-9_.\-/]+)`/g)){
    const p=match[1].replace(/\/$/,'');
    if(p.includes('*')||p.includes('<')||p.includes('...')||RUNTIME_OR_EXAMPLE_PATHS.has(p))continue;
    if(!existsSync(join(ROOT,p)))broken.push(`${rel} -> ${p}`);
   }
  }
- assert.deepEqual(broken,[],'Stale or missing file paths referenced in documentation');
+ assert.deepEqual(broken,[],'Stale or missing file paths referenced in documentation or skills');
 });
 
 test('docs/README.md indexes every thematic markdown page under docs/',()=>{
@@ -105,3 +137,66 @@ test('shared memory exposes decision statuses, conflict rules, living logs, and 
  assert.ok(existsSync(join(ROOT,'tools/dev-env.mjs')));
  assert.ok(existsSync(join(ROOT,'tools/ci-general-certification.mjs')));
 });
+
+test('canonical Agent Skills follow open standard, uniqueness, boundaries, and size budgets',()=>{
+ const actualDirs=readdirSync(join(ROOT,CANONICAL_SKILLS_DIR),{withFileTypes:true})
+  .filter(entry=>entry.isDirectory())
+  .map(entry=>entry.name)
+  .sort();
+ assert.deepEqual(actualDirs,EXPECTED_SKILLS,'Canonical .agents/skills/ must contain exactly the 12 approved skills');
+
+ const seenNames=new Set();
+ for(const dirName of actualDirs){
+  const rel=`${CANONICAL_SKILLS_DIR}/${dirName}/SKILL.md`;
+  const text=read(rel);
+  const parsed=parseSkillFrontmatter(text);
+  assert.ok(parsed,`${rel} must have valid YAML frontmatter`);
+
+  const {name,description}=parsed.fields;
+  assert.equal(name,dirName,`${rel} frontmatter name must match directory name`);
+  assert.match(name,/^[a-z0-9]+(?:-[a-z0-9]+)*$/,`${rel} name must match Agent Skills spec`);
+  assert.ok(name.length>=1&&name.length<=64,`${rel} name must be 1-64 chars`);
+  assert.equal(seenNames.has(name),false,`Duplicate skill name: ${name}`);
+  seenNames.add(name);
+
+  assert.ok(description&&description.length>=20&&description.length<=1024,`${rel} description must be 20-1024 chars`);
+  assert.match(description,/Use when/i,`${rel} description must explain when to trigger`);
+  assert.match(description,/Do not use/i,`${rel} description must define negative boundaries`);
+
+  for(const heading of ['## When to use','## When NOT to use','## Authoritative sources','## Procedure','## Done criteria','## Authorization boundaries']){
+   assert.ok(parsed.body.includes(heading),`${rel} missing required section ${heading}`);
+  }
+  assert.ok(Buffer.byteLength(parsed.body,'utf8')<12000,`${rel} body should stay compact for progressive disclosure`);
+ }
+
+ const agents=read('AGENTS.md');
+ assert.match(agents,/\.agents\/skills\//,'AGENTS.md must point to canonical .agents/skills/');
+ assert.match(agents,/tools\/sync-agent-skills\.mjs/,'AGENTS.md must document sync tool for .claude/skills/');
+});
+
+test('Claude Code skills mirror stays byte-for-byte in sync and sync tool is reproducible',()=>{
+ const check=checkSkillsMirror(ROOT);
+ assert.deepEqual(check,{ok:true,canonicalCount:EXPECTED_SKILLS.length,missing:[],extra:[],mismatched:[]},'Run node tools/sync-agent-skills.mjs to sync .claude/skills/');
+
+ const tempRoot=mkdtempSync(join(tmpdir(),'fc-skills-sync-'));
+ try{
+  const srcDir=join(tempRoot,'.agents/skills/sample-skill');
+  mkdirSync(srcDir,{recursive:true});
+  writeFileSync(join(srcDir,'SKILL.md'),'---\r\nname: sample-skill\r\ndescription: Sample.\r\n---\r\nBody\r\n','utf8');
+  const staleDir=join(tempRoot,'.claude/skills/obsolete-skill');
+  mkdirSync(staleDir,{recursive:true});
+  writeFileSync(join(staleDir,'SKILL.md'),'stale','utf8');
+
+  const first=syncSkillsMirror(tempRoot);
+  assert.equal(first.syncedCount,1);
+  assert.equal(checkSkillsMirror(tempRoot).ok,true);
+  assert.equal(existsSync(staleDir),false,'Stale mirrored skills must be removed');
+
+  const second=syncSkillsMirror(tempRoot);
+  assert.equal(second.syncedCount,1);
+  assert.equal(checkSkillsMirror(tempRoot).ok,true,'Second sync must be idempotent');
+ }finally{
+  rmSync(tempRoot,{recursive:true,force:true});
+ }
+});
+
