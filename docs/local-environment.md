@@ -1,6 +1,44 @@
 # Local environment and Preview
 
-Requires Node.js 22. Run `npm --prefix backend ci` once.
+Requires Node.js **22** (pinned in `.nvmrc`).
+
+## Reproducible environment setup
+
+Use `tools/dev-env.mjs` on both Windows 11/PowerShell and Linux to verify or install only what the current task needs. It is idempotent, reads exact versions from `backend/package-lock.json`, `match-engine/package-lock.json`, and `.github/workflows/ci-general.yml`, and never touches remote D1, runs migrations, deploys, or stores credentials.
+
+```bash
+node tools/dev-env.mjs check                     # read-only check of all components (no installs)
+node tools/dev-env.mjs check --profile backend   # read-only check for a single profile
+node tools/dev-env.mjs setup --profile auto      # install only what current git changes need
+node tools/dev-env.mjs setup --profile full      # install all components (skips already-matching ones)
+```
+
+### Task-proportional profiles
+
+| Profile | Components | Use it for |
+|---|---|---|
+| `docs` | Node.js 22 only | Documentation edits and code review (zero npm installs) |
+| `backend` | Node.js 22 + `backend/` lockfile deps (Wrangler, TypeScript, Vitest, Miniflare, argon2id) | Backend contracts, typecheck, isolated local Worker/D1 (`--local`) |
+| `engine` | Node.js 22 + `match-engine/` lockfile deps | Match Engine and physics simulations |
+| `browser` | Node.js 22 + pinned Playwright (`--no-bin-links`) + Chromium | Frontend and browser QA |
+| `full` | All of the above | Complete validation across lanes |
+| `auto` | Selected from current Git changes using `ci-general.yml` path rules | Minimal setup for the active branch |
+
+### AI platforms, caching, and persistence
+
+| Environment | Configuration mechanism | Persistence across sessions | Manual owner step required |
+|---|---|---|---|
+| **Google Antigravity Cloud** | Repo-tracked `.agents/environment.json` (`node tools/dev-env.mjs setup --profile full`) | Persists within a paused conversation; each new conversation starts a fresh VM and re-runs `.agents/environment.json` automatically | None (active once merged to `main`) |
+| **Codex Cloud** | UI-managed environment (`Settings > Codex Cloud > Environments`) | **Persistent snapshot**: publishing captures the prepared filesystem and preserves dependency caches across new tasks | One-time: create/edit environment, set Install script to `node tools/dev-env.mjs setup --profile full` (or `--profile backend`), and click **Publish** |
+| **Claude Code Cloud** | UI-managed environment (`claude.ai/code` → environment selector → New/Edit environment) | **Cached VM**: Anthropic caches the environment after the Setup script runs on first boot | One-time: set Network access to `Limited` (Package managers) and Setup script to `node tools/dev-env.mjs setup --profile full` (or `--profile backend`), then save |
+| **Local (Windows 11 / Linux)** | `.nvmrc` + `node tools/dev-env.mjs setup --profile <name>` | **Persistent on disk**: repeat runs skip matching lockfile packages and Chromium in under 1 second | Run once per machine or after lockfile updates |
+| **GitHub Actions** | Native `actions/setup-node` npm cache, `mcr.microsoft.com/playwright` container image, and `actions/cache` for `~/.cache/ms-playwright` | **Cached across workflow runs** | None |
+
+### Known limitations
+
+- **Playwright root symlinks:** `tools/publication-guard.mjs` rejects any symlink inside the repository root. `tools/dev-env.mjs` installs root Playwright with `--no-bin-links` so root `node_modules/` stays symlink-free.
+- **Linux `backend/node_modules/.bin` + publication tests:** on Linux, `npm --prefix backend ci` creates symlinks in `backend/node_modules/.bin/` (needed by `wrangler`, `tsc`, and `vitest`). Running `tests/publication-gate.test.mjs` or `match-engine/tests/lab-route.test.mjs` in the same checkout on Linux will fail on those symlinks; CI avoids this by running `site`, `engine`, and `backend` in separate clean jobs.
+- **Cloud persistence verification:** cross-session reuse in Codex Cloud, Claude Code Cloud, and new Antigravity conversations can only be verified after the PR is merged and the one-time UI setup is saved on Codex/Claude.
 
 ## Which command to use
 

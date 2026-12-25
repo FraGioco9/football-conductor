@@ -18,6 +18,8 @@ An online football management game where players handle both the presidential an
 ## Essential commands (Node.js 22)
 
 ```bash
+node tools/dev-env.mjs check                   # read-only environment status check
+node tools/dev-env.mjs setup --profile auto    # idempotent setup for current changes (docs/local-environment.md)
 npm --prefix backend ci                        # install backend deps
 node tools/dev.mjs --local                     # isolated local Worker/D1 (safe default for AI agents)
 node tools/dev.mjs                             # local Worker + shared remote DEV D1 & R2 (owner-authorized only)
