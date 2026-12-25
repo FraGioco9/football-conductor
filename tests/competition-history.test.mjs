@@ -648,7 +648,7 @@ test('Player club subtitles sit 4px lower without moving the player names or fir
   return css.slice(match+selector.length+1,css.indexOf('}',match));
  };
  assert.match(declaration('#competition-panel-history .app-history-player-labels>.app-history-player-context'),/position:relative;top:4px/);
- assert.match(declaration('.app-history-dialog-player-info>.app-history-player-clubs'),/position:relative;top:4px/);
+ assert.doesNotMatch(css,/\.app-history-dialog-player-info>\.app-history-player-clubs\{[^}]*top:4px/);
  assert.ok(declaration('#competition-panel-history .app-history-player-name-row').includes('height:calc(1.35 * var(--history-name-size, .875rem))'));
  assert.match(declaration('.app-history-dialog-player-info,.app-history-dialog-club-info'),/align-content:center;gap:2px/);
  const markup=readFileSync(new URL('../tools/competition-view-skeletons.mjs',import.meta.url),'utf8');
@@ -830,6 +830,10 @@ test('CLUB-RECORDS-02: all-time club record popup hides season lists and links t
  const seasonLinks=seasonNodes.filter(n=>n.tag==='a').map(n=>n.href);
  assert.ok(seasonLinks.includes('/players/11?view=stats#player-stats-season-1'));
  assert.ok(seasonLinks.includes('/players/22?view=stats#player-stats-season-3'));
+ assert.match(source,/const allTime=card\.dataset\.historyScope==='all-time';/);
+ assert.match(source,/if\(item&&!allTime\)\{/);
+ assert.match(source,/const allTime=trigger\.closest\("\[data-history-player-record\]"\)\?\.dataset\.historyScope==="all-time";/);
+ assert.match(source,/openPlayers\(results\?\.\[trigger\.dataset\.historyDetail\],trigger,\{showSeasons:!allTime\}\);/);
  dispose();
 });
 

@@ -273,7 +273,8 @@
       const line=element("div","app-history-player-name-row");
       line.append(playerLabel(holder,"span","app-history-player-name"));
       const contexts=holder.clubs;
-      const additionalContexts=card.dataset.historyScope==='season'?contexts.filter(item=>item.season===contexts[0]?.season).length-1:contexts.length-1;
+      const allTime=card.dataset.historyScope==='all-time';
+      const additionalContexts=allTime?new Set(contexts.map(c=>c.clubId)).size-1:contexts.filter(item=>item.season===contexts[0]?.season).length-1;
       if(record.holders.length>1||additionalContexts>0){
         const plus=element("button","app-history-player-detail","+"+(record.holders.length>1?record.holders.length-1:additionalContexts));
         plus.type="button";plus.dataset.historyDetail=metric;
@@ -289,7 +290,7 @@
         labels.append(metadata);
       }
       footer.append(portrait(holder.id),labels);
-      if(item){
+      if(item&&!allTime){
         const season=seasonLink(item.season);
         season.classList.add("app-history-dev-season-link");
         footer.append(season);
@@ -496,7 +497,10 @@
   recordClick=event=>{
     if(disposed)return;
     const trigger=event.target.closest("[data-history-detail]");
-    if(trigger&&panel.contains(trigger))openPlayers(results?.[trigger.dataset.historyDetail],trigger);
+    if(trigger&&panel.contains(trigger)){
+      const allTime=trigger.closest("[data-history-player-record]")?.dataset.historyScope==="all-time";
+      openPlayers(results?.[trigger.dataset.historyDetail],trigger,{showSeasons:!allTime});
+    }
   };
   panel.addEventListener("click",recordClick);
   const previous=window.fcSyncHistoryRecords;
