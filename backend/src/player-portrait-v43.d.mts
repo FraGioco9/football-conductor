@@ -19,3 +19,5 @@ export function defineAppearanceRevision<S>(revision:{
  weightedRows(base:FamilyV42Snapshot):Partial<Record<string,readonly AppearanceTraitRow[]>>;
  opening(snapshot:S):string;
 }):Readonly<{build(player:FamilyV42Player):Promise<S>;validate(snapshot:unknown):Promise<S>;render(snapshot:unknown):Promise<string>}>;
+/** Frozen visible details grouped as in the prompts; V4.2, V4.3 and V4.4 snapshots share these keys. */
+export function appearanceFeatures(snapshot:unknown):Readonly<Record<'face'|'eyesAndBrows'|'nose'|'mouth'|'skin'|'facialHair'|'hair'|'physique',string>>;

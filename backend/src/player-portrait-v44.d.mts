@@ -15,3 +15,4 @@ export function buildV44PortraitSnapshotForPlayer(player:FamilyV42Player):Promis
 export function validateV44PortraitSnapshot(snapshot:unknown):Promise<V44Snapshot>;
 export function renderV44PortraitPromptFromSnapshot(snapshot:unknown):Promise<string>;
 export function renderVersionedAppearancePrompt(snapshot:unknown):Promise<string>;
+export function familyBackground(snapshot:Pick<FamilyV42Snapshot,'nationality'|'secondary_nationality'|'family_background'>):string;

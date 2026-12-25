@@ -6,8 +6,6 @@ import {buildDiverseV4PortraitSnapshotForPlayer,renderDiverseV4PortraitPromptFro
 import {buildFamilyV42PortraitSnapshotForPlayer,renderFamilyV42PortraitPromptFromSnapshot,
  FAMILY_V42_SCHEMA_VERSION,FAMILY_V42_PROMPT_VERSION} from '../backend/src/player-portrait-family-v42.mjs';
 import {resolveCatalogueNameOrigins} from '../backend/src/player-portrait-name-origins.mjs';
-import {buildChatGptFamilyV42PortraitExecutionFromSnapshot} from '../backend/src/player-portrait-chatgpt.mjs';
-import {createImageOnlyPortraitPrompt} from '../tools/export-player-image-prompts.mjs';
 
 const specimen=(id=173,other={})=>({
  id,first_name:'Matthew',last_name:'Tiamiyu',name:'Matthew Tiamiyu',
@@ -57,13 +55,6 @@ test('V4.2 samples fictional dual-national context and freezes it independent of
  assert.doesNotMatch(prompt,/320\s*x\s*362/);
  assert.doesNotMatch(prompt,/Tiamiyu|Matthew|41-year-old|GK/);
  assert.equal(prompt,await renderFamilyV42PortraitPromptFromSnapshot(a));
- const job=await buildChatGptFamilyV42PortraitExecutionFromSnapshot(a);
- assert.equal(job.prompt.split(prompt).length,2);
- assert.equal(job.onePlayerPerInvocation,true);
- assert.deepEqual(job.toolOptions,{transparent_background:true});
- assert.deepEqual(job.desiredPixelSize,{width:768,height:1024});
- assert.match(job.prompt,/exactly 768 x 1024 pixels/);
- assert.equal(job.portraitPromptVersion,'player-portrait-v4.2');
 });
 
 test('family context probabilities are meaningful but never force a national complexion',async()=>{
@@ -121,19 +112,6 @@ test('strict canonical snapshot binding blocks changed country, ancestry cue and
  const v41=await buildDiverseV4PortraitSnapshotForPlayer(specimen(251));
  assert.equal(v41.prompt_version,'player-portrait-v4.1');
  assert.notEqual(v41.appearance_fingerprint,src.appearance_fingerprint);
-});
-
-test('V4.2-only image exporter includes family cue and rejects previous versions',async()=>{
- const row=specimen(711);
- const v42=await createImageOnlyPortraitPrompt(row);
- assert.deepEqual(v42,await createImageOnlyPortraitPrompt(row,'v4.2'));
- assert.match(v42.content,/Fictional family-background cue/);
- assert.match(v42.content,/IMMUTABLE CANONICAL FACIAL DESCRIPTION/);
- assert.match(v42.content,/young male, approximately 21–25 years old/);
- assert.doesNotMatch(v42.content,/Tiamiyu|Matthew|Player ID|GitHub|Cloudflare|QA|WebP/);
- for(const version of ['v3','v4.1','v5'])
-  await assert.rejects(()=>createImageOnlyPortraitPrompt(row,version),
-   /unsupported_portrait_export_version/);
 });
 
 test('V4.2 core stays pure and does not change V4.1 algorithm',async()=>{

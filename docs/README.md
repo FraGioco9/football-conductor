@@ -22,7 +22,7 @@ One short, current page per topic. The code and `AGENTS.md` win over anything wr
 | Rules, divisions, clubs, logos and crests | [Competitions and clubs](competitions-and-clubs.md) |
 | Results, events, rankings | [Matches](matches.md) |
 | Players, contracts, value, training | [Players and contracts](players-and-contracts.md) |
-| Player photos | [Portraits](portraits.md) and [photo server](portrait-server.md) |
+| Player photos | [Portraits](portraits.md) |
 | Currency, rewards, salaries | [Economy](economy.md) |
 | Match Engine (lab only) | [Match Engine](../match-engine/README.md) |
 

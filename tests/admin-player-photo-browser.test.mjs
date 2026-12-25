@@ -20,7 +20,7 @@ async function open(browser,permissions,reply){
   if(path==='/api/admin/players/photo'){
    if(route.request().postDataJSON().action==='status'){
     checks.push(requests.length);
-    return route.fulfill({json:{waiting:checks.length===2}});
+    return route.fulfill({json:{open:checks.length===2?40:0}});
    }
    requests.push(route.request().postDataJSON());
    return route.fulfill(reply(requests.length));
@@ -38,10 +38,12 @@ test('Admin photo request sends one player per click and explains every outcome'
  const browser=await chromium.launch({headless:true});
  try{
   const replies=[
-   {json:{playerId:2301,state:'sent'}},{json:{playerId:2301,state:'not_listening'}},{status:409,json:{error:{code:'portrait_in_progress'}}},
+   {json:{playerId:2301,state:'sent'}},{json:{playerId:2301,state:'unconfirmed'}},{status:409,json:{error:{code:'portrait_in_progress'}}},
    {status:409,json:{error:{code:'portrait_already_exists'}}},{status:409,json:{error:{code:'portrait_pending_review'}}},
    {status:404,json:{error:{code:'portrait_not_found'}}},{status:503,json:{error:{code:'portrait_request_not_configured'}}},
-   {status:503,json:{error:{code:'portrait_request_unavailable'}}}];
+   {status:503,json:{error:{code:'portrait_request_unavailable'}}},{status:409,json:{error:{code:'portrait_service_no_credits'}}},
+   {status:503,json:{error:{code:'portrait_service_key_refused'}}},{status:503,json:{error:{code:'portrait_service_busy'}}},
+   {status:409,json:{error:{code:'portrait_service_refused'}}},{status:504,body:'Gateway timeout'}];
   const {page,requests,input,button,feedback}=await open(browser,['admin.access','admin.world.read','admin.world.write'],n=>replies[n-1]);
   assert(await button.isDisabled());
   await input.getByRole('combobox').click();
@@ -49,16 +51,15 @@ test('Admin photo request sends one player per click and explains every outcome'
   await input.getByRole('option',{name:'Marco Rossi #2301'}).click();
   await page.keyboard.press('Escape');
   await page.waitForFunction(()=>!document.querySelector('[data-admin-player-photo-submit]').disabled);
-  for(const [i,expected] of [/sent to ChatGPT for player #2301/,/not connected/,/already in progress/,/Player #2301 already has a photo\./,/Player #2301 already has a photo waiting in Photo Review/,/does not exist/,/not configured/,/not completed/].entries()){
+  for(const [i,expected] of [/Photo requested for player #2301/,/#2301 not confirmed/,/#2301 is already being made/,/Player #2301 already has a photo\./,/Player #2301 already has a photo waiting in Photo Review/,/does not exist/,/not configured/,/not completed/,/No CheapestImagen credits/,/key was not accepted/,/service is busy/,/refused the request for player #2301/,/#2301 not confirmed/].entries()){
    await button.click();
    await page.waitForFunction(source=>new RegExp(source).test(document.querySelector('[data-admin-player-photo-feedback]').textContent),expected.source);
    assert.equal(requests.length,i+1);
    assert.deepEqual(requests[i],{playerId:2301});
-   const code=replies[i].json.error?.code;
-   if(replies[i].status===409){
-    await page.evaluate(()=>{document.documentElement.lang='it';});
-    const message={portrait_in_progress:'La generazione di una foto è già in corso.',portrait_already_exists:'Il giocatore #2301 ha già una foto.',
+   const code=replies[i].json?.error?.code,message={portrait_in_progress:'La foto del giocatore #2301 è già in preparazione.',portrait_already_exists:'Il giocatore #2301 ha già una foto.',
      portrait_pending_review:'Il giocatore #2301 ha già una foto in attesa in Photo Review.'}[code];
+   if(message){
+    await page.evaluate(()=>{document.documentElement.lang='it';});
     await page.waitForFunction(text=>document.querySelector('[data-admin-player-photo-feedback]').textContent===text,message);
     await page.evaluate(()=>{document.documentElement.lang='en';});
     await page.waitForFunction(()=>document.querySelector('[data-admin-player-photo-submit]').textContent==='Generate photo');
@@ -97,7 +98,7 @@ test('A batch skips a player whose photo already waits for review',async()=>{
   for(const name of ['Marco Rossi #2301','Luca Bianchi #2302'])await input.getByRole('option',{name}).click();
   await page.keyboard.press('Escape');
   await button.click();
-  await page.waitForFunction(()=>/2302.*sent/.test(document.querySelector('[data-admin-player-photo-feedback]').textContent)&&!document.querySelector('[data-admin-player-photo-submit]').disabled);
+  await page.waitForFunction(()=>/requested for player #2302/.test(document.querySelector('[data-admin-player-photo-feedback]').textContent)&&!document.querySelector('[data-admin-player-photo-submit]').disabled);
   assert.deepEqual(requests,[{playerId:2301},{playerId:2302}]);
   assert.match(await feedback.textContent(),/waiting in Photo Review/);
  }finally{await browser.close();}
@@ -117,12 +118,12 @@ test('Photo selection survives search and waits for a free slot without duplicat
   await pick('Luca Bianchi #2302');
   await page.keyboard.press('Escape');
   await button.click();
-  await page.waitForFunction(()=>document.querySelector('[data-admin-player-photo-feedback]').textContent.includes('Keep this page open')&&document.querySelector('[data-admin-player-photo-feedback]').textContent.includes('sent to ChatGPT'));
+  await page.waitForFunction(()=>document.querySelector('[data-admin-player-photo-feedback]').textContent.includes('Keep this page open')&&document.querySelector('[data-admin-player-photo-feedback]').textContent.includes('Photo requested'));
   assert(await button.isDisabled());
   await page.waitForFunction(()=>!document.querySelector('[data-admin-player-photo-submit]').disabled);
   assert.deepEqual(requests,[{playerId:2301},{playerId:2302}]);
   assert.deepEqual(checks,[0,1,1]);
-  assert.match(await feedback.textContent(),/Marco Rossi #2301.*sent.*\nLuca Bianchi #2302.*sent/);
+  assert.match(await feedback.textContent(),/Marco Rossi #2301.*requested.*\nLuca Bianchi #2302.*requested/);
  }finally{await browser.close();}
 });
 

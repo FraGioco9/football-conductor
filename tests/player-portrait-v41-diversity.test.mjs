@@ -10,12 +10,6 @@ import {
  DIVERSE_V4_SEED_VERSION,DIVERSE_V4_TRAIT_OPTIONS,
  buildDiverseV4PortraitSnapshotForPlayer,renderDiverseV4PortraitPromptFromSnapshot
 } from '../backend/src/player-portrait-diversity-v41.mjs';
-import {
- buildChatGptPortraitExecutionFromSnapshot,
- buildChatGptV4PortraitExecutionFromSnapshot,
- buildChatGptDiverseV4PortraitExecutionFromSnapshot,
- CHATGPT_DIVERSE_V4_EXECUTION_VERSION,CHATGPT_PORTRAIT_TOOL_OPTIONS
-} from '../backend/src/player-portrait-chatgpt.mjs';
 
 const fixture=(id=82,overrides={})=>({
  id,nationality:'ITA',secondary_nationality:null,display_name:'DO NOT PRINT THIS NAME',
@@ -171,37 +165,10 @@ test('strict version and canonical trait/body binding reject injection and profi
  })),/invalid_v4_athletic_speed/);
 });
 
-test('independent V4.1 ChatGPT handoff preserves canonical text verbatim and one-image-at-a-time guard',async()=>{
- const snap=await buildDiverseV4PortraitSnapshotForPlayer(fixture(151));
- const canonical=await renderDiverseV4PortraitPromptFromSnapshot(snap);
- const handoff=await buildChatGptDiverseV4PortraitExecutionFromSnapshot(snap);
- assert.equal(handoff.executionVersion,CHATGPT_DIVERSE_V4_EXECUTION_VERSION);
- assert.equal(handoff.portraitPromptVersion,DIVERSE_V4_PROMPT_VERSION);
- assert.equal(handoff.onePlayerPerInvocation,true);
- assert.equal(handoff.requireQaBeforeNextInvocation,true);
- assert.deepEqual(handoff.toolOptions,{transparent_background:true});
- assert.equal(handoff.toolOptions,CHATGPT_PORTRAIT_TOOL_OPTIONS);
- assert.equal(Object.hasOwn(handoff.toolOptions,'n'),false);
- assert.equal(handoff.prompt.split(canonical).length,2);
- assert.match(handoff.prompt,/CANONICAL V4\.1 PROMPT \(VERBATIM\)/);
- assert.match(handoff.prompt,/EXACTLY ONE INDIVIDUAL IMAGE/);
- assert.match(handoff.prompt,/one image invocation only/i);
- assert.match(handoff.prompt,/real.*PNG alpha|transparent RGBA PNG/i);
- assert.match(handoff.prompt,/Complete QA before considering another generation/i);
- const old=await buildV4PortraitSnapshotForPlayer(fixture(151));
- await assert.rejects(()=>buildChatGptDiverseV4PortraitExecutionFromSnapshot(old),/invalid_diverse_v4_portrait_version/);
- await assert.rejects(()=>buildChatGptV4PortraitExecutionFromSnapshot(snap),/invalid_v4_portrait_version/);
- await assert.rejects(()=>buildChatGptPortraitExecutionFromSnapshot(snap),/invalid_portrait_version/);
-});
-
 test('new diversity module is pure and worker-compatible; old exports remain unchanged',async()=>{
  const moduleSource=await readFile(new URL('../backend/src/player-portrait-diversity-v41.mjs',import.meta.url),'utf8');
- const adapterSource=await readFile(new URL('../backend/src/player-portrait-chatgpt.mjs',import.meta.url),'utf8');
  assert.doesNotMatch(moduleSource,/from ['"]node:/);
  for(const pattern of [/\bfetch\s*\(/,/writeFile\s*\(/,/readFile\s*\(/,/Math\.random\s*\(/,/eval\s*\(/]){
   assert.doesNotMatch(moduleSource,pattern);
  }
- assert.match(adapterSource,/export async function buildChatGptPortraitExecutionFromSnapshot/);
- assert.match(adapterSource,/export async function buildChatGptV4PortraitExecutionFromSnapshot/);
- assert.match(adapterSource,/export async function buildChatGptDiverseV4PortraitExecutionFromSnapshot/);
 });

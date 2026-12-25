@@ -6,20 +6,11 @@ import {abortUnless,sessionGuard} from './command-guards.ts';
 import type {Database} from './database.ts';
 import {ApiError} from './errors.ts';
 import {httpHeaders,httpJson} from './http-contract.ts';
-import {discardQueuedPhoto,readQueuedPhoto} from './player-photo-review.ts';
-import type {PortraitRequestEnv} from './player-photo-queue.ts';
+import {clearReviewedPhoto,reviewedPhoto} from './player-photo-review.ts';
+import {listObjects,portraitBucket,type PortraitArchive,type PortraitArchiveEnv} from './player-photo-store.ts';
 import {PORTRAIT_IMAGE_SIZE} from './player-portrait-image-size.mjs';
-
-interface ArchiveCondition {etagMatches?:string;etagDoesNotMatch?:string}
-interface ArchivedPhoto {key:string;size:number;etag:string;httpEtag:string;uploaded:Date;customMetadata?:Record<string,string>}
-/** The part of an R2 bucket used here. */
-export interface PortraitArchive {
- head(key:string):Promise<ArchivedPhoto|null>;
- get(key:string,options?:{onlyIf?:Headers}):Promise<(ArchivedPhoto&{body?:ReadableStream})|null>;
- put(key:string,value:Uint8Array,options:{onlyIf:ArchiveCondition;httpMetadata:{contentType:string};customMetadata:Record<string,string>}):Promise<ArchivedPhoto|null>;
- list(options:{prefix:string;cursor?:string}):Promise<{objects:ArchivedPhoto[];truncated:boolean;cursor?:string}>;
-}
-export interface PortraitArchiveEnv extends PortraitRequestEnv {PORTRAITS?:unknown}
+import {webpSize} from './webp-size.ts';
+export type {PortraitArchive,PortraitArchiveEnv} from './player-photo-store.ts';
 
 /** Approvals stop here, below the 10 GB that R2 includes at no cost. */
 export const ARCHIVE_MAX_BYTES=8_000_000_000;
@@ -31,40 +22,20 @@ const assetKey=(playerId:number)=>PREFIX+playerId+'.webp';
 const bucket=(env:PortraitArchiveEnv)=>env.PORTRAITS as PortraitArchive|undefined;
 const unavailable=()=>new ApiError(503,'portrait_archive_unavailable');
 
-async function* archived(archive:PortraitArchive){
- let cursor:string|undefined;
- do{
-  const page=await archive.list({prefix:PREFIX,cursor});
-  yield* page.objects;
-  cursor=page.truncated?page.cursor:undefined;
- }while(cursor);
-}
-
 /** Players whose photo is held by the archive. */
 export async function archivedPlayerIds(env:PortraitArchiveEnv):Promise<Set<number>>{
  const archive=bucket(env),ids=new Set<number>();
  if(!archive)return ids;
  try{
-  for await(const photo of archived(archive))ids.add(Number(photo.key.slice(PREFIX.length,-'.webp'.length)));
+  for await(const photo of listObjects(archive,PREFIX))ids.add(Number(photo.key.slice(PREFIX.length,-'.webp'.length)));
  }catch{throw unavailable()}
  return ids;
 }
 
 /** The game format: a WebP of the exact size that carries transparency. */
 export function isPortraitWebP(bytes:Uint8Array):boolean{
- const text=(from:number)=>String.fromCharCode(...bytes.subarray(from,from+4));
- if(bytes.length<30||text(0)!=='RIFF'||text(8)!=='WEBP')return false;
- const view=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);
- if(view.getUint32(4,true)+8!==bytes.length)return false;
- let width:number,height:number,alpha:boolean;
- if(text(12)==='VP8X'){
-  alpha=(bytes[20]&0x10)!==0;
-  width=(view.getUint32(24,true)&0xffffff)+1;height=(view.getUint32(26,true)>>>8)+1;
- }else if(text(12)==='VP8L'&&bytes[20]===0x2f){
-  const packed=view.getUint32(21,true);
-  width=(packed&0x3fff)+1;height=((packed>>>14)&0x3fff)+1;alpha=((packed>>>28)&1)===1;
- }else return false;
- return alpha&&width===PORTRAIT_IMAGE_SIZE.width&&height===PORTRAIT_IMAGE_SIZE.height;
+ const size=webpSize(bytes);
+ return size!==null&&size.alpha&&size.width===PORTRAIT_IMAGE_SIZE.width&&size.height===PORTRAIT_IMAGE_SIZE.height;
 }
 
 function approval(input:unknown):{playerId:number;sha256:string;webp:Uint8Array}{
@@ -85,7 +56,7 @@ async function store(archive:PortraitArchive,key:string,webp:Uint8Array,sha256:s
  if(before?.customMetadata?.source===sha256)return;
  if(before&&now-before.uploaded.getTime()<UPLOAD_GRACE_MS)throw new ApiError(409,'portrait_in_progress');
  let total=webp.length-(before?.size??0);
- for await(const photo of archived(archive))total+=photo.size;
+ for await(const photo of listObjects(archive,PREFIX))total+=photo.size;
  if(total>ARCHIVE_MAX_BYTES)throw new ApiError(409,'portrait_archive_full');
  const stored=await archive.put(key,webp,{onlyIf:before?{etagMatches:before.etag}:{etagDoesNotMatch:'*'},
   httpMetadata:{contentType:'image/webp'},customMetadata:{source:sha256,approver}});
@@ -95,22 +66,20 @@ async function store(archive:PortraitArchive,key:string,webp:Uint8Array,sha256:s
 /** Archive first, database last: if anything fails the player simply has no photo and the approval can be repeated. */
 export async function approvePlayerPhoto(db:Database,env:PortraitArchiveEnv,session:AdminSession,input:unknown,now:number):Promise<{playerId:number}>{
  if(!['local','preview'].includes(env.PLAYER_MODE??''))throw new ApiError(403,'permission_denied');
- const archive=bucket(env),{playerId,sha256,webp}=approval(input),key=assetKey(playerId);
- if(!archive)throw new ApiError(503,'portrait_archive_not_configured');
+ const {playerId,sha256,webp}=approval(input),archive=portraitBucket(env),key=assetKey(playerId);
  const state=()=>db.prepare('SELECT status,asset_key FROM player_portrait_profiles WHERE player_id=?').bind(playerId).first<{status:string;asset_key:string|null}>();
  const row=await state();
  if(!row)throw new ApiError(404,'portrait_not_found');
  if(row.status==='approved'){
-  // Repeating a completed approval only clears the queue.
+  // Repeating a completed approval only clears the waiting photo.
   const same=(await archive.head(key).catch(()=>{throw unavailable()}))?.customMetadata?.source===sha256;
   if(!same)throw new ApiError(409,'portrait_already_exists');
-  await discardQueuedPhoto(env,sha256);
+  await clearReviewedPhoto(env,playerId,sha256);
   return {playerId};
  }
  if(row.status!=='pending')throw new ApiError(409,'portrait_unsupported');
- const queued=await readQueuedPhoto(db,env,sha256);
- if(queued.playerId!==playerId)throw new ApiError(422,'invalid_portrait');
- if(!queued.current)throw new ApiError(409,'portrait_outdated');
+ const reviewed=await reviewedPhoto(db,env,playerId,sha256);
+ if(!reviewed.current)throw new ApiError(409,'portrait_outdated');
  try{
   await store(archive,key,webp,sha256,session.unified!.playerId,now);
  }catch(error){
@@ -121,14 +90,14 @@ export async function approvePlayerPhoto(db:Database,env:PortraitArchiveEnv,sess
   await db.batch([
    sessionGuard(db,session,now),
    abortUnless(db,`SELECT 1 FROM player_portrait_profiles WHERE player_id=? AND status='pending' AND generation_started_at_ms IS NULL
-     AND json_extract(snapshot_json,'$.appearance_fingerprint')=?`,[playerId,queued.fingerprint]),
+     AND json_extract(snapshot_json,'$.appearance_fingerprint')=?`,[playerId,reviewed.fingerprint]),
    db.prepare("UPDATE player_portrait_profiles SET status='approved',asset_key=? WHERE player_id=?").bind(key,playerId)
   ]);
  }catch(error){
   if(error instanceof ApiError)throw error;
   throw new ApiError(409,(await state())?.status==='pending'?'portrait_in_progress':'portrait_already_exists');
  }
- await discardQueuedPhoto(env,sha256);
+ await clearReviewedPhoto(env,playerId,sha256);
  return {playerId};
 }
 
