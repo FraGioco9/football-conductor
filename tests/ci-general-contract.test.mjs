@@ -22,8 +22,8 @@ function replayFixture(inv){
 test('general lanes are stable, exact source and read-only',()=>{
  assert.match(workflow,/branches: \[main\]/);
  assert.match(workflow,/types: \[opened, synchronize, reopened, ready_for_review\]/);
- assert.match(workflow,/cancel-in-progress: true/);
- assert.match(workflow,/permissions:\n  contents: read/);
+ assert.match(workflow,/cancel-in-progress: \$\{\{ github\.event_name == 'pull_request' && github\.event\.action != 'ready_for_review' \}\}/);
+ assert.match(workflow,/permissions:\n  contents: read\n  actions: read\n  pull-requests: read/);
  assert.equal(workflow.split('persist-credentials: false').length-1,6);
  assert.equal(workflow.split('test "$(git rev-parse HEAD)" = "$EXPECTED_SHA"').length-1,5);
  assert.doesNotMatch(workflow,/pull_request_target|continue-on-error|\.body|wrangler deploy|--remote/);
