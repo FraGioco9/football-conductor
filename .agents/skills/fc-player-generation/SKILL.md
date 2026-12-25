@@ -1,0 +1,48 @@
+---
+name: fc-player-generation
+description: Work on footballer identity, names, nationalities, birthplaces, physical traits, positions, attribute distributions, Youth Academy supply, training, and progression rules. Use when auditing or updating player generation, positional compatibility, attribute tails, or progression models. Do not use for salaries, contracts, budgets, or market value formulas (use fc-economy).
+---
+
+# Football Conductor — Player Generation & Progression
+
+## When to use
+- Auditing or updating footballer generation (names, nationalities, birthplaces, height, foot, positions, GK and outfield attributes).
+- Checking attribute distributions, upper-tail caps (`1–95` initial generated vs `1–99` career progression/aptitude), positional compatibility, and deterministic seeds.
+- Working on natural development, training programs, XP progression, or retirement rules (`backend/src/domain/progression/`).
+- Verifying public projection boundaries and player/club/portrait reference integrity.
+
+## When NOT to use
+- Editing contract terms, salaries, market value formulas, rewards, or Economy V2 balancing → use `fc-economy`.
+- Modifying portrait pixel segmentation, WebP generation, or Kit Editor rendering → use `fc-portraits-kits`.
+
+## Authoritative sources
+- Current behavior guide: `docs/players-and-contracts.md`
+- Living approved decision log: GitHub issue `#390` (`PLAYERS-01`)
+- Delivery issues: `#791` (world bootstrap), `#779` (seasonal progression & retirement), `#992` (training activation), `#967` (sporting XP)
+- Public projection allowlist: `backend/src/footballer-public-projection.ts`
+- Generation & audit scripts: `tools/players-name-pools.mjs`, `tools/players-birthplace-selection.mjs`, `tools/players-generation-audit.mjs`, `tools/players-generation-tail-audit.mjs`, `tools/players-qa-seeds.mjs`
+
+## Procedure
+1. **Verify approved rules in `#390` and `docs/players-and-contracts.md`:**
+   - Initial generated sporting attributes are capped at `1–95`; career progression and aptitude remain `1–99`.
+   - Youth Academy seasonal supply follows `E3-A` (5 candidates per active club per season, 5 distinct primary roles; 0 for the 64 inactive clubs).
+   - Never expose private fields (development aptitude, generation seed, retirement age) in public projections.
+2. **Keep generation, training, and progression distinct:** do not conflate initial generation rules with seasonal training/XP progression or economic contract rules.
+3. **Preserve persistent identities:** never alter existing player IDs, portrait links, or club contract references during audits or code updates.
+4. **Validate with deterministic seeds and audits:** run the existing generation audit scripts and backend contract tests to verify distributions, positional compatibility, and extremes.
+
+## Verification & commands
+```bash
+npm --prefix backend run typecheck
+npm --prefix backend run test:contracts
+node tools/players-generation-audit.mjs
+node tools/players-generation-tail-audit.mjs
+```
+
+## Done criteria
+- Attribute distributions, caps, positional compatibility, and seed reproducibility match `#390`.
+- Public projection allowlist and portrait/club references remain intact.
+- Backend typecheck and contract tests pass without touching live or remote player records.
+
+## Authorization boundaries
+- **Never regenerate real players, populate the opening world (`#791`), activate training/progression in production, or modify remote D1 player data without explicit owner authorization.**

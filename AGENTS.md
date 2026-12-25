@@ -100,6 +100,10 @@ At the start of every task, retrieve only what is relevant (do not read the whol
 
 Update shared memory (edit existing issue/PR bodies in place; update `docs/` in the same PR as code) whenever the owner approves/changes a decision, a functional spec changes, a milestone finishes, a blocker arises, a decision is superseded, or an implementation is verified. Never persist raw chats, irrelevant failed attempts, credentials, or personal data.
 
+### Shared Agent Skills
+
+Reusable domain procedures live in `.agents/skills/<skill-name>/SKILL.md` (loaded natively by Codex and Antigravity). Claude Code reads the generated mirror in `.claude/skills/<skill-name>/SKILL.md` — never hand-edit `.claude/skills/`; edit `.agents/skills/` and run `node tools/sync-agent-skills.mjs` (verified by `node tools/sync-agent-skills.mjs --check`). Skills are procedures only and never override `AGENTS.md` or grant authorization.
+
 ## Working agreement
 
 1. Follow the context-retrieval flow above before editing.
