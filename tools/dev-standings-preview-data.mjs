@@ -373,7 +373,7 @@ export function createPreviewClubHistory(division,clubId,progress,{manifest,day}
   const matchRows=playedDebugMatches(recordProgress,e=>e.season===season&&(manifest||!e.competitionId.startsWith('int-'))&&(e.homeClubId===clubKey||e.awayClubId===clubKey));
   const playerRows=new Map();
   const matches=matchRows.map(m=>{const side=m.homeClubId===clubKey?'home':'away',other=side==='home'?'away':'home';
-   for(const p of m.playerStatistics[side].players){let row=playerRows.get(p.playerId);if(!row){row={...emptyPlayerCounters(),id:p.playerId,name:p.name};playerRows.set(p.playerId,row);}addDebugAppearance(row,p);}
+   for(const p of m.playerStatistics[side].players){let row=playerRows.get(p.playerId);if(!row){row={...emptyPlayerCounters(),id:p.playerId,name:p.name};playerRows.set(p.playerId,row);}addDebugAppearance(row,p,m.playerStatistics.mvp,clubKey);}
    return {matchId:m.matchId,competitionId:m.competitionId,opponent:m[other+'ClubId'],venue:m.neutral?'neutral':side,scored:m.result[side+'Goals'],conceded:m.result[other+'Goals']};
   });
   seasons.push(Object.freeze({season,ongoing:season===progress.season&&phaseProgress<DEBUG_MAX_MATCHDAY,matches,players:[...playerRows.values()].map(p=>({...p,clean:p.cleanSheets})),
@@ -685,8 +685,10 @@ export function previewClubCups(manifest,clubKey,season,day){
 // simulator at build time and synchronously by the sealed lookup at read time.
 // No score RNG, alternate scoring formula or network access in the browser.
 const DATASET_SEED='FC-DEBUG-MATCH-DATASET-v2';
-const DATASET_VERSION='debug-match-dataset-v3';
+const DATASET_VERSION='debug-match-dataset-v4';
 const SIMULATOR_VERSION='temporary-lineup-v1';
+const RATING_VERSION='test-rating-v1';
+const MVP_VERSION='match-mvp-v1';
 const EMBEDDED_DEBUG_MATCH_DATASET = null; // replaced only in the protected artifact/local DEV response
 function matchRequest(season,competitionId,fixtureId,homeClubId,awayClubId,context){
  return {season,competitionId,fixtureId,homeClubId,awayClubId,context};
@@ -722,15 +724,31 @@ export function unpackTimeline(rows,real=false){
    ...Object.fromEntries((extra??[]).flatMap((v,i,a)=>i%2?[]:[[timelineFields[v],timelineFields[v].endsWith('PlayerId')&&a[i+1]!==null?a[i+1]+base:a[i+1]]]))};
  });
 }
-// Currently the isolated roster is XI-only. Freeze canonical appearance facts.
+// Currently the isolated roster is XI-only. Freeze canonical appearance facts,
+// including per-player ratings (tenths in 40..100) for highest-rating MVP derivation.
+function deriveDebugMatchMvp(home,away,homeClubId,awayClubId){
+ const eligible=[];
+ for(const [side,team,clubId] of [['home',home,homeClubId],['away',away,awayClubId]]){
+  if(team.kind!=='real_xi')continue;
+  for(const p of team.players)if(typeof p.rating==='number'&&Number.isFinite(p.rating)&&p.rating>=4&&p.rating<=10)
+   eligible.push({playerId:p.playerId,clubId,side,rating:p.rating,minutes:p.minutes,goals:p.goals,assists:p.assists});
+ }
+ if(!eligible.length)return {status:'none'};
+ eligible.sort((a,b)=>b.rating-a.rating||b.minutes-a.minutes||b.goals-a.goals||b.assists-a.assists||a.playerId-b.playerId);
+ const {playerId,clubId,side,rating}=eligible[0];
+ return {status:'awarded',playerId,clubId,side,rating};
+}
 function packPlayerStatistics(score,real=false){
+ if(score.playerStatistics.ratingVersion!==RATING_VERSION)throw Error('Missing protected match ratings');
  return ['home','away'].map(side=>{
   const players=score.playerStatistics[side].players,first=firstPlayerId(score[side+'ClubId']);
   if(real&&score.playerStatistics[side].kind==='team_fallback'&&players.length===0)return null;
   if(players.length!==11)throw Error('Incomplete protected XI');
   const bytes=[...players].sort((a,b)=>a.playerId-b.playerId).flatMap((p,i)=>{
-   if((!real&&p.playerId!==first+i)||p.started!==true||!Number.isInteger(p.startingSlot)||p.startingSlot<1||p.startingSlot>11||p.subAppearances!==0||p.rating!==null)throw Error('Unsupported protected appearance');
-   const row=[p.minutes,p.goals,p.assists,p.yellowCards,p.redCards,p.cleanSheets??2,START_ROLES.indexOf(p.role),p.startingSlot];
+   const ratingTenths=typeof p.rating==='number'&&Number.isFinite(p.rating)?Math.round(p.rating*10):-1;
+   if((!real&&p.playerId!==first+i)||p.started!==true||!Number.isInteger(p.startingSlot)||p.startingSlot<1||p.startingSlot>11||p.subAppearances!==0||
+      ratingTenths<40||ratingTenths>100||Math.abs(p.rating*10-ratingTenths)>=1e-9)throw Error('Unsupported protected appearance');
+   const row=[p.minutes,p.goals,p.assists,p.yellowCards,p.redCards,p.cleanSheets??2,START_ROLES.indexOf(p.role),p.startingSlot,ratingTenths];
    if(row.some(n=>!Number.isInteger(n)||n<0||n>255))throw Error('Invalid protected appearance');
    return row;
   });
@@ -739,7 +757,7 @@ function packPlayerStatistics(score,real=false){
  });
 }
 export function unpackPlayerStatistics(record,homeClubId,awayClubId,profiles){
- const result={ratingVersion:null,mvp:{status:'unavailable'}};
+ const result={ratingVersion:RATING_VERSION,mvp:{status:'none'}};
  for(const [index,side] of ['home','away'].entries()){
   const clubKey=index===0?homeClubId:awayClubId,first=firstPlayerId(clubKey),packed=record[9][index];
   if(packed===null){
@@ -748,16 +766,17 @@ export function unpackPlayerStatistics(record,homeClubId,awayClubId,profiles){
   }
   const real=Array.isArray(packed),ids=real?packed[0]:null,bytes=atob(real?packed[1]:packed);
   if(real&&(!Array.isArray(ids)||ids.length!==11||new Set(ids).size!==11))throw Error('Invalid DEV database appearance IDs');
-  if(bytes.length!==88)throw Error('Invalid protected appearance record');
+  if(bytes.length!==99)throw Error('Invalid protected appearance record');
   const players=START_ROLES.map((_,i)=>{
-   const [minutes,goals,assists,yellowCards,redCards,clean,role,startingSlot]=Array.from(bytes.slice(i*8,i*8+8),c=>c.charCodeAt(0));
+   const [minutes,goals,assists,yellowCards,redCards,clean,role,startingSlot,ratingTenths]=Array.from(bytes.slice(i*9,i*9+9),c=>c.charCodeAt(0));
    const playerId=real?ids[i]:first+i,profile=profiles[playerId];
-   if(!profile||profile[1]!==clubKey||minutes<1||minutes>120||clean>2||!START_ROLES[role]||redCards>1||yellowCards>2||startingSlot<1||startingSlot>11)throw Error('Invalid protected appearance facts');
+   if(!profile||profile[1]!==clubKey||minutes<1||minutes>120||clean>2||!START_ROLES[role]||redCards>1||yellowCards>2||startingSlot<1||startingSlot>11||ratingTenths<40||ratingTenths>100)throw Error('Invalid protected appearance facts');
    return {playerId,name:profile[0],nationality:profile[3],clubKey,role:START_ROLES[role],startingRole:START_ROLES[startingSlot-1],startingSlot,
-    started:true,subAppearances:0,minutes,goals,assists,yellowCards,redCards,cleanSheets:clean===2?null:clean,rating:null,...(real?{portraitApproved:profile[5]===true}:{})};
+    started:true,subAppearances:0,minutes,goals,assists,yellowCards,redCards,cleanSheets:clean===2?null:clean,rating:ratingTenths/10,...(real?{portraitApproved:profile[5]===true}:{})};
   });
   result[side]={kind:'real_xi',formation:'4-3-3',unattributedGoals:0,players};
  }
+ result.mvp=deriveDebugMatchMvp(result.home,result.away,homeClubId,awayClubId);
  return result;
 }
 export function packOutcome(score,real=false){
@@ -884,7 +903,7 @@ async function buildDebugMatchDataset(manifest,simulate,rosters,snapshot){
   divisions=nextDebugDivisions(divisions,tables,brackets);
  }
  // Canonical key ordering makes the corpus independent of async completion order.
- return {version:DATASET_VERSION,simulator:SIMULATOR_VERSION,seed:DATASET_SEED,
+ return {version:DATASET_VERSION,simulator:SIMULATOR_VERSION,ratingVersion:RATING_VERSION,mvpVersion:MVP_VERSION,seed:DATASET_SEED,
   rosterMode:rosters?'database-xi-or-team-fallback':'xi_vs_xi',...(rosters?{rosterSource:'dev-database',rosterGeneration:snapshot.generation,rosterRevision:snapshot.revision}:{}),seasons:DEBUG_MAX_SEASON,membershipVersion:1,memberships,cupEntrants,eventStatisticsVersion:1,
   profiles:Object.fromEntries(Object.keys(profiles).sort().map(key=>[key,[...profiles[key].slice(0,4),clubNames.get(profiles[key][1]),...(rosters?[profiles[key][4],profiles[key][5]]:[])]])),
   outcomes:Object.fromEntries(Object.keys(outcomes).sort().map(key=>[key,outcomes[key]]))};
@@ -922,6 +941,7 @@ async function loadDebugDataset(){
 export const debugMatchDataset=await loadDebugDataset();
 const databaseDataset=debugMatchDataset.rosterSource==='dev-database';
 if(debugMatchDataset.version!==DATASET_VERSION||debugMatchDataset.simulator!==SIMULATOR_VERSION||
+ debugMatchDataset.ratingVersion!==RATING_VERSION||debugMatchDataset.mvpVersion!==MVP_VERSION||
  debugMatchDataset.seed!==DATASET_SEED||debugMatchDataset.rosterMode!==(databaseDataset?'database-xi-or-team-fallback':'xi_vs_xi')||
  debugMatchDataset.seasons!==DEBUG_MAX_SEASON||debugMatchDataset.membershipVersion!==1||!debugMatchDataset.memberships||!debugMatchDataset.cupEntrants||debugMatchDataset.eventStatisticsVersion!==1||!debugMatchDataset.outcomes||
  !debugMatchDataset.profiles||(databaseDataset?Object.keys(debugMatchDataset.profiles).length>2816:Object.keys(debugMatchDataset.profiles).length!==2816)||
@@ -1040,13 +1060,19 @@ export function projectDebugMatchPlayers(match,slots){
  const projected=projectDebugDirectoryPlayers([match],slots)[0];
  // If a side has no verified XI, retain the score but no invented players.
  const stats=match.playerStatistics;
- const playerStatistics=stats?{...stats,...Object.fromEntries(['home','away'].map(side=>{
-  const players=stats[side].players.map(p=>{
-   const person=databaseIdentity(slots,p.playerId);
-   return person?{...p,playerId:person.id,name:person.name,nationality:person.nationality??null,portraitApproved:person.portraitApproved===true}:null;
-  });
-  return [side,players.every(Boolean)?{...stats[side],players}:null];
- }))}:null;
+ const playerStatistics=stats?(()=>{
+  const sides=Object.fromEntries(['home','away'].map(side=>{
+   const players=stats[side].players.map(p=>{
+    const person=databaseIdentity(slots,p.playerId);
+    return person?{...p,playerId:person.id,name:person.name,nationality:person.nationality??null,portraitApproved:person.portraitApproved===true}:null;
+   });
+   return [side,players.every(Boolean)?{...stats[side],players}:null];
+  }));
+  const mvp=stats.mvp?.status==='awarded'
+   ?(()=>{const person=databaseIdentity(slots,stats.mvp.playerId);return person&&sides[stats.mvp.side]?{...stats.mvp,playerId:person.id}:{status:'none'};})()
+   :stats.mvp;
+  return {...stats,...sides,mvp};
+ })():null;
  const timeline=match.recordedTimeline?.map(event=>{
   const next={...event};
   for(const key of Object.keys(next))if((key==='playerId'||key.endsWith('PlayerId'))&&next[key]!==null)
@@ -1263,11 +1289,20 @@ if(typeof window!=='undefined'&&window.fcDevPreviewMode===true){
 
 
 // The same progress-masked ledger serves competition, match and player statistics.
-const emptyPlayerCounters=()=>({appearances:0,starts:0,subAppearances:0,minutes:0,goals:0,assists:0,yellowCards:0,redCards:0,gkAppearances:0,cleanSheets:null,ratedAppearances:0,averageRating:null,mvpAwards:null,mvpCoveredAppearances:0});
-function addDebugAppearance(total,p){
+const emptyPlayerCounters=()=>({appearances:0,starts:0,subAppearances:0,minutes:0,goals:0,assists:0,yellowCards:0,redCards:0,gkAppearances:0,cleanSheets:null,ratingSum:0,ratedAppearances:0,averageRating:null,mvpAwards:0,mvpCoveredAppearances:0});
+function addDebugAppearance(total,p,mvp=null,clubId=null){
  total.appearances++;total.starts+=Number(p.started);total.subAppearances+=p.subAppearances;
  for(const key of ['minutes','goals','assists','yellowCards','redCards'])total[key]+=p[key];
  if(p.cleanSheets!==null){total.gkAppearances++;total.cleanSheets=(total.cleanSheets??0)+p.cleanSheets;}
+ if(typeof p.rating==='number'&&Number.isFinite(p.rating)){
+  total.ratedAppearances++;
+  total.ratingSum=Math.round((total.ratingSum+p.rating)*10)/10;
+  total.averageRating=Math.round(total.ratingSum/total.ratedAppearances*100)/100;
+ }
+ if(mvp&&mvp.status!=='unavailable'){
+  total.mvpCoveredAppearances++;
+  if(mvp.status==='awarded'&&mvp.playerId===p.playerId&&mvp.clubId===clubId)total.mvpAwards=(total.mvpAwards??0)+1;
+ }
  return total;
 }
 function playedDebugMatches(progress,predicate){
@@ -1288,7 +1323,7 @@ export function readDebugCompetitionStatistics(season,competitionId,progress){
    for(const p of m.playerStatistics[side].players){
     let row=players.get(p.playerId);
     if(!row){row={...emptyPlayerCounters(),playerId:p.playerId,name:p.name,clubKey};players.set(p.playerId,row);}
-    addDebugAppearance(row,p);
+    addDebugAppearance(row,p,m.playerStatistics.mvp,clubKey);
    }
   }
  }
@@ -1305,8 +1340,13 @@ function playerDebugMatches(playerId,progress){
  const p=readDebugPlayerProfile(playerId);if(!p)return [];
  return playedDebugMatches(progress,e=>e.season<=progress.season&&(e.homeClubId===p.clubId||e.awayClubId===p.clubId)).map(m=>{
   const side=m.homeClubId===p.clubId?'home':'away',other=side==='home'?'away':'home';
+  const appearance=m.playerStatistics[side].players.find(row=>row.playerId===playerId);
+  const mvpProof=m.playerStatistics.mvp;
+  const performance=appearance?{...appearance,
+   ratingVersion:m.playerStatistics.ratingVersion??null,
+   mvp:mvpProof.status==='unavailable'?null:mvpProof.status==='awarded'&&mvpProof.playerId===playerId&&mvpProof.clubId===p.clubId}:null;
   return {matchId:m.matchId,season:m.season,day:m.day,competitionId:m.competitionId,clubId:p.clubId,opponentId:m[other+'ClubId'],side,venue:m.neutral?'neutral':side,result:m.result,
-   performance:m.playerStatistics[side].players.find(row=>row.playerId===playerId)};
+   performance,matchMvp:mvpProof};
  }).filter(m=>m.performance);
 }
 export function readDebugPlayerStats(playerId,progress){
@@ -1316,7 +1356,7 @@ export function readDebugPlayerStats(playerId,progress){
   const rows=matches.filter(m=>m.season===season),total=emptyPlayerCounters(),groups=new Map();
   for(const m of rows){
    let group=groups.get(m.competitionId);if(!group){group={...emptyPlayerCounters(),competitionId:m.competitionId,clubId:m.clubId};groups.set(m.competitionId,group);}
-   addDebugAppearance(group,m.performance);addDebugAppearance(total,m.performance);
+   addDebugAppearance(group,m.performance,m.matchMvp,m.clubId);addDebugAppearance(total,m.performance,m.matchMvp,m.clubId);
   }
   return rows.length?{season,status:season===progress.season?'partial':'available',data:{total,competitions:[...groups.values()]}}:{season,status:'empty',reason:'debug-preseason-no-games',data:null};
  });
@@ -1324,7 +1364,7 @@ export function readDebugPlayerStats(playerId,progress){
 }
 export function readDebugPlayerMatchPage(playerId,progress,{season='all',competition='all',limit=20,cursor=null}={}){
  if(!readDebugPlayerProfile(playerId))return null;
- const all=playerDebugMatches(playerId,progress).reverse(),filters={seasons:[...new Set(all.map(m=>m.season))],competitions:[...new Set(all.map(m=>m.competitionId))]};
+ const all=playerDebugMatches(playerId,progress).reverse().map(({matchMvp,...row})=>row),filters={seasons:[...new Set(all.map(m=>m.season))],competitions:[...new Set(all.map(m=>m.competitionId))]};
  const rows=all.filter(m=>(season==='all'||m.season===season)&&(competition==='all'||m.competitionId===competition));
  const offset=cursor===null?0:Number(cursor);
  if(!Number.isInteger(offset)||offset<0||offset>rows.length||limit!==20)throw Error('Invalid Debug page');
@@ -1344,7 +1384,7 @@ export function readDebugClubRosterStats(clubKey,season,progress){
   for(const p of m.playerStatistics[side].players){
    const row=totals.get(p.playerId);
    if(!row)throw Error('Missing Debug club appearance');
-   addDebugAppearance(row.stats,p);addDebugAppearance(row.competitionStats[m.competitionId],p);
+   addDebugAppearance(row.stats,p,m.playerStatistics.mvp,clubKey);addDebugAppearance(row.competitionStats[m.competitionId],p,m.playerStatistics.mvp,clubKey);
   }
  }
  const rate=s=>({...s,goalsAssistsPer90:s.minutes?(s.goals+s.assists)*90/s.minutes:null});
