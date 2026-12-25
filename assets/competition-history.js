@@ -237,12 +237,13 @@
     node.replaceChildren(element("span","fc-player-full-name",full),element("span","fc-player-short-name",short));
     return node;
   }
-  function playerLabel(holder,tag,cls){
+  function playerLabel(holder,tag,cls,playerHref=null){
     if(!/^[1-9]\d*$/.test(holder.id))return responsivePlayerName(element(tag,cls,holder.name));
     const link=element("a",(cls+" app-world-standing-club-link").trim(),holder.name);
     const id=Number(holder.id);
-    link.href=id>=1000000000000&&window.fcDevPreviewMode===true&&window.fcDebugEnabled===true
-      ?"/players/"+id+"?view=stats":window.fcRoutesRegistry.buildRoute({kind:"player",id});
+    link.href=typeof playerHref==="function"?playerHref(id)
+      :id>=1000000000000&&window.fcDevPreviewMode===true&&window.fcDebugEnabled===true
+        ?"/players/"+id+"?view=stats":window.fcRoutesRegistry.buildRoute({kind:"player",id});
     return responsivePlayerName(link);
   }
   function render(){
@@ -407,7 +408,7 @@
   const dialogApi={show:showDialog,close:closeDialog,header:dialogHeader,openClubs:openClubDialog};
   window.fcHistoryDialog=dialogApi;
   function close(){if(dialog)closeDialog(dialog);}
-  function openPlayers(record,source,{showClub=true,seasonHref=null}={}){
+  function openPlayers(record,source,{showClub=true,showSeasons=true,seasonHref=null,playerHref=null}={}){
     if(disposed||!record?.holders?.length)return;
     if(!dialog){
       dialog=element("dialog","app-history-player-dialog");
@@ -437,7 +438,7 @@
       const li=element("li","");
       const identity=element("div","app-history-dialog-player");
       const info=element("div","app-history-dialog-player-info");
-      info.append(playerLabel(holder,"strong",""));
+      info.append(playerLabel(holder,"strong","",playerHref));
       const groups=new Map();
       for(const item of holder.clubs){
         if(!groups.has(item.clubId))groups.set(item.clubId,new Set());
@@ -447,7 +448,7 @@
       for(const [clubId,seasons] of groups){
         const line=element("li","");
         if(showClub)line.append(clubLink(clubId));
-        for(const season of [...seasons].filter(Number.isSafeInteger).sort((a,b)=>a-b)){
+        if(showSeasons)for(const season of [...seasons].filter(Number.isSafeInteger).sort((a,b)=>a-b)){
           if(hasNodes(line))line.append(document.createTextNode(" · "));
           if(showClub)line.append(seasonLink(season));
           else if(typeof seasonHref==="function"){
