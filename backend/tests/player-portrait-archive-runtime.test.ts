@@ -6,21 +6,18 @@ import {seedUnifiedAdminHttp} from './fixtures/unified-admin-http.ts';
 import app from '../src/index.ts';
 import preview from '../src/preview.ts';
 import {ARCHIVE_MAX_BYTES,archivedPlayerIds,isPortraitWebP} from '../src/player-portrait-archive.ts';
+import {keepWaitingPhoto,waitingPhotos} from '../src/player-photo-store.ts';
+import {PHOTO_KEY,webp as original} from './fixtures/photo-service.ts';
 import {buildV44PortraitSnapshotForPlayer} from '../src/player-portrait-v44.mjs';
 import {resolveCatalogueNameOrigins} from '../src/player-portrait-name-origins.mjs';
 import type {Database} from '../src/database.ts';
 
 const db=(env as any).DB as Database,archive=(env as any).PORTRAITS;
 const origin='http://app.localhost:2000',actor='photo-archive-admin',email='photo-archive@example.invalid',token='e'.repeat(64);
-const key='synthetic-photo-key',now=Math.floor(Date.now()/1000),sha256='c'.repeat(64),asset='assets/players/portraits/7.webp';
-const service={...(env as any),PLAYER_MODE:'local',PLAYER_ORIGIN:origin,PORTRAIT_REQUEST_KEY:key};
+const now=Math.floor(Date.now()/1000),sha256='c'.repeat(64),asset='assets/players/portraits/7.webp';
+const service={...(env as any),PLAYER_MODE:'local',PLAYER_ORIGIN:origin,CHEAPESTIMAGEN_API_KEY:PHOTO_KEY};
 let csrf='';
-/** A lossless WebP header with transparency; other sizes and no alpha make the refused variants. */
-function webp({width=768,height=1024,alpha=1,mark=0}={}){
- const bytes=new Uint8Array(400).fill(mark),view=new DataView(bytes.buffer),text=(at:number,value:string)=>[...value].forEach((c,i)=>bytes[at+i]=c.charCodeAt(0));
- text(0,'RIFF');view.setUint32(4,bytes.length-8,true);text(8,'WEBPVP8L');view.setUint32(16,bytes.length-20,true);bytes[20]=0x2f;
- view.setUint32(21,((width-1)|((height-1)<<14)|(alpha<<28))>>>0,true);return bytes;
-}
+const webp=(changes={})=>original({width:768,height:1024,...changes});
 const encoded=(bytes:Uint8Array)=>btoa(String.fromCharCode(...bytes));
 const approve=(body:unknown={},overrides:Record<string,unknown>={},headers:Record<string,string>={},query='')=>
  app.fetch(new Request(origin+'/api/dev/player-photo'+query,{method:'POST',headers:{Cookie:'fc_player_local='+token,Origin:origin,
@@ -45,13 +42,13 @@ async function player(id=7){
   VALUES(?,?,?,?,'pending',NULL,1)`).bind(id,snapshot.schema_version,snapshot.prompt_version,JSON.stringify(snapshot)).run();
  return snapshot.appearance_fingerprint as string;
 }
-/** The photo queue: one waiting photo for the seeded player unless told otherwise. */
-function queue(fingerprint:string,{photo={},discard=200}:{photo?:Record<string,unknown>|null;discard?:number}={}){
- const waiting=photo&&{type:'image/png',bytes:70000,sha256,player_id:7,appearance_fingerprint:fingerprint,received_at:'2026-12-23T22:14:00.000Z',width:1086,height:1448,...photo};
- const mock=vi.fn(async(url:string,_init:RequestInit)=>url.endsWith('/discard')?Response.json({},{status:discard})
-  :Response.json({waiting:false,listening:true,photos:waiting?[waiting]:[]}));
- vi.stubGlobal('fetch',mock);return mock;
-}
+/** The original that waits for review: one for the seeded player unless told otherwise. */
+const waiting=(fingerprint:string,changes:Record<string,unknown>={})=>keepWaitingPhoto(archive,original(),{playerId:7,sha256,fingerprint,
+ receivedAt:'2026-12-23T22:14:00.000Z',width:864,height:1152,...changes} as any);
+const published=async()=>(await archive.list({prefix:'assets/'})).objects;
+/** The archive with some of its operations replaced. */
+const altered=(changes:Record<string,unknown>)=>({head:(k:string)=>archive.head(k),get:(...a:any[])=>archive.get(...a),put:(...a:any[])=>archive.put(...a),
+ list:(o:any)=>archive.list(o),delete:(k:any)=>archive.delete(k),...changes});
 beforeAll(async()=>{await applyD1Migrations(db,(env as any).TEST_MIGRATIONS)});
 beforeEach(async()=>{
  await clearTestWorld(db);
@@ -62,7 +59,7 @@ beforeEach(async()=>{
 afterEach(()=>vi.unstubAllGlobals());
 
 it('publishes a photo only after its approval, at the exact bytes that were approved',async()=>{
- const fetched=queue(await player());
+ await waiting(await player());
  expect((await open()).status).toBe(404);
  const response=await approve(),text=await response.text();
  expect(response.status,text).toBe(200);expect(JSON.parse(text)).toEqual({playerId:7});
@@ -74,8 +71,7 @@ it('publishes a photo only after its approval, at the exact bytes that were appr
  expect(new Uint8Array(await photo.arrayBuffer())).toEqual(webp());
  const again=await open(7,{'If-None-Match':photo.headers.get('etag')!});
  expect(again.status).toBe(304);expect(await again.text()).toBe('');
- const discard=fetched.mock.calls.at(-1)!;
- expect(discard[0]).toMatch(/\/owner\/discard$/);expect(JSON.parse(discard[1].body as string)).toEqual({sha256});
+ expect(await waitingPhotos(archive)).toEqual([]);
 });
 it('never publishes an object without an approved profile, nor a profile without its object',async()=>{
  await player();await archive.put(asset,webp());
@@ -87,17 +83,17 @@ it('never publishes an object without an approved profile, nor a profile without
  expect((await open(7,{},{},'POST')).status).toBe(405);expect((await open('07')).status).toBe(404);
 });
 it('never replaces an approved photo and lets a finished approval be repeated',async()=>{
- const fingerprint=await player();queue(fingerprint);
+ const fingerprint=await player();await waiting(fingerprint);
  expect((await approve()).status).toBe(200);
- const repeated=queue(fingerprint);
+ await waiting(fingerprint);
  expect((await approve()).status).toBe(200);
- expect(repeated.mock.calls.map(([url])=>url.split('/').at(-1))).toEqual(['discard']);
- queue(fingerprint,{photo:{sha256:'d'.repeat(64)}});
+ expect(await waitingPhotos(archive)).toEqual([]);
+ await waiting(fingerprint,{sha256:'d'.repeat(64)});
  expect(await code(await approve({sha256:'d'.repeat(64),webp:encoded(webp({mark:9}))}))).toEqual([409,'portrait_already_exists']);
  expect(new Uint8Array(await (await open()).arrayBuffer())).toEqual(webp());
 });
 it('leaves the player without a photo when the last step fails, then completes on a second attempt',async()=>{
- queue(await player());
+ await waiting(await player());
  const broken={...db,prepare:(sql:string)=>db.prepare(sql),batch:async()=>{throw new Error('lost')}};
  expect(await code(await approve({}, {DB:broken}))).toEqual([409,'portrait_in_progress']);
  expect(await profile()).toEqual(pending);expect((await open()).status).toBe(404);
@@ -106,47 +102,52 @@ it('leaves the player without a photo when the last step fails, then completes o
 it('does not mix two approvals of different photos of the same player',async()=>{
  const fingerprint=await player(),other='d'.repeat(64);
  await archive.put(asset,webp({mark:9}),{customMetadata:{source:other}});
- queue(fingerprint);expect(await code(await approve())).toEqual([409,'portrait_in_progress']);
- const old={...archive,head:async(k:string)=>{const found=await archive.head(k);return found&&{etag:found.etag,size:found.size,customMetadata:found.customMetadata,uploaded:new Date(0)}},
-  get:(...a:any[])=>archive.get(...a),put:(...a:any[])=>archive.put(...a),list:(o:any)=>archive.list(o)};
+ await waiting(fingerprint);expect(await code(await approve())).toEqual([409,'portrait_in_progress']);
+ const old=altered({head:async(k:string)=>{const found=await archive.head(k);return k!==asset?found:found&&{etag:found.etag,size:found.size,customMetadata:found.customMetadata,uploaded:new Date(0)}}});
  expect((await approve({}, {PORTRAITS:old})).status).toBe(200);
  expect(new Uint8Array(await (await open()).arrayBuffer())).toEqual(webp());
 });
-it('keeps the approval when the queue cannot discard its copy',async()=>{
- queue(await player(),{discard:500});
- expect((await approve()).status).toBe(200);expect(await profile()).toEqual(approved);
+it('keeps the approval when the reviewed original cannot be cleared',async()=>{
+ await waiting(await player());
+ expect((await approve({},{PORTRAITS:altered({delete:async()=>{throw new Error('lost')}})})).status).toBe(200);expect(await profile()).toEqual(approved);
 });
 it('stops at the storage limit',async()=>{
- queue(await player());
- const full={...archive,head:(k:string)=>archive.head(k),put:vi.fn(),list:async({cursor}:any)=>cursor
-  ?{objects:[{key:'assets/players/portraits/9.webp',size:1}],truncated:false}:{objects:[{key:'assets/players/portraits/8.webp',size:ARCHIVE_MAX_BYTES-400}],truncated:true,cursor:'next'}};
+ await waiting(await player());
+ const full=altered({put:vi.fn(),list:async({cursor}:any)=>cursor
+  ?{objects:[{key:'assets/players/portraits/9.webp',size:1}],truncated:false}:{objects:[{key:'assets/players/portraits/8.webp',size:ARCHIVE_MAX_BYTES-400}],truncated:true,cursor:'next'}}) as any;
  expect(await code(await approve({}, {PORTRAITS:full}))).toEqual([409,'portrait_archive_full']);
  expect(full.put).not.toHaveBeenCalled();expect(await profile()).toEqual(pending);
 });
 it('refuses photos that are not the waiting one, not current or not in the game format',async()=>{
  const fingerprint=await player();
- queue(fingerprint,{photo:null});expect(await code(await approve())).toEqual([404,'portrait_not_found']);
- queue(fingerprint,{photo:{player_id:8}});expect(await code(await approve())).toEqual([422,'invalid_portrait']);
- queue('x');expect(await code(await approve())).toEqual([409,'portrait_outdated']);
- const fetched=queue(fingerprint);
+ expect(await code(await approve())).toEqual([404,'portrait_not_found']);
+ await waiting(fingerprint,{playerId:8});expect(await code(await approve())).toEqual([404,'portrait_not_found']);
+ await waiting(fingerprint,{sha256:'d'.repeat(64)});expect(await code(await approve())).toEqual([404,'portrait_not_found']);
+ await waiting('x');expect(await code(await approve())).toEqual([409,'portrait_outdated']);
+ await waiting(fingerprint);
  for(const body of [{webp:encoded(webp({alpha:0}))},{webp:encoded(webp({width:1086,height:1448}))},{webp:encoded(webp().subarray(0,300))},{webp:'%'},
   {webp:encoded(new Uint8Array(400))},{playerId:'7'},{playerId:0},{sha256:'x'},{extra:1}])
   expect(await code(await approve(body)),JSON.stringify(body).slice(0,60)).toEqual([422,'invalid_portrait']);
  expect(await code(await approve({playerId:8}))).toEqual([404,'portrait_not_found']);
  expect(await code(await approve({webp:'A'.repeat(1600*1024)}))).toEqual([413,'request_too_large']);
- expect(fetched).not.toHaveBeenCalled();
- expect((await archive.list()).objects).toEqual([]);expect(await profile()).toEqual(pending);
+ expect(await published()).toEqual([]);expect(await profile()).toEqual(pending);
 });
 it('needs an administrator, the CSRF token, a non-production mode and a configured archive',async()=>{
- queue(await player());
+ await waiting(await player());
  expect((await approve({}, {}, {'X-CSRF-Token':'bad'})).status).toBe(403);
  expect((await approve({}, {}, {Cookie:''})).status).toBe(401);
  expect((await approve({}, {}, {Origin:'https://example.invalid'})).status).toBe(403);
  expect((await approve({}, {PLAYER_MODE:'production'})).status).toBeGreaterThanOrEqual(400);
  expect((await approve({}, {}, {}, '?x=1')).status).toBe(422);
  expect(await code(await approve({}, {PORTRAITS:undefined}))).toEqual([503,'portrait_archive_not_configured']);
- expect(await code(await approve({}, {PORTRAIT_REQUEST_KEY:undefined}))).toEqual([503,'portrait_request_not_configured']);
  expect(await profile()).toEqual(pending);
+ // Approving costs nothing, so it does not need the key of the photo service.
+ expect((await approve({}, {CHEAPESTIMAGEN_API_KEY:undefined})).status).toBe(200);
+});
+it('never serves or lists the private originals',async()=>{
+ await waiting(await player());
+ expect(await archivedPlayerIds(env as any)).toEqual(new Set());
+ expect((await open()).status).toBe(404);
 });
 it('lists the archived players for the Kit Editor',async()=>{
  await archive.put(asset,webp());

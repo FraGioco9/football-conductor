@@ -13,17 +13,36 @@ Each player has one fixed description of their appearance, stored in `player_por
 
 ## From request to publication
 
-1. An administrator asks for a photo from the admin area. A second request for a player who already has one waiting or approved is refused.
-2. The image is reviewed against the description.
-3. On approval, the photo goes to the private archive (Cloudflare R2) as `assets/players/portraits/<player-id>.webp` and becomes visible.
-
-Requests travel through a small separate service: see [Photo server](portrait-server.md) before touching it.
+1. An administrator asks for one photo from **Admin → Players**. A player who already has a photo in progress, waiting or approved is refused.
+2. CheapestImagen, the only photo service, draws it in up to 10 minutes. The text sent is always built from the saved description.
+3. When Admin → Players or Photo Review is opened or refreshed, the finished original is copied unchanged to the private archive (Cloudflare R2), because the service deletes its own copy after 72 hours.
+4. The image is reviewed against the description in Photo Review, which exists only on the local site (`node tools/dev.mjs`).
+5. On approval, the photo goes to the private archive as `assets/players/portraits/<player-id>.webp` and becomes visible.
 
 Until then the player shows the standard silhouette. Photos are **not** stored in this repository. The archive stops accepting approvals at 8 GB, below the free limit.
 
+### When something goes wrong
+
+- Nothing is ever retried or sent to another service. Every photo starts with a click.
+- **Refused** (no credits, key not accepted, service busy): nothing was started and the player is free at once.
+- **Not confirmed** (no clear answer): the player stays reserved for 12 minutes, until the request can only be over, so the same photo is not paid for twice.
+- **Not made:** Photo Review lists it for 24 hours. The service does not charge for it.
+- There is no limit on photos or credits: check the balance on the CheapestImagen site.
+
+### Service key
+
+The key is a secret named `CHEAPESTIMAGEN_API_KEY`. Never write it in the repository, an issue or a chat.
+
+- **On your computer:** create `backend/.dev.vars` (ignored by Git) with the line `CHEAPESTIMAGEN_API_KEY=` followed by the key, then restart `node tools/dev.mjs`.
+- **On Preview:** add it as a secret of the Cloudflare Worker `preview`. Publishing keeps it.
+
+Without the key the button answers that the service is not configured. Code: `backend/src/player-photo-service.ts` (service), `player-portrait-request.ts` (requests), `player-portrait-photo-prompt.mjs` (text).
+
 ## Quality rules
 
-The original is a transparent PNG of exactly 768 × 1024 px, from head to hips, facing forward, in a plain white short-sleeved shirt. The hair and arms are not cropped and the image is not enlarged.
+The original is a transparent WebP of exactly 864 × 1152 px, from head to just below the shorts, facing forward, in a plain white short-sleeved shirt and dark charcoal shorts. The hair and arms are not cropped.
+
+On approval Photo Review scales the whole image to 768 × 1024 px, the size used by the game, and saves it as lossless WebP. It never crops, stretches or cleans the image. Judge the edges in Photo Review, not in a chat preview: some previews show coloured pixels that are invisible in the real file.
 
 | Result | Meaning |
 | --- | --- |

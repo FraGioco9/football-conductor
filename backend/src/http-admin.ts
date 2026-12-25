@@ -52,7 +52,7 @@ const json=(status:number,body:unknown,extra:Record<string,string>={})=>httpJson
 import {sessionInboxCount} from './inbox.ts';
 import {requestPlayerPortrait} from './player-portrait-request.ts';
 import {readKitClubs,readClubKits,saveClubKits} from './club-kits.ts';
-import {readPlayerPhotoReview,discardReviewPhoto,photoQueueStatus} from './player-photo-review.ts';
+import {readPlayerPhotoReview,discardReviewPhoto,photoRequestsStatus} from './player-photo-review.ts';
 import {DEV_PHOTO_MAX_BYTES} from './dev-operator-wire.mjs';
 import {approvePlayerPhoto,type PortraitArchiveEnv} from './player-portrait-archive.ts';
 import {ADMIN_ROUTE_METHODS,staticRouteMethod,requiresGenericAdminQueryGuard} from './api-route-inventory.mjs';
@@ -242,7 +242,7 @@ export async function handleAdmin(request:Request,env:AdminEnv,devOperator?:DevO
   if(path==='/api/admin/players/photo'){
    const body=await readJsonBody(request);
    if((body as {action?:unknown})?.action==='status'&&Object.keys(body as object).length===1)
-    return json(200,await photoQueueStatus(env));
+    return json(200,await photoRequestsStatus(db,env));
    return json(200,await requestPlayerPortrait(db,env,body));
   }
   if(path==='/api/admin/players/commit')return json(200,await commitPlayerGeneration(db,session,await readJsonBody(request),now));

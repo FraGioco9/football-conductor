@@ -80,10 +80,14 @@ export function originWeightedRows(base){
   return [axis,V43_TRAITS[axis].map(([text,,tag],i)=>[text,main[i]*MAIN_SHARE+second[i]*(1-MAIN_SHARE),tag])];
  }));
 }
-function opening(s){
+/** "Italian family background with some Spanish heritage": the wording of the main origin. */
+export function familyBackground(s){
  const other=otherNationality(s);
+ return PORTRAIT_DEMONYMS[s.family_background]+' family background'+(other?' with some '+PORTRAIT_DEMONYMS[other]+' heritage':'');
+}
+function opening(s){
  return 'Unretouched documentary photograph of exactly one fictional adult male association footballer in his early twenties, of '+
-  PORTRAIT_DEMONYMS[s.family_background]+' family background'+(other?' with some '+PORTRAIT_DEMONYMS[other]+' heritage':'')+
+  familyBackground(s)+
   '. An ordinary real-looking athlete, not a fashion model. His overall look is believable for that background, without caricature. '+
   'Follow each frozen visible feature below specifically: where they differ from the background, the listed features win.';
 }

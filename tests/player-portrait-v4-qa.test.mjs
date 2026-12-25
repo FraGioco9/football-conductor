@@ -2,7 +2,6 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {deflateSync} from 'node:zlib';
 import {spawnSync} from 'node:child_process';
-import {convertNativePortrait} from '../tools/convert-player-portrait.mjs';
 import {inspectPortraitPng} from '../tools/portrait-png-preflight.mjs';
 import {
  V4_QA_VERSION,V4_ALPHA_THRESHOLD,V4_MANUAL_REVIEW,
@@ -227,35 +226,4 @@ test('read-only decoder is explicit external FFmpeg, not an imaginary WebP pass'
  assert.ok(source.includes('pipe:0'));
  assert.ok(source.includes('pipe:1'));
  assert.ok(!source.includes('writeFile'));
-});
-
-
-test('native converter rejects small sources before encoding; no artificial upscaling',()=>{
- let called=false;
- assert.throws(()=>convertNativePortrait(png(384,512),{encoder:()=>{called=true;return testWebP()}}),/wrong_source_dimensions/);
- assert.equal(called,false);
-});
-test('native converter preserves all alpha and visible RGB, rejects altered pixels and resized WebP',()=>{
- const source=png(768,1024,pixels());
- const decoder=()=>({width:768,height:1024,pixels:pixels()});
- const converted=convertNativePortrait(source,{encoder:()=>testWebP(),decoder});
- assert.equal(converted.report.status,'PASS');
- assert.equal(converted.report.approved,false);
- assert.throws(()=>convertNativePortrait(source,{encoder:()=>testWebP(),decoder:()=>{
-  const result=decoder();result.pixels[(14*768+86)*4]++;return result;
- }}),/native_portrait_pixels_changed/);
- assert.throws(()=>convertNativePortrait(source,{
-  encoder:()=>testWebP({width:320,height:362}),decoder:()=>({width:320,height:362,pixels:pixels({width:320,height:362,left:36,right:283,bottom:361})})
- }),/native_portrait_pair_failed/);
-});
-
-test('native lossless FFmpeg round trip retains visible pixels and exact dimensions',t=>{
- const probe=spawnSync('ffmpeg',['-version'],{stdio:'ignore'});
- if(probe.error?.code==='ENOENT'){t.skip('FFmpeg unavailable');return;}
- assert.equal(probe.status,0);
- const source=png(768,1024,pixels());
- const {webp,report}=convertNativePortrait(source);
- const header=inspectWebPHeader(webp);
- assert.deepEqual([header.width,header.height,header.hasAlphaSignal],[768,1024,true]);
- assert.equal(report.status,'PASS');
 });

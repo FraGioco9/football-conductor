@@ -89,18 +89,31 @@ async function canonicalFace(id,seedDomain,weightedRows){
   appearance_fingerprint:hex(await sha(JSON.stringify(traits))).slice(0,16),bodyRoll:rolls.body_variation};
 }
 
+/** The frozen visible details of one snapshot, grouped and worded as in every prompt. */
+export function appearanceFeatures(s){
+ const t=s.appearance_traits,list=(...parts)=>parts.join('; ');
+ return Object.freeze({
+  face:list(t.face,t.cheekFullness,t.forehead,t.jaw,t.chin,t.ears),
+  eyesAndBrows:list(t.eyeColor,t.eyeShape,t.eyeSpacing,t.eyebrows),
+  nose:list(t.noseBridge,t.noseTip),mouth:list(t.mouth,t.lips),
+  skin:list(t.complexion,t.skinTexture,t.skinMark),facialHair:t.facialHair,
+  hair:t.hairLength==='bald'?'naturally bald scalp; no scalp hair or visible hairline':
+   list(t.hairLength+' length',t.hairTexture+' texture',t.hairColor+' color',t.hairDensity,t.hairline,t.hairStyle),
+  physique:list(s.body_profile,s.body_variation)
+ });
+}
+
 /** Wording shared by every catalogue-based revision; only the opening differs. */
 function appearancePrompt(opening,s){
- const t=s.appearance_traits;
+ const f=appearanceFeatures(s);
  return [
   opening,
-  'Face: '+[t.face,t.cheekFullness,t.forehead,t.jaw,t.chin,t.ears].join('; ')+'.',
-  'Eyes and brows: '+[t.eyeColor,t.eyeShape,t.eyeSpacing,t.eyebrows].join('; ')+'.',
-  'Nose: '+[t.noseBridge,t.noseTip].join('; ')+'. Mouth: '+[t.mouth,t.lips].join('; ')+'.',
-  'Skin: '+[t.complexion,t.skinTexture,t.skinMark].join('; ')+'. Facial hair: '+t.facialHair+'.',
-  t.hairLength==='bald'?'Hair: naturally bald scalp; no scalp hair or visible hairline.':
-   'Hair: '+[t.hairLength+' length',t.hairTexture+' texture',t.hairColor+' color',t.hairDensity,t.hairline,t.hairStyle].join('; ')+'.',
-  'Physique: '+s.body_profile+'; '+s.body_variation+'. Natural footballer proportions, unretouched skin, no exaggerated bodybuilding definition.',
+  'Face: '+f.face+'.',
+  'Eyes and brows: '+f.eyesAndBrows+'.',
+  'Nose: '+f.nose+'. Mouth: '+f.mouth+'.',
+  'Skin: '+f.skin+'. Facial hair: '+f.facialHair+'.',
+  'Hair: '+f.hair+'.',
+  'Physique: '+f.physique+'. Natural footballer proportions, unretouched skin, no exaggerated bodybuilding definition.',
   'Pose: perfectly front-facing, head and shoulders level, direct eye contact, neutral closed mouth, arms hanging down and slightly separated from the torso. Frame from just above all hair to upper-mid thigh; centered with transparent side clearance.',
   'Wear a plain neutral-white regular-fit short-sleeved football jersey with simple crew neck, clean hems, worn over plain dark charcoal (#333333) normal-length football shorts. Natural folds, neutral gray shadows, no blue cast. No crest, logos, trim, text, props or numbers.',
   'Soft neutral daylight. Source exact '+PORTRAIT_IMAGE_SIZE_TEXT+' vertical 3:4 PNG with genuine RGBA transparency, no scenery, shadow, checkerboard, or halo. '+PORTRAIT_FRAME_VISUAL_GUIDANCE,

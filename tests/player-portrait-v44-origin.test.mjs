@@ -3,9 +3,9 @@ import assert from 'node:assert/strict';
 import {V43_TRAITS} from '../backend/src/player-portrait-v43-catalog.mjs';
 import {buildV43PortraitSnapshotForPlayer,renderV43PortraitPromptFromSnapshot} from '../backend/src/player-portrait-v43.mjs';
 import {buildFamilyV42PortraitSnapshotForPlayer,renderFamilyV42PortraitPromptFromSnapshot} from '../backend/src/player-portrait-family-v42.mjs';
+import {PORTRAIT_DEMONYMS} from '../backend/src/player-portrait-demonyms.mjs';
 import {V44_ORIGIN_WEIGHTS,buildV44PortraitSnapshotForPlayer,originWeightedRows,renderV44PortraitPromptFromSnapshot,
  renderVersionedAppearancePrompt,validateV44PortraitSnapshot} from '../backend/src/player-portrait-v44.mjs';
-import {FLARE_DEMONYMS,flarePortraitRequest} from '../backend/src/player-portrait-flare.mjs';
 
 const primary={first:'primary',last:'primary'},secondary={first:'secondary',last:'secondary'};
 const player=(id,nationality,extra={})=>({id,nationality,secondary_nationality:null,name_origins:primary,
@@ -33,7 +33,7 @@ test('origin weights cover every option, stay positive and keep 5% dyed hair',()
    assert.ok(Math.abs(weights.reduce((sum,weight)=>sum+weight,0)-(axis==='hairColor'?95:100))<1e-8,region+' '+axis);
   }
  }
- for(const code of Object.keys(FLARE_DEMONYMS))
+ for(const code of Object.keys(PORTRAIT_DEMONYMS))
   for(const [axis,rows] of Object.entries(originWeightedRows({nationality:code,secondary_nationality:null,family_background:code}))){
    assert.deepEqual(rows.map(row=>row[0]),V43_TRAITS[axis].map(row=>row[0]));
    assert.ok(Math.abs(rows.reduce((sum,row)=>sum+row[1],0)-100)<1e-8,code+' '+axis);
@@ -66,10 +66,9 @@ test('V4.4 is frozen, names the background and rejects forged snapshots',async()
  assert.deepEqual([snapshot.schema_version,snapshot.prompt_version,snapshot.identity_version],['player-portraits-v7','player-portrait-v4.4',4]);
  const stored=JSON.parse(JSON.stringify(snapshot)),prompt=await renderV44PortraitPromptFromSnapshot(stored);
  const other=snapshot.family_background==='GRE'?'NGA':'GRE';
- assert.ok(prompt.includes(`of ${FLARE_DEMONYMS[snapshot.family_background]} family background with some ${FLARE_DEMONYMS[other]} heritage.`));
+ assert.ok(prompt.includes(`of ${PORTRAIT_DEMONYMS[snapshot.family_background]} family background with some ${PORTRAIT_DEMONYMS[other]} heritage.`));
  assert.doesNotMatch(prompt,/do not infer|undefined|null|\[object/i);
  for(const key of ['complexion','eyeColor'])assert.ok(prompt.includes(snapshot.appearance_traits[key]));
- assert.equal((await flarePortraitRequest(stored)).prompt,prompt);
  const single=await renderV44PortraitPromptFromSnapshot(await buildV44PortraitSnapshotForPlayer(player(7398,'GRE')));
  assert.match(single,/of Greek family background\. /);
  for(const change of [{nationality:'SWE'},{secondary_nationality:null},{family_background:other},{identity_version:3},
