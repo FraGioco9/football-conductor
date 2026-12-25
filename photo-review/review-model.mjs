@@ -75,7 +75,7 @@ export function reviewChecks(photo, pixels) {
   const levels = Object.fromEntries(CHECKS.map(key => [key, 'pass']));
   if (!photo.current) levels.checkPlayer = 'fail';
   if (Math.abs(photo.width / photo.height - 3 / 4) > 0.002) levels.checkRatio = 'fail';
-  for (const { code, level: found } of inspectV4Rgba({ ...SIZE, pixels, stage: 'derivative' }).findings) {
+  for (const { code, level: found } of inspectV4Rgba({ ...SIZE, pixels }).findings) {
     const group = GROUPS[code] ?? 'checkTransparency', level = found === 'NOTE' ? 'note' : 'fail';
     if (levels[group] !== 'fail') levels[group] = level;
   }

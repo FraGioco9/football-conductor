@@ -49,11 +49,3 @@ On approval Photo Review scales the whole image to 768 × 1024 px, the size used
 | **PASS** | A believable footballer who broadly matches the description. Small differences in hair, eyebrows or light are fine. |
 | **FAIL** | Clear contradiction of face, complexion or build, wrong anatomy or wrong format. |
 | **INCOMPLETE** | The real image could not be examined. |
-
-To check files on your computer (needs FFmpeg):
-
-```bash
-node tools/portrait-v4-qa.mjs --png candidate.png --webp candidate.webp
-```
-
-This tool only reads files; it never publishes.
