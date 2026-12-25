@@ -87,6 +87,29 @@ node tools/generate-app-pages.mjs --check
 node --experimental-strip-types tools/ci-general-browser.mjs
 ```
 
+### Compact local verification and CI log inspection
+
+During iteration, prefer compact or targeted outputs that keep original exit codes, test counts, failure diagnostics, and full-log recovery intact without weakening full pre-merge verification (`IMPACT` / `FULL` / `REUSE` and required check `CI Result` remain unchanged):
+
+```bash
+# Compact test-ownership discovery summary (instead of listing every test file path)
+node tools/ci-discovery.mjs --summary
+
+# Compact Node test runner output while iterating on a single suite
+node --test --test-reporter=dot tests/<file>.test.mjs
+
+# Fast backend contracts during iteration (excludes slow progression-career matrix; run full test:contracts before finalizing)
+node backend/tools/run-contracts.mjs general-backend
+
+# Compact wrapper preserving exit code, PASS/FAIL/UNKNOWN status, failure diagnostics, and saved raw log path
+node tools/compact-check.mjs -- npm --prefix match-engine test
+
+# Compact GitHub Actions run summary (shows only failing jobs/steps before pulling raw logs)
+node tools/compact-check.mjs --gh-run <run-id>
+```
+
+Never treat truncated output as `PASS` or hide timeouts and execution errors.
+
 ## Evidence checklist
 
 See [evidence-checklist.md](evidence-checklist.md) for accepted PASS / FAIL / PENDING / UNKNOWN statuses.

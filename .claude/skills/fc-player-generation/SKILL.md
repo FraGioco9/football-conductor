@@ -29,7 +29,7 @@ description: Work on footballer identity, names, nationalities, birthplaces, phy
    - Never expose private fields (development aptitude, generation seed, retirement age) in public projections.
 2. **Keep generation, training, and progression distinct:** do not conflate initial generation rules with seasonal training/XP progression or economic contract rules.
 3. **Preserve persistent identities:** never alter existing player IDs, portrait links, or club contract references during audits or code updates.
-4. **Validate with deterministic seeds and audits:** run the existing generation audit scripts and backend contract tests to verify distributions, positional compatibility, and extremes.
+4. **Validate with deterministic seeds and audits:** run the existing generation audit scripts and backend contract tests to verify distributions, positional compatibility, and extremes. Avoid reading multi-MB dataset files (`data/players/birthplaces/evidence/`, `assets/admin-birthplace-catalog.js`) into context during discovery — inspect them via targeted grep or audit scripts instead.
 
 ## Verification & commands
 ```bash

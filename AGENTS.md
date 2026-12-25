@@ -92,13 +92,21 @@ Use these lightweight labels in issue/decision-log text (no new GitHub labels or
 - `VERIFIED` — validated with exact-head CI or explicit evidence.
 - `SUPERSEDED` — replaced by a newer decision; link to the active decision and keep the old one for history. Never infer missing approvals retroactively.
 
-### Context retrieval and persistence
+### Context retrieval, budget, and persistence
 
-At the start of every task, retrieve only what is relevant (do not read the whole repo or history):
+Choose the initial context depth dynamically and expand autonomously whenever hidden dependencies or risks appear (no rigid token or file limits; no level may omit mandatory rules, authorizations, safety checks, or acceptance criteria):
 
-1. Read `AGENTS.md` → 2. Verify current `main` → 3. Read the assigned issue and acceptance criteria → 4. Read the relevant `docs/` page(s) → 5. Check linked living decision logs and issues → 6. Inspect open PRs and actual code → 7. Surface contradictions, missing info, or open decisions → 8. Propose a plan matching your authorization.
+- **`LIGHT`** (isolated UI/copy/tooltip/doc fix): `AGENTS.md`, issue + acceptance criteria, 1 matching skill, directly affected files and targeted tests.
+- **`STANDARD`** (endpoint, page change, functional regression): `LIGHT` + relevant `docs/` page(s), direct dependencies/contracts, and applicable approved decisions.
+- **`DEEP`** (Economy V2, Match Engine, complex migrations, persistent world integrity): `STANDARD` + linked decision logs, cross-cutting invariants, persistence impact, and wider regression suites.
 
-Update shared memory (edit existing issue/PR bodies in place; update `docs/` in the same PR as code) whenever the owner approves/changes a decision, a functional spec changes, a milestone finishes, a blocker arises, a decision is superseded, or an implementation is verified. Never persist raw chats, irrelevant failed attempts, credentials, or personal data.
+**Progressive search:** 1. Identify area → 2. Verify `main`, issue, acceptance criteria, and approved decisions → 3. Select matching skill(s) → 4. Check `docs/README.md` → 5. Search symbols/routes/refs (`rg`, `git grep`, native symbol tools) → 6. Read only needed file slices → 7. Inspect dependencies/tests → 8. Widen only if needed. Avoid reading bulky files in full when a slice suffices, avoid re-reading unchanged files already in context, and re-verify after any branch, commit, or file change.
+
+**Contextual noise exclusions (skip during initial discovery; inspect when directly required):** generated HTML (`clubs/`, `competitions/`, `*/index.html`), generated manifests (`clubs/_shared/manifest.json`, `competitions/_shared/manifest.json`), images/binaries (`*.svg`, `*.webp`, `*.png`), `node_modules/`, caches/build temp files, large datasets (`data/players/birthplaces/evidence/`, `assets/admin-birthplace-catalog.js`), bulky DEV/Debug fixtures, full Economy V2 standalone bundles (`tools/economy-v2-standalone/index.html`) or replay dumps, raw full CI logs, and unrelated Git history.
+
+**Sessions & safe compaction:** keep the same conversation for the same issue/PR, in-scope regressions, or active validation; start a new conversation for an independent issue, new phase, or stale context (recover state from GitHub; a new chat never requires reinstalling a valid `tools/dev-env.mjs` environment). Use compaction when the same task grows large, and native side chats (`/btw`, `/side`) for tangential questions. Before compacting or switching sessions, preserve: active issue/PR, goal, acceptance criteria, explicit authorizations, hard stops, approved decisions, branch and HEAD SHA, uncommitted edits, touched files, tests run, exact-head CI evidence, open issues, and next action; condense verbose logs, superseded attempts, and stale reads. After compaction, re-verify live Git state and authorizations — never treat an AI summary as authoritative on its own, and never add permanent checkpoint files.
+
+Update shared memory (edit existing issue/PR bodies in place; update `docs/` in the same PR as code) whenever the owner approves/changes a decision, a functional spec changes, a milestone finishes, a blocker arises, a decision is superseded, or an implementation is verified. Never persist raw chats, irrelevant failed attempts, credentials, or personal data. See [docs/local-environment.md](docs/local-environment.md) for platform-specific session commands, model/reasoning profiles, native caching/MCP notes, and usage metrics.
 
 ### Shared Agent Skills
 
@@ -196,6 +204,8 @@ node tools/ci-general.mjs runtime              # backend runtime (Worker/D1)
 npm --prefix match-engine ci && node tools/ci-general.mjs engine  # match engine
 node tools/generate-app-pages.mjs --check      # generated pages consistency
 ```
+
+Prefer targeted tests and compact outputs while iterating (`node tools/ci-discovery.mjs --summary`, `node tools/compact-check.mjs -- <cmd>`, `--test-reporter=dot`, `node backend/tools/run-contracts.mjs general-backend`); always preserve original exit codes, `PASS`/`FAIL`/`PENDING`/`UNKNOWN` status, failure diagnostics, and full-log recovery. Never treat truncated output as `PASS` or weaken CI coverage.
 
 ### Constrained files and CI traps
 

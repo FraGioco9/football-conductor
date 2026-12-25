@@ -33,7 +33,8 @@ description: Develop, test, and validate the 3D Rapier physics Match Engine, 60 
 
 ## Verification & commands
 ```bash
-npm --prefix match-engine test
+node --test --test-reporter=dot match-engine/tests/<target>.test.mjs   # fast iteration
+npm --prefix match-engine test                                         # full suite before finalizing
 node --test match-engine/tests/action-labs-browser.test.mjs match-engine/tests/lab-viewport-browser.test.mjs
 npm --prefix match-engine run bench -- 6000
 node tools/ci-general.mjs engine

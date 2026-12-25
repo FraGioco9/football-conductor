@@ -1,6 +1,6 @@
 ---
 name: fc-github-workflow
-description: Manage Football Conductor GitHub issues, branches, commits, Draft PRs, checklists, Roadmap #681 updates, and authorized merges. Use when opening or updating an issue, creating a task branch, preparing a Draft PR, updating checklists, or executing an owner-authorized merge. Do not use for diagnosing CI failures or selecting CI test lanes (use fc-ci-certification).
+description: "Manage Football Conductor GitHub issues, branches, commits, Draft PRs, checklists, Roadmap #681 updates, and authorized merges. Use when opening or updating an issue, creating a task branch, preparing a Draft PR, updating checklists, or executing an owner-authorized merge. Do not use for diagnosing CI failures or selecting CI test lanes (use fc-ci-certification)."
 ---
 
 # Football Conductor — GitHub Workflow
@@ -15,26 +15,22 @@ description: Manage Football Conductor GitHub issues, branches, commits, Draft P
 - Diagnosing failing GitHub Actions jobs, choosing IMPACT/FULL/REUSE modes, or registering new tests in CI manifests → use `fc-ci-certification`.
 
 ## Authoritative sources
-- Shared rules, naming, and merge procedure: `AGENTS.md`
+- Shared rules, naming, decision statuses, and merge policy: `AGENTS.md`
 - Claude-only branch rule: `CLAUDE.md`
 - Unique priority roadmap: GitHub issue `#681`
 - Living decision logs: `#390` (players), `#452` (Match Engine), `#1068` (Economy V2)
 
 ## Procedure
-1. **Sync and retrieve context:** verify `main` is current (`git fetch origin main`), read the assigned issue and acceptance criteria, check open PRs for overlap, and inspect only the relevant `docs/` pages and code.
-2. **Verify authorization:** check that the task is explicitly authorized by the owner. An existing issue, label, or `PROPOSED` decision never grants implementation, merge, or deploy permission.
-3. **Create one dedicated branch:** use `type/issue-short-description` (`feat`, `fix`, `refactor`, `perf`, `assets`, `ci`, `docs`, `chore`; lowercase, hyphens, 2–5 words). Never reuse a branch for unrelated work.
-4. **Follow title and body conventions (English on GitHub, Italian in chat):**
-   - Issue title: `AREA-NN — Short summary` (no trailing period, no status tags; never rename existing titles).
-   - PR title: `type(issue): short summary` (or `type: short summary` without an issue).
-   - Bodies: short and current (what, why, status, checklist `- [ ]` / `- [x]`). Edit in place instead of appending long logs.
-   - Decision status labels: `PROPOSED`, `APPROVED`, `IMPLEMENTED`, `VERIFIED`, `SUPERSEDED`. Never infer missing approvals retroactively.
-5. **Open a Draft PR:** push the branch and open a Draft PR (`gh pr create --draft --base main --head <branch>`) with issue link (`Closes #N` when applicable), summary of changes, exact-head verification evidence, and risks. Keep auto-merge disabled.
+1. **Sync and retrieve context progressively:** verify `main` is current (`git fetch origin main`), read the assigned issue and acceptance criteria, check open PRs for overlap, and select a matching context depth (`LIGHT`/`STANDARD`/`DEEP` per `AGENTS.md`).
+2. **Verify authorization:** confirm explicit owner approval. An existing issue, label, or `PROPOSED` decision never authorizes implementation, merge, or deploy.
+3. **Create one dedicated branch:** follow `AGENTS.md` branch naming (`type/issue-short-description`, 2–5 words). Never reuse a branch for unrelated work.
+4. **Apply English GitHub conventions:** follow `AGENTS.md` formats for titles (`AREA-NN — Short summary`, `type(issue): short summary`), short in-place bodies with `- [ ]` / `- [x]` checklists, and decision statuses (`PROPOSED`, `APPROVED`, `IMPLEMENTED`, `VERIFIED`, `SUPERSEDED`).
+5. **Open a Draft PR:** push and run `gh pr create --draft --base main --head <branch>` with `Closes #N` (when applicable), summary, exact-head evidence, and risks. Keep auto-merge disabled.
 6. **Merge only when explicitly authorized for that specific PR:**
-   - Check existing exact-head CI runs first (do not re-dispatch a passing `FULL` run).
-   - Update the PR body with exact-head evidence, mark Ready (`gh pr ready <N>`), and enable squash auto-merge (`gh pr merge <N> --auto --squash --delete-branch`).
-   - If `main` moves ahead (`BEHIND`), update the branch (`gh pr update-branch <N>`) and wait for re-validation.
-   - After merge: tick completed issue checklist items, update Roadmap `#681` if the issue is listed there, and sync local `main`.
+   - Check existing exact-head CI runs first (`gh pr checks <N>` / `gh run list --branch <branch>`); never re-dispatch a passing `FULL` run.
+   - Update PR evidence, mark Ready (`gh pr ready <N>`), and enable squash auto-merge (`gh pr merge <N> --auto --squash --delete-branch`).
+   - If `main` moved ahead (`BEHIND`), update the branch (`gh pr update-branch <N>`) and wait for re-validation.
+   - After merge: tick completed issue checklist items, update Roadmap `#681` only if the issue is listed there, and sync local `main`.
 
 ## Done criteria
 - Branch, PR, and issue follow `AGENTS.md` naming, checklist, and English-on-GitHub rules.

@@ -22,7 +22,7 @@ description: Work on Football Conductor Economy V2 rules, Conductor Credits ($CC
 - Market value computation: `backend/src/player-market-value.mjs`
 
 ## Procedure
-1. **Check current approved status:** read `docs/economy.md` and `#1068` before changing any formula or constant. Distinguish clearly between `PROPOSED`, `APPROVED`, `IMPLEMENTED`, and active/published rules (code present does not mean Economy V2 is active or published).
+1. **Check current approved status (DEEP context, targeted reads):** read `docs/economy.md` and `#1068` before changing any formula or constant. Distinguish clearly between `PROPOSED`, `APPROVED`, `IMPLEMENTED`, and active/published rules (code present does not mean Economy V2 is active or published). Avoid reading bulky `tools/economy-v2-standalone/index.html` or full replay dumps unless directly inspecting offline bundle/replay output.
 2. **Verify units, rounding, and invariants:**
    - Confirm currency denominations (`$CC`), integer/rounding rules, minimum division salaries, and contract duration rules (1–3 seasons, ending on day 56).
    - Keep informative market value strictly separate from sporting attributes and never treat it as a forced sale price.
