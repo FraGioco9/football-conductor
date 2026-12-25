@@ -2,7 +2,7 @@
 
 One physical engine for every situation: single-player exercises, small-sided duels, set pieces and the full 11v11 use the same Rapier world, the same movement, the same actions and the same 60 Hz tick.
 
-**Status:** experimental and DEV-only. It is not connected to official fixtures, D1 or production pages yet. Progress is tracked in [issue #1022](https://github.com/FraGioco9/football-conductor/issues/1022).
+**Status:** experimental and DEV-only. It is not connected to official fixtures, D1 or production pages yet. Design decisions and progress are tracked in [issue #452](https://github.com/FraGioco9/football-conductor/issues/452).
 
 ## Run locally (Node 22)
 
@@ -41,4 +41,4 @@ npm --prefix match-engine run bench -- 6000
 - Unknown options are rejected, so a removed experiment cannot be switched on by mistake.
 - Without a canonical profile the engine reproduces the certified reference used by the comparison tests. No page uses that mode.
 
-Two notes are still in use: the [data access request](research/data-access-request.md) and the [trajectory hold-out protocol](research/trajectory-holdout-protocol.md). Design decisions are in [#452](https://github.com/FraGioco9/football-conductor/issues/452) and progress in [#1022](https://github.com/FraGioco9/football-conductor/issues/1022). Logs of finished experiments are only in the Git history.
+Two notes are still in use: the [data access request](research/data-access-request.md) and the [trajectory hold-out protocol](research/trajectory-holdout-protocol.md). Design decisions and progress are in [#452](https://github.com/FraGioco9/football-conductor/issues/452). Logs of finished experiments are only in the Git history.

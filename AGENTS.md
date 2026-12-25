@@ -74,7 +74,7 @@ GitHub is the single persistent memory shared by Codex, Claude Code, and Google 
 | Architecture and current behavior guide | Thematic pages indexed in `docs/README.md` (one page per topic) |
 | Implemented behavior | Code, registries (`assets/*-registry.js`, `assets/sporting-contract.js`), and contract tests |
 | Verified world state | D1 and authoritative registries |
-| Approved product decisions | Living decision logs and issues (`#390` players, `#452`/`#1022` Match Engine, `#1068` economy) |
+| Approved product decisions | Living decision logs and issues (`#390` players, `#452` Match Engine, `#1068` economy) |
 | Development priorities | [Roadmap #681](https://github.com/FraGioco9/football-conductor/issues/681) (unique roadmap) |
 | Active work and CI evidence | Open issues/PRs and exact-head GitHub Actions runs |
 | Temporary reasoning | Current agent conversation (ephemeral — never persisted verbatim) |
