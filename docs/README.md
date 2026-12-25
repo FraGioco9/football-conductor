@@ -1,6 +1,6 @@
 # Football Conductor — documentation index
 
-One short, current page per topic. The code and `AGENTS.md` win over anything written here.
+One short, current page per topic. Shared agent rules live in [AGENTS.md](../AGENTS.md), implemented behavior lives in code and registries, and approved product decisions live in GitHub issues and decision logs.
 
 ## The project
 
@@ -25,6 +25,14 @@ One short, current page per topic. The code and `AGENTS.md` win over anything wr
 | Player photos | [Portraits](portraits.md) |
 | Currency, rewards, salaries | [Economy](economy.md) |
 | Match Engine (lab only) | [Match Engine](../match-engine/README.md) |
+
+## Living decision logs and roadmap
+
+- [Roadmap #681](https://github.com/FraGioco9/football-conductor/issues/681) — unique development priority roadmap
+- [Issue #390](https://github.com/FraGioco9/football-conductor/issues/390) — `PLAYERS-01` footballer identity & attributes decision log
+- [Issue #452](https://github.com/FraGioco9/football-conductor/issues/452) — `MATCH-ENGINE-01` physics simulation design & decision log
+- [Issue #1022](https://github.com/FraGioco9/football-conductor/issues/1022) — Match Engine mechanics, certification & integration
+- [Issue #1068](https://github.com/FraGioco9/football-conductor/issues/1068) — Economy V2 baseline, balancing, certification & game integration
 
 ## Reference material
 

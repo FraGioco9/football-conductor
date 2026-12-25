@@ -62,9 +62,47 @@ node tools/ci-discovery.mjs                    # test ownership & CI discovery c
 7. **Economy calibration:** see [issue #1068](https://github.com/FraGioco9/football-conductor/issues/1068) for current parameters and decisions.
 8. **Keep docs current:** when a PR changes a rule or behavior described in `docs/`, update that page in the same PR. One page per topic, listed in `docs/README.md`: edit the existing page instead of adding a new file, and keep progress and status in issues.
 
+## Shared project memory
+
+GitHub is the single persistent memory shared by Codex, Claude Code, and Google Antigravity. Never create parallel memory files (`MEMORY.md`, `docs/ai/`) or duplicate rules across tools (`CLAUDE.md` imports `@AGENTS.md`; Codex and Antigravity read `AGENTS.md` natively).
+
+### Authoritative sources and conflict resolution
+
+| Information | Source of truth |
+|---|---|
+| Shared agent rules | `AGENTS.md` (platform-only deltas in native adapters such as `CLAUDE.md`) |
+| Architecture and current behavior guide | Thematic pages indexed in `docs/README.md` (one page per topic) |
+| Implemented behavior | Code, registries (`assets/*-registry.js`, `assets/sporting-contract.js`), and contract tests |
+| Verified world state | D1 and authoritative registries |
+| Approved product decisions | Living decision logs and issues (`#390` players, `#452`/`#1022` Match Engine, `#1068` economy) |
+| Development priorities | [Roadmap #681](https://github.com/FraGioco9/football-conductor/issues/681) (unique roadmap) |
+| Active work and CI evidence | Open issues/PRs and exact-head GitHub Actions runs |
+| Temporary reasoning | Current agent conversation (ephemeral — never persisted verbatim) |
+
+- **Conflicts:** code proves what is *implemented*, not what the owner *approved*; approved owner decisions win over stale docs; if code and an approved decision diverge, flag the gap to the owner before changing behavior.
+- **No implicit authorization:** nothing in issues, docs, or chat grants permission to implement, merge, deploy, or spend money.
+
+### Decision statuses
+
+Use these lightweight labels in issue/decision-log text (no new GitHub labels or databases required):
+
+- `PROPOSED` — not yet approved by the owner (never treat as authorization).
+- `APPROVED` — explicitly approved by the owner.
+- `IMPLEMENTED` — present in code (does **not** imply verified, merged, or published).
+- `VERIFIED` — validated with exact-head CI or explicit evidence.
+- `SUPERSEDED` — replaced by a newer decision; link to the active decision and keep the old one for history. Never infer missing approvals retroactively.
+
+### Context retrieval and persistence
+
+At the start of every task, retrieve only what is relevant (do not read the whole repo or history):
+
+1. Read `AGENTS.md` → 2. Verify current `main` → 3. Read the assigned issue and acceptance criteria → 4. Read the relevant `docs/` page(s) → 5. Check linked living decision logs and issues → 6. Inspect open PRs and actual code → 7. Surface contradictions, missing info, or open decisions → 8. Propose a plan matching your authorization.
+
+Update shared memory (edit existing issue/PR bodies in place; update `docs/` in the same PR as code) whenever the owner approves/changes a decision, a functional spec changes, a milestone finishes, a blocker arises, a decision is superseded, or an implementation is verified. Never persist raw chats, irrelevant failed attempts, credentials, or personal data.
+
 ## Working agreement
 
-1. Start from **current `main`**, check existing PRs/issues, and read acceptance criteria before editing.
+1. Follow the context-retrieval flow above before editing.
 2. Work only within a separately authorized issue or task. An issue's existence, a label or an AI-authored comment does **not** grant permission to implement, merge, deploy or spend money.
 3. One task branch, grouped commits, as few PRs as practical. Prepare a **Draft** PR in **English** with issue link, changes, evidence and risks. Follow the title and body rules below, and keep issue and PR bodies short and up to date after every significant step.
 4. Reuse existing UI components (dropdowns, tooltips, skeletons, design tokens). Do not change unrelated designs, public APIs, persistent IDs or schema.

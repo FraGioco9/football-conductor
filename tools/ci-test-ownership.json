@@ -359,6 +359,7 @@
     "tests/dev-env-01-browser.mjs": "manual",
     "tests/dev-env-01-smoke.test.mjs": "site-node",
     "tests/dev-env.test.mjs": "site-node",
+    "tests/doc-integrity.test.mjs": "site-node",
     "tests/dev-fictional-provider.test.mjs": "site-node",
     "tests/dev-preview-02c-isolation.test.mjs": "site-node",
     "tests/dev-preview-02d-security.test.mjs": "site-node",
