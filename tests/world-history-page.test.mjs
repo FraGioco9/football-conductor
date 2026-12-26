@@ -465,3 +465,53 @@ test('#581: club crest shield reuses the shared site primitive at the final 29px
  assert.match(shared,/\.app-world-club-crest-placeholder\[data-club-crest-pending="true"\]::before/);
  assert.match(shared,/\.app-world-club-crest-placeholder\[data-club-crest-loaded="true"\]>.app-club-crest-image/);
 });
+
+test('World History never renders promoted or relegated rows, even in Debug mode',()=>{
+ const runtime=read('assets/world-history.js');
+ const css=read('assets/world-history.css');
+ assert.doesNotMatch(runtime,/fc-world-history-movement|Promoted|Relegated|Promosse|Retrocesse/);
+ assert.doesNotMatch(css,/fc-world-history-movement/);
+ const start=runtime.indexOf(' function render(){');
+ const end=runtime.indexOf('\n let competitionRequest=',start);
+ assert.ok(start>=0&&end>start,'extract History render function');
+ const source=runtime.slice(start,end);
+ function element(tag,className='',value=''){
+  const e={
+   tag,className,textContent:value,children:[],attributes:new Map(),listeners:new Map(),hidden:false,
+   states:new Map(),dataset:{},parent:null,
+   append(...nodes){for(const node of nodes){node.parent=this;this.children.push(node)}},
+   replaceChildren(...nodes){this.children=[...nodes];for(const node of nodes)node.parent=this},
+   setAttribute(k,v){this.attributes.set(k,String(v))},
+   getAttribute(k){return this.attributes.get(k)||null},
+   addEventListener(k,listener){this.listeners.set(k,listener)},
+  };
+  e.classList={toggle(k,on){e.states.set(k,on)}};
+  return e;
+ }
+ const archive=element('div'),status=element('p'),filterGroup=element('div');
+ const env={
+  active:()=>true,
+  locale:()=>({season:'Season',competition:'Competition',unstarted:'Unstarted',empty:'Empty',filtered:'Filtered',error:'Error'}),
+  loading:false,error:false,debugActive:()=>true,status,archive,filterGroup,expandedSeasons:new Map(),
+  seasons:{value:''},countries:{value:''},comps:{value:''},
+  clubCrests:new Map(),clubNames:new Map(),
+  payload:{
+   status:'available',
+   world:{seasonNumber:2},
+   seasons:[{
+    seasonNumber:1,
+    champions:[{competitionId:'IT-1',championClubId:'IT-1'},{competitionId:'IT-2',championClubId:'IT-17'}],
+    movements:[{countryId:'IT',promoted:['IT-17','IT-18','IT-19'],relegated:['IT-14','IT-15','IT-16']}]
+   }]
+  },
+  document:{documentElement:{lang:'en'},createElementNS:(_ns,tag)=>element(tag),createTextNode:text=>({textContent:text})},
+  make:element,compLabel:id=>id,competitionMark:id=>element('span','fc-world-history-logo',id),
+ };
+ const render=runInNewContext(source+'\nrender',env);
+ render();
+ assert.equal(archive.children.length,1);
+ const rows=archive.children[0].children[1].children;
+ assert.equal(rows.length,2,'only champion rows are rendered');
+ assert.equal(rows.some(row=>row.className.includes('movement')),false);
+});
+

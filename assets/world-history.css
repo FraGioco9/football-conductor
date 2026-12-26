@@ -52,6 +52,3 @@
 @media(max-width:800px){.fc-world-history-controls.nav01-filters{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:500px){.fc-world-history{--fc-world-history-row-height:108px;--fc-world-history-header-height:54px}.fc-world-history-controls.nav01-filters{grid-template-columns:minmax(0,1fr);padding:13px;gap:10px}.fc-world-history-row{grid-template-columns:minmax(0,1fr);gap:6px;padding:12px 16px}.fc-world-history-season-toggle{padding:14px 16px}.fc-world-history-skeleton-header{padding:14px 16px}}
 @media(prefers-reduced-motion:reduce){.fc-world-history-row,.fc-world-history-season-chevron{transition:none}}
-
-.fc-world-history-movement{height:auto;min-height:var(--fc-world-history-row-height)}
-.fc-world-history-movement .fc-world-history-club{flex-wrap:wrap;gap:4px 8px}
