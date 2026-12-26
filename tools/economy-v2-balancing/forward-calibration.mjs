@@ -369,7 +369,7 @@ const cheapest=open=>open.reduce((a,x)=>!a||x.annual<a.annual||x.annual===a.annu
 // the cheapest one, even in debt or beyond its income, until it has 11. These clubs
 // choose before the others in the market (see freeAgents), while cheap players are there; this
 // step only catches clubs still under 11 afterwards. Never an Academy player on credit.
-async function emergencyIntake(state,rosters,floor,seed,prizes,paid,fieldEleven,academyRoles,leavers){
+async function emergencyIntake(state,rosters,floor,seed,prizes,paid,fieldEleven,academyRoles,leavers,fundedSignings=false){
  const signings=[],academy=[],short=[];let spend=0n;
  for(const club of state.clubs)if(rosters.get(club.id).length<floor)short.push({club,roster:rosters.get(club.id),paid:paid.get(club.id)??0,
   wages:rosters.get(club.id).reduce((t,p)=>t+BigInt(p.contract.annual),penaltiesDue(club,state.season)),order:await C.uniform(seed,'transfer-order',[club.id,state.season],0)});
@@ -402,7 +402,7 @@ async function emergencyIntake(state,rosters,floor,seed,prizes,paid,fieldEleven,
    // an emergency: it refills anyway, with a price it has in cash.
    const expected=expectedPrizes(b.club);
    const sound=x=>b.club.debt===0n&&expected!==null&&b.wages+x.annual<=expected&&x.price<=unlocked(b.club);
-   const covered=options.filter(x=>x.price+x.annual<=spendable),all=covered.length?covered:options.filter(sound);
+   const covered=options.filter(x=>x.price+x.annual<=spendable),all=covered.length||fundedSignings?covered:options.filter(sound);
    // squadPlanning: the department at risk first, when an option serves it.
    const useful=risk.length?all.filter(x=>!x.p||DEPARTMENT_OF.get(x.p.primaryRole)===risk[0]):[],payable=useful.length?useful:all;
    if(!payable.length){b.why=b.club.debt>0n?'debt':expected!==null&&b.wages>expected?'wages':'cannotPay';continue;}
@@ -530,6 +530,13 @@ async function emergencyIntake(state,rosters,floor,seed,prizes,paid,fieldEleven,
 // prizes lost, less his wages, plus an Academy replacement when a place is empty. Formation
 // roles stay protected. At the roster minimum the sale must also pay for the own-tier Academy
 // replacement, as in replacementSales. Buyers follow the ordinary market rules.
+// fundedSignings (rule under test, off by default): every signing must also fit in the club's
+// free money, the coverage guard's currentSpendable: unlocked cash plus the guaranteed prize,
+// less the wages and penalties already due this season; nothing with a debt. Transfers, ordinary
+// free agents and paid Academy players already had this limit. It adds renewals, cover for a
+// formation role and the emergency intake, where expected prizes alone no longer count. The
+// earlier limits stay. Exempt: the free Academy introduction, the last resort under 11 players
+// and the Academy replacement in a forced sale, which the sale itself pays for.
 const ROLE_SLOTS=CFG.formation.reduce((m,x)=>m.set(x,(m.get(x)||0)+1),new Map());
 const TRANSFER_TERM=3;
 // First C1 preference (runtime.mjs preferredContractTerms) by age.
@@ -563,7 +570,7 @@ function expectedRetired(age){
  let alive=1;for(let k=1;k<=TRANSFER_TERM;k++)alive*=1-(age+k>40?1:HAZARD[age+k]??0);
  return 1-alive;
 }
-async function transferMarket(state,rosters,target,seed,prizes,{forcedSales=false,replacementSales=false,contractExits=false,fixedContracts=false,rosterFloor=0,payableRenewals=false,fieldEleven=false,academyRoles=false,squadPlanning=false,spreadReserves=false,earlySales=false,prudentWages=false}={}){
+async function transferMarket(state,rosters,target,seed,prizes,{forcedSales=false,replacementSales=false,contractExits=false,fixedContracts=false,rosterFloor=0,payableRenewals=false,fieldEleven=false,academyRoles=false,squadPlanning=false,spreadReserves=false,earlySales=false,prudentWages=false,fundedSignings=false}={}){
  const moves=[];let fees=0n;
  const q=new Map(state.players.map(p=>[p,suit(p)]));
  const best=(a,b)=>q.get(b)-q.get(a)||a.numericId-b.numericId;
@@ -596,7 +603,14 @@ async function transferMarket(state,rosters,target,seed,prizes,{forcedSales=fals
  // spreadReserves (part of the baseline since the same trial as squadPlanning): the cash
  // behind a contract of N seasons is spread over them, so only 1/N of it counts for this one. With several renewals the longest rules.
  // prudentWages: with more than rosterFloor players (`size`, the choice at hand included) only expected prizes count.
- const means=(b,term=1,size=b.roster.length)=>{if(prudentWages&&size>rosterFloor)return b.expected;const left=unlocked(b.club)-b.club.debt;return b.expected+(left>0n?left/BigInt(spreadReserves?term:1):0n);};
+ const income=(b,term,size)=>{if(prudentWages&&size>rosterFloor)return b.expected;const left=unlocked(b.club)-b.club.debt;return b.expected+(left>0n?left/BigInt(spreadReserves?term:1):0n);};
+ // fundedSignings: the wages the free money can carry, those already due included.
+ const funded=b=>b.club.debt>0n?0n:unlocked(b.club)-b.club.held+guaranteed(b.club.division,prizes);
+ const means=(b,term=1,size=b.roster.length)=>{
+  if(!fundedSignings)return income(b,term,size);
+  const most=funded(b);if(b.expected===null)return most;
+  const x=income(b,term,size);return x<most?x:most;
+ };
  // squadPlanning: players in their last season whose renewal the club could not pay at the next
  // opening, at today's suitability, a neutral salary factor and today's prizes and cash.
  const leaving=b=>{
@@ -640,7 +654,7 @@ async function transferMarket(state,rosters,target,seed,prizes,{forcedSales=fals
     b.wages-=due.get(pick).annual;due.delete(pick);b.roster.splice(b.roster.indexOf(pick),1);refresh(b);
     pick.sportingClub=pick.owner=pick.contract=null;lapsed++;
    }
-   if(payableRenewals&&b.expected!==null&&b.wages>means(b,Math.max(1,...[...due.values()].map(x=>x.term)))){
+   if(payableRenewals&&(b.expected!==null||fundedSignings)&&b.wages>means(b,Math.max(1,...[...due.values()].map(x=>x.term)))){
     const worth=p=>Number(due.get(p).annual)-lossOf(b,p)/TRANSFER_TERM;
     // Season money with these renewals signed; without any, all the cash counts.
     const limit=(...more)=>means(b,Math.max(1,...[...due].filter(([p])=>!out.includes(p)).map(([,x])=>x.term),...more),b.roster.length-out.filter(p=>b.roster.includes(p)).length+more.length);
@@ -652,6 +666,7 @@ async function transferMarket(state,rosters,target,seed,prizes,{forcedSales=fals
     }
     refresh(b);
    }
+   if(fundedSignings&&due.size&&b.wages>funded(b))throw Error('renewal beyond the free money');
    for(const [p,x] of due){p.contract=signed(x.annual,x.term,state.season);renewals++;}
    b.leaving=null;
    b.initial=clubCoverage(b.club,b.club.division,b.wages,prizes).currentSpendable;
@@ -912,12 +927,13 @@ function newPlayerFromCanonical(raw,club,numericId,tier){
 // rules; also turns fieldEleven, academyRoles, squadPlanning, spreadReserves and prudentWages off),
 // fixedContracts:false with replacementSales:false (the baseline before the contract
 // rules; also turns contract exits and the eight later rules off), parachute:true (rule
-// under test, see parachutes), earlySales:true (rule under test, see transferMarket),
+// under test, see parachutes), earlySales:true and fundedSignings:true (rules under test, see transferMarket),
 // transfers:false (static market, which turns all of these off) and prizes:'C1-split'
 // (former C1-shaped split of the same pools; static market, because transfer prices are
 // measured on curves 'B' and 'B-overlap' only, see PRIZES_OVERLAP).
-export async function runForward(state0,seasons,{onSeason,allowUpgrades=true,prudentUpgrades=false,prizes='B-overlap',transfers=prizes in SLOPES,forcedSales=transfers,replacementSales=forcedSales,fixedContracts=transfers,contractExits=forcedSales&&fixedContracts,rosterFloor=fixedContracts?18:0,currentPrizes=fixedContracts,parachute=false,payableRenewals=fixedContracts,fieldEleven=rosterFloor>0,academyRoles=payableRenewals,squadPlanning=academyRoles,spreadReserves=payableRenewals,earlySales=false,prudentWages=payableRenewals&&rosterFloor>0}={}){
+export async function runForward(state0,seasons,{onSeason,allowUpgrades=true,prudentUpgrades=false,prizes='B-overlap',transfers=prizes in SLOPES,forcedSales=transfers,replacementSales=forcedSales,fixedContracts=transfers,contractExits=forcedSales&&fixedContracts,rosterFloor=fixedContracts?18:0,currentPrizes=fixedContracts,parachute=false,payableRenewals=fixedContracts,fieldEleven=rosterFloor>0,academyRoles=payableRenewals,squadPlanning=academyRoles,spreadReserves=payableRenewals,earlySales=false,prudentWages=payableRenewals&&rosterFloor>0,fundedSignings=false}={}){
  if(prudentWages&&!(payableRenewals&&rosterFloor))throw Error('prudent wages need payable renewals and the roster floor');
+ if(fundedSignings&&!payableRenewals)throw Error('funded signings need payable renewals');
  if(earlySales&&!(payableRenewals&&replacementSales))throw Error('early sales need payable renewals and replacement sales');
  if(squadPlanning&&!academyRoles)throw Error('squad planning needs the Academy department choice');
  if(spreadReserves&&!payableRenewals)throw Error('spread reserves need payable renewals');
@@ -953,7 +969,7 @@ export async function runForward(state0,seasons,{onSeason,allowUpgrades=true,pru
   state.players=survivors;
   // 3) R4 academy intake per club
   const rosters=new Map();for(const p of state.players){if(p.sportingClub===null)continue;if(!rosters.has(p.sportingClub))rosters.set(p.sportingClub,[]);rosters.get(p.sportingClub).push(p);}
-  const market=transfers?await transferMarket(state,rosters,target,seed,prizes,{forcedSales,replacementSales,contractExits,fixedContracts,rosterFloor,payableRenewals,fieldEleven,academyRoles,squadPlanning,spreadReserves,earlySales,prudentWages}):null;
+  const market=transfers?await transferMarket(state,rosters,target,seed,prizes,{forcedSales,replacementSales,contractExits,fixedContracts,rosterFloor,payableRenewals,fieldEleven,academyRoles,squadPlanning,spreadReserves,earlySales,prudentWages,fundedSignings}):null;
   let intake=market?.replacing.length??0,upgrades=0,academySpend=(market?.replacing??[]).reduce((t,p)=>t+BigInt(ECON.academyCosts[p.originTier-1]),0n);
   const paid=new Map();
   for(const club of state.clubs){
@@ -964,7 +980,7 @@ export async function runForward(state0,seasons,{onSeason,allowUpgrades=true,pru
    rosters.set(club.id,roster);
    intake+=added.length;
   }
-  const emergency=rosterFloor?await emergencyIntake(state,rosters,rosterFloor,seed,prizes,paid,fieldEleven,academyRoles,market.leavers):null;
+  const emergency=rosterFloor?await emergencyIntake(state,rosters,rosterFloor,seed,prizes,paid,fieldEleven,academyRoles,market.leavers,fundedSignings):null;
   if(emergency){intake+=emergency.academy.length;academySpend+=emergency.spend;market.signings.push(...emergency.signings);}
   // 4) wages: the signed salary with fixedContracts; otherwise the former baseline's yearly
   // recompute (R2 growth feeds salary; renewal ratchets upward)
