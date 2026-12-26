@@ -145,18 +145,6 @@ The site opens at `http://localhost:2000` and the app at `http://app.localhost:2
 - The launcher never migrates, deploys or copies a database.
 - Sign in separately on localhost and on Preview: cookies are not shared.
 
-## Local test-state admin permissions
-
-For isolated local Miniflare test/rehearsal state only (never Cloudflare Preview D1):
-
-```bash
-node tools/dev-auth-admin.mjs status <email>
-node tools/dev-auth-admin.mjs grant <email>
-node tools/dev-auth-admin.mjs revoke <email>
-```
-
-This wrapper applies changes immediately (`--apply`) via `backend/tools/admin-permissions.mts` against local Miniflare state only; for dry-run inspection or finance grants (`economy-grant`/`economy-revoke`), see [Access and administration](access-and-admin.md).
-
 ## Troubleshooting
 
 - **401 from `/api/player/permissions` before signing in** is expected.
