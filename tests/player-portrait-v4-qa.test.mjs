@@ -35,11 +35,11 @@ test('calibrated final derivative returns PASS, transparent alpha bounds',()=>{
  assert.equal(r.metrics.fullyTransparentPixels>0,true);
 });
 
-test('top margin: 9–22 PASS; 0–8 and 23–33 NOTE; >33 FAIL',()=>{
+test('only top margins of 9–22 px pass, including both endpoints',()=>{
  for(const top of [9,14,21,22])assert.equal(raw({top}).status,'PASS');
  for(const top of [0,4,8,23,30,33]){
   const r=raw({top});
-  assert.equal(r.status,'PASS_WITH_NOTE','top='+top);
+  assert.equal(r.status,'FAIL','top='+top);
   assert.ok(codes(r).includes('top_margin_outside_target'));
  }
  for(const top of [34,45,60]){
@@ -54,9 +54,13 @@ test('side clearance, severe miscentering, dimensions and visible side cutoffs f
  const low=raw({left:20,right:747});
  assert.equal(low.status,'FAIL');
  assert.ok(codes(low).includes('insufficient_side_clearance'));
- const note=raw({left:42,right:725});
- assert.equal(note.status,'PASS_WITH_NOTE');
- assert.ok(codes(note).includes('side_clearance_below_target'));
+ assert.equal(raw({left:48,right:719}).status,'PASS');
+ for(const bounds of [{left:47,right:719},{left:48,right:720},{left:42,right:725}]){
+  const narrow=raw(bounds);
+  assert.equal(narrow.status,'FAIL');
+  assert.ok(codes(narrow).includes('side_clearance_below_target'));
+ }
+ assert.equal(raw({left:66,right:661}).status,'PASS_WITH_NOTE','moderate centring drift stays advisory');
  const uncentered=raw({left:60,right:600});
  assert.equal(uncentered.status,'FAIL');
  assert.ok(codes(uncentered).includes('subject_off_center'));

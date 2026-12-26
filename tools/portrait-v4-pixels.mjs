@@ -4,7 +4,7 @@
  */
 import {PORTRAIT_IMAGE_SIZE,PORTRAIT_IMAGE_SIZE_TEXT,PORTRAIT_FRAME as FRAME} from '../backend/src/player-portrait-image-size.mjs';
 
-export const V4_QA_VERSION='portrait-qa-v4-v2';
+export const V4_QA_VERSION='portrait-qa-v4-v3';
 export const V4_DERIVATIVE_SIZE=PORTRAIT_IMAGE_SIZE;
 export const V4_ALPHA_THRESHOLD=64;
 export const V4_MIN_FOREGROUND_ROW_PIXELS=FRAME.minRowPixels;
@@ -151,8 +151,8 @@ export function inspectV4Rgba({width,height,pixels}){
    findings.push(finding('top_margin_exceeds_tolerance','FAIL','PIXEL_REPAIR',
     'Significant top margin exceeds '+FRAME.topMax+' px; adjust placement and recheck hair.'));
   else if(topMargin<FRAME.topTargetMin||topMargin>FRAME.topTargetMax)
-   findings.push(finding('top_margin_outside_target','NOTE','VISUAL_REVIEW',
-    'Target '+FRAME.topTargetMin+'-'+FRAME.topTargetMax+' px; inspect all hair before allowing margins outside that range.'));
+   findings.push(finding('top_margin_outside_target','FAIL','PIXEL_REPAIR',
+    'Top margin must be '+FRAME.topTargetMin+'-'+FRAME.topTargetMax+' px.'));
  }
  if(box){
   if(sideLeft===0||sideRight===0)
@@ -162,8 +162,8 @@ export function inspectV4Rgba({width,height,pixels}){
    findings.push(finding('insufficient_side_clearance','FAIL','PIXEL_REPAIR',
     'Less than '+FRAME.sideMin+' px side space; inspect and recenter without removing anatomy.'));
   else if(sideLeft<FRAME.sideTarget||sideRight<FRAME.sideTarget)
-   findings.push(finding('side_clearance_below_target','NOTE','VISUAL_REVIEW',
-    'Prefer at least '+FRAME.sideTarget+' px on each side.'));
+   findings.push(finding('side_clearance_below_target','FAIL','PIXEL_REPAIR',
+    'At least '+FRAME.sideTarget+' px are required on each side.'));
   if(Math.abs(centerOffset)>FRAME.centerMax)
    findings.push(finding('subject_off_center','FAIL','PIXEL_REPAIR',
     'Bounding-box horizontal center deviates more than '+FRAME.centerMax+' px.'));

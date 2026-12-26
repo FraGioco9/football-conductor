@@ -31,7 +31,6 @@ const rows = {
   checkEdges: ['Contorni', 'Edges', 'Konturen', 'Contours', 'Contornos'],
   checkLeft: ['Mano e pantaloncini a sinistra', 'Hand and shorts on the left', 'Hand und Hose links', 'Main et short à gauche', 'Mano y pantalón a la izquierda'],
   checkRight: ['Mano e pantaloncini a destra', 'Hand and shorts on the right', 'Hand und Hose rechts', 'Main et short à droite', 'Mano y pantalón a la derecha'],
-  gap: ['Spazio visibile', 'Visible gap', 'Abstand sichtbar', 'Espace visible', 'Espacio visible'],
   contact: ['Possibile contatto', 'Possible contact', 'Möglicher Kontakt', 'Contact possible', 'Posible contacto'],
   uncertain: ['Incerto', 'Unclear', 'Unklar', 'Incertain', 'Incierto'],
   approve: ['Approva', 'Approve', 'Genehmigen', 'Approuver', 'Aprobar'],

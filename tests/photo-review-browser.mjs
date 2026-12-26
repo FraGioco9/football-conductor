@@ -42,11 +42,17 @@ export async function mockPhotoApi(page,review,{status=200,code='unauthorized'}=
  return api;
 }
 /** The original as the photo service sends it: an 864x1152 transparent WebP of a centred figure. */
-const sampleWebp=page=>page.evaluate(()=>{
+const sampleWebp=(page,{top=15,side=100,hands=false}={})=>page.evaluate(({top,side,hands})=>{
  const canvas=document.createElement('canvas');canvas.width=864;canvas.height=1152;const c=canvas.getContext('2d');c.scale(1.125,1.125);
- c.fillStyle='#96705a';c.beginPath();c.ellipse(384,225,120,200,0,0,7);c.fill();c.fillStyle='#eee';c.fillRect(100,420,568,604);
+ c.fillStyle='#96705a';c.beginPath();c.ellipse(384,225,120,225-top,0,0,7);c.fill();
+ c.fillStyle='#eee';c.fillRect(side,420,768-2*side,hands?90:604);
+ if(hands){
+  c.fillRect(204,510,360,260);
+  c.fillStyle='#333';c.fillRect(204,770,360,254);
+  c.fillStyle='#96705a';c.fillRect(140,510,48,380);c.fillRect(580,510,48,380);
+ }
  return canvas.toDataURL('image/webp',1).split(',')[1];
-});
+},{top,side,hands});
 const queue=(...photos)=>({requests:[],failed:[],photos});
 const sample=(webp,changes={})=>({playerId:7,name:'Marco Rossi',receivedAt:'2026-12-23T22:14:00.000Z',
  width:864,height:1152,bytes:1000,sha256:'a'.repeat(64),current:true,traits:['Planned height and build.','Planned face.'],webp,...changes});
@@ -72,6 +78,18 @@ async function checkPage(browser,origin){
  const {context,page,api}=await open(queue());
  await photoReady(page);
  assert.equal(await page.locator('[data-photo="approve"]').isDisabled(),true);assert.equal(await visible(page,'refresh'),true);
+ for(const [id,settings] of [['1',{top:6}],['2',{top:25}],['3',{side:44}]]){
+  api.review=answer(await sampleWebp(page,settings),{sha256:id.repeat(64)});
+  await page.click('[data-photo="refresh"]');await photoReady(page);
+  assert.equal(await page.locator('[data-photo="checks"] [data-level="fail"] span').textContent(),'Margins');
+  assert.equal(await page.locator('[data-photo="approve"]').isDisabled(),true);
+ }
+ assert.equal(api.approved.length,0);assert.equal(api.posts.length,0);
+ api.review=answer(await sampleWebp(page,{hands:true}),{sha256:'4'.repeat(64)});
+ await page.click('[data-photo="refresh"]');await photoReady(page);
+ const handLabels=()=>page.locator('[data-photo="checks"] li:nth-last-child(-n+2) strong').allTextContents();
+ assert.deepEqual(await handLabels(),['Good','Good']);
+ assert.equal(await page.locator('[data-photo="approve"]').isEnabled(),true);
  const webp=await sampleWebp(page);
  api.review=answer(webp);await page.click('[data-photo="refresh"]');await photoReady(page);
  assert.equal(await text(page,'name'),'Marco Rossi #7');

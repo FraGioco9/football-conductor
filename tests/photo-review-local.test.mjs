@@ -71,7 +71,7 @@ test('Every language has every text',()=>{
 });
 
 /** A centred person cut out on a transparent background, with soft edges. */
-function person({top=60,background=0,shift=0}={}){
+function person({top=14,background=0,shift=0}={}){
  const rgba=new Uint8Array(SIZE.width*SIZE.height*4);
  for(let y=0;y<SIZE.height;y++)for(let x=0;x<SIZE.width;x++){
   const half=y<top?-1:y<420?130:300,edge=half-Math.abs(x+.5-SIZE.width/2-shift),i=(y*SIZE.width+x)*4;
@@ -87,7 +87,9 @@ test('Automatic checks flag the wrong player, shape and missing transparency',()
  assert.equal(levels({current:false}).checkPlayer,'fail');
  assert.equal(levels({width:1000,height:1000}).checkRatio,'fail');
  assert.equal(levels({},person({background:255})).checkTransparency,'fail');
- assert.notEqual(levels({},person({top:0})).checkMargins,'pass');
+ assert.equal(good.checkMargins,'pass');
+ for(const top of [0,8,23,33,60])assert.equal(levels({},person({top})).checkMargins,'fail');
+ for(const shift of [-37,37])assert.equal(levels({},person({shift})).checkMargins,'fail');
  assert.notEqual(levels({},person({shift:120})).checkCentre,'pass');
 });
 
