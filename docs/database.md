@@ -30,4 +30,10 @@ The world is stored in Cloudflare D1 (SQLite). D1 is the source of truth for the
 - Database triggers prevent changes to historical records.
 - All database access is in the backend; pages use the API.
 
+## Local integrity and migration verification
+
+- `backend/migrations/` (game database) and `backend/support-migrations/` (separate support database) must never be mixed.
+- Run `node backend/tools/db-integrity-check.mjs` (or `node tools/backend-check.mjs --integrity`) to verify the full migration chain, empty/populated upgrades, `PRAGMA foreign_key_check`, `PRAGMA integrity_check`, cross-DB separation, and structural/ledger/contract invariants on disposable local SQLite databases under `os.tmpdir()`.
+- Local SQLite checks complement — and do not replace — Miniflare/Worker D1 runtime tests (`node tools/ci-general.mjs runtime`) or GitHub Actions certification.
+
 What a world reset deletes and keeps is described in [Calendar and world](calendar-and-world.md).
