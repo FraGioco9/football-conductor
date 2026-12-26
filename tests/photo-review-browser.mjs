@@ -75,7 +75,10 @@ async function checkPage(browser,origin){
  const webp=await sampleWebp(page);
  api.review=answer(webp);await page.click('[data-photo="refresh"]');await photoReady(page);
  assert.equal(await text(page,'name'),'Marco Rossi #7');
- assert.equal(await page.locator('[data-photo="checks"] li').count(),6);
+ assert.equal(await page.locator('[data-photo="checks"] li').count(),8);
+ assert.deepEqual(await page.locator('[data-photo="checks"] [data-level="note"] strong').allTextContents().then(labels=>labels.slice(-2)),['Unclear','Unclear']);
+ assert.equal(await page.locator('[data-photo="approve"]').isEnabled(),true);
+ assert.equal(api.posts.length,0);
  assert.equal(await page.locator('[data-photo="checks"] [data-level="fail"]').count(),0,await text(page,'checks'));
  assert.equal(await page.locator('[data-photo="traits"] li').count(),2);
  assert.equal(await page.evaluate(()=>document.querySelector('[data-photo="canvas"]').getContext('2d').getImageData(384,240,1,1).data[3]),255);

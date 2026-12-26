@@ -90,3 +90,47 @@ test('Automatic checks flag the wrong player, shape and missing transparency',()
  assert.notEqual(levels({},person({top:0})).checkMargins,'pass');
  assert.notEqual(levels({},person({shift:120})).checkCentre,'pass');
 });
+
+// A charcoal centre with a thumb, an inter-finger hole and an outer finger on each side.
+function hands({left=8,right=8,alpha=0,rows=110,cloth=51,touchRows=0}={}){
+ const pixels=new Uint8Array(SIZE.width*SIZE.height*4);
+ for(let y=790;y<790+rows;y++){
+  for(let x=112;x<656;x++){
+   const distance=Math.abs(x+.5-SIZE.width/2)-180;
+   const gap=x<384?(y<790+touchRows?0:left):right;
+   const i=(y*SIZE.width+x)*4;
+   if(distance<Math.min(0,gap))pixels.set([cloth,cloth,cloth,255],i);
+   else if(distance<gap)pixels[i+3]=alpha;
+   else if(distance<gap+12||distance>=gap+24&&distance<gap+54)
+    pixels.set(x<384?[92,55,42,255]:[210,166,135,255],i);
+  }
+ }
+ return pixels;
+}
+const handChecks=pixels=>reviewChecks(photo,pixels).filter(check=>check.key==='checkLeft'||check.key==='checkRight');
+const details=options=>handChecks(hands(options)).map(check=>check.detail);
+
+test('Hand clearance follows each inner finger, preserves pixels and never vetoes approval',()=>{
+ const pixels=hands({left:0}),before=pixels.slice();
+ assert.deepEqual(handChecks(pixels),[
+  {key:'checkLeft',level:'note',detail:'contact'},
+  {key:'checkRight',level:'pass',detail:'gap'}
+ ]);
+ assert.deepEqual(pixels,before);
+ assert.deepEqual(details({}),['gap','gap']);
+ assert.deepEqual(details({right:0}),['gap','contact']);
+ assert.deepEqual(details({left:-7,right:-5}),['contact','contact']);
+ assert.deepEqual(details({touchRows:8,right:0}),['contact','contact']);
+});
+
+test('Weak evidence, tiny gaps and transient contact stay inconclusive',()=>{
+ assert.deepEqual(details({left:2,right:3}),['uncertain','gap']);
+ assert.deepEqual(details({alpha:100}),['uncertain','uncertain']);
+ assert.deepEqual(details({touchRows:4}),['uncertain','gap']);
+ assert.deepEqual(details({left:0,rows:18}),['uncertain','uncertain']);
+ assert.deepEqual(details({cloth:240}),['uncertain','uncertain']);
+ const opaque=hands({left:0});
+ for(let i=3;i<opaque.length;i+=4)opaque[i]=255;
+ assert.deepEqual(handChecks(opaque).map(check=>check.detail),['uncertain','uncertain']);
+ assert.deepEqual(handChecks(person()).map(check=>check.level),['note','note']);
+});
