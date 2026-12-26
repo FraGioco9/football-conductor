@@ -145,6 +145,7 @@ The site opens at `http://localhost:2000` and the app at `http://app.localhost:2
 - The launcher never migrates, deploys or copies a database.
 - Sign in separately on localhost, on a LAN IP, and on Preview: cookies are host-only and never shared across hosts.
 - In `--lan` mode, only the explicitly selected RFC1918 interface assigned to this PC is accepted (`PLAYER_LAN_ORIGIN=http://<IP>:2000`, `PLAYER_MODE=local` only), while `/api/dev/operator`, `/api/dev/inbox`, and local DEV tools (`/dev/kit-editor`, `/dev/photo-review`, `/dev/match-engine`) remain loopback-only.
+- LAN pages use plain HTTP, so browsers hide secure-context APIs. `assets/theme.js` supplies `crypto.randomUUID` there for every page; clipboard buttons fall back to their manual-copy message.
 
 ## Troubleshooting
 
