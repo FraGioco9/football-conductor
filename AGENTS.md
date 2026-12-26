@@ -221,7 +221,7 @@ npm --prefix match-engine ci && node tools/ci-general.mjs engine  # match engine
 node tools/generate-app-pages.mjs --check      # generated pages consistency
 ```
 
-Prefer targeted tests and compact outputs while iterating (`node tools/backend-check.mjs`, `node tools/ci-discovery.mjs --summary`, `node tools/compact-check.mjs -- <cmd>`, `--test-reporter=dot`, `node backend/tools/run-contracts.mjs general-backend`); always preserve original exit codes, `PASS`/`FAIL`/`PENDING`/`UNKNOWN` status, separate failure cause classification, and full-log recovery. Never treat truncated output, zero-executed tests, or `LOCAL FULL` as a substitute for GitHub Actions `FULL` certification, never weaken assertions/tests to get `PASS`, and stop after the 3rd identical failure without progress (see `fc-github-workflow`).
+Prefer targeted tests and compact outputs while iterating (`node tools/backend-check.mjs`, `node tools/ci-discovery.mjs --summary`, `node tools/compact-check.mjs -- <cmd>`, `--test-reporter=dot`, `node backend/tools/run-contracts.mjs general-backend`); always preserve original exit codes, `PASS`/`FAIL`/`PENDING`/`UNKNOWN` status, separate failure cause classification, and full-log recovery. Never treat truncated output as `PASS`, never treat zero-executed tests or `LOCAL FULL` as a substitute for GitHub Actions `FULL` certification, never weaken assertions/tests to get `PASS`, and stop after the 3rd identical failure without progress (see `fc-github-workflow`).
 
 ### Constrained files and CI traps
 

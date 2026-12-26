@@ -1,7 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {readFileSync} from 'node:fs';
-import {resolve,dirname} from 'node:path';
+import {mkdtempSync,readFileSync,rmSync,writeFileSync} from 'node:fs';
+import {spawnSync} from 'node:child_process';
+import {tmpdir} from 'node:os';
+import {resolve,dirname,join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {
  ADMIN_ROUTE_METHODS,
@@ -17,6 +19,7 @@ import {
 } from '../src/footballer-public-projection.ts';
 
 const SRC_DIR=resolve(dirname(fileURLToPath(import.meta.url)),'..','src');
+const BACKEND_DIR=resolve(dirname(fileURLToPath(import.meta.url)),'..');
 
 // Exact router-delegation prefixes (not standalone endpoints)
 const ROUTER_PREFIX_GUARDS=new Set(['/api/account','/api/admin']);
@@ -85,6 +88,20 @@ test('negative fixture (Scenario 3): detects an unregistered route added to a Wo
  const audit=auditRouteInventoryAlignment({'backend/src/index.ts':fakeHandler});
  assert.equal(audit.ok,false);
  assert.deepEqual(audit.unregistered,[{file:'backend/src/index.ts',route:'/api/unregistered-secret-endpoint'}]);
+});
+
+test('negative fixture (Scenario 2): real backend TypeScript compiler rejects type mismatch with TS2322',()=>{
+ const dir=mkdtempSync(join(tmpdir(),'fc-backend-tsc-'));
+ try{
+  writeFileSync(join(dir,'tsconfig.json'),JSON.stringify({compilerOptions:{strict:true,noEmit:true,target:'ES2022',module:'NodeNext',moduleResolution:'NodeNext'}},null,2));
+  writeFileSync(join(dir,'broken.ts'),'export const bad: number = "not-a-number";\n');
+  const tscBin=join(BACKEND_DIR,'node_modules','typescript','bin','tsc');
+  const res=spawnSync(process.execPath,[tscBin,'--noEmit','-p',join(dir,'tsconfig.json')],{cwd:dir,encoding:'utf8'});
+  assert.notEqual(res.status,0);
+  assert.match((res.stdout||'')+(res.stderr||''),/TS2322/);
+ }finally{
+  rmSync(dir,{recursive:true,force:true});
+ }
 });
 
 test('public footballer projection strictly excludes private internal fields',()=>{

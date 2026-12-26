@@ -143,7 +143,7 @@ export function redactSecrets(text){
  return String(text||'')
   .replace(/(Authorization\s*:\s*Bearer\s+)[^\s'"]+/gi,'$1[REDACTED]')
   .replace(/((?:CLOUDFLARE_API_TOKEN|GH_TOKEN|GITHUB_TOKEN|API_KEY|SECRET|PASSWORD|COOKIE)\s*[=:]\s*)[^\s'",;]+/gi,'$1[REDACTED]')
-  .replace(/(fc_player_local=|__Host-fc_player=|fa_admin_local=)[^\s'",;]+/gi,'$1[REDACTED]');
+  .replace(/((?:__Host-)?fc_player(?:_local)?=|session_token=)[^\s'",;]+/gi,'$1[REDACTED]');
 }
 
 export function assertLocalIsolation({env=process.env,wranglerTomlPath=join(BACKEND_DIR,'wrangler.toml'),argv=[]}={}){

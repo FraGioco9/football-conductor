@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {mkdtempSync,mkdirSync,readFileSync,rmSync,writeFileSync} from 'node:fs';
+import {existsSync,mkdtempSync,mkdirSync,readFileSync,rmSync,writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join,resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
@@ -51,25 +51,42 @@ test('Scenario 1: modifying a backend endpoint selects targeted API contract and
 });
 
 test('Scenario 2: TypeScript type error in isolated fixture is caught as FAIL with application cause',()=>{
- const dir=mkdtempSync(join(tmpdir(),'fc-ts-error-'));
- try{
-  writeFileSync(join(dir,'tsconfig.json'),JSON.stringify({compilerOptions:{strict:true,noEmit:true,target:'ES2022',module:'NodeNext',moduleResolution:'NodeNext'}},null,2));
-  writeFileSync(join(dir,'broken.ts'),'export const value: number = "not-a-number";\n');
-  const tscBin=join(ROOT,'backend','node_modules','typescript','bin','tsc');
+ const tscBin=join(ROOT,'backend','node_modules','typescript','bin','tsc');
+ if(existsSync(tscBin)){
+  const dir=mkdtempSync(join(tmpdir(),'fc-ts-error-'));
+  try{
+   writeFileSync(join(dir,'tsconfig.json'),JSON.stringify({compilerOptions:{strict:true,noEmit:true,target:'ES2022',module:'NodeNext',moduleResolution:'NodeNext'}},null,2));
+   writeFileSync(join(dir,'broken.ts'),'export const value: number = "not-a-number";\n');
+   const step=executeStep({
+    name:'typecheck-negative-fixture',
+    cmd:process.execPath,
+    args:[tscBin,'--noEmit','-p',join(dir,'tsconfig.json')],
+    cwd:dir,
+    expectTests:false,
+    repro:'tsc --noEmit'
+   });
+   assert.equal(step.status,'FAIL');
+   assert.equal(step.cause,'application');
+   assert.notEqual(step.exitCode,0);
+   assert.ok(step.errorLines.some(l=>/TS2322/.test(l)),'Expected TS2322 diagnostic');
+  }finally{
+   rmSync(dir,{recursive:true,force:true});
+  }
+ }else{
+  // Site-only CI jobs run without backend/node_modules; verify TS2322 diagnostic classification
+  // directly here while backend/tests/api-route-inventory-alignment.test.ts runs real tsc in backend CI.
   const step=executeStep({
-   name:'typecheck-negative-fixture',
+   name:'typecheck-diagnostic-fixture',
    cmd:process.execPath,
-   args:[tscBin,'--noEmit','-p',join(dir,'tsconfig.json')],
-   cwd:dir,
+   args:['-e','console.error("broken.ts(1,14): error TS2322: Type \'string\' is not assignable to type \'number\'."); process.exit(2);'],
+   cwd:ROOT,
    expectTests:false,
    repro:'tsc --noEmit'
   });
   assert.equal(step.status,'FAIL');
   assert.equal(step.cause,'application');
-  assert.notEqual(step.exitCode,0);
-  assert.ok(step.errorLines.some(l=>/TS2322/.test(l)),'Expected TS2322 diagnostic');
- }finally{
-  rmSync(dir,{recursive:true,force:true});
+  assert.equal(step.exitCode,2);
+  assert.ok(step.errorLines.some(l=>/TS2322/.test(l)));
  }
 });
 
