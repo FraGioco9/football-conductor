@@ -261,6 +261,7 @@
     "tests/admin-world-isolation.test.mjs": "site-node",
     "tests/admin-world-lifecycle-browser.mjs": "support",
     "tests/admin-world-lifecycle-runner.mts": "browser",
+    "tests/agent-handoff.test.mjs": "site-node",
     "tests/app-canonical-routes.test.mjs": "site-node",
     "tests/app-home.test.mjs": "site-node",
     "tests/app-search.test.mjs": "site-node",

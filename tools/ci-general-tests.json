@@ -22,6 +22,7 @@
     "tests/admin-public-preview.test.mjs",
     "tests/admin-settings.test.mjs",
     "tests/admin-world-isolation.test.mjs",
+    "tests/agent-handoff.test.mjs",
     "tests/app-canonical-routes.test.mjs",
     "tests/app-home.test.mjs",
     "tests/app-search.test.mjs",
