@@ -23,7 +23,7 @@ description: Develop and maintain Cloudflare Worker HTTP handlers, Player and Ad
 - Persistence layer: `backend/src/world-repository.ts`
 
 ## Procedure
-1. **Locate handlers and contracts:** inspect `backend/src/index.ts`, `backend/src/http-player.ts`, `backend/src/http-admin.ts`, and existing tests under `backend/tests/` before editing.
+1. **Locate handlers progressively:** search `backend/src/api-route-inventory.mjs` and grep for the target route/symbol (`rg`/`git grep` under `backend/src/` and `backend/tests/`) instead of reading `index.ts`, `http-player.ts`, and `http-admin.ts` in full.
 2. **Preserve API compatibility and boundaries:**
    - Keep existing public API shapes, persistent IDs, and error conventions intact unless a change is explicitly approved.
    - Enforce Player, Club role, and Admin permissions explicitly; never expose private fields (such as player aptitude, generation seed, or retirement age) outside `backend/src/footballer-public-projection.ts`.
@@ -35,9 +35,10 @@ description: Develop and maintain Cloudflare Worker HTTP handlers, Player and Ad
 ## Verification & commands
 ```bash
 npm --prefix backend run typecheck
-npm --prefix backend run test:contracts
+node backend/tools/run-contracts.mjs general-backend   # fast contracts while iterating
+npm --prefix backend run test:contracts                # full contracts before finalizing
 node tools/ci-general.mjs runtime
-node tools/ci-discovery.mjs
+node tools/ci-discovery.mjs --summary
 ```
 
 ## Done criteria

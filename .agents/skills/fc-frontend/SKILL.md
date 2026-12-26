@@ -20,18 +20,19 @@ description: Build and maintain Football Conductor static HTML page templates, N
 - Core CSS & JS: `assets/app.css`, `assets/landing.css`, `assets/app.js`, `assets/landing.js`, `assets/competition-page.js`, `assets/club-page.js`, `assets/routes-registry.js`
 
 ## Procedure
-1. **Never hand-edit generated HTML or manifests:** always edit the template, generator, or shared JS/CSS source and regenerate with the Node.js generators.
+1. **Search sources, never hand-edit generated HTML or manifests:** scope initial searches to `templates/`, `assets/`, `tools/generate-*.mjs`, and `tools/render-*.mjs` (skip generated `clubs/`, `competitions/`, `*/index.html`, and manifests unless directly debugging output). Always regenerate with the Node.js generators.
 2. **Reuse existing UI patterns and design tokens:** match the competition and club detail pages as the visual style model (dropdowns, tooltips, skeletons, buttons, spacing, dark/light CSS variables). Avoid copy-pasting logic (keep utilities DRY).
 3. **Keep all 5 languages complete:** whenever adding or changing `data-app-i18n` keys, update all 5 inline translation maps (`EN` default, `DE`, `ES`, `FR`, `IT`).
 4. **Maintain loading, navigation, and accessibility:** preserve skeleton states, keyboard navigation, semantic landmarks, and dark/light contrast across themes.
-5. **Check generation consistency and frontend contracts:** always run `--check` and site contract tests after regenerating.
+5. **Check generation consistency and frontend contracts:** run `--check` and targeted site tests while iterating, then full site checks before finalizing.
 
 ## Verification & commands
 ```bash
 node tools/generate-app-pages.mjs --check
-node tools/diagnose-generated-drift.mjs
+node --test --test-reporter=dot tests/<affected-test>.test.mjs
 node tools/ci-general.mjs site
 ```
+*(Run `node tools/diagnose-generated-drift.mjs` only if `generate-app-pages.mjs --check` fails.)*
 
 ## Done criteria
 - `node tools/generate-app-pages.mjs --check` passes with zero drift.

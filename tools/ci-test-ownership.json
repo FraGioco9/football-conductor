@@ -354,6 +354,7 @@
     "tests/competition-source-layout.test.mjs": "site-node",
     "tests/competition-stats-provider.test.mjs": "site-node",
     "tests/competition-stats-view.test.mjs": "site-node",
+    "tests/context-optimization.test.mjs": "site-node",
     "tests/control-focus-browser.mjs": "browser",
     "tests/dev-admin-api-proxy.test.mjs": "site-node",
     "tests/dev-env-01-browser.mjs": "manual",

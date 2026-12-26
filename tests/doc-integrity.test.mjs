@@ -47,15 +47,19 @@ function parseSkillFrontmatter(text){
  const match=text.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n([\s\S]*)$/);
  if(!match)return null;
  const fields={};
+ const rawFields={};
  for(const line of match[1].split(/\r?\n/)){
   if(!line.trim())continue;
   const idx=line.indexOf(':');
   if(idx<=0)return null;
   const key=line.slice(0,idx).trim();
-  const value=line.slice(idx+1).trim().replace(/^["']|["']$/g,'');
-  fields[key]=value;
+  const raw=line.slice(idx+1).trim();
+  rawFields[key]=raw;
+  const isQuoted=(raw.startsWith('"')&&raw.endsWith('"'))||(raw.startsWith("'")&&raw.endsWith("'"));
+  if(!isQuoted&&/\s#/.test(raw))return null;
+  fields[key]=isQuoted?raw.slice(1,-1):raw;
  }
- return {fields,body:match[2]};
+ return {fields,rawFields,body:match[2]};
 }
 
 test('all internal relative markdown links in instructions and docs resolve to existing targets',()=>{
