@@ -232,7 +232,8 @@ test("PUBLIC-03: same-origin Worker serves native login, world and public assets
  assert.match(builder,/workers_dev:false,preview_urls:false/);
  assert.match(workflow,/c\.workers_dev!==false\|\|c\.preview_urls!==false/);
  assert.doesNotMatch(builder,/name:t\.origin===|football-architect-preview/);
- assert.match(launcher,/SHARED_PREVIEW_TARGET='https:\/\/app\.preview\.footballconductor\.com'/);
+ assert.match(launcher,/'dev:shared'/);
+ assert.doesNotMatch(launcher,/--shared|--local/);
  assert.match(workflow,/\/api\/dev\/environment \/api\/world \/api\/players \/account\/login \/players/);
  assert.match(workflow,/\/api\/account\/session \/api\/account\/permissions/);
  assert.match(workflow,/c\.assets\?\.run_worker_first!==true/);

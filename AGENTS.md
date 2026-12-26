@@ -21,8 +21,7 @@ An online football management game where players handle both the presidential an
 node tools/dev-env.mjs check                   # read-only environment status check
 node tools/dev-env.mjs setup --profile auto    # idempotent setup for current changes (docs/local-environment.md)
 npm --prefix backend ci                        # install backend deps
-node tools/dev.mjs --local                     # isolated local Worker/D1 (safe default for AI agents)
-node tools/dev.mjs                             # local Worker + shared remote DEV D1 & R2 (owner-authorized only)
+node tools/dev.mjs                             # local Worker + shared Cloudflare Preview D1 & R2
 node tools/generate-app-pages.mjs --check      # read-only generation consistency check
 node tools/backend-check.mjs --plan            # read-only backend impact & test selection plan
 node tools/backend-check.mjs --affected        # local targeted backend validation (contracts, runtime, integrity)
@@ -236,4 +235,4 @@ Prefer targeted tests and compact outputs while iterating (`node tools/backend-c
 - Never delete database migrations or historical game data (sporting results, world snapshots, receipts), and do not delete files merely because static references are missing.
 - Superseded documents, finished plans and old audit reports may be deleted with the owner's approval; Git history keeps them.
 - Never invent sporting results, future scores or historical snapshots. D1 and registries are the source of truth.
-- Default `node tools/dev.mjs` connects to the **shared remote DEV D1 and R2** — AI agents must always use `node tools/dev.mjs --local` unless the owner explicitly authorizes remote DEV access.
+- Ordinary development uses `node tools/dev.mjs`, which connects the local Worker to the shared **Cloudflare Preview D1 (`football-conductor-dev`) and R2 (`fc-player-portraits-dev`)** — never create new local dev databases, and never run destructive resets, remote D1 migrations, operator writes, or automated test suites against Preview D1 (automated tests run strictly on ephemeral isolated databases and block real CheapestImagen calls).

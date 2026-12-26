@@ -17,7 +17,7 @@ test('real Wrangler canonical initialize/read and idempotent audit survive resta
  let child:ReturnType<typeof spawn>|undefined,logs='';
  const stop=async()=>{if(child&&child.exitCode===null){const closed=once(child,'close');child.kill('SIGTERM');await closed}child=undefined};
  const start=async()=>{
-  child=spawn(process.execPath,[fileURLToPath(new URL('../bin/wrangler.js',import.meta.resolve('wrangler'))),'dev','--local','--inspector-port','0','--inspector-ip','127.0.0.1','--ip','127.0.0.1','--port',String(port),'--persist-to',state,'--var','PLAYER_MODE:local','--var','PLAYER_ORIGIN:'+origin],{cwd:fileURLToPath(new URL('../',import.meta.url)),env:{...process.env,WRANGLER_SEND_METRICS:'false'},stdio:['ignore','pipe','pipe']});
+  child=spawn(process.execPath,[fileURLToPath(new URL('../bin/wrangler.js',import.meta.resolve('wrangler'))),'dev','--local','--inspector-port','0','--inspector-ip','127.0.0.1','--ip','127.0.0.1','--port',String(port),'--persist-to',state,'--var','PLAYER_MODE:local','--var','PLAYER_ORIGIN:'+origin,'--var','CHEAPESTIMAGEN_API_KEY:'],{cwd:fileURLToPath(new URL('../',import.meta.url)),env:{...process.env,CHEAPESTIMAGEN_API_KEY:'',CLOUDFLARE_LOAD_DEV_VARS_FROM_DOT_ENV:'false',WRANGLER_SEND_METRICS:'false'},stdio:['ignore','pipe','pipe']});
   child.stdout!.on('data',x=>{logs+=String(x)});child.stderr!.on('data',x=>{logs+=String(x)});
   for(let i=0;i<100;i++){
    if(child.exitCode!==null)throw Error('Local Worker exited: '+logs.slice(-1200));

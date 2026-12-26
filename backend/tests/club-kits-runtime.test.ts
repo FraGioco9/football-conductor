@@ -60,18 +60,33 @@ beforeAll(async()=>{
  }
 });
 
-it('rejects unmarked Preview and Production; admits authenticated marked Preview',async()=>{
+it('rejects Production and wrong pool markers; admits authenticated Admin on Preview (direct and bridge) and denies guests/non-admins',async()=>{
+ const {digestOpaqueToken}=await import('../src/session-tokens.ts');
+ const {playerCsrfFor}=await import('../src/player-auth.ts');
  for(const PLAYER_MODE of ['preview','production'])for(const method of ['GET','POST'])
   expect((await handleAdmin(new Request(origin+'/api/dev/club-kits',{method,headers:{Cookie:cookie,Origin:origin}}),{...service,PLAYER_MODE}as any)).status).toBeGreaterThanOrEqual(400);
  expect((await handleAdmin(new Request(origin+'/api/admin/club-kits',{headers:{Cookie:cookie,Origin:origin}}),service)).status).toBe(404);
  const previewOrigin='https://app.preview.footballconductor.com';
+ const previewEnv={...service,PLAYER_MODE:'preview',PLAYER_ORIGIN:previewOrigin,PLAYER_TRUSTED_SOURCE:'cloudflare'};
  for(const PLAYER_MODE of ['production','preview']){
   const marker=PLAYER_MODE==='production'?'dev-preview':'production';
-  const rejected=await handleAdmin(new Request(previewOrigin+'/api/dev/club-kits',{headers:{'X-FC-Expected-Pool':marker}}),{...service,PLAYER_MODE,PLAYER_ORIGIN:previewOrigin,PLAYER_TRUSTED_SOURCE:'cloudflare'});
+  const rejected=await handleAdmin(new Request(previewOrigin+'/api/dev/club-kits',{headers:{'X-FC-Expected-Pool':marker}}),{...previewEnv,PLAYER_MODE});
   expect(rejected.status).toBe(404);
  }
+ // Bridge-marked Preview: guest 401, Admin 200.
  expect((await call('GET','',undefined,{preview:true,cookie:''})).status).toBe(401);
  expect((await call('GET','',undefined,{preview:true})).status).toBe(200);
+ // Direct browser Preview (no X-FC-Expected-Pool header): guest 401, non-admin 403, Admin 200, Production 404.
+ const previewCookie=cookie.replace('fc_player_local=','__Host-fc_player=');
+ expect((await handleAdmin(new Request(previewOrigin+'/api/dev/club-kits',{headers:{'CF-Connecting-IP':'192.0.2.1'}}),previewEnv)).status).toBe(401);
+ const regularToken='8'.repeat(64),regularId='kits-regular-player';
+ await db.prepare('INSERT OR IGNORE INTO player_accounts(id,email_normalized,password_verifier,credential_version,email_verified_at,status,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?)')
+  .bind(regularId,'regular-kits@example.invalid','fixture-no-login',1,now-100,'active',now-100,now-100).run();
+ await db.prepare('INSERT OR IGNORE INTO player_sessions(token_digest,account_id,credential_version,csrf_digest,created_at,last_seen_at,expires_at) VALUES(?,?,?,?,?,?,?)')
+  .bind(await digestOpaqueToken(regularToken),regularId,1,await digestOpaqueToken(await playerCsrfFor(regularToken)),now-100,now-10,now+3600).run();
+ expect((await handleAdmin(new Request(previewOrigin+'/api/dev/club-kits',{headers:{Cookie:'__Host-fc_player='+regularToken,'CF-Connecting-IP':'192.0.2.1'}}),previewEnv)).status).toBe(403);
+ expect((await handleAdmin(new Request(previewOrigin+'/api/dev/club-kits',{headers:{Cookie:previewCookie,'CF-Connecting-IP':'192.0.2.1'}}),previewEnv)).status).toBe(200);
+ expect((await handleAdmin(new Request(previewOrigin+'/api/dev/club-kits',{headers:{Cookie:previewCookie,'CF-Connecting-IP':'192.0.2.1'}}),{...previewEnv,PLAYER_MODE:'production'})).status).toBe(404);
 });
 
 it('reads clubs, deterministic defaults and the player who can wear the shirt',async()=>{

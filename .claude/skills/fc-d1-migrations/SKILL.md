@@ -44,4 +44,4 @@ node tools/backend-check.mjs --affected                                    # con
 - Game DB (`backend/migrations/`) and Support DB (`backend/support-migrations/`) remain strictly separated.
 
 ## Authorization boundaries
-- **Hard stops:** schema changes require owner approval before implementation; **remote D1 migrations, remote DEV DB access (`node tools/dev.mjs` without `--local`), and production DB changes are strictly forbidden without explicit owner authorization.**
+- **Hard stops:** schema changes require owner approval before implementation; **remote D1 migrations, destructive DB resets, automated test mutations against Cloudflare Preview D1, and production DB changes are strictly forbidden without explicit owner authorization.**

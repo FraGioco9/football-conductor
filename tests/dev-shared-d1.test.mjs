@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {EventEmitter} from 'node:events';
-import {sharedDevPlan,startSharedDev,validateSharedPreviewTarget,selectDevMode,localDevPlan,startLocalDev} from '../tools/dev.mjs';
+import {selectDevMode,localDevPlan,startLocalDev} from '../tools/dev.mjs';
 import {readFileSync} from 'node:fs';
 import {verifySharedPreviewReadiness} from '../tools/shared-nonproduction-proxy.mjs';
 
@@ -17,28 +17,12 @@ function fakeProcess(flags){
   stdout:{write:s=>messages.push(s)},stderr:{write:s=>messages.push(s)},exitCode:0});
  return {proc,messages};
 }
-test('canonical DEV uses local Worker and shared D1 without a Preview deployment, isolated D1 requires --local',()=>{
+test('canonical DEV uses local Worker and shared Cloudflare Preview D1 and rejects --local and --shared',()=>{
  assert.deepEqual(selectDevMode([]),{mode:'remote-d1',lanAddress:null});
  assert.deepEqual(selectDevMode(['--lan','192.168.1.90']),{mode:'remote-d1',lanAddress:'192.168.1.90'});
- assert.deepEqual(selectDevMode(['--shared',target]),{mode:'shared',target});
- assert.deepEqual(selectDevMode(['--local']),{mode:'local',lanAddress:null});
- assert.deepEqual(selectDevMode(['--local','--lan','192.168.1.90']),{mode:'local',lanAddress:'192.168.1.90'});
  assert.throws(()=>selectDevMode(['--lan']),/DEV usage/);
- for(const flags of [['--remote'],['--shared'],['--shared','https://example.invalid'],['--local','--shared'],['--local','--lan'],['--local','--lan','192.168.1.90','extra']])
-  assert.throws(()=>selectDevMode(flags),/DEV usage|Shared DEV/);
-});
-
-test('shared mode requires exact nonproduction HTTPS Worker origin, never Production or arbitrary URLs',()=>{
- assert.equal(validateSharedPreviewTarget(target),target);
- const custom=target;
- assert.throws(()=>validateSharedPreviewTarget('https://preview.football-architect.workers.dev'),/Shared DEV/);
- for(const bad of [custom+'/',custom+'.evil.invalid',custom+':444','https://preview.footballconductor.com','https://app.footballconductor.com','https://footballconductor.com'])assert.throws(()=>validateSharedPreviewTarget(bad),/Shared DEV/);
- assert.throws(()=>validateSharedPreviewTarget('https://football-architect-preview.example.workers.dev'),/Shared DEV/);
- for(const bad of ['','http://'+target.slice(8),'https://example.com','https://production.example.workers.dev',
-  target+'/api/world',target+'/',target+'?x=1',target+'#x',target.replace('https://','https://user@'),
-  target+'.evil.invalid','https://localhost','https://127.0.0.1', 'https://preview.example.invalid',
-  target.replace('footballconductor','another-account')])
-  assert.throws(()=>validateSharedPreviewTarget(bad),/Shared DEV/);
+ for(const flags of [['--remote'],['--shared'],['--shared',target],['--shared','https://example.invalid'],['--local'],['--local','--shared'],['--local','--lan','192.168.1.90'],['--lan','192.168.1.90','extra']])
+  assert.throws(()=>selectDevMode(flags),/DEV usage/);
 });
 
 test('remote D1 local Worker configuration targets the approved nonproduction resource only',()=>{
@@ -52,24 +36,25 @@ test('remote D1 local Worker configuration targets the approved nonproduction re
  assert.match(config,/PLAYER_ORIGIN = "http:\/\/app.localhost:2000"/);
  assert.match(config,/PLAYER_LOCAL_INBOX_ENABLED = "false"/);
  assert.doesNotMatch(config,/PLAYER_MODE = "production"|football-architect-prod"/);
+ const pkg=JSON.parse(readFileSync(new URL('../backend/package.json',import.meta.url),'utf8'));
+ assert.equal(pkg.scripts['dev:shared'],'wrangler dev --config wrangler.shared-dev.toml');
 });
 
-test('default shared D1 executes Worker code locally; explicit offline --local isolates storage',()=>{
+test('canonical DEV executes Worker code locally with Cloudflare Preview D1 and R2 bindings',()=>{
  const env={FC_ADMIN_API_TARGET:'https://production.invalid',FC_ADMIN_API_POOL:'production',FC_DEV_LAN:'1'};
- for(const sharedD1 of [true,false]){
-  const [backend,frontend]=localDevPlan({platform:'linux',execPath:'/node',env,sharedD1});
-  assert.deepEqual(backend.args,['run',sharedD1?'dev:shared':'dev','--prefix','backend']);
-  assert.equal(frontend.command,'/node');
-  assert.deepEqual(frontend.args,['tools/dev-app-preview.mjs']);
-  assert.equal(frontend.options.env.FC_ADMIN_API_TARGET,'http://127.0.0.1:8787');
-  assert.equal(frontend.options.env.FC_ADMIN_API_POOL,'');
- }
+ const [backend,frontend]=localDevPlan({platform:'linux',execPath:'/node',env});
+ assert.deepEqual(backend.args,['run','dev:shared','--prefix','backend']);
+ assert.equal(frontend.command,'/node');
+ assert.deepEqual(frontend.args,['tools/dev-app-preview.mjs']);
+ assert.equal(frontend.options.env.FC_ADMIN_API_TARGET,'http://127.0.0.1:8787');
+ assert.equal(frontend.options.env.FC_ADMIN_API_POOL,'');
+
  const {proc,messages}=fakeProcess([]),spawned=[];
  const spawnChild=(command,args,options)=>{
   const child=new EventEmitter();Object.assign(child,{pid:100+spawned.length,killed:false,kill(){this.killed=true}});
   spawned.push({command,args,options,child});return child;
  };
- const dev=startLocalDev({proc,spawnChild,sharedD1:true});
+ const dev=startLocalDev({proc,spawnChild});
  assert.equal(spawned.length,2);
  assert.deepEqual(spawned[0].args,['run','dev:shared','--prefix','backend']);
  assert.ok(messages.join('').includes('remote binding: football-conductor-dev D1'));
@@ -78,7 +63,7 @@ test('default shared D1 executes Worker code locally; explicit offline --local i
  assert.ok(dev.children.every(c=>c.killed));
 });
 
-test('legacy --lan launches local source with shared remote D1 and public frontend only',()=>{
+test('--lan launches local source with Cloudflare Preview D1 and public frontend only',()=>{
  const {proc,messages}=fakeProcess(['--lan','192.168.1.90']);
  const spawned=[];
  const interfaces=()=>({wifi:[{address:'192.168.1.90',family:'IPv4',internal:false}]});
@@ -86,7 +71,7 @@ test('legacy --lan launches local source with shared remote D1 and public fronte
   const child=new EventEmitter();Object.assign(child,{pid:100+spawned.length,killed:false,kill(){this.killed=true}});
   spawned.push({command,args,options,child});return child;
  };
- const dev=startLocalDev({proc,spawnChild,interfaces,sharedD1:true});
+ const dev=startLocalDev({proc,spawnChild,interfaces});
  assert.equal(spawned.length,2);
  assert.deepEqual(spawned[0].args,['run','dev:shared','--prefix','backend']);
  assert.equal(spawned[0].options.env.FC_DEV_LAN,'');
@@ -96,19 +81,6 @@ test('legacy --lan launches local source with shared remote D1 and public fronte
  assert.match(messages.join(''),/LAN Safari QA frontend/);
  proc.emit('SIGINT');
  assert.ok(dev.children.every(c=>c.killed));
-});
-
-test('shared plan starts frontend only, never a local Worker or inherited production/LAN settings',()=>{
- const plan=sharedDevPlan({target,execPath:'/node',env:{FC_ADMIN_API_POOL:'production',
-  FC_ADMIN_API_TARGET:'https://production.invalid',FC_DEV_LAN:'1',FC_DEV_LAN_HOST:'10.0.0.2',FOO:'value'}});
- assert.equal(plan.length,1);
- assert.equal(plan[0].command,'/node');
- assert.deepEqual(plan[0].args,['tools/dev-app-preview.mjs']);
- assert.equal(plan[0].options.env.FC_ADMIN_API_TARGET,target);
- assert.equal(plan[0].options.env.FC_ADMIN_API_POOL,'dev-preview');
- assert.equal(plan[0].options.env.FC_DEV_LAN,'');
- assert.equal(plan[0].options.env.FC_DEV_LAN_HOST,'');
- assert.equal(plan[0].options.env.FOO,'value');
 });
 
 test('readiness checks environment, world and Players API anonymously, without any POST or cookies',async()=>{
@@ -131,7 +103,7 @@ test('readiness checks environment, world and Players API anonymously, without a
  }
 });
 
-test('missing tables, stale Worker and wrong pool fail closed before launching any DEV process',async()=>{
+test('missing tables, stale Worker and wrong pool fail closed in shared readiness probe',async()=>{
  for(const bad of [
   {step:0,value:{schemaVersion:1,pool:'production',origin:target,sharedWorld:true,separateSignIn:true}},
   {step:1,value:{error:{code:'world_unavailable'}}},
@@ -148,56 +120,22 @@ test('missing tables, stale Worker and wrong pool fail closed before launching a
   }});
   assert.equal(readiness.ready,false);
  }
- const {proc}=fakeProcess(['--shared',target]),spawned=[];
- await assert.rejects(()=>startSharedDev({proc,spawnChild:(...x)=>{spawned.push(x)},verify:async()=>({ready:false,reason:'players_api_unavailable'})}),/players_api_unavailable.*publish an approved Preview build first/);
- assert.equal(spawned.length,0);
-});
-
-test('explicit shared mode performs a successful read-only preflight then launches exactly one frontend',async()=>{
- const {proc,messages}=fakeProcess(['--shared',target]),spawned=[],seen=[];
- const spawnChild=(command,args,options)=>{
-  const child=new EventEmitter();
-  Object.assign(child,{pid:100,killed:false,kill(){this.killed=true}});
-  spawned.push({command,args,options,child});
-  return child;
- };
- const result=await startSharedDev({proc,spawnChild,verify:async origin=>{
-  seen.push(origin);return {ready:true,count:11};
- }});
- assert.deepEqual(seen,[target]);
- assert.equal(spawned.length,1);
- assert.ok(messages.join('').includes('Existing online players: 11'));
- assert.equal(spawned[0].options.env.FC_ADMIN_API_POOL,'dev-preview');
- assert.equal(spawned[0].options.env.FC_ADMIN_API_TARGET,target);
- proc.emit('SIGINT');
- assert.equal(result.children[0].killed,true);
- result.children[0].emit('exit',0,null);
- assert.equal(proc.exitCode,0,'normal Ctrl+C is not a shared DEV failure');
- const {proc:invalid}=fakeProcess(['--shared',target,'--lan']);
- await assert.rejects(()=>startSharedDev({proc:invalid,spawnChild}),/DEV usage/);
- const {proc:local}=fakeProcess(['--local']);
- await assert.rejects(()=>startSharedDev({proc:local,spawnChild}),/Shared DEV requires/);
 });
 
 // Old project names must not select the API target, LAN, or privileged operator mode.
 test('canonical FC DEV variables do not consume legacy FA operator settings',()=>{
  const legacy={FA_ADMIN_API_TARGET:'https://production.invalid',FA_ADMIN_API_POOL:'production',FA_DEV_LAN:'1',FA_DEV_LAN_HOST:'10.0.0.2',FA_DEV_OPERATOR_SOURCE:'a'.repeat(40)};
- const [worker,site]=localDevPlan({env:legacy,sharedD1:false});
- assert.deepEqual(worker.args,['run','dev','--prefix','backend']);
+ const [worker,site]=localDevPlan({env:legacy});
+ assert.deepEqual(worker.args,['run','dev:shared','--prefix','backend']);
  for(const child of [worker,site]){
   assert.equal(child.options.env.FC_ADMIN_API_TARGET,'http://127.0.0.1:8787');
   assert.equal(child.options.env.FC_ADMIN_API_POOL,'');
   assert.equal(child.options.env.FC_DEV_LAN,'');
   assert.equal(child.options.env.FC_DEV_LAN_HOST,'');
  }
- const [shared]=sharedDevPlan({target,env:legacy});
- assert.equal(shared.options.env.FC_ADMIN_API_TARGET,target);
- assert.equal(shared.options.env.FC_ADMIN_API_POOL,'dev-preview');
- assert.equal(shared.options.env.FC_DEV_LAN,'');
  const source='b'.repeat(40);
- const [reviewed]=localDevPlan({sharedD1:true,env:{...legacy,FC_DEV_OPERATOR_SOURCE:source}});
+ const [reviewed]=localDevPlan({env:{...legacy,FC_DEV_OPERATOR_SOURCE:source}});
  assert.deepEqual(reviewed.args,['run','dev:shared','--prefix','backend','--','--var','DEV_OPERATOR_ENABLED:true','--var','DEV_OPERATOR_SOURCE:'+source]);
- assert.throws(()=>localDevPlan({env:{FC_DEV_OPERATOR_SOURCE:source}}),/DEV operator requires/);
- assert.throws(()=>localDevPlan({sharedD1:true,lanAddress:'192.168.1.90',env:{FC_DEV_OPERATOR_SOURCE:source}}),/DEV operator requires/);
- assert.throws(()=>localDevPlan({sharedD1:true,env:{FC_DEV_OPERATOR_SOURCE:'invalid'}}),/DEV operator requires/);
+ assert.throws(()=>localDevPlan({lanAddress:'192.168.1.90',env:{FC_DEV_OPERATOR_SOURCE:source}}),/DEV operator requires/);
+ assert.throws(()=>localDevPlan({env:{FC_DEV_OPERATOR_SOURCE:'invalid'}}),/DEV operator requires/);
 });

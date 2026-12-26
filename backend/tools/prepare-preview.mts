@@ -88,6 +88,14 @@ export async function preparePreview(t:PreviewTarget&{repository?:string;output:
   const guard=await import(pathToFileURL(join(source,'tools/publication-guard.mjs')).href) as {stagePublicArtifact:(root:string,dest:string)=>string[]};
   await mkdir(output,{recursive:true});guard.stagePublicArtifact(source,join(output,'assets'));
   const localBackend=fileURLToPath(new URL('../',import.meta.url));
+  const localRepo=fileURLToPath(new URL('../../',import.meta.url));
+  const previewTools=await import(pathToFileURL(join(source,'tools/dev-standings-preview.mjs')).href) as {buildPreviewAdminAssets:(root:string,options?:{siteOrigin?:string;localRepository?:string})=>Promise<Map<string,Uint8Array>>};
+  const adminAssets=await previewTools.buildPreviewAdminAssets(source,{siteOrigin:'https://preview.footballconductor.com',localRepository:localRepo});
+  for(const [rel,bytes] of adminAssets){
+   const dest=join(output,'assets','__preview_admin_internal__',rel);
+   await mkdir(resolve(dest,'..'),{recursive:true});
+   await writeFile(dest,bytes);
+  }
   if(!(await readFile(join(source,'backend/package-lock.json'))).equals(await readFile(join(localBackend,'package-lock.json'))))throw Error('Pinned toolchain lock differs from requested source');
   // Compiler-only dependency link is created AFTER guarded staging, outside assets.
   await symlink(join(localBackend,'node_modules'),join(source,'backend/node_modules'),'junction');

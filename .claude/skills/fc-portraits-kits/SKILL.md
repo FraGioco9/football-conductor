@@ -25,7 +25,7 @@ description: Maintain Football Conductor player portraits, WebP transparency/qua
    - Never overwrite, regenerate, or reassign existing player photographic identities.
    - Maintain compatibility with existing portrait versions (`v4.1`–`v4.4`) and WebP transparency/dimensions.
 3. **Verify garment segmentation and dynamic kit colors:** ensure editable kit regions (shirt, shorts, patterns, collars, edges) cleanly apply dynamic club colors without bleeding into skin, hair, or background transparency.
-4. **Run deterministic portrait/kit tests and visual QA:** execute the portrait/kit unit tests and inspect rendered portraits/kits in local isolated mode (`node tools/dev.mjs --local`) when visual output changes.
+4. **Run deterministic portrait/kit tests and visual QA:** execute the portrait/kit unit tests (automated tests block real CheapestImagen calls) and inspect rendered portraits/kits through `node tools/dev.mjs` when visual output changes.
 
 ## Verification & commands
 ```bash

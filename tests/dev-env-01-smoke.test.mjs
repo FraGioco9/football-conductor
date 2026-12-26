@@ -18,17 +18,18 @@ function get(port,path,host,method='GET'){
 async function listen(server){server.listen(0,'127.0.0.1');await once(server,'listening');return server.address().port;}
 async function close(server){server.closeAllConnections();await new Promise(resolve=>server.close(resolve));}
 
-test('default selected mode uses shared remote D1, explicit --local keeps isolated DB',()=>{
+test('default selected mode uses Cloudflare Preview D1 and rejects --local and --shared',()=>{
  assert.deepEqual(selectDevMode([]),{mode:'remote-d1',lanAddress:null});
  assert.deepEqual(selectDevMode(['--lan','192.168.1.90']),{mode:'remote-d1',lanAddress:'192.168.1.90'});
- assert.equal(selectDevMode(['--local']).mode,'local');
+ for(const bad of [['--local'],['--local','--lan','192.168.1.90'],['--shared','https://app.preview.footballconductor.com'],['--remote']])
+  assert.throws(()=>selectDevMode(bad),/DEV usage/);
 });
 
-test('explicit local DEV plan forces isolated Worker, dedicated origins and no remote/shared pool',()=>{
+test('DEV plan always launches local Worker against Cloudflare Preview D1 and strips inherited targets',()=>{
  for(const platform of ['win32','linux']){
   const [backend,frontend]=localDevPlan({platform,execPath:'/node',env:{FC_ADMIN_API_TARGET:'https://production.example.invalid',FC_ADMIN_API_POOL:'dev-preview',FC_DEV_LAN:'1',EXTRA:'retained'}});
   assert.equal(backend.command,platform==='win32'?'npm.cmd':'npm');
-  assert.deepEqual(backend.args,['run','dev','--prefix','backend']);
+  assert.deepEqual(backend.args,['run','dev:shared','--prefix','backend']);
   assert.equal(backend.options.shell,platform==='win32');
   assert.equal(frontend.command,'/node');
   assert.deepEqual(frontend.args,['tools/dev-app-preview.mjs']);
@@ -43,9 +44,9 @@ test('explicit local DEV plan forces isolated Worker, dedicated origins and no r
  }
 });
 
-test('explicit local DEV starts both children, stops together and rejects extra CLI flags',()=>{
+test('DEV launcher starts both children, stops together and rejects extra CLI flags',()=>{
  const proc=new EventEmitter();const out=[];const spawned=[];
- Object.assign(proc,{argv:['node','tools/dev.mjs','--local'],platform:'linux',execPath:'/node',env:{},stdout:{write:s=>out.push(s)},stderr:{write:s=>out.push(s)},exitCode:0});
+ Object.assign(proc,{argv:['node','tools/dev.mjs'],platform:'linux',execPath:'/node',env:{},stdout:{write:s=>out.push(s)},stderr:{write:s=>out.push(s)},exitCode:0});
  const spawnChild=(command,args,options)=>{
   const child=new EventEmitter();Object.assign(child,{pid:123+spawned.length,killed:false,kill(){this.killed=true;return true;}});
   spawned.push({command,args,options,child});return child;
@@ -53,11 +54,14 @@ test('explicit local DEV starts both children, stops together and rejects extra 
  const {children}=startLocalDev({proc,spawnChild});
  assert.equal(children.length,2);
  assert.ok(out.join('').includes('http://app.localhost:2000'));
+ assert.ok(out.join('').includes('football-conductor-dev'));
  assert.equal(spawned[0].options.env.FC_ADMIN_API_TARGET,'http://127.0.0.1:8787');
  proc.emit('SIGINT');
  assert.ok(children.every(child=>child.killed));
- const bad=new EventEmitter();Object.assign(bad,{argv:['node','tools/dev.mjs','--remote']});
- assert.throws(()=>startLocalDev({proc:bad,spawnChild}),/requires --local/);
+ for(const badFlags of [['--remote'],['--local'],['--shared','https://app.preview.footballconductor.com']]){
+  const bad=new EventEmitter();Object.assign(bad,{argv:['node','tools/dev.mjs',...badFlags]});
+  assert.throws(()=>startLocalDev({proc:bad,spawnChild}),/DEV usage/);
+ }
 });
 
 test('explicit Safari QA LAN binds only an owned RFC1918 interface and never exposes backend LAN',()=>{
@@ -77,7 +81,7 @@ test('explicit Safari QA LAN binds only an owned RFC1918 interface and never exp
  assert.equal(frontend.options.env.FC_DEV_LAN_HOST,'192.168.1.90');
  const out=[],spawned=[];
  const proc=new EventEmitter();
- Object.assign(proc,{argv:['node','tools/dev.mjs','--local','--lan','192.168.1.90'],platform:'linux',execPath:'/node',env:{},stdout:{write:s=>out.push(s)},stderr:{write:s=>out.push(s)},exitCode:0});
+ Object.assign(proc,{argv:['node','tools/dev.mjs','--lan','192.168.1.90'],platform:'linux',execPath:'/node',env:{},stdout:{write:s=>out.push(s)},stderr:{write:s=>out.push(s)},exitCode:0});
  const spawnChild=(command,args,options)=>{
   const child=new EventEmitter();
   Object.assign(child,{pid:300+spawned.length,killed:false,kill(){this.killed=true;return true;}});

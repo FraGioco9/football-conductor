@@ -142,7 +142,7 @@ const posixPath=p=>String(p||'').replace(/\\/g,'/').replace(/^\.\//,'');
 export function redactSecrets(text){
  return String(text||'')
   .replace(/(Authorization\s*:\s*Bearer\s+)[^\s'"]+/gi,'$1[REDACTED]')
-  .replace(/((?:CLOUDFLARE_API_TOKEN|GH_TOKEN|GITHUB_TOKEN|API_KEY|SECRET|PASSWORD|COOKIE)\s*[=:]\s*)[^\s'",;]+/gi,'$1[REDACTED]')
+  .replace(/((?:CLOUDFLARE_[A-Z0-9_]*TOKEN|CHEAPESTIMAGEN_API_KEY|GH_TOKEN|GITHUB_TOKEN|[A-Z0-9_]*API_KEY|[A-Z0-9_]*SECRET|PASSWORD|COOKIE)\s*[=:]\s*)[^\s'",;]+/gi,'$1[REDACTED]')
   .replace(/((?:__Host-)?fc_player(?:_local)?=|session_token=)[^\s'",;]+/gi,'$1[REDACTED]');
 }
 

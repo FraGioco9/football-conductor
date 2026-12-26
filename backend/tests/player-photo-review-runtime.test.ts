@@ -122,3 +122,23 @@ it('discards only the selected preview without starting generation or approving 
  expect(await objects()).toEqual(both.filter((key:string)=>!key.includes('/7.')));
  expect(mock).not.toHaveBeenCalled();
 });
+
+it('allows direct Admin access on Cloudflare DEV Preview while blocking guests, non-admins and Production',async()=>{
+ const {digestOpaqueToken}=await import('../src/session-tokens.ts');
+ const {playerCsrfFor}=await import('../src/player-auth.ts');
+ const previewOrigin='https://app.preview.footballconductor.com';
+ await db.prepare("INSERT OR IGNORE INTO account_environment_pool(id,pool,initialized_at) VALUES(1,'dev-preview',?)").bind(now).run();
+ const previewEnv={...service,PLAYER_MODE:'preview',PLAYER_ORIGIN:previewOrigin,PLAYER_TRUSTED_SOURCE:'cloudflare'};
+ const regularToken='e'.repeat(64),regularId='photo-regular-player';
+ await db.prepare('INSERT INTO player_accounts(id,email_normalized,password_verifier,credential_version,email_verified_at,status,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?)')
+  .bind(regularId,'regular-photo@example.invalid','fixture-no-login',1,now-100,'active',now-100,now-100).run();
+ await db.prepare('INSERT INTO player_sessions(token_digest,account_id,credential_version,csrf_digest,created_at,last_seen_at,expires_at) VALUES(?,?,?,?,?,?,?)')
+  .bind(await digestOpaqueToken(regularToken),regularId,1,await digestOpaqueToken(await playerCsrfFor(regularToken)),now-100,now-10,now+3600).run();
+ const ask=(cookie:string,overrides:Record<string,unknown>={})=>app.fetch(new Request(previewOrigin+'/api/dev/player-photo',{
+  headers:{...(cookie?{Cookie:cookie}:{}),'CF-Connecting-IP':'192.0.2.1'}
+ }),{...previewEnv,...overrides} as any);
+ expect((await ask('')).status).toBe(401);
+ expect((await ask('__Host-fc_player='+regularToken)).status).toBe(403);
+ expect((await ask('__Host-fc_player='+token)).status).toBe(200);
+ expect((await ask('__Host-fc_player='+token,{PLAYER_MODE:'production'})).status).toBe(404);
+});

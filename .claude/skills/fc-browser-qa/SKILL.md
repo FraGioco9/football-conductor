@@ -21,7 +21,7 @@ description: Run Playwright and Chromium visual QA, layout and navigation checks
 
 ## Procedure
 1. **Verify Playwright & Chromium availability first:** run `node tools/dev-env.mjs check` before launching browser tests; install only if missing via `node tools/dev-env.mjs setup --profile auto`.
-2. **Use isolated local runtime only:** run browser QA against `node tools/dev.mjs --local` (never against shared remote DEV or production hosts).
+2. **Use the standard dev server or disposable CI runner:** run read-only visual QA against `node tools/dev.mjs` (never run destructive or mutating QA tests against Cloudflare Preview D1 or production hosts; mutating browser tests run strictly through isolated runners such as `tools/ci-general-browser.mjs`).
 3. **Prioritize Chromium desktop for ordinary QA:** use desktop Chromium as the default fast check, while still respecting any mandatory WebKit/responsive checks required by CI.
 4. **Capture concrete, reproducible evidence:**
    - Test both dark and light themes when UI styling changes.

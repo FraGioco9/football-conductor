@@ -14,13 +14,12 @@ Use Node.js **22**. From the repository root:
 
 ```bash
 npm --prefix backend ci
-node tools/dev.mjs --local   # isolated local Worker/D1 (safe for experiments & AI agents)
-node tools/dev.mjs           # local Worker + shared remote DEV D1 & R2 (requires Wrangler login)
+node tools/dev.mjs           # local Worker + shared Cloudflare Preview D1 & R2 (requires Wrangler login)
 ```
 
 The launcher starts the frontend through `node tools/dev-app-preview.mjs` internally (no need to run it by hand). Site: `http://localhost:2000/`; app: `http://app.localhost:2000/dashboard`; competitions: `http://app.localhost:2000/competitions`; Worker: `http://127.0.0.1:8787`.
 
-The launcher never migrates, deploys or copies data. For `--shared`, `--lan` iPhone QA, cookie/session troubleshooting, and local Admin permissions, see [Local environment](docs/local-environment.md).
+The launcher never migrates, deploys or copies data. For `--lan` iPhone QA, cookie/session troubleshooting, and environment boundaries, see [Local environment](docs/local-environment.md).
 
 ## Source and contracts
 
@@ -54,6 +53,6 @@ npm --prefix backend run test:contracts
 
 For full CI lanes, browser checks and Match Engine verification, see [CI/QA guide](docs/ci/README.md). Level 1 (draft targeted) and Level 2 (pre-merge gate) runs do not certify FULL Regression, and physical Safari/VoiceOver is not certified by emulation.
 
-**Default shared DEV/Preview** runs the current Worker source locally with the **remote nonproduction D1** binding; hosted Preview independently runs its last published Worker against that same DB. **Isolated `--local`** Worker/D1/inbox remain loopback-specific. **Production** needs distinct Worker/D1/accounts, secrets, domain and owner approval. The manual Preview workflow and repository publication allowlist are not deployment authorization. [Access](docs/access-and-admin.md), [environments](docs/local-environment.md).
+**DEV (`node tools/dev.mjs`)** runs the current Worker source locally with the **shared Cloudflare Preview D1 and R2** bindings; hosted Preview independently runs its last published Worker against that same DB. Automated tests remain on ephemeral isolated databases. **Production** needs distinct Worker/D1/accounts, secrets, domain and owner approval. The manual Preview workflow and repository publication allowlist are not deployment authorization. [Access](docs/access-and-admin.md), [environments](docs/local-environment.md).
 
 Authorized workflow: current `main` → one task branch / grouped commits → Draft PR in English → exact-head CI → review → **separately authorized squash merge** → verify post-merge. Deploy, remote DB, branch deletion and secret changes need independent approval. See [AGENTS.md](AGENTS.md) for the full agent policy. Remote integrations and physical accessibility are **UNKNOWN** until independently verified.

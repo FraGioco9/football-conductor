@@ -216,9 +216,11 @@ test('Scenario 16: truncated output preserves full raw log recovery and redacts 
  assert.ok(saved.includes('line-1'));
  assert.ok(saved.includes('line-80'));
  assert.equal(saved.includes('supersecret123'),false,'Secrets must be redacted from saved logs');
- const redacted=redactSecrets('Cookie: fc_player_local=abc123; CLOUDFLARE_API_TOKEN=xyz');
+ const redacted=redactSecrets('Cookie: fc_player_local=abc123; CLOUDFLARE_API_TOKEN=xyz; CLOUDFLARE_PREVIEW_API_TOKEN=prev99; CHEAPESTIMAGEN_API_KEY=img77');
  assert.equal(redacted.includes('abc123'),false);
  assert.equal(redacted.includes('xyz'),false);
+ assert.equal(redacted.includes('prev99'),false);
+ assert.equal(redacted.includes('img77'),false);
  assert.ok(redacted.includes('[REDACTED]'));
  rmSync(noisy.logPath,{force:true});
 });

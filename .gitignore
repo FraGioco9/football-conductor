@@ -2,4 +2,12 @@ node_modules/
 backend/node_modules/
 backend/.wrangler/
 match-engine/node_modules/
+.dev.vars
+.dev.vars.*
 backend/.dev.vars
+backend/.dev.vars.*
+.env
+.env.*
+!.env.example
+*.pem
+*.key

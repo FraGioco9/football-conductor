@@ -16,7 +16,7 @@ Each player has one fixed description of their appearance, stored in `player_por
 1. An administrator asks for one photo from **Admin → Players**. A player who already has a photo in progress, waiting or approved is refused.
 2. CheapestImagen, the only photo service, draws it in up to 10 minutes. The text sent is always built from the saved description.
 3. When Admin → Players or Photo Review is opened or refreshed, the finished original is copied unchanged to the private archive (Cloudflare R2), because the service deletes its own copy after 72 hours.
-4. The image is reviewed against the description in Photo Review, which exists only on the local site (`node tools/dev.mjs`).
+4. The image is reviewed against the description in Photo Review (`/dev/photo-review`), available on the local site (`node tools/dev.mjs`) and on Cloudflare DEV Preview for authenticated Administrators only (never in Production).
 5. On approval, the photo goes to the private archive as `assets/players/portraits/<player-id>.webp` and becomes visible.
 
 Until then the player shows the standard silhouette. Photos are **not** stored in this repository. The archive stops accepting approvals at 8 GB, below the free limit.
