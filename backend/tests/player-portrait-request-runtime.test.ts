@@ -223,13 +223,20 @@ it('lets Photo Review replace only the exact waiting photo of that player',async
  expect((await waitingPhotos(archive)).map(photo=>photo.playerId)).toEqual([8]);
 });
 
-it.each([43,44] as const)('rejects a tampered version %s descriptor before reserving or contacting the service',async version=>{
- const playerId=await player(6445,version);
- const row=(await profiles())[0],snapshot=JSON.parse(row.snapshot_json);
- snapshot.appearance_traits.face='forged face';
- await db.prepare('UPDATE player_portrait_profiles SET snapshot_json=? WHERE player_id=?').bind(JSON.stringify(snapshot),playerId).run();
- const before=await profiles(),service=photoService();
- expect(await code(await req('/photo',{playerId}))).toEqual([409,'portrait_unsupported']);
- expect(service).not.toHaveBeenCalled();
- expect(await profiles()).toEqual(before);
-});
+ it.each([43,44] as const)('rejects a tampered version %s descriptor before reserving or contacting the service',async version=>{
+  const playerId=await player(6445,version);
+  const row=(await profiles())[0],snapshot=JSON.parse(row.snapshot_json);
+  snapshot.appearance_traits.face='forged face';
+  await db.prepare('UPDATE player_portrait_profiles SET snapshot_json=? WHERE player_id=?').bind(JSON.stringify(snapshot),playerId).run();
+  const before=await profiles(),service=photoService();
+  expect(await code(await req('/photo',{playerId}))).toEqual([409,'portrait_unsupported']);
+  expect(service).not.toHaveBeenCalled();
+  expect(await profiles()).toEqual(before);
+ });
+
+ it('never inherits a real CHEAPESTIMAGEN_API_KEY or reaches CheapestImagen when fetch is unmocked',async()=>{
+  expect((env as any).CHEAPESTIMAGEN_API_KEY).toBe('');
+  const blocked=await fetch('https://api.cheapestimagen.com/v1/images/generations',{method:'POST'});
+  expect(blocked.status).toBe(503);
+  expect(blocked.headers.get('x-fc-test-blocked')).toBe('cheapestimagen');
+ });

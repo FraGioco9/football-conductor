@@ -8,7 +8,7 @@ The world is stored in Cloudflare D1 (SQLite). D1 is the source of truth for the
 
 - Migrations are only added, **never edited or deleted**, even when a later one replaces them.
 - Applying one to a remote database needs separate owner approval.
-- `backend/wrangler.toml` is for local use only.
+- `backend/wrangler.toml` is for isolated automated tests only; ordinary local development (`node tools/dev.mjs`) uses `backend/wrangler.shared-dev.toml` against the shared Cloudflare Preview D1 (`football-conductor-dev`).
 
 | Area | Main migrations |
 | --- | --- |

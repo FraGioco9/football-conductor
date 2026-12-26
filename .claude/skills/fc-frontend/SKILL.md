@@ -40,4 +40,4 @@ node tools/ci-general.mjs site
 - Site tests and `node tools/ci-discovery.mjs` pass.
 
 ## Authorization boundaries
-- Do not change unrelated page designs, brand identity/crests, or introduce unapproved UX/product flows without owner approval. Never deploy or publish to Vercel.
+- Do not change unrelated page designs, brand identity/crests, or introduce unapproved UX/product flows without owner approval. Never deploy or publish the site (Cloudflare Preview/Production).

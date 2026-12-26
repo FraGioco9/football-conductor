@@ -29,7 +29,7 @@ description: Develop and maintain Cloudflare Worker HTTP handlers, Player and Ad
    - Enforce Player, Club role, and Admin permissions explicitly; never expose private fields (such as player aptitude, generation seed, or retirement age) outside `backend/src/footballer-public-projection.ts`.
    - Keep DEV-only routes (such as `/dev/match-engine`) blocked on non-local hosts.
 3. **Sync the route inventory:** whenever routes are added, renamed, or removed, update `backend/src/api-route-inventory.mjs` and verify bidirectional handler alignment (`node tools/backend-check.mjs --suite routes`).
-4. **Use isolated local runtime only:** start local servers only with `node tools/dev.mjs --local` (never connect to shared remote DEV D1/R2 without explicit owner authorization).
+4. **Separate dev server from automated test isolation:** use `node tools/dev.mjs` for ordinary local Worker development against Cloudflare Preview D1 (`football-conductor-dev`), and run all automated tests (`node tools/backend-check.mjs`, Vitest/Miniflare) strictly on ephemeral isolated databases — never run automated or destructive tests against Preview D1.
 5. **Add or update tests:** add focused contract or runtime tests in `backend/tests/` and register any new test file in `tools/ci-test-ownership.json` and `tools/ci-general-tests.json` (see `fc-ci-certification`). Follow the self-correction loop and 3-identical-failure limit in `fc-github-workflow`.
 
 ## Verification & commands

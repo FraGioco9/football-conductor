@@ -94,7 +94,7 @@ try{
   }
  }finally{await handle.close()}
  const wrangler=fileURLToPath(new URL('../bin/wrangler.js',pathToFileURL(require.resolve('wrangler'))));
- worker=spawn(process.execPath,[wrangler,'dev','--local','--inspector-port','0','--inspector-ip','127.0.0.1','--ip','127.0.0.1','--port',String(port),'--persist-to',state,'--var','PLAYER_MODE:local','--var','PLAYER_ORIGIN:'+origin],{cwd:fileURLToPath(new URL('../backend/',import.meta.url)),env:{...process.env,WRANGLER_SEND_METRICS:'false'},stdio:['ignore','pipe','pipe']});
+ worker=spawn(process.execPath,[wrangler,'dev','--local','--inspector-port','0','--inspector-ip','127.0.0.1','--ip','127.0.0.1','--port',String(port),'--persist-to',state,'--var','PLAYER_MODE:local','--var','PLAYER_ORIGIN:'+origin,'--var','CHEAPESTIMAGEN_API_KEY:'],{cwd:fileURLToPath(new URL('../backend/',import.meta.url)),env:{...process.env,CHEAPESTIMAGEN_API_KEY:'',CLOUDFLARE_LOAD_DEV_VARS_FROM_DOT_ENV:'false',WRANGLER_SEND_METRICS:'false'},stdio:['ignore','pipe','pipe']});
  const capture=(chunk:Buffer)=>{workerLogs=(workerLogs+String(chunk)).slice(-12000)};
  worker.stdout!.on('data',capture);worker.stderr!.on('data',capture);
  let ready=false;

@@ -75,7 +75,7 @@ test('repo environment metadata pins Node 22, Playwright version, .agents/enviro
  assert.doesNotMatch(envJson.install, /wrangler\s+deploy|d1\s+migrations|dev:shared/i);
 
  const gitignore = readFileSync(join(REPO_ROOT, '.gitignore'), 'utf8');
- for (const entry of ['node_modules/', 'backend/node_modules/', 'backend/.wrangler/', 'match-engine/node_modules/']) {
+ for (const entry of ['node_modules/', 'backend/node_modules/', 'backend/.wrangler/', 'match-engine/node_modules/', '.dev.vars', '.dev.vars.*', 'backend/.dev.vars', 'backend/.dev.vars.*', '.env', '.env.*', '*.pem', '*.key']) {
   assert.ok(gitignore.split(/\r?\n/).includes(entry), `missing ${entry} in .gitignore`);
  }
 });

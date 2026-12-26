@@ -41,6 +41,7 @@ jobs:
           esac
   site:
     runs-on: ubuntu-24.04
+    timeout-minutes: 35
     needs: verify
     steps:
       - uses: actions/checkout@v4
@@ -111,6 +112,7 @@ jobs:
     needs: verify
     name: Full backend contracts, migrations and Worker
     runs-on: ubuntu-24.04
+    timeout-minutes: 35
     steps:
       - name: Checkout exact regression source
         uses: actions/checkout@v4
@@ -206,6 +208,7 @@ jobs:
     needs: verify
     name: ${{ matrix.suite == 'account' && 'Account UI' || 'Admin access UI' }} (${{ matrix.engine }})
     runs-on: ubuntu-24.04
+    timeout-minutes: 35
     # Playwright's official image includes WebKit's libwoff2dec and all native deps.
     # Avoid runner APT mirrors, which intermittently fail DNS resolution.
     container:
@@ -277,6 +280,7 @@ jobs:
     needs: verify
     name: Final local operator persistence, restart and browser lifecycle
     runs-on: ubuntu-24.04
+    timeout-minutes: 25
     steps:
       - name: Checkout exact regression source
         uses: actions/checkout@v4

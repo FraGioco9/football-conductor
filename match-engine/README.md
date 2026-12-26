@@ -9,7 +9,7 @@ One physical engine for every situation: single-player exercises, small-sided du
 ```bash
 npm --prefix backend ci
 npm --prefix match-engine ci
-node tools/dev.mjs --local
+node tools/dev.mjs
 ```
 
 Open <http://app.localhost:2000/dev/match-engine>. On Cloudflare DEV Preview (`https://app.preview.footballconductor.com/dev/match-engine`), the page is available only to authenticated Administrators and returns `404` for everyone else; it remains disabled on public hosts and in Production.
