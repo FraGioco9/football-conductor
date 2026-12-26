@@ -361,3 +361,18 @@ test('a warm skin shadow below the shorts receives less hem colour',()=>{
     assert.ok(coloured>=3,'the hem stays coloured on the cloth');
   }
 });
+
+test('coloured cuffs stop at the armpit while remaining visible around both sleeves',()=>{
+  const source=figure(),photo=segment(source),s=photo.surface;
+  const options={pattern:'solid',primary:'#102450',shorts:'#102450'},base=renderKit(photo,options),out=renderKit(photo,{...options,cuffs:'#f4d94c'});
+  let inner=0;const painted={'-1':0,'1':0};
+  for(let i=0;i<w*h;i++){
+    const arm=s.part[i];if(!arm||photo.shirt[i]<0.99||s.cuff[i]>=1)continue;
+    const across=-arm*s.U[i]/s.sleeves[arm<0?0:1].half,p=i*4,change=Math.max(...[0,1,2].map(c=>Math.abs(out[p+c]-base[p+c])));
+    if(across>=1.15){inner++;assert.equal(change,0,`cuff extends into the torso at ${i%w},${Math.floor(i/w)}`);}
+    if(across<0.7&&change>30)painted[arm]++;
+    assert.equal(out[p+3],source.data[p+3]);
+  }
+  assert.ok(inner>=5,'the synthetic photo contains extrapolated cuff pixels');
+  for(const arm of [-1,1])assert.ok(painted[arm]>20,`cuff remains visible on sleeve ${arm}`);
+});

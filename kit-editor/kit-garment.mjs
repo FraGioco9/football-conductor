@@ -821,7 +821,11 @@ export function renderKit(photo, kit) {
   if (patch) badge(s, cloth, lay, -1, patch, across * 0.47, -s.sleeves[0].length * 0.44, across, outerSide);
   if (collar || cuffs || hem) for (const i of cloth) {
     if (hem) lay(i, hem, soft(s.hemBand - s.lower[i]));
-    if (cuffs) lay(i, cuffs, soft(w * 0.022 - s.cuff[i]));
+    if (cuffs) {
+      // Do not carry the cuff beyond the inner edge of the sleeve onto the torso.
+      const arm = s.part[i], inside = arm ? smooth(0.94, 1.15, -arm * s.U[i] / s.sleeves[arm < 0 ? 0 : 1].half) : 0;
+      lay(i, cuffs, soft(w * 0.022 - s.cuff[i]) * (1 - inside));
+    }
     if (collar) lay(i, collar, soft(w * 0.021 - s.collar[i]));
   }
   const stripes = kit.shortsSide && sideStyles[kit.shortsSideStyle](w, kit.shortsSideWidth);
