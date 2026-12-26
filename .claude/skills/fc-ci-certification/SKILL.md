@@ -18,11 +18,15 @@ description: Diagnose failing GitHub Actions CI, select local verification suite
 ## Authoritative sources
 - CI architecture, lanes, and certification rules: `docs/ci/README.md`
 - Evidence reporting rules: `docs/ci/evidence-checklist.md`
-- Certification resolver, runner, and compact wrapper: `tools/ci-general-certification.mjs`, `tools/ci-general.mjs`, `tools/compact-check.mjs`, `.github/workflows/ci-general.yml`
+- Certification resolver, runner, compact wrapper, and optional resume helper: `tools/ci-general-certification.mjs`, `tools/ci-general.mjs`, `tools/compact-check.mjs`, `tools/agent-resume.mjs`, `.github/workflows/ci-general.yml`
 - Test ownership manifests: `tools/ci-test-ownership.json`, `tools/ci-general-tests.json`, `tools/ci-general-scope.json`, `tools/ci-discovery.mjs`
 
 ## Procedure
-1. **Check existing CI runs first:** inspect runs for the exact PR HEAD (`gh pr checks <N>`, `gh run list --branch <branch>`) before requesting any manual workflow dispatch.
+1. **Check existing CI runs first (including on cross-agent handoff):** inspect live runs for the exact PR HEAD (`node tools/agent-resume.mjs --pr <N>`, `gh pr checks <N>`, `gh run list --branch <branch>`) before repeating local suites or requesting any manual workflow dispatch.
+   - Never treat plain text like `"CI PASS"` in a PR body or checkpoint as proof; verify a real completed `ci-general.yml` run matching the exact HEAD SHA, base SHA (`main`), and policy/workflow files.
+   - If an exact-head run is `PENDING` (`queued`/`in_progress`), monitor/wait for it instead of dispatching a duplicate.
+   - If a valid `FULL` certification already passed on the unchanged candidate (same HEAD, tree, base SHA, merge-base, policy digest, 10 jobs, Economy V2 receipt), reuse it via `REUSE` rather than re-running `FULL`.
+   - If `main` moved ahead (`BEHIND`) or new commits were pushed after a prior run, mark the old certification invalidated and re-validate.
 2. **Run targeted local verification (compact while iterating, full before finalizing):**
    - Test discovery (compact): `node tools/ci-discovery.mjs --summary`
    - Generated pages consistency: `node tools/generate-app-pages.mjs --check`
