@@ -50,7 +50,8 @@ function render() {
   $('checks').replaceChildren(...(photo ? checks : CHECKS.map(key => ({ key }))).map(({ key, level, detail }) => {
     const row = element('li', '');
     if (level) row.dataset.level = level;
-    row.append(element('span', t(key)), element('strong', level ? t(detail ?? level) : '—'));
+    const label = level === 'pass' ? level : detail ?? level;
+    row.append(element('span', t(key)), element('strong', label ? t(label) : '—'));
     return row;
   }));
   $('traits').replaceChildren(...(!photo ? [] : photo.traits.length ? photo.traits : [t('noTraits')]).map(text => element('li', text)));

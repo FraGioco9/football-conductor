@@ -44,13 +44,17 @@ The original is a transparent WebP of exactly 864 × 1152 px, from head to just 
 
 The arms hang naturally close to the sides. Both relaxed hands, including thumbs and fingertips, should have a small visible gap of transparent background between them and the shorts. This leaves the fabric edges clear for kit colours and side stripes.
 
-On approval Photo Review scales the whole image to 768 × 1024 px, the size used by the game, and saves it as lossless WebP. It never crops, stretches or cleans the image. Judge the edges in Photo Review, not in a chat preview: some previews show coloured pixels that are invisible in the real file.
+### Required margins
+
+The prompt requests 10–25 px of transparent space above the hair or scalp and at least 54 px on each side of the original. Photo Review checks the whole image after scaling it to the game size of 768 × 1024 px. **Approve** stays disabled unless the top margin is 9–22 px inclusive and both side margins are at least 48 px each. The top measurement starts at the first row with at least eight pixels at alpha 64 or higher. Each side uses the outermost pixel at that alpha threshold.
+
+On approval Photo Review saves the displayed image as lossless WebP. It never crops, stretches, cleans or automatically regenerates the image. Already approved photos are unchanged. Judge edges in Photo Review because some chat previews show colours hidden by transparency in the real file.
 
 ### Hand clearance in Photo Review
 
 The two checks refer to the left and right **as seen in the photo**. They scan out from each dark shorts leg towards the first warm-coloured patch on the review canvas. This avoids counting a hole between fingers as clearance. The checks are advisory. They never block approval, change pixels or request a new photo.
 
-- **Visible gap** means at least three near-transparent pixels separate the two regions on each detected row.
+- **Good** means at least three near-transparent pixels separate the two regions on each detected row.
 - **Possible contact** means at least six consecutive rows show an opaque connection. Touching and overlapping can look identical.
 - **Unclear** covers narrow or translucent gaps, brief contact and insufficient evidence. Each side needs at least 48 consecutive rows of usable evidence.
 

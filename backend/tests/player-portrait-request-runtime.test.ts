@@ -74,7 +74,8 @@ it.each([42,43,44] as const)('asks once for the exact photo of a version %s play
  expect(prompt).toContain('Keep hair completely off the jersey');
  expect(prompt).toContain('Do not crop the hands, fingers, shorts hems or hair.');
  expect(prompt).toContain('10-25 px transparent top margin');
- expect(prompt).toContain('at least 54 px of transparent clearance on each side, never less than 44 px');
+ expect(prompt).toContain('at least 54 px of transparent clearance on each side');
+ expect(prompt).not.toMatch(/smaller margins are acceptable|never less than 44 px|Never exceed 37 px/i);
  expect(prompt).toContain('864 x 1152 pixels with native transparent RGBA background');
  const started=await reserved();
  expect(await profiles()).toEqual([{...before,generation_started_at_ms:started}]);
