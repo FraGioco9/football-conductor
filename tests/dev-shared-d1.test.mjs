@@ -37,7 +37,6 @@ test('remote D1 local Worker configuration targets the approved nonproduction re
  assert.match(config,/PLAYER_LOCAL_INBOX_ENABLED = "false"/);
  assert.doesNotMatch(config,/PLAYER_MODE = "production"|football-architect-prod"/);
  const pkg=JSON.parse(readFileSync(new URL('../backend/package.json',import.meta.url),'utf8'));
- assert.equal(pkg.scripts.dev,'wrangler dev --config wrangler.shared-dev.toml');
  assert.equal(pkg.scripts['dev:shared'],'wrangler dev --config wrangler.shared-dev.toml');
 });
 

@@ -6,7 +6,7 @@
   "scripts": {
     "test": "node tools/run-rf04-runtime-profiles.mjs",
     "typecheck": "tsc --noEmit",
-    "dev": "wrangler dev --config wrangler.shared-dev.toml",
+    "dev": "wrangler dev --local",
     "dev:shared": "wrangler dev --config wrangler.shared-dev.toml",
     "test:contracts": "node tools/run-contracts.mjs",
     "test:operator": "node --experimental-strip-types --test tests/operator-local.test.mts tests/formation-backfill-world.test.mts tests/worker-restart.test.mts tests/prepare-persistence.test.mts tests/production-bundle.test.mts tests/season-one-candidate.test.mts tests/owner-permissions-local.test.mts tests/preview-package.test.mts",
