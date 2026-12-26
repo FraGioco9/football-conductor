@@ -12,11 +12,6 @@
   ],
   "pins": [
     {
-      "path": "AGENTS.md",
-      "gitObject": "1767624b5b3f4b6ca92703dd3cbdaaf9410d7f88",
-      "type": "blob"
-    },
-    {
       "path": "assets/competition-rewards.mjs",
       "gitObject": "5befd99c49203af803f22ef63884494dcaa77153",
       "type": "blob"
@@ -248,7 +243,7 @@
     },
     {
       "path": "backend/src/opening-world-inventory.ts",
-      "gitObject": "3032a2b13a0255550749056a7796eaf184baa0a8",
+      "gitObject": "0af621c73bf088b4b593887c7f134d3b2ee1359f",
       "type": "blob"
     },
     {
@@ -287,6 +282,11 @@
       "type": "blob"
     },
     {
+      "path": "backend/src/player-portrait-demonyms.mjs",
+      "gitObject": "b1e99c9fad4e79ccf8038f5a84f67481ad5faee5",
+      "type": "blob"
+    },
+    {
       "path": "backend/src/player-portrait-diversity-v41.mjs",
       "gitObject": "cf7af53d2e19a634932d44b0c23793479de7bb3f",
       "type": "blob"
@@ -318,7 +318,12 @@
     },
     {
       "path": "backend/src/player-portrait-v43.mjs",
-      "gitObject": "c6e52c39ca8b4a2bd6af07f681943f50ac867a5a",
+      "gitObject": "561eef1f04bd9d836f0d77f48677b90d39291107",
+      "type": "blob"
+    },
+    {
+      "path": "backend/src/player-portrait-v44.mjs",
+      "gitObject": "c6ed9139b3623d228693ea9f6fd6665efc6d2057",
       "type": "blob"
     },
     {
@@ -328,7 +333,7 @@
     },
     {
       "path": "backend/src/players-generation-command.ts",
-      "gitObject": "258b0b0289fde19da5a23863ac4a29464f5cd064",
+      "gitObject": "d7a4e9872a158fe52c1a839ba9a99b7ade59588b",
       "type": "blob"
     },
     {
@@ -1153,7 +1158,7 @@
     },
     {
       "path": "tools/world-bootstrap-791",
-      "gitObject": "19d9bb3566dc6b23c90fbdeb0703b5292da16bee",
+      "gitObject": "0eba6c356e1ec587628e5585f858e4e4b5b99302",
       "type": "tree"
     }
   ],

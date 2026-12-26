@@ -59,6 +59,29 @@ function cycles(nodes,edges){
  for(const node of nodes)if(!index.has(node))search(node);
  return result.sort((a,b)=>a[0].localeCompare(b[0]));
 }
+export function collectImportEdges(root=resolve(dirname(fileURLToPath(import.meta.url)),'..')){
+ const backend=resolve(root),repo=resolve(backend,'..');
+ const files=['src','tests','tools','catalogues'].flatMap(part=>gather(join(backend,part)))
+  .concat(['vitest.config.mts'].map(f=>join(backend,f)).filter(f=>existsSync(f))).sort();
+ const forward=new Map(),reverse=new Map();
+ const addEdge=(fromRel,toRel)=>{
+  if(!forward.has(fromRel))forward.set(fromRel,new Set());
+  forward.get(fromRel).add(toRel);
+  if(!reverse.has(toRel))reverse.set(toRel,new Set());
+  reverse.get(toRel).add(fromRel);
+ };
+ for(const file of files){
+  const fromRel=posix(relative(repo,file));
+  if(!forward.has(fromRel))forward.set(fromRel,new Set());
+  for(const imp of imports(readFileSync(file,'utf8'),file)){
+   if(imp.specifier===null||!imp.specifier.startsWith('.'))continue;
+   const target=resolveImport(file,imp.specifier);
+   if(!target)continue;
+   addEdge(fromRel,posix(relative(repo,target)));
+  }
+ }
+ return {files:files.map(f=>posix(relative(repo,f))),forward,reverse};
+}
 export function auditImportGraph(root=resolve(dirname(fileURLToPath(import.meta.url)),'..')){
  const backend=resolve(root),repo=resolve(backend,'..');
  const files=['src','tests','tools','catalogues'].flatMap(part=>gather(join(backend,part)))

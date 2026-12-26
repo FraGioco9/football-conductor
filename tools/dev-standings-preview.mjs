@@ -14,8 +14,8 @@ import {resolveSubpage,clubViews} from "../assets/subpage-routes.mjs";
 import {parseRoute,buildRoute} from "../assets/routes-registry.mjs";
 import { createServer } from "node:http";
 import { readFile, realpath, lstat } from "node:fs/promises";
-import { resolve, dirname, relative, sep, extname } from "node:path";
-import { fileURLToPath } from "node:url";
+import { resolve, dirname, relative, sep, extname, join } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { networkInterfaces } from "node:os";
 import { isAllowlistedPublicPath, publicRequestFile } from "./publication-guard.mjs";
 import {clubCrestAssets} from "./club-crest-assets.mjs";
@@ -573,6 +573,68 @@ export function createPreviewServer({ root = ROOT, subdomains = false, devPrevie
       reject(res); // Fail closed: never serve a partial or unchecked artifact.
     }
   });
+}
+
+// Non-production Cloudflare DEV Preview builder: returns a read-only Map of
+// internal Worker-gated admin tool files, reusing the canonical local tool maps.
+export async function buildPreviewAdminAssets(sourceRoot, {
+  siteOrigin = 'https://preview.footballconductor.com',
+  localRepository = ROOT
+} = {}) {
+  const files = new Map();
+  const lockA = await readFile(join(sourceRoot, 'match-engine/package-lock.json'));
+  const lockB = await readFile(join(localRepository, 'match-engine/package-lock.json'));
+  if (!lockA.equals(lockB)) throw Error('Pinned match-engine lock differs from requested source');
+  const rewritePreviewSiteLinks = html => html
+    .replace('class="app-brand" href="/"', `class="app-brand" href="${siteOrigin}/"`)
+    .replace('class="fc-shell-link" href="/guide"', `class="fc-shell-link" href="${siteOrigin}/guide"`);
+  const dashboardHtml = (await safeFile(sourceRoot, 'dashboard/index.html')).toString('utf8');
+  const contractsHtml = (await safeFile(sourceRoot, 'admin/contracts/index.html')).toString('utf8');
+  for (const [route, sourceRel] of Object.entries(LOCAL_TOOLS)) {
+    if (route === '/dev/match-engine') {
+      const labHtml = (await safeFile(sourceRoot, sourceRel)).toString('utf8');
+      const rendered = renderMatchEngineLab(labHtml, dashboardHtml, siteOrigin)
+        .replace('</head>', '<script src="/__fc_dev__/navigation-preview.js"></script></head>');
+      files.set('dev/match-engine/index.html', Buffer.from(rendered, 'utf8'));
+      continue;
+    }
+    if (Object.hasOwn(ADMIN_TOOL_PAGES, route)) {
+      const rendered = rewritePreviewSiteLinks(ADMIN_TOOL_PAGES[route](contractsHtml, true))
+        .replace('</head>', '<script src="/__fc_dev__/navigation-preview.js"></script></head>');
+      files.set(route.slice(1) + '/index.html', Buffer.from(rendered, 'utf8'));
+      continue;
+    }
+    let bytes = route === '/__fc_match_engine__/rapier.es.js'
+      ? await safeFile(localRepository, sourceRel)
+      : await safeFile(sourceRoot, sourceRel);
+    if (route === '/__fc_match_engine__/sidebar-first-paint.js')
+      bytes = Buffer.from(labFirstPaintBootstrap(bytes.toString('utf8')), 'utf8');
+    files.set(route.slice(1), bytes);
+  }
+  const sourceTools = join(sourceRoot, 'tools');
+  for (const [route, virtual] of Object.entries(VIRTUAL)) {
+    let bytes;
+    if (route === '/__fc_dev__/standings-data.mjs') {
+      bytes = Buffer.from('export * from "./dev-standings-preview-data.mjs";\n', 'utf8');
+    } else if (route === '/__fc_dev__/dev-standings-preview-data.mjs') {
+      bytes = await embedCanonicalDebugDatasetAsync(await safeFile(sourceTools, virtual), sourceRoot);
+    } else if (route === '/__fc_dev__/dev-progression-history.mjs') {
+      const { DEBUG_PROGRESSION_HISTORY } = await import(pathToFileURL(join(sourceTools, 'dev-progression-history.mjs')).href);
+      bytes = Buffer.from('export const DEBUG_PROGRESSION_HISTORY=' + JSON.stringify(DEBUG_PROGRESSION_HISTORY) + ';\n', 'utf8');
+    } else if (route === '/__fc_dev__/navigation-preview.js') {
+      const clubs = JSON.parse((await safeFile(sourceRoot, 'data/clubs.json')).toString('utf8'));
+      const { catalog: crests } = clubCrestAssets(sourceRoot);
+      const catalogue = clubs.map(club => {
+        const id = club.countryId + '-' + club.clubId;
+        return { id, country: club.countryId, name: club.primaryName, compactName: club.compactName, path: '/clubs/' + club.countryId.toLowerCase() + '/' + club.clubId, crest: crests[id] ? '/' + crests[id] : null, primaryColor: club.primaryColor, secondaryColor: club.secondaryColor };
+      });
+      bytes = Buffer.concat([Buffer.from('window.fcDevNavigationCatalogue=' + JSON.stringify(catalogue) + ';\n', 'utf8'), await safeFile(sourceTools, virtual)]);
+    } else {
+      bytes = await safeFile(sourceTools, virtual);
+    }
+    files.set(route.slice(1), bytes);
+  }
+  return files;
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

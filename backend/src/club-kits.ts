@@ -49,7 +49,8 @@ export async function readClubKits(db:Database,search:string,env:PortraitArchive
     WHERE p.world_generation=(SELECT generation FROM world_state WHERE id=1)
       AND portrait.status='approved'
       AND ((portrait.schema_version='player-portraits-v5' AND portrait.prompt_version='player-portrait-v4.2')
-     OR (portrait.schema_version='player-portraits-v6' AND portrait.prompt_version='player-portrait-v4.3'))
+     OR (portrait.schema_version='player-portraits-v6' AND portrait.prompt_version='player-portrait-v4.3')
+     OR (portrait.schema_version='player-portraits-v7' AND portrait.prompt_version='player-portrait-v4.4'))
       AND portrait.asset_key=('assets/players/portraits/' || p.id || '.webp')
     ORDER BY p.id`
  ).all<{id:number;name:string|null;clubKey:string}>()]);

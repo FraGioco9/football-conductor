@@ -816,8 +816,6 @@ html[data-theme="light"] .app-history-dev-season-button:hover{background:#E7F4EB
 .app-history-dialog-player,.app-history-dialog-club{display:flex;align-items:center;gap:8px;min-width:0;width:100%}
 .app-history-dialog-player-info,.app-history-dialog-club-info{display:grid;align-content:center;gap:2px;min-width:0;flex:1}
 .app-history-dialog-player-info>:is(a,strong){min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-/* Lower only the club metadata: keep the player name and portrait fixed. */
-.app-history-dialog-player-info>.app-history-player-clubs{position:relative;top:4px}
 .app-history-dialog-club-info>.app-world-club-name{min-width:0;overflow-wrap:anywhere}
 .app-history-dialog-club-seasons{min-width:0;line-height:1.35;color:var(--muted)}
 .app-history-dialog-club-seasons .app-history-dev-season-link{min-height:0}

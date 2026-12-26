@@ -238,31 +238,6 @@
     club.href='/clubs/'+country.toLowerCase()+'/'+id+'/history#club-history-season-'+season.seasonNumber;
     holder.append(club);row.append(competition,holder);list.append(row);
    }
-   if(debugActive()&&season.movements){
-    const labels={en:['Promoted','Relegated'],it:['Promosse','Retrocesse'],de:['Aufgestiegen','Abgestiegen'],es:['Ascendidos','Descendidos'],fr:['Promus','Relégués']}[document.documentElement.lang]||['Promoted','Relegated'];
-    for(const movement of season.movements){
-     if(countries.value&&movement.countryId!==countries.value)continue;
-     if(comps.value&&![movement.countryId+'-1',movement.countryId+'-2'].includes(comps.value))continue;
-     for(const [index,key] of ['promoted','relegated'].entries()){
-      const competitionId=movement.countryId+(key==='promoted'?'-2':'-1');
-      if(comps.value&&comps.value!==competitionId)continue;
-      const row=make('li','fc-world-history-row fc-world-history-movement');
-      const competition=make('span','fc-world-history-competition');
-      const title=make('a','fc-world-history-competition-name',compLabel(competitionId,w)+' · '+labels[index]);
-      title.href='/competitions/'+competitionId.toLowerCase()+'/standings?season='+season.seasonNumber;
-      competition.append(competitionMark(competitionId),title);
-      const holder=make('span','fc-world-history-club');
-      for(const [i,id] of movement[key].entries()){
-       if(i)holder.append(document.createTextNode(', '));
-       const [country,clubId]=id.split('-');
-       const link=make('a','',clubNames.get(id)||id);
-       link.href='/clubs/'+country.toLowerCase()+'/'+clubId+'/history#club-history-season-'+season.seasonNumber;
-       holder.append(link);
-      }
-      row.append(competition,holder);list.append(row);
-     }
-    }
-   }
    section.append(list);archive.append(section);
   }
   status.hidden=wanted.length>0;

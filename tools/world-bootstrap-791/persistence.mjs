@@ -5,6 +5,10 @@ const isHash=x=>typeof x==="string"&&/^[0-9a-f]{64}$/.test(x);
 const insist=(ok,msg)=>{if(!ok)throw Error(msg)};
 const equalJson=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
 const BATCH_SIZE=25;
+// Reused players keep the portrait version they already have; new ones use the current one.
+const PORTRAIT_VERSIONS=new Map([["player-portraits-v5","player-portrait-v4.2"],["player-portraits-v6","player-portrait-v4.3"],["player-portraits-v7","player-portrait-v4.4"]]);
+const CURRENT_PORTRAIT_SCHEMA="player-portraits-v7";
+const validPortrait=(row,kind)=>PORTRAIT_VERSIONS.has(row.schema_version)&&PORTRAIT_VERSIONS.get(row.schema_version)===row.prompt_version&&(kind==="reuse"||row.schema_version===CURRENT_PORTRAIT_SCHEMA);
 
 function verifiedRows(rows,highWater){
  insist(Array.isArray(rows)&&positiveInt(highWater),"invalid inventory");
@@ -132,7 +136,7 @@ function completeOpeningAudit(run,manifest,inventory,receipts,observation){
   const p=JSON.parse(row.payload_json);
   insist(p.id===entry.playerId&&p.age===slot.age&&p.initial_age===slot.age&&p.nationality===slot.primaryNationality&&p.primary_position===slot.primaryPosition&&p.career_status==="active","opening payload differs from planned slot");
   const correctOrigin=row.world_generation===run.worldGeneration&&row.entry_season===0;
-  insist(correctOrigin&&row.schema_version==="player-portraits-v5"&&row.prompt_version==="player-portrait-v4.2"&&typeof row.config_version==="string"&&row.config_version.length>0,"opening profile/index evidence missing");
+  insist(correctOrigin&&validPortrait(row,entry.kind)&&typeof row.config_version==="string"&&row.config_version.length>0,"opening profile/index evidence missing");
   if(entry.kind==="reuse")reused++;
   else{generated++;insist(p.retirement_age===sampleOpeningRetirementAge(slot),"opening retirement differs from pinned slot")}
   club.count++;

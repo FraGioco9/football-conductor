@@ -12,7 +12,7 @@ import {expiredPlayerPreviewDelete} from './player-preview-retention.ts';
 import {abortUnless} from './atomic-guard.ts';
 import {COUNTRIES,ATTRIBUTES,GENERATED_ATTRIBUTE_MAX,generateTrialWithCatalog,summarize} from './players-generator-core.mjs';
 import {loadRuntimePlayerCatalog} from './players-catalog.mjs';
-import {buildFamilyV42PortraitSnapshotForPlayer} from './player-portrait-family-v42.mjs';
+import {buildV44PortraitSnapshotForPlayer} from './player-portrait-v44.mjs';
 import {resolveCatalogueNameOrigins} from './player-portrait-name-origins.mjs';
 import {calculatePlayerMarketValueBaseCc,type MarketValueInput} from './player-market-value.mjs';
 import {marketValueIndexVersion,marketValueIndexUpdate,marketValueIndexWrite} from './player-market-value-index.ts';
@@ -206,15 +206,15 @@ function parseApproval(input:unknown){
  if(Object.keys(data).sort().join(',')!=='confirmation,draftId'||data.confirmation!=='GENERATE PLAYERS'||typeof data.draftId!=='string'||!pattern.test(data.draftId))throw new ApiError(422,'players_approval_required');
  return data.draftId;
 }
-/** An idempotent replay succeeds only when ALL players have matching V4.2 profiles. */
-async function completeV42Batch(db:Database,batchId:string,generation:string,expected:number){
+/** An idempotent replay succeeds only when ALL players have their own profile, of any
+ * version: older batches keep V4.2 or were recreated later. The table itself admits
+ * only valid version pairs. */
+async function completePortraitBatch(db:Database,batchId:string,generation:string,expected:number){
  const result=await db.prepare(`SELECT
   (SELECT COUNT(*) FROM generated_players WHERE batch_id=? AND world_generation=?) AS players,
   (SELECT COUNT(*) FROM generated_players AS g
    JOIN player_portrait_profiles AS p ON p.player_id=g.id
    WHERE g.batch_id=? AND g.world_generation=?
-     AND p.schema_version='player-portraits-v5'
-     AND p.prompt_version='player-portrait-v4.2'
      AND json_extract(p.snapshot_json,'$.player_id')=g.id) AS profiles`)
   .bind(batchId,generation,batchId,generation)
   .first<{players:number;profiles:number}>();
@@ -229,7 +229,7 @@ export async function commitPlayerGeneration(db:Database,session:AdminSession,in
  if(world.generation!==draft.world_generation||world.seasonNumber!==draft.season_number)
   throw new ApiError(409,'stale_players_preview');
  if(draft.status==='committed'){
-  if(!(await completeV42Batch(db,id,world.generation,draft.count)))
+  if(!(await completePortraitBatch(db,id,world.generation,draft.count)))
    throw new ApiError(503,'players_commit_unavailable');
   // Fail closed if an older committed batch lost its portraits during cutover.
   return {batchId:id,count:draft.count,alreadyCommitted:true,worldGeneration:world.generation};
@@ -243,7 +243,7 @@ export async function commitPlayerGeneration(db:Database,session:AdminSession,in
  // Permanent IDs are assigned from SQLite AUTOINCREMENT high-water (not MAX(id));
  // explicit allocation lets us generate ID-dependent faces BEFORE the atomic batch.
  // A transaction-scoped sqlite_sequence guard aborts if another batch got the IDs.
- let lastId=0,snapshots:Awaited<ReturnType<typeof buildFamilyV42PortraitSnapshotForPlayer>>[]=[];
+ let lastId=0,snapshots:Awaited<ReturnType<typeof buildV44PortraitSnapshotForPlayer>>[]=[];
  let indexVersion='',valueUpdates:ReturnType<typeof marketValueIndexUpdate>[]=[];
  try{
   const row=await db.prepare("SELECT COALESCE((SELECT seq FROM sqlite_sequence WHERE name='generated_players'),0) AS last_id").first<{last_id:number}>();
@@ -255,10 +255,10 @@ export async function commitPlayerGeneration(db:Database,session:AdminSession,in
   indexVersion=await marketValueIndexVersion();
   valueUpdates=candidates.map((candidate,i)=>marketValueIndexUpdate(lastId+i+1,0,null,candidate));
   for(let i=0;i<candidates.length;i++)
-   snapshots.push(await buildFamilyV42PortraitSnapshotForPlayer({
+   snapshots.push(await buildV44PortraitSnapshotForPlayer({
     ...candidates[i],id:lastId+i+1,
     name_origins:resolveCatalogueNameOrigins(candidates[i])
-   },2));
+   }));
  }catch{throw new ApiError(503,'players_commit_unavailable');}
  try{
   // All-or-nothing D1 batch: authorization + current world + uncommitted draft +
@@ -320,7 +320,7 @@ export async function commitPlayerGeneration(db:Database,session:AdminSession,in
   // A racing retry may already have committed. Never write a partial batch.
   const row=await db.prepare('SELECT status FROM player_generation_drafts WHERE id=? AND account_id=?').bind(id,session.unified!.playerId).first<{status:string}>();
   if(row?.status==='committed'){
-   if(await completeV42Batch(db,id,world.generation,draft.count))
+   if(await completePortraitBatch(db,id,world.generation,draft.count))
     return {batchId:id,count:draft.count,alreadyCommitted:true,worldGeneration:world.generation};
   }
   const current=await readWorld(db);

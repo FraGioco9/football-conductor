@@ -607,7 +607,7 @@ test('Player record dialog uses compact centered rows and keeps +N hover without
   return css.slice(start+selector.length+2,css.indexOf('}',start));
  };
  assert.ok(source.includes('const info=element("div","app-history-dialog-player-info");'));
- assert.ok(source.includes('info.append(playerLabel(holder,"strong",""));'));
+ assert.ok(source.includes('info.append(playerLabel(holder,"strong","",playerHref));'));
  assert.ok(source.includes('info.append(clubs);')&&source.includes('identity.append(portrait(holder.id),info);')&&source.includes('li.append(identity);list.append(li);'));
  assert.match(declaration('.app-history-player-holders'),/gap:0/);
  assert.match(declaration('.app-history-player-holders>li'),/padding:6px 0/);
@@ -648,7 +648,7 @@ test('Player club subtitles sit 4px lower without moving the player names or fir
   return css.slice(match+selector.length+1,css.indexOf('}',match));
  };
  assert.match(declaration('#competition-panel-history .app-history-player-labels>.app-history-player-context'),/position:relative;top:4px/);
- assert.match(declaration('.app-history-dialog-player-info>.app-history-player-clubs'),/position:relative;top:4px/);
+ assert.doesNotMatch(css,/\.app-history-dialog-player-info>\.app-history-player-clubs\{[^}]*top:4px/);
  assert.ok(declaration('#competition-panel-history .app-history-player-name-row').includes('height:calc(1.35 * var(--history-name-size, .875rem))'));
  assert.match(declaration('.app-history-dialog-player-info,.app-history-dialog-club-info'),/align-content:center;gap:2px/);
  const markup=readFileSync(new URL('../tools/competition-view-skeletons.mjs',import.meta.url),'utf8');
@@ -793,3 +793,47 @@ test('RECORDS-LATEST-01: player record display consolidates identities and puts 
  assert.deepEqual(plain(group([])),[]);
  assert.equal(group([...rows,{id:3,name:'Gamma',clubs:[{clubId:'IT-4',season:11}]}])[0].id,3);
 });
+
+test('CLUB-RECORDS-02: all-time club record popup hides season lists and links to player stats while season popups keep season links',()=>{
+ const source=readFileSync(new URL('../assets/competition-history.js',import.meta.url),'utf8');
+ const portal=[],scroll={style:{overflow:'auto'}};
+ const element=tag=>({tag,className:'',children:[],dataset:{},attrs:{},events:{},open:false,textContent:'',href:'',style:{},
+  setAttribute(k,v){this.attrs[k]=v},append(...nodes){this.children.push(...nodes)},replaceChildren(...nodes){this.children=nodes},
+  addEventListener(name,fn){this.events[name]=fn},querySelector(){return null},focus(){},
+  showModal(){this.open=true},close(){this.open=false;this.events.close?.()},
+  remove(){this.removed=true},hasChildNodes(){return this.children.length>0}});
+ const walk=(node,list=[])=>{if(!node||typeof node!=='object')return list;list.push(node);for(const c of node.children||[])walk(c,list);return list;};
+ const document={documentElement:{lang:'en'},getElementById:()=>null,querySelector:s=>s==='.fc-shell-content-scroll'?scroll:null,
+  createElement:element,createTextNode:text=>({textContent:text}),body:{append:node=>portal.push(node)}};
+ const window={fcRoutesRegistry:{buildRoute:({id})=>'/players/'+id}};
+ runInNewContext(source,{window,document});
+ const dispose=window.fcMountClubHistoryUi({id:'club-page'});
+ const trigger={closest:()=>({querySelector:()=>({textContent:'Most appearances'})}),focus(){}};
+ const record={value:40,holders:[
+  {id:11,name:'Alpha One',clubs:[{clubId:'IT-1',season:1},{clubId:'IT-1',season:2},{clubId:'IT-1',season:3}]},
+  {id:22,name:'Beta Two',clubs:[{clubId:'IT-1',season:2},{clubId:'IT-1',season:3}]}
+ ]};
+ window.fcHistoryPlayerUI.openPlayers(record,trigger,{
+  showClub:false,showSeasons:false,seasonHref:null,playerHref:id=>'/players/'+id+'?view=stats'
+ });
+ const allTimeNodes=walk(portal[0]);
+ assert.equal(allTimeNodes.some(n=>n.className==='app-history-player-clubs'),false,'all-time popup omits season list');
+ assert.equal(allTimeNodes.some(n=>/Season \d/.test(n.textContent||'')),false,'all-time popup renders no season text');
+ const allTimeLinks=allTimeNodes.filter(n=>n.tag==='a').map(n=>n.href);
+ assert.deepEqual(allTimeLinks,['/players/11?view=stats','/players/22?view=stats']);
+
+ window.fcHistoryPlayerUI.openPlayers(record,trigger,{
+  showClub:false,showSeasons:true,seasonHref:(id,season)=>'/players/'+id+'?view=stats#player-stats-season-'+season
+ });
+ const seasonNodes=walk(portal[0]);
+ assert.equal(seasonNodes.some(n=>n.className==='app-history-player-clubs'),true,'season popup keeps season list');
+ const seasonLinks=seasonNodes.filter(n=>n.tag==='a').map(n=>n.href);
+ assert.ok(seasonLinks.includes('/players/11?view=stats#player-stats-season-1'));
+ assert.ok(seasonLinks.includes('/players/22?view=stats#player-stats-season-3'));
+ assert.match(source,/const allTime=card\.dataset\.historyScope==='all-time';/);
+ assert.match(source,/if\(item&&!allTime\)\{/);
+ assert.match(source,/const allTime=trigger\.closest\("\[data-history-player-record\]"\)\?\.dataset\.historyScope==="all-time";/);
+ assert.match(source,/openPlayers\(results\?\.\[trigger\.dataset\.historyDetail\],trigger,\{showSeasons:!allTime\}\);/);
+ dispose();
+});
+

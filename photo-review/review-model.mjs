@@ -13,7 +13,7 @@ const rows = {
   refresh: ['Aggiorna', 'Refresh', 'Aktualisieren', 'Actualiser', 'Actualizar'],
   none: ['Nessuna foto da controllare.', 'No photo to review.', 'Kein Foto zu prüfen.', 'Aucune photo à vérifier.', 'No hay fotos que revisar.'],
   pending: ['In arrivo', 'Pending arrival', 'Unterwegs', 'En attente', 'En camino'],
-  notListening: ['ChatGPT non è collegato.', 'ChatGPT is not connected.', 'ChatGPT ist nicht verbunden.', 'ChatGPT n’est pas connecté.', 'ChatGPT no está conectado.'],
+  failed: ['Foto non riuscita', 'Photo not made', 'Foto nicht erstellt', 'Photo non créée', 'Foto no creada'],
   queue: ['Foto da controllare', 'Photos to review', 'Zu prüfende Fotos', 'Photos à vérifier', 'Fotos por revisar'],
   photo: ['Foto ricevuta', 'Received photo', 'Erhaltenes Foto', 'Photo reçue', 'Foto recibida'],
   player: ['Giocatore', 'Player', 'Spieler', 'Joueur', 'Jugador'],
@@ -48,8 +48,13 @@ const rows = {
   requesting: ['Invio della richiesta…', 'Sending the request…', 'Anfrage wird gesendet…', 'Envoi de la demande…', 'Enviando la solicitud…'],
   changed: ['È arrivata una foto diversa.', 'A different photo has arrived.', 'Ein anderes Foto ist angekommen.', 'Une autre photo est arrivée.', 'Ha llegado otra foto.'],
   alreadyHasPhoto: ['Ha già una foto approvata.', 'Already has an approved photo.', 'Hat bereits ein genehmigtes Foto.', 'A déjà une photo approuvée.', 'Ya tiene una foto aprobada.'],
-  inProgress: ['Un’altra foto è già in arrivo.', 'Another photo is already on its way.', 'Ein anderes Foto ist bereits unterwegs.', 'Une autre photo est déjà en route.', 'Ya hay otra foto en camino.'],
-  requestFailed: ['Non confermata: controlla ChatGPT.', 'Not confirmed: check ChatGPT.', 'Nicht bestätigt: Prüfe ChatGPT.', 'Non confirmée : vérifiez ChatGPT.', 'Sin confirmar: revisa ChatGPT.']
+  inProgress: ['La foto è già in preparazione.', 'The photo is already being made.', 'Das Foto wird bereits erstellt.', 'La photo est déjà en préparation.', 'La foto ya se está creando.'],
+  requestFailed: ['Richiesta non riuscita. Riprova.', 'Request failed. Try again.', 'Anfrage fehlgeschlagen. Erneut versuchen.', 'Échec de la demande. Réessayez.', 'La solicitud ha fallado. Inténtalo de nuevo.'],
+  unconfirmed: ['Richiesta non confermata: attendi prima di riprovare.', 'Request not confirmed: wait before trying again.', 'Anfrage nicht bestätigt: Warte vor einem neuen Versuch.', 'Demande non confirmée : attendez avant de réessayer.', 'Solicitud sin confirmar: espera antes de reintentar.'],
+  noCredits: ['Crediti CheapestImagen esauriti.', 'No CheapestImagen credits left.', 'Kein CheapestImagen-Guthaben mehr.', 'Plus de crédits CheapestImagen.', 'Sin créditos de CheapestImagen.'],
+  keyRefused: ['Chiave CheapestImagen non accettata.', 'CheapestImagen key not accepted.', 'CheapestImagen-Schlüssel nicht akzeptiert.', 'Clé CheapestImagen refusée.', 'Clave de CheapestImagen no aceptada.'],
+  serviceBusy: ['Servizio foto occupato. Riprova più tardi.', 'Photo service busy. Try again later.', 'Fotodienst ausgelastet. Später erneut versuchen.', 'Service photo occupé. Réessayez plus tard.', 'Servicio de fotos ocupado. Inténtalo más tarde.'],
+  serviceRefused: ['Richiesta rifiutata dal servizio foto.', 'Request refused by the photo service.', 'Anfrage vom Fotodienst abgelehnt.', 'Demande refusée par le service photo.', 'Solicitud rechazada por el servicio de fotos.']
 };
 export const texts = Object.freeze(rows);
 export const translate = (lang, key) => rows[key]?.[languages.indexOf(lang)] ?? key;
@@ -70,7 +75,7 @@ export function reviewChecks(photo, pixels) {
   const levels = Object.fromEntries(CHECKS.map(key => [key, 'pass']));
   if (!photo.current) levels.checkPlayer = 'fail';
   if (Math.abs(photo.width / photo.height - 3 / 4) > 0.002) levels.checkRatio = 'fail';
-  for (const { code, level: found } of inspectV4Rgba({ ...SIZE, pixels, stage: 'derivative' }).findings) {
+  for (const { code, level: found } of inspectV4Rgba({ ...SIZE, pixels }).findings) {
     const group = GROUPS[code] ?? 'checkTransparency', level = found === 'NOTE' ? 'note' : 'fail';
     if (levels[group] !== 'fail') levels[group] = level;
   }

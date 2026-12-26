@@ -65,7 +65,8 @@ export async function readDevMatchPlayerSlots(db:Database,simulation=false){
  const before=await readWorld(db);await assertOpeningPublished(db);
  const rows=(await db.prepare(`SELECT p.id,p.payload_json,a.club_key,
   CASE WHEN portrait.status='approved' AND ((portrait.schema_version='player-portraits-v5' AND portrait.prompt_version='player-portrait-v4.2')
-     OR (portrait.schema_version='player-portraits-v6' AND portrait.prompt_version='player-portrait-v4.3')) AND portrait.asset_key=('assets/players/portraits/' || p.id || '.webp') THEN 1 ELSE 0 END AS portrait_approved
+     OR (portrait.schema_version='player-portraits-v6' AND portrait.prompt_version='player-portrait-v4.3')
+     OR (portrait.schema_version='player-portraits-v7' AND portrait.prompt_version='player-portrait-v4.4')) AND portrait.asset_key=('assets/players/portraits/' || p.id || '.webp') THEN 1 ELSE 0 END AS portrait_approved
   FROM ${CURRENT_PLAYER_CONTRACTS_SQL} a
   INNER JOIN generated_players p ON p.id=a.player_id
   LEFT JOIN player_portrait_profiles portrait ON portrait.player_id=p.id

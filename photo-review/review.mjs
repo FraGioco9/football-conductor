@@ -1,11 +1,13 @@
-/** Admin Photo Review: look at the photos ChatGPT sent, one at a time, then approve, discard or regenerate each. */
+/** Admin Photo Review: look at the photos the photo service made, one at a time, then approve, discard or regenerate each. */
 import { announce, followLanguage, pageTitle, refusal, request } from '../kit-editor/local-tool.mjs';
 import { CHECKS, SIZE, languages, reviewChecks, translate } from './review-model.mjs';
 
 const host = document.getElementById('app-admin'), root = host.querySelector('[data-admin-photo]');
 const $ = name => root.querySelector('[data-photo="' + name + '"]');
-// `photos` is the review queue, `photo` the one on screen with its pixels and planned traits.
-let photos = [], photo = null, checks = [], waiting = false, listening = false, note = '', gateKey = 'checking', working = false, opening = 0;
+// `photos` is the review queue, `requests` the photos still being made, `failed` the recent requests that gave none,
+// `photo` the one on screen with its pixels and planned traits.
+let photos = [], requests = [], failed = [], photo = null, checks = [], note = '', gateKey = 'checking', working = false, opening = 0, timer = 0;
+const ARRIVALS_MS = 10_000;
 const lang = () => languages.includes(document.documentElement.lang) ? document.documentElement.lang : 'en';
 const t = key => translate(lang(), key);
 const updatePageTitle = pageTitle(host, root, '/dev/photo-review', t);
@@ -21,8 +23,8 @@ function gate(key) {
   gateKey = key; $('gate').textContent = key ? t(key) : ''; $('gate').hidden = !key; $('content').hidden = !!key;
   $('retry').hidden = !['unavailable', 'notConfigured'].includes(key); root.setAttribute('aria-busy', String(key === 'checking'));
 }
-const refused = error => gate(error.code === 'portrait_request_not_configured' ? 'notConfigured' : refusal(error));
-const message = () => note ? t(note) : waiting && !listening ? t('notListening') : '';
+const refused = error => gate(error.code === 'portrait_archive_not_configured' ? 'notConfigured' : refusal(error));
+const message = () => note ? t(note) : failed.length ? t('failed') + ': ' + failed.map(nameOf).join(', ') : '';
 function renderPicker() {
   const select = $('picker');
   // The photo on screen stays listed even if it was replaced meanwhile; with nothing to show, the list says so.
@@ -35,8 +37,8 @@ function renderPicker() {
 }
 function render() {
   $('message').textContent = message();
-  // ChatGPT makes one photo at a time, so at most one is still to arrive.
-  $('pending').textContent = t('pending') + ' (' + Number(waiting) + ')';
+  $('message').title = $('message').textContent;
+  $('pending').textContent = t('pending') + ' (' + requests.length + ')';
   $('refresh').disabled = working;
   $('discard').disabled = working || !photo;
   $('discardOnly').disabled = working || !photo;
@@ -55,12 +57,12 @@ function translatePage() {
   $('gate').textContent = gateKey ? t(gateKey) : '';
   render();
 }
-const originalFile = ({ png }) => new Blob([Uint8Array.from(atob(png), c => c.charCodeAt(0))], { type: 'image/png' });
+const originalFile = ({ webp }) => new Blob([Uint8Array.from(atob(webp), c => c.charCodeAt(0))], { type: 'image/webp' });
 
 async function readQueue(ticket) {
   const result = await request('/api/dev/player-photo');
   if (ticket !== opening) return;
-  ({ photos, waiting, listening } = result);
+  ({ photos, requests, failed } = result);
 }
 /** Puts one photo of the queue on screen: `sha256` if it is still waiting, otherwise the next one. */
 async function show(ticket, sha256) {
@@ -81,7 +83,19 @@ async function show(ticket, sha256) {
 async function run(action, failed = error => { photos = []; photo = null; refused(error); }) {
   const ticket = ++opening; working = true; render();
   try { await action(ticket); } catch (error) { if (ticket === opening) failed(error); }
-  finally { if (ticket === opening) { working = false; render(); } }
+  finally { if (ticket === opening) { working = false; render(); awaitArrivals(); } }
+}
+/** While photos are being made, looks for them now and then without disturbing the photo on screen. */
+function awaitArrivals() {
+  clearTimeout(timer);
+  if (requests.length) timer = setTimeout(lookForArrivals, ARRIVALS_MS);
+}
+async function lookForArrivals() {
+  const ticket = opening;
+  if (!document.hidden) try { await readQueue(ticket); } catch { /* The next look, or Refresh, will tell. */ }
+  if (ticket !== opening) return;
+  if (!photo && photos.length) return run(next => show(next));
+  render(); awaitArrivals();
 }
 function start() {
   note = '';
@@ -145,7 +159,7 @@ async function discardOnly() {
 }
 async function discard() {
   if (!confirm(t('confirmDiscard'))) return;
-  const { playerId, sha256 } = photo;
+  const { playerId, name, sha256 } = photo;
   note = 'requesting';
   await run(async ticket => {
     // Never discard a photo that was replaced after it was put on screen.
@@ -156,12 +170,19 @@ async function discard() {
     if (ticket !== opening) return;
     const sent = await request('/api/admin/players/photo', csrfToken, { playerId, replaces: sha256 });
     if (ticket !== opening) return;
-    photos = photos.filter(item => item.playerId !== playerId); waiting = true; listening = sent.state === 'sent'; photo = null;
-    note = !listening ? 'notListening' : photos.length ? 'discardedNext' : '';
+    requests = [...requests, { playerId, name }];
+    // Without a confirmation the old photo was not discarded.
+    if (sent.state !== 'sent') { note = 'unconfirmed'; return; }
+    photos = photos.filter(item => item.playerId !== playerId); photo = null;
+    note = photos.length ? 'discardedNext' : '';
     try { await show(ticket); } catch { if (ticket === opening) note = 'nextFailed'; }
   }, error => {
     if ([401, 403].includes(error.status)) return refused(error);
-    note = { portrait_already_exists: 'alreadyHasPhoto', portrait_in_progress: 'inProgress', portrait_not_found: 'changed' }[error.code] ?? 'requestFailed';
+    note = { portrait_already_exists: 'alreadyHasPhoto', portrait_in_progress: 'inProgress', portrait_not_found: 'changed',
+      portrait_request_not_configured: 'notConfigured', portrait_service_no_credits: 'noCredits', portrait_service_key_refused: 'keyRefused',
+      portrait_service_busy: 'serviceBusy', portrait_service_refused: 'serviceRefused' }[error.code]
+      // No readable answer: the request may have gone through.
+      ?? (error.status ? 'requestFailed' : 'unconfirmed');
   });
 }
 
@@ -171,7 +192,7 @@ $('retry').addEventListener('click', start);
 $('approve').addEventListener('click', approve);
 $('discardOnly').addEventListener('click', discardOnly);
 $('discard').addEventListener('click', discard);
-addEventListener('pagehide', () => { opening++; });
+addEventListener('pagehide', () => { opening++; clearTimeout(timer); });
 addEventListener('pageshow', event => { if (event.persisted) start(); });
 followLanguage(translatePage, updatePageTitle);
 host.hidden = false; translatePage(); start();

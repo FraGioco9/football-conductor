@@ -65,7 +65,7 @@ export function generateAcademyCandidate(club,target,seed){
  return p;
 }
 export async function syntheticPortrait(raw,numericId){
- // Same pure identity derivation as players-generation-command.ts L258–261.
+ // Frozen V4.2 reference: the simulator keeps it even though new players start with V4.4.
  // This is a synthetic reference snapshot, not an actual image or permanent ID.
  return buildFamilyV42PortraitSnapshotForPlayer({...raw,id:numericId,name_origins:resolveCatalogueNameOrigins(raw)},2);
 }

@@ -1,113 +1,100 @@
-/** Review of the photos held by the external photo queue.
- * Never requests a photo, never writes to the database, never returns the key. */
+/** Review of the photos received from the photo service. Never requests a photo and never approves one. */
 import type {Database} from './database.ts';
 import {ApiError} from './errors.ts';
-import {flarePortraitRequest} from './player-portrait-flare.mjs';
-import {PORTRAIT_SERVICE,fromQueue,positive,readQueue,unavailable,type PortraitRequestEnv,type QueuePhoto} from './player-photo-queue.ts';
+import {settlePhotoRequests} from './player-portrait-request.ts';
+import {dropWaitingPhoto,portraitBucket,waitingPhoto,waitingPhotos,waitingPixels,
+ type OpenRequest,type PortraitArchive,type PortraitArchiveEnv,type WaitingPhoto} from './player-photo-store.ts';
+import {playerPhotoPrompt} from './player-portrait-photo-prompt.mjs';
 
-interface ReviewPlayer {name:string|null;traits:string[]}
-interface WaitingPhoto {playerId:number;name:string|null;receivedAt:string;width:number;height:number;bytes:number;sha256:string}
-/** The photos to review, oldest first, without their pixels. */
-export interface PlayerPhotoList {waiting:boolean;listening:boolean;photos:WaitingPhoto[]}
+type ListedPhoto=Omit<WaitingPhoto,'fingerprint'>&{name:string|null};
+interface ListedRequest {playerId:number;name:string|null;startedAt:string}
+/** The photos to review, oldest first, without their pixels, and the requests that have none yet. */
+export interface PlayerPhotoList {requests:ListedRequest[];failed:ListedRequest[];photos:ListedPhoto[]}
 export interface PlayerPhotoReview {
- photo:WaitingPhoto&{
+ photo:ListedPhoto&{
   /** The photo was made for exactly the appearance stored now. */
-  current:boolean;traits:string[];png:string};
+  current:boolean;traits:readonly string[];webp:string};
 }
-async function originalPng(photo:QueuePhoto,key:string):Promise<string>{
- const bytes=new Uint8Array(await (await fromQueue('photo?sha256='+photo.sha256,key)).arrayBuffer());
- const digest=new Uint8Array(await crypto.subtle.digest('SHA-256',bytes));
- // A different digest means another photo replaced this one between the two reads.
- if(bytes.length!==photo.bytes||Array.from(digest,byte=>byte.toString(16).padStart(2,'0')).join('')!==photo.sha256)throw unavailable();
+const unavailable=()=>new ApiError(503,'portrait_archive_unavailable');
+const SHA256=/^[0-9a-f]{64}$/;
+
+function reviewBucket(env:PortraitArchiveEnv):PortraitArchive{
+ if(!['local','preview'].includes(env.PLAYER_MODE??''))throw new ApiError(403,'permission_denied');
+ return portraitBucket(env);
+}
+
+function base64(bytes:Uint8Array):string{
  let binary='';
  for(let start=0;start<bytes.length;start+=32768)binary+=String.fromCharCode(...bytes.subarray(start,start+32768));
  return btoa(binary);
 }
 
-/** The planned appearance is the part of the exact prompt that precedes the pose. */
-async function plannedPlayer(db:Database,photo:QueuePhoto):Promise<ReviewPlayer&{current:boolean}>{
+async function plannedPlayer(db:Database,photo:WaitingPhoto):Promise<{name:string|null;traits:readonly string[];current:boolean}>{
  const row=await db.prepare(`SELECT portrait.snapshot_json,
    COALESCE(json_extract(p.payload_json,'$.display_name'),json_extract(p.payload_json,'$.name')) AS name
   FROM player_portrait_profiles portrait JOIN generated_players p ON p.id=portrait.player_id
-  WHERE portrait.player_id=?`).bind(photo.player_id).first<{snapshot_json:string;name:string|null}>();
+  WHERE portrait.player_id=?`).bind(photo.playerId).first<{snapshot_json:string;name:string|null}>();
  if(!row)return {name:null,traits:[],current:false};
  try{
-  const snapshot=JSON.parse(row.snapshot_json),paragraphs=(await flarePortraitRequest(snapshot)).prompt.split('\n\n');
-  const pose=paragraphs.findIndex((text:string)=>text.startsWith('Pose:'));
-  return {name:row.name,traits:pose<0?[]:paragraphs.slice(0,pose),
-   current:snapshot.player_id===photo.player_id&&snapshot.appearance_fingerprint===photo.appearance_fingerprint};
+  const snapshot=JSON.parse(row.snapshot_json),{traits}=await playerPhotoPrompt(snapshot);
+  return {name:row.name,traits,current:snapshot.player_id===photo.playerId&&snapshot.appearance_fingerprint===photo.fingerprint};
  }catch{return {name:row.name,traits:[],current:false}}
 }
 
-const summary=(photo:QueuePhoto,name:string|null):WaitingPhoto=>({playerId:photo.player_id,name,receivedAt:photo.received_at,
- width:photo.width,height:photo.height,bytes:photo.bytes,sha256:photo.sha256});
+const listed=({fingerprint:_,...photo}:WaitingPhoto,name:string|null):ListedPhoto=>({...photo,name});
 
 /** Without a query: the waiting photos. With `?sha256=`: that exact photo, its planned appearance and its pixels. */
-export async function readPlayerPhotoReview(db:Database,env:PortraitRequestEnv,query=''):Promise<PlayerPhotoList|PlayerPhotoReview>{
- if(!['local','preview'].includes(env.PLAYER_MODE??''))throw new ApiError(403,'permission_denied');
- const wanted=query?/^\?sha256=([0-9a-f]{64})$/.exec(query)?.[1]:null;
+export async function readPlayerPhotoReview(db:Database,env:PortraitArchiveEnv,query=''):Promise<PlayerPhotoList|PlayerPhotoReview>{
+ const archive=reviewBucket(env),wanted=query?/^\?sha256=([0-9a-f]{64})$/.exec(query)?.[1]:null;
  if(wanted===undefined)throw new ApiError(422,'invalid_query');
- const key=env.PORTRAIT_REQUEST_KEY;
- if(!key)throw new ApiError(503,'portrait_request_not_configured');
- let queue:Awaited<ReturnType<typeof readQueue>>,photo:QueuePhoto|undefined,png='';
- try{
-  queue=await readQueue(key);
-  photo=queue.photos.find(item=>item.sha256===wanted);
-  if(photo)png=await originalPng(photo,key);
- }catch{throw unavailable()}
  if(wanted){
-  if(!photo)throw new ApiError(404,'portrait_not_found');
-  const player=await plannedPlayer(db,photo);
-  return {photo:{...summary(photo,player.name),current:player.current,traits:player.traits,png}};
+  const photo=(await waitingPhotos(archive).catch(()=>{throw unavailable()})).find(item=>item.sha256===wanted);
+  const pixels=photo&&await waitingPixels(archive,photo).catch(()=>{throw unavailable()});
+  if(!photo||!pixels)throw new ApiError(404,'portrait_not_found');
+  const {name,traits,current}=await plannedPlayer(db,photo);
+  return {photo:{...listed(photo,name),current,traits,webp:base64(pixels)}};
  }
+ let requests:Awaited<ReturnType<typeof settlePhotoRequests>>,photos:WaitingPhoto[];
+ try{
+  requests=await settlePhotoRequests(db,env);
+  photos=await waitingPhotos(archive);
+ }catch{throw unavailable()}
+ const ids=[...requests.open,...requests.failed,...photos].map(item=>item.playerId);
  const {results}=await db.prepare(`SELECT id,COALESCE(json_extract(payload_json,'$.display_name'),json_extract(payload_json,'$.name')) AS name
-  FROM generated_players WHERE id IN (SELECT value FROM json_each(?))`).bind(JSON.stringify(queue.photos.map(item=>item.player_id))).all<{id:number;name:string|null}>();
- const names=new Map(results.map(row=>[row.id,row.name]));
- return {waiting:queue.waiting,listening:queue.listening,photos:queue.photos.map(item=>summary(item,names.get(item.player_id)??null))};
+  FROM generated_players WHERE id IN (SELECT value FROM json_each(?))`).bind(JSON.stringify(ids)).all<{id:number;name:string|null}>();
+ const names=new Map(results.map(row=>[row.id,row.name])),name=(playerId:number)=>names.get(playerId)??null;
+ const request=({playerId,startedAtMs}:OpenRequest)=>({playerId,name:name(playerId),startedAt:new Date(startedAtMs).toISOString()});
+ return {requests:requests.open.map(request),failed:requests.failed.map(request),photos:photos.map(photo=>listed(photo,name(photo.playerId)))};
 }
 
-/** The queued photo an approval refers to, checked again when the approval arrives. */
-export async function readQueuedPhoto(db:Database,env:PortraitRequestEnv,sha256:string):Promise<{playerId:number;fingerprint:string;current:boolean}>{
- const key=env.PORTRAIT_REQUEST_KEY;
- if(!key)throw new ApiError(503,'portrait_request_not_configured');
- const queue=await readQueue(key).catch(()=>{throw unavailable()});
- const photo=queue.photos.find(item=>item.sha256===sha256);
- if(!photo)throw new ApiError(404,'portrait_not_found');
- return {playerId:photo.player_id,fingerprint:photo.appearance_fingerprint,current:(await plannedPlayer(db,photo)).current};
+/** How many photos are being made now: a batch keeps within what the service accepts together. */
+export async function photoRequestsStatus(db:Database,env:PortraitArchiveEnv):Promise<{open:number}>{
+ reviewBucket(env);
+ return {open:(await settlePhotoRequests(db,env).catch(()=>{throw unavailable()})).open.length};
 }
 
-function queueKey(env:PortraitRequestEnv):string{
- if(!['local','preview'].includes(env.PLAYER_MODE??''))throw new ApiError(403,'permission_denied');
- if(!env.PORTRAIT_REQUEST_KEY)throw new ApiError(503,'portrait_request_not_configured');
- return env.PORTRAIT_REQUEST_KEY;
-}
-
-/** A batch needs only the availability of the single generation slot. */
-export async function photoQueueStatus(env:PortraitRequestEnv){
- const key=queueKey(env);
- const {waiting}=await readQueue(key).catch(()=>{throw unavailable()});
- return {waiting};
-}
-
-async function removePhoto(key:string,sha256:string){
- const response=await fetch(PORTRAIT_SERVICE+'discard',{method:'POST',redirect:'manual',signal:AbortSignal.timeout(5000),
-  headers:{Authorization:'Bearer '+key,'Content-Type':'application/json'},body:JSON.stringify({sha256})});
- if(!response.ok)throw unavailable();
+/** The waiting photo an approval refers to, checked again when the approval arrives. */
+export async function reviewedPhoto(db:Database,env:PortraitArchiveEnv,playerId:number,sha256:string):Promise<{fingerprint:string;current:boolean}>{
+ const photo=await waitingPhoto(reviewBucket(env),playerId).catch(()=>{throw unavailable()});
+ if(photo?.sha256!==sha256)throw new ApiError(404,'portrait_not_found');
+ return {fingerprint:photo.fingerprint,current:(await plannedPlayer(db,photo)).current};
 }
 
 /** Manual discard must succeed even for an obsolete appearance, but only for the exact preview. */
-export async function discardReviewPhoto(env:PortraitRequestEnv,input:unknown){
- const key=queueKey(env);
- const {action,playerId,sha256}=(input??{}) as Record<string,unknown>;
- if(action!=='discard'||Object.keys(input as object).length!==3||!positive(playerId)||typeof sha256!=='string'||!/^[0-9a-f]{64}$/.test(sha256))
-  throw new ApiError(400,'invalid_photo');
- const queue=await readQueue(key).catch(()=>{throw unavailable()});
- if(!queue.photos.some(item=>item.sha256===sha256&&item.player_id===playerId))throw new ApiError(404,'portrait_not_found');
- await removePhoto(key,sha256).catch(()=>{throw unavailable()});
+export async function discardReviewPhoto(env:PortraitArchiveEnv,input:unknown){
+ const archive=reviewBucket(env),{action,playerId,sha256}=(input??{}) as Record<string,unknown>;
+ if(action!=='discard'||Object.keys(input as object).length!==3||typeof playerId!=='number'||!Number.isSafeInteger(playerId)||playerId<1||
+    typeof sha256!=='string'||!SHA256.test(sha256))throw new ApiError(400,'invalid_photo');
+ const photo=await waitingPhoto(archive,playerId).catch(()=>{throw unavailable()});
+ if(photo?.sha256!==sha256)throw new ApiError(404,'portrait_not_found');
+ await dropWaitingPhoto(archive,playerId).catch(()=>{throw unavailable()});
  return {playerId,state:'discarded'};
 }
 
 /** After approval the photo is already saved, so cleanup remains best effort. */
-export async function discardQueuedPhoto(env:PortraitRequestEnv,sha256:string):Promise<void>{
- if(env.PORTRAIT_REQUEST_KEY)await removePhoto(env.PORTRAIT_REQUEST_KEY,sha256).catch(()=>{});
+export async function clearReviewedPhoto(env:PortraitArchiveEnv,playerId:number,sha256:string):Promise<void>{
+ try{
+  const archive=reviewBucket(env);
+  if((await waitingPhoto(archive,playerId))?.sha256===sha256)await dropWaitingPhoto(archive,playerId);
+ }catch{/* The photo stays listed; approving it again only clears it. */}
 }

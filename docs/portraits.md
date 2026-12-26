@@ -1,0 +1,51 @@
+# Player portraits
+
+Players are fictional and so are their faces. A portrait never represents a real person.
+
+## Identity first
+
+Each player has one fixed description of their appearance, stored in `player_portrait_profiles`. The image is made from that text only: never from another photo, a real person or current attributes.
+
+- Three versions are valid: V4.2 (`player-portraits-v5`), V4.3 (`player-portraits-v6`) and V4.4 (`player-portraits-v7`). Generating a photo never changes a saved description. New players, from Admin → Players or the opening world, start with V4.4.
+- V4.4 uses the V4.3 catalogue, but skin, eye colour, hair texture and hair colour follow the family background: 85% the main one (chosen from both nationalities and the name origins), 15% the other nationality. Every option stays possible for every country. BRA, FRA, USA, CAN, AUS and RSA keep the worldwide mix. Face shape and physique do not depend on the origin.
+- Citizenship is not ethnicity. The family background is an artistic choice for fictional players and is never used for real people.
+- Code: `backend/src/player-portrait-family-v42.mjs`, `player-portrait-v43.mjs`, `player-portrait-v43-catalog.mjs` and `player-portrait-v44.mjs`.
+
+## From request to publication
+
+1. An administrator asks for one photo from **Admin → Players**. A player who already has a photo in progress, waiting or approved is refused.
+2. CheapestImagen, the only photo service, draws it in up to 10 minutes. The text sent is always built from the saved description.
+3. When Admin → Players or Photo Review is opened or refreshed, the finished original is copied unchanged to the private archive (Cloudflare R2), because the service deletes its own copy after 72 hours.
+4. The image is reviewed against the description in Photo Review (`/dev/photo-review`), available on the local site (`node tools/dev.mjs`) and on Cloudflare DEV Preview for authenticated Administrators only (never in Production).
+5. On approval, the photo goes to the private archive as `assets/players/portraits/<player-id>.webp` and becomes visible.
+
+Until then the player shows the standard silhouette. Photos are **not** stored in this repository. The archive stops accepting approvals at 8 GB, below the free limit.
+
+### When something goes wrong
+
+- Nothing is ever retried or sent to another service. Every photo starts with a click.
+- **Refused** (no credits, key not accepted, service busy): nothing was started and the player is free at once.
+- **Not confirmed** (no clear answer): the player stays reserved for 12 minutes, until the request can only be over, so the same photo is not paid for twice.
+- **Not made:** Photo Review lists it for 24 hours. The service does not charge for it.
+- There is no limit on photos or credits: check the balance on the CheapestImagen site.
+
+### Service key
+
+The key is a secret named `CHEAPESTIMAGEN_API_KEY`. Never write it in the repository, an issue or a chat.
+
+- **On your computer:** create `backend/.dev.vars` (ignored by Git) with the line `CHEAPESTIMAGEN_API_KEY=` followed by the key, then restart `node tools/dev.mjs`.
+- **On Preview:** add it as a secret of the Cloudflare Worker `preview`. Publishing keeps it.
+
+Without the key the button answers that the service is not configured. Code: `backend/src/player-photo-service.ts` (service), `player-portrait-request.ts` (requests), `player-portrait-photo-prompt.mjs` (text).
+
+## Quality rules
+
+The original is a transparent WebP of exactly 864 × 1152 px, from head to just below the shorts, facing forward, in a plain white short-sleeved shirt and dark charcoal shorts. The hair and arms are not cropped. Long hair is worn tied back or gathered behind the head so it never overlaps the collar, shoulders or shirt.
+
+On approval Photo Review scales the whole image to 768 × 1024 px, the size used by the game, and saves it as lossless WebP. It never crops, stretches or cleans the image. Judge the edges in Photo Review, not in a chat preview: some previews show coloured pixels that are invisible in the real file.
+
+| Result | Meaning |
+| --- | --- |
+| **PASS** | A believable footballer who broadly matches the description. Small differences in hair, eyebrows or light are fine. |
+| **FAIL** | Clear contradiction of face, complexion or build, wrong anatomy or wrong format. |
+| **INCOMPLETE** | The real image could not be examined. |

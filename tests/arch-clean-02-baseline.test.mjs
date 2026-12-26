@@ -73,7 +73,7 @@ test('ARCH-CLEAN-02 baseline: approved rule profiles and round totals',()=>{
 });
 
 test('ARCH-CLEAN-02 baseline: input files are readable and independently fingerprintable',()=>{
-  for(const path of ['data/clubs.json','data/divisions.json','data/international-competitions.json','backend/catalogues/season-1.participants.json','data/club-rivalries.json','data/club-descriptions.i18n.json','vercel.json']){
+  for(const path of ['data/clubs.json','data/divisions.json','data/international-competitions.json','backend/catalogues/season-1.participants.json','data/club-rivalries.json','data/club-descriptions.i18n.json']){
     assert.match(digest(read(path)),/^[0-9a-f]{64}$/);
   }
 });

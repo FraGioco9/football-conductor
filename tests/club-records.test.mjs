@@ -258,3 +258,11 @@ test('RECORDS-LATEST-01: biggest win renders only the most recent equal-margin m
  assert.equal(get(records.select([s1,s3,newRecord],'verified').records,'largest').sources[0].matchId,501);
  assert.deepEqual(s3.matches.map(m=>m.matchId),[301,'302']);
 });
+
+test('CLUB-RECORDS-02: club page hides seasons in all-time player record popups and keeps them for single-season popups',()=>{
+ const clubController=readFileSync(new URL('../assets/club-page.js',import.meta.url),'utf8');
+ assert.match(clubController,/const allTime=recordPeriod==='verified';/);
+ assert.match(clubController,/showSeasons:!allTime/);
+ assert.match(clubController,/playerHref:allTime\?id=>'\/players\/'\+id\+'\?view=stats':null/);
+});
+

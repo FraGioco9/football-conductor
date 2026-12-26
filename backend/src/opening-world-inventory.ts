@@ -8,7 +8,7 @@ import {verifyRetainedOpeningEvidence,type RetainedEvidence} from './opening-wor
 import {ATTRIBUTES,COUNTRIES,calculatePositionSuitability} from './players-generator-core.mjs';
 import {projectPublicFootballerDirectoryRecord} from './footballer-public-projection.ts';
 import {marketValueIndexVersion} from './player-market-value-index.ts';
-import {renderVersionedAppearancePrompt} from './player-portrait-v43.mjs';
+import {renderVersionedAppearancePrompt} from './player-portrait-v44.mjs';
 
 const positions=new Set('GK RB CB LB RWB LWB DM CM AM RM LM RW LW ST'.split(' '));
 const countries=new Set(COUNTRIES.map(c=>c.code));

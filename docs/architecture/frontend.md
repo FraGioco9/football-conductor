@@ -1,0 +1,51 @@
+# Frontend
+
+## Design system
+
+Shared tokens live in `assets/landing.css`; `assets/app.css` holds the app components.
+
+| Token group | Values |
+|---|---|
+| Text `--fc-text-*` | 14, 15 and 18 px |
+| Spacing `--fc-space-3`, `--fc-space-4` | 12 and 16 px |
+| Corners `--fc-radius-control`, `--fc-radius-panel` | 10 and 14 px |
+| Control heights | 32, 44 and 48 px |
+
+- Reuse existing dropdowns, tooltips, skeletons, buttons and tabs. The competition and club pages are the reference style.
+- Colours for awards, results and match events carry meaning: do not reuse them as decoration.
+- Changing a colour or a size needs the owner's design approval.
+- Dark and light themes must both work.
+
+## Mobile
+
+The mobile layout starts at 620 px. Touch targets are at least 44 px (the Fixtures arrows are 40 px at 360 px and below). Wide tables scroll inside their own container, never the whole page.
+
+## Speed
+
+- The first paint must not move: skeletons and generated HTML reserve the final space.
+- Lists update in place, so crests do not flicker and keyboard focus is kept.
+- `tools/fe-03-browser-profile.mjs` is an optional profiler.
+
+## Accessibility and languages
+
+- Every page has a skip link; Escape closes a menu and returns focus to its button.
+- All visible text exists in EN, DE, ES, FR and IT through `data-app-i18n`.
+- Browser emulation does not prove Safari or VoiceOver support: that needs a real device.
+
+## Visual tests
+
+Reference and candidate pages are compared on the same commit. Reference images are never updated automatically to make a test pass.
+
+## Navigation without reloads
+
+`assets/persistent-navigation.mjs` keeps the sidebar while moving between public pages. Only the page families listed there take part; account and admin pages always load normally.
+
+- Each page controller starts when its page opens and cleans up when it closes.
+- Scripts found in a fetched page are never executed.
+- On any problem it falls back to a normal page load.
+
+## Player filters
+
+`GET /api/players` accepts: name (up to 80 characters), nationality, position, age (0–120), height (100–250 cm), foot and `attributes` such as `passing_70_x,vision_x_90` (1–99). `nationalityScope=any` and `positionScope=any` also search secondary nationalities and positions. Invalid values return 422.
+
+Clicking a column sorts descending, then ascending, then resets. The list loads more rows with `offset`.

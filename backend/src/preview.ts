@@ -1,19 +1,29 @@
 /** Hosted Preview only. Static files arrive exclusively from a guarded artifact. */
 import api,{type Env} from './index.ts';
-import {assertEnvironmentPool} from './environment-pool.ts';
+import {assertEnvironmentPool,resolveAccountConfiguration} from './environment-pool.ts';
 import {requireDatabase} from './database.ts';
+import {readSessionCookie} from './http-contract.ts';
+import {authorizeUnifiedAdmin} from './unified-admin-authorization.ts';
+import {enhancePreviewAdmin404Html,enhancePreviewAdminHtml} from './preview-admin-html.ts';
 import {PREVIEW_RETENTION_CRON,pruneExpiredPlayerPreviews} from './player-preview-retention.ts';
 import {parseRoute,competitionViews,clubViews} from '../../assets/routes-registry.mjs';
 export interface PreviewEnv extends Env {ASSETS:Pick<typeof globalThis,'fetch'>;PREVIEW_SOURCE_SHA?:string}
 const privateHeaders={'Cache-Control':'private, no-store, max-age=0','Referrer-Policy':'no-referrer','X-Robots-Tag':'noindex, nofollow','X-Content-Type-Options':'nosniff'};
-// Keep both private namespace generations and the local LAB document out of
-// hosted Preview, independently of the public package allowlist.
-const privateDevelopmentPath=/^\/(?:__f[ac]_(?:dev|match_engine)__|dev\/match-engine)(?:\/|$)/;
+// Internal prefix inside ASSETS for Admin-only Preview tool files; never directly reachable.
+const internalAdminPrefix='/__preview_admin_internal__';
+const internalAdminPrefixPattern=/^\/(?:_preview_admin|__preview_admin_internal__)(?:\/|$)/;
+// Keep retired namespaces, private DEV paths and Admin tool routes out of public access
+// and out of missing-document HTML fallback.
+const privateDevelopmentPath=/^\/(?:__f[ac]_(?:dev|match_engine|kit_editor|photo_review)__|dev\/(?:match-engine|kit-editor|photo-review))(?:\/|$)/;
+const adminToolDocument=/^\/dev\/(match-engine|kit-editor|photo-review)$/;
+const adminToolAsset=/^\/__fc_(dev|match_engine|kit_editor|photo_review)__\/[a-z0-9._/-]+$/i;
+const ADMIN_TOOL_CSP="default-src 'none'; script-src 'self' 'unsafe-inline'; worker-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'";
+const ENGINE_LAB_CSP="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self'; connect-src 'self'; frame-ancestors 'none'";
 // Only eligible missing documents receive the friendly HTML; resources keep
 // the binding's own response type/status, and APIs remain in the API router.
 function eligibleMissingDocument(request:Request,url:URL,file:string){
  const path=url.pathname;
- if(!file.endsWith('.html')||privateDevelopmentPath.test(path)||/^\/(?:assets|api|backend|tools|tests|docs|\.git|\.github)(?:\/|$)/.test(path))return false;
+ if(!file.endsWith('.html')||privateDevelopmentPath.test(path)||internalAdminPrefixPattern.test(path)||/^\/(?:assets|api|backend|tools|tests|docs|\.git|\.github)(?:\/|$)/.test(path))return false;
  const accept=request.headers.get('Accept')||'';
  return !accept||accept.includes('text/html')||accept.includes('*/*');
 }
@@ -27,6 +37,47 @@ async function archivedPortrait(request:Request,url:URL,env:PreviewEnv,playerId:
  const response=await api.fetch(new Request(new URL('/api/players/'+playerId+'/portrait.webp',url.origin),
   {headers:known?{'If-None-Match':known}:{}}),env);
  return request.method==='HEAD'?new Response(null,response):response;
+}
+/** Verify an active, verified unified Admin session against D1.
+ * Guests without the Preview session cookie short-circuit before touching D1. */
+async function isPreviewAdmin(request:Request,env:PreviewEnv):Promise<boolean>{
+ const token=readSessionCookie(request,'__Host-fc_player');
+ if(!token||!env.DB)return false;
+ try{
+  await resolveAccountConfiguration(request,env,'preview_unavailable');
+  await authorizeUnifiedAdmin(requireDatabase(env.DB),token,Math.floor(Date.now()/1000),'admin.world.read');
+  return true;
+ }catch{return false}
+}
+function applySourceSha(headers:Headers,env:PreviewEnv){
+ const claimedSourceHeaders:string[]=[];
+ headers.forEach((_,name)=>{if(/^x-[a-z0-9]+-source-sha$/i.test(name))claimedSourceHeaders.push(name);});
+ for(const name of claimedSourceHeaders)headers.delete(name);
+ if(env.PREVIEW_SOURCE_SHA&&/^[a-f0-9]{40}$/.test(env.PREVIEW_SOURCE_SHA))
+  headers.set('X-FC-Source-SHA',env.PREVIEW_SOURCE_SHA);
+}
+async function servePreviewAdminTool(request:Request,url:URL,env:PreviewEnv):Promise<Response>{
+ const isDoc=adminToolDocument.test(url.pathname);
+ const assetMatch=isDoc?null:adminToolAsset.exec(url.pathname);
+ const isAsset=!!assetMatch;
+ if((!isDoc&&!isAsset)||!(await isPreviewAdmin(request,env)))return error(404,'not_found');
+ const internalFile=internalAdminPrefix+(isDoc?url.pathname+'/index.html':url.pathname);
+ try{
+  const response=await env.ASSETS.fetch(new Request(new URL(internalFile,url.origin),{method:request.method}));
+  if(response.status!==200)return error(404,'not_found');
+  const headers=new Headers(response.headers);
+  headers.delete('Set-Cookie');
+  applySourceSha(headers,env);
+  for(const [key,value] of Object.entries(privateHeaders))headers.set(key,value);
+  headers.set('Vary','Cookie');
+  headers.set('X-Frame-Options','DENY');
+  const ns=assetMatch?.[1];
+  if(url.pathname==='/dev/match-engine'||ns==='match_engine')
+   headers.set('Content-Security-Policy',ENGINE_LAB_CSP);
+  else if(isDoc||ns==='kit_editor'||ns==='photo_review')
+   headers.set('Content-Security-Policy',ADMIN_TOOL_CSP);
+  return new Response(request.method==='HEAD'?null:response.body,{status:200,headers});
+ }catch{return error(503,'preview_unavailable')}
 }
 const publicDocument=(path:string)=>['/','/index.html','/guide','/guide/','/guide/index.html'].includes(path);
 const publicAsset=(path:string)=>path.startsWith('/assets/')||['/favicon.svg','/favicon.ico','/robots.txt'].includes(path);
@@ -69,8 +120,9 @@ export default {
   if(env.PLAYER_MODE!=='preview'||env.PLAYER_TRUSTED_SOURCE!=='cloudflare'||url.protocol!=='https:'||env.PLAYER_ORIGIN!==appOrigin||(!site&&url.origin!==appOrigin))return error(503,'preview_unavailable');
   if(url.pathname==='/api'||url.pathname.startsWith('/api/'))return site?error(404,'not_found'):api.fetch(request,env);
   if(!['GET','HEAD'].includes(request.method))return error(405,'method_not_allowed');
-  if(url.pathname.includes('%')||url.pathname.includes('\\')||url.pathname.includes('//')||url.pathname.includes('\0'))return error(403,'forbidden');
-  if(privateDevelopmentPath.test(url.pathname)||/^\/(?:backend|tools|tests|docs|\.git|\.github|\.wrangler)(?:\/|$)/.test(url.pathname))return error(404,'not_found');
+  if(url.pathname.includes('%')||url.pathname.includes('\\')||url.pathname.includes('//')||url.pathname.includes('\0')||/\/\.{1,2}(?:\/|$)/.test(url.pathname))return error(403,'forbidden');
+  if(internalAdminPrefixPattern.test(url.pathname)||/^\/(?:backend|tools|tests|docs|\.git|\.github|\.wrangler)(?:\/|$)/.test(url.pathname))return error(404,'not_found');
+  if(privateDevelopmentPath.test(url.pathname))return site?error(404,'not_found'):servePreviewAdminTool(request,url,env);
   if(site&&!publicDocument(url.pathname)&&!publicAsset(url.pathname)){
    // Public host never serves account/app HTML or APIs. Safe GET/HEAD navigation
    // uses a fixed destination; do not carry query tokens, cookies or credentials.
@@ -91,7 +143,7 @@ export default {
   if(target.redirect)return new Response(null,{status:308,headers:{...privateHeaders,Location:target.redirect}});
   try{
    // Cookies, authorization, CSRF, verification tokens and caller source never
-   // enter the static binding or its cache key. Non-match HTML streams unchanged.
+   // enter the static binding or its cache key. Non-admin HTML streams unchanged.
    const response=await env.ASSETS.fetch(new Request(new URL(target.file!,url.origin),{method:request.method}));
    if((response.status===404||target.file==='/404.html'&&response.status===200)&&
      eligibleMissingDocument(request,url,target.file!)){
@@ -102,23 +154,31 @@ export default {
     if(fallback.status===200){
      const headers=new Headers({...privateHeaders,'Content-Type':'text/html; charset=utf-8',
        'X-Frame-Options':'DENY'});
+     if(!site)headers.set('Vary','Cookie');
      if(env.PREVIEW_SOURCE_SHA&&/^[a-f0-9]{40}$/.test(env.PREVIEW_SOURCE_SHA))
       headers.set('X-FC-Source-SHA',env.PREVIEW_SOURCE_SHA);
-     return new Response(request.method==='HEAD'?null:fallback.body,{status:404,headers});
+     if(request.method==='HEAD')return new Response(null,{status:404,headers});
+     const admin=!site&&(await isPreviewAdmin(request,env));
+     const body=admin?enhancePreviewAdmin404Html(await fallback.text()):fallback.body;
+     return new Response(body,{status:404,headers});
     }
    }
    const headers=new Headers(response.headers);headers.delete('Set-Cookie');
    // Only the configured build SHA can establish provenance; never forward asset claims.
-   const claimedSourceHeaders:string[]=[];
-    headers.forEach((_,name)=>{if(/^x-[a-z0-9]+-source-sha$/i.test(name))claimedSourceHeaders.push(name);});
-    for(const name of claimedSourceHeaders)headers.delete(name);
+   applySourceSha(headers,env);
    headers.set('X-Content-Type-Options','nosniff');headers.set('X-Robots-Tag','noindex, nofollow');
    if(target.file!.endsWith('.html')||response.status!==200)for(const [key,value] of Object.entries(privateHeaders))headers.set(key,value);
-   if(env.PREVIEW_SOURCE_SHA&&/^[a-f0-9]{40}$/.test(env.PREVIEW_SOURCE_SHA))headers.set('X-FC-Source-SHA',env.PREVIEW_SOURCE_SHA);
-   // Match documents must reach the browser without waiting for D1. The
-   // reserved, neutral first-paint shell is fully static; match-detail.js
-   // fetches the official identity, context and colours asynchronously.
-   // Never gate navigation on a match lookup or emit stale embedded data.
+   if(!site&&target.file!.endsWith('.html'))headers.set('Vary','Cookie');
+   if(!site&&response.status===200&&target.file!.endsWith('.html')&&request.method==='GET'){
+    const admin=await isPreviewAdmin(request,env);
+    if(admin){
+     const enhanced=enhancePreviewAdminHtml(await response.text(),target.file!);
+     headers.delete('Content-Length');
+     return new Response(enhanced,{status:200,headers});
+    }
+   }
+   // Match documents must reach the browser without waiting for D1 for visitors.
+   // Guests without a session cookie skip D1 completely and stream the neutral shell.
    return new Response(request.method==='HEAD'?null:response.body,{status:response.status,headers});
   }catch{return error(503,'preview_unavailable')}
  },

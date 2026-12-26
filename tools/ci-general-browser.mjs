@@ -85,7 +85,7 @@ async function verifyRealPlayerReset(browser,contractOnly=false){
   const probe=createServer();probe.listen(0,'127.0.0.1');await once(probe,'listening');serverPort=probe.address().port;await new Promise(r=>probe.close(r));
   process.env.FC_ADMIN_API_TARGET='http://127.0.0.1:'+serverPort;
   process.env.FC_ADMIN_API_POOL='';process.env.FC_DEV_LAN='';delete process.env.FC_DEV_OPERATOR_SOURCE;
-  child=spawn(process.execPath,[fileURLToPath(new URL('../backend/node_modules/wrangler/bin/wrangler.js',import.meta.url)),'dev','--local','--inspector-port','0','--inspector-ip','127.0.0.1','--ip','127.0.0.1','--port',String(serverPort),'--persist-to',state,'--var','PLAYER_MODE:local','--var','PLAYER_ORIGIN:'+origin],{cwd:fileURLToPath(new URL('../backend/',import.meta.url)),env:{...process.env,WRANGLER_SEND_METRICS:'false'},stdio:['ignore','pipe','pipe']});
+  child=spawn(process.execPath,[fileURLToPath(new URL('../backend/node_modules/wrangler/bin/wrangler.js',import.meta.url)),'dev','--local','--inspector-port','0','--inspector-ip','127.0.0.1','--ip','127.0.0.1','--port',String(serverPort),'--persist-to',state,'--var','PLAYER_MODE:local','--var','PLAYER_ORIGIN:'+origin,'--var','CHEAPESTIMAGEN_API_KEY:'],{cwd:fileURLToPath(new URL('../backend/',import.meta.url)),env:{...process.env,CHEAPESTIMAGEN_API_KEY:'',CLOUDFLARE_LOAD_DEV_VARS_FROM_DOT_ENV:'false',WRANGLER_SEND_METRICS:'false'},stdio:['ignore','pipe','pipe']});
   exited=once(child,'close');child.stdout.on('data',x=>{logs=(logs+String(x)).slice(-4000)});child.stderr.on('data',x=>{logs=(logs+String(x)).slice(-4000)});
   let ready=false;
   for(let i=0;i<160;i++){

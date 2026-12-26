@@ -233,7 +233,8 @@ export async function readPublicPlayer(db:Database,id:number){
   a.contract_id AS effective_contract_id,
   CASE WHEN portrait.status='approved'
     AND ((portrait.schema_version='player-portraits-v5' AND portrait.prompt_version='player-portrait-v4.2')
-     OR (portrait.schema_version='player-portraits-v6' AND portrait.prompt_version='player-portrait-v4.3'))
+     OR (portrait.schema_version='player-portraits-v6' AND portrait.prompt_version='player-portrait-v4.3')
+     OR (portrait.schema_version='player-portraits-v7' AND portrait.prompt_version='player-portrait-v4.4'))
     AND portrait.asset_key=('assets/players/portraits/' || p.id || '.webp')
     THEN 1 ELSE 0 END AS portrait_approved
   FROM generated_players p

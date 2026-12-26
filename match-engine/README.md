@@ -2,17 +2,17 @@
 
 One physical engine for every situation: single-player exercises, small-sided duels, set pieces and the full 11v11 use the same Rapier world, the same movement, the same actions and the same 60 Hz tick.
 
-**Status:** experimental and DEV-only. It is not connected to official fixtures, D1 or production pages yet. Progress is tracked in [issue #1022](https://github.com/FraGioco9/football-conductor/issues/1022).
+**Status:** experimental and DEV-only. It is not connected to official fixtures, D1 or production pages yet. Design decisions and progress are tracked in [issue #452](https://github.com/FraGioco9/football-conductor/issues/452).
 
 ## Run locally (Node 22)
 
 ```bash
 npm --prefix backend ci
 npm --prefix match-engine ci
-node tools/dev.mjs --local
+node tools/dev.mjs
 ```
 
-Open <http://app.localhost:2000/dev/match-engine>. The page is intentionally denied on every other host.
+Open <http://app.localhost:2000/dev/match-engine>. On Cloudflare DEV Preview (`https://app.preview.footballconductor.com/dev/match-engine`), the page is available only to authenticated Administrators and returns `404` for everyone else; it remains disabled on public hosts and in Production.
 
 ## Test
 
@@ -41,4 +41,4 @@ npm --prefix match-engine run bench -- 6000
 - Unknown options are rejected, so a removed experiment cannot be switched on by mistake.
 - Without a canonical profile the engine reproduces the certified reference used by the comparison tests. No page uses that mode.
 
-Research notes and the history of past experiments are in [`research/`](research/); they describe their own date, not the current code.
+Two notes are still in use: the [data access request](research/data-access-request.md) and the [trajectory hold-out protocol](research/trajectory-holdout-protocol.md). Design decisions and progress are in [#452](https://github.com/FraGioco9/football-conductor/issues/452). Logs of finished experiments are only in the Git history.

@@ -75,5 +75,11 @@ export function auditDiscovery({extra=[],manifest=JSON.parse(readFileSync(manife
  return {total:actual.size,owners};
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
- const result=auditDiscovery();validateGeneralScope();console.log(JSON.stringify(result,null,process.argv.includes('--json')?2:0));
+ const result=auditDiscovery(),scope=validateGeneralScope();
+ if(process.argv.includes('--summary')){
+  const owners=Object.fromEntries(Object.entries(result.owners).map(([k,v])=>[k,v.length]));
+  console.log(JSON.stringify({status:'PASS',total:result.total,owners,generalScope:scope}));
+ }else{
+  console.log(JSON.stringify(result,null,process.argv.includes('--json')?2:0));
+ }
 }

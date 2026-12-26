@@ -4,16 +4,18 @@ import {applyD1Migrations} from 'cloudflare:test';
 import {clearTestWorld} from './fixtures/test-world.ts';
 import {seedUnifiedAdminHttp} from './fixtures/unified-admin-http.ts';
 import app from '../src/index.ts';
-import {REVIEW_PHOTO_MAX_BYTES} from '../src/player-photo-queue.ts';
+import {REVIEW_PHOTO_MAX_BYTES} from '../src/player-photo-service.ts';
+import {keepWaitingPhoto,saveRequest} from '../src/player-photo-store.ts';
+import {PHOTO_KEY,photoService,sha256Of,webp} from './fixtures/photo-service.ts';
 import {protectedResponseLimit} from '../src/api-response-bounds.mjs';
-import {buildV43PortraitSnapshotForPlayer} from '../src/player-portrait-v43.mjs';
+import {buildV44PortraitSnapshotForPlayer} from '../src/player-portrait-v44.mjs';
 import {resolveCatalogueNameOrigins} from '../src/player-portrait-name-origins.mjs';
 import type {Database} from '../src/database.ts';
 
 const db=(env as any).DB as Database;
 const origin='http://app.localhost:2000',actor='photo-review-admin',email='photo-review@example.invalid',token='d'.repeat(64);
-const key='synthetic-photo-key',now=Math.floor(Date.now()/1000),bytes=new Uint8Array(70000).map((_,i)=>i%251);
-const service={...(env as any),PLAYER_MODE:'local',PLAYER_ORIGIN:origin,PORTRAIT_REQUEST_KEY:key};
+const archive=(env as any).PORTRAITS,now=Math.floor(Date.now()/1000),file=webp({mark:5});
+const service={...(env as any),PLAYER_MODE:'local',PLAYER_ORIGIN:origin,CHEAPESTIMAGEN_API_KEY:PHOTO_KEY};
 let sha256='',csrf='';
 const review=(overrides:Record<string,unknown>={},query='',method='GET',cookie='fc_player_local='+token)=>
  app.fetch(new Request(origin+'/api/dev/player-photo'+query,{method,headers:{...(cookie?{Cookie:cookie}:{}),Origin:origin}}),{...service,...overrides} as any);
@@ -23,7 +25,7 @@ async function player(id=7){
  const source={id,age:18,initial_age:18,retirement_age:39,first_name:'Marco',last_name:'Rossi',name:'Marco Rossi',career_status:'active',
   nationality:'ITA',secondary_nationality:null,height_cm:183,preferred_foot:'right',primary_position:'ST',secondary_positions:[],
   birthplace:{country:'ITA'},attributes:{strength:75,speed:64,agility:71,stamina:80}};
- const snapshot=await buildV43PortraitSnapshotForPlayer({...source,name_origins:resolveCatalogueNameOrigins(source)} as any);
+ const snapshot=await buildV44PortraitSnapshotForPlayer({...source,name_origins:resolveCatalogueNameOrigins(source)} as any);
  await db.prepare(`INSERT INTO player_generation_drafts(id,world_generation,season_number,account_id,options_json,candidates_json,count,seed,status,created_at,expires_at,committed_at)
   VALUES(?,?,0,?,'{}','[]',1,'s','committed',1,2,1)`).bind(batch,generation,account).run();
  await db.prepare('INSERT INTO generated_players(id,batch_id,world_generation,entry_season,payload_json,created_at) VALUES(?,?,?,0,?,1)')
@@ -32,20 +34,16 @@ async function player(id=7){
   VALUES(?,?,?,?,'pending',NULL,1)`).bind(id,snapshot.schema_version,snapshot.prompt_version,JSON.stringify(snapshot)).run();
  return snapshot.appearance_fingerprint as string;
 }
-const received=(changes:Record<string,unknown>={})=>({type:'image/png',bytes:bytes.length,sha256,player_id:7,appearance_fingerprint:'x',
- received_at:'2026-12-23T22:14:00.000Z',width:1086,height:1448,...changes});
-/** An array is a queue that keeps several photos; anything else one that keeps only the latest. */
-function queue(photo:unknown,{waiting=false,listening=true,status=200}={}){
- const mock=vi.fn(async(url:string,_init:RequestInit)=>url.endsWith('/status')
-  ?Response.json({waiting,listening,...(Array.isArray(photo)?{photos:photo,photo:photo.at(-1)??null}:{photo})},{status}):new Response(bytes));
- vi.stubGlobal('fetch',mock);return mock;
-}
+/** One photo that already arrived from the service, kept as the untouched original. */
+const received=(changes:Record<string,unknown>={})=>keepWaitingPhoto(archive,file,{playerId:7,sha256,fingerprint:'x',receivedAt:'2026-12-23T22:14:00.000Z',width:864,height:1152,...changes} as any);
+const objects=async()=>(await archive.list()).objects.map((item:any)=>item.key).sort();
 beforeAll(async()=>{
  await applyD1Migrations(db,(env as any).TEST_MIGRATIONS);
- sha256=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),b=>b.toString(16).padStart(2,'0')).join('');
+ sha256=await sha256Of(file);
 });
 beforeEach(async()=>{
  await clearTestWorld(db);
+ for(const {key} of (await archive.list()).objects)await archive.delete(key);
  await db.prepare('INSERT INTO admin_accounts(id,email_normalized,password_verifier,created_at) VALUES(?,?,?,?)').bind(actor,email,'test-no-real-login',now-100).run();
  ({csrf}=await seedUnifiedAdminHttp(db,actor,email,now,token));
 });
@@ -53,58 +51,56 @@ afterEach(()=>vi.unstubAllGlobals());
 
 it('returns the original photo with the planned appearance and changes nothing',async()=>{
  const fingerprint=await player(),profile=()=>db.prepare('SELECT * FROM player_portrait_profiles').all<any>().then(r=>r.results),before=await profile();
- const fetched=queue(received({appearance_fingerprint:fingerprint})),response=await review({},'?sha256='+sha256),text=await response.text();
+ await received({fingerprint});
+ const service=photoService(),response=await review({},'?sha256='+sha256),text=await response.text();
  expect(response.status,text).toBe(200);
  expect(response.headers.get('cache-control')).toMatch(/no-store/);
- expect(text).not.toContain(key);
+ expect(text).not.toContain(PHOTO_KEY);
  const {photo}=JSON.parse(text);
- expect(photo).toMatchObject({playerId:7,name:'Marco Rossi',current:true,width:1086,height:1448,sha256});
- expect(Uint8Array.from(atob(photo.png),c=>c.charCodeAt(0))).toEqual(bytes);
+ expect(photo).toMatchObject({playerId:7,name:'Marco Rossi',current:true,width:864,height:1152,sha256});
+ expect(Uint8Array.from(atob(photo.webp),c=>c.charCodeAt(0))).toEqual(file);
  expect(photo.traits.length).toBeGreaterThan(1);
  expect(photo.traits.join(' ')).not.toMatch(/Pose:/);
- expect(fetched.mock.calls.every(([,init])=>(init.method??'GET')==='GET'&&(init.headers as any).Authorization==='Bearer '+key)).toBe(true);
+ expect(service).not.toHaveBeenCalled();
  expect(await profile()).toEqual(before);
 });
-it('lists every waiting photo in order, without pixels, from either kind of queue',async()=>{
+it('lists the waiting photos in order without pixels, the open requests and the failed ones',async()=>{
  await player();
- const entry=(playerId:number,sha:string,name:string|null)=>({playerId,name,receivedAt:'2026-12-23T22:14:00.000Z',width:1086,height:1448,bytes:bytes.length,sha256:sha});
- const other='b'.repeat(64),fetched=queue([received({player_id:8,sha256:other}),received()],{waiting:true});
- expect(await (await review()).json()).toEqual({waiting:true,listening:true,photos:[entry(8,other,null),entry(7,sha256,'Marco Rossi')]});
- expect(fetched).toHaveBeenCalledTimes(1);
- expect((await (await review({},'?sha256='+sha256)).json() as any).photo).toMatchObject({playerId:7,name:'Marco Rossi'});
- expect(fetched.mock.calls.at(-1)![0]).toMatch(new RegExp('/photo\\?sha256='+sha256+'$'));
- queue(received());
- expect(await (await review()).json()).toEqual({waiting:false,listening:true,photos:[entry(7,sha256,'Marco Rossi')]});
+ expect(await (await review()).json()).toEqual({requests:[],failed:[],photos:[]});
+ const entry=(playerId:number,sha:string,name:string|null,receivedAt:string)=>({playerId,name,receivedAt,width:864,height:1152,bytes:file.length,sha256:sha});
+ const other='b'.repeat(64),earlier='2026-12-23T21:00:00.000Z',startedAtMs=Date.now();
+ await received();await received({playerId:8,sha256:other,receivedAt:earlier});
+ await saveRequest(archive,{playerId:7,startedAtMs,fingerprint:'x',taskId:'req_0000000001',failed:false});
+ await saveRequest(archive,{playerId:9,startedAtMs,fingerprint:'x',taskId:'req_0000000002',failed:true});
+ const service=photoService(),startedAt=new Date(startedAtMs).toISOString();
+ expect(await (await review()).json()).toEqual({requests:[{playerId:7,name:'Marco Rossi',startedAt}],failed:[{playerId:9,name:null,startedAt}],
+  photos:[entry(8,other,null,earlier),entry(7,sha256,'Marco Rossi','2026-12-23T22:14:00.000Z')]});
+ expect(service.paid()).toHaveLength(0);
 });
 it('marks a photo made for another appearance or an unknown player',async()=>{
- queue(received());
+ await received();
  expect((await (await review({},'?sha256='+sha256)).json() as any).photo).toMatchObject({name:null,traits:[],current:false});
  await player();
  expect((await (await review({},'?sha256='+sha256)).json() as any).photo).toMatchObject({name:'Marco Rossi',current:false});
 });
-it('reports an empty queue and a photo in progress',async()=>{
- queue(null);expect(await (await review()).json()).toEqual({waiting:false,listening:true,photos:[]});
- queue(null,{waiting:true,listening:false});expect(await (await review()).json()).toEqual({waiting:true,listening:false,photos:[]});
+it('refuses a replaced photo and an unavailable archive, and works without the key',async()=>{
+ await received();
+ const code=async(response:Response)=>[response.status,((await response.json()) as any).error.code];
+ expect(await code(await review({},'?sha256='+'0'.repeat(64)))).toEqual([404,'portrait_not_found']);
+ const lost={...archive,list:async()=>{throw new Error('lost')}};
+ expect(await code(await review({PORTRAITS:lost}))).toEqual([503,'portrait_archive_unavailable']);
+ expect(await code(await review({PORTRAITS:undefined}))).toEqual([503,'portrait_archive_not_configured']);
+ const service=photoService();
+ expect(((await (await review({CHEAPESTIMAGEN_API_KEY:undefined})).json()) as any).photos).toHaveLength(1);
+ expect(service).not.toHaveBeenCalled();
 });
-it('refuses a replaced, oversized or malformed photo and an unavailable queue',async()=>{
- queue(received({sha256:'0'.repeat(64)}));expect((await review({},'?sha256='+'0'.repeat(64))).status).toBe(503);
- const gone=(queue([received()]),await review({},'?sha256='+'0'.repeat(64)));
- expect(gone.status).toBe(404);expect(await gone.json()).toMatchObject({error:{code:'portrait_not_found'}});
- for(const photo of [[received(),null],Array(101).fill(received()),received({bytes:REVIEW_PHOTO_MAX_BYTES+1}),received({width:0}),received({received_at:'never'})]){
-  queue(photo);expect((await review()).status).toBe(503);
- }
- queue(null,{status:500});
- const failed=await review();expect(failed.status).toBe(503);expect(await failed.json()).toMatchObject({error:{code:'portrait_request_unavailable'}});
-});
-it('needs the key, an administrator, a non-production mode and an exact GET',async()=>{
- const fetched=queue(null);
- const missing=await review({PORTRAIT_REQUEST_KEY:undefined});
- expect(missing.status).toBe(503);expect(await missing.json()).toMatchObject({error:{code:'portrait_request_not_configured'}});
+it('needs an administrator, a non-production mode and an exact GET',async()=>{
+ const service=photoService();
  expect((await review({},'','GET','')).status).toBe(401);
  expect((await review({PLAYER_MODE:'production'})).status).toBeGreaterThanOrEqual(400);
  for(const query of ['?player=7','?sha256=7','?sha256='+'a'.repeat(64)+'&player=7'])expect((await review({},query)).status,query).toBe(422);
  expect((await review({},'','POST')).status).toBeGreaterThanOrEqual(400);
- expect(fetched).not.toHaveBeenCalled();
+ expect(service).not.toHaveBeenCalled();
 });
 it('fits the largest accepted photo in the API response limit',()=>{
  expect(Math.ceil(REVIEW_PHOTO_MAX_BYTES/3)*4+65536).toBeLessThanOrEqual(protectedResponseLimit('/api/dev/player-photo?sha256='+'a'.repeat(64),false));
@@ -112,17 +108,37 @@ it('fits the largest accepted photo in the API response limit',()=>{
 
 it('discards only the selected preview without starting generation or approving it',async()=>{
  const body={action:'discard',playerId:7,sha256};
- const discard=(payload=body,secret=csrf)=>app.fetch(new Request(origin+'/api/dev/player-photo',{method:'POST',
+ const discard=(payload=body,secret=csrf,overrides={})=>app.fetch(new Request(origin+'/api/dev/player-photo',{method:'POST',
   headers:{Cookie:'fc_player_local='+token,Origin:origin,'Content-Type':'application/json','X-CSRF-Token':secret},
-  body:JSON.stringify(payload)}),service);
- const mock=queue([received(),received({player_id:8,sha256:'b'.repeat(64)})]);
+  body:JSON.stringify(payload)}),{...service,...overrides} as any);
+ await received();await received({playerId:8,sha256:'b'.repeat(64)});
+ const mock=photoService(),both=await objects();
  expect((await discard(body,'invalid')).status).toBe(403);
  expect((await discard({...body,sha256:'wrong'})).status).toBe(400);
- expect(mock).not.toHaveBeenCalled();
  expect((await discard({...body,playerId:8})).status).toBe(404);
+ expect((await discard(body,csrf,{PORTRAITS:{...archive,head:(k:string)=>archive.head(k),get:(...a:any[])=>archive.get(...a),list:(o:any)=>archive.list(o),delete:async()=>{throw new Error('lost')}}})).status).toBe(503);
+ expect(await objects()).toEqual(both);
  expect((await discard()).status).toBe(200);
- expect(mock.mock.calls.map(call=>String(call[0]).split('/').pop())).toEqual(['status','status','discard']);
- expect(JSON.parse((mock.mock.calls.at(-1) as unknown as [string,RequestInit])[1].body as string)).toEqual({sha256});
- mock.mockResolvedValueOnce(Response.json({photos:[received()]})).mockResolvedValueOnce(new Response(null,{status:503}));
- expect((await discard()).status).toBe(503);
+ expect(await objects()).toEqual(both.filter((key:string)=>!key.includes('/7.')));
+ expect(mock).not.toHaveBeenCalled();
+});
+
+it('allows direct Admin access on Cloudflare DEV Preview while blocking guests, non-admins and Production',async()=>{
+ const {digestOpaqueToken}=await import('../src/session-tokens.ts');
+ const {playerCsrfFor}=await import('../src/player-auth.ts');
+ const previewOrigin='https://app.preview.footballconductor.com';
+ await db.prepare("INSERT OR IGNORE INTO account_environment_pool(id,pool,initialized_at) VALUES(1,'dev-preview',?)").bind(now).run();
+ const previewEnv={...service,PLAYER_MODE:'preview',PLAYER_ORIGIN:previewOrigin,PLAYER_TRUSTED_SOURCE:'cloudflare'};
+ const regularToken='e'.repeat(64),regularId='photo-regular-player';
+ await db.prepare('INSERT INTO player_accounts(id,email_normalized,password_verifier,credential_version,email_verified_at,status,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?)')
+  .bind(regularId,'regular-photo@example.invalid','fixture-no-login',1,now-100,'active',now-100,now-100).run();
+ await db.prepare('INSERT INTO player_sessions(token_digest,account_id,credential_version,csrf_digest,created_at,last_seen_at,expires_at) VALUES(?,?,?,?,?,?,?)')
+  .bind(await digestOpaqueToken(regularToken),regularId,1,await digestOpaqueToken(await playerCsrfFor(regularToken)),now-100,now-10,now+3600).run();
+ const ask=(cookie:string,overrides:Record<string,unknown>={})=>app.fetch(new Request(previewOrigin+'/api/dev/player-photo',{
+  headers:{...(cookie?{Cookie:cookie}:{}),'CF-Connecting-IP':'192.0.2.1'}
+ }),{...previewEnv,...overrides} as any);
+ expect((await ask('')).status).toBe(401);
+ expect((await ask('__Host-fc_player='+regularToken)).status).toBe(403);
+ expect((await ask('__Host-fc_player='+token)).status).toBe(200);
+ expect((await ask('__Host-fc_player='+token,{PLAYER_MODE:'production'})).status).toBe(404);
 });

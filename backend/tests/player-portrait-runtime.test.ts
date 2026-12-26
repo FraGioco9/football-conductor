@@ -4,7 +4,9 @@ import {applyD1Migrations} from 'cloudflare:test';
 import {clearTestWorld} from './fixtures/test-world.ts';
 import {seedUnifiedAdminHttp} from './fixtures/unified-admin-http.ts';
 import {handleAdmin} from '../src/http-admin.ts';
-import {buildFamilyV42PortraitSnapshotForPlayer,renderFamilyV42PortraitPromptFromSnapshot} from '../src/player-portrait-family-v42.mjs';
+import {buildFamilyV42PortraitSnapshotForPlayer} from '../src/player-portrait-family-v42.mjs';
+import {buildV43PortraitSnapshotForPlayer} from '../src/player-portrait-v43.mjs';
+import {buildV44PortraitSnapshotForPlayer,renderV44PortraitPromptFromSnapshot} from '../src/player-portrait-v44.mjs';
 import {resolveCatalogueNameOrigins} from '../src/player-portrait-name-origins.mjs';
 import type {Database} from '../src/database.ts';
 
@@ -56,22 +58,22 @@ it('saves an immutable appearance for every newly committed permanent ID, never 
   const snapshot=JSON.parse(profiles[i].snapshot_json);
   expect(profiles[i].player_id).toBe(persisted[i].id);
   expect(snapshot.player_id).toBe(persisted[i].id);
-  expect(snapshot.schema_version).toBe('player-portraits-v5');
-  expect(snapshot.prompt_version).toBe('player-portrait-v4.2');
+  expect(snapshot.schema_version).toBe('player-portraits-v7');
+  expect(snapshot.prompt_version).toBe('player-portrait-v4.4');
   expect(snapshot.body_profile).toBeDefined();
   expect(snapshot.appearance_fingerprint).toMatch(/^[a-f0-9]{16}$/);
-   expect(snapshot.identity_version).toBe(2);
+  expect(snapshot.identity_version).toBe(4);
   expect(profiles[i].status).toBe('pending');
   expect(profiles[i].asset_key).toBeNull();
   expect('portrait_prompt' in snapshot).toBe(false);
   expect('attributes' in snapshot).toBe(false);
-  const expected=await buildFamilyV42PortraitSnapshotForPlayer({...player,
-   name_origins:resolveCatalogueNameOrigins(player)},2);
+  const expected=await buildV44PortraitSnapshotForPlayer({...player,
+   name_origins:resolveCatalogueNameOrigins(player)});
   expect(snapshot).toEqual(expected);
   // The portrait prompt is rendered directly from its immutable D1 snapshot,
   // without requiring an Admin HTTP endpoint.
-  const prompt=await renderFamilyV42PortraitPromptFromSnapshot(snapshot);
-  expect(prompt).toContain('Plain PURE WHITE short-sleeved REGULAR-FIT football jersey');
+  const prompt=await renderV44PortraitPromptFromSnapshot(snapshot);
+  expect(prompt).toContain('plain neutral-white regular-fit short-sleeved football jersey');
  }
  const replay=await commit(pending.draftId);
  expect(replay.status).toBe(200);
@@ -79,14 +81,14 @@ it('saves an immutable appearance for every newly committed permanent ID, never 
  expect(await portraits()).toHaveLength(3);
 });
 
-it('commits one player and refuses successful replay without its V4.2 profile',async()=>{
- const one=await draft(1,'one-player-v42');
+it('commits one player and refuses successful replay without its portrait profile',async()=>{
+ const one=await draft(1,'one-player-v44');
  expect((await commit(one.draftId)).status).toBe(200);
  const players=await rows(),profiles=await portraits();
  expect(players).toHaveLength(1);
  expect(profiles).toHaveLength(1);
  expect(JSON.parse(profiles[0].snapshot_json).player_id).toBe(players[0].id);
- expect(JSON.parse(profiles[0].snapshot_json).prompt_version).toBe('player-portrait-v4.2');
+ expect(JSON.parse(profiles[0].snapshot_json).prompt_version).toBe('player-portrait-v4.4');
  expect((await commit(one.draftId)).status).toBe(200);
  await db.prepare('DELETE FROM player_portrait_profiles WHERE player_id=?')
   .bind(players[0].id).run();
@@ -96,7 +98,7 @@ it('commits one player and refuses successful replay without its V4.2 profile',a
 });
 
 it('rejects replay of a committed multi-player batch with a missing portrait',async()=>{
- const p=await draft(6,'six-player-v42');
+ const p=await draft(6,'six-player-v44');
  expect((await commit(p.draftId)).status).toBe(200);
  expect(await portraits()).toHaveLength(6);
  const id=(await rows())[3].id;
@@ -106,8 +108,32 @@ it('rejects replay of a committed multi-player batch with a missing portrait',as
  expect(await portraits()).toHaveLength(5);
 });
 
-it('uses dual-national name-bank evidence for a newly committed V4.2 player',async()=>{
- const response=await req('/preview',{options:{count:1,seed:'v42-dual',
+it('replays a committed batch whose profiles are V4.2, V4.3 or a mix, without duplicates',async()=>{
+ const p=await draft(3,'older-portrait-versions');
+ expect((await commit(p.draftId)).status).toBe(200);
+ const players=await rows();
+ const use=async(index:number,build:(player:any)=>Promise<unknown>)=>{
+  const player=JSON.parse(players[index].payload_json);
+  const snapshot=await build({...player,name_origins:resolveCatalogueNameOrigins(player)}) as any;
+  await db.prepare('UPDATE player_portrait_profiles SET schema_version=?,prompt_version=?,snapshot_json=? WHERE player_id=?')
+   .bind(snapshot.schema_version,snapshot.prompt_version,JSON.stringify(snapshot),players[index].id).run();
+ };
+ const v42=(player:any)=>buildFamilyV42PortraitSnapshotForPlayer(player,2);
+ const expectReplay=async()=>{
+  const before=await portraits(),replay=await commit(p.draftId);
+  expect(replay.status).toBe(200);
+  expect((await replay.json() as any).alreadyCommitted).toBe(true);
+  expect(await rows()).toEqual(players);
+  expect(await portraits()).toEqual(before);
+ };
+ await use(0,v42);await use(1,buildV43PortraitSnapshotForPlayer);
+ await expectReplay();
+ await use(1,v42);await use(2,v42);
+ await expectReplay();
+});
+
+it('uses dual-national name-bank evidence for a newly committed V4.4 player',async()=>{
+ const response=await req('/preview',{options:{count:1,seed:'v44-dual',
   primaryNationality:'ITA',secondaryNationality:'NGA',firstName:'Matthew',
   lastName:'Tiamiyu',primaryPosition:'ST'}});
  expect(response.status).toBe(200);
@@ -118,7 +144,7 @@ it('uses dual-national name-bank evidence for a newly committed V4.2 player',asy
  const s=JSON.parse(profiles[0].snapshot_json);
  expect(s.name_origins).toEqual({first:'secondary',last:'secondary'});
  expect(s.family_background).toBe('NGA');
- expect(s.prompt_version).toBe('player-portrait-v4.2');
+ expect(s.prompt_version).toBe('player-portrait-v4.4');
 });
 
 it('keeps frozen face/body/nationality after changes to gameplay records',async()=>{
@@ -126,13 +152,13 @@ it('keeps frozen face/body/nationality after changes to gameplay records',async(
  expect((await commit(p.draftId)).status).toBe(200);
  const id=(await rows())[0].id;
  const before=(await portraits())[0].snapshot_json;
- const first=await renderFamilyV42PortraitPromptFromSnapshot(JSON.parse(before));
+ const first=await renderV44PortraitPromptFromSnapshot(JSON.parse(before));
  await db.prepare(`UPDATE generated_players
   SET payload_json=json_set(payload_json,'$.nationality','BRA','$.attributes.strength',99,'$.attributes.stamina',5)
   WHERE id=?`).bind(id).run();
  const afterSnapshot=(await portraits())[0].snapshot_json;
  expect(afterSnapshot).toBe(before);
- const after=await renderFamilyV42PortraitPromptFromSnapshot(JSON.parse(afterSnapshot));
+ const after=await renderV44PortraitPromptFromSnapshot(JSON.parse(afterSnapshot));
  expect(after).toBe(first);
 });
 
@@ -211,13 +237,13 @@ it('validates the version-pinned immutable snapshot without exposing a prompt en
  const p=await draft(1,'versioned-portrait');
  expect((await commit(p.draftId)).status).toBe(200);
  const snapshot=JSON.parse((await portraits())[0].snapshot_json);
- const prompt=await renderFamilyV42PortraitPromptFromSnapshot(snapshot);
- expect(prompt).toContain('EXACTLY ONE fictional adult male');
- await expect(renderFamilyV42PortraitPromptFromSnapshot({...snapshot,prompt_version:'player-portrait-v4'}))
-  .rejects.toThrow('invalid_v42_portrait_version');
- await expect(renderFamilyV42PortraitPromptFromSnapshot({...snapshot,player_id:0}))
-  .rejects.toThrow('invalid_v42_portrait_snapshot');
- await expect(renderFamilyV42PortraitPromptFromSnapshot({...snapshot,appearance_fingerprint:'0000000000000000'}))
-  .rejects.toThrow('noncanonical_v42_portrait_snapshot');
+ const prompt=await renderV44PortraitPromptFromSnapshot(snapshot);
+ expect(prompt).toContain('exactly one fictional adult male');
+ await expect(renderV44PortraitPromptFromSnapshot({...snapshot,prompt_version:'player-portrait-v4'}))
+  .rejects.toThrow('invalid_v44_snapshot');
+ await expect(renderV44PortraitPromptFromSnapshot({...snapshot,player_id:0}))
+  .rejects.toThrow('invalid_v42_player');
+ await expect(renderV44PortraitPromptFromSnapshot({...snapshot,appearance_fingerprint:'0000000000000000'}))
+  .rejects.toThrow('noncanonical_v44_snapshot');
  expect((await req('/portrait?playerId='+snapshot.player_id)).status).toBe(404);
 });

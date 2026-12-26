@@ -611,8 +611,12 @@
    if(trigger){
     const record=window.fcClubRecords.select(historySnapshot.seasons,recordPeriod).players.find(p=>p.key===trigger.dataset.clubRecordDetail);
     if(record){
+     const allTime=recordPeriod==='verified';
      window.fcHistoryPlayerUI.openPlayers({value:record.value,holders:window.fcClubRecords.playerHolders(record.sources,clubKey)},trigger,{
-       showClub:false,seasonHref:(id,season)=>'/players/'+id+'?view=stats#player-stats-season-'+season
+       showClub:false,
+       showSeasons:!allTime,
+       seasonHref:allTime?null:(id,season)=>'/players/'+id+'?view=stats#player-stats-season-'+season,
+       playerHref:allTime?id=>'/players/'+id+'?view=stats':null
       });
     }
     return;

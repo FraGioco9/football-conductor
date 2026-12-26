@@ -13,7 +13,7 @@ import {playerRecord} from './players-generation-command.ts';
 import {isFormationClubId} from './player-formation-club.mjs';
 import {generateOpeningCandidateWithCatalog} from './players-generator-core.mjs';
 import {loadRuntimePlayerCatalog} from './players-catalog.mjs';
-import {buildFamilyV42PortraitSnapshotForPlayer} from './player-portrait-family-v42.mjs';
+import {buildV44PortraitSnapshotForPlayer,V44_PROMPT_VERSION,V44_SCHEMA_VERSION} from './player-portrait-v44.mjs';
 import {resolveCatalogueNameOrigins} from './player-portrait-name-origins.mjs';
 import {marketValueIndexVersion,marketValueIndexUpdate,marketValueIndexWrite} from './player-market-value-index.ts';
 
@@ -118,7 +118,7 @@ export async function commitLocalOpeningBatch(db:Database,session:AdminSession,r
   insist(!used.has(e.playerId)&&!seen.has(e.playerId)&&baseline.has(e.playerId),'invalid reuse');
   seen.add(e.playerId);
  }
- const before=observed.idHighWater,entries:Entry[]=[],records:ReturnType<typeof playerRecord>[]=[],newRows:SnapshotRow[]=[],snapshots:Awaited<ReturnType<typeof buildFamilyV42PortraitSnapshotForPlayer>>[]=[],updates:ReturnType<typeof marketValueIndexUpdate>[]=[];
+ const before=observed.idHighWater,entries:Entry[]=[],records:ReturnType<typeof playerRecord>[]=[],newRows:SnapshotRow[]=[],snapshots:Awaited<ReturnType<typeof buildV44PortraitSnapshotForPlayer>>[]=[],updates:ReturnType<typeof marketValueIndexUpdate>[]=[];
  const draftId=intents.some(e=>e.kind==='generate')?crypto.randomUUID():null;
  const catalog=draftId?loadRuntimePlayerCatalog():null,indexVersion=await marketValueIndexVersion();
  let seq=before;
@@ -133,7 +133,7 @@ export async function commitLocalOpeningBatch(db:Database,session:AdminSession,r
   insist(Number.isSafeInteger(id),'player sequence overflow');
   const payload=Object.fromEntries(Object.entries(candidate).flatMap(([key,value])=>key==='age'?[[key,value],['retirement_age',e.privateRetirementAge]]:[[key,value]]));
   payload.id=id;
-  const portrait=await buildFamilyV42PortraitSnapshotForPlayer({...candidate,id,name_origins:resolveCatalogueNameOrigins(candidate)},2);
+  const portrait=await buildV44PortraitSnapshotForPlayer({...candidate,id,name_origins:resolveCatalogueNameOrigins(candidate)});
   const update=marketValueIndexUpdate(id,0,null,candidate);
   const row={id,batch_id:draftId!,world_generation:root.worldGeneration,entry_season:0,payload_json:JSON.stringify(payload),schema_version:portrait.schema_version,prompt_version:portrait.prompt_version,snapshot_json:JSON.stringify(portrait),status:'pending',asset_key:null,input_revision:0,config_version:indexVersion,market_value_cc:update.value};
   records.push(candidate);newRows.push(row);snapshots.push(portrait);updates.push(update);
@@ -164,7 +164,7 @@ export async function commitLocalOpeningBatch(db:Database,session:AdminSession,r
   statements.push(db.prepare(`INSERT INTO player_portrait_profiles(player_id,schema_version,prompt_version,snapshot_json,status,asset_key,created_at)
    SELECT json_extract(value,'$.player_id'),json_extract(value,'$.schema_version'),json_extract(value,'$.prompt_version'),value,'pending',NULL,? FROM json_each(?) ORDER BY CAST(key AS INTEGER)`).bind(now,JSON.stringify(snapshots)));
   statements.push(marketValueIndexWrite(db,indexVersion,updates));
-  statements.push(abortUnless(db,`SELECT 1 WHERE (SELECT COUNT(*) FROM generated_players p JOIN player_portrait_profiles q ON q.player_id=p.id JOIN player_market_values v ON v.player_id=p.id WHERE p.batch_id=? AND q.schema_version='player-portraits-v5' AND q.prompt_version='player-portrait-v4.2' AND v.config_version=?)=?`,[draftId,indexVersion,records.length]));
+  statements.push(abortUnless(db,`SELECT 1 WHERE (SELECT COUNT(*) FROM generated_players p JOIN player_portrait_profiles q ON q.player_id=p.id JOIN player_market_values v ON v.player_id=p.id WHERE p.batch_id=? AND q.schema_version=? AND q.prompt_version=? AND v.config_version=?)=?`,[draftId,V44_SCHEMA_VERSION,V44_PROMPT_VERSION,indexVersion,records.length]));
  }
  statements.push(sequenceGuard(db,seq,observed.rows.length+records.length),receiptInsert(db,root,index,requestHash,before,seq,receipt,draftId,now));
  await db.batch(statements);

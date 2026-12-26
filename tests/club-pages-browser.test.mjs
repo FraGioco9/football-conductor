@@ -582,6 +582,9 @@ test('CLUB-01 browser: desktop/mobile, themes, five languages, keyboard, refresh
        const bar=document.querySelector('.club-history .club-history-row-loading .club-history-skeleton-label .club-fp-bar');
        return tabs&&bar?bar.getBoundingClientRect().top-tabs.getBoundingClientRect().bottom:null;
       })()`);
+      // The page repaints when its own History read settles, which would discard
+      // the probe. Let that repaint land before inserting it.
+      await wait("!!document.querySelector('.club-history-status')");
       await run(`(()=>{
        const old=document.getElementById('history-mobile-560-probe');if(old)old.remove();
        const wrap=document.createElement('div');wrap.id='history-mobile-560-probe';
