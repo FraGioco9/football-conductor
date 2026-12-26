@@ -42,6 +42,7 @@ There is one sign-in for everything; the separate Admin login no longer exists. 
 - Permissions are checked again inside the same database transaction that makes the change (`backend/src/atomic-guard.ts`). If they were revoked meanwhile, nothing is written.
 - Commands carry an idempotency key and the expected world revision, so repeating or racing one cannot apply it twice.
 - The old `admin_accounts` rows stay as the permanent author of past operations. They give no access.
+- On Cloudflare DEV Preview (`app.preview.footballconductor.com`), development tools — player photo generation and Photo Review (`/dev/photo-review`), Kit Editor (`/dev/kit-editor`), Debug Settings (`/__fc_dev__/*`, `/api/dev/match-players`), and Match Engine (`/dev/match-engine`) — are served only to authenticated Admin sessions (`admin.access` + `admin.world.read`, plus `admin.world.write` and CSRF for writes). Guests and non-admin players see unmodified public pages and receive `404`/`401`/`403` on all DEV tool routes and APIs; the public host (`preview.footballconductor.com`) and Production keep them disabled.
 
 To manage permissions on a local database, stop the local Worker and run:
 
