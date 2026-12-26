@@ -63,7 +63,7 @@ test('canonical DEV executes Worker code locally with Cloudflare Preview D1 and 
  assert.ok(dev.children.every(c=>c.killed));
 });
 
-test('--lan launches local source with Cloudflare Preview D1 and public frontend only',()=>{
+test('--lan launches local loopback Worker with explicit PLAYER_LAN_ORIGIN and Cloudflare Preview D1',()=>{
  const {proc,messages}=fakeProcess(['--lan','192.168.1.90']);
  const spawned=[];
  const interfaces=()=>({wifi:[{address:'192.168.1.90',family:'IPv4',internal:false}]});
@@ -73,12 +73,14 @@ test('--lan launches local source with Cloudflare Preview D1 and public frontend
  };
  const dev=startLocalDev({proc,spawnChild,interfaces});
  assert.equal(spawned.length,2);
- assert.deepEqual(spawned[0].args,['run','dev:shared','--prefix','backend']);
+ assert.deepEqual(spawned[0].args,['run','dev:shared','--prefix','backend','--','--var','PLAYER_LAN_ORIGIN:http://192.168.1.90:2000']);
  assert.equal(spawned[0].options.env.FC_DEV_LAN,'');
  assert.equal(spawned[1].options.env.FC_DEV_LAN,'1');
  assert.equal(spawned[1].options.env.FC_DEV_LAN_HOST,'192.168.1.90');
  assert.equal(spawned[1].options.env.FC_ADMIN_API_TARGET,'http://127.0.0.1:8787');
- assert.match(messages.join(''),/LAN Safari QA frontend/);
+ assert.match(messages.join(''),/LAN app & API: http:\/\/192\.168\.1\.90:2000\/dashboard/);
+ for(const bad of ['8.8.8.8','127.0.0.1','192.168.01.90','evil.invalid'])
+  assert.throws(()=>localDevPlan({lanAddress:bad}),/RFC1918/);
  proc.emit('SIGINT');
  assert.ok(dev.children.every(c=>c.killed));
 });

@@ -12,7 +12,7 @@ const countries = ["br","de","eng","es","fr","it","nl","pt"];
 const routes = countries.flatMap(country=>[1,2].map(tier=>
   "competitions/"+country+"-"+tier+"/index.html"));
 
-function boot(value,blocked=false,{canonical,writeBlocked=false,returnEntries=[],referrer=''}={}) {
+function boot(value,blocked=false,{canonical,writeBlocked=false,returnEntries=[],referrer='',crypto}={}) {
   const attrs={};
   const buttons=["dark","light"].map(themeChoice=>({
     dataset:{themeChoice},attrs:{},handlers:{},
@@ -32,6 +32,7 @@ function boot(value,blocked=false,{canonical,writeBlocked=false,returnEntries=[]
   const sessionStorage={getItem:key=>returns.get(key)??null,setItem:(key,value)=>returns.set(key,value),removeItem:key=>returns.delete(key)};
   const location=new URL("https://app.example.test/calendar?season=2");
   const window={
+    crypto,
     fcRoutesRegistry:{parseRoute:path=>["/calendar","/dashboard"].includes(path)},
     localStorage:{
       getItem:key=>{if(blocked)throw Error("Storage blocked");return storage.get(key)??null;},
@@ -164,4 +165,24 @@ test("theme storage events re-read the canonical value",()=>{
  assert.equal(s.attrs["data-theme"],"dark");
  const blocked=boot(undefined,true);blocked.events.DOMContentLoaded();blocked.buttons[1].handlers.click();
  assert.equal(blocked.attrs["data-theme"],"light");
+});
+
+test("plain-HTTP LAN pages get a secure randomUUID; native implementations are kept",()=>{
+  const lan={getRandomValues:bytes=>globalThis.crypto.getRandomValues(bytes)};
+  boot(undefined,false,{crypto:lan});
+  const ids=Array.from({length:50},()=>lan.randomUUID());
+  for(const id of ids)assert.match(id,/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/);
+  assert.equal(new Set(ids).size,ids.length);
+  const native=()=>"native",secure={getRandomValues:lan.getRandomValues,randomUUID:native};
+  boot(undefined,false,{crypto:secure});
+  assert.equal(secure.randomUUID,native);
+});
+
+test("every page that creates request IDs loads theme.js first",()=>{
+  const pages=["admin/contracts/index.html","admin/calendar/index.html","admin/index.html","admin/reset/index.html","clubs/_training/index.html","dashboard/index.html"];
+  for(const page of pages){
+    const first=read(page).match(/<script\b[^>]*\bsrc="([^"]+)"[^>]*>/);
+    assert.match(first[1],/\/assets\/theme\.js$/,page);
+    assert.doesNotMatch(first[0],/\b(?:defer|async)\b/,page);
+  }
 });

@@ -2,15 +2,6 @@
 import {PERMANENT_GROUPS,trainingSubview,createTrainingDraft,trainingChangeCount,groupDraftDirty,editGroupDraft,trainingGroupRows,individualChoices,editIndividualDraft,individualKey,trainingIndividualRows,nextIndividualSort,trainingSavePayload,reconcileTrainingDraft,trainingProgramLabel} from './training-group-model.mjs';
 import './routes-registry.js';
 const host=document.getElementById('training-page');
-// randomUUID is restricted to secure contexts. Local phone preview may be
-// served over plain HTTP, where getRandomValues still supplies secure bytes.
-export function trainingUUID(source=globalThis.crypto){
- if(typeof source?.randomUUID==='function')return source.randomUUID();
- const bytes=new Uint8Array(16);source.getRandomValues(bytes);
- bytes[6]=(bytes[6]&15)|64;bytes[8]=(bytes[8]&63)|128;
- const hex=Array.from(bytes,n=>n.toString(16).padStart(2,'0')).join('');
- return [hex.slice(0,8),hex.slice(8,12),hex.slice(12,16),hex.slice(16,20),hex.slice(20)].join('-');
-}
 const locale=()=>['en','de','es','fr','it'].includes(document.documentElement.lang)?document.documentElement.lang:'en';
 const keys=['title','group','individual','next','readonly','loading','nationality','player','positions','age','newGroup','rename','delete','move','empty','unavailable','denied','auth','reconcile','reload','groups','unsaved','discard','confirm','name','cancel','invalid','pending','notScheduled','frozen','season','day','applies','individualPending','program','general','department','technical','mental_tactical','physical','goalkeeping'];
 const values={
@@ -258,7 +249,7 @@ export function mountTrainingPage({transport,simulated=false}={}){
   renderedEditable=editable();
   if(view==='individual')renderIndividual();
   if(view==='group'&&editable()&&draft.groups.length<8){
-   const add=button(w('newGroup'),()=>{try{openNameDialog({type:'create',groupId:'custom-'+trainingUUID(),name:''},'[data-training-new-group]')}catch(error){console.error('Cannot open Training group editor',error);status.textContent=w('invalid')}});
+   const add=button(w('newGroup'),()=>{try{openNameDialog({type:'create',groupId:'custom-'+globalThis.crypto.randomUUID(),name:''},'[data-training-new-group]')}catch(error){console.error('Cannot open Training group editor',error);status.textContent=w('invalid')}});
    add.dataset.trainingNewGroup='';add.setAttribute('aria-haspopup','dialog');toolbar.append(add);
   }
   if(view==='group')for(const entry of trainingGroupRows(draft,snapshot.roster,locale()))grid.append(groupCard(entry));
@@ -698,7 +689,7 @@ export function mountTrainingPage({transport,simulated=false}={}){
  }
  async function saveDraft(){
   if(saving||review||!snapshot?.authority?.canEdit||!csrf||(!dirty()&&!attempt))return;
-  if(!attempt){try{attempt={key:trainingUUID(),body:JSON.stringify(trainingSavePayload(snapshot,draft)),original:snapshot,local:draft}}catch(error){console.error('Cannot prepare Training save',error);saveError=sw(5);renderSaveBar();return}}
+  if(!attempt){try{attempt={key:globalThis.crypto.randomUUID(),body:JSON.stringify(trainingSavePayload(snapshot,draft)),original:snapshot,local:draft}}catch(error){console.error('Cannot prepare Training save',error);saveError=sw(5);renderSaveBar();return}}
   const mine=++ticket;controller?.abort();controller=new AbortController();const signal=controller.signal;
   const renderedView=viewLifetime;
   saving=true;saveError='';renderSaveBar();

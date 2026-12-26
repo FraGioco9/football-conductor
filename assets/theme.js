@@ -1,6 +1,17 @@
 // UI-THEME #96 — shared, dark-default preference loaded before CSS.
 (() => {
   "use strict";
+  // randomUUID exists only in secure contexts. The LAN phone preview is plain
+  // HTTP, where getRandomValues still supplies cryptographically secure bytes.
+  const crypto = window.crypto;
+  if (crypto?.getRandomValues && typeof crypto.randomUUID !== "function")
+    Object.defineProperty(crypto, "randomUUID", {configurable: true, writable: true, value: () => {
+      const bytes = crypto.getRandomValues(new Uint8Array(16));
+      bytes[6] = (bytes[6] & 15) | 64;
+      bytes[8] = (bytes[8] & 63) | 128;
+      const hex = Array.from(bytes, byte => byte.toString(16).padStart(2, "0")).join("");
+      return hex.replace(/^(.{8})(.{4})(.{4})(.{4})(.{12})$/, "$1-$2-$3-$4-$5");
+    }});
   const KEY = "football-conductor:theme";
   const supported = value => value === "light" || value === "dark";
   function persist(value) {

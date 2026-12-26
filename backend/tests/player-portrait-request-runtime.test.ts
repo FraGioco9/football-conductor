@@ -68,6 +68,14 @@ it.each([42,43,44] as const)('asks once for the exact photo of a version %s play
  expect(settings).toEqual({model:'gpt-image-2.6',size:'864x1152',quality:'auto',background:'transparent',output_format:'webp',
   output_compression:100,response_format:'url',n:1,async:true});
  expect(prompt).toBe((await playerPhotoPrompt(JSON.parse(before.snapshot_json))).prompt);
+ expect(prompt).toContain('Both hands fully visible, relaxed and anatomically correct.');
+ expect(prompt).toContain('small, clearly visible gap of transparent background between each hand (including the thumb and all fingertips) and the side of the shorts');
+ expect(prompt).toContain('arms down close to the sides, without spreading them wide');
+ expect(prompt).toContain('Keep hair completely off the jersey');
+ expect(prompt).toContain('Do not crop the hands, fingers, shorts hems or hair.');
+ expect(prompt).toContain('10-25 px transparent top margin');
+ expect(prompt).toContain('at least 54 px of transparent clearance on each side, never less than 44 px');
+ expect(prompt).toContain('864 x 1152 pixels with native transparent RGBA background');
  const started=await reserved();
  expect(await profiles()).toEqual([{...before,generation_started_at_ms:started}]);
  expect(await savedRequests(archive)).toMatchObject([{playerId,startedAtMs:started,taskId:'req_0000000001',failed:false}]);

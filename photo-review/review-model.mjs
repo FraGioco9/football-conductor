@@ -1,5 +1,5 @@
 /** Photo Review texts and the pure rules behind its automatic checks. */
-import { inspectV4Rgba } from '../tools/portrait-v4-pixels.mjs';
+import { inspectHandClearance, inspectV4Rgba } from '../tools/portrait-v4-pixels.mjs';
 
 export const languages = Object.freeze(['it', 'en', 'de', 'fr', 'es']);
 const rows = {
@@ -29,6 +29,11 @@ const rows = {
   checkMargins: ['Margini', 'Margins', 'Ränder', 'Marges', 'Márgenes'],
   checkCentre: ['Centratura', 'Centring', 'Zentrierung', 'Centrage', 'Centrado'],
   checkEdges: ['Contorni', 'Edges', 'Konturen', 'Contours', 'Contornos'],
+  checkLeft: ['Mano e pantaloncini a sinistra', 'Hand and shorts on the left', 'Hand und Hose links', 'Main et short à gauche', 'Mano y pantalón a la izquierda'],
+  checkRight: ['Mano e pantaloncini a destra', 'Hand and shorts on the right', 'Hand und Hose rechts', 'Main et short à droite', 'Mano y pantalón a la derecha'],
+  gap: ['Spazio visibile', 'Visible gap', 'Abstand sichtbar', 'Espace visible', 'Espacio visible'],
+  contact: ['Possibile contatto', 'Possible contact', 'Möglicher Kontakt', 'Contact possible', 'Posible contacto'],
+  uncertain: ['Incerto', 'Unclear', 'Unklar', 'Incertain', 'Incierto'],
   approve: ['Approva', 'Approve', 'Genehmigen', 'Approuver', 'Aprobar'],
   discardOnly: ['Scarta foto', 'Discard image', 'Foto verwerfen', 'Rejeter la photo', 'Descartar foto'],
   confirmOnly: ['Scartare questa foto senza rigenerarla?', 'Discard this image without regenerating it?', 'Dieses Foto ohne Neuerstellung verwerfen?', 'Rejeter cette photo sans la régénérer ?', '¿Descartar esta foto sin regenerarla?'],
@@ -61,7 +66,7 @@ export const translate = (lang, key) => rows[key]?.[languages.indexOf(lang)] ?? 
 
 export const SIZE = Object.freeze({ width: 768, height: 1024 });
 /** The visible checks, in page order. */
-export const CHECKS = Object.freeze(['checkPlayer', 'checkRatio', 'checkTransparency', 'checkMargins', 'checkCentre', 'checkEdges']);
+export const CHECKS = Object.freeze(['checkPlayer', 'checkRatio', 'checkTransparency', 'checkMargins', 'checkCentre', 'checkEdges', 'checkLeft', 'checkRight']);
 /** Which visible check each finding of the shared portrait inspection belongs to. */
 const GROUPS = Object.freeze({
   missing_genuine_transparency: 'checkTransparency', missing_visible_subject: 'checkTransparency', nontransparent_corner: 'checkTransparency',
@@ -79,5 +84,10 @@ export function reviewChecks(photo, pixels) {
     const group = GROUPS[code] ?? 'checkTransparency', level = found === 'NOTE' ? 'note' : 'fail';
     if (levels[group] !== 'fail') levels[group] = level;
   }
-  return Object.entries(levels).map(([key, level]) => ({ key, level }));
+  const { left, right } = inspectHandClearance({ ...SIZE, pixels });
+  const hands = { checkLeft: left, checkRight: right };
+  return Object.entries(levels).map(([key, level]) => {
+    const detail = hands[key];
+    return detail ? { key, level: detail === 'gap' ? 'pass' : 'note', detail } : { key, level };
+  });
 }

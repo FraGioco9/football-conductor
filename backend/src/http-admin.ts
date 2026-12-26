@@ -47,7 +47,7 @@ import {approveSeasonTwoSnapshot} from './season-two-approval-command.ts';
 function ccEconomyRead(project:(data:unknown)=>unknown,data:unknown){
  try{return project(data)}catch{throw new ApiError(503,'admin_inspection_unavailable')}
 }
-export interface AdminEnv extends SupportAdminEnv,PortraitArchiveEnv {DB?:unknown;PLAYER_MODE?:string;PLAYER_ORIGIN?:string;PLAYER_TRUSTED_SOURCE?:string}
+export interface AdminEnv extends SupportAdminEnv,PortraitArchiveEnv {DB?:unknown;PLAYER_MODE?:string;PLAYER_ORIGIN?:string;PLAYER_LAN_ORIGIN?:string;PLAYER_TRUSTED_SOURCE?:string}
 const json=(status:number,body:unknown,extra:Record<string,string>={})=>httpJson('account',status,body,extra);
 import {sessionInboxCount} from './inbox.ts';
 import {requestPlayerPortrait} from './player-portrait-request.ts';

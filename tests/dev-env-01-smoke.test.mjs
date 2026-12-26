@@ -64,13 +64,14 @@ test('DEV launcher starts both children, stops together and rejects extra CLI fl
  }
 });
 
-test('explicit Safari QA LAN binds only an owned RFC1918 interface and never exposes backend LAN',()=>{
+test('explicit LAN opt-in binds only an owned RFC1918 interface and configures loopback Worker LAN origin',()=>{
  const interfaces={wifi:[{address:'192.168.1.90',family:'IPv4',internal:false}]};
  assert.equal(validateLanAddress('192.168.1.90',interfaces),'192.168.1.90');
  for(const address of ['0.0.0.0','127.0.0.1','8.8.8.8','192.168.1.91','192.168.1.090','192.168.1.256','app.192.168.1.90','::1']){
   assert.throws(()=>validateLanAddress(address,interfaces),/LAN address/);
  }
  const [backend,frontend]=localDevPlan({lanAddress:'192.168.1.90',env:{FC_ADMIN_API_TARGET:'https://production.invalid',FC_ADMIN_API_POOL:'dev-preview',FC_DEV_LAN:'1',FC_DEV_LAN_HOST:'10.0.0.2'}});
+ assert.deepEqual(backend.args,['run','dev:shared','--prefix','backend','--','--var','PLAYER_LAN_ORIGIN:http://192.168.1.90:2000']);
  for(const spec of [backend,frontend]){
   assert.equal(spec.options.env.FC_ADMIN_API_TARGET,'http://127.0.0.1:8787');
   assert.equal(spec.options.env.FC_ADMIN_API_POOL,'');
@@ -90,6 +91,7 @@ test('explicit Safari QA LAN binds only an owned RFC1918 interface and never exp
  };
  const start=startLocalDev({proc,spawnChild,interfaces:()=>interfaces});
  assert.equal(start.children.length,2);
+ assert.deepEqual(spawned[0].args,['run','dev:shared','--prefix','backend','--','--var','PLAYER_LAN_ORIGIN:http://192.168.1.90:2000']);
  assert.equal(spawned[0].options.env.FC_DEV_LAN,'');
  assert.equal(spawned[1].options.env.FC_DEV_LAN_HOST,'192.168.1.90');
  assert.match(out.join(''),/http:\/\/192\.168\.1\.90:2000\/dashboard/);

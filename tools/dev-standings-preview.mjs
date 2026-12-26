@@ -170,11 +170,15 @@ function isPrivateIPv4(value) {
 function isLoopback(value) {
   return ipv4(value) === LOOPBACK || value === "::1";
 }
-function allowedHost(value, subdomains) {
+function allowedHost(value, subdomains, lanHost = null) {
   if (subdomains && (value === "localhost:2000" || value === "app.localhost:2000")) return true;
   if (typeof value !== "string" || !value.endsWith(":" + PORT)) return false;
   const address = value.slice(0, -(String(PORT).length + 1));
-  return isLoopback(address) || (!subdomains && LAN_ENABLED && isPrivateIPv4(address));
+  if (!subdomains && LAN_ENABLED) {
+    if (lanHost) return address === lanHost && isPrivateIPv4(address);
+    return isLoopback(address) || isPrivateIPv4(address);
+  }
+  return isLoopback(address);
 }
 // Navigation preview is presentation-only; LAN opt-in grants the same fixture
 // controls as loopback, but never the private Match Engine laboratory.
@@ -323,15 +327,15 @@ async function readDebugSimulationRoster(){
 }
 // Exported solely to test the server without opening a production or LAN socket.
 export function createPreviewServer({ root = ROOT, subdomains = false, devPreview = true,
-  readInitialWorld = readPublicWorldForFirstPaint, sharedBackend = process.env.FC_ADMIN_API_POOL==='dev-preview', fixtureDatasetForTests = false } = {}) {
+  readInitialWorld = readPublicWorldForFirstPaint, sharedBackend = process.env.FC_ADMIN_API_POOL==='dev-preview', fixtureDatasetForTests = false, lanHost = null } = {}) {
   const kitPreview=devPreview;
   devPreview=devPreview&&!sharedBackend;
   return createServer(async (req, res) => {
     try {
       const remote = req.socket.remoteAddress;
       if (!isLoopback(remote) && !(!subdomains && LAN_ENABLED && isPrivateIPv4(remote))) return reject(res, 403);
-      if (!allowedHost(req.headers.host, subdomains)) return reject(res, 403);
-      if (await proxyAdminApi(req,res)) return;
+      if (!allowedHost(req.headers.host, subdomains, lanHost)) return reject(res, 403);
+      if (await proxyAdminApi(req,res,{lanEnabled:!subdomains&&(LAN_ENABLED||!!lanHost),...(lanHost?{lanHosts:[lanHost]}:{})})) return;
       if (req.method !== "GET" && req.method !== "HEAD") return reject(res, 405);
       const raw = req.url?.split("?")[0] ?? "";
       if (!raw.startsWith("/") || raw.startsWith("//") || raw.includes("%") ||

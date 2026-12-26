@@ -1,5 +1,5 @@
-// Fixed-upstream DEV API bridge: LAN opt-in allows anonymous public GETs only.
-// Operator and Player endpoints always require loopback; never published.
+// Fixed-upstream DEV API bridge: LAN opt-in forwards public, player, and admin APIs
+// on the selected owned RFC1918 interface; /api/dev/* always stays loopback-only.
 import {proxySharedNonproduction,protectedResponseLimit,upstreamTimeoutMs} from './shared-nonproduction-proxy.mjs';
 import {accountClubRoleMethod} from '../backend/src/account-club-role-routes.mjs';
 import {DEV_OPERATOR_MAX_BYTES,DEV_OPERATOR_TIMEOUT_MS,DEV_PHOTO_MAX_BYTES} from '../backend/src/dev-operator-wire.mjs';
@@ -21,11 +21,12 @@ const privateIPv4=value=>{
  return a===10||a===172&&b>=16&&b<=31||a===192&&b===168;
 };
 // Host must be an actual local interface, not an arbitrary private Host header.
-const lanHostAllowed=(host,lanHosts)=>{
+const lanHostAllowed=(host,lanHosts,configuredLanHost=process.env.FC_DEV_LAN_HOST)=>{
  const address=/^((?:\d{1,3}\.){3}\d{1,3}):2000$/.exec(host||'')?.[1];
- if(!address||!privateIPv4(address))return false;
+ if(!address||ipv4(address)!==address||!privateIPv4(address))return false;
+ if(configuredLanHost&&!lanHosts&&ipv4(configuredLanHost)!==address)return false;
  const known=lanHosts??Object.values(networkInterfaces()).flatMap(items=>(items||[]).filter(x=>x.family==='IPv4'&&!x.internal).map(x=>x.address));
- return known.some(ip=>ipv4(ip)===ipv4(address));
+ return known.some(ip=>ipv4(ip)===address);
 };
 const reply=(res,status,code)=>{res.writeHead(status,{'Content-Type':'application/json','Cache-Control':'no-store'});res.end(JSON.stringify({error:{code}}));return true};
 export async function proxyAdminApi(req,res,{target=process.env.FC_ADMIN_API_TARGET,pool=process.env.FC_ADMIN_API_POOL,send,lanEnabled=process.env.FC_DEV_LAN==='1',lanHosts=null,operatorSource=process.env.FC_DEV_OPERATOR_SOURCE,requestUpstream=httpRequest}={}){
@@ -149,8 +150,10 @@ export async function proxyAdminApi(req,res,{target=process.env.FC_ADMIN_API_TAR
  const devPhotoPath=/^\/api\/dev\/player-photo(?:\?sha256=[0-9a-f]{64})?$/.test(raw);
  const devKitsPath=raw==='/api/dev/club-kits'||(req.method==='GET'&&/^\/api\/dev\/club-kits\?club=(?:IT|ENG|ES|DE|FR|PT|NL|BR)-(?:[1-9]|[1-3][0-9]|40)$/.test(raw));
  const localClient=loopback(req.socket.remoteAddress)&&hostPattern.test(req.headers.host||'');
+ const lanClient=lanEnabled&&!shared&&(privateIPv4(req.socket.remoteAddress)||loopback(req.socket.remoteAddress))&&lanHostAllowed(req.headers.host,lanHosts);
  const lanPublic=lanEnabled&&anonymousRead&&req.method==='GET'&&privateIPv4(req.socket.remoteAddress)&&lanHostAllowed(req.headers.host,lanHosts);
- if(!(localClient||lanPublic)||(raw.includes('%')&&!playersRead&&!licenseAccountQuery&&!economyQuery&&!auditQuery)||raw.includes('\\')||(raw.includes('?')&&!directoryRead&&!matchContextRead&&!playersRead&&!clubRoster&&!contractsListQuery&&!licenseAccountQuery&&!economyQuery&&!matchesAdminQuery&&!inboxList&&!auditQuery&&!coefficientsRead&&!devKitsPath&&!devPhotoPath)||raw.includes('#')||/\/\.{1,2}(?:\/|$)/.test(raw))return reply(res,403,'forbidden');
+ if(!(localClient||lanClient||lanPublic)||(raw.includes('%')&&!playersRead&&!licenseAccountQuery&&!economyQuery&&!auditQuery)||raw.includes('\\')||(raw.includes('?')&&!directoryRead&&!matchContextRead&&!playersRead&&!clubRoster&&!contractsListQuery&&!licenseAccountQuery&&!economyQuery&&!matchesAdminQuery&&!inboxList&&!auditQuery&&!coefficientsRead&&!devKitsPath&&!devPhotoPath)||raw.includes('#')||/\/\.{1,2}(?:\/|$)/.test(raw))return reply(res,403,'forbidden');
+ if(lanClient&&(raw==='/api/dev'||raw.startsWith('/api/dev/')))return reply(res,403,'forbidden');
  // Only the explicit shared-D1 loopback launcher may proxy the operator.
  const devOperator=raw==='/api/dev/operator'&&localClient&&!shared&&!lanEnabled&&
   req.headers.host==='app.localhost:2000'&&target.replace(/\/$/,'')==='http://127.0.0.1:8787'&&
@@ -162,26 +165,26 @@ export async function proxyAdminApi(req,res,{target=process.env.FC_ADMIN_API_TAR
  // Kit Editor and Photo Review: loopback app host only, even when LAN is enabled. Shared mode uses only the approved Preview origin.
  const devTool=(devKitsPath||devPhotoPath)&&localClient&&req.headers.host==='app.localhost:2000'&&
   (shared?target==='https://app.preview.footballconductor.com':target.replace(/\/$/,'')==='http://127.0.0.1:8787');
- // Local delivery inbox is not a shared Preview browser route.
- const inbox=!shared&&raw==='/api/dev/inbox';
+ // Local delivery inbox is not a shared Preview or LAN browser route.
+ const inbox=!shared&&localClient&&raw==='/api/dev/inbox';
  const training=isTrainingTransportPath(raw);
  const player=raw.startsWith('/api/account/')||training;
  const clubRoleMethod=accountClubRoleMethod(raw);
  if(devMatchPlayers&&req.headers.origin!==undefined&&req.headers.origin!==`http://${req.headers.host}`)return reply(res,403,'forbidden');
- if(player&&!/^app\.localhost(?::\d{1,5})?$/.test(req.headers.host||''))return reply(res,403,'forbidden');
+ if(player&&!(/^app\.localhost(?::\d{1,5})?$/.test(req.headers.host||'')||lanClient))return reply(res,403,'forbidden');
  const method=anonymousRead||inbox?'GET':devMatchPlayers?'GET':devTool&&devPhotoPath&&raw.includes('?')?'GET':devOperator||devTool?'GET|POST':staticRouteMethod(ADMIN_ROUTE_METHODS,adminPath)??staticRouteMethod(ACCOUNT_ROUTE_METHODS,raw)??clubRoleMethod??(training?'GET|POST':undefined)??inboxMethod;
  if(!method)return reply(res,404,'not_found');
  if(method==='GET|POST'?!['GET','POST'].includes(req.method):req.method!==method)return reply(res,405,'method_not_allowed');
- if((clubRoleMethod||training)&&(req.method==='POST'||req.headers.origin!==undefined)&&req.headers.origin!==`http://${req.headers.host}`)return reply(res,403,'forbidden');
+ if((clubRoleMethod||training||(lanClient&&!anonymousRead))&&(req.method==='POST'||req.headers.origin!==undefined)&&req.headers.origin!==`http://${req.headers.host}`)return reply(res,403,'forbidden');
  const chunks=[];let length=0;
  try{for await(const chunk of req){length+=chunk.length;if(length>(devOperator?DEV_OPERATOR_MAX_BYTES:raw==='/api/admin/support'?800*1024:devTool&&devPhotoPath?DEV_PHOTO_MAX_BYTES:training?256*1024:4096))return reply(res,413,'request_too_large');chunks.push(chunk)}}catch{return reply(res,400,'invalid_request')}
  const headers={};for(const key of anonymousRead||devMatchPlayers?[]:['origin','content-type','cookie','x-csrf-token','idempotency-key','accept'])if(req.headers[key]!==undefined)headers[key]=req.headers[key];
- const playerReplay=!anonymousRead&&localClient&&req.method==='POST'&&['/api/admin/players/preview','/api/admin/players/draft'].includes(raw);
+ const playerReplay=!anonymousRead&&(localClient||lanClient)&&req.method==='POST'&&['/api/admin/players/preview','/api/admin/players/draft'].includes(raw);
  if(playerReplay&&req.headers['x-fc-player-replay-version']!==undefined){
   const value=req.headers['x-fc-player-replay-version'];
   headers['x-fc-player-replay-version']=Array.isArray(value)?value.join(', '):value;
  }
- // Preserve the validated external loopback host for the Worker's exact-origin check.
+ // Preserve the validated external loopback or opted-in LAN host for the Worker's exact-origin check.
  if(!publicRead)headers.host=req.headers.host;
  const body=Buffer.concat(chunks);if((anonymousRead||devMatchPlayers)&&body.length)return reply(res,400,'invalid_request');
  if(shared)return proxySharedNonproduction(req,res,{target,path:raw,body,publicRead:anonymousRead,send});

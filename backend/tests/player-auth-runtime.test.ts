@@ -371,3 +371,48 @@ it('canonical sessions reject retired cookie names and old CSRF digests',async()
  expect(logout.status).toBe(200);expect(logout.headers.get('set-cookie')).toContain('fc_player_local=;');
  expect((await request('/api/account/session',undefined,{Cookie:canonical})).status).toBe(401);
 });
+
+describe('DEV-ENV-02 local PLAYER_LAN_ORIGIN support and boundaries',()=>{
+ const lanOrigin='http://192.168.1.90:2000';
+ const lanEnv={...configured,PLAYER_LAN_ORIGIN:lanOrigin};
+ const sendLan=(path:string,body?:unknown,headers:Record<string,string>={},envOverride:Record<string,unknown>=lanEnv,targetOrigin=lanOrigin)=>
+  worker.fetch(new Request(targetOrigin+path,{
+   method:body===undefined?'GET':'POST',
+   headers:{...(body===undefined?{}:{Origin:targetOrigin,'Content-Type':'application/json'}),...headers},
+   body:body===undefined?undefined:JSON.stringify(body)
+  }),envOverride as any);
+
+ it('supports simultaneous loopback and opted-in RFC1918 LAN login, session, CSRF, and authenticated Admin access',async()=>{
+  const now=Math.floor(Date.now()/1000);
+  await db.prepare('DELETE FROM admin_accounts WHERE email_normalized=?').bind('player@example.invalid').run();
+  await db.prepare('INSERT INTO admin_accounts(id,email_normalized,password_verifier,created_at) VALUES(?,?,?,?)').bind('lan-admin','player@example.invalid','synthetic',now).run();
+  await db.prepare('INSERT INTO player_admin_operator_links(player_account_id,legacy_admin_account_id,linked_at) VALUES(?,?,?)').bind('player-1','lan-admin',now).run();
+  await db.batch(['admin.access','admin.world.read'].map(permission=>db.prepare('INSERT INTO account_permissions(account_id,permission,granted_at) VALUES(?,?,?)').bind('player-1',permission,now)));
+
+  const lanLogin=await sendLan('/api/account/login',{email:'player@example.invalid',password});
+  expect(lanLogin.status).toBe(200);
+  const setCookie=lanLogin.headers.get('set-cookie')!;
+  expect(setCookie).toMatch(/^fc_player_local=[0-9a-f]{64}; HttpOnly; SameSite=Strict; Path=\/; Max-Age=2592000$/);
+  expect(setCookie).not.toContain('Secure');
+  const lanCookie=setCookie.split(';')[0],csrf=(await lanLogin.json() as any).csrfToken;
+
+  expect((await sendLan('/api/account/session',undefined,{Cookie:lanCookie})).status).toBe(200);
+  expect((await sendLan('/api/admin/world',undefined,{Cookie:lanCookie})).status).toBe(200);
+  expect((await sendLan('/api/account/session',undefined,{Cookie:lanCookie},lanEnv,origin)).status).toBe(200);
+  expect((await sendLan('/api/account/login',{email:'player@example.invalid',password},{Origin:origin})).status).toBe(403);
+  expect((await sendLan('/api/account/login',{email:'player@example.invalid',password},{Origin:'https://evil.invalid'})).status).toBe(403);
+  expect((await sendLan('/api/account/logout',{},{Cookie:lanCookie,'X-CSRF-Token':'bad-token'})).status).toBe(403);
+  expect((await sendLan('/api/account/logout',{},{Cookie:lanCookie,'X-CSRF-Token':csrf})).status).toBe(200);
+  expect((await sendLan('/api/account/session',undefined,{Cookie:lanCookie})).status).toBe(401);
+ });
+
+ it('fails closed on unconfigured, non-RFC1918, malformed, or non-local PLAYER_LAN_ORIGIN',async()=>{
+  expect((await sendLan('/api/account/session',undefined,{},configured,lanOrigin)).status).toBe(503);
+  expect((await sendLan('/api/account/session',undefined,{},lanEnv,'http://192.168.1.91:2000')).status).toBe(503);
+  for(const bad of ['https://192.168.1.90:2000','http://8.8.8.8:2000','http://127.0.0.1:2000','http://192.168.1.90','http://192.168.01.90:2000','http://192.168.1.90:2000/','http://lan.local:2000']){
+   expect((await sendLan('/api/account/session',undefined,{},{...configured,PLAYER_LAN_ORIGIN:bad},origin)).status,bad).toBe(503);
+  }
+  const previewEnv={...binding,PLAYER_MODE:'preview',PLAYER_ORIGIN:'https://app.preview.footballconductor.com',PLAYER_LAN_ORIGIN:lanOrigin,PLAYER_TRUSTED_SOURCE:'cloudflare'};
+  expect((await worker.fetch(new Request('https://app.preview.footballconductor.com/api/account/session',{headers:{'CF-Connecting-IP':'203.0.113.10'}}),previewEnv as any)).status).toBe(503);
+ });
+});
