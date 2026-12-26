@@ -30,6 +30,8 @@ Natural footballer proportions, unretouched skin, no exaggerated bodybuilding de
 POSE — MANDATORY:
 Perfectly front-facing, head and shoulders level, direct eye contact, neutral closed mouth, arms hanging down naturally and slightly separated from the torso.
 Both hands fully visible, relaxed and anatomically correct.
+Keep a small, clearly visible gap of transparent background between each hand (including the thumb and all fingertips) and the side of the shorts. No touching or overlapping the fabric.
+Keep the arms down close to the sides, without spreading them wide or splaying the fingers.
 
 CLOTHING — MANDATORY:
 Wear a plain neutral-white regular-fit short-sleeved football jersey with simple crew neck, clean hems, worn over plain dark charcoal (#333333) normal-length football shorts.

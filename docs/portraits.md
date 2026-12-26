@@ -42,7 +42,21 @@ Without the key the button answers that the service is not configured. Code: `ba
 
 The original is a transparent WebP of exactly 864 × 1152 px, from head to just below the shorts, facing forward, in a plain white short-sleeved shirt and dark charcoal shorts. The hair and arms are not cropped. Long hair is worn tied back or gathered behind the head so it never overlaps the collar, shoulders or shirt.
 
+The arms hang naturally close to the sides. Both relaxed hands, including thumbs and fingertips, should have a small visible gap of transparent background between them and the shorts. This leaves the fabric edges clear for kit colours and side stripes.
+
 On approval Photo Review scales the whole image to 768 × 1024 px, the size used by the game, and saves it as lossless WebP. It never crops, stretches or cleans the image. Judge the edges in Photo Review, not in a chat preview: some previews show coloured pixels that are invisible in the real file.
+
+### Hand clearance in Photo Review
+
+The two checks refer to the left and right **as seen in the photo**. They scan out from each dark shorts leg towards the first warm-coloured patch on the review canvas. This avoids counting a hole between fingers as clearance. The checks are advisory. They never block approval, change pixels or request a new photo.
+
+- **Visible gap** means at least three near-transparent pixels separate the two regions on each detected row.
+- **Possible contact** means at least six consecutive rows show an opaque connection. Touching and overlapping can look identical.
+- **Unclear** covers narrow or translucent gaps, brief contact and insufficient evidence. Each side needs at least 48 consecutive rows of usable evidence.
+
+These are pixel estimates. Shadows, colour casts, unusual framing or fingers blending into the fabric can mislead them. Inspect both thumbs and fingertips before deciding.
+
+### Manual review
 
 | Result | Meaning |
 | --- | --- |

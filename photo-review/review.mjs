@@ -47,7 +47,12 @@ function render() {
   $('name').textContent = photo ? nameOf(photo) : '—';
   $('canvas').setAttribute('aria-label', photo ? t('photo') + ': ' + nameOf(photo) : t('none'));
   if (!photo) $('canvas').getContext('2d', { willReadFrequently: true }).clearRect(0, 0, SIZE.width, SIZE.height);
-  $('checks').replaceChildren(...(photo ? checks : CHECKS.map(key => ({ key }))).map(({ key, level }) => { const row = element('li', ''); if (level) row.dataset.level = level; row.append(element('span', t(key)), element('strong', level ? t(level) : '—')); return row; }));
+  $('checks').replaceChildren(...(photo ? checks : CHECKS.map(key => ({ key }))).map(({ key, level, detail }) => {
+    const row = element('li', '');
+    if (level) row.dataset.level = level;
+    row.append(element('span', t(key)), element('strong', level ? t(detail ?? level) : '—'));
+    return row;
+  }));
   $('traits').replaceChildren(...(!photo ? [] : photo.traits.length ? photo.traits : [t('noTraits')]).map(text => element('li', text)));
 }
 function translatePage() {

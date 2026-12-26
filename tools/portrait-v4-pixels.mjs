@@ -27,6 +27,58 @@ function alphaOf(pixels,width,x,y){
  return pixels[(y*width+x)*4+3];
 }
 
+// On the review canvas, scan outwards from each shorts leg. Stop at the
+// innermost finger: a transparent hole between fingers is not a gap to the kit.
+function handRow(pixels,width,y,direction){
+ // Without a transparent outer margin this side may be cropped or opaque.
+ if(alphaOf(pixels,width,direction<0?0:width-1,y)>8)return null;
+ let cloth=0,warm=0,clear=0,gap=0,opaque=true;
+ for(let d=Math.round(width*.10);d<width/2;d++){
+  const x=width/2+(direction<0?-1-d:d);
+  const p=(y*width+x)*4,a=pixels[p+3];
+  const r=pixels[p],g=pixels[p+1],b=pixels[p+2];
+  if(d<width*.18){
+   const brightest=Math.max(r,g,b);
+   if(a>=192&&brightest<120&&brightest-Math.min(r,g,b)<20)cloth++;
+   continue;
+  }
+  // Require a substantial dark, neutral patch in the expected leg position.
+  if(cloth<width*.06)return null;
+  clear=a<=8?clear+1:0;
+  gap=Math.max(gap,clear);
+  if(a<192)opaque=false;
+  warm=a>=192&&r-b>=20&&r>g?warm+1:0;
+  if(warm===3){
+   if(gap>=3)return 'gap';
+   return opaque?'contact':'uncertain';
+  }
+ }
+ return null;
+}
+
+/** Advisory only. Left and right refer to the displayed photo, not the player. */
+export function inspectHandClearance({width,height,pixels}){
+ checkedPixels({width,height,pixels});
+ function side(direction){
+  if(width!==V4_DERIVATIVE_SIZE.width||height!==V4_DERIVATIVE_SIZE.height)return 'uncertain';
+  let samples=0,contacts=0,longestRun=0,longestContact=0,ambiguous=false;
+  // Cover the waist through the fingertips, above the exposed thighs.
+  for(let y=Math.floor(height*.70);y<height*.94;y++){
+   const row=handRow(pixels,width,y,direction);
+   samples=row?samples+1:0;
+   contacts=row==='contact'?contacts+1:0;
+   longestRun=Math.max(longestRun,samples);
+   longestContact=Math.max(longestContact,contacts);
+   if(row&&row!=='gap')ambiguous=true;
+  }
+  // A short touch, a thin translucent seam or too little evidence needs a look.
+  if(longestRun<48)return 'uncertain';
+  if(longestContact>=6)return 'contact';
+  return ambiguous?'uncertain':'gap';
+ }
+ return {left:side(-1),right:side(1)};
+}
+
 /**
  * Pure deterministic QA of DECODED real RGBA pixels.
  * Enforces the final native 768x1024 framing.
