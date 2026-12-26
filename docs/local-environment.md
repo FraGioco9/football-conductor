@@ -18,7 +18,7 @@ node tools/dev-env.mjs setup --profile full      # install all components (skips
 | Profile | Components | Use it for |
 |---|---|---|
 | `docs` | Node.js 22 only | Documentation edits and code review (zero npm installs) |
-| `backend` | Node.js 22 + `backend/` lockfile deps (Wrangler, TypeScript, Vitest, Miniflare, argon2id) | Backend contracts, typecheck, isolated local Worker/D1 (`--local`) |
+| `backend` | Node.js 22 + `backend/` lockfile deps (Wrangler, TypeScript, Vitest, Miniflare, argon2id) | Backend contracts, typecheck, local Worker tooling, and isolated automated runtime tests |
 | `engine` | Node.js 22 + `match-engine/` lockfile deps | Match Engine and physics simulations |
 | `browser` | Node.js 22 + pinned Playwright (`--no-bin-links`) + Chromium | Frontend and browser QA |
 | `full` | All of the above | Complete validation across lanes |
@@ -123,7 +123,7 @@ All three platforms work best with a stable `AGENTS.md` prefix, progressive `.ag
 
 - **Claude Code:** caches the prefix across System Prompt → Project Context (`CLAUDE.md`/`@AGENTS.md`) → Conversation. MCP tool definitions are deferred by default via Tool Search. Switching models mid-session (including `opusplan` toggles) invalidates the cache; inspect hits with `/usage`.
 - **OpenAI Codex:** automatically caches unchanged prompt prefixes across turns and discovers skills progressively; check context and limits with `/status` and keep prefix instructions stable.
-- **Google Antigravity:** injects only skill names/descriptions at startup (loading full `SKILL.md` on demand) and lazy-loads MCP tool schemas. Disabling unused personal/workspace plugins and MCP servers in Antigravity's Plugins settings (for example non-Cloudflare platforms such as Vercel or unrelated Workspace plugins) reduces fixed per-turn system-prompt overhead without affecting project rules or safety.
+- **Google Antigravity:** injects only skill names/descriptions at startup (loading full `SKILL.md` on demand) and lazy-loads MCP tool schemas. Disabling unused personal/workspace plugins and MCP servers in Antigravity's Plugins settings (for example unused hosting or Workspace plugins) reduces fixed per-turn system-prompt overhead without affecting project rules or safety.
 
 Do not assume cached tokens map 1:1 to subscription quota savings. Never add custom prompt caches, API proxies, vector databases, external RAG, indexing services, extra MCP servers, or paid infrastructure, and never modify personal MCP/plugin settings automatically.
 
@@ -135,21 +135,19 @@ Keep these metrics strictly distinct when evaluating efficiency: context size, t
 
 | Command | Data | Use it for |
 |---|---|---|
-| `node tools/dev.mjs` | **Shared remote DEV D1**: the same accounts and world as Preview | Everyday work. Writes are visible to everyone on Preview |
-| `node tools/dev.mjs --local` | Isolated Worker and D1 on this computer | Experiments, registration tests, anything disposable |
-| `node tools/dev.mjs --shared https://app.preview.footballconductor.com` | The Worker already published on Preview | Trying local pages against the published backend |
-| `node tools/dev.mjs --lan <private IPv4>` | None: `/api/*` is refused | Checking the layout on a phone |
+| `node tools/dev.mjs` | **Cloudflare Preview D1 & R2**: the same accounts, world, kits, and photos as Preview | Everyday development (frontend, local Worker, Kit Editor, Photo Review, Match Engine LAB). Writes are visible on Preview |
+| `node tools/dev.mjs --lan <private IPv4>` | Public frontend only (`/api/*` is refused over LAN) | Checking the layout on a phone |
 
 The site opens at `http://localhost:2000` and the app at `http://app.localhost:2000`. The Worker listens on `127.0.0.1:8787`.
 
-- The default mode needs a Cloudflare login through Wrangler. It uses the D1 database `football-conductor-dev` and the private EU bucket `fc-player-portraits-dev` (`backend/wrangler.shared-dev.toml`).
+- Ordinary development needs a Cloudflare login through Wrangler. It uses the shared Preview D1 database `football-conductor-dev` and private EU R2 bucket `fc-player-portraits-dev` (`backend/wrangler.shared-dev.toml`).
+- Do not create local development databases. Automated tests (Vitest/Miniflare, SQLite integrity, migration checks, browser CI) remain strictly on ephemeral isolated databases and never mutate Preview D1 or call CheapestImagen.
 - The launcher never migrates, deploys or copies a database.
 - Sign in separately on localhost and on Preview: cookies are not shared.
-- In `--local` mode, register at `/account/register` and read the verification email at `/api/dev/inbox` (loopback only). The shared Worker has no local inbox.
 
-## Local admin permissions
+## Local test-state admin permissions
 
-Stop the local Worker first, then:
+For isolated local Miniflare test/rehearsal state only (never Cloudflare Preview D1):
 
 ```bash
 node tools/dev-auth-admin.mjs status <email>
@@ -157,7 +155,7 @@ node tools/dev-auth-admin.mjs grant <email>
 node tools/dev-auth-admin.mjs revoke <email>
 ```
 
-Run `node tools/dev-auth-admin.mjs init` once if the local database has never been prepared. This wrapper applies changes immediately (`--apply`) via `backend/tools/admin-permissions.mts`; for dry-run inspection or finance grants (`economy-grant`/`economy-revoke`), see [Access and administration](access-and-admin.md).
+This wrapper applies changes immediately (`--apply`) via `backend/tools/admin-permissions.mts` against local Miniflare state only; for dry-run inspection or finance grants (`economy-grant`/`economy-revoke`), see [Access and administration](access-and-admin.md).
 
 ## Troubleshooting
 

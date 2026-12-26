@@ -197,9 +197,9 @@ export async function preflightAnonymousLocalApi(base){
     headers:{Accept:'application/json'}});
    return response;
   }));
- }catch{throw Error('Local APIs unavailable; start node tools/dev.mjs --local (Worker + isolated D1)');}
+ }catch{throw Error('Local APIs unavailable; start node tools/dev.mjs');}
  const issue=validateSamplerBackend({worldStatus:world.status,permissionsStatus:permissions.status});
- if(issue)throw Error(issue+'; run node tools/dev.mjs --local, not the static-only preview');
+ if(issue)throw Error(issue+'; run node tools/dev.mjs, not the static-only preview');
  if(!world.headers.get('content-type')?.includes('application/json'))
   throw Error('Public world API response is not JSON; local Worker is unavailable');
 }

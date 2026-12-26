@@ -26,7 +26,7 @@ The authoritative list of routes and methods is `backend/src/api-route-inventory
 
 ## Email
 
-Account emails go out through the native Cloudflare `EMAIL` binding (`backend/src/cloudflare-email-delivery.ts`). Without a complete, explicit configuration the service answers 503 instead of creating a half-finished account. Preview uses the `cloudflare-preview` mode and sends only to an approved list of at most 10 recipients. The old Gmail path is retired. Local work uses the [private local inbox](local-environment.md).
+Account emails go out through the native Cloudflare `EMAIL` binding (`backend/src/cloudflare-email-delivery.ts`). Without a complete, explicit configuration the service answers 503 instead of creating a half-finished account. Preview uses the `cloudflare-preview` mode and sends only to an approved list of at most 10 recipients. The old Gmail path is retired. The disposable local inbox is enabled only in isolated automated tests (`backend/wrangler.toml`), never on the shared Cloudflare Preview D1.
 
 ## Administration
 
@@ -43,13 +43,13 @@ There is one sign-in for everything; the separate Admin login no longer exists. 
 - Commands carry an idempotency key and the expected world revision, so repeating or racing one cannot apply it twice.
 - The old `admin_accounts` rows stay as the permanent author of past operations. They give no access.
 
-To manage permissions on a local database, stop the local Worker and run:
+To manage permissions on an isolated local Miniflare test/rehearsal database (never Cloudflare Preview D1), stop any local test Worker and run:
 
 ```bash
 npm --prefix backend run admin:permissions -- status --email <email>
 ```
 
-The other actions are `init`, `grant`, `revoke`, `economy-grant` and `economy-revoke`. Changes are only simulated unless you add `--apply`. The tool works on local databases only. Granting or revoking signs the account out. A normal revoke also removes the finance grant, and granting again does not restore it.
+The other actions are `init`, `grant`, `revoke`, `economy-grant` and `economy-revoke`. Changes are only simulated unless you add `--apply`. The tool works on local Miniflare state only. Granting or revoking signs the account out. A normal revoke also removes the finance grant, and granting again does not restore it.
 
 ## Club licences
 

@@ -17,7 +17,7 @@ export const PROFILES = Object.freeze({
   components: Object.freeze(['node']),
  }),
  backend: Object.freeze({
-  description: 'Backend contracts, typecheck, and isolated local Worker/D1 (Wrangler + lockfile deps)',
+  description: 'Backend contracts, typecheck, and local Worker tooling (Wrangler + lockfile deps)',
   components: Object.freeze(['node', 'backend']),
  }),
  engine: Object.freeze({

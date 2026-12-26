@@ -9,7 +9,7 @@ One physical engine for every situation: single-player exercises, small-sided du
 ```bash
 npm --prefix backend ci
 npm --prefix match-engine ci
-node tools/dev.mjs --local
+node tools/dev.mjs
 ```
 
 Open <http://app.localhost:2000/dev/match-engine>. The page is intentionally denied on every other host.
