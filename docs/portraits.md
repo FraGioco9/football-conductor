@@ -40,7 +40,7 @@ Without the key the button answers that the service is not configured. Code: `ba
 
 ## Quality rules
 
-The original is a transparent WebP of exactly 864 × 1152 px, from head to just below the shorts, facing forward, in a plain white short-sleeved shirt and dark charcoal shorts. The hair and arms are not cropped.
+The original is a transparent WebP of exactly 864 × 1152 px, from head to just below the shorts, facing forward, in a plain white short-sleeved shirt and dark charcoal shorts. The hair and arms are not cropped. Long hair is worn tied back or gathered behind the head so it never overlaps the collar, shoulders or shirt.
 
 On approval Photo Review scales the whole image to 768 × 1024 px, the size used by the game, and saves it as lossless WebP. It never crops, stretches or cleans the image. Judge the edges in Photo Review, not in a chat preview: some previews show coloured pixels that are invisible in the real file.
 

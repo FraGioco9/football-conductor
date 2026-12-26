@@ -38,6 +38,7 @@ Do not use unusually short or tight shorts.
 Natural fabric texture, realistic stitching and folds, neutral gray shadows, no blue cast.
 No crest, logos, trim, text, props or numbers.
 Maintain clearly defined natural boundaries between skin, jersey and shorts, suitable for subsequent digital garment recoloring.
+Keep hair completely off the jersey, collar and shoulders: if the player has long hair, wear it neatly tied back or gathered behind the head (such as a low ponytail or bun), never loose over the shoulders or chest, so the entire jersey silhouette and neckline remain unobstructed.
 
 CAMERA — MANDATORY:
 Professional football squad portrait, photographed from a sufficient camera distance with natural perspective and realistic body proportions.
