@@ -33,9 +33,6 @@ test('#581: World History has canonical public route, assets and generated first
  assert.doesNotMatch(html,/data-history-dev-archive/);
 });
 test('#581: hosting and source never expose an active season as closed history',()=>{
- const hosting=JSON.parse(read('vercel.json'));
- assert.ok(hosting.redirects.some(r=>r.source==='/history/'&&r.destination==='/history'));
- assert.ok(hosting.rewrites.some(r=>r.source==='/history'&&r.destination==='/history/index.html'));
  const backend=read('backend/src/public-world-history.ts');
  assert.match(backend,/readClosedSeasonHistory\(db,season\)/);
  assert.match(backend,/before\.phase==='closed'/);

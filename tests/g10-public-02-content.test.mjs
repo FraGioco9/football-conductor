@@ -139,8 +139,7 @@ test("G10-PUBLIC-02: staged Debug adds precisely nine protected-only paths",{tim
    "competitions/_shared/compact.json",
    "competitions/_shared/manifest.json",
    "data/country-codes.json",
-   "data/divisions.json",
-   "vercel.json"
+   "data/divisions.json"
   ].sort());
  }finally{rmSync(root,{recursive:true,force:true})}
 });

@@ -37,24 +37,13 @@ test('canonical navigation has no /app prefix and all app routes load with asset
   } finally {await new Promise(resolve=>server.close(resolve));}
 });
 
-test('publication aliases map canonical app URLs to the same allowlisted DEV files', async()=>{
+test('publication aliases map canonical app URLs to allowlisted public files', async()=>{
   const {publicRequestFile,isAllowlistedPublicPath}=await import('../tools/publication-guard.mjs');
-  const config=JSON.parse(read('vercel.json'));
-  const tokens=[[':page(dashboard|calendar|settings|admin|competitions|players|matches|transfers)','(?<page>dashboard|calendar|settings|admin|competitions|players|matches|transfers)'],
-    [':division((?:it|eng|es|de|fr|pt|nl|br)-[12])','(?<division>(?:it|eng|es|de|fr|pt|nl|br)-[12])'],
-    [':file(index.html|manifest.json|compact.json)','(?<file>index.html|manifest.json|compact.json)'],
-    [':section(calendar|players|contracts|licenses|rewards|economy|reset|monitoring|matches|audit)','(?<section>calendar|players|contracts|licenses|rewards|economy|reset|monitoring|matches|audit)']];
   const paths=['/dashboard','/calendar','/settings','/admin','/admin/calendar','/admin/players','/admin/contracts','/admin/licenses','/admin/rewards','/admin/economy','/admin/reset','/admin/monitoring','/admin/matches','/admin/audit','/competitions','/players','/transfers','/competitions/_shared/manifest.json','/competitions/_shared/compact.json',
     ...['it','eng','es','de','fr','pt','nl','br'].flatMap(country=>[1,2].map(tier=>'/competitions/'+country+'-'+tier))];
   for(const path of paths){
-    let target;
-    for(const rule of config.rewrites){
-      let pattern=rule.source;for(const [token,replacement] of tokens)pattern=pattern.replace(token,replacement);
-      const match=path.match(new RegExp('^'+pattern+'$'));
-      if(match){target=rule.destination.replace(/:(page|division|file|section)/g,(_,name)=>match.groups[name]);break;}
-    }
-    assert.equal(target?.slice(1),publicRequestFile(path),path);
-    assert.ok(isAllowlistedPublicPath(target.slice(1)),path);
+    const target=publicRequestFile(path);
+    assert.ok(isAllowlistedPublicPath(target),path);
   }
 });
 
@@ -69,7 +58,7 @@ test('canonical pages and public artifacts have no physical app directory or leg
     assert.ok(isAllowlistedPublicPath(publicRequestFile(path)));
     assert.equal(isAllowlistedPublicPath(publicRequestFile('/app'+path)),false);
   }
-  assert.doesNotMatch(read('vercel.json'),/\/app(?:\/|["'])/);
+  assert.equal(existsSync(new URL('../vercel.json',import.meta.url)),false);
 });
 
 test('404 first paint prefers canonical language and ignores legacy storage',()=>{

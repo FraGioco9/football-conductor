@@ -136,49 +136,6 @@ test('CLUB-01 presentation uses every canonical identity in all five languages',
  assert.doesNotMatch(model.render(poisoned,model.route('/clubs/'+c.countryId.toLowerCase()+'/1/overview')),/<script>/);
 });
 
-test('CLUB-01 public rewrites cover exactly the declared IDs and five subpages',()=>{
- const config=JSON.parse(read('vercel.json'));
- const rule=config.rewrites.find(r=>r.destination==='/clubs/_shared/index.html');
- assert.ok(rule);
- const pattern=rule.source.replace(':country(it|eng|es|de|fr|pt|nl|br)','(?<country>it|eng|es|de|fr|pt|nl|br)')
-  .replace(':club([1-9]|[1-3][0-9]|40)','(?<club>[1-9]|[1-3][0-9]|40)')
-  .replace(':view(overview|roster|fixtures|records|history)','(?<view>overview|roster|fixtures|records|history)');
- const regex=new RegExp('^'+pattern+'$');
- for(const c of clubs)for(const view of clubViews)assert.ok(regex.test(clubSubpage(c.countryId.toLowerCase(),String(c.clubId),view)));
- for(const path of ['/clubs/it/01/overview','/clubs/it/41/overview','/clubs/it/1/wrong','/clubs/xx/1/overview','/clubs/it/1/overview/'])assert.equal(regex.test(path),false);
-});
-
-test('CLUB-01 public legacy redirects converge for all 320 clubs',()=>{
- const {redirects}=JSON.parse(read('vercel.json'));
- const compile=source=>new RegExp('^'+source
-  .replace(':country(it|eng|es|de|fr|pt|nl|br)','(?<country>it|eng|es|de|fr|pt|nl|br)')
-  .replace(':club([1-9]|[1-3][0-9]|40)','(?<club>[1-9]|[1-3][0-9]|40)')
-  .replace(':view(overview|roster|fixtures|records|history)','(?<view>overview|roster|fixtures|records|history)')+'$');
- const clubRules=redirects.filter(r=>r.source.startsWith('/clubs/')).map(rule=>({...rule,regex:compile(rule.source)}));
- const target=(path,view=null)=>{
-  for(const rule of clubRules){
-   const match=rule.regex.exec(path);
-   if(match&&(!rule.has||rule.has.every(h=>h.type==='query'&&h.key==='view'&&h.value===view))){
-    assert.equal(rule.permanent,true);
-    return rule.destination.replace(/:(country|club|view)/g,(_,key)=>match.groups[key]);
-   }
-  }
-  return null;
- };
- for(const c of clubs){
-  const base='/clubs/'+c.countryId.toLowerCase()+'/'+String(c.clubId);
-  for(const suffix of ['','/','/index.html']){
-   assert.equal(target(base+suffix),base+'/overview');
-   for(const view of clubViews)assert.equal(target(base+suffix,view),base+'/'+view);
-  }
-  for(const view of clubViews){
-   assert.equal(target(base+'/'+view+'/'),base+'/'+view);
-   assert.equal(target(base+'/'+view+'/index.html'),base+'/'+view);
-   assert.equal(target(base+'/'+view),null,'Canonical paths must not redirect again');
-  }
- }
-});
-
 test('CLUB-ID-01 CSV/JSON identities and rivalry references use unpadded canonical IDs',()=>{
  const registry=read('data/clubs-registry.csv').replace(/^\uFEFF/,'').trim().split(/\r?\n/);
  const rivalries=JSON.parse(read('data/club-rivalries.json'));
