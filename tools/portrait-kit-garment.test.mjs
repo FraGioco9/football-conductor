@@ -277,3 +277,102 @@ test('light shorts keep no dark specks on their outline',()=>{
   // Rounding leftovers must not count as cloth: they have no light of their own to paint with.
   assert.ok([photo.shirt,photo.shorts].every(share=>share.every(v=>v===0||v>=1e-3)));
 });
+
+test('curved shorts keep side stripes visible and away from skin at several widths',()=>{
+  const source=figure();
+  // The cloth pulls in gently at the middle of the leg, while the hands remain outside it.
+  for(let y=405;y<h;y++)for(let x=0;x<w;x++){
+    const d=Math.abs(x-192+0.5),inset=7*Math.sin(Math.PI*(y-400)/(h-400));
+    if(d>=98-inset&&d<98)source.data.fill(0,(y*w+x)*4,(y*w+x)*4+4);
+  }
+  const photo=segment(source);assert.deepEqual(photo.problems,[]);
+  const options={pattern:'solid',primary:'#ffffff',shorts:'#ffffff',shortsSide:'#000000'};
+  for(const style of SIDE_STYLES)for(const width of [5,35,95]){
+    const plain=renderKit(photo,{...options,shortsSide:null}),out=renderKit(photo,{...options,shortsSideStyle:style,shortsSideWidth:width});
+    for(const y of [420,440,460,480,500])for(const [lo,hi] of [[85,120],[264,299]]){
+      let changed=0;
+      for(let x=lo;x<hi;x++){const i=y*w+x;assert.equal(out[i*4+3],source.data[i*4+3]);if(plain[i*4]-out[i*4]>10)changed++;if(photo.shorts[i]===0)assert.equal(out[i*4],plain[i*4]);}
+      assert.ok(changed>0,`${style} width ${width} row ${y} side ${lo}`);
+    }
+  }
+});
+
+test('a curved shorts hem stays continuous and does not colour visible skin below it',()=>{
+  const source=figure(),put=(x,y,c)=>source.data.set(c,(y*w+x)*4);
+  const end=d=>480-Math.round(10*((d-48)/48)**2);
+  for(let y=415;y<h;y++)for(let x=94;x<290;x++){
+    const d=Math.abs(x-192+0.5);
+    if(d<5)put(x,y,[0,0,0,0]);
+    else if(y>end(d))put(x,y,d<85?[...SKIN,255]:[0,0,0,0]);
+    else {const up=end(d)-y,v=51+(Math.abs(up-7)<=1?-9:Math.abs(up-9)<=1?9:0);put(x,y,[v,v,v,255]);}
+  }
+  const photo=segment(source);assert.deepEqual(photo.problems,[]);
+  const plain=renderKit(photo,{pattern:'solid',primary:'#ffffff',shorts:'#ffffff'});
+  const out=renderKit(photo,{pattern:'solid',primary:'#ffffff',shorts:'#ffffff',shortsHem:'#000000'});
+  for(const d of [15,30,50,70,80])for(const x of [192-d-1,192+d]){
+    const rows=[];for(let y=450;y<490;y++)if(plain[(y*w+x)*4]-out[(y*w+x)*4]>60)rows.push(y);
+    assert.ok(rows.length>=4,`hem missing at ${x}`);assert.equal(rows.at(-1)-rows[0]+1,rows.length,`hem broken at ${x}`);
+    for(let y=end(d)+3;y<Math.min(end(d)+10,h);y++)assert.deepEqual(out.slice((y*w+x)*4,(y*w+x)*4+4),source.data.slice((y*w+x)*4,(y*w+x)*4+4),`skin at ${x},${y}`);
+  }
+});
+
+test('a short-lived outline jump near the hem does not pull the side stripe across the leg',()=>{
+  const normal=figure(),cut=figure();
+  // At the last rows only an inner fragment remains visible on the left leg.
+  for(let y=497;y<h;y++)for(let x=0;x<180;x++)if(x<290&&x>94)cut.data.fill(0,(y*w+x)*4,(y*w+x)*4+4);
+  const options={pattern:'solid',primary:'#ffffff',shorts:'#ffffff',shortsSide:'#000000',shortsSideStyle:'double',shortsSideWidth:35};
+  const a=renderKit(segment(normal),options),b=renderKit(segment(cut),options);
+  const darkCentre=(out,y)=>{const xs=[];for(let x=95;x<130;x++)if(out[(y*w+x)*4]<100)xs.push(x);assert.ok(xs.length>2,`stripe missing at ${y}`);return xs.reduce((sum,x)=>sum+x,0)/xs.length;};
+  for(const y of [430,450,470,485])assert.ok(Math.abs(darkCentre(a,y)-darkCentre(b,y))<3,`outline jump bends the stripe at ${y}`);
+});
+
+test('hair beside the neck cannot create coloured collar patches on the shoulders',()=>{
+  const source=figure();
+  // Hair reaches the edge of the white shirt outside the actual neck opening.
+  for(const [lo,hi] of [[140,153],[231,244]])for(let y=108;y<140;y++)for(let x=lo;x<hi;x++)source.data.set([25,22,19,255],(y*w+x)*4);
+  const photo=segment(source);assert.deepEqual(photo.problems,[]);
+  const options={pattern:'solid',primary:'#ffffff',shorts:'#ffffff'};
+  const plain=renderKit(photo,options),coloured=renderKit(photo,{...options,collar:'#ff0000'});
+  let collar=0;
+  for(let y=100;y<180;y++)for(let x=110;x<274;x++){
+    const i=(y*w+x)*4,changed=plain[i+1]-coloured[i+1]>30;
+    if(changed){collar++;assert.ok(Math.abs(x-192)<41,`collar spills onto shoulder at ${x},${y}`);}
+  }
+  assert.ok(collar>100,'the collar remains visible');
+  for(const x of [145,239])for(let y=110;y<138;y++)assert.deepEqual(coloured.slice((y*w+x)*4,(y*w+x)*4+4),source.data.slice((y*w+x)*4,(y*w+x)*4+4),`hair at ${x},${y}`);
+});
+
+test('a warm skin shadow below the shorts receives less hem colour',()=>{
+  const source=figure(),put=(x,y,c)=>source.data.set(c,(y*w+x)*4);
+  const end=d=>480-Math.round(10*((d-48)/48)**2);
+  for(let y=415;y<h;y++)for(let x=94;x<290;x++){
+    const d=Math.abs(x-192+0.5),depth=y-end(d);
+    if(d<5)put(x,y,[0,0,0,0]);
+    else if(depth>0)put(x,y,d<85?[...(depth<4?[43,26,12]:[105,65,35]),255]:[0,0,0,0]);
+    else {const up=-depth,v=51+(Math.abs(up-7)<=1?-9:Math.abs(up-9)<=1?9:0);put(x,y,[v,v,v,255]);}
+  }
+  const photo=segment(source);assert.deepEqual(photo.problems,[]);
+  const out=renderKit(photo,{pattern:'solid',primary:'#ffffff',shorts:'#102450',shortsHem:'#f4d94c'});
+  for(const x of [161,222]){
+    const y=end(30)+3,p=(y*w+x)*4;
+    assert.ok(out[p+1]<130,`yellow spills into the skin shadow at ${x},${y}`);
+    assert.equal(out[p+3],source.data[p+3]);
+    const coloured=Array.from({length:10},(_,k)=>out[((end(30)-k)*w+x)*4+1]>80).filter(Boolean).length;
+    assert.ok(coloured>=3,'the hem stays coloured on the cloth');
+  }
+});
+
+test('coloured cuffs stop at the armpit while remaining visible around both sleeves',()=>{
+  const source=figure(),photo=segment(source),s=photo.surface;
+  const options={pattern:'solid',primary:'#102450',shorts:'#102450'},base=renderKit(photo,options),out=renderKit(photo,{...options,cuffs:'#f4d94c'});
+  let inner=0;const painted={'-1':0,'1':0};
+  for(let i=0;i<w*h;i++){
+    const arm=s.part[i];if(!arm||photo.shirt[i]<0.99||s.cuff[i]>=1)continue;
+    const across=-arm*s.U[i]/s.sleeves[arm<0?0:1].half,p=i*4,change=Math.max(...[0,1,2].map(c=>Math.abs(out[p+c]-base[p+c])));
+    if(across>=1.15){inner++;assert.equal(change,0,`cuff extends into the torso at ${i%w},${Math.floor(i/w)}`);}
+    if(across<0.7&&change>30)painted[arm]++;
+    assert.equal(out[p+3],source.data[p+3]);
+  }
+  assert.ok(inner>=5,'the synthetic photo contains extrapolated cuff pixels');
+  for(const arm of [-1,1])assert.ok(painted[arm]>20,`cuff remains visible on sleeve ${arm}`);
+});
