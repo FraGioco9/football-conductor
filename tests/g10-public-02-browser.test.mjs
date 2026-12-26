@@ -1,4 +1,4 @@
-// G10-PUBLIC-02: actual staged Debug bytes served from loopback only, never Vercel.
+// G10-PUBLIC-02: actual staged Debug bytes served from loopback only, never hosted preview.
 import test from "node:test";
 import assert from "node:assert/strict";
 import {createServer} from "node:http";

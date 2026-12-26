@@ -40,52 +40,6 @@ test("PLAYER-AUTH public artifact includes only the approved account pages and s
  for(const path of ['backend/src/domain/progression/training-read-api.ts','backend/src/domain/progression/training-save-api.ts','backend/migrations/0066_club_training_save_receipts.sql'])assert.ok(!files.includes(path),'private Training backend: '+path);
  const shell=readFileSync(join(repositoryRoot,trainingAssets[0]),'utf8');
  assert.doesNotMatch(shell,/affiliationToken|request_key_hash|csrfToken|\/__f[ac]_dev__\//,'Training HTML must remain a neutral shell');
- const routing=JSON.parse(readFileSync(join(repositoryRoot,"vercel.json"),"utf8"));
- assert.deepEqual(routing.headers,[
-  {source:"/account/:path*",headers:[
-   {key:"Cache-Control",value:"private, no-store, max-age=0"},
-   {key:"Referrer-Policy",value:"no-referrer"},
-   {key:"X-Robots-Tag",value:"noindex, nofollow"},
-   {key:"X-Content-Type-Options",value:"nosniff"}
-  ]},
-  {source:"/admin/players/preview/:path*",headers:[
-   {key:"Cache-Control",value:"private, no-store, max-age=0"},
-   {key:"Referrer-Policy",value:"no-referrer"},
-   {key:"X-Robots-Tag",value:"noindex, nofollow"}
-  ]},
-  {source:"/assets/clubs/:path*",headers:[
-   {key:"Cache-Control",value:"public, max-age=300, s-maxage=300, must-revalidate"},
-   {key:"X-Content-Type-Options",value:"nosniff"}
-  ]},
-  {source:"/assets/competitions/:path*",headers:[
-   {key:"Cache-Control",value:"public, max-age=300, s-maxage=300, must-revalidate"},
-   {key:"X-Content-Type-Options",value:"nosniff"}
-  ]},
-  {source:"/assets/players/portraits/:path*",headers:[
-   {key:"Cache-Control",value:"public, max-age=60, s-maxage=60, must-revalidate"},
-   {key:"X-Content-Type-Options",value:"nosniff"}
-  ]},
-  {source:"/inbox/:path*",headers:[
-   {key:"Cache-Control",value:"private, no-store, max-age=0"},
-   {key:"Referrer-Policy",value:"no-referrer"},
-   {key:"X-Robots-Tag",value:"noindex, nofollow"},
-   {key:"X-Content-Type-Options",value:"nosniff"}
-  ]},
-  ...[{"source":"/clubs/:country(it|eng|es|de|fr|pt|nl|br)/:club([1-9]|[1-3][0-9]|40)/training","headers":[{"key":"Cache-Control","value":"private, no-store, max-age=0"},{"key":"Referrer-Policy","value":"no-referrer"},{"key":"X-Robots-Tag","value":"noindex, nofollow"},{"key":"X-Content-Type-Options","value":"nosniff"}]},{"source":"/clubs/_training/:path*","headers":[{"key":"Cache-Control","value":"private, no-store, max-age=0"},{"key":"Referrer-Policy","value":"no-referrer"},{"key":"X-Robots-Tag","value":"noindex, nofollow"},{"key":"X-Content-Type-Options","value":"nosniff"}]}]
- ]);
-});
-
-test("#733: replaceable ID-based images use bounded, revalidating Vercel cache policies",()=>{
- const {headers}=JSON.parse(readFileSync(join(repositoryRoot,"vercel.json"),"utf8"));
- const imageRules=headers.filter(rule=>rule.source.startsWith("/assets/"));
- assert.equal(imageRules.length,3,"only approved static image families receive public cache headers");
- for(const rule of imageRules){
-  const cache=rule.headers.find(h=>h.key==="Cache-Control")?.value;
-  const ttl=rule.source.includes("/players/portraits/")?60:300;
-  assert.equal(cache,`public, max-age=${ttl}, s-maxage=${ttl}, must-revalidate`);
-  assert.ok(!cache.includes("immutable"),"stable image IDs must revalidate after replacement");
-  assert.ok(rule.headers.some(h=>h.key==="X-Content-Type-Options"&&h.value==="nosniff"));
- }
 });
 
 test("INT24-PUBLIC: shared rules and stats are self-contained public dependencies",()=>{
@@ -147,10 +101,6 @@ test("PUBLIC-02: reject repository-root hosting and injected test files",()=>{
   const destination=join(root,"public");
   const files=stagePublicArtifact(repositoryRoot,destination);
   assert.deepEqual(assertPublicArtifact(destination),files);
-  const routingPath=join(destination,"vercel.json"),routing=readFileSync(routingPath,"utf8");
-  writeFileSync(routingPath,JSON.stringify({...JSON.parse(routing),public:true}));
-  assert.throws(()=>planPublicFiles(destination),/Unexpected competition routing/);
-  writeFileSync(routingPath,routing);
 
   const themePath=join(destination,"assets","theme.js");
   assert.ok(existsSync(themePath),"staged artifact contains theme bootstrap");
@@ -170,7 +120,7 @@ test("PUBLIC-02: reject repository-root hosting and injected test files",()=>{
 });
 test("PUBLIC-03: no repository-controlled deployment bypasses the artifact gate",()=>{
  // External provider settings cannot be verified from repository contents.
- const configs=["netlify.toml","railway.json","railway.toml",
+ const configs=["vercel.json","netlify.toml","railway.json","railway.toml",
   "wrangler.toml","wrangler.json","Dockerfile","firebase.json"];
  for(const file of configs)
   assert.ok(!existsSync(join(repositoryRoot,file)),"inspect new deployment config: "+file);

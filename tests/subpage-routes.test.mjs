@@ -56,17 +56,6 @@ test("ROUTE-02 publication resolves explicit competition views to allowlisted sh
    assert.equal(isAllowlistedPublicPath(publicRequestFile(path)),false,path);
   }
 });
-test("ROUTE-02 hosting has exact explicit view rewrites and base redirect",async()=>{
- const {readFileSync}=await import("node:fs");
- const config=JSON.parse(readFileSync(new URL("../vercel.json",import.meta.url),"utf8"));
- assert.ok(config.redirects.some(rule=>rule.source.includes(":division")&&rule.destination==="/competitions/:division/standings"));
- assert.ok(config.rewrites.some(rule=>rule.source.includes(":view(")&&rule.destination==="/competitions/:division/index.html"));
- for(const rule of [...config.redirects,...config.rewrites].filter(rule=>rule.source.startsWith("/competitions/"))){
-  assert.doesNotMatch(rule.source,/overview|teams/);
-  assert.doesNotMatch(rule.destination,/\/overview$|\/teams$/);
- }
- assert.equal(config.rewrites.some(rule=>rule.destination.includes("/app/")),false);
-});
 
 test("ROUTE-02 / A03-04B: DEV redirects, supported views and security",async()=>{
  const {once}=await import("node:events");

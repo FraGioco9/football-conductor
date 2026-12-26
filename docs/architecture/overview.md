@@ -4,7 +4,7 @@
 
 | Part | Where | Notes |
 |---|---|---|
-| Site and app pages | Generated HTML, `assets/`, `templates/app-page.html` | Vanilla JS and CSS, hosted on Vercel |
+| Site and app pages | Generated HTML, `assets/`, `templates/app-page.html` | Vanilla JS and CSS, served via Cloudflare Worker static assets |
 | API | `backend/src/` | Cloudflare Worker |
 | Database | `backend/migrations/` | Cloudflare D1. See [database](../database.md) |
 | Portrait files | Private R2 bucket | See [portraits](../portraits.md) |
@@ -32,7 +32,7 @@ HTML pages and manifests are generated: never edit them by hand. Change the temp
 - Competition: `/competitions/<id>/<view>`, with view `standings`, `postseason`, `fixtures`, `stats`, `history`, `rules` or `awards`.
 - Club: `/clubs/<country>/<1-40>/<view>`, with view `overview`, `roster`, `fixtures`, `records` or `history`.
 - Match `/matches/<id>`, player `/players/<id>`, public profile `/profile/<name>`.
-- `vercel.json` owns redirects and rewrites. The competition `overview` and `teams` views and the old `/app/` addresses are retired and return 404.
+- The Cloudflare Worker (`backend/src/preview.ts`) and `assets/routes-registry.js` own redirects and rewrites. The competition `overview` and `teams` views and the old `/app/` addresses are retired and return 404.
 - Only Fixtures puts the matchday in the address. History and Rules ignore the time filter.
 
 ## Sporting identifiers

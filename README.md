@@ -32,7 +32,7 @@ The launcher never migrates, deploys or copies data. For `--shared`, `--lan` iPh
 | World and protected Debug | [Calendar and world](docs/calendar-and-world.md) and validated Worker/DEV provider coordination |
 | Public API, Player and Admin | `backend/src/index.ts`, `backend/src/http-player.ts`, `backend/src/http-admin.ts` |
 | D1 persistence | `backend/src/world-repository.ts`, `backend/migrations/` |
-| Hosting/publication | `vercel.json`, `tools/publication-guard.mjs` |
+| Hosting/publication | `backend/src/preview.ts`, `tools/publication-guard.mjs` |
 
 Never edit generated HTML/manifests by hand. Read-only consistency check:
 
