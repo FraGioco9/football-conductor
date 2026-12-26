@@ -28,7 +28,7 @@ node tools/dev-env.mjs setup --profile full      # install all components (skips
 
 | Environment | Configuration mechanism | Persistence across sessions | Manual owner step required |
 |---|---|---|---|
-| **Google Antigravity Cloud** | Repo-tracked `.agents/environment.json` (`node tools/dev-env.mjs setup --profile full`) | Persists within a paused conversation; each new conversation starts a fresh VM and re-runs `.agents/environment.json` automatically | None |
+| **Google Antigravity Cloud** | Repo-tracked `.agents/environment.json` (`node tools/dev-env.mjs setup --profile auto`; installs `browser`/`engine`/`full` on demand) | Persists within a paused conversation; each new conversation starts a fresh VM and re-runs `.agents/environment.json` automatically | None |
 | **Codex Cloud** | UI-managed environment (`Settings > Codex Cloud > Environments`) | **Persistent snapshot**: publishing captures the prepared filesystem and preserves dependency caches across new tasks | One-time: set Install script to `node tools/dev-env.mjs setup --profile full` (with Package managers network access, add `cdn.playwright.dev` under Additional allowed domains for Chromium, or use `--profile backend` + `--profile engine`), then click **Publish** |
 | **Claude Code Cloud** | UI-managed environment (`claude.ai/code` → environment selector → New/Edit environment) | **Cached VM**: Anthropic caches the environment after the Setup script runs on first boot | One-time: set Network access to `Limited` (Package managers) + `cdn.playwright.dev` in Allowed domains, and set the Setup script to enter `/home/user/football-conductor` before running `node tools/dev-env.mjs setup --profile full` (see snippet below) |
 | **Local (Windows 11 / Linux)** | `.nvmrc` + `node tools/dev-env.mjs setup --profile <name>` | **Persistent on disk**: repeat runs skip matching lockfile packages and Chromium in under 1 second | Run once per machine or after lockfile updates |
@@ -115,7 +115,7 @@ Practical starting guidelines (not empirical benchmarks). Different models and r
 
 - **Codex:** use `Medium` by default for routine work, `High` for complex tasks, and `Extra High` only when justified; `Max`/`Ultra` are optional and never required.
 - **Claude Code:** use `sonnet` for ordinary tasks and `opus` for complex/high-risk tasks; avoid `fable` unless explicitly requested (may draw on usage credits rather than included plan limits).
-- **Antigravity:** use `Gemini Helium` for simple/focused tasks and `Gemini Neon` for ordinary/complex work with proportional thinking effort (`Low`/`Medium`/`High`/`Extra`). `Orchestrator` and subagents are optional and not required (advanced Antigravity integrations are deferred to `AI-HARNESS-08`).
+- **Antigravity:** use `Gemini Helium` for simple/focused tasks and `Gemini Neon` for ordinary/complex work with proportional thinking effort (`Low`/`Medium`/`High`/`Extra`); subagent/tool selectors may display corresponding tier labels (`flash_lite`/`flash`/`pro`). `Orchestrator` and subagents are optional and not required (advanced Antigravity integrations are deferred to `AI-HARNESS-08`).
 
 ### Native prompt caching and MCP
 
@@ -123,7 +123,7 @@ All three platforms work best with a stable `AGENTS.md` prefix, progressive `.ag
 
 - **Claude Code:** caches the prefix across System Prompt → Project Context (`CLAUDE.md`/`@AGENTS.md`) → Conversation. MCP tool definitions are deferred by default via Tool Search. Switching models mid-session (including `opusplan` toggles) invalidates the cache; inspect hits with `/usage`.
 - **OpenAI Codex:** automatically caches unchanged prompt prefixes across turns and discovers skills progressively; check context and limits with `/status` and keep prefix instructions stable.
-- **Google Antigravity:** injects only skill names/descriptions at startup (loading full `SKILL.md` on demand) and lazy-loads MCP tool schemas.
+- **Google Antigravity:** injects only skill names/descriptions at startup (loading full `SKILL.md` on demand) and lazy-loads MCP tool schemas. Disabling unused personal/workspace plugins and MCP servers in Antigravity's Plugins settings (for example non-Cloudflare platforms such as Vercel or unrelated Workspace plugins) reduces fixed per-turn system-prompt overhead without affecting project rules or safety.
 
 Do not assume cached tokens map 1:1 to subscription quota savings. Never add custom prompt caches, API proxies, vector databases, external RAG, indexing services, extra MCP servers, or paid infrastructure, and never modify personal MCP/plugin settings automatically.
 
