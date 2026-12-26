@@ -62,10 +62,11 @@ export type DevOperatorHandler=(request:Request,db:Database,session:AdminSession
 const DEV_TOOL_METHODS:Readonly<Record<string,string>>=Object.freeze({'/api/dev/club-kits':'GET|POST','/api/dev/player-photo':'GET|POST'});
 export async function handleAdmin(request:Request,env:AdminEnv,devOperator?:DevOperatorHandler):Promise<Response>{
  const url=new URL(request.url);
+ const expectedPool=request.headers.get('X-FC-Expected-Pool');
  const path=url.pathname,method=staticRouteMethod(ADMIN_ROUTE_METHODS,path)??(devOperator&&path==='/api/dev/operator'?'GET|POST':undefined)??
-  // Kit Editor and Photo Review: local or explicitly marked DEV/Preview bridge, never Production.
+  // Kit Editor and Photo Review: local or hosted DEV Preview (direct Admin or bridge), never Production.
   (Object.hasOwn(DEV_TOOL_METHODS,path)&&(env.PLAYER_MODE==='local'||
-   (env.PLAYER_MODE==='preview'&&request.headers.get('X-FC-Expected-Pool')==='dev-preview'))?DEV_TOOL_METHODS[path]:undefined);
+   (env.PLAYER_MODE==='preview'&&(expectedPool===null||expectedPool==='dev-preview')))?DEV_TOOL_METHODS[path]:undefined);
  if(!method)return json(404,{error:{code:'not_found'}});
  const denied=method==='GET|POST'
   ?(['GET','POST'].includes(request.method)?null:json(405,{error:{code:'method_not_allowed'}},{Allow:'GET, POST'}))

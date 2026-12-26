@@ -196,9 +196,9 @@ it('rejects both retired and canonical private DEV paths before touching the hos
  expect(seen.length).toBe(before);
 });
 
-it('C03-R: denies both private LAB namespaces and the local LAB document on both hosted origins before any asset lookup',async()=>{
+it('C03-R: denies both private LAB namespaces and the local LAB document on both hosted origins before any asset lookup for guests',async()=>{
  const before=seen.length;
- const prefixes=['/__fa_match_engine__','/__fc_match_engine__','/dev/match-engine'];
+ const prefixes=['/__fa_match_engine__','/__fc_match_engine__','/dev/match-engine','/dev/kit-editor','/dev/photo-review','/__fc_kit_editor__','/__fc_photo_review__','/__preview_admin_internal__'];
  for(const host of [origin,'https://preview.footballconductor.com'])
   for(const prefix of prefixes)
    for(const suffix of ['', '/', '/index.html','/core.mjs','/rapier.es.js','/unknown.html'])
@@ -211,4 +211,122 @@ it('C03-R: denies both private LAB namespaces and the local LAB document on both
      if(method==='GET')expect(await response.json()).toEqual({error:{code:'not_found'}});
      expect(seen.length).toBe(before);
     }
+});
+
+it('DEV-PREVIEW-01: enables Match Engine, Kit Editor, Photo Review and Debug Settings strictly for authenticated Admins on app.preview',async()=>{
+ const {env:workerEnv}=await import('cloudflare:workers');
+ const {applyD1Migrations}=await import('cloudflare:test');
+ const {clearTestWorld}=await import('./fixtures/test-world.ts');
+ const {seedUnifiedAdminHttp}=await import('./fixtures/unified-admin-http.ts');
+ const {digestOpaqueToken}=await import('../src/session-tokens.ts');
+ const {playerCsrfFor}=await import('../src/player-auth.ts');
+ const db=(workerEnv as any).DB;
+ await applyD1Migrations(db,(workerEnv as any).TEST_MIGRATIONS);
+ await clearTestWorld(db);
+ const now=Math.floor(Date.now()/1000);
+ await db.prepare("INSERT OR IGNORE INTO account_environment_pool(id,pool,initialized_at) VALUES(1,'dev-preview',?)").bind(now).run();
+ const adminToken='a'.repeat(64),playerToken='b'.repeat(64);
+ await db.prepare('INSERT INTO admin_accounts(id,email_normalized,password_verifier,created_at) VALUES(?,?,?,?)')
+  .bind('preview-admin-1','preview-admin@example.invalid','fixture-no-login',now-100).run();
+ await seedUnifiedAdminHttp(db,'preview-admin-1','preview-admin@example.invalid',now,adminToken);
+ const regularId='preview-player-1',regularCsrf=await playerCsrfFor(playerToken);
+ await db.prepare('INSERT INTO player_accounts(id,email_normalized,password_verifier,credential_version,email_verified_at,status,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?)')
+  .bind(regularId,'player@example.invalid','fixture-no-login',1,now-100,'active',now-100,now-100).run();
+ await db.prepare('INSERT INTO player_sessions(token_digest,account_id,credential_version,csrf_digest,created_at,last_seen_at,expires_at) VALUES(?,?,?,?,?,?,?)')
+  .bind(await digestOpaqueToken(playerToken),regularId,1,await digestOpaqueToken(regularCsrf),now-100,now-10,now+3600).run();
+
+ const appShell='<!doctype html><html><head><title>Dashboard</title></head><body><aside class="fc-shell-sidebar"><nav class="fc-shell-nav"><section class="fc-shell-nav-group fc-shell-nav-secondary"></section></nav></aside></body></html>';
+ const internalAssets:Record<string,[string,string]>={
+  '/__preview_admin_internal__/dev/match-engine/index.html':['<!doctype html><title>Match Engine</title>','text/html; charset=utf-8'],
+  '/__preview_admin_internal__/dev/kit-editor/index.html':['<!doctype html><title>Kit Editor</title>','text/html; charset=utf-8'],
+  '/__preview_admin_internal__/dev/photo-review/index.html':['<!doctype html><title>Photo Review</title>','text/html; charset=utf-8'],
+  '/__preview_admin_internal__/__fc_dev__/debug-settings.mjs':['import "./standings-client.mjs";','text/javascript; charset=utf-8'],
+  '/__preview_admin_internal__/__fc_match_engine__/rapier.es.js':['export default {};','text/javascript; charset=utf-8'],
+  '/__preview_admin_internal__/__fc_kit_editor__/editor.mjs':['export {};','text/javascript; charset=utf-8'],
+  '/__preview_admin_internal__/__fc_photo_review__/photo-review/review.mjs':['export {};','text/javascript; charset=utf-8']
+ };
+ const fetched:string[]=[];
+ const env:PreviewEnv={
+  ...config,DB:db,PORTRAITS:(workerEnv as any).PORTRAITS,
+  ASSETS:{fetch:async input=>{
+   const p=new URL(new Request(input).url).pathname;
+   fetched.push(p);
+   if(Object.hasOwn(internalAssets,p)){
+    const [body,type]=internalAssets[p]!;
+    return new Response(body,{status:200,headers:{'Content-Type':type}});
+   }
+   if(p==='/dashboard/index.html'||p==='/matches/_shared/index.html'||p==='/404.html')
+    return new Response(appShell,{status:200,headers:{'Content-Type':'text/html; charset=utf-8'}});
+   return new Response('Not Found',{status:404,headers:{'Content-Type':'text/plain'}});
+  }}
+ };
+ const adminHeaders={Cookie:'__Host-fc_player='+adminToken,'CF-Connecting-IP':'192.0.2.10'};
+ const playerHeaders={Cookie:'__Host-fc_player='+playerToken,'CF-Connecting-IP':'192.0.2.10'};
+ const guestHeaders={'CF-Connecting-IP':'192.0.2.10'};
+
+ // 1. Non-admin player and guest are blocked from all DEV tool routes and receive unmodified HTML.
+ for(const headers of [guestHeaders,playerHeaders]){
+  const before=fetched.length;
+  for(const path of ['/dev/match-engine','/dev/kit-editor','/dev/photo-review','/__fc_dev__/debug-settings.mjs','/__fc_match_engine__/rapier.es.js','/__fc_kit_editor__/editor.mjs','/__fc_photo_review__/photo-review/review.mjs','/__preview_admin_internal__/dev/match-engine/index.html']){
+   const r=await preview.fetch(new Request(origin+path,{headers}),env);
+   expect(r.status,path).toBe(404);
+  }
+  expect(fetched.length).toBe(before);
+  const dash=await preview.fetch(new Request(origin+'/dashboard',{headers}),env);
+  expect(dash.status).toBe(200);
+  const dashHtml=await dash.text();
+  expect(dashHtml).toBe(appShell);
+  expect(dashHtml).not.toContain('__fc_dev__');
+  expect(dashHtml).not.toContain('/dev/match-engine');
+  expect(dashHtml).not.toContain('/dev/kit-editor');
+  expect(dashHtml).not.toContain('/dev/photo-review');
+ }
+
+ // 2. Authenticated Admin receives all 4 DEV tools and enhanced HTML with Development sidebar + Debug Settings.
+ for(const [path,expectedCsp] of [
+  ['/dev/match-engine',/wasm-unsafe-eval/],
+  ['/dev/kit-editor',/worker-src 'self'/],
+  ['/dev/photo-review',/worker-src 'self'/],
+  ['/__fc_dev__/debug-settings.mjs',null],
+  ['/__fc_match_engine__/rapier.es.js',/wasm-unsafe-eval/],
+  ['/__fc_kit_editor__/editor.mjs',/worker-src 'self'/],
+  ['/__fc_photo_review__/photo-review/review.mjs',/worker-src 'self'/]
+ ] as const){
+  const r=await preview.fetch(new Request(origin+path,{headers:adminHeaders}),env);
+  expect(r.status,path).toBe(200);
+  expect(r.headers.get('cache-control')).toContain('private, no-store');
+  expect(r.headers.get('vary')).toBe('Cookie');
+  if(expectedCsp)expect(r.headers.get('content-security-policy')).toMatch(expectedCsp);
+ }
+ // Direct internal asset prefix is never reachable, even for Admins.
+ expect((await preview.fetch(new Request(origin+'/__preview_admin_internal__/dev/match-engine/index.html',{headers:adminHeaders}),env)).status).toBe(404);
+ // Retired __fa_* namespaces stay 404 even for Admins.
+ expect((await preview.fetch(new Request(origin+'/__fa_dev__/debug-settings.mjs',{headers:adminHeaders}),env)).status).toBe(404);
+ // Public host never exposes DEV tools even with an Admin cookie.
+ for(const path of ['/dev/match-engine','/dev/kit-editor','/dev/photo-review','/__fc_dev__/debug-settings.mjs','/api/dev/match-players']){
+  expect((await preview.fetch(new Request('https://preview.footballconductor.com'+path,{headers:adminHeaders}),env)).status,path).toBe(404);
+ }
+ // Dashboard and Match HTML include Development sidebar and Debug Settings for Admin.
+ const adminDash=await preview.fetch(new Request(origin+'/dashboard',{headers:adminHeaders}),env);
+ expect(adminDash.status).toBe(200);
+ expect(adminDash.headers.get('vary')).toBe('Cookie');
+ const adminDashHtml=await adminDash.text();
+ expect(adminDashHtml).toContain('href="/dev/match-engine"');
+ expect(adminDashHtml).toContain('href="/dev/kit-editor"');
+ expect(adminDashHtml).toContain('href="/dev/photo-review"');
+ expect(adminDashHtml).toContain('/__fc_dev__/debug-settings.mjs');
+ expect(adminDashHtml).toContain('/__fc_dev__/navigation-preview.js');
+
+ const adminMatch=await preview.fetch(new Request(origin+'/matches/123',{headers:adminHeaders}),env);
+ expect(adminMatch.status).toBe(200);
+ const adminMatchHtml=await adminMatch.text();
+ expect(adminMatchHtml).toContain('fetch("/api/dev/match-players",{credentials:"same-origin"');
+
+ // 3. /api/dev/match-players on Preview requires Admin (401 guest, 403 non-admin, 200 Admin).
+ expect((await preview.fetch(new Request(origin+'/api/dev/match-players',{headers:guestHeaders}),env)).status).toBe(401);
+ expect((await preview.fetch(new Request(origin+'/api/dev/match-players',{headers:playerHeaders}),env)).status).toBe(403);
+ const adminRoster=await preview.fetch(new Request(origin+'/api/dev/match-players',{headers:adminHeaders}),env);
+ expect(adminRoster.status).toBe(200);
+ expect(adminRoster.headers.get('cache-control')).toContain('private, no-store');
+ expect(adminRoster.headers.get('vary')).toBe('Cookie');
 });

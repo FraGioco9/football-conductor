@@ -744,12 +744,12 @@ export const DEV_ROUTE_EXCEPTIONS=Object.freeze([
   {
     "path": "/api/dev/club-kits",
     "method": "GET|POST",
-    "policy": "local or verified DEV/Preview bridge; Admin permissions and write CSRF required; never Production or LAN clients"
+    "policy": "local or hosted DEV Preview; Admin permissions and write CSRF required; never Production or LAN clients"
   },
   {
     "path": "/api/dev/player-photo",
     "method": "GET|POST",
-    "policy": "local or verified DEV/Preview bridge; Admin permissions and write CSRF required; never Production or LAN clients"
+    "policy": "local or hosted DEV Preview; Admin permissions and write CSRF required; never Production or LAN clients"
   },
   {
     "path": "/api/dev/environment",
@@ -764,7 +764,7 @@ export const DEV_ROUTE_EXCEPTIONS=Object.freeze([
   {
     "path": "/api/dev/match-players",
     "method": "GET",
-    "policy": "read-only player XI identity snapshot; verified local or DEV/Preview pool only; never Production/LAN proxy"
+    "policy": "read-only player XI identity snapshot; local or Admin-authenticated DEV Preview only; never Production/LAN proxy"
   },
   {
     "path": "/api/dev/operator",
