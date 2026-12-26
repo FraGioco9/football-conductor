@@ -300,8 +300,8 @@ it('DEV-PREVIEW-01: enables Match Engine, Kit Editor, Photo Review and Debug Set
  }
  // Direct internal asset prefix is never reachable, even for Admins.
  expect((await preview.fetch(new Request(origin+'/__preview_admin_internal__/dev/match-engine/index.html',{headers:adminHeaders}),env)).status).toBe(404);
- // Retired __fa_* namespaces stay 404 even for Admins.
- expect((await preview.fetch(new Request(origin+'/__fa_dev__/debug-settings.mjs',{headers:adminHeaders}),env)).status).toBe(404);
+ // Unlisted DEV paths stay 404 even for Admins.
+ expect((await preview.fetch(new Request(origin+'/__fc_dev__/not-allowlisted.mjs',{headers:adminHeaders}),env)).status).toBe(404);
  // Public host never exposes DEV tools even with an Admin cookie.
  for(const path of ['/dev/match-engine','/dev/kit-editor','/dev/photo-review','/__fc_dev__/debug-settings.mjs','/api/dev/match-players']){
   expect((await preview.fetch(new Request('https://preview.footballconductor.com'+path,{headers:adminHeaders}),env)).status,path).toBe(404);
