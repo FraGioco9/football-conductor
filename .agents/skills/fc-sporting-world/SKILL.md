@@ -31,10 +31,10 @@ description: Maintain the shared persistent football world, 56-day sporting cale
 
 ## Verification & commands
 ```bash
+node tools/backend-check.mjs --suite invariants        # canonical 8/16/320/56 structure, standings & self-match checks
+node tools/backend-check.mjs --affected                # conservative fallback for registries/calendar/competition edits
 npm --prefix backend run catalogue:check
-npm --prefix backend run test:contracts
 node tools/ci-general.mjs site
-node tools/ci-general.mjs runtime
 ```
 
 ## Done criteria

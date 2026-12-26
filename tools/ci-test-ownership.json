@@ -520,6 +520,10 @@
     "backend/tests/progression-domains.test.ts": "backend-contract",
     "tests/players-qa-seeds.test.mjs": "site-node",
     "backend/tests/test_deterministic_generation_domains_migration.py": "migration",
-    "backend/tests/daily-event-admission-calibrated-domain-v2-runtime.test.ts": "backend-runtime"
+    "backend/tests/daily-event-admission-calibrated-domain-v2-runtime.test.ts": "backend-runtime",
+    "backend/tests/api-route-inventory-alignment.test.ts": "backend-contract",
+    "backend/tests/backend-invariants-property.test.ts": "backend-contract",
+    "backend/tests/db-integrity-and-migrations.test.ts": "backend-contract",
+    "tests/backend-check.test.mjs": "site-node"
   }
 }

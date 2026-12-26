@@ -110,6 +110,24 @@ node tools/compact-check.mjs --gh-run <run-id>
 
 Never treat truncated output as `PASS` or hide timeouts and execution errors.
 
+### Local backend validation (`tools/backend-check.mjs`)
+
+For backend work, `node tools/backend-check.mjs` provides a single local-only entrypoint across Linux and Windows 11/PowerShell (Node.js 22, zero external dependencies). It uses the canonical `tools/ci-test-ownership.json` manifest and `backend/tools/audit-import-graph.mjs` AST edges, and widens conservatively to full local backend suites on critical shared files (`world-repository.ts`, Worker entrypoints, migrations, registries, configs, unknown paths, or missing Git base):
+
+```bash
+node tools/backend-check.mjs --plan            # read-only impact & test selection plan
+node tools/backend-check.mjs --quick           # fast iteration (typecheck, static, targeted contracts; not full)
+node tools/backend-check.mjs --affected        # default: targeted contracts, runtimes, migrations & integrity
+node tools/backend-check.mjs --full            # LOCAL FULL (does NOT replace GitHub Actions FULL certification)
+node tools/backend-check.mjs --integrity       # isolated local SQLite migration & DB integrity check
+node tools/backend-check.mjs --repro <file> --seed <seed> --test-name <pattern>  # single failure replay
+node tools/backend-check.mjs --affected --json --handoff                         # structured JSON + handoff snippet
+```
+
+- **Status vs cause:** reports `PASS` / `FAIL` / `PENDING` / `UNKNOWN` separately from root-cause classification (`assertion`, `application`, `environment`, `configuration`, `timeout`, `infrastructure`, `unknown`).
+- **No false `PASS`:** missing dependencies (`UNKNOWN`/`environment`), timeouts or signals (`UNKNOWN`), zero executed tests (`FAIL`/`configuration`), and remote D1 flags/configs (`FAIL`/`configuration`) fail closed. Truncated logs are persisted to `os.tmpdir()/fc-backend-check/` with secret redaction.
+- **`LOCAL FULL` vs `GITHUB FULL`:** `--full` runs all applicable local backend checks (excluding slow multi-minute suites like `lineup-season56-e2e-runtime.test.ts` and `progression-career.test.ts` unless `--include-slow` is passed) and never replaces `ci-general.yml` **FULL** certification or required check **CI Result**.
+
 ### CI verification during cross-agent handoff
 
 When resuming a PR from another agent or session, verify live exact-head CI state (`node tools/agent-resume.mjs --pr <N>`, `gh pr checks <N>`, or `gh run list --branch <branch>`) before running local suites or dispatching workflows:

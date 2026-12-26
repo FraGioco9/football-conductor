@@ -28,20 +28,20 @@ description: Design, review, and test SQLite/D1 schema changes, migrations, cons
    - Never delete historical game data (sporting results, world snapshots, receipts, persistent player/club IDs).
    - Keep schema changes backward-compatible with existing rows and deterministic across fresh and upgraded databases.
 4. **Verify constraints and query impact:** check foreign keys, `NOT NULL` defaults, index coverage, and `EXPLAIN QUERY PLAN` for hot paths when adding or altering tables.
-5. **Test on isolated local SQLite/D1 only:** run migration unit tests and isolated local Worker/D1 runtime checks; never touch remote DEV or Production D1.
+5. **Test on isolated local SQLite/D1 only:** run `node tools/backend-check.mjs --integrity` (fast local SQLite full-chain, upgrade, resume, `PRAGMA foreign_key_check`, `PRAGMA integrity_check`, and strict game-vs-support separation under `os.tmpdir()`), Python migration unit tests, and isolated Miniflare Worker/D1 runtime checks; never touch remote DEV or Production D1. Local SQLite checks do not replace Miniflare/Worker D1 runtime tests.
 
 ## Verification & commands
 ```bash
+node tools/backend-check.mjs --integrity                                   # isolated local SQLite integrity & migration safety
+node tools/backend-check.mjs --suite integrity                             # integrity + negative FK/orphan/ledger fixtures
 python3 -B -m unittest discover -s backend/tests -p 'test_*migration.py'   # add -v only on failure
-npm --prefix backend run typecheck
-npm --prefix backend run test:contracts
-node tools/ci-general.mjs runtime
+node tools/backend-check.mjs --affected                                    # conservative fallback for migration changes
 ```
 
 ## Done criteria
-- All Python migration tests, backend contracts, and isolated local Worker/D1 runtime checks pass.
+- Isolated SQLite integrity/migration safety, Python migration tests, backend contracts, and Miniflare Worker/D1 runtime checks pass.
 - No existing migrations or historical records were deleted or altered.
-- Game DB and Support DB migrations remain strictly separated.
+- Game DB (`backend/migrations/`) and Support DB (`backend/support-migrations/`) remain strictly separated.
 
 ## Authorization boundaries
 - **Hard stops:** schema changes require owner approval before implementation; **remote D1 migrations, remote DEV DB access (`node tools/dev.mjs` without `--local`), and production DB changes are strictly forbidden without explicit owner authorization.**

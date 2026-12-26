@@ -231,7 +231,8 @@
     "tests/world-clock-adapter.test.mjs",
     "tests/world-competition-runtime.test.mjs",
     "tests/world-divisions.test.mjs",
-    "tests/world-history-page.test.mjs"
+    "tests/world-history-page.test.mjs",
+    "tests/backend-check.test.mjs"
   ],
   "runtime": [
     "backend/tests/admin-audit-query-runtime.test.ts",

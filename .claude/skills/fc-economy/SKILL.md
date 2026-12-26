@@ -24,16 +24,17 @@ description: Work on Football Conductor Economy V2 rules, Conductor Credits ($CC
 ## Procedure
 1. **Check current approved status (DEEP context, targeted reads):** read `docs/economy.md` and `#1068` before changing any formula or constant. Distinguish clearly between `PROPOSED`, `APPROVED`, `IMPLEMENTED`, and active/published rules (code present does not mean Economy V2 is active or published). Avoid reading bulky `tools/economy-v2-standalone/index.html` or full replay dumps unless directly inspecting offline bundle/replay output.
 2. **Verify units, rounding, and invariants:**
-   - Confirm currency denominations (`$CC`), integer/rounding rules, minimum division salaries, and contract duration rules (1–3 seasons, ending on day 56).
+   - Confirm currency denominations (`$CC`, 1,000 CC per base unit converted once at the public boundary — never double-scaled ×1,000), `NaN`/overflow guards, integer/rounding rules, minimum division salaries, and contract duration rules (1–3 seasons, ending on day 56).
+   - Verify balance conservation (`Final = Initial + Inflows - Outflows`), double-entry ledger balance, and duplicate payment/claim rejection with independent expectations (avoid tautological tests).
    - Keep informative market value strictly separate from sporting attributes and never treat it as a forced sale price.
 3. **Preserve Economy V2 CI policies:** check `tools/ci-economic-inputs.cjs` and `docs/ci/README.md` before touching any file pinned by Economy V2 applicability checks.
-4. **Validate deterministically:** run reproducible seeded simulations and backend contract tests; never claim calibration validity without exact-seed evidence.
+4. **Validate deterministically:** run reproducible seeded simulations and backend invariant/contract tests (`--seed <seed>` for single-case replay); never claim calibration validity without exact-seed evidence.
 
 ## Verification & commands
 ```bash
-npm --prefix backend run typecheck
-npm --prefix backend run test:contracts
-node tools/ci-general.mjs runtime
+node tools/backend-check.mjs --suite invariants        # currency x1,000, conservation, payroll & duplicate-claim invariants
+node tools/backend-check.mjs --integrity               # isolated SQLite ledger & contract integrity check
+node tools/backend-check.mjs --affected                # targeted backend checks (contracts + runtime)
 ```
 *(If refreshing a local-only market-value index: `node --experimental-strip-types tools/refresh-player-market-values.mts --state "<folder>" --confirm-local-refresh` from `backend/`.)*
 
