@@ -110,6 +110,15 @@ node tools/compact-check.mjs --gh-run <run-id>
 
 Never treat truncated output as `PASS` or hide timeouts and execution errors.
 
+### CI verification during cross-agent handoff
+
+When resuming a PR from another agent or session, verify live exact-head CI state (`node tools/agent-resume.mjs --pr <N>`, `gh pr checks <N>`, or `gh run list --branch <branch>`) before running local suites or dispatching workflows:
+
+- Never treat plain text like `"CI PASS"` in a PR body or checkpoint as proof on its own; verify a completed run bound to the exact PR HEAD, base SHA (`main`), and policy/workflow files.
+- If an exact-head run is still `PENDING` (`queued` / `in_progress`), inspect or wait for it — never start a duplicate run.
+- If `main` moved ahead (`BEHIND`) or new commits were pushed, treat prior exact-head certifications as invalidated and re-validate per `IMPACT` / `FULL` / `REUSE` rules.
+- If a valid `FULL` certification already passed on the unchanged candidate, reuse it rather than re-running `FULL`.
+
 ## Evidence checklist
 
 See [evidence-checklist.md](evidence-checklist.md) for accepted PASS / FAIL / PENDING / UNKNOWN statuses.

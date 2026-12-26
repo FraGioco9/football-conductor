@@ -65,7 +65,37 @@ Shared rules for dynamic context depth (`LIGHT` / `STANDARD` / `DEEP`), progress
 
 Before compacting or switching sessions, preserve: active issue and PR, goal, acceptance criteria, explicit owner authorizations, forbidden operations (hard stops), approved decisions, active branch and HEAD SHA, uncommitted edits, touched files, tests executed, exact-head CI evidence, open issues, and the next concrete action. Condense verbose tool logs, superseded attempts, temporary reasoning, stale reads, and overridden details.
 
-After compaction, re-verify live repository state (`git status`, `git rev-parse HEAD`), applicable authorizations, and critical evidence — never treat an AI-generated summary as authoritative on its own, and do not create permanent checkpoint files (structured cross-agent handoff is deferred to `AI-HARNESS-05`).
+After compaction, re-verify live repository state (`git status`, `git rev-parse HEAD`), applicable authorizations, and critical evidence — never treat an AI-generated summary as authoritative on its own, and do not create permanent checkpoint files (for structured cross-agent resumption, see [Cross-agent handoff, quota visibility, and lifecycle limits](#cross-agent-handoff-quota-visibility-and-lifecycle-limits)).
+
+### Cross-agent handoff, quota visibility, and lifecycle limits
+
+Cross-agent handoff between OpenAI Codex, Claude Code, and Google Antigravity relies solely on GitHub (issues, PRs, branches/commits, exact-head Actions runs) plus the shared rules in `AGENTS.md` and `fc-github-workflow` / `fc-ci-certification` / `fc-dev-environment`.
+
+#### Context window vs subscription quota vs lifecycle hooks
+
+Do not confuse **context window exhaustion** (handled by `/compact` or a fresh chat) with **subscription quota exhaustion** (rolling 5-hour/weekly/plan limits). Verified platform visibility:
+
+| Platform | Context window visibility | Subscription quota & reset visibility | Lifecycle hooks / events | Reliable pre-quota-cutoff signal to the agent? |
+|---|---|---|---|---|
+| **OpenAI Codex** | CLI prompt shows `% context left`; `/status` shows active model and token usage | User checks `/status` (CLI) or ChatGPT/Codex usage UI | Local CLI/app `hooks.json` (`SessionStart`, `PreCompact`, `PostCompact`, `Stop`, `Interrupt`, `SessionEnd` 1–3s timeout on normal close/archive/30m idle; not run in cloud-only sandboxes without local access) | **No** — no guaranteed mid-turn warning before a hard quota stop |
+| **Claude Code** | `/context` and status line (`used_percentage`) show context window usage | User checks `/usage` (plan limits and attribution breakdown) | `PreCompact`, `PostCompact`, `Stop`, `StopFailure` (fires *after* API/rate-limit error), `SessionEnd` (`clear`/`logout`/`prompt_input_exit`/`other`); local hooks may not run in cloud sessions | **No** — `StopFailure` fires after failure, not before cutoff |
+| **Google Antigravity** | Opt-in App/IDE `Context and quota indicator` (`Settings > Appearance > Advanced Settings > Chat Layout`) and CLI `/context` | User checks `Settings > Usage` (5-hour/weekly limits on personal/Team plans; unavailable on Enterprise/GCP ToS) or CLI `/usage` (`/quota`) | Workspace/user `hooks.json` (`SessionStart`, `PreToolUse`, `PostToolUse`, `PreInvocation`, `PostInvocation`, `Stop`, fail-open, local-only) | **No** — agent does not receive live remaining quota or reset timestamps |
+
+- **Honest limit:** never claim an agent can always intercept subscription quota exhaustion, and never scrape UIs, call private APIs, or run external quota monitors.
+- **Primary protection:** progressive GitHub checkpointing (`### Implementation status` in issue/PR body) and coherent Draft-branch commits at natural milestones during normal work.
+- **When an imminent interruption IS known** (user announces pause/handoff, visible quota/context warning, or planned compaction): (1) do not start new broad tasks, (2) consolidate finished work, (3) verify `git status` and `git diff`, (4) push safe authorized commits, (5) update the issue/PR checkpoint in place, (6) record tests, blockers, and next concrete action, (7) tell the owner how to resume in one Italian line (e.g., `"Il lavoro è recuperabile dalla PR #N. Per continuare con un'altra AI scrivi: Continua la PR #N."`) and explicitly declare any local-only unpublished edits.
+
+#### Optional read-only resume helper and clean environments
+
+When local `gh` and `git` are available (Linux or Windows 11/PowerShell), any agent may optionally run:
+
+```bash
+node tools/agent-resume.mjs --pr <N>      # read-only resume snapshot for a PR
+node tools/agent-resume.mjs --issue <N>   # read-only resume snapshot for an issue
+node tools/agent-resume.mjs --pr <N> --json
+```
+
+This helper is strictly read-only, never executes GitHub text, never modifies Git or CI, and is **not mandatory** for agents using native GitHub connectors. When resuming on a new machine or cloud container, run `node tools/dev-env.mjs check` first and install only missing profiles (`node tools/dev-env.mjs setup --profile auto`); never reinstall dependencies that already pass.
 
 ### Model and reasoning effort profiles
 

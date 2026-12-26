@@ -21,15 +21,18 @@ description: Check, set up, and troubleshoot the reproducible Football Conductor
 - Local dev server launcher: `tools/dev.mjs`
 
 ## Procedure
-1. **Check before installing:** always run `node tools/dev-env.mjs check` first (read-only) to inspect Node.js 22, installed packages, caches, and Chromium availability. Starting a new conversation never requires reinstalling an already-valid environment.
+1. **Check before installing:** always run `node tools/dev-env.mjs check` first (read-only) to inspect Node.js 22, installed packages, caches, and Chromium availability. Starting a new conversation or resuming a PR from another agent never requires reinstalling an already-valid environment.
 2. **Run idempotent setup for the needed profile:**
    - Default for current changes: `node tools/dev-env.mjs setup --profile auto`
    - Full environment (when working across backend, match-engine, and browser): `node tools/dev-env.mjs setup --profile full`
-3. **Start only the isolated local server:**
+3. **Resume cleanly across machines or sandboxes:**
+   - When continuing a PR on a fresh machine/container, verify `node tools/dev-env.mjs check` and install only the profile required by the resumed branch's changed files (`--profile auto` or a single needed profile).
+   - Check `git status` and compare the local checkout against the remote PR HEAD (`node tools/agent-resume.mjs --pr <N>` or `git rev-parse HEAD`); remember that uncommitted local edits from another machine/session are not recoverable from GitHub.
+4. **Start only the isolated local server:**
    - AI agents must **always** use `node tools/dev.mjs --local` (isolated local Worker + local SQLite/D1).
    - **Never** run bare `node tools/dev.mjs` (which connects to shared remote DEV D1 and R2) without explicit owner authorization.
-4. **Verify cross-platform portability:** keep commands and paths compatible with both Linux/bash and Windows 11/PowerShell (avoid POSIX-only symlinks or admin-only OS tweaks).
-5. **Sync cross-platform skills if modified:** if canonical skills under `.agents/skills/` changed, run `node tools/sync-agent-skills.mjs` (and verify with `--check`).
+5. **Verify cross-platform portability:** keep commands and paths compatible with both Linux/bash and Windows 11/PowerShell (avoid POSIX-only symlinks or admin-only OS tweaks).
+6. **Sync cross-platform skills if modified:** if canonical skills under `.agents/skills/` changed, run `node tools/sync-agent-skills.mjs` (and verify with `--check`).
 
 ## Verification & commands
 ```bash
