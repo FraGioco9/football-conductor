@@ -31,6 +31,7 @@ npm --prefix match-engine run bench -- 6000
 | Physical world and ball | `src/core.mjs` |
 | Shoe-to-ball contact | `src/rapier-foot-contact-bridge.mjs` |
 | Player and team movement | `src/player-movement.mjs` |
+| Player objectives in the 1v1s | `src/player-objectives.mjs` |
 | Passes, shots, control, duels | `src/private-physical-action-executor.mjs` |
 | Exercises and 11v11 sessions | `src/action-labs.mjs`, `src/full-field-session.mjs`, `src/movement-labs.mjs` |
 | LAB page | `lab/index.html`, `lab/lab.css`, `src/lab.mjs` |
@@ -38,6 +39,7 @@ npm --prefix match-engine run bench -- 6000
 ## Rules
 
 - Never fabricate a contact, a possession, a score or a result: every event comes from the physical world.
+- In the two 1v1 exercises the defender's objective is to clear the ball at the first touch, and the attacker's is to dribble past the defender and shoot. Objectives guide choices only; real contacts decide the outcome. The 11v11 and every other exercise have no objectives.
 - Unknown options are rejected, so a removed experiment cannot be switched on by mistake.
 - Without a canonical profile the engine reproduces the certified reference used by the comparison tests. No page uses that mode.
 

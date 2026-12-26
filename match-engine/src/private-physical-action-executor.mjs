@@ -186,7 +186,7 @@ export function createPrivatePhysicalActionExecutor({
  smallSidedDecisionContext=null,isolatedDribbleContext=null,isolatedPassSide=null,interceptionPassSide=null,isolatedCrossSide=null,isolatedShotSide=null,isolatedShotProfile='power',firstTimeShot=false,
  physicalBodyGuardEnabled=false,canonicalBodyContacts=false,keeperSingleShotSide=null,blockShotSide=null,
  latestLabDynamics=false,nativeActionPolicy=false,allowedFundamentals=null,aerialSequence=null,
- groundLeadDecelerationMps2=null,groundControlMode='legacy',canonicalBehaviorProfile=null,canonicalGroundLeadDecelerationMps2=null
+ groundLeadDecelerationMps2=null,groundControlMode='legacy',canonicalBehaviorProfile=null,canonicalGroundLeadDecelerationMps2=null,playerObjectives=null
 }={}){
  const fundamentalMask=createNativeFundamentalMask(allowedFundamentals);
  const permits=kind=>nativeFundamentalAllowed(fundamentalMask,kind);
@@ -450,7 +450,7 @@ export function createPrivatePhysicalActionExecutor({
     smallSidedDecisionContext:canonicalBehaviorProfile===CANONICAL_BEHAVIOR_PROFILE?null:smallSidedDecisionContext,
     isolatedDribbleContext:modernBehavior?null:isolatedDribbleContext,
     keeperSingleShotSide:modernBehavior?null:keeperSingleShotSide,duelTransition,collectiveControl,nativeActionPolicy,attackPolarity,
-    ...(modernBehavior?{canonicalControl,carryRequest:carryScope,
+    ...(modernBehavior?{canonicalControl,carryRequest:carryScope,playerObjectives,
      contestRequest:contestScope===null?null:createNativeContestRequest({...contestScope,
       phase:contestScope.kind==='shot'?(blockShotTaken?'flight':'ready'):interceptionPhase})}:{}),
     interceptionContext:modernBehavior||interceptionPassSide===null?null:{side:interceptionPassSide,phase:interceptionPhase},

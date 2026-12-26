@@ -74,6 +74,7 @@ const MATCH_ENGINE_LAB = Object.freeze({
   '/__fc_match_engine__/small-sided-context-choice.mjs': 'match-engine/src/small-sided-context-choice.mjs',
    '/__fc_match_engine__/isolated-dribble-touches.mjs': 'match-engine/src/isolated-dribble-touches.mjs',
    '/__fc_match_engine__/native-fundamental-mask.mjs': 'match-engine/src/native-fundamental-mask.mjs',
+   '/__fc_match_engine__/player-objectives.mjs': 'match-engine/src/player-objectives.mjs',
    '/__fc_match_engine__/native-restart-policy.mjs': 'match-engine/src/native-restart-policy.mjs',
    '/__fc_match_engine__/sliding-tackle.mjs': 'match-engine/src/sliding-tackle.mjs',
    '/__fc_match_engine__/defensive-intervention-selection.mjs': 'match-engine/src/defensive-intervention-selection.mjs',

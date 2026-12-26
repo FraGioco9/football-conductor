@@ -1,6 +1,7 @@
 import {createNativeDeliveryRequestProvider,createNativeDefensiveDeliveryRequestProvider} from './native-delivery-movement.mjs';
 import {LAB_SHOT_PROFILES} from './lab-shot-calibration.mjs';
 import {CANONICAL_BEHAVIOR_PROFILE,createNativeDuelFundamentalMask,nativeLabFundamentalMask,resolveNativeMovementPolicy,nativeLabAerialSequence,nativePermittedAerialSurfaces,nativeKeeperCloseChallengeAllowed} from './native-fundamental-mask.mjs';
+import {createNativePlayerObjectives} from './player-objectives.mjs';
 import {resolveNativeCarryReceiptPhase,createNativeMovementReceiptProvider,createNativeCarryPhaseReceiptProvider} from './native-movement-receipts.mjs';
 import {attackDirection,validateAttackPolarity} from './match-directions.mjs';
 import {resolveNativeCollectiveKeeperIntent,planNativeKeeperCloseDown,planNativeBallPursuit,createNativeMovementDutyProvider} from './native-team-movement.mjs';
@@ -641,10 +642,23 @@ export function resolveLabMovementPolicy(fixture,{boundNativeFundamentals=null,c
 // SE-04B.23: the physical construction adapter translates the original
 // exercise into immutable capabilities, restrictions and sequence descriptors.
 // These descriptors do not prove any contact or grant action authority.
-export function resolveLabPhysicalActionPolicy(fixture,{collective=false,keeperSingleShot=false,directedDribble=false,duelTackleProfile='mixed',commonRestrictedDuel=false}={}){
+// The two 1v1 duels state what each outfield player wants. The restricted
+// tackle and block exercises, and every other situation, state nothing.
+const LAB_DUEL_OBJECTIVES=freeze({
+ 'dribble-1v1':freeze({attacker:'beat-and-shoot',defender:'clear'}),
+ 'defender-1v1':freeze({attacker:'beat-and-shoot',defender:'clear'})
+});
+export function resolveLabPlayerObjectives(fixture,{canonicalBehaviorProfile=null,collective=false,duelTackleProfile='mixed'}={}){
+ if(canonicalBehaviorProfile!==CANONICAL_BEHAVIOR_PROFILE||!collective||duelTackleProfile!=='mixed'||
+    !fixture||!Object.hasOwn(LAB_DUEL_OBJECTIVES,fixture.id))return null;
+ const {attacker,defender}=LAB_DUEL_OBJECTIVES[fixture.id];
+ return createNativePlayerObjectives({[fixture.side+'-10']:attacker,[(fixture.side==='home'?'away':'home')+'-2']:defender});
+}
+export function resolveLabPhysicalActionPolicy(fixture,{collective=false,keeperSingleShot=false,directedDribble=false,duelTackleProfile='mixed',commonRestrictedDuel=false,playerObjectives=null}={}){
  const nativeFundamentals=nativeLabFundamentalMask({id:fixture?.id,collective,
   interceptionStart:fixture?.interceptionStart,blockStart:fixture?.blockStart,movingReceiver:!!fixture?.movingGroundReceiver,
-  keeperSingleShot,directedDribble,duelTackleProfile,commonRestrictedDuel});
+  keeperSingleShot,directedDribble,duelTackleProfile,commonRestrictedDuel,
+  shootingObjective:playerObjectives!==null&&Object.values(playerObjectives).includes('beat-and-shoot')});
  const aerialSequence=nativeLabAerialSequence(fixture??{},{collective});
  const aerialRestriction=fixture?.aerialSurface??'all';
  const aerialSurfaces=nativePermittedAerialSurfaces(nativeFundamentals,aerialRestriction,collective);
@@ -1079,7 +1093,7 @@ function movementFixtureConfiguration(options){
    movingGroundReceiver:options.researchMovingGroundReceiver===true}
  };
 }
-export function createSmallSidedMovementSession(options,canonicalPlayers,limits,canonicalBehaviorProfile=null){
+export function createSmallSidedMovementSession(options,canonicalPlayers,limits,canonicalBehaviorProfile=null,playerObjectives=null){
  if(canonicalBehaviorProfile!==null&&canonicalBehaviorProfile!==CANONICAL_BEHAVIOR_PROFILE)
   throw new TypeError('Original canonical behavior profile required');
  const config=movementFixtureConfiguration(options);
@@ -1089,6 +1103,7 @@ export function createSmallSidedMovementSession(options,canonicalPlayers,limits,
  // only an identity, not ownership, a movement command or contact authority.
  const binding=freeze({fixture,
   ...(canonicalBehaviorProfile===CANONICAL_BEHAVIOR_PROFILE?{canonicalBehaviorProfile}:{}),
+  ...(playerObjectives===null?{}:{playerObjectives:createNativePlayerObjectives(playerObjectives)}),
   soloCarryActorId:fixture.id==='carry-solo'?fixture.side+'-10':null,
   // SE-04B.19: only fixture eligibility; the mover still validates
   // the live sample, phase, previous tick and original physical state.

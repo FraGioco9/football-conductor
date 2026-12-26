@@ -2,6 +2,7 @@ import {attackDirection,validateAttackPolarity,inNativeGroundShotRange,NATIVE_GR
 import {nearestNativeCarryOpponent} from './solo-carry-phases.mjs';
 import {planNativeGroundLeadPass,nativeGroundPassDistanceScale} from './native-ground-lead-pass.mjs';
 import {createNativeContestRequest,createNativeCarryRequest,createNativeActionRestriction,evaluateNativeActionRestriction,createNativeFundamentalMask,nativeFundamentalAllowed,nativePhysicalActionAllowed} from './native-fundamental-mask.mjs';
+import {nativePlayerObjective} from './player-objectives.mjs';
 // ME-PB-55 / A4.2b.1: self-contained, uniform 22-player football action
 // policy, called ONLY after an INTERNAL genuine Rapier shoe START.
 // Pure decision: never applies impulses, never accepts an authenticated
@@ -375,11 +376,29 @@ export function inspectPhysicalActionRejection({
  });
 }
 
+// A clearance goes forward, away from the own goal, on the line that leaves
+// the nearest opponents furthest from it. Straight ahead wins a tie.
+const CLEARANCE_ANGLES_RAD=Object.freeze([0,.35,-.35,.7,-.7]);
+function chooseClearanceDirection(ball,attack,team,actors){
+ let best=null;
+ for(const angle of CLEARANCE_ANGLES_RAD){
+  const dx=attack*Math.cos(angle)*25,dy=Math.sin(angle)*25;
+  const room=Math.min(3,lineClearance(ball,{x:ball.x+dx,y:ball.y+dy},team,actors))-Math.abs(angle);
+  if(best===null||room>best.room+1e-9)best={dx,dy,room};
+ }
+ return best;
+}
+// An outfield opponent is still to beat while level with or beyond the ball
+// and close enough to challenge.
+const STILL_TO_BEAT_M=8;
+function opponentStillToBeat(player,ball,attack,actors){
+ return actors.some(p=>p.team!==player.team&&p.role!=='goalkeeper'&&attack*(p.x-ball.x)>0&&Math.hypot(p.x-ball.x,p.y-ball.y)<STILL_TO_BEAT_M);
+}
 export function selectUniformAutonomousContactAction({
  tick,contactStarted,contactActive,playerFrame,ballPosition,ballVelocity,
  lastActionTick=-UNIFORM_AUTONOMOUS_ACTION_COOLDOWN_TICKS,ballRadiusM,
  allowPhysicalCarry=false,activePlayerIds=null,smallSidedDecisionContext=null,
- isolatedDribbleContext=null,keeperSingleShotSide=null,duelTransition=null,interceptionContext=null,blockContext=null,collectiveControl=null,nativeActionPolicy=false,attackPolarity=1,allowedFundamentals=null,requiredLoftedProfile=null,pairedPhysicalSource=false,nativeCarryParameters=null,actionRestriction=null,restrictionAppliedActions=0,canonicalControl=null,contestRequest=null,carryRequest=null
+ isolatedDribbleContext=null,keeperSingleShotSide=null,duelTransition=null,interceptionContext=null,blockContext=null,collectiveControl=null,nativeActionPolicy=false,attackPolarity=1,allowedFundamentals=null,requiredLoftedProfile=null,pairedPhysicalSource=false,nativeCarryParameters=null,actionRestriction=null,restrictionAppliedActions=0,canonicalControl=null,contestRequest=null,carryRequest=null,playerObjectives=null
 }){
  const baseMask=createNativeFundamentalMask(allowedFundamentals);
  const restriction=actionRestriction===null?null:createNativeActionRestriction(actionRestriction);
@@ -556,12 +575,14 @@ export function selectUniformAutonomousContactAction({
     ...(modernLive?{nearestOpponentM}:{})});
   const currentCarryIntent=movement?.kind==='carry-ball'&&movement.originalCanonicalMover===true&&
    movement.readOnly===true?movement.carryIntent??null:null;
+  const objective=nativePlayerObjective(playerObjectives,id);
+  const beating=objective==='beat-and-shoot';
   const nativeCarryProposal=()=>planNativeCarryTouch({attacker:player,attackingSide:player.team,
    defender:nearestNativeCarryOpponent(player,ballPosition,actors),ballPosition,ballVelocity,attackPolarity,
    phase:(movement?.kind==='carry-ball'?movement.carryPhase:null)??playerFrame.soloCarryPhase?.lockedPhase??null,
    // Preparing an available shot needs the original compact touch, not
    // an automatic long forward release. Same live affordance in all play.
-   compactCarry:chosenShotLane!==null&&currentCarryIntent===null,...(nativeCarryParameters??{}),
+   compactCarry:!beating&&chosenShotLane!==null&&currentCarryIntent===null,evade:beating,...(nativeCarryParameters??{}),
    carryIntent:currentCarryIntent});
   const contextualCarryProposal=carryGeometryPossible&&liveRanking?nativeCarryProposal():null;
   const carryPossible=carryGeometryPossible&&(!liveRanking||nativeCarryImpulseAvailable(contextualCarryProposal));
@@ -655,6 +676,14 @@ export function selectUniformAutonomousContactAction({
    // the challenger reached the shoe gate. A feasible defensive action
    // has already been handled above.
    continue;
+  }else if(objective==='clear'&&permits('clearance')){
+   ({dx,dy}=chooseClearanceDirection(ballPosition,attack,player.team,actors));
+   action='clearance';vertical=0.32;rule='objective-first-touch-clearance';
+  }else if(beating&&chosenShotLane&&!opponentStillToBeat(player,ballPosition,attack,actors)){
+   action='shot';dx=toGoal;dy=chosenShotLane.target.y-ballPosition.y;vertical=0.24;
+   rule='objective-shot-past-opponent';
+  }else if(beating&&carryPossible){
+   action='carry';dx=attack*8;dy=0;rule='objective-carry-at-opponent';
   }else if((collective||modernLive)&&permits('cross')&&(crossInfo=chooseLiveCrossRecipient(player,ballPosition,actors,attackPolarity,requiredRecipientId))){
    // A genuine wide delivery opportunity takes precedence over the
    // generic ground-pass fallback; use the same existing cross profile.
@@ -708,7 +737,8 @@ export function selectUniformAutonomousContactAction({
     rule=nearestOpponentM<IMMEDIATE_PRESSURE_M?
      'pressured-short-ground-touch':'open-lane-short-ground-touch';
    }else{
-    if(!permits('clearance')||carryGeometryPossible&&liveRanking&&!carryPossible)continue;
+    // A runner trying to beat his opponent never gives the ball away.
+    if(beating||!permits('clearance')||carryGeometryPossible&&liveRanking&&!carryPossible)continue;
     action='clearance';dx=attack*25;
     dy=-ballPosition.y*0.45;vertical=0.32;
     rule=shotRange?'blocked-shot-no-safe-pass':

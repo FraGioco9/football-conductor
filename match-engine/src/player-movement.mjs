@@ -5,6 +5,7 @@ import {selectNativeMovementReceiptKind,resolveNativeCarryReceiptPhase} from './
 import {planNativeFootballMovement,resolveNativeCollectiveKeeperIntent} from './native-team-movement.mjs';
 import {nativeShieldingWaypointWitness,resolveNativeDuelPriorityIntent,resolveNativeDuelChaseIntent,planNativeOpposedCarryMotion,resolveDuelActors,resolveNativeDuelActors,isDuelGettingUp,planShoulderBalanceRecovery,isShoulderCollecting,isSlideCollecting,routeDuelAroundOpponent,planDuelRecoveryApproach,planLooseDuelApproaches,planDuelPostContactAlignment,planDribbleContactRelease,dribbleReleaseApproach,planNativeDefensiveIntervention,isNativeRecoveryLocked} from './isolated-dribble-touches.mjs';
 import {CANONICAL_BEHAVIOR_PROFILE,createNativeFundamentalMask,nativeDefensiveInterventionAllowed,resolveNativeMovementPolicy,nativeKeeperCloseChallengeAllowed} from './native-fundamental-mask.mjs';
+import {nativePlayerObjective} from './player-objectives.mjs';
 import {advanceSlidingTackle,planSlidingTackle,SLIDE_MAX_SPEED_MPS,SLIDE_ACCEL_MPS2,SLIDE_BRAKE_MPS2} from './sliding-tackle.mjs';
 // ME-PLAYER-01/24 — autonomous movement and current handoff-corridor safety.
 // 22 tactical placeholders at fixed 60Hz, using the actual ball XY position.
@@ -1681,6 +1682,7 @@ export function createPlayerMovement(options={},sessionBinding=undefined,evidenc
  if(runningActor)runningLabIntent(options.researchRunningScenario,options.researchRunningSide,0);
  const movementSession=resolveSmallSidedMovementSession(options,INITIAL_PLAYERS,PLAYER_KINEMATIC_LIMITS,sessionBinding);
  const modernBehavior=movementSession?.canonicalBehaviorProfile===CANONICAL_BEHAVIOR_PROFILE;
+ const playerObjectives=movementSession?.playerObjectives??null;
  // SE-04B.22: the mover consumes only the authenticated participant roster and initial staging.
  const smallSided=movementSession?.participantContext??null;
  const soloCarryActorId=movementSession?.soloCarryActorId??null;
@@ -2370,6 +2372,7 @@ export function createPlayerMovement(options={},sessionBinding=undefined,evidenc
    if(motion)openCarryMotion[p.id]=motion;
    else{
     const opposed=planNativeOpposedCarryMotion({player:p,ball,velocity:realBallVelocity,opponent,attackPolarity,contestRestingBall:modernBehavior,
+      evade:nativePlayerObjective(playerObjectives,p.id)==='beat-and-shoot',
       previousPhase:previousNativeCarryPhase(lastSmallSidedMovementDecisions,p.id,tick),previousCycle,
       witnessTick:collectiveControl?.playerId===p.id?collectiveControl.sourceTick:null,
       ...(modernBehavior&&requestedCarry?.stop&&p.id===explicitCarryActorId&&collectiveControl?.kind==='controlled'&&
