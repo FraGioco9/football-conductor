@@ -307,7 +307,7 @@ function stripCompetitionBootstrap(node,id,origin){
       const attr=script.attributes[0],key=attr.name==='data-view-skeleton-first-paint'?attr.name+':'+attr.value:attr.name;
       // DEV-only parser hint is injected after the season value. Strip it;
       // warm public state comes exclusively from the verified World clock.
-      if(key==='data-fc-competition-season-first-paint'&&script.attributes.length===1&&!localSeason&&['http://app.localhost:2000','http://localhost:2000'].includes(origin)&&script.textContent.startsWith('(function(){if(window.fcDebugEnabled!==true||!document.documentElement.dataset.fcDevSeasons)return;')){localSeason++;script.remove();continue;}
+      if(key==='data-fc-competition-season-first-paint'&&script.attributes.length===1&&!localSeason&&(['http://app.localhost:2000','http://localhost:2000'].includes(origin)||/^http:\/\/(?:10\.(?:\d{1,3}\.){2}\d{1,3}|172\.(?:1[6-9]|2\d|3[01])\.\d{1,3}\.\d{1,3}|192\.168\.\d{1,3}\.\d{1,3}):2000$/.test(origin))&&script.textContent.startsWith('(function(){if(window.fcDebugEnabled!==true||!document.documentElement.dataset.fcDevSeasons)return;')){localSeason++;script.remove();continue;}
       if(script.attributes.length!==1||seen.has(key)||!(markers.includes(key)||['data-view-skeleton-first-paint:history','data-view-skeleton-first-paint:stats','data-view-skeleton-first-paint:awards'].includes(key)))throw Error('Unexpected competition bootstrap');
       seen.add(key);
     }

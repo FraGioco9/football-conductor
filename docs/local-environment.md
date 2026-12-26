@@ -136,14 +136,16 @@ Keep these metrics strictly distinct when evaluating efficiency: context size, t
 | Command | Data | Use it for |
 |---|---|---|
 | `node tools/dev.mjs` | **Cloudflare Preview D1 & R2**: the same accounts, world, kits, and photos as Preview | Everyday development (frontend, local Worker, Kit Editor, Photo Review, Match Engine LAB). Writes are visible on Preview |
-| `node tools/dev.mjs --lan <private IPv4>` | Public frontend only (`/api/*` is refused over LAN) | Checking the layout on a phone |
+| `node tools/dev.mjs --lan <private IPv4>` | **Cloudflare Preview D1 & R2** over an explicitly selected owned RFC1918 LAN IP (`http://<IP>:2000`) | Testing full app flows — including `/api/*`, sign-in, authenticated player pages, and Admin pages — from a phone or another device on the same private LAN. Writes are visible on Preview |
 
-The site opens at `http://localhost:2000` and the app at `http://app.localhost:2000`. The Worker listens on `127.0.0.1:8787`.
+The site opens at `http://localhost:2000` and the app at `http://app.localhost:2000`. The Worker always listens on `127.0.0.1:8787` (never directly exposed on LAN).
 
 - Ordinary development needs a Cloudflare login through Wrangler. It uses the shared Preview D1 database `football-conductor-dev` and private EU R2 bucket `fc-player-portraits-dev` (`backend/wrangler.shared-dev.toml`).
 - Do not create local development databases. Automated tests (Vitest/Miniflare, SQLite integrity, migration checks, browser CI) remain strictly on ephemeral isolated databases and never mutate Preview D1 or call CheapestImagen.
 - The launcher never migrates, deploys or copies a database.
-- Sign in separately on localhost and on Preview: cookies are not shared.
+- Sign in separately on localhost, on a LAN IP, and on Preview: cookies are host-only and never shared across hosts.
+- In `--lan` mode, only the explicitly selected RFC1918 interface assigned to this PC is accepted (`PLAYER_LAN_ORIGIN=http://<IP>:2000`, `PLAYER_MODE=local` only), while `/api/dev/operator`, `/api/dev/inbox`, and local DEV tools (`/dev/kit-editor`, `/dev/photo-review`, `/dev/match-engine`) remain loopback-only.
+- LAN pages use plain HTTP, so browsers hide secure-context APIs. `assets/theme.js` supplies `crypto.randomUUID` there for every page; clipboard buttons fall back to their manual-copy message.
 
 ## Troubleshooting
 
@@ -156,7 +158,7 @@ The site opens at `http://localhost:2000` and the app at `http://app.localhost:2
 
 - Nonproduction Workers run with `PLAYER_MODE=preview` and only accept a database marked `dev-preview`. A mismatch stops the request.
 - Production has its own Worker, database and accounts. Nothing here can reach it.
-- Preview uses the cookie `__Host-fc_player`; local development uses `fc_player_local`.
+- Preview uses the cookie `__Host-fc_player`; local development (loopback and `--lan`) uses the host-only cookie `fc_player_local` (`HttpOnly; SameSite=Strict; Path=/`) with strict `Origin` and `X-CSRF-Token` checks.
 
 ## Publishing to Preview
 

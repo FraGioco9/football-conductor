@@ -131,46 +131,88 @@ test('#580 Progression bridge allows only canonical anonymous GETs and strips cr
  }
 });
 
-test('LAN opt-in serves only anonymous world and competition GETs on a verified local interface',async()=>{
- const upstream=createServer((request,res)=>{
-  assert.ok(['/api/world','/api/competitions/int-1/seasons/1','/api/calendar/seasons/1/days/13','/api/clubs/IT-1/history','/api/clubs/IT-1/seasons/1/fixtures','/api/clubs/IT-1/roster/stats','/api/clubs/IT-1/roster/stats?season=2','/api/players?offset=0','/api/matches/1/events','/api/matches/1/context?season=1&competition=IT-1'].includes(request.url));
-  for(const key of ['cookie','origin','x-csrf-token','idempotency-key'])assert.equal(request.headers[key],undefined,'public LAN read must not forward '+key);
-  res.writeHead(200,{'Content-Type':'application/json','Set-Cookie':['private=must-not-leak']});res.end('{"ok":true}');
+test('LAN opt-in forwards public GETs without credentials, allows player and admin APIs with Origin/cookie, and blocks /api/dev/* and non-RFC1918 clients',async()=>{
+ const seen=[];
+ const upstream=createServer(async(request,res)=>{
+  const chunks=[];for await(const chunk of request)chunks.push(chunk);
+  seen.push({url:request.url,method:request.method,host:request.headers.host,origin:request.headers.origin,cookie:request.headers.cookie,csrf:request.headers['x-csrf-token'],body:Buffer.concat(chunks).toString('utf8')});
+  const isProtected=request.url.startsWith('/api/account/')||request.url.startsWith('/api/admin/')||request.url.endsWith('/training');
+  if(!isProtected){
+   for(const key of ['cookie','origin','x-csrf-token','idempotency-key'])assert.equal(request.headers[key],undefined,'public LAN read must not forward '+key);
+   res.writeHead(200,{'Content-Type':'application/json','Set-Cookie':['private=must-not-leak']});res.end('{"ok":true}');
+   return;
+  }
+  res.writeHead(200,{'Content-Type':'application/json','Set-Cookie':['fc_player_local=synthetic; HttpOnly; SameSite=Strict; Path=/']});
+  res.end('{"ok":true}');
  });
  upstream.listen(0,'127.0.0.1');await once(upstream,'listening');
  const target='http://127.0.0.1:'+upstream.address().port;
  const host='192.168.50.10:2000',remote='192.168.50.22',opts={target,lanEnabled:true,lanHosts:['192.168.50.10']};
- // Synthetic requests must implement the HTTP IncomingMessage body iterator:
- // the bridge accepts an empty body for anonymous GETs and refuses credentials.
- const lanRequest=path=>({...req(path,remote,host),headers:{host,cookie:'operator=secret',origin:'http://192.168.50.10:2000','x-csrf-token':'do-not-forward'},
-  async *[Symbol.asyncIterator](){} });
+ const lanRequest=(path,method='GET',extraHeaders={},payload='')=>({
+  ...req(path,remote,host),method,
+  headers:{host,cookie:'fc_player_local=synthetic','x-csrf-token':'lan-csrf',...(method==='POST'?{origin:'http://'+host,'content-type':'application/json'}:{}),...extraHeaders},
+  async *[Symbol.asyncIterator](){if(payload)yield Buffer.from(payload);}
+ });
  try{
   for(const path of ['/api/world','/api/competitions/int-1/seasons/1','/api/calendar/seasons/1/days/13','/api/clubs/IT-1/history','/api/clubs/IT-1/seasons/1/fixtures','/api/clubs/IT-1/roster/stats','/api/clubs/IT-1/roster/stats?season=2','/api/players?offset=0','/api/matches/1/events','/api/matches/1/context?season=1&competition=IT-1']){
-   const res=response();await proxyAdminApi(lanRequest(path),res,opts);
+   const res=response();await proxyAdminApi(lanRequest(path,'GET',{origin:'http://'+host}),res,opts);
    assert.equal(res.status,200,path);assert.equal(JSON.parse(res.body).ok,true);assert.equal(res.headers['set-cookie'],undefined);
   }
-  for(const path of ['/api/admin/world','/api/account/session','/api/dev/inbox']){
-   const res=response();await proxyAdminApi(lanRequest(path),res,opts);assert.equal(res.status,403,path);
+  const loginRes=response();
+  await proxyAdminApi(lanRequest('/api/account/login','POST',{},JSON.stringify({email:'lan@example.invalid',password:'synthetic'})),loginRes,opts);
+  assert.equal(loginRes.status,200);
+  assert.match(loginRes.headers['set-cookie'][0],/^fc_player_local=synthetic; HttpOnly; SameSite=Strict; Path=\/$/);
+  const sessionRes=response();
+  await proxyAdminApi(lanRequest('/api/account/session','GET'),sessionRes,opts);
+  assert.equal(sessionRes.status,200);
+  const adminReadRes=response();
+  await proxyAdminApi(lanRequest('/api/admin/world','GET'),adminReadRes,opts);
+  assert.equal(adminReadRes.status,200);
+  const adminWriteRes=response();
+  await proxyAdminApi(lanRequest('/api/admin/seasons/prepare','POST',{},'{}'),adminWriteRes,opts);
+  assert.equal(adminWriteRes.status,200);
+  const trainingRes=response();
+  await proxyAdminApi(lanRequest('/api/clubs/IT-1/training','GET'),trainingRes,opts);
+  assert.equal(trainingRes.status,200);
+  const protectedCalls=seen.filter(call=>call.url.startsWith('/api/account/')||call.url.startsWith('/api/admin/')||call.url.endsWith('/training'));
+  assert.equal(protectedCalls.length,5);
+  assert.ok(protectedCalls.every(call=>call.host===host&&call.cookie==='fc_player_local=synthetic'));
+  assert.equal(protectedCalls[0].origin,'http://'+host);
+  assert.equal(protectedCalls[3].csrf,'lan-csrf');
+  for(const path of ['/api/dev/inbox','/api/dev/operator','/api/dev/match-players','/api/dev/club-kits','/api/dev/player-photo']){
+   const res=response();await proxyAdminApi(lanRequest(path,'GET'),res,opts);assert.equal(res.status,403,path);
   }
   for(const [reason,request,options] of [
    ['LAN disabled',lanRequest('/api/world'),{...opts,lanEnabled:false}],
+   ['LAN disabled on login',lanRequest('/api/account/login','POST',{},'{}'),{...opts,lanEnabled:false}],
    ['unknown Host', {...lanRequest('/api/world'),headers:{host:'192.168.50.99:2000'}},opts],
+   ['leading zero Host', {...lanRequest('/api/account/session'),headers:{host:'192.168.050.10:2000'}},opts],
    ['external client',req('/api/world','8.8.8.8',host),opts],
+   ['external client on login',req('/api/account/login','8.8.8.8',host),opts],
    ['wrong port',req('/api/world',remote,'192.168.50.10:2001'),opts],
+   ['LAN POST missing Origin',{...lanRequest('/api/account/login','POST',{},'{}'),headers:{host,'content-type':'application/json'}},opts],
+   ['LAN POST cross-origin',lanRequest('/api/account/login','POST',{origin:'http://app.localhost:2000'},'{}'),opts],
+   ['LAN admin POST cross-origin',lanRequest('/api/admin/seasons/prepare','POST',{origin:'https://evil.invalid'},'{}'),opts],
+   ['LAN GET forged Origin',lanRequest('/api/account/session','GET',{origin:'https://evil.invalid'}),opts],
+   ['shared Preview pool refuses LAN login',lanRequest('/api/account/login','POST',{},'{}'),{...opts,target:'https://app.preview.footballconductor.com',pool:'dev-preview'}],
    ['context malformed',lanRequest('/api/matches/1/context?season=0&competition=IT-1'),opts],
-   ['events POST denied',{...lanRequest('/api/matches/1/events'),method:'POST'},opts],
-   ['POST denied', {...lanRequest('/api/world'),method:'POST'},opts],
    ['unsafe query',lanRequest('/api/competitions/int-1/seasons/1?admin=1'),opts],
-    ['ghost overview rejected',lanRequest('/api/clubs/IT-1/seasons/1/overview'),opts],
-    ['club query rejected',lanRequest('/api/clubs/IT-1/seasons/1/overview?admin=1'),opts],
-    ['history query rejected',lanRequest('/api/clubs/IT-1/history?admin=1'),opts],
-    ['fixtures query rejected',lanRequest('/api/clubs/IT-1/seasons/1/fixtures?admin=1'),opts],
-    ['fixtures POST rejected',{...lanRequest('/api/clubs/IT-1/seasons/1/fixtures'),method:'POST'},opts],
-    ['players query rejected',lanRequest('/api/players?offset=0&admin=1'),opts],
-    ['history POST rejected',{...lanRequest('/api/clubs/IT-1/history'),method:'POST'},opts]
+   ['club query rejected',lanRequest('/api/clubs/IT-1/seasons/1/overview?admin=1'),opts],
+   ['history query rejected',lanRequest('/api/clubs/IT-1/history?admin=1'),opts],
+   ['fixtures query rejected',lanRequest('/api/clubs/IT-1/seasons/1/fixtures?admin=1'),opts],
+   ['players query rejected',lanRequest('/api/players?offset=0&admin=1'),opts]
   ]){
    const res=response();await proxyAdminApi(request,res,options);assert.equal(res.status,403,reason);
   }
+  for(const [reason,request] of [
+   ['events POST denied',lanRequest('/api/matches/1/events','POST')],
+   ['world POST denied',lanRequest('/api/world','POST')],
+   ['fixtures POST rejected',lanRequest('/api/clubs/IT-1/seasons/1/fixtures','POST')],
+   ['history POST rejected',lanRequest('/api/clubs/IT-1/history','POST')]
+  ]){
+   const res=response();await proxyAdminApi(request,res,opts);assert.equal(res.status,405,reason);
+  }
+  const ghost=response();await proxyAdminApi(lanRequest('/api/clubs/IT-1/seasons/1/overview'),ghost,opts);assert.equal(ghost.status,404);
  }finally{upstream.closeAllConnections();await new Promise(r=>upstream.close(r))}
 });
 
@@ -262,9 +304,14 @@ test('Admin Players preview/commit/list bridge preserves authorization and accep
   assert.deepEqual(JSON.parse(observed[0].body),{options:{count:100}});
   assert.equal((await send('/api/admin/players/preview?unsafe=1','POST',{})).status,403);
   assert.equal((await send('/api/admin/players/unknown')).status,404);
-  const blocked=response();await proxyAdminApi({...req('/api/admin/players','192.168.1.30','192.168.1.10:2000'),method:'GET'},blocked,
-   {target:'http://127.0.0.1:'+upstream.address().port,lanEnabled:true,lanHosts:['192.168.1.10']});
-  assert.equal(blocked.status,403,'Player records must never be public over LAN');
+  for(const [r,o] of [
+   [req('/api/admin/players','192.168.1.30','192.168.1.99:2000'),{target:'http://127.0.0.1:'+upstream.address().port,lanEnabled:true,lanHosts:['192.168.1.10']}],
+   [req('/api/admin/players','192.168.1.30','192.168.1.10:2000'),{target:'http://127.0.0.1:'+upstream.address().port,lanEnabled:false,lanHosts:['192.168.1.10']}],
+   [req('/api/admin/players','8.8.8.8','192.168.1.10:2000'),{target:'http://127.0.0.1:'+upstream.address().port,lanEnabled:true,lanHosts:['192.168.1.10']}]
+  ]){
+   const blocked=response();await proxyAdminApi(r,blocked,o);
+   assert.equal(blocked.status,403,'Unopted or external LAN access to Admin Players must be denied');
+  }
  }finally{
   bridge.closeAllConnections();upstream.closeAllConnections();
   await Promise.all([new Promise(r=>bridge.close(r)),new Promise(r=>upstream.close(r))]);
@@ -623,7 +670,8 @@ test('Admin Matches proxy forwards bounded GET filters only on loopback',async()
    const res=response();await proxyAdminApi(req(path),res,{target});assert.equal(res.status,403,path);
   }
   const post=response();await proxyAdminApi({...req('/api/admin/matches'),method:'POST'},post,{target});assert.equal(post.status,405);
-  const lan=response();await proxyAdminApi(req('/api/admin/matches','192.168.1.30','192.168.1.10:2000'),lan,{target,lanEnabled:true,lanHosts:['192.168.1.10']});assert.equal(lan.status,403);
+  const lanOk=response();await proxyAdminApi({...req('/api/admin/matches','192.168.1.30','192.168.1.10:2000'),headers:{host:'192.168.1.10:2000',cookie:'fc_player_local=synthetic'},async *[Symbol.asyncIterator](){}},lanOk,{target,lanEnabled:true,lanHosts:['192.168.1.10']});assert.equal(lanOk.status,200);
+  const lanDenied=response();await proxyAdminApi(req('/api/admin/matches','192.168.1.30','192.168.1.99:2000'),lanDenied,{target,lanEnabled:true,lanHosts:['192.168.1.10']});assert.equal(lanDenied.status,403);
  }finally{upstream.close();await once(upstream,'close')}
 });
 
@@ -672,7 +720,8 @@ test('economy period and filter query envelopes stay protected and bounded',asyn
   for(const path of ['/api/admin/economy/summary?denomination=cc2','/api/admin/economy/summary?view=periods&season=1&denomination=cc2','/api/admin/economy/clubs?denomination=cc2','/api/admin/economy/ledger?denomination=cc2','/api/admin/economy/reconciliation?denomination=cc2','/api/admin/economy/summary?view=periods','/api/admin/economy/clubs?country=IT&country=BR','/api/admin/economy/ledger?actorId=secret','/api/admin/economy/ledger?day=57','/api/admin/economy/ledger?purpose=%50AYROLL_AI','/api/admin/economy/summary?denomination=cc2&season=1','/api/admin/economy/summary?season=1000000001','/api/admin/economy/ledger?season=1000000001','/api/admin/economy/clubs?club=IT-41','/api/admin/economy/clubs?club=BR-99']){
    const res=response();await proxyAdminApi(req(path),res,{target});assert.equal(res.status,403,path);
   }
-  const lan=response();await proxyAdminApi(req(valid[0],'192.168.1.30','192.168.1.10:2000'),lan,{target,lanEnabled:true,lanHosts:['192.168.1.10']});assert.equal(lan.status,403);
+  const lanOk=response();await proxyAdminApi({...req(valid[0],'192.168.1.30','192.168.1.10:2000'),async *[Symbol.asyncIterator](){}},lanOk,{target,lanEnabled:true,lanHosts:['192.168.1.10']});assert.equal(lanOk.status,200);
+  const lanDenied=response();await proxyAdminApi(req(valid[0],'192.168.1.30','192.168.1.99:2000'),lanDenied,{target,lanEnabled:true,lanHosts:['192.168.1.10']});assert.equal(lanDenied.status,403);
  }finally{upstream.closeAllConnections();await new Promise(r=>upstream.close(r))}
 });
 
