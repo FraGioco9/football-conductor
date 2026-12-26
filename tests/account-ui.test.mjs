@@ -10,6 +10,8 @@ test('account entry uses app host and carries only supported language and one-ti
  assert.throws(()=>accountTarget('https://example.com/api/admin','it'));
  assert.equal(new URL(accountTarget('https://example.com/account/recover/?token='+'a'.repeat(64),'es')).searchParams.get('token'),'a'.repeat(64));
  assert.equal(new URL(accountTarget('http://app.localhost:2000/account/','xx')).searchParams.get('lang'),null);
+ assert.equal(accountTarget('http://192.168.1.90:2000/account/login/?next=%2Fdashboard','it'),'http://192.168.1.90:2000/account/login?lang=it');
+ assert.equal(accountTarget('http://10.0.0.15:2000/account/','en'),'http://10.0.0.15:2000/account');
 });
 test('language selection prioritizes explicit trusted handoff then saved language with English fallback',()=>{
  assert.equal(resolveLanguage('it','de'),'it');

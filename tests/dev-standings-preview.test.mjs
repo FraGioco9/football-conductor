@@ -8,7 +8,7 @@ import { readFileSync, mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createHash } from "node:crypto";
-import { request } from "node:http";
+import { createServer, request } from "node:http";
 import { once } from "node:events";
 import { runInNewContext } from "node:vm";
 const runWithModel=(source,context={})=>{context.debugEnabled??=()=>true;context.sharedPath??=false;return runInNewContext(source,Object.assign(context,{competitionModel,DEBUG_MAX_MATCHDAY:33,DEBUG_CONTROL_LIMITS}))};
@@ -692,8 +692,49 @@ test("DEV-LAN: LAN access is opt-in and limited to private IPv4 clients and host
  assert.ok(serverSource.includes('const HOST = LAN_ENABLED ? "0.0.0.0" : LOOPBACK'));
  assert.ok(serverSource.includes("function isPrivateIPv4(value)"));
  assert.ok(serverSource.includes("if (!isLoopback(remote) && !(!subdomains && LAN_ENABLED && isPrivateIPv4(remote)))"));
- assert.ok(serverSource.includes("if (!allowedHost(req.headers.host, subdomains))"));
+ assert.ok(serverSource.includes("if (!allowedHost(req.headers.host, subdomains, lanHost))"));
  assert.ok(serverSource.includes('"LAN opt-in"'));
+});
+
+test("DEV-LAN-PIN: pinned lanHost accepts only the selected RFC1918 host and proxies LAN login to loopback Worker",async()=>{
+ const previousLan=process.env.FC_DEV_LAN,previousTarget=process.env.FC_ADMIN_API_TARGET,previousPool=process.env.FC_ADMIN_API_POOL;
+ const seen=[];
+ const upstream=createServer(async(req,res)=>{
+  let body='';for await(const chunk of req)body+=chunk;
+  seen.push({url:req.url,method:req.method,host:req.headers.host,origin:req.headers.origin,body});
+  res.writeHead(200,{'Content-Type':'application/json','Set-Cookie':['fc_player_local=synthetic; HttpOnly; SameSite=Strict; Path=/']});
+  res.end('{"authenticated":true}');
+ });
+ upstream.listen(0,'127.0.0.1');await once(upstream,'listening');
+ let server;
+ try{
+  process.env.FC_DEV_LAN='1';
+  process.env.FC_ADMIN_API_TARGET='http://127.0.0.1:'+upstream.address().port;
+  process.env.FC_ADMIN_API_POOL='';
+  const {createPreviewServer:lanFactory}=await import('../tools/dev-standings-preview.mjs?lan-pin-test');
+  server=lanFactory({subdomains:false,lanHost:'192.168.1.90',readInitialWorld:async()=>null});
+  server.listen(0,'127.0.0.1');await once(server,'listening');
+  const send=(path,host,method='GET',extraHeaders={},body='')=>new Promise((resolve,reject)=>{
+   const r=request({hostname:'127.0.0.1',port:server.address().port,path,method,headers:{host,...extraHeaders}},res=>{
+    let data='';res.on('data',c=>data+=c);res.on('end',()=>resolve({status:res.statusCode,headers:res.headers,body:data}));
+   });r.on('error',reject);if(body)r.end(body);else r.end();
+  });
+  assert.equal((await send('/account/login','192.168.1.90:2000')).status,200);
+  assert.equal((await send('/account/login','192.168.1.91:2000')).status,403);
+  assert.equal((await send('/account/login','8.8.8.8:2000')).status,403);
+  assert.equal((await send('/dev/kit-editor','192.168.1.90:2000')).status,404);
+  const login=await send('/api/account/login','192.168.1.90:2000','POST',{origin:'http://192.168.1.90:2000','content-type':'application/json'},'{"email":"lan@example.invalid","password":"pw"}');
+  assert.equal(login.status,200);
+  assert.match(login.headers['set-cookie'][0],/^fc_player_local=synthetic; HttpOnly; SameSite=Strict; Path=\/$/);
+  assert.equal((await send('/api/dev/inbox','192.168.1.90:2000')).status,403);
+  assert.deepEqual(seen,[{url:'/api/account/login',method:'POST',host:'192.168.1.90:2000',origin:'http://192.168.1.90:2000',body:'{"email":"lan@example.invalid","password":"pw"}'}]);
+ }finally{
+  if(server){server.closeAllConnections();await new Promise(r=>server.close(r));}
+  upstream.closeAllConnections();await new Promise(r=>upstream.close(r));
+  if(previousLan===undefined)delete process.env.FC_DEV_LAN;else process.env.FC_DEV_LAN=previousLan;
+  if(previousTarget===undefined)delete process.env.FC_ADMIN_API_TARGET;else process.env.FC_ADMIN_API_TARGET=previousTarget;
+  if(previousPool===undefined)delete process.env.FC_ADMIN_API_POOL;else process.env.FC_ADMIN_API_POOL=previousPool;
+ }
 });
 
 test("DEV-NAV-LAN: preview fixtures are available without login only in explicitly enabled local DEV",async()=>{
