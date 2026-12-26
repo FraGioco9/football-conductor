@@ -302,6 +302,7 @@ jobs:
         run: |
           npm install -g npm@11.6.2 --no-audit --no-fund
           npm --prefix backend ci --prefer-offline --no-audit --no-fund
+          npm --prefix match-engine ci --prefer-offline --no-audit --no-fund
       - name: Verify DEV operator runtime and PowerShell regressions before full rehearsal
         run: |
           npm --prefix backend test -- tests/worker-runtime.test.ts -t '#791 shared DEV Worker'

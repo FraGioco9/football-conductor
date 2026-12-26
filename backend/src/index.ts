@@ -3,10 +3,11 @@ import {readSportingCoefficients} from './coefficient-read.ts';
 import {projectCcPlayers,projectCcDetail,projectCcRosterContracts,CC_DETAIL_HEADERS} from './cc-read-projection.mjs';
 import {readMatchDirectory} from './public-match-directory.ts';
 import {readPublicMatchContextV1} from './public-match-context.ts';
-import {httpJson,routeMethod} from './http-contract.ts';
+import {httpJson,httpError,routeMethod,readSessionCookie} from './http-contract.ts';
 import {assertEnvironmentPool,resolveAccountConfiguration} from './environment-pool.ts';
 import {handleAdmin,type AdminEnv} from './http-admin.ts';
 import {handlePlayer,type PlayerEnv} from './http-player.ts';
+import {authorizeUnifiedAdmin} from './unified-admin-authorization.ts';
 import {trainingRoute} from './api-route-inventory.mjs';
 import {cloudflareEmailDeliveries,type CloudflareDeliveryEnv} from './cloudflare-email-delivery.ts';
 import {localInboxDeliveries,handleLocalInbox,type LocalInboxEnv} from './local-dev-inbox.ts';
@@ -58,7 +59,8 @@ export default {
       }catch{return json(503,{error:{code:'environment_unavailable'}})}
     }
     if(url.pathname==='/api/dev/match-players'){
-      const denied=routeMethod(request,'GET','public',false);if(denied)return denied;
+      const previewMode=env.PLAYER_MODE==='preview';
+      const denied=routeMethod(request,'GET',previewMode?'account':'public',false);if(denied)return denied;
       if(url.search)return json(422,{error:{code:'invalid_public_request'}});
       try{
         if(!['local','preview'].includes(env.PLAYER_MODE??''))throw new ApiError(503,'environment_unavailable');
@@ -67,8 +69,15 @@ export default {
         const simulation=request.headers.get('X-FC-DEV-Simulation-Roster');
         if(simulation!==null&&(simulation!=='1'||env.PLAYER_MODE!=='local'||c.origin!=='http://app.localhost:2000'||request.headers.has('Origin')))
           return json(403,{error:{code:'forbidden'}});
-        return json(200,await readDevMatchPlayerSlots(requireDatabase(env.DB),simulation==='1'));
+        const db=requireDatabase(env.DB);
+        if(previewMode){
+          await authorizeUnifiedAdmin(db,readSessionCookie(request,c.cookie),Math.floor(Date.now()/1000),'admin.world.read');
+          return httpJson('account',200,await readDevMatchPlayerSlots(db,false),{Vary:'Cookie'});
+        }
+        return json(200,await readDevMatchPlayerSlots(db,simulation==='1'));
       }catch(error){
+        if(previewMode&&error instanceof ApiError&&(error.status===401||error.status===403))
+          return httpError('account',error,'roster_unavailable');
         if(error instanceof ApiError&&error.code==='stale_world')return json(409,{error:{code:'stale_world'}});
         return json(503,{error:{code:'roster_unavailable'}});
       }

@@ -71,15 +71,15 @@ export function addDevelopmentToAppHtml(html, includeMatchEngine = true) {
   return html.slice(0, range.start) + insertOnlyDevelopment(aside, includeMatchEngine) + html.slice(range.end);
 }
 
-export function renderMatchEngineLab(html, canonicalAppPage) {
+export function renderMatchEngineLab(html, canonicalAppPage, siteOrigin = 'http://localhost:2000') {
   if (html.split(PLACEHOLDER).length !== 2) throw new Error('Match Engine sidebar placeholder missing');
   let aside = insertOnlyDevelopment(sidebarFromAppPage(canonicalAppPage));
   if (!BOOTSTRAP_TAG.test(aside)) throw new Error('Canonical navigation bootstrap missing');
   aside = aside.replace(BOOTSTRAP_TAG, LAB_BOOTSTRAP);
-  // Preserve the same navigation destination as normal local app responses:
-  // canonical DEV rewrites its brand/Guide links to the separate site origin.
-  aside = aside.replace('class="app-brand" href="/"','class="app-brand" href="http://localhost:2000/"');
-  aside = aside.replace('class="fc-shell-link" href="/guide"','class="fc-shell-link" href="http://localhost:2000/guide"');
+  // Preserve the same navigation destination as normal app responses:
+  // brand/Guide links point to the separate public site origin.
+  aside = aside.replace('class="app-brand" href="/"',`class="app-brand" href="${siteOrigin}/"`);
+  aside = aside.replace('class="fc-shell-link" href="/guide"',`class="fc-shell-link" href="${siteOrigin}/guide"`);
   // The canonical page marks Dashboard active at first paint. Only the lab is active here.
   aside = aside.replace(/(<a class="fc-shell-link) is-active(" id="app-nav-dashboard")/, '$1$2');
   aside = aside.replace(/(id="app-nav-dashboard"[^>]*?) aria-current="page"/, '$1');

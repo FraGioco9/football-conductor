@@ -124,6 +124,7 @@ jobs:
         run: |
           npm install -g npm@11.6.2 --no-audit --no-fund
           npm --prefix backend ci --no-audit --no-fund
+          npm --prefix match-engine ci --no-audit --no-fund
       - name: Compile and verify fixed nonproduction package (no Cloudflare credentials)
         env:
           EXPECTED_SHA: ${{ inputs.expected_sha }}
@@ -234,10 +235,15 @@ jobs:
           photo="$(curl --silent --show-error --max-time 25 --max-redirs 0 --output /dev/null --write-out '%{http_code} %{content_type}' "$PREVIEW_ORIGIN/assets/players/portraits/2267.webp")"
           [[ "$photo" == "200 image/webp" ]] || { echo "Archived player photo unavailable: $photo"; exit 1; }
           echo "PASS archived player photo"
-          for path in /api/account/session /api/account/permissions; do
+          for path in /api/account/session /api/account/permissions /api/dev/match-players /api/dev/club-kits /api/dev/player-photo; do
             status="$(curl --silent --show-error --max-time 25 --max-redirs 0 --output "$RUNNER_TEMP/fc-response.json" --write-out '%{http_code}' "$PREVIEW_ORIGIN$path")"
             [[ "$status" == 401 ]] || { echo "Expected native auth 401 (no cookie): $path, got $status"; exit 1; }
             echo "PASS $path (unauthenticated)"
+          done
+          for path in /dev/match-engine /dev/kit-editor /dev/photo-review /__fc_dev__/debug-settings.mjs /__preview_admin_internal__/dev/match-engine/index.html; do
+            status="$(curl --silent --show-error --max-time 25 --max-redirs 0 --output /dev/null --write-out '%{http_code}' "$PREVIEW_ORIGIN$path")"
+            [[ "$status" == 404 ]] || { echo "Unauthenticated Preview DEV tool must return 404: $path, got $status"; exit 1; }
+            echo "PASS $path (unauthenticated 404)"
           done
           if [[ "$PREVIEW_ORIGIN" == "https://app.preview.footballconductor.com" ]]; then
             SITE_ORIGIN=https://preview.footballconductor.com
