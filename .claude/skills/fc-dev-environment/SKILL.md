@@ -7,7 +7,7 @@ description: Check, set up, and troubleshoot the reproducible Football Conductor
 
 ## When to use
 - Checking Node.js version, dependencies, or Playwright/Chromium status on a fresh checkout or new machine.
-- Running idempotent environment setup with `tools/dev-env.mjs` for the right profile (`auto`, `site`, `backend`, `engine`, `full`).
+- Running idempotent environment setup with `tools/dev-env.mjs` for the right profile (`auto`, `docs`, `backend`, `engine`, `browser`, `full`).
 - Starting the isolated local Worker/D1 server or diagnosing local setup issues on Windows 11/PowerShell, Linux, or cloud sandboxes.
 
 ## When NOT to use
@@ -21,7 +21,7 @@ description: Check, set up, and troubleshoot the reproducible Football Conductor
 - Local dev server launcher: `tools/dev.mjs`
 
 ## Procedure
-1. **Check before installing:** always run `node tools/dev-env.mjs check` first (read-only) to inspect Node.js 22, installed packages, caches, and Chromium availability. Do not reinstall already-valid dependencies.
+1. **Check before installing:** always run `node tools/dev-env.mjs check` first (read-only) to inspect Node.js 22, installed packages, caches, and Chromium availability. Starting a new conversation never requires reinstalling an already-valid environment.
 2. **Run idempotent setup for the needed profile:**
    - Default for current changes: `node tools/dev-env.mjs setup --profile auto`
    - Full environment (when working across backend, match-engine, and browser): `node tools/dev-env.mjs setup --profile full`

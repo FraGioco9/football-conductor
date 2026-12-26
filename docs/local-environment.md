@@ -50,6 +50,57 @@ node tools/dev-env.mjs setup --profile full
 - **Linux `backend/node_modules/.bin` + publication tests:** on Linux, `npm --prefix backend ci` creates symlinks in `backend/node_modules/.bin/` (needed by `wrangler`, `tsc`, and `vitest`). Running `tests/publication-gate.test.mjs` or `match-engine/tests/lab-route.test.mjs` in the same checkout on Linux will fail on those symlinks; CI avoids this by running `site`, `engine`, and `backend` in separate clean jobs.
 - **Cloud network allowlists:** both Claude Code Cloud (`Limited`) and Codex Cloud (`Package managers`) block `cdn.playwright.dev` by default; allow `cdn.playwright.dev` for `--profile full` / `--profile browser`, or run `--profile backend` and `--profile engine` instead.
 
+## AI context, sessions, models, and caching
+
+Shared rules for dynamic context depth (`LIGHT` / `STANDARD` / `DEEP`), progressive repository search, and contextual noise exclusions live in [AGENTS.md](../AGENTS.md). This section documents platform-specific session hygiene, model profiles, native caching, and usage metrics for OpenAI Codex, Claude Code, and Google Antigravity.
+
+### Conversation lifecycle and environment reuse
+
+- **Stay in the same conversation** when continuing the same issue or PR, fixing regressions within the same scope, completing an active verification, or while prior context remains relevant.
+- **Start a new conversation** when beginning an independent issue or new phase, when prior context is mostly irrelevant or polluted by failed attempts, or when recovering authoritative state from GitHub is cleaner.
+- **New conversation != new environment:** starting a fresh chat does not require reinstalling `backend/`, `match-engine/`, or Playwright dependencies if `node tools/dev-env.mjs check` already passes.
+- **Compact or use side chats** when the same task grows long: `/compact` (all three platforms), `/clear` and `/rewind` (Claude Code), `/new` and `/side` (Codex), `/btw` (Antigravity).
+
+### Safe compaction checklist
+
+Before compacting or switching sessions, preserve: active issue and PR, goal, acceptance criteria, explicit owner authorizations, forbidden operations (hard stops), approved decisions, active branch and HEAD SHA, uncommitted edits, touched files, tests executed, exact-head CI evidence, open issues, and the next concrete action. Condense verbose tool logs, superseded attempts, temporary reasoning, stale reads, and overridden details.
+
+After compaction, re-verify live repository state (`git status`, `git rev-parse HEAD`), applicable authorizations, and critical evidence — never treat an AI-generated summary as authoritative on its own, and do not create permanent checkpoint files (structured cross-agent handoff is deferred to `AI-HARNESS-05`).
+
+### Model and reasoning effort profiles
+
+Practical starting guidelines (not empirical benchmarks). Different models and reasoning levels do not consume subscription quota equally; agents never switch models automatically or modify personal account settings.
+
+| Task type | OpenAI Codex | Claude Code | Google Antigravity |
+|---|---|---|---|
+| Documentation | `GPT-6.1 Terra` or `GPT-6.2 Sol` (`Light`/`Medium`) | `haiku` or `sonnet` (low/medium effort) | `Gemini Helium` (`Low`/`Medium`) |
+| Small fixes | `GPT-6.2 Sol` (`Light`/`Medium`) | `sonnet` (or `haiku` for trivial copy) | `Gemini Helium` (`Medium`) |
+| Ordinary backend | `GPT-6.2 Sol` (`Medium`) | `sonnet` (medium effort) | `Gemini Neon` (`Medium`) |
+| Complex backend | `GPT-6.3 Astra` (`High`) | `opus` (high effort) | `Gemini Neon` (`High`) |
+| Database & integrity | `GPT-6.3 Astra` (`High`) | `opus` (high effort) | `Gemini Neon` (`High`) |
+| Economy V2 | `GPT-6.3 Astra` (`High`/`Extra High`) | `opus` (high effort) | `Gemini Neon` (`High`/`Extra`) |
+| Match Engine | `GPT-6.3 Astra` (`High`/`Extra High`) | `opus` (high effort) | `Gemini Neon` (`High`/`Extra`) |
+| CI diagnosis | `GPT-6.2 Sol` (`Medium`; `High` if cross-lane) | `sonnet` (`opus` for complex failures) | `Gemini Helium` (`High`) or `Gemini Neon` (`Medium`) |
+| Frontend & QA | `GPT-6.2 Sol` (`Medium`) | `sonnet` (medium effort) | `Gemini Helium` (`High`) or `Gemini Neon` (`Medium`) |
+
+- **Codex:** use `Medium` by default for routine work, `High` for complex tasks, and `Extra High` only when justified; `Max`/`Ultra` are optional and never required.
+- **Claude Code:** use `sonnet` for ordinary tasks and `opus` for complex/high-risk tasks; avoid `fable` unless explicitly requested (may draw on usage credits rather than included plan limits).
+- **Antigravity:** use `Gemini Helium` for simple/focused tasks and `Gemini Neon` for ordinary/complex work with proportional thinking effort (`Low`/`Medium`/`High`/`Extra`). `Orchestrator` and subagents are optional and not required (advanced Antigravity integrations are deferred to `AI-HARNESS-08`).
+
+### Native prompt caching and MCP
+
+All three platforms work best with a stable `AGENTS.md` prefix, progressive `.agents/skills/` (`.claude/skills/`) loading, and on-demand MCP tool loading:
+
+- **Claude Code:** caches the prefix across System Prompt → Project Context (`CLAUDE.md`/`@AGENTS.md`) → Conversation. MCP tool definitions are deferred by default via Tool Search. Switching models mid-session (including `opusplan` toggles) invalidates the cache; inspect hits with `/usage`.
+- **OpenAI Codex:** automatically caches unchanged prompt prefixes across turns and discovers skills progressively; check context and limits with `/status` and keep prefix instructions stable.
+- **Google Antigravity:** injects only skill names/descriptions at startup (loading full `SKILL.md` on demand) and lazy-loads MCP tool schemas.
+
+Do not assume cached tokens map 1:1 to subscription quota savings. Never add custom prompt caches, API proxies, vector databases, external RAG, indexing services, extra MCP servers, or paid infrastructure, and never modify personal MCP/plugin settings automatically.
+
+### Usage and quota metrics
+
+Keep these metrics strictly distinct when evaluating efficiency: context size, tokens processed (when exposed), cached tokens (when exposed), reasoning effort, tool call count, retry count, wall-clock execution time, and actual subscription quota consumption (when measurable). Never fabricate savings percentages, never call paid APIs just to collect metrics, and never enable paid overages or automatic credit spending.
+
 ## Which command to use
 
 | Command | Data | Use it for |

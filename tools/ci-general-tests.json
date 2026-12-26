@@ -105,6 +105,7 @@
     "tests/competition-source-layout.test.mjs",
     "tests/competition-stats-provider.test.mjs",
     "tests/competition-stats-view.test.mjs",
+    "tests/context-optimization.test.mjs",
     "tests/dev-admin-api-proxy.test.mjs",
     "tests/dev-env-01-smoke.test.mjs",
     "tests/dev-env.test.mjs",

@@ -32,7 +32,7 @@ description: Design, review, and test SQLite/D1 schema changes, migrations, cons
 
 ## Verification & commands
 ```bash
-python3 -m unittest discover -s backend/tests -p 'test_*migration.py' -v
+python3 -B -m unittest discover -s backend/tests -p 'test_*migration.py'   # add -v only on failure
 npm --prefix backend run typecheck
 npm --prefix backend run test:contracts
 node tools/ci-general.mjs runtime
