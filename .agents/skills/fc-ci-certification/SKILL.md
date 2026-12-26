@@ -33,6 +33,7 @@ description: Diagnose failing GitHub Actions CI, select local verification suite
    - Generated pages consistency: `node tools/generate-app-pages.mjs --check`
    - Single test file (compact): `node --test --test-reporter=dot <test-file>` or `node tools/compact-check.mjs -- <cmd>`
    - Full lanes before finalizing: `node tools/ci-general.mjs site`, `npm --prefix backend run typecheck && npm --prefix backend run test:contracts`, `node tools/ci-general.mjs runtime`, `node tools/ci-general.mjs engine`
+   - **Linux checkout caveat:** when `backend/node_modules` is installed on Linux, `backend/node_modules/.bin` npm symlinks cause `tests/publication-gate.test.mjs` and `match-engine/tests/lab-route.test.mjs` to fail in the same checkout (CI runs `site`, `engine`, and `backend` in separate clean jobs; see `docs/local-environment.md`). Do not spend turns debugging that expected Linux checkout limitation locally.
 3. **Register new or removed tests:** every test file in `tests/` or `backend/tests/` must be registered in `tools/ci-test-ownership.json` and `tools/ci-general-tests.json` (or `tools/ci-general-scope.json`). Always verify with `node tools/ci-discovery.mjs --summary`.
 4. **Follow IMPACT → FULL → REUSE flow (details in `AGENTS.md` and `docs/ci/README.md`):**
    - Develop in Draft (`IMPACT`); request `FULL` (`gh workflow run ci-general.yml --ref <branch> -f mode=FULL -f pr_number=<N>`) when the candidate is final and Draft did not run all lanes.

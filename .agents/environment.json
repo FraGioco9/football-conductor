@@ -1,3 +1,3 @@
 {
-  "install": "node tools/dev-env.mjs setup --profile full"
+  "install": "node tools/dev-env.mjs setup --profile auto"
 }
