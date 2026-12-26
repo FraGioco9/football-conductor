@@ -28,22 +28,23 @@ description: Develop and maintain Cloudflare Worker HTTP handlers, Player and Ad
    - Keep existing public API shapes, persistent IDs, and error conventions intact unless a change is explicitly approved.
    - Enforce Player, Club role, and Admin permissions explicitly; never expose private fields (such as player aptitude, generation seed, or retirement age) outside `backend/src/footballer-public-projection.ts`.
    - Keep DEV-only routes (such as `/dev/match-engine`) blocked on non-local hosts.
-3. **Sync the route inventory:** whenever routes are added, renamed, or removed, update `backend/src/api-route-inventory.mjs` so contract checks stay aligned.
+3. **Sync the route inventory:** whenever routes are added, renamed, or removed, update `backend/src/api-route-inventory.mjs` and verify bidirectional handler alignment (`node tools/backend-check.mjs --suite routes`).
 4. **Use isolated local runtime only:** start local servers only with `node tools/dev.mjs --local` (never connect to shared remote DEV D1/R2 without explicit owner authorization).
-5. **Add or update tests:** add focused contract or runtime tests in `backend/tests/` and register any new test file in `tools/ci-test-ownership.json` and `tools/ci-general-tests.json` (see `fc-ci-certification`).
+5. **Add or update tests:** add focused contract or runtime tests in `backend/tests/` and register any new test file in `tools/ci-test-ownership.json` and `tools/ci-general-tests.json` (see `fc-ci-certification`). Follow the self-correction loop and 3-identical-failure limit in `fc-github-workflow`.
 
 ## Verification & commands
 ```bash
-npm --prefix backend run typecheck
-node backend/tools/run-contracts.mjs general-backend   # fast contracts while iterating
-npm --prefix backend run test:contracts                # full contracts before finalizing
-node tools/ci-general.mjs runtime
+node tools/backend-check.mjs --plan             # read-only impact & test selection plan
+node tools/backend-check.mjs --quick            # fast iteration (typecheck, routes, targeted contracts)
+node tools/backend-check.mjs --affected         # default: targeted contracts, runtimes & integrity
+node tools/backend-check.mjs --suite routes     # static handler <-> api-route-inventory.mjs check
+node tools/backend-check.mjs --full             # LOCAL FULL (does NOT replace GitHub FULL)
 node tools/ci-discovery.mjs --summary
 ```
 
 ## Done criteria
-- Typecheck, backend contracts, import-graph, and isolated Worker runtime tests pass.
-- `backend/src/api-route-inventory.mjs` matches all Worker handlers.
+- Typecheck, backend contracts, static route alignment, import-graph, and isolated Worker runtime tests pass.
+- `backend/src/api-route-inventory.mjs` matches all Worker handlers (`index.ts`, `http-player.ts`, `http-admin.ts`).
 - No secrets, tokens, CSRF values, or admin privileges leaked in logs, responses, or code.
 
 ## Authorization boundaries

@@ -29,12 +29,12 @@ description: Work on footballer identity, names, nationalities, birthplaces, phy
    - Never expose private fields (development aptitude, generation seed, retirement age) in public projections.
 2. **Keep generation, training, and progression distinct:** do not conflate initial generation rules with seasonal training/XP progression or economic contract rules.
 3. **Preserve persistent identities:** never alter existing player IDs, portrait links, or club contract references during audits or code updates.
-4. **Validate with deterministic seeds and audits:** run the existing generation audit scripts and backend contract tests to verify distributions, positional compatibility, and extremes. Avoid reading multi-MB dataset files (`data/players/birthplaces/evidence/`, `assets/admin-birthplace-catalog.js`) into context during discovery — inspect them via targeted grep or audit scripts instead.
+4. **Validate with deterministic seeds, monotonicity, and audits:** run `node tools/backend-check.mjs --suite invariants` (seeded property-based checks for progression monotonicity `after >= before` in `1..99`, initial generation cap `1..95`, valid positions, and private-field exclusion; replay any failure with `--repro backend/tests/backend-invariants-property.test.ts --seed <seed>`) alongside the existing generation audit scripts. Avoid reading multi-MB dataset files (`data/players/birthplaces/evidence/`, `assets/admin-birthplace-catalog.js`) into context during discovery — inspect them via targeted grep or audit scripts instead.
 
 ## Verification & commands
 ```bash
-npm --prefix backend run typecheck
-npm --prefix backend run test:contracts
+node tools/backend-check.mjs --suite invariants        # monotonicity, 1..95 cap, determinism & projection privacy
+node tools/backend-check.mjs --affected                # targeted backend checks for modified player/progression files
 node tools/players-generation-audit.mjs
 node tools/players-generation-tail-audit.mjs
 ```

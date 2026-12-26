@@ -28,17 +28,17 @@ description: Diagnose failing GitHub Actions CI, select local verification suite
    - If a valid `FULL` certification already passed on the unchanged candidate (same HEAD, tree, base SHA, merge-base, policy digest, 10 jobs, Economy V2 receipt), reuse it via `REUSE` rather than re-running `FULL`.
    - If `main` moved ahead (`BEHIND`) or new commits were pushed after a prior run, mark the old certification invalidated and re-validate.
 2. **Run targeted local verification (compact while iterating, full before finalizing):**
+   - Backend validation runner (local-only, dependency-aware): `node tools/backend-check.mjs --plan`, `--quick` (not full), `--affected` (default), `--full` (**LOCAL FULL — never replaces GitHub Actions FULL certification**)
    - Test discovery (compact): `node tools/ci-discovery.mjs --summary`
    - Generated pages consistency: `node tools/generate-app-pages.mjs --check`
    - Single test file (compact): `node --test --test-reporter=dot <test-file>` or `node tools/compact-check.mjs -- <cmd>`
-   - Fast backend contracts (excludes slow career matrix while iterating): `node backend/tools/run-contracts.mjs general-backend`
    - Full lanes before finalizing: `node tools/ci-general.mjs site`, `npm --prefix backend run typecheck && npm --prefix backend run test:contracts`, `node tools/ci-general.mjs runtime`, `node tools/ci-general.mjs engine`
 3. **Register new or removed tests:** every test file in `tests/` or `backend/tests/` must be registered in `tools/ci-test-ownership.json` and `tools/ci-general-tests.json` (or `tools/ci-general-scope.json`). Always verify with `node tools/ci-discovery.mjs --summary`.
 4. **Follow IMPACT → FULL → REUSE flow (details in `AGENTS.md` and `docs/ci/README.md`):**
    - Develop in Draft (`IMPACT`); request `FULL` (`gh workflow run ci-general.yml --ref <branch> -f mode=FULL -f pr_number=<N>`) when the candidate is final and Draft did not run all lanes.
    - `REUSE` automatically skips unchanged lanes on Draft → Ready only when an exact-head `FULL` certification matches; any mismatch fails closed to `FULL`.
 5. **Diagnose failures progressively (avoid dumping raw logs first):** start with `node tools/compact-check.mjs --gh-run <run-id>` (or `gh run view <id> --json jobs`) to identify the failing job and step, then inspect only the targeted failed step log (`gh run view <id> --job <job-id> --log-failed`). Separate real regressions from branch-behind invalidations.
-6. **Record exact-head evidence:** report every check truthfully as `PASS`, `FAIL`, `PENDING`, or `UNKNOWN` with run ID/URL and exact commit SHA. Never treat truncated output as `PASS`.
+6. **Record exact-head evidence:** report every check truthfully as `PASS`, `FAIL`, `PENDING`, or `UNKNOWN` separately from root-cause classification (`assertion`, `application`, `environment`, `configuration`, `timeout`, `infrastructure`, `unknown`) with run ID/URL and exact commit SHA. Never treat truncated output, zero-executed tests, timeouts, or `LOCAL FULL` as a GitHub `FULL` `PASS`.
 
 ## Done criteria
 - `node tools/ci-discovery.mjs` passes with zero unregistered tests.
