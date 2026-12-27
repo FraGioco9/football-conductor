@@ -47,7 +47,10 @@ test('offline exact-snapshot preparation compiles a standalone guarded package a
    'assets/__preview_admin_internal__/__fc_dev__/dev-standings-preview-data.mjs',
    'assets/__preview_admin_internal__/__fc_match_engine__/rapier.es.js',
    'assets/__preview_admin_internal__/__fc_kit_editor__/editor.mjs',
-   'assets/__preview_admin_internal__/__fc_photo_review__/photo-review/review.mjs'
+   'assets/__preview_admin_internal__/__fc_photo_review__/photo-review/review.mjs',
+   'assets/__preview_admin_internal__/__fc_photo_review__/photo-review/lossless-webp.mjs',
+   'assets/__preview_admin_internal__/__fc_photo_review__/photo-review/vendor/webp-encoder.mjs',
+   'assets/__preview_admin_internal__/__fc_photo_review__/photo-review/vendor/webp-encoder.wasm'
   ])assert.ok(manifest.files.some(x=>x.path===requiredAdminAsset),'missing '+requiredAdminAsset);
   assert.equal(await readFile(join(output,'assets/account/login/index.html'),'utf8'),await readFile(join(source,'account/login/index.html'),'utf8'));
   assert.doesNotMatch(await readFile(join(output,config.main),'utf8'),/synthetic-operator-password|fixture@example\.invalid|season-one-review-candidate/);

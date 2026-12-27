@@ -75,7 +75,7 @@ async function servePreviewAdminTool(request:Request,url:URL,env:PreviewEnv):Pro
   if(url.pathname==='/dev/match-engine'||ns==='match_engine')
    headers.set('Content-Security-Policy',ENGINE_LAB_CSP);
   else if(isDoc||ns==='kit_editor'||ns==='photo_review')
-   headers.set('Content-Security-Policy',ADMIN_TOOL_CSP);
+   headers.set('Content-Security-Policy',url.pathname==='/dev/photo-review'?ADMIN_TOOL_CSP.replace("script-src 'self' 'unsafe-inline'","script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'"):ADMIN_TOOL_CSP);
   return new Response(request.method==='HEAD'?null:response.body,{status:200,headers});
  }catch{return error(503,'preview_unavailable')}
 }

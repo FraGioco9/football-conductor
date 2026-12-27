@@ -181,3 +181,12 @@ it('the hosted DEV site answers the public photo path from the archive, only for
  expect((await visit(site+'/'+asset)).status).toBe(404);
  expect(assets).toHaveBeenCalledTimes(1);
 });
+
+it('accepts a pending reviewed photo when its previous archive object is older than the upload grace period',async()=>{
+ const fingerprint=await player();await waiting(fingerprint);
+ await archive.put(asset,webp({mark:9}),{customMetadata:{source:'d'.repeat(64)}});
+ const old=altered({head:async(k:string)=>{const found=await archive.head(k);return k!==asset?found:found&&{etag:found.etag,size:found.size,customMetadata:found.customMetadata,uploaded:new Date(Date.now()-300_000)}}});
+ const response=await approve({}, {PORTRAITS:old});const text=await response.text();
+ expect(response.status,text).toBe(200);expect(await profile()).toEqual(approved);
+ expect(new Uint8Array(await (await open()).arrayBuffer())).toEqual(webp());
+});

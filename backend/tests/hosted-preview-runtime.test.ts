@@ -286,7 +286,7 @@ it('DEV-PREVIEW-01: enables Match Engine, Kit Editor, Photo Review and Debug Set
  for(const [path,expectedCsp] of [
   ['/dev/match-engine',/wasm-unsafe-eval/],
   ['/dev/kit-editor',/worker-src 'self'/],
-  ['/dev/photo-review',/worker-src 'self'/],
+  ['/dev/photo-review',/wasm-unsafe-eval/],
   ['/__fc_dev__/debug-settings.mjs',null],
   ['/__fc_match_engine__/rapier.es.js',/wasm-unsafe-eval/],
   ['/__fc_kit_editor__/editor.mjs',/worker-src 'self'/],

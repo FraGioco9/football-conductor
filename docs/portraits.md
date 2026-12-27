@@ -60,7 +60,7 @@ The arms hang naturally close to the sides. Both relaxed hands, including thumbs
 
 The prompt requests 10–25 px of transparent space above the hair or scalp and at least 54 px on each side of the original. Photo Review checks the whole image after scaling it to the game size of 768 × 1024 px. **Approve** stays disabled unless the top margin is 9–22 px inclusive and both side margins are at least 48 px each. The top measurement starts at the first row with at least eight pixels at alpha 64 or higher. Each side uses the outermost pixel at that alpha threshold.
 
-On approval Photo Review saves the displayed image as lossless WebP. It never crops, stretches, cleans or automatically regenerates the image. Already approved photos are unchanged. Judge edges in Photo Review because some chat previews show colours hidden by transparency in the real file.
+On approval Photo Review saves the displayed image as lossless WebP, including in browsers that do not provide a lossless WebP encoder themselves. The fallback encoder runs locally in the browser. It never crops, stretches, cleans or automatically regenerates the image. Already approved photos are unchanged. Judge edges in Photo Review because some chat previews show colours hidden by transparency in the real file.
 
 ### Hand clearance in Photo Review
 
