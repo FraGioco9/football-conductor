@@ -411,7 +411,7 @@ export function prepareBilateralReview(state,buyerId,sellerId,clock,kind){
   if(pending.has(player.id)&&!(kind==='loan-return'&&state.pending.filter(x=>x.player===player.id&&x.binding).every(x=>x.kind==='renewal'&&player.deferredRenewal&&x.at.season===state.season+1))||state.auctions.some(a=>a.player===player.id)||
    state.offers.some(o=>o.club===buyerId&&o.player===player.id)||
    kind==='loan-option'&&player.contract.endSeason===state.season)continue;
-  const price=player.contract.annual,path=[];
+  const price=C.roundCc({n:player.contract.annual,d:1n}),path=[];
   let work=state;
   function step(verb,club,fields={},requests=null){
    const sequence=order+path.length;

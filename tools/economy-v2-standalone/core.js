@@ -43,20 +43,26 @@ function salaryBase(s){
  const x=max(0n,t.n-45n*t.d), d=54n*t.d, den=d**8n;
  return ratio(20000n*den+27000n*x*d**7n+24953000n*x**8n,den);
 }
-function salaryQ(v){
- const step=v.n<25000n*v.d?250n:v.n<50000n*v.d?500n:v.n<1000000n*v.d?1000n:10000n;
+// Approved $CC scale (docs/cc-rounding.md) for salaries, offers and prizes: [below, multiple of].
+// Percentages, balances, market values, budgets and Academy costs never use it.
+const CC_SCALE=freeze([[25000n,250n],[50000n,500n],[100000n,1000n],[250000n,2500n],[500000n,5000n],[1000000n,10000n],
+ [5000000n,50000n],[10000000n,100000n],[25000000n,250000n],[50000000n,500000n],[1000000000n,1000000n]]);
+/** Half-up, with the band chosen on the unrounded ratio. Round once, at the end. */
+function roundCc(v){
+ const step=CC_SCALE.find(([below])=>v.n<below*v.d)?.[1]??10000000n;
  return half(v.n,v.d*step)*step;
 }
+const onScale=v=>roundCc(ratio(v,1n))===v;
 function salaryRequest({suitability,factor,term,kind,previous,age}){
  const f=decimal(factor);need(f.n*100n>=85n*f.d&&f.n*100n<=115n*f.d,"seasonal factor");
  i(term,1,5);const base=mul(salaryBase(suitability),f);
  need(["academy","renewal","transfer","free","genesis"].includes(kind),"request kind");
- if(kind==="academy"){need(term===3,"exclusive academy term");return salaryQ(mul(base,ratio(2n,3n)));}
+ if(kind==="academy"){need(term===3,"exclusive academy term");return roundCc(mul(base,ratio(2n,3n)));}
  if(kind==="free"){i(age,16,39);need(age>18||term===3,"free agent term");}
  if(kind==="genesis")need(term<=3,"genesis term");
  let raw=mul(base,ratio([100n,105n,110n,120n,130n][term-1],100n));
  if(kind==="renewal")raw=mul(raw,ratio(9n,10n));
- const q=salaryQ(raw);
+ const q=roundCc(raw);
  return ["renewal","transfer"].includes(kind)?max(nat(previous),q):q;
 }
 const wageUnits=(annual,days,share=20)=>nat(annual)*BigInt(i(days,0,55))*BigInt(i(share,0,20));
@@ -192,5 +198,5 @@ async function bounded(seed,domain,keys,index,bound){
 }
 function readiness(){return {candidate:cfg.candidate,scope:cfg.scope,gate0:"HOLD",gates:Array.from({length:7},(_,i)=>({gate:i+1,status:"NOT RUN"})),blocked:[...cfg.blocked],trace:cfg.trace};}
 function runCampaign(){return blocked("candidate incomplete; A3 and canonical adapters/lifecycle unresolved; execution not authorized");}
-root.ECOV2=freeze({config:cfg,decimal,half,ceil,apportion,weighted,salaryBase,salaryQ,salaryRequest,wageUnits,indemnityUnits,consolidateWages,consolidateIndemnity,agentFee,sellerFee,participation,openingCash,domesticRewards,cupRewards,coverage,paymentPlan,instant,sportIndex,fromSportIndex,addSportDays,window,auctionDeadline,academyExpiry,naturalUnits,trainingDay,forfeit,matching,F1,genesisAdmission,ledgerSnapshot,reconcileLedger,streamDigest,uniform,bounded,readiness,runCampaign});
+root.ECOV2=freeze({config:cfg,decimal,half,ceil,apportion,weighted,salaryBase,roundCc,onScale,salaryRequest,wageUnits,indemnityUnits,consolidateWages,consolidateIndemnity,agentFee,sellerFee,participation,openingCash,domesticRewards,cupRewards,coverage,paymentPlan,instant,sportIndex,fromSportIndex,addSportDays,window,auctionDeadline,academyExpiry,naturalUnits,trainingDay,forfeit,matching,F1,genesisAdmission,ledgerSnapshot,reconcileLedger,streamDigest,uniform,bounded,readiness,runCampaign});
 })(globalThis);

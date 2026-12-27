@@ -5,7 +5,7 @@ import './config.js';
 import './core.js';
 import './player-price.js';
 
-const {config,playerPrice,expectedLater,salePrice}=globalThis.ECOV2_PRICE;
+const {config,playerPrice,expectedLater,salePrice}=globalThis.ECOV2_PRICE,{onScale}=globalThis.ECOV2;
 const price=(age,...suitabilities)=>playerPrice({age,suitabilities});
 
 test('a 16-year-old costs the C1 Academy cost of the tier',()=>{
@@ -36,13 +36,14 @@ test('the range narrows from 16 to 25 and then stays constant',()=>{
  assert.equal(price(25,75).width,.15);assert.equal(price(38,75).width,.15);
 });
 const isRound=v=>Number.isSafeInteger(v)&&/^\d{1,2}0*$/.test(String(v));
-test('every price is rounded up to two significant digits, sales included',()=>{
+test('market values round up to two significant digits; sales use the approved $CC scale',()=>{
  for(let age=16;age<=39;age++)for(let s=1;s<=99;s+=.7){const p=price(age,s,Math.max(1,s-1));for(const v of [p.value,p.low,p.high])assert.ok(isRound(v),`${age} ${s} ${v}`);}
  assert.equal(price(21,79,76,73).value,8_400_000);
- assert.equal(salePrice(5_000_000,6_010_000),5_600_000);
- assert.equal(salePrice(5_480_000,5_590_000),5_500_000); // rounding up would pass the ceiling
- assert.equal(salePrice(5_510_000,5_590_000),null);
- for(let k=0;k<2000;k++){const floor=300_000+k*9973,ceiling=floor*(1+(k%40)/100),v=salePrice(floor,ceiling);assert.ok(v===null||isRound(v)&&v>=floor&&v<=ceiling);}
+ assert.equal(salePrice(5_000_000,6_010_000),5_500_000);
+ assert.equal(salePrice(5_480_000,5_590_000),5_500_000);
+ assert.equal(salePrice(5_510_000,5_590_000),null); // no amount on the scale fits
+ assert.equal(salePrice(12_000_000,12_260_000),12_250_000);
+ for(let k=0;k<2000;k++){const floor=300_000+k*9973,ceiling=floor*(1+(k%40)/100),v=salePrice(floor,ceiling);assert.ok(v===null||onScale(BigInt(v))&&v>=floor&&v<=ceiling);}
 });
 test('expected later player and invalid inputs',()=>{
  assert.deepEqual(expectedLater({age:16,suitabilities:[80]},1),{age:17,suitabilities:[80.7098]});

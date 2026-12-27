@@ -47,20 +47,26 @@ function salaryBase(s){
  const x=max(0n,t.n-45n*t.d), d=54n*t.d, den=d**8n;
  return ratio(20000n*den+27000n*x*d**7n+24953000n*x**8n,den);
 }
-function salaryQ(v){
- const step=v.n<25000n*v.d?250n:v.n<50000n*v.d?500n:v.n<1000000n*v.d?1000n:10000n;
+// Approved $CC scale (docs/cc-rounding.md) for salaries, offers and prizes: [below, multiple of].
+// Percentages, balances, market values, budgets and Academy costs never use it.
+const CC_SCALE=freeze([[25000n,250n],[50000n,500n],[100000n,1000n],[250000n,2500n],[500000n,5000n],[1000000n,10000n],
+ [5000000n,50000n],[10000000n,100000n],[25000000n,250000n],[50000000n,500000n],[1000000000n,1000000n]]);
+/** Half-up, with the band chosen on the unrounded ratio. Round once, at the end. */
+function roundCc(v){
+ const step=CC_SCALE.find(([below])=>v.n<below*v.d)?.[1]??10000000n;
  return half(v.n,v.d*step)*step;
 }
+const onScale=v=>roundCc(ratio(v,1n))===v;
 function salaryRequest({suitability,factor,term,kind,previous,age}){
  const f=decimal(factor);need(f.n*100n>=85n*f.d&&f.n*100n<=115n*f.d,"seasonal factor");
  i(term,1,5);const base=mul(salaryBase(suitability),f);
  need(["academy","renewal","transfer","free","genesis"].includes(kind),"request kind");
- if(kind==="academy"){need(term===3,"exclusive academy term");return salaryQ(mul(base,ratio(2n,3n)));}
+ if(kind==="academy"){need(term===3,"exclusive academy term");return roundCc(mul(base,ratio(2n,3n)));}
  if(kind==="free"){i(age,16,39);need(age>18||term===3,"free agent term");}
  if(kind==="genesis")need(term<=3,"genesis term");
  let raw=mul(base,ratio([100n,105n,110n,120n,130n][term-1],100n));
  if(kind==="renewal")raw=mul(raw,ratio(9n,10n));
- const q=salaryQ(raw);
+ const q=roundCc(raw);
  return ["renewal","transfer"].includes(kind)?max(nat(previous),q):q;
 }
 const wageUnits=(annual,days,share=20)=>nat(annual)*BigInt(i(days,0,55))*BigInt(i(share,0,20));
@@ -196,7 +202,7 @@ async function bounded(seed,domain,keys,index,bound){
 }
 function readiness(){return {candidate:cfg.candidate,scope:cfg.scope,gate0:"HOLD",gates:Array.from({length:7},(_,i)=>({gate:i+1,status:"NOT RUN"})),blocked:[...cfg.blocked],trace:cfg.trace};}
 function runCampaign(){return blocked("candidate incomplete; A3 and canonical adapters/lifecycle unresolved; execution not authorized");}
-root.ECOV2=freeze({config:cfg,decimal,half,ceil,apportion,weighted,salaryBase,salaryQ,salaryRequest,wageUnits,indemnityUnits,consolidateWages,consolidateIndemnity,agentFee,sellerFee,participation,openingCash,domesticRewards,cupRewards,coverage,paymentPlan,instant,sportIndex,fromSportIndex,addSportDays,window,auctionDeadline,academyExpiry,naturalUnits,trainingDay,forfeit,matching,F1,genesisAdmission,ledgerSnapshot,reconcileLedger,streamDigest,uniform,bounded,readiness,runCampaign});
+root.ECOV2=freeze({config:cfg,decimal,half,ceil,apportion,weighted,salaryBase,roundCc,onScale,salaryRequest,wageUnits,indemnityUnits,consolidateWages,consolidateIndemnity,agentFee,sellerFee,participation,openingCash,domesticRewards,cupRewards,coverage,paymentPlan,instant,sportIndex,fromSportIndex,addSportDays,window,auctionDeadline,academyExpiry,naturalUnits,trainingDay,forfeit,matching,F1,genesisAdmission,ledgerSnapshot,reconcileLedger,streamDigest,uniform,bounded,readiness,runCampaign});
 })(globalThis);
 
 /* Additional standalone contracts. No execution on import. */
@@ -416,6 +422,8 @@ const sum=a=>a.reduce((s,x)=>s+x,0n);
 const max=(a,b)=>a>b?a:b,min=(a,b)=>a<b?a:b;
 const cmp=(a,b)=>a<b?-1:a>b?1:0;
 const money=x=>{need(typeof x==="bigint"&&x>=0n,"money");return x;};
+// The interface shows a typed offer already rounded; the engine only accepts amounts on the scale.
+const offer=x=>{need(C.onScale(money(x)),"offer scale");return x;};
 const integer=(x,a,b)=>{need(Number.isSafeInteger(x)&&x>=a&&x<=b,"integer");return x;};
 const stable=x=>{need(typeof x==="string"&&x.length>0&&x.length<=256,"identity");return x;};
 const unique=a=>need(new Set(a).size===a.length,"duplicate identity");
@@ -978,7 +986,7 @@ function openSeason(s,e,prepared,fx){
 }
 function loanOption(p,terms,season){
  need(terms.currency==="CC"&&p.contract?.endSeason>season,"option currency or contract expiry");
- return {currency:"CC",price:money(terms.price),exercised:false};
+ return {currency:"CC",price:offer(terms.price),exercised:false};
 }
 function settleOpeningOptions(s,at,fx){
  const due=s.pending.filter(x=>x.kind==="option-transfer"&&atOrBefore(x.at,at))
@@ -1192,7 +1200,7 @@ function applyCommand(s,e,prepared){
  }
  case "TRANSFER_OFFER":{
   need(e.actor==="HUMAN"&&p.owner&&p.owner!==e.club&&club(s,p.owner).management==="HUMAN"&&!p.loan?.option,"human transfer authority");
-  need(!s.pending.some(x=>x.player===p.id&&x.binding),"bound player");money(e.price);
+  need(!s.pending.some(x=>x.player===p.id&&x.binding),"bound player");offer(e.price);
   need(e.price<=coverage(s,e.club).currentSpendable,"nonbinding price guard");
   integer(e.days,1,7);need(!s.offers.some(x=>x.club===e.club&&x.player===p.id),"one active offer");
   const end=C.addSportDays(s.season,s.day,e.days),offset=e.at-C.instant(s.season,s.day);
@@ -1222,7 +1230,7 @@ function applyCommand(s,e,prepared){
   need(e.at<C.instant(s.season,35),"auction closed");
   let a=s.auctions.find(x=>x.player===p.id);
   if(!a){need(prepared?.kind==="auction-minimums"&&prepared.eventId===e.id&&prepared.revision===s.revision,"canonical frozen minimums");a={id:e.id,player:p.id,age:p.age,openedAt:e.at,deadline:C.auctionDeadline(s.season,e.at),minimums:{...prepared.requests},bids:[]};s.auctions.push(a);}
-  need(e.at<a.deadline,"exclusive deadline");const minimum=a.minimums[String(e.term)];money(minimum);money(e.annual);need(minimum>0n&&e.annual>=minimum,"bid minimum");
+  need(e.at<a.deadline,"exclusive deadline");const minimum=a.minimums[String(e.term)];money(minimum);offer(e.annual);need(minimum>0n&&e.annual>=minimum,"bid minimum");
   need(e.actor!=="AI"||e.annual===minimum,"AI bids minimum");
   const existing=a.bids.find(b=>b.club===e.club);
   if(existing)need(e.annual*existing.minimum>existing.annual*minimum,"bid must improve score");
@@ -1243,7 +1251,7 @@ function applyCommand(s,e,prepared){
  }
  case "LOAN_PROPOSAL":{
   need(e.actor==="HUMAN"&&p.owner===e.seller&&active(s,e.seller).management==="HUMAN"&&p.owner!==e.club&&!p.loan&&!s.pending.some(x=>x.player===p.id),"bilateral loan proposal");
-  need(C.window(s.season,e.at),"loan window");integer(e.share,0,20);money(e.fee);
+  need(C.window(s.season,e.at),"loan window");integer(e.share,0,20);offer(e.fee);
   const option=e.option==null?null:loanOption(p,e.option,s.season);
   need(!s.offers.some(x=>x.kind==="loan"&&x.club===e.club&&x.player===p.id),"one loan proposal");
   s.offers.push({id:e.id,kind:"loan",club:e.club,seller:e.seller,player:p.id,share:e.share,fee:e.fee,option,accepted:false,season:s.season,windowEnd:s.day<=12?C.instant(s.season,13):C.instant(s.season,35)});break;
@@ -1255,7 +1263,7 @@ function applyCommand(s,e,prepared){
   const o=find(s.offers,e.offer);need(o.kind==="loan"&&o.accepted&&o.club===e.club&&o.seller===e.seller&&o.player===p.id&&o.windowEnd>e.at&&o.share===e.share&&o.fee===e.fee,"binding bilateral loan terms");
   owner(s,p,e.seller);need(!p.loan,"already loaned");noConflict(s,p);
   need(e.actor==="HUMAN"&&active(s,e.seller).management==="HUMAN"&&e.seller!==e.club,"new H2H loan");
-  need(C.window(s.season,e.at),"loan window");integer(e.share,0,20);money(e.fee);
+  need(C.window(s.season,e.at),"loan window");integer(e.share,0,20);offer(e.fee);
   const option=o.option??null;
   if(e.option!==undefined)need(E.serialize(e.option===null?null:loanOption(p,e.option,s.season))===E.serialize(option),"immutable option terms");
   if(option)need(p.contract.endSeason>s.season,"option loan at contract expiry");
@@ -1483,13 +1491,12 @@ function roundPlayerMarketValueBaseCc(raw){
 }
 // Whole CC first, so floating-point noise never adds a step.
 const round=v=>roundPlayerMarketValueBaseCc(Math.round(v));
-/** Round price of a sale between two limits: the midpoint rounded up, or down when that
- * passes the upper limit; null when no such price fits. */
+/** Price of a sale between two limits: the amount on the approved $CC scale nearest to the
+ * midpoint; null when it is outside the limits, because then no amount on the scale fits. */
 function salePrice(floor,ceiling){
- const mid=(floor+ceiling)/2,up=round(mid);
- if(up<=ceiling)return up;
- const step=10**Math.max(0,String(Math.floor(mid)).length-2),down=Math.floor(mid/step)*step;
- return down>=floor?down:null;
+ const lo=Math.ceil(floor),hi=Math.floor(ceiling);if(lo>hi)return null;
+ const price=Number(root.ECOV2.roundCc({n:BigInt(lo)+BigInt(hi),d:2n}));
+ return price>=lo&&price<=hi?price:null;
 }
 /** suitabilities: one value per distinct role the player can cover, in any order. */
 function playerPrice({age,suitabilities}){

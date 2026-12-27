@@ -57,13 +57,12 @@ function roundPlayerMarketValueBaseCc(raw){
 }
 // Whole CC first, so floating-point noise never adds a step.
 const round=v=>roundPlayerMarketValueBaseCc(Math.round(v));
-/** Round price of a sale between two limits: the midpoint rounded up, or down when that
- * passes the upper limit; null when no such price fits. */
+/** Price of a sale between two limits: the amount on the approved $CC scale nearest to the
+ * midpoint; null when it is outside the limits, because then no amount on the scale fits. */
 function salePrice(floor,ceiling){
- const mid=(floor+ceiling)/2,up=round(mid);
- if(up<=ceiling)return up;
- const step=10**Math.max(0,String(Math.floor(mid)).length-2),down=Math.floor(mid/step)*step;
- return down>=floor?down:null;
+ const lo=Math.ceil(floor),hi=Math.floor(ceiling);if(lo>hi)return null;
+ const price=Number(root.ECOV2.roundCc({n:BigInt(lo)+BigInt(hi),d:2n}));
+ return price>=lo&&price<=hi?price:null;
 }
 /** suitabilities: one value per distinct role the player can cover, in any order. */
 function playerPrice({age,suitabilities}){

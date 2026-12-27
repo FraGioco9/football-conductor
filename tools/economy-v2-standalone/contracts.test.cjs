@@ -4,11 +4,22 @@ const {test}=require("node:test"),assert=require("node:assert/strict");
 require("./config.js");require("./core.js");
 const C=globalThis.ECOV2,O=require("./oracle.cjs");
 test("D03 salary anchors and raw-band half-up, preserve off-grid floor",()=>{
- assert.equal(C.salaryQ(C.salaryBase("45")),20000n);
- assert.equal(C.salaryQ(C.salaryBase("99")),25000000n);
- for(const [x,y] of [["20124",20000n],["20125",20250n],["24874",24750n],["24875",25000n],["25249",25000n],["25250",25500n],["49749",49500n],["49750",50000n],["50499",50000n],["50500",51000n],["99499",99000n],["99500",100000n],["100500",101000n],["999500",1000000n],["1005000",1010000n]])assert.equal(C.salaryQ(C.decimal(x)),y);
+ assert.equal(C.roundCc(C.salaryBase("45")),20000n);
+ assert.equal(C.roundCc(C.salaryBase("99")),25000000n);
+ for(const [x,y] of [["20124",20000n],["20125",20250n],["24874",24750n],["24875",25000n],["25249",25000n],["25250",25500n],["49749",49500n],["49750",50000n],["50499",50000n],["50500",51000n],["99499",99000n],["99500",100000n],["101249",100000n],["101250",102500n]])assert.equal(C.roundCc(C.decimal(x)),y);
  assert.equal(C.salaryRequest({suitability:"45",factor:"1",term:1,kind:"renewal",previous:100123n}),100123n);
  assert.throws(()=>C.salaryRequest({suitability:"45",factor:"1",term:2,kind:"academy"}));
+});
+test("approved CC scale: every band limit, half-up, band chosen before rounding",()=>{
+ const bands=[[0n,250n],[25000n,500n],[50000n,1000n],[100000n,2500n],[250000n,5000n],[500000n,10000n],[1000000n,50000n],[5000000n,100000n],[10000000n,250000n],[25000000n,500000n],[50000000n,1000000n],[1000000000n,10000000n]];
+ const q=(n,d=1n)=>C.roundCc({n,d});
+ bands.forEach(([from,step],k)=>{
+  assert.equal(q(from),from);assert.equal(q(from+step/2n-1n),from);assert.equal(q(from+step/2n),from+step);assert.equal(q(from+step),from+step);
+  if(k){const before=bands[k-1][1];assert.equal(q(from-1n),from);assert.equal(q(from-before/2n),from);assert.equal(q(from-before/2n-1n),from-before);assert.equal(q(2n*from-1n,2n),from);}
+ });
+ // Examples in docs/cc-rounding.md.
+ for(const [x,y] of [[12380n,12500n],[31260n,31500n],[73400n,73000n],[137600n,137500n],[437600n,440000n],[723000n,720000n],[1237000n,1250000n],[6440000n,6400000n],[14680000n,14750000n],[37260000n,37500000n],[117578759n,118000000n],[1234000000n,1230000000n]])assert.equal(q(x),y);
+ assert.equal(q(62500n),63000n);assert.ok(C.onScale(63000n)&&!C.onScale(62500n)); // a 5% share of 1.25M stays 62,500: shares never use the scale
 });
 test("D04E TIME split and half-up conserve annual group",()=>{
  const a=C.wageUnits(20500n,28,11),b=C.wageUnits(20500n,28,9);

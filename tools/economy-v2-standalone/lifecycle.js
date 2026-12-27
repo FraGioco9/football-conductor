@@ -12,6 +12,8 @@ const sum=a=>a.reduce((s,x)=>s+x,0n);
 const max=(a,b)=>a>b?a:b,min=(a,b)=>a<b?a:b;
 const cmp=(a,b)=>a<b?-1:a>b?1:0;
 const money=x=>{need(typeof x==="bigint"&&x>=0n,"money");return x;};
+// The interface shows a typed offer already rounded; the engine only accepts amounts on the scale.
+const offer=x=>{need(C.onScale(money(x)),"offer scale");return x;};
 const integer=(x,a,b)=>{need(Number.isSafeInteger(x)&&x>=a&&x<=b,"integer");return x;};
 const stable=x=>{need(typeof x==="string"&&x.length>0&&x.length<=256,"identity");return x;};
 const unique=a=>need(new Set(a).size===a.length,"duplicate identity");
@@ -574,7 +576,7 @@ function openSeason(s,e,prepared,fx){
 }
 function loanOption(p,terms,season){
  need(terms.currency==="CC"&&p.contract?.endSeason>season,"option currency or contract expiry");
- return {currency:"CC",price:money(terms.price),exercised:false};
+ return {currency:"CC",price:offer(terms.price),exercised:false};
 }
 function settleOpeningOptions(s,at,fx){
  const due=s.pending.filter(x=>x.kind==="option-transfer"&&atOrBefore(x.at,at))
@@ -788,7 +790,7 @@ function applyCommand(s,e,prepared){
  }
  case "TRANSFER_OFFER":{
   need(e.actor==="HUMAN"&&p.owner&&p.owner!==e.club&&club(s,p.owner).management==="HUMAN"&&!p.loan?.option,"human transfer authority");
-  need(!s.pending.some(x=>x.player===p.id&&x.binding),"bound player");money(e.price);
+  need(!s.pending.some(x=>x.player===p.id&&x.binding),"bound player");offer(e.price);
   need(e.price<=coverage(s,e.club).currentSpendable,"nonbinding price guard");
   integer(e.days,1,7);need(!s.offers.some(x=>x.club===e.club&&x.player===p.id),"one active offer");
   const end=C.addSportDays(s.season,s.day,e.days),offset=e.at-C.instant(s.season,s.day);
@@ -818,7 +820,7 @@ function applyCommand(s,e,prepared){
   need(e.at<C.instant(s.season,35),"auction closed");
   let a=s.auctions.find(x=>x.player===p.id);
   if(!a){need(prepared?.kind==="auction-minimums"&&prepared.eventId===e.id&&prepared.revision===s.revision,"canonical frozen minimums");a={id:e.id,player:p.id,age:p.age,openedAt:e.at,deadline:C.auctionDeadline(s.season,e.at),minimums:{...prepared.requests},bids:[]};s.auctions.push(a);}
-  need(e.at<a.deadline,"exclusive deadline");const minimum=a.minimums[String(e.term)];money(minimum);money(e.annual);need(minimum>0n&&e.annual>=minimum,"bid minimum");
+  need(e.at<a.deadline,"exclusive deadline");const minimum=a.minimums[String(e.term)];money(minimum);offer(e.annual);need(minimum>0n&&e.annual>=minimum,"bid minimum");
   need(e.actor!=="AI"||e.annual===minimum,"AI bids minimum");
   const existing=a.bids.find(b=>b.club===e.club);
   if(existing)need(e.annual*existing.minimum>existing.annual*minimum,"bid must improve score");
@@ -839,7 +841,7 @@ function applyCommand(s,e,prepared){
  }
  case "LOAN_PROPOSAL":{
   need(e.actor==="HUMAN"&&p.owner===e.seller&&active(s,e.seller).management==="HUMAN"&&p.owner!==e.club&&!p.loan&&!s.pending.some(x=>x.player===p.id),"bilateral loan proposal");
-  need(C.window(s.season,e.at),"loan window");integer(e.share,0,20);money(e.fee);
+  need(C.window(s.season,e.at),"loan window");integer(e.share,0,20);offer(e.fee);
   const option=e.option==null?null:loanOption(p,e.option,s.season);
   need(!s.offers.some(x=>x.kind==="loan"&&x.club===e.club&&x.player===p.id),"one loan proposal");
   s.offers.push({id:e.id,kind:"loan",club:e.club,seller:e.seller,player:p.id,share:e.share,fee:e.fee,option,accepted:false,season:s.season,windowEnd:s.day<=12?C.instant(s.season,13):C.instant(s.season,35)});break;
@@ -851,7 +853,7 @@ function applyCommand(s,e,prepared){
   const o=find(s.offers,e.offer);need(o.kind==="loan"&&o.accepted&&o.club===e.club&&o.seller===e.seller&&o.player===p.id&&o.windowEnd>e.at&&o.share===e.share&&o.fee===e.fee,"binding bilateral loan terms");
   owner(s,p,e.seller);need(!p.loan,"already loaned");noConflict(s,p);
   need(e.actor==="HUMAN"&&active(s,e.seller).management==="HUMAN"&&e.seller!==e.club,"new H2H loan");
-  need(C.window(s.season,e.at),"loan window");integer(e.share,0,20);money(e.fee);
+  need(C.window(s.season,e.at),"loan window");integer(e.share,0,20);offer(e.fee);
   const option=o.option??null;
   if(e.option!==undefined)need(E.serialize(e.option===null?null:loanOption(p,e.option,s.season))===E.serialize(option),"immutable option terms");
   if(option)need(p.contract.endSeason>s.season,"option loan at contract expiry");
