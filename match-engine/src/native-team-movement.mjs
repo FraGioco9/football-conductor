@@ -39,7 +39,7 @@ export function planNativeSupport({player,ball,opponents,reserved=[],attackPolar
   opponentGapM:best.separation,decisionOnly:true,officialPossession:false});
 }
 
-export function planNativeDefense({player,ball,velocity,opponents,owner,primary=true,reserved=[],coveredReceivers=[],attackPolarity=1}){
+export function planNativeDefense({player,ball,velocity,opponents,owner,primary=true,reserved=[],coveredReceivers=[],attackPolarity=1,contestRestingBall=false}){
  validateAttackPolarity(attackPolarity);
  if(!player||!owner||owner.team===player.team||!Array.isArray(opponents)||
     !opponents.some(p=>p.id===owner.id)||!['home','away'].includes(player.team)||
@@ -68,10 +68,32 @@ export function planNativeDefense({player,ball,velocity,opponents,owner,primary=
  // Never chase through the carrier's body simply to get to the ball.
  // Close down when already goal-side and near; otherwise regain shape.
  const close=goalSide>=-0.15&&gap<=1.8;
+ // A ball left at rest within reach is there to be won. Standing off it would
+ // leave both players waiting; the defender steps in for a real contact,
+ // unless the carrier is nearer or has his body in the way.
+ if(contestRestingBall&&close&&isRestingGroundBall(ball,velocity)&&!bodyScreensBall(owner,player,ball)){
+  const back=nativeLooseBallYieldTarget(player,owner,ball);
+  if(back)return freeze({kind:'press-ball',target:target(back.x,back.y),mode:'contain',decisionOnly:true,officialPossession:false});
+  if(gap<=Math.hypot(owner.x-ball.x,owner.y-ball.y)&&gap>0.05)
+   return freeze({kind:'press-ball',target:target(ball.x+(ball.x-player.x)/gap*0.25,ball.y+(ball.y-player.y)/gap*0.25),
+    mode:'close-down',decisionOnly:true,officialPossession:false});
+ }
  const standOff=close?0.40:1.15;
  const shade=receiver?bounded((receiver.y-by)*0.10,-0.40,0.40):0;
  return freeze({kind:'press-ball',target:target(bx+gx*standOff,by+gy*standOff+(close?0:shade)),
   mode:close?'close-down':'contain',decisionOnly:true,officialPossession:false});
+}
+
+// A ball on the ground that has all but stopped: nobody is playing it.
+const RESTING_BALL_SPEED_MPS=0.6;
+export const isRestingGroundBall=(ball,velocity)=>!(ball.z>LOOSE_BALL_GROUND_HEIGHT_M)&&
+ Math.hypot(velocity.x,velocity.y)<=RESTING_BALL_SPEED_MPS;
+// The holder stands between the ball and the opponent.
+export function bodyScreensBall(holder,opponent,ball){
+ const dx=opponent.x-ball.x,dy=opponent.y-ball.y,gap=Math.hypot(dx,dy);
+ if(gap<0.15)return false;
+ const ax=holder.x-ball.x,ay=holder.y-ball.y,along=(ax*dx+ay*dy)/gap;
+ return along>=0.12&&along<gap&&Math.abs(ax*dy-ay*dx)/gap<=0.35;
 }
 
 // Two opponents chest to chest with a loose ball between them cannot both
@@ -88,7 +110,7 @@ export function nativeLooseBallYieldTarget(player,rival,ball){
  return Object.freeze({x:ball.x+px/own*LOOSE_BALL_CONTAIN_M,y:ball.y+py/own*LOOSE_BALL_CONTAIN_M});
 }
 
-export function planNativeFootballMovement(players,ball,velocity,control=null,goalkeepers=[],attackPolarity=1){
+export function planNativeFootballMovement(players,ball,velocity,control=null,goalkeepers=[],attackPolarity=1,{contestRestingBall=false}={}){
  validateAttackPolarity(attackPolarity);
  if(!Array.isArray(players)||players.length<1||players.length>22||
     new Set(players.map(p=>p.id)).size!==players.length||
@@ -113,7 +135,7 @@ export function planNativeFootballMovement(players,ball,velocity,control=null,go
   const tx=d>0.05?dx/d:dir,ty=d>0.05?dy/d:0;
   const opposition=[...players,...goalkeepers].filter(q=>q.team!==team);
   const defending=owner&&owner.team!==team;
-  result[runner.id]=defending?planNativeDefense({player:runner,ball,velocity,opponents:opposition,owner,attackPolarity}):freeze({kind:owner?.id===runner.id?'carry-ball':rivalNear?'press-ball':'approach-ball',
+  result[runner.id]=defending?planNativeDefense({player:runner,ball,velocity,opponents:opposition,owner,attackPolarity,contestRestingBall}):freeze({kind:owner?.id===runner.id?'carry-ball':rivalNear?'press-ball':'approach-ball',
    target:yieldTarget?target(yieldTarget.x,yieldTarget.y):target(bx+0.25*tx,by+0.25*ty),decisionOnly:true,officialPossession:false});
   const reserved=[result[runner.id].target],coveredReceivers=[];
   for(const p of own.filter(p=>p.id!==runner.id)){

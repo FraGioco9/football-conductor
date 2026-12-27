@@ -186,7 +186,7 @@ export function createPrivatePhysicalActionExecutor({
  smallSidedDecisionContext=null,isolatedDribbleContext=null,isolatedPassSide=null,interceptionPassSide=null,isolatedCrossSide=null,isolatedShotSide=null,isolatedShotProfile='power',firstTimeShot=false,
  physicalBodyGuardEnabled=false,canonicalBodyContacts=false,keeperSingleShotSide=null,blockShotSide=null,
  latestLabDynamics=false,nativeActionPolicy=false,allowedFundamentals=null,aerialSequence=null,
- groundLeadDecelerationMps2=null,groundControlMode='legacy',canonicalBehaviorProfile=null,canonicalGroundLeadDecelerationMps2=null
+ groundLeadDecelerationMps2=null,groundControlMode='legacy',canonicalBehaviorProfile=null,canonicalGroundLeadDecelerationMps2=null,playerObjectives=null
 }={}){
  const fundamentalMask=createNativeFundamentalMask(allowedFundamentals);
  const permits=kind=>nativeFundamentalAllowed(fundamentalMask,kind);
@@ -450,7 +450,7 @@ export function createPrivatePhysicalActionExecutor({
     smallSidedDecisionContext:canonicalBehaviorProfile===CANONICAL_BEHAVIOR_PROFILE?null:smallSidedDecisionContext,
     isolatedDribbleContext:modernBehavior?null:isolatedDribbleContext,
     keeperSingleShotSide:modernBehavior?null:keeperSingleShotSide,duelTransition,collectiveControl,nativeActionPolicy,attackPolarity,
-    ...(modernBehavior?{canonicalControl,carryRequest:carryScope,
+    ...(modernBehavior?{canonicalControl,carryRequest:carryScope,playerObjectives,
      contestRequest:contestScope===null?null:createNativeContestRequest({...contestScope,
       phase:contestScope.kind==='shot'?(blockShotTaken?'flight':'ready'):interceptionPhase})}:{}),
     interceptionContext:modernBehavior||interceptionPassSide===null?null:{side:interceptionPassSide,phase:interceptionPhase},
@@ -625,7 +625,7 @@ export function createPrivatePhysicalActionExecutor({
        ...(canonicalBehaviorProfile===CANONICAL_BEHAVIOR_PROFILE&&
         chosen.decisionContext?.rule==='native-permitted-contested-shot'?
         {requestedTargetY:chosen.shotTarget.targetY}:{}),
-       opponents:playerFrame.players.filter(p=>p.team!==chosen.team&&
+       opponents:playerFrame.players.filter(p=>p.team!==chosen.team&&!chosen.shotTarget.beatenOpponentIds?.includes(p.id)&&
          (activePlayerIds===null||activePlayerIds.includes(p.id))&&
          (canonicalBehaviorProfile===CANONICAL_BEHAVIOR_PROFILE||blockShotSide!==chosen.team||p.role==='goalkeeper'))}):null;
     if(isolatedShotProfile==='tap-in'&&!shotCalibration)throw new Error('Tap-in contact outside calibrated low finishing envelope');

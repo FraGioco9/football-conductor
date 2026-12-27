@@ -12,7 +12,7 @@ import {CANONICAL_BEHAVIOR_PROFILE,nativeKeeperSequenceInterrupted,nativeDefensi
 import {INITIAL_PLAYERS} from './player-movement.mjs';
 import {createBasicMatchRefereeB05,nativeRefereeKeeperEvidence} from './basic-match-referee-b05.mjs';
 import {requireDiagnosticEndReceipt} from './period-clock-a3.mjs';
-import {resolveLabFixture,resolveLabShotStart,bindLabFixtureRequest,labFixtureExclusiveSourceAllowed,resolveLabResearchAdmissionScope,resolveLabAdmissionScope,resolveLabPhysicalActionPolicy,resolveLabExecutorContext,resolveLabKeeperConstructionContext,resolveLabObserverConstructionContext,resolveLabBodyGuardConstructionContext,resolveLabShoeConstructionContext,resolveLabRuntimeContext,resolveLabInitialContext,labTackleProfileInvalid,resolveLabGroundDeliveryAdmission,resolveLabIsolatedExerciseAdmission,resolveLabBodyAdmission,resolveLabCollectiveAdmission,resolveLabPeriodAdmission,resolveLabShotAdmission,resolveLabCarryStagingAdmission,labLatestDynamicsInvalid,labFullFieldCollectiveInvalid,resolveLabGroundSurfaceMode,resolveLabKeeperReceiptMode,resolveLabBlockWitnessMode,resolveLabExecutorDeliveryContext,resolveLabRuntimeDeliveryEvidenceContext,resolveLabKeeperSingleShotPhase,labCurledShotFlightEnabled,labPhysicalActionAdmissionInvalid} from './small-sided-lab-scenarios.mjs';
+import {resolveLabFixture,resolveLabShotStart,bindLabFixtureRequest,labFixtureExclusiveSourceAllowed,resolveLabResearchAdmissionScope,resolveLabAdmissionScope,resolveLabPlayerObjectives,resolveLabPhysicalActionPolicy,resolveLabExecutorContext,resolveLabKeeperConstructionContext,resolveLabObserverConstructionContext,resolveLabBodyGuardConstructionContext,resolveLabShoeConstructionContext,resolveLabRuntimeContext,resolveLabInitialContext,labTackleProfileInvalid,resolveLabGroundDeliveryAdmission,resolveLabIsolatedExerciseAdmission,resolveLabBodyAdmission,resolveLabCollectiveAdmission,resolveLabPeriodAdmission,resolveLabShotAdmission,resolveLabCarryStagingAdmission,labLatestDynamicsInvalid,labFullFieldCollectiveInvalid,resolveLabGroundSurfaceMode,resolveLabKeeperReceiptMode,resolveLabBlockWitnessMode,resolveLabExecutorDeliveryContext,resolveLabRuntimeDeliveryEvidenceContext,resolveLabKeeperSingleShotPhase,labCurledShotFlightEnabled,labPhysicalActionAdmissionInvalid} from './small-sided-lab-scenarios.mjs';
 import {createNativeBallControlObserver,createDribbleTransitionObserver,observeNativeShoulderChallenge,observeDribbleShield} from './isolated-dribble-touches.mjs';
 import {createSmallSidedNativeBodyGuard,createNativeKeeperDive,createNativeThrowInHands}
  from './small-sided-native-body-guard.mjs';
@@ -364,9 +364,11 @@ export function createEngine(RAPIER, input = {}, {
   // All 22 real body colliders remain isolated from ball, shoes and grass.
   // SE-04B.23: configuration translates the fixture, native contacts and
   // action execution still require their original independent physical gates.
+  const playerObjectives=resolveLabPlayerObjectives(smallSided,{canonicalBehaviorProfile,
+   collective:diagnosticCollectiveActions,duelTackleProfile:diagnosticDuelTackleProfile});
   const {nativeFundamentals,aerialSequence,aerialRestriction,aerialSurfaces,nativeAerialEnabled,keeperSequence}=resolveLabPhysicalActionPolicy(smallSided,{
    collective:diagnosticCollectiveActions,keeperSingleShot:diagnosticKeeperSingleShot,
-   directedDribble:diagnosticDirectedDribble,duelTackleProfile:diagnosticDuelTackleProfile,commonRestrictedDuel});
+   directedDribble:diagnosticDirectedDribble,duelTackleProfile:diagnosticDuelTackleProfile,commonRestrictedDuel,playerObjectives});
   const bodyGuardContext=resolveLabBodyGuardConstructionContext(smallSided,{
    bodyGuardEnabled:physicalBodyGuardEnabled});
   const smallBodyGuard=physicalBodyGuardEnabled?
@@ -399,7 +401,7 @@ export function createEngine(RAPIER, input = {}, {
    canonicalBehaviorProfile===CANONICAL_BEHAVIOR_PROFILE?collectiveObserver:null):null;
   const actionExecutor=diagnosticAutonomousFixtureActionEnabled?
     createPrivatePhysicalActionExecutor({
-      ballBody:body,shoeBridge,ballRadiusM:BALL_RADIUS,latestLabDynamics:diagnosticLatestLabDynamics,allowedFundamentals:nativeFundamentals,aerialSequence,
+      ballBody:body,shoeBridge,ballRadiusM:BALL_RADIUS,latestLabDynamics:diagnosticLatestLabDynamics,allowedFundamentals:nativeFundamentals,aerialSequence,playerObjectives,
       physicalBodyGuardEnabled,canonicalBodyContacts,
       canonicalBehaviorProfile,
       canonicalGroundLeadDecelerationMps2:canonicalBehaviorProfile===CANONICAL_BEHAVIOR_PROFILE?
@@ -996,6 +998,7 @@ export function createEngine(RAPIER, input = {}, {
       originalSmallSidedPhysicalShoeColliderCount:()=>shoeBridge.physicalShoeColliderCount,
       nativeContactMaterialSnapshot:()=>Object.freeze({historicalCarryPhysics:false,...contactMaterial,shoe:shoeBridge.contactMaterialProfile}),
       nativeFundamentalsSnapshot:()=>nativeFundamentals,
+      nativePlayerObjectivesSnapshot:()=>playerObjectives,
       nativeAerialSurfacesSnapshot:()=>aerialSurfaces,
       nativeRestartMaskSnapshot:()=>restartMask,
       ...(smallBodyGuard?{
