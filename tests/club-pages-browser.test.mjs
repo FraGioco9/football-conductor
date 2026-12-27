@@ -135,6 +135,13 @@ test('CLUB-01 browser: desktop/mobile, themes, five languages, keyboard, refresh
       if(out.exceptionDetails)throw Error(out.exceptionDetails.exception?.description||out.exceptionDetails.text);
       return out.result.value;
     };
+    // Leaving the document can commit before Chrome answers the evaluate that
+    // started it, so only that exact lost reply is accepted. Use it solely for
+    // full document navigations, always followed by a wait for the destination.
+    const runNavigation=async expression=>{
+      try{await run(expression);}
+      catch(error){if(error.message!=='Inspected target navigated or closed')throw error;}
+    };
     const waitUnprofiled=async expr=>{
       // Preserve the same nominal 10-second readiness budget, checking every 20ms.
       for(let i=0;i<500;i++){try{if(await run(expr))return;}catch{}await delay(20);}
@@ -1753,7 +1760,7 @@ test('CLUB-01 browser: desktop/mobile, themes, five languages, keyboard, refresh
     assert.equal(await run("document.querySelector('[data-club-position]').textContent"),englishOrdinal(advancedIndex+1));
     assert.equal(await run("document.querySelector('.club-competition-next a').getAttribute('href')"),'/competitions/it-2/fixtures?matchday=17');
     assert.equal(await run("document.querySelector('.club-competition-name a').getAttribute('href')"),'/competitions/it-2/standings');
-    await run("document.querySelector('.club-competition-name a').click()");
+    await runNavigation("document.querySelector('.club-competition-name a').click()");
     await wait("location.pathname==='/competitions/it-2/standings'&&window.fcCompetitionContext?.selectedSeason===3&&window.fcCompetitionContext?.seasonData?.season===3&&document.documentElement.dataset.fcStandingsLoading==='false'");
     assert.deepEqual(await run("[...document.querySelectorAll('#app-standings-body tr[data-world-club]')].map(row=>[row.dataset.worldClub,Number(row.children[9].textContent)])"),advanced.rows.map(row=>[row.club.countryId+'-'+row.club.clubId,row.pts]),'Club -> Standings preserves the displayed season and full table');
     await visit('/clubs/it/1/overview',devOrigin);
@@ -1867,9 +1874,9 @@ test('CLUB-01 browser: desktop/mobile, themes, five languages, keyboard, refresh
     await wait("document.readyState==='complete'&&!!document.querySelector('.app-world-standing-club-link[href=\"/clubs/it/1/overview\"]')");
     const clubDestinations=await run("[...new Set([...document.querySelectorAll('.app-world-standing-club-link[href^=\"/clubs/it/\"]')].map(a=>a.getAttribute('href')))].sort()");
     assert.deepEqual(clubDestinations,Array.from({length:16},(_,i)=>'/clubs/it/'+(i+1)+'/overview').sort());
-    await run("document.querySelector('.app-world-standing-club-link[href=\"/clubs/it/1/overview\"]').click()");
+    await runNavigation("document.querySelector('.app-world-standing-club-link[href=\"/clubs/it/1/overview\"]').click()");
     await wait("location.pathname==='/clubs/it/1/overview'&&document.documentElement.dataset.clubReady==='true'");
-    await run('history.back()');await wait("location.pathname==='/competitions/it-1/standings'&&!!window.fcCompetitionRoute");
+    await runNavigation('history.back()');await wait("location.pathname==='/competitions/it-1/standings'&&!!window.fcCompetitionRoute");
     assert.equal(await currentUrl(),'/competitions/it-1/standings?season=1');
     await cmd('Page.removeScriptToEvaluateOnNewDocument',{identifier:clubStandingsBootstrap.identifier});
     console.log('A03-04E BROWSER PASS: migrated router/club/directory/standings links preserve canonical destinations, temporal query and history; legacy calendar links and cup historical links covered by executable VM fixtures');
