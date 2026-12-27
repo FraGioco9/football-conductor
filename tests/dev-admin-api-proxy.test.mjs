@@ -131,7 +131,7 @@ test('#580 Progression bridge allows only canonical anonymous GETs and strips cr
  }
 });
 
-test('LAN opt-in forwards public GETs without credentials, allows player and admin APIs with Origin/cookie, and blocks /api/dev/* and non-RFC1918 clients',async()=>{
+test('LAN opt-in forwards public GETs without credentials, allows player and admin APIs with Origin/cookie, and blocks operator, inbox and non-RFC1918 clients',async()=>{
  const seen=[];
  const upstream=createServer(async(request,res)=>{
   const chunks=[];for await(const chunk of request)chunks.push(chunk);
@@ -179,7 +179,7 @@ test('LAN opt-in forwards public GETs without credentials, allows player and adm
   assert.ok(protectedCalls.every(call=>call.host===host&&call.cookie==='fc_player_local=synthetic'));
   assert.equal(protectedCalls[0].origin,'http://'+host);
   assert.equal(protectedCalls[3].csrf,'lan-csrf');
-  for(const path of ['/api/dev/inbox','/api/dev/operator','/api/dev/match-players','/api/dev/club-kits','/api/dev/player-photo']){
+  for(const path of ['/api/dev','/api/dev/inbox','/api/dev/operator','/api/dev/unknown']){
    const res=response();await proxyAdminApi(lanRequest(path,'GET'),res,opts);assert.equal(res.status,403,path);
   }
   for(const [reason,request,options] of [
@@ -609,7 +609,10 @@ test('#791 operator bridge is unavailable by default, outside the exact loopback
   [req(path,'127.0.0.1','app.localhost:2000'),{target,operatorSource:''},404],
   [req(path,'127.0.0.1','app.localhost:2000'),{target,operatorSource:'wrong'},404],
   [req(path,'127.0.0.1','localhost:2000'),{target,operatorSource:source},404],
-  [req(path,'127.0.0.1','app.localhost:2000'),{target,operatorSource:source,lanEnabled:true},404],
+  [req(path,'127.0.0.1','app.localhost:2000'),{target,operatorSource:'',lanEnabled:true},404],
+  [req(path,'192.168.1.20','app.localhost:2000'),{target,operatorSource:source,lanEnabled:true,lanHosts:['192.168.1.10']},403],
+  [req(path,'192.168.1.20','192.168.1.10:2000'),{target,operatorSource:source,lanEnabled:true,lanHosts:['192.168.1.10']},403],
+  [req(path,'127.0.0.1','192.168.1.10:2000'),{target,operatorSource:source,lanEnabled:true,lanHosts:['192.168.1.10']},403],
   [req(path,'127.0.0.1','app.localhost:2000'),{target:'http://127.0.0.1:8788',operatorSource:source},404],
   [req(path,'127.0.0.1','app.localhost:2000'),{target:'https://preview.football-architect.workers.dev',pool:'dev-preview',operatorSource:source},404],
   [req(path,'192.168.1.20','app.localhost:2000'),{target,operatorSource:source},403]
@@ -889,6 +892,19 @@ test('isolated operator rejects oversized body, unexpected query and method befo
  assert.equal(ordinary.status,413);
 });
 
+test('isolated operator still answers on this PC while LAN is enabled',async()=>{
+ const calls=[];
+ const upstream=createServer((r,res)=>{calls.push(r.headers.host);res.writeHead(200,{'Content-Type':'application/json'});res.end('{}')});
+ upstream.listen(0,'127.0.0.1');await once(upstream,'listening');
+ try{
+  const res=response();
+  await proxyAdminApi({...req('/api/dev/operator','127.0.0.1','app.localhost:2000'),async *[Symbol.asyncIterator](){}},res,
+   {target:'http://127.0.0.1:8787',pool:'',lanEnabled:true,lanHosts:['192.168.1.10'],operatorSource:'a'.repeat(40),
+    requestUpstream:(options,callback)=>request({...options,port:upstream.address().port},callback)});
+  assert.equal(res.status,200);assert.deepEqual(calls,['app.localhost:2000']);
+ }finally{upstream.closeAllConnections();await new Promise(r=>upstream.close(r))}
+});
+
 test('isolated operator success accepts the exact 8 MiB response and rejects one excess byte',async()=>{
  const cap=DEV_OPERATOR_MAX_BYTES,source='a'.repeat(40),path='/api/dev/operator';
  let size=cap;const calls=[];
@@ -1015,10 +1031,45 @@ test('DEV match-player snapshot uses only the fixed loopback Worker, GET and no 
    assert.ok(denied.status>=400);
   }
   assert.equal(calls.length,1);
+  const lan={target,lanEnabled:true,lanHosts:['192.168.1.3'],requestUpstream};
+  const phone=response();await proxyAdminApi(make(path,'GET','192.168.1.3:2000','192.168.1.7'),phone,lan);
+  assert.equal(phone.status,200);assert.deepEqual(calls.pop(),{path,method:'GET',host:'192.168.1.3:2000',cookie:undefined});
+  const write=response();await proxyAdminApi(make(path,'POST','192.168.1.3:2000','192.168.1.7'),write,lan);
+  assert.ok(write.status>=400);assert.equal(calls.length,1);
  }finally{upstream.closeAllConnections();await new Promise(r=>upstream.close(r))}
 });
 
-test('Kit Editor API remains loopback-only even when LAN is enabled',async()=>{
+test('Kit Editor and Photo Review APIs work from an opted-in LAN device with its own session, Origin and CSRF',async()=>{
+ const target='http://127.0.0.1:8787',host='192.168.1.3:2000',calls=[];
+ const upstream=createServer((r,res)=>{calls.push({call:r.method+' '+r.url,host:r.headers.host,cookie:r.headers.cookie,origin:r.headers.origin,csrf:r.headers['x-csrf-token']});r.resume();
+  res.writeHead(200,{'Content-Type':'application/json'});res.end('{}')});
+ upstream.listen(0,'127.0.0.1');await once(upstream,'listening');
+ const requestUpstream=(options,callback)=>request({...options,port:upstream.address().port},callback);
+ const make=(url,method='GET',headers={},remote='192.168.1.7')=>({...req(url,remote,host),method,
+  headers:{host,cookie:'fc_player_local=synthetic',...headers},async *[Symbol.asyncIterator](){if(method==='POST')yield Buffer.from('{}')}});
+ const write={origin:'http://'+host,'content-type':'application/json','x-csrf-token':'lan-csrf'};
+ const lan={target,lanEnabled:true,lanHosts:['192.168.1.3'],requestUpstream};
+ try{
+  for(const path of ['/api/dev/club-kits','/api/dev/player-photo']){
+   const read=response();await proxyAdminApi(make(path),read,lan);assert.equal(read.status,200,path);
+   assert.deepEqual(calls.pop(),{call:'GET '+path,host,cookie:'fc_player_local=synthetic',origin:undefined,csrf:undefined});
+   const saved=response();await proxyAdminApi(make(path,'POST',write),saved,lan);assert.equal(saved.status,200,path);
+   assert.deepEqual(calls.pop(),{call:'POST '+path,host,cookie:'fc_player_local=synthetic',origin:'http://'+host,csrf:'lan-csrf'});
+   for(const [reason,incoming,options] of [
+    ['missing Origin',make(path,'POST',{...write,origin:undefined}),lan],
+    ['foreign Origin',make(path,'POST',{...write,origin:'http://evil.example'}),lan],
+    ['LAN disabled',make(path),{...lan,lanEnabled:false}],
+    ['host not selected',make(path),{...lan,lanHosts:['192.168.1.4']}],
+    ['public client',make(path,'GET',{},'8.8.8.8'),lan],
+    ['shared mode',make(path),{...lan,target:'https://app.preview.footballconductor.com',pool:'dev-preview'}]]){
+    const denied=response();await proxyAdminApi(incoming,denied,options);assert.ok(denied.status>=400,path+' '+reason);
+   }
+   assert.equal(calls.length,0,path);
+  }
+ }finally{upstream.closeAllConnections();await new Promise(r=>upstream.close(r))}
+});
+
+test('Kit Editor API refuses unknown hosts, queries and methods, with or without LAN',async()=>{
  const path='/api/dev/club-kits',target='http://127.0.0.1:8787',calls=[];
  const upstream=createServer((r,res)=>{calls.push(r.method+' '+r.url);r.resume();
   res.writeHead(200,{'Content-Type':'application/json'});res.end('{}')});
@@ -1043,7 +1094,7 @@ test('Kit Editor API remains loopback-only even when LAN is enabled',async()=>{
  }finally{upstream.closeAllConnections();await new Promise(r=>upstream.close(r))}
 });
 
-test('Photo Review API reads the queue, saves one approval and is loopback-only, in local and approved shared mode',async()=>{
+test('Photo Review API reads the queue, saves one approval and refuses unknown hosts, in local and approved shared mode',async()=>{
  const path='/api/dev/player-photo',target='http://127.0.0.1:8787',calls=[];
  const upstream=createServer((r,res)=>{calls.push(r.method+' '+r.url);r.resume();
   res.writeHead(200,{'Content-Type':'application/json'});res.end('{}')});

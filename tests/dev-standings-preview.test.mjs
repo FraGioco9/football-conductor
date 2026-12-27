@@ -14,7 +14,7 @@ import { runInNewContext } from "node:vm";
 const runWithModel=(source,context={})=>{context.debugEnabled??=()=>true;context.sharedPath??=false;return runInNewContext(source,Object.assign(context,{competitionModel,DEBUG_MAX_MATCHDAY:33,DEBUG_CONTROL_LIMITS}))};
 import { fileURLToPath } from "node:url";
 import { createPreviewStandings, createPreviewClubHistory, createPreviewPostseason, PREVIEW_SCHEMA_VERSION } from "../tools/dev-standings-preview-data.mjs";
-import { createPreviewServer, allowsNavigationPreview } from "../tools/dev-standings-preview.mjs";
+import { createPreviewServer, allowsNavigationPreview,allowsLocalTools } from "../tools/dev-standings-preview.mjs";
 import { createTrainingDebugTransport, normalizeTrainingDebugSettings } from "../tools/dev-training-preview.mjs";
 import { resolveDebugWidgetPosition } from "../tools/dev-debug-widget.mjs";
 import { isAllowlistedPublicPath, planPublicFiles, stagePublicArtifact,
@@ -701,6 +701,11 @@ test("DEV-LAN-PIN: pinned lanHost accepts only the selected RFC1918 host and pro
  const seen=[];
  const upstream=createServer(async(req,res)=>{
   let body='';for await(const chunk of req)body+=chunk;
+  if(req.url==='/api/admin/session'){
+   assert.equal(req.headers.host,'192.168.1.90:2000');
+   const status=Number(/status=(\d+)/.exec(req.headers.cookie??'')?.[1]??401);
+   res.writeHead(status,{'Content-Type':'application/json'});return res.end('{}');
+  }
   seen.push({url:req.url,method:req.method,host:req.headers.host,origin:req.headers.origin,body});
   res.writeHead(200,{'Content-Type':'application/json','Set-Cookie':['fc_player_local=synthetic; HttpOnly; SameSite=Strict; Path=/']});
   res.end('{"authenticated":true}');
@@ -722,7 +727,20 @@ test("DEV-LAN-PIN: pinned lanHost accepts only the selected RFC1918 host and pro
   assert.equal((await send('/account/login','192.168.1.90:2000')).status,200);
   assert.equal((await send('/account/login','192.168.1.91:2000')).status,403);
   assert.equal((await send('/account/login','8.8.8.8:2000')).status,403);
-  assert.equal((await send('/dev/kit-editor','192.168.1.90:2000')).status,404);
+  for(const path of ['/dev/kit-editor','/dev/photo-review','/__fc_kit_editor__/editor.mjs','/__fc_photo_review__/photo-review/review.mjs','/__fc_match_engine__/lab.mjs']){
+   assert.equal((await send(path,'192.168.1.90:2000')).status,200,path);
+   assert.equal((await send(path,'192.168.1.91:2000')).status,403,path);
+  }
+  const page=(await send('/dashboard','192.168.1.90:2000')).body;
+  for(const link of ['data-me-dev-link','data-kit-dev-link','data-photo-dev-link'])assert.ok(page.includes(link),link);
+  // Match Engine requires the same Admin session as the other tools, asked with the caller's own cookie.
+  for(const [cookie,status,gate] of [['',401,'signIn'],['status=401',401,'signIn'],['status=403',403,'denied'],['status=500',503,'unavailable'],['status=200',200,null]]){
+   const lab=await send('/dev/match-engine','192.168.1.90:2000','GET',cookie?{cookie}:{});
+   assert.equal(lab.status,status,cookie);
+   assert.equal(lab.body.includes('/__fc_match_engine__/lab.mjs'),gate===null,cookie);
+   assert.equal(lab.body.includes('data-me-gate="'+gate+'"'),gate!==null,cookie);
+   assert.doesNotMatch(lab.body,/https?:\/\/(?:app\.)?localhost/,'LAN pages must not link to localhost');
+  }
   const login=await send('/api/account/login','192.168.1.90:2000','POST',{origin:'http://192.168.1.90:2000','content-type':'application/json'},'{"email":"lan@example.invalid","password":"pw"}');
   assert.equal(login.status,200);
   assert.match(login.headers['set-cookie'][0],/^fc_player_local=synthetic; HttpOnly; SameSite=Strict; Path=\/$/);
@@ -735,6 +753,15 @@ test("DEV-LAN-PIN: pinned lanHost accepts only the selected RFC1918 host and pro
   if(previousTarget===undefined)delete process.env.FC_ADMIN_API_TARGET;else process.env.FC_ADMIN_API_TARGET=previousTarget;
   if(previousPool===undefined)delete process.env.FC_ADMIN_API_POOL;else process.env.FC_ADMIN_API_POOL=previousPool;
  }
+});
+
+test("DEV-LAN-TOOLS: local tools need the loopback app host or the selected LAN address",()=>{
+ const loop={subdomains:true,remote:'127.0.0.1',host:'app.localhost:2000',lanEnabled:false};
+ const lan={subdomains:false,remote:'192.168.1.25',host:'192.168.1.10:2000',lanHost:'192.168.1.10',lanEnabled:true};
+ for(const allow of [loop,lan,{...lan,lanHost:null}])assert.equal(allowsLocalTools(allow),true,JSON.stringify(allow));
+ for(const deny of [{...loop,host:'localhost:2000'},{...loop,remote:'192.168.1.25'},{...lan,lanEnabled:false},{...lan,remote:'8.8.8.8'},
+  {...lan,host:'192.168.1.11:2000'},{...lan,host:'192.168.1.10:3000'},{...lan,host:'attacker.example:2000'},{...lan,host:'localhost:2000'},{...lan,lanHost:null,host:'8.8.8.8:2000'},{...lan,host:undefined}])
+  assert.equal(allowsLocalTools(deny),false,JSON.stringify(deny));
 });
 
 test("DEV-NAV-LAN: preview fixtures are available without login only in explicitly enabled local DEV",async()=>{
@@ -755,7 +782,7 @@ test("DEV-NAV-LAN: preview fixtures are available without login only in explicit
    const response=await get(path,{host});
    assert.equal(response.status,path==='/unknown'?404:200,path);
    assert.ok(response.body.includes('src="'+script+'"'),path);
-   assert.doesNotMatch(response.body,/data-me-dev-link/,'LAN must not expose Match Engine');
+   assert.match(response.body,/data-me-dev-link/,'LAN shows the same tools as localhost');
   }
   const fixture=await get(script,{host});
   assert.equal(fixture.status,200);assert.match(fixture.body,/window\.fcDevNavigationCatalogue=/);
@@ -763,7 +790,7 @@ test("DEV-NAV-LAN: preview fixtures are available without login only in explicit
   assert.equal(catalogue.find(club=>club.id==='IT-3')?.compactName,'Subalpina');
   for(const name of ['navigation-preview','navigation-country','navigation-team','navigation-distinct-coach'])
    assert.ok(fixture.body.includes(name),name);
-  assert.equal((await get('/dev/match-engine',{host})).status,404);
+  assert.equal((await get('/dev/match-engine',{host:'attacker.example:2000'})).status,403);
   assert.equal((await get(script,{host:'attacker.example:2000'})).status,403);
  },{serverFactory:lanServer,subdomains:false,readInitialWorld:async()=>null});
  await withServer(async get=>{
