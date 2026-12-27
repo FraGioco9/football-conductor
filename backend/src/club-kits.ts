@@ -78,7 +78,7 @@ export async function readClubKits(db:Database,search:string,env:PortraitArchive
 /** Few photos are enough to find one that can wear a kit. */
 const PUBLIC_WEARERS=6;
 /**
- * What the club home page draws: ready-to-render kits, the league of the sleeve patch and a few players who may wear them,
+ * What the club home page draws: ready-to-render kits, the league of the sleeve patch and the numbers of a few players who may wear them,
  * the club's own first. The photo address checks approval and presence itself, so the archive is not listed for each visitor.
  */
 export async function readPublicClubKits(db:Database,key:string){
@@ -88,7 +88,7 @@ export async function readPublicClubKits(db:Database,key:string){
  const [{row},signed,others]=await Promise.all([current(db,key),wearers(true),wearers(false)]);
  const kits=Object.fromEntries(Object.entries(kitsOf(club,row)).filter(([,kit])=>kit).map(([slot,kit])=>[slot,toRender(kit)]));
  return {clubKey:key,league:leagues.get(key)??null,kits,
-  wearers:[...signed.results,...others.results].map(p=>({id:p.id,name:p.name,signed:p.clubKey===key}))};
+  wearers:[...signed.results,...others.results].map(p=>p.id)};
 }
 
 export async function saveClubKits(db:Database,session:AdminSession,input:unknown,now:number){

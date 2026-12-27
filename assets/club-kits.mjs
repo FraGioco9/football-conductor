@@ -53,6 +53,23 @@ async function patchLogo(league, signal) {
 }
 
 /**
+ * The drawing as an ordinary, already decoded image. A canvas would get its own layer in the browser
+ * and could shift against the page while it scrolls; an image is painted together with the page.
+ */
+async function toImage({ pixels, width, height }, signal) {
+  const canvas = document.createElement('canvas');
+  canvas.width = width; canvas.height = height;
+  canvas.getContext('2d').putImageData(new ImageData(pixels, width, height), 0, 0);
+  const url = URL.createObjectURL(await new Promise((done, fail) => canvas.toBlob(blob => blob ? done(blob) : fail(Error('No image')))));
+  if (signal.aborted) URL.revokeObjectURL(url);
+  else signal.addEventListener('abort', () => URL.revokeObjectURL(url), { once: true });
+  const image = new Image(width, height);
+  image.className = 'club-kits-figure'; image.src = url;
+  await image.decode();
+  return image;
+}
+
+/**
  * One controller for each club page visit. The page repaints its sections freely:
  * `mount` puts the same kits, selection and drawings back into the new section.
  */
@@ -65,23 +82,21 @@ export function createClubKits({ clubKey, clubName, crest, signal }) {
     if (!response.ok) throw Error('Kits unavailable');
     const { kits, league, wearers } = await response.json();
     const engine = startEngine(signal);
-    for (const wearer of wearers) {
-      const photo = await optional(photoPixels('/assets/players/portraits/' + wearer.id + '.webp'));
+    for (const id of wearers) {
+      const photo = await optional(photoPixels('/assets/players/portraits/' + id + '.webp'));
       if (signal.aborted) return null;
-      if (!photo || !await engine.wears(wearer.id, { data: photo.data, width: photo.width, height: photo.height })) continue;
+      if (!photo || !await engine.wears(id, { data: photo.data, width: photo.width, height: photo.height })) continue;
       const [crestPixels, patchPixels] = await Promise.all([crest ? optional(logo({ src: crest })) : null, league ? optional(patchLogo(league, signal)) : null]);
-      return { slots: SLOTS.filter(name => kits[name]), wearer, draw: name => engine.draw(wearer.id, { ...kits[name], crest: crestPixels, patch: patchPixels }) };
+      return { slots: SLOTS.filter(name => kits[name]), draw: async name => toImage(await engine.draw(id, { ...kits[name], crest: crestPixels, patch: patchPixels }), signal) };
     }
     throw Error('No photo can wear a kit');
   }
 
   function build() {
     const element = (tag, className) => { const node = document.createElement(tag); node.className = className; return node; };
-    view = { tabs: element('div', 'app-competition-tabs club-kits-tabs'), stage: element('div', 'club-kits-stage'), canvas: element('canvas', 'club-kits-figure'), message: element('p', 'club-kits-message'), name: element('p', 'club-kits-wearer') };
-    view.tabs.setAttribute('role', 'group'); view.canvas.setAttribute('role', 'img'); view.message.setAttribute('role', 'status');
-    // The usual photo size keeps the space before the first drawing arrives.
-    view.canvas.width = 768; view.canvas.height = 1024;
-    view.stage.append(view.canvas, view.message);
+    view = { tabs: element('div', 'app-competition-tabs club-kits-tabs'), stage: element('div', 'club-kits-stage'), message: element('p', 'club-kits-message') };
+    view.tabs.setAttribute('role', 'group'); view.message.setAttribute('role', 'status');
+    view.stage.append(view.message);
     view.tabs.addEventListener('click', event => { const button = event.target.closest('[data-club-kit]'); if (button && button.dataset.clubKit !== slot) { slot = button.dataset.clubKit; show(); } });
   }
   function buttons() {
@@ -98,23 +113,17 @@ export function createClubKits({ clubKey, clubName, crest, signal }) {
     if (state && !drawing) {
       const wanted = slot;
       drawings.set(wanted, 'busy');
-      void state.draw(wanted).then(({ pixels, width, height }) => {
-        drawings.set(wanted, pixels ? new ImageData(pixels, width, height) : 'failed');
+      void state.draw(wanted).catch(() => 'failed').then(result => {
+        drawings.set(wanted, result);
         if (!signal.aborted && slot === wanted) show();
       });
     }
-    const image = drawing instanceof ImageData ? drawing : null, failed = drawing === 'failed';
-    if (image) {
-      if (view.canvas.width !== image.width || view.canvas.height !== image.height) { view.canvas.width = image.width; view.canvas.height = image.height; }
-      view.canvas.getContext('2d').putImageData(image, 0, 0);
-    }
+    const image = drawing instanceof Image ? drawing : null, failed = drawing === 'failed';
+    if (view.figure !== image) { view.figure?.remove(); if (image) view.stage.prepend(image); view.figure = image; }
+    if (image) image.alt = [copy[slot], clubName].filter(Boolean).join(' — ');
     view.stage.setAttribute('aria-busy', String(!image && !failed));
     view.stage.classList.toggle('is-empty', !image);
     view.message.textContent = image ? '' : failed ? copy.failed : copy.loading;
-    // A player of another club only wears the kit: naming them here would read as a club member.
-    const name = state?.wearer.signed && state.wearer.name || '';
-    view.canvas.setAttribute('aria-label', image ? [copy[slot], clubName, name].filter(Boolean).join(' — ') : copy.loading);
-    view.name.textContent = name;
   }
   return {
     mount(target, language) {
@@ -122,7 +131,7 @@ export function createClubKits({ clubKey, clubName, crest, signal }) {
       if (!view) build();
       const title = section.querySelector('h2'), unavailable = [...section.children].filter(node => node !== title);
       view.tabs.setAttribute('aria-label', title.textContent);
-      title.after(view.tabs, view.stage, view.name);
+      title.after(view.tabs, view.stage);
       for (const node of unavailable) node.hidden = true;
       show();
       if (state) return;
@@ -131,7 +140,7 @@ export function createClubKits({ clubKey, clubName, crest, signal }) {
       void pending.then(() => {
         if (signal.aborted || section !== target) return;
         if (state) { show(); return; }
-        for (const node of [view.tabs, view.stage, view.name]) node.remove();
+        for (const node of [view.tabs, view.stage]) node.remove();
         for (const node of unavailable) node.hidden = false;
       });
     }

@@ -94,14 +94,11 @@ html[data-theme="light"] .club-coefficient-table thead tr>:last-child{background
 html[data-theme="light"] .club-kits .club-kits-tabs .app-competition-tab[aria-pressed="true"]{background:#D9EEE1;color:#174C37}
 .club-kits .club-kits-tabs .app-competition-tab:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
 .club-kits .club-kits-tabs .app-competition-tab:disabled{opacity:.45;color:var(--muted);background:transparent;cursor:default}
-.club-kits-stage{position:relative;display:grid;place-items:center;width:100%;max-width:320px;margin:0 auto;border-radius:10px}
+.club-kits-stage{position:relative;display:grid;place-items:center;width:100%;max-width:320px;aspect-ratio:3/4;margin:0 auto;border-radius:10px}
 .club-kits-stage.is-empty{background:var(--fc-crest-skeleton-fill)}
 .club-kits-figure{display:block;width:100%;height:auto}
-.club-kits-stage.is-empty .club-kits-figure{opacity:0}
 .club-kits .club-kits-message{position:absolute;inset:auto 12px;margin:0;text-align:center;font-size:.85rem}
-.club-kits .club-kits-wearer{margin:8px 0 0;text-align:center;font-size:.85rem}
-.club-kits .club-kits-wearer{color:var(--text);font-weight:650}
-.club-kits :is(.club-kits-message,.club-kits-wearer):empty{display:none}
+.club-kits .club-kits-message:empty{display:none}
 @media(max-width:760px){.club-overview-layout{grid-template-columns:minmax(0,1fr)}}
 
 /* Country flag SVGs already contain the canonical rounded mask. Avoid a second CSS clip. */

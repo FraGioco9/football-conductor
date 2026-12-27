@@ -10,7 +10,7 @@ import {defaultKits,toRender} from '../kit-editor/kit-model.mjs';
 const portrait=readFileSync(new URL('./fixtures/synthetic-portrait.webp',import.meta.url));
 const club=JSON.parse(readFileSync(new URL('../data/clubs.json',import.meta.url),'utf8')).find(row=>row.countryId==='IT'&&row.clubId===1);
 const kits=Object.fromEntries(Object.entries(defaultKits(club)).filter(([,kit])=>kit).map(([slot,kit])=>[slot,toRender(kit)]));
-const reply=changes=>({clubKey:'IT-1',league:'IT-1',kits,wearers:[{id:7,name:'No Photo',signed:true},{id:8,name:'Own Player',signed:true}],...changes});
+const reply=changes=>({clubKey:'IT-1',league:'IT-1',kits,wearers:[7,8],...changes});
 
 test('Club home page shows the current kits',{timeout:120000},async t=>{
  const {chromium}=await import('playwright');
@@ -30,7 +30,7 @@ test('Club home page shows the current kits',{timeout:120000},async t=>{
   return {context,page,box,errors,tab:slot=>box.locator(`[data-club-kit="${slot}"]`),
    ready:()=>box.locator('.club-kits-stage[aria-busy="false"]:not(.is-empty)').waitFor({timeout:30000}),
    // A stable summary of the drawn pixels.
-   pixels:()=>box.locator('canvas').evaluate(canvas=>{const {data}=canvas.getContext('2d').getImageData(0,0,canvas.width,canvas.height);let sum=0,seen=0;for(let i=0;i<data.length;i+=4){sum=(sum*31+data[i]*65536+data[i+1]*256+data[i+2])%2147483647;seen+=data[i+3]>0;}return {sum,seen};})};
+   pixels:()=>box.locator('img').evaluate(image=>{const canvas=document.createElement('canvas');canvas.width=image.naturalWidth;canvas.height=image.naturalHeight;const context=canvas.getContext('2d');context.drawImage(image,0,0);const {data}=context.getImageData(0,0,canvas.width,canvas.height);let sum=0,seen=0;for(let i=0;i<data.length;i+=4){sum=(sum*31+data[i]*65536+data[i+1]*256+data[i+2])%2147483647;seen+=data[i+3]>0;}return {sum,seen};})};
  }
  try{
   await t.test('one figure and a button for each kit the club has',async()=>{
@@ -38,25 +38,24 @@ test('Club home page shows the current kits',{timeout:120000},async t=>{
    await ready();
    assert.deepEqual(await box.locator('[data-club-kit]').allTextContents(),['Home','Away','Goalkeeper']);
    assert.equal(await tab('home').getAttribute('aria-pressed'),'true');
-   // The player without a photo is skipped; the next one belongs to the club, so the name is shown.
-   assert.equal(await box.locator('.club-kits-wearer').textContent(),'Own Player');
+   // The player without a photo is skipped. An ordinary image scrolls with the page; a canvas gets its own layer.
+   assert.equal(await box.locator('img').count(),1);
+   assert.equal(await box.locator('canvas').count(),0);
+   assert.equal(await box.locator('.club-kits-stage').textContent(),'');
    assert.equal(await box.locator(':scope>p:not([class])').isVisible(),false);
    const home=await pixels();assert.ok(home.seen>1000);
    await tab('away').click();await ready();
    const away=await pixels();assert.notEqual(away.sum,home.sum);
-   assert.match(await box.locator('canvas').getAttribute('aria-label'),/^Away — .+ — Own Player$/);
+   assert.match(await box.locator('img').getAttribute('alt'),/^Away — [^—]+$/);
    await tab('home').click();await ready();
    assert.deepEqual(await pixels(),home);
    assert.deepEqual(errors,[]);
    await context.close();
   });
-  await t.test('a third kit is offered and a player from another club stays unnamed',async()=>{
-   const {context,box,ready}=await visit({answer:reply({kits:{...kits,third:kits.away},wearers:[{id:9,name:'Other Player',signed:false}]}),width:390});
+  await t.test('a third kit is offered and the box fits a phone',async()=>{
+   const {context,box,ready}=await visit({answer:reply({kits:{...kits,third:kits.away},wearers:[9]}),width:390});
    await ready();
    assert.deepEqual(await box.locator('[data-club-kit]').allTextContents(),['Home','Away','Goalkeeper','Third']);
-   assert.equal(await box.locator('.club-kits-wearer').textContent(),'');
-   assert.doesNotMatch(await box.textContent(),/another club|Other Player/);
-   assert.doesNotMatch(await box.locator('canvas').getAttribute('aria-label'),/Other Player/);
    assert.equal(await box.evaluate(node=>node.scrollWidth>node.clientWidth),false);
    await context.close();
   });
@@ -66,7 +65,7 @@ test('Club home page shows the current kits',{timeout:120000},async t=>{
    await page.evaluate(()=>{document.documentElement.lang='it';});
    await box.getByText('Trasferta').waitFor();
    assert.equal(await tab('away').getAttribute('aria-pressed'),'true');
-   assert.equal(await box.locator('canvas').count(),1);
+   assert.equal(await box.locator('img').count(),1);
    await context.close();
   });
   await t.test('without workers the page draws the same kits',async()=>{

@@ -126,8 +126,8 @@ it('gives every visitor the starting kits of a club and the players who may wear
  const club=((await import('../../data/clubs.json')).default as any[]).find((row:any)=>row.countryId+'-'+row.clubId==='IT-1');
  expect(data).toMatchObject({clubKey:'IT-1',league:'IT-1',kits:{home:toRender(defaultKits(club).home)}});
  // 46 is not approved and 47 has no contract yet.
- expect(data.wearers).toEqual([{id:1,name:'Player 1',signed:true},...[44,45,48].map(id=>({id,name:'Player '+id,signed:false}))]);
- expect((await visit('IT-2')).data.wearers.map((row:any)=>[row.id,row.signed])).toEqual([[45,true],[48,true],[1,false],[44,false]]);
+ expect(data.wearers).toEqual([1,44,45,48]);
+ expect((await visit('IT-2')).data.wearers).toEqual([45,48,1,44]);
  expect((await visit('IT-41')).status).toBe(404);
  expect((await visit('IT-1','?club=IT-2')).status).toBe(422);
  expect((await visit('IT-1','','POST')).status).toBe(405);

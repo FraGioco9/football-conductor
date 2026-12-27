@@ -55,8 +55,8 @@ The club squad list shows no photos. The two shared values, `--fc-portrait-profi
 The Kits box on a club's Overview shows the current kits worn by a player, with one button for each kit: home, away, goalkeeper and, only if the club has it, third.
 
 - **Kits:** the last ones saved in the Kit Editor. A club without saved kits shows the editor's starting kits, made from its official colours.
-- **Player:** the first of the club's own players whose approved photo can wear a kit. If there is none, a player from another club wears it, without a name or a note.
-- **Drawing:** the page and the Kit Editor share the same renderer (`assets/kit-garment.mjs`, `kit-worker.mjs`, `kit-images.mjs`). It recolours the photo in the visitor's browser: no image is created, stored or paid for.
+- **Player:** the first of the club's own players whose approved photo can wear a kit. If there is none, a player from another club wears it. The box never names the player.
+- **Drawing:** the page and the Kit Editor share the same renderer (`assets/kit-garment.mjs`, `kit-worker.mjs`, `kit-images.mjs`). It recolours the photo in the visitor's browser: no image is created by AI, stored or paid for. The page shows the drawing as an ordinary image, not a canvas, so it scrolls together with the page.
 - **Data:** `GET /api/clubs/<club>/kits` is public and read-only. If the kits, the photo or the drawing are not available, the box keeps its "not yet available" text.
 
 ## Quality rules
