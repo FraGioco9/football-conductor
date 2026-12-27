@@ -17,7 +17,7 @@ export function nativeKeeperCloseChallengeAllowed(mask){
 // Translate exercise setup into capabilities at the configuration boundary.
 // Open play and remaining unconstrained legacy exercises retain the full
 // vocabulary. Per-actor, count, trajectory and contact gates still apply.
-export function nativeLabFundamentalMask({id=null,collective=false,interceptionStart=false,blockStart=false,movingReceiver=false,keeperSingleShot=false,directedDribble=false,duelTackleProfile='mixed',commonRestrictedDuel=false}={}){
+export function nativeLabFundamentalMask({id=null,collective=false,interceptionStart=false,blockStart=false,movingReceiver=false,keeperSingleShot=false,directedDribble=false,duelTackleProfile='mixed',commonRestrictedDuel=false,shootingObjective=false}={}){
  // Aerial exercises share collective decision/movement, not unrestricted
  // actions. Delivery and receiving/redirect permissions are separate.
  if(id==='header-pair')return createNativeFundamentalMask(['cross','header','header-shot','header-pass','header-clearance']);
@@ -31,7 +31,7 @@ export function nativeLabFundamentalMask({id=null,collective=false,interceptionS
  // A no-goalkeeper dribbling duel uses the common collective engine,
  // but may only perform the duel fundamentals, not unrestricted football.
  if(id==='carry-solo')return createNativeFundamentalMask(['carry']);
- if(collective&&id==='dribble-1v1')return createNativeDuelFundamentalMask(commonRestrictedDuel?duelTackleProfile:'mixed');
+ if(collective&&id==='dribble-1v1')return createNativeDuelFundamentalMask(commonRestrictedDuel?duelTackleProfile:'mixed',{shot:shootingObjective&&!commonRestrictedDuel});
  // The crossing pair on the common policy: one cross, then the receiver
  // may control it in the air or on the ground and restart.
  if(collective&&id==='cross-pair')return createNativeFundamentalMask(['cross','reception','aerial-control','carry']);
@@ -58,11 +58,12 @@ export function nativeAerialSurfaceAllowed(mask,surface){
  return false;
 }
 
-export function createNativeDuelFundamentalMask(profile='mixed'){
+// A duel admits the shot only when its attacker has a shooting objective.
+export function createNativeDuelFundamentalMask(profile='mixed',{shot=false}={}){
  const types={mixed:['standing-tackle','sliding-tackle','shoulder-challenge','interception'],standing:['standing-tackle'],sliding:['sliding-tackle'],shoulder:['shoulder-challenge'],interception:['interception']};
  if(!Object.hasOwn(types,profile))throw new TypeError('Known defensive profile required');
  const kinds=types[profile];
- return createNativeFundamentalMask(['carry','clearance',...(kinds.some(k=>k.endsWith('-tackle'))?['tackle']:[]),...kinds]);
+ return createNativeFundamentalMask(['carry','clearance',...(shot===true?['shot']:[]),...(kinds.some(k=>k.endsWith('-tackle'))?['tackle']:[]),...kinds]);
 }
 export function nativeDefensiveInterventionAllowed(mask,kind){
  if(kind==='standing-tackle'||kind==='sliding-tackle')return nativeFundamentalAllowed(mask,'tackle')&&nativeFundamentalAllowed(mask,kind);

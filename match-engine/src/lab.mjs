@@ -2,7 +2,7 @@ import {initializeRapier,FIXED_DT,toGroundClearance} from '/__fc_match_engine__/
 import {drawPitchMarkings,drawLabBallMarker,LAB_MARKER_RADII_PX} from '/__fc_match_engine__/pitch-markings.mjs';
 import {speedToKmh} from '/__fc_match_engine__/numeric-controls.mjs';
 import {projectCanonicalLabActions,carryRunwayFinished} from '/__fc_match_engine__/lab-observation.mjs';
-import {carryMovementLabIntent,isCarryTurnLab,keeperSingleShotFinished as observedKeeperFinished,carryPaceExerciseFinished} from '/__fc_match_engine__/lab-exercise-policy.mjs';
+import {carryMovementLabIntent,isCarryTurnLab,keeperSingleShotFinished as observedKeeperFinished,carryPaceExerciseFinished,createDuelExerciseEnd} from '/__fc_match_engine__/lab-exercise-policy.mjs';
 import {MODERN_LAB_GROUPS,describeModernScenario,describeModernInlineScene,createCanonicalScenarioSession} from '/__fc_match_engine__/canonical-scenario.mjs';
 import {isAdmittedModernSession} from '/__fc_match_engine__/canonical-runtime.mjs';
 import {SMALL_SIDED_VARIANT_COUNT} from '/__fc_match_engine__/small-sided-lab-scenarios.mjs';
@@ -16,7 +16,7 @@ let playbackFailure=null;
 let physicsTickSnapshot = null;
 // The solo carry LAB uses the documented mid-range player attributes.
 const CARRY_RATING=50;
-let activeScene=null,activeLab=null,activeVariantIndex=0;
+let duelEnd=null,activeScene=null,activeLab=null,activeVariantIndex=0;
 let lastInlineFootballAction=null;
 let performedActionKeys=new Set();
 function resetPerformedActions(){
@@ -129,6 +129,7 @@ function restartScenario() {
     }
     if(activeLab)activeLab.dispose();
     activeLab=next;
+    duelEnd=kind==='action'?createDuelExerciseEnd({fixtureId:id,duelTackleProfile:activeScene.duelTackleProfile,side}):null;
     lastInlineFootballAction=null;
     physicsTickSnapshot=inlinePhysics(next.snapshot());
     history=[physicsTickSnapshot];
@@ -150,6 +151,7 @@ function restartScenario() {
 const keeperSingleShotFinished=frame=>observedKeeperFinished(frame,{fixtureId:activeScene?.id});
 const carryExerciseFinished=frame=>activeScene?.kind==='action'&&carryRunwayFinished(frame);
 const carryCompleteMessage=frame=>frame.refereeEvidence?.lastEvent?.kind==='goal'?'Goal observed · Reset for another attempt':'Ball out · Reset for another attempt';
+const duelCompleteMessage=()=>duelEnd.outcome()==='saved'?'Shot saved · Exercise complete · Reset for another attempt':'Ball cleared · Exercise complete · Reset for another attempt';
 function advance() {
   if(activeLab){
     if(!isAdmittedModernSession(activeLab))
@@ -157,7 +159,7 @@ function advance() {
     const old=activeLab.snapshot();
     if(carryExerciseFinished(old)){playing=false;say(carryCompleteMessage(old));return;}
     if(carryPaceExerciseFinished(old,activeScene.carryMovementLab)){playing=false;say('Exercise complete · Reset for another attempt');return;}
-    if(activeScene.kind==='action'&&(old.refereeEvidence?.lastEvent||keeperSingleShotFinished(old))){
+    if(activeScene.kind==='action'&&(old.refereeEvidence?.lastEvent||keeperSingleShotFinished(old)||duelEnd?.outcome())){
       playing=false;return;
     }
     const intent=activeScene.carryMovementLab?
@@ -165,6 +167,7 @@ function advance() {
     const observed=intent?activeLab.step(intent):activeLab.step();
     if(activeScene.kind==='action'){
       recordPerformedActions();
+      duelEnd?.observe(observed,activeLab.canonicalActionJournalLatest());
     }
     if(activeScene.kind==='action'&&observed.action?.appliedByRapier)
       lastInlineFootballAction=Object.freeze({
@@ -182,6 +185,8 @@ function advance() {
       playing=false;say('Exercise complete · Reset for another attempt');
     }else if(keeperSingleShotFinished(observed)){
       playing=false;say('Exercise complete · Reset for another attempt');
+    }else if(duelEnd){
+      if(duelEnd.outcome()){playing=false;say(duelCompleteMessage());}
     }else if(observed.keeperDive?.catchState?.active&&observed.keeperDive.catchState.confirmedTick!==null){
       playing=false;say('Ball held · Reset for another exercise');
     }
@@ -198,7 +203,7 @@ function play() {
   if(playbackFailure){say(playbackFailure,true);return;}
   if(!activeLab){say('Modern LAB requires a validated scenario',true);return;}
   if(carryExerciseFinished(activeLab?.snapshot())){playing=false;say(carryCompleteMessage(activeLab.snapshot()));return;}
-  if(activeScene?.kind==='action'&&(activeLab?.snapshot().refereeEvidence?.lastEvent||keeperSingleShotFinished(activeLab?.snapshot()))){
+  if(activeScene?.kind==='action'&&(activeLab?.snapshot().refereeEvidence?.lastEvent||keeperSingleShotFinished(activeLab?.snapshot())||duelEnd?.outcome())){
     playing=false;say('Exercise complete · Reset to retry');
     return;
   }
@@ -569,6 +574,7 @@ byId('step').addEventListener('click', () => {
   if(carryExerciseFinished(activeLab?.snapshot()))say(carryCompleteMessage(activeLab.snapshot()));
   else if(activeScene?.kind==='action'&&activeLab?.snapshot().refereeEvidence?.lastEvent)
     say('Observed real full-ball crossing · dead ball · Reset to retry');
+  else if(duelEnd?.outcome())say(duelCompleteMessage());
   else say(physicsTickSnapshot?.tick===before?
     'No additional physical tick · Reset to retry':
     'Paused · advanced one tick');
