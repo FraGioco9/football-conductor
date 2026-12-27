@@ -118,7 +118,7 @@ export function scaleStreamD1(stream){
 }
 
 // ---- prize curve B: calibration baseline split from 22 to 24 Dec 2026 (prizes:'B', kept
-// for comparison); its cups are still the baseline ones ----
+// for comparison) ----
 // Final parameter approval stays in Phase C; C1 config.js is untouched. Same pools as
 // the former C1-shaped split (prizes:'C1-split', kept for comparison), but steeper. D1 500M = 100M participation + 125M
 // points + 275M placement with exponent 4. Cups: `band` is the amount for the round
@@ -133,14 +133,14 @@ export const PRIZES_B=Object.freeze({
   'int-2':{match:300_000n,band:[25_000_000n,14_800_000n,9_700_000n,5_800_000n,2_500_000n,500_000n]},
  },
 });
-// Calibration BASELINE split (prizes:'B-overlap', owner decision, 24 Dec 2026): same pools and cups as B, but the last D1 places and the
+// Calibration baseline split from 24 to 27 Dec 2026 (prizes:'B-overlap', kept for comparison): same pools and cups as B, but the last D1 places and the
 // first D2 places overlap. D1 500M = 55M participation + 125M points + 320M placement
 // (exponent 4); D2 50M = 12M + 10M + 28M (exponent 3, as in C1).
 export const PRIZES_OVERLAP=Object.freeze({
  d1:{participation:55_000_000n,points:125_000_000n,placement:320_000_000n,exponent:4n},
  d2:{participation:12_000_000n,points:10_000_000n,placement:28_000_000n,exponent:3n},
 });
-// Round prizes under test (prizes:'round', off by default): same pools, one amount per final
+// Calibration BASELINE prizes (prizes:'round', owner decision, 27 Dec 2026): same pools, one amount per final
 // rank, no points prize. `floor` is guaranteed and part of `rank`; the rest is placement, so
 // the last place gets nothing on top of its floor. In the cups the last `band` amount is
 // guaranteed to every entrant, and the guards count it for the clubs qualified this season.
@@ -171,7 +171,7 @@ const guaranteed=(division,prizes)=>{const d=splitOf(division,prizes);return d?d
 // The same for a club, with the cup amount already guaranteed this season (set by setCupFloors).
 // A club at risk of relegation (relegationRisk) counts only on the D2 amount.
 const guaranteedTo=(club,prizes)=>guaranteed(club.atRisk?2:club.division,prizes)+(club.cupFloor??0n);
-// relegationRisk (rule under test, off by default): at risk is the weaker half of each D1, by
+// relegationRisk (part of the baseline with the round prizes, owner decision, 27 Dec 2026): at risk is the weaker half of each D1, by
 // strength of the best eleven when the season's market opens. The flag holds all season.
 export const RISK_FROM_RANK=9;
 function setRelegationRisk(clubs,strength){
@@ -578,7 +578,7 @@ export const MARKET_SLOPE=Object.freeze({
  1:{from:-12,step:3,m:[1.01,2.03,3.45,6.76,11.57,22.65,27.34,26.51]},
  2:{from:-21,step:3,m:[.14,.20,.32,.91,1.89,2.85,4.37,6.42]},
 });
-// Same measurement on the baseline split PRIZES_OVERLAP.
+// Same measurement on the split PRIZES_OVERLAP.
 export const MARKET_SLOPE_OVERLAP=Object.freeze({
  1:{from:-12,step:3,m:[1.20,1.96,3.06,6.86,12.73,25.30,30.24,28.79]},
  2:{from:-21,step:3,m:[.12,.22,.40,1.13,2.00,2.67,4.23,7.10]},
@@ -949,12 +949,14 @@ function newPlayerFromCanonical(raw,club,numericId,tier){
 }
 
 // ---- top-level: run N seasons over a loaded S0 state, return per-season metrics ----
-// The defaults are the calibration baseline: prize curve 'B-overlap', the transfer market priced
+// The defaults are the calibration baseline: prizes 'round' with relegationRisk, the transfer market priced
 // with the shared calculator, forced sales for clubs in debt, the C1 contract rules,
 // replacement sales, contract exits, the roster floor of 18, prizes expected in the current
 // division, payable renewals, the eleven-player rule, the Academy department choice,
 // squad planning, spread reserves, prudent wages and funded signings.
-// Comparison arms: fundedSignings:false (the baseline before that rule, 27 Dec 2026; the
+// Comparison arms: prizes:'B-overlap' (the baseline before the round prizes, 27 Dec 2026; also
+// turns relegationRisk off; the earlier baselines below need it too, unless they set another
+// curve), relegationRisk:false (round prizes alone), fundedSignings:false (the baseline before that rule, 27 Dec 2026; the
 // earlier baselines below need it off too), prizes:'B' (the baseline before the overlapping
 // divisions, 24 Dec 2026; earlier baselines below need it too), allowUpgrades:false (R4 upgrade rule off), prudentUpgrades:true
 // (three-season cover for upgrades), forcedSales:false (free market; also turns replacement
@@ -970,9 +972,8 @@ function newPlayerFromCanonical(raw,club,numericId,tier){
 // under test, see parachutes), earlySales:true (rule under test, see transferMarket),
 // transfers:false (static market, which turns all of these off) and prizes:'C1-split'
 // (former C1-shaped split of the same pools; static market, because transfer prices are
-// not measured on it), prizes:'round' (round amounts under test, see PRIZES_ROUND),
-// relegationRisk:true (rule under test, see setRelegationRisk).
-export async function runForward(state0,seasons,{onSeason,allowUpgrades=true,prudentUpgrades=false,prizes='B-overlap',transfers=prizes in SLOPES,forcedSales=transfers,replacementSales=forcedSales,fixedContracts=transfers,contractExits=forcedSales&&fixedContracts,rosterFloor=fixedContracts?18:0,currentPrizes=fixedContracts,parachute=false,payableRenewals=fixedContracts,fieldEleven=rosterFloor>0,academyRoles=payableRenewals,squadPlanning=academyRoles,spreadReserves=payableRenewals,earlySales=false,prudentWages=payableRenewals&&rosterFloor>0,fundedSignings=payableRenewals,relegationRisk=false}={}){
+// not measured on it).
+export async function runForward(state0,seasons,{onSeason,allowUpgrades=true,prudentUpgrades=false,prizes='round',transfers=prizes in SLOPES,forcedSales=transfers,replacementSales=forcedSales,fixedContracts=transfers,contractExits=forcedSales&&fixedContracts,rosterFloor=fixedContracts?18:0,currentPrizes=fixedContracts,parachute=false,payableRenewals=fixedContracts,fieldEleven=rosterFloor>0,academyRoles=payableRenewals,squadPlanning=academyRoles,spreadReserves=payableRenewals,earlySales=false,prudentWages=payableRenewals&&rosterFloor>0,fundedSignings=payableRenewals,relegationRisk=prizes==='round'}={}){
  if(prudentWages&&!(payableRenewals&&rosterFloor))throw Error('prudent wages need payable renewals and the roster floor');
  if(fundedSignings&&!payableRenewals)throw Error('funded signings need payable renewals');
  if(earlySales&&!(payableRenewals&&replacementSales))throw Error('early sales need payable renewals and replacement sales');

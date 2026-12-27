@@ -1,6 +1,6 @@
 # ECOV2 Phase B — funded signings
 
-Diagnostic evidence for Phase C: not certification, not parameter approval. The rule has been part of the baseline since the owner decision of 27 Dec 2026; `fundedSignings:false` turns it off. The right-hand column below is the current baseline.
+Diagnostic evidence for Phase C: not certification, not parameter approval. The rule has been part of the baseline since the owner decision of 27 Dec 2026; `fundedSignings:false` turns it off. The right-hand column below was the baseline until the round prizes joined it the same day, see [`phase-b-round-prizes.md`](phase-b-round-prizes.md); the runs below need `prizes:'B-overlap'`.
 
 **Result: debt almost disappears on all four seeds, with the same average squad quality. The cost is three times as many unpayable renewals and more short squads, mostly in D2.**
 
