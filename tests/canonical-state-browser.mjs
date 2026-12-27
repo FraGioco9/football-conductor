@@ -275,7 +275,8 @@ export async function verifyCanonicalStateBrowser(browser,engine){
   await page.waitForFunction(()=>window.fcWorldState?.get().current?.season===2);
   await page.locator('[data-dev-control="reset-global"]').click();
   await page.waitForFunction(()=>window.fcWorldState?.get().current?.season===0);
-  await page.reload({waitUntil:'networkidle'});assert.equal(await page.evaluate(()=>window.fcWorldState.get().current.season),0);checks++;
+  await page.reload({waitUntil:'networkidle'});await page.waitForFunction(()=>Boolean(window.fcWorldState?.get().current));
+  assert.equal(await page.evaluate(()=>window.fcWorldState.get().current.season),0);checks++;
   await page.locator('.fc-dev-widget-button').click();
   await page.locator('[data-dev-control="season-number"]').fill('2');await page.locator('[data-dev-control="season-number"]').dispatchEvent('change');
   await page.waitForFunction(()=>window.fcWorldState?.get().current?.season===2);

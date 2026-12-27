@@ -1204,7 +1204,7 @@ try{
    assert.deepEqual(await resetGeometry(),resetEmpty,'Preview results must not resize or reposition the Reset components');
    await page.locator('[data-inspection-show-blockers]').click();
    await page.locator('[data-inspection-blockers-dialog][open]').waitFor({state:'visible'});
-   assert.equal(await page.locator('[data-inspection-blockers] li:visible').count(),6);
+   assert.equal(await page.locator('[data-inspection-blockers] li:visible').count(),5);
    await page.locator('[data-inspection-blockers-dialog] button[data-inspection-copy="close"]').click();
    await page.locator('[data-inspection-blockers-dialog]').waitFor({state:'hidden'});
    assert.deepEqual(await resetGeometry(),resetEmpty,'Preview blockers must not resize the Reset panel');

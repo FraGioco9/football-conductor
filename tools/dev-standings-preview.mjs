@@ -331,7 +331,7 @@ async function readDebugSimulationRoster(){
 }
 // Exported solely to test the server without opening a production or LAN socket.
 export function createPreviewServer({ root = ROOT, subdomains = false, devPreview = true,
-  readInitialWorld = readPublicWorldForFirstPaint, sharedBackend = process.env.FC_ADMIN_API_POOL==='dev-preview', fixtureDatasetForTests = false, lanHost = null } = {}) {
+  readInitialWorld = readPublicWorldForFirstPaint, sharedBackend = process.env.FC_ADMIN_API_POOL==='dev-preview', fixtureDatasetForTests = false, readPortrait = readArchivedPortrait, lanHost = null } = {}) {
   const kitPreview=devPreview;
   devPreview=devPreview&&!sharedBackend;
   return createServer(async (req, res) => {
@@ -475,7 +475,7 @@ export function createPreviewServer({ root = ROOT, subdomains = false, devPrevie
         const appHost = subdomains && req.headers.host === "app.localhost:2000";
         const file = publicRequestFile(appHost && (raw === "/" || raw === "/index.html") ? "/dashboard" : raw);
         const portraitId=/^assets\/players\/portraits\/([1-9]\d{0,8})\.webp$/.exec(file)?.[1];
-        const archived=portraitId?await readArchivedPortrait(portraitId):null;
+        const archived=portraitId?await readPortrait(portraitId):null;
         if (!archived&&!isAllowlistedPublicPath(file,root)) return respondMissingDocument(req,res,root,raw,{devPreview,kitPreview,sharedBackend,subdomains,remote:req.socket.remoteAddress});
         body = archived ?? await safeFile(root, file);
         type = TYPES[extname(file)];
