@@ -114,7 +114,7 @@ const MATCH_ENGINE_LAB = Object.freeze({
 // IMG-01: the Kit Editor follows the same rule. Its page is built from the canonical Admin shell.
 const KIT_EDITOR = Object.freeze({
   '/dev/kit-editor': 'admin/contracts/index.html',
-  ...Object.fromEntries(['editor.mjs','editor.css','local-tool.mjs','kit-garment.mjs','kit-model.mjs','kit-worker.mjs'].map(file => ['/__fc_kit_editor__/' + file, 'kit-editor/' + file]))
+  ...Object.fromEntries(['editor.mjs','editor.css','local-tool.mjs','kit-model.mjs'].map(file => ['/__fc_kit_editor__/' + file, 'kit-editor/' + file]))
 });
 // Each module keeps its repository path, so its relative imports resolve unchanged in the browser.
 const PHOTO_REVIEW = Object.freeze({

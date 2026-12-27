@@ -82,6 +82,7 @@
     "tests/club-fixtures-source.test.mjs",
     "tests/club-history-mobile.test.mjs",
     "tests/club-history-source.test.mjs",
+    "tests/club-kits-browser.test.mjs",
     "tests/club-pages-browser.test.mjs",
     "tests/kit-editor-local.test.mjs",
     "tests/club-pages.test.mjs",

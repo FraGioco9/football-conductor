@@ -194,6 +194,13 @@ export const API_ROUTE_INVENTORY=Object.freeze([
     "query": "none"
   },
   {
+    "path": "/api/clubs/:clubId/kits",
+    "example": "/api/clubs/IT-1/kits",
+    "method": "GET",
+    "access": "public",
+    "query": "none"
+  },
+  {
     "path": "/api/clubs/:clubId/roster/stats",
     "example": "/api/clubs/IT-1/roster/stats?season=1",
     "method": "GET",

@@ -406,6 +406,17 @@
   };
   for(const event of ['fc:source-change','fc:dev-progress-change','fc:dev-world-day-change','fc:dev-coefficients-ready'])
    window.addEventListener(event,paintCoefficient,{signal:lifetimeSignal});
+  let clubKits;
+  const paintKits=()=>{
+   const section=host.querySelector('.club-kits');
+   if(!section)return;
+   void import('/assets/club-kits.mjs').then(ui=>{
+    if(!isActive()||!section.isConnected)return;
+    const crest=manifest.clubCrests?.[clubKey],club=manifest.clubs.find(row=>row.countryId+'-'+row.clubId===clubKey);
+    clubKits??=ui.createClubKits({clubKey,clubName:club?.primaryName??'',crest:crest?'/'+crest:null,signal:lifetimeSignal});
+    clubKits.mount(section,language());
+   }).catch(()=>{});
+  };
   const paint=(preserveCrest=false,preserveFocus=false)=>{
    if(!isActive())return;
    hideRosterStatHelp();
@@ -551,6 +562,7 @@
    bindDivisionLinks(host);
    bindDescription(host);
    paintCoefficient();
+   paintKits();
    if(active){
     const replacement=activeTranslate?host.querySelector('[data-translate-club]')
      :activeHistoryToggle?host.querySelector('[data-club-history-toggle="'+activeHistoryToggle+'"]')

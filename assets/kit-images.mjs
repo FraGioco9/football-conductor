@@ -1,0 +1,23 @@
+/** Browser pictures as the raw pixels the kit renderer reads. */
+async function picture(src) { const img = new Image(); img.src = src; await img.decode(); return img; }
+function paint(img, width, height, area) {
+  const canvas = document.createElement('canvas'); canvas.width = width; canvas.height = height;
+  const ctx = canvas.getContext('2d', { willReadFrequently: true }); ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(img, ...area, 0, 0, width, height);
+  return ctx;
+}
+export async function photoPixels(src) {
+  const img = await picture(src), { naturalWidth: w, naturalHeight: h } = img;
+  return paint(img, w, h, [0, 0, w, h]).getImageData(0, 0, w, h);
+}
+// Logos lose their empty margin; competition patches are printed on their own light cloth.
+export async function logoPixels({ src, cloth }) {
+  const img = await picture(src), { naturalWidth: w, naturalHeight: h } = img, k = 512 / Math.max(w, h), W = Math.round(w * k), H = Math.round(h * k);
+  const { data } = paint(img, W, H, [0, 0, w, h]).getImageData(0, 0, W, H);
+  let x0 = W, y0 = H, x1 = 0, y1 = 0;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (data[(y * W + x) * 4 + 3] > 20) { x0 = Math.min(x0, x); x1 = Math.max(x1, x + 1); y0 = Math.min(y0, y); y1 = Math.max(y1, y + 1); }
+  const size = 144 / Math.max(x1 - x0, y1 - y0), sw = Math.round((x1 - x0) * size), sh = Math.round((y1 - y0) * size);
+  const small = paint(img, sw, sh, [x0 / k, y0 / k, (x1 - x0) / k, (y1 - y0) / k]);
+  if (cloth) { small.globalCompositeOperation = 'destination-over'; small.fillStyle = cloth; small.beginPath(); small.roundRect(1, 1, sw - 2, sh - 2, sw * 0.09); small.fill(); }
+  return small.getImageData(0, 0, sw, sh);
+}

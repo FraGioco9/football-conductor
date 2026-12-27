@@ -1,7 +1,8 @@
 /** Admin Kit Editor: choose a club, edit its kits on a real player photo and save them. */
 import { PATTERNS, RANGES, SHORTS_PATTERNS, SIDE_STYLES, SLEEVES, createState, countLabel, hasCount, hasOpacity, hasSleevesChoice, hasWidth, isPlain, keeperColors, languages, neutrals, opacityOf, palette, patchChoices, sleevesStyle, toRender, translate } from './kit-model.mjs';
-import { engineLoop } from './kit-worker.mjs';
-import { segment } from './kit-garment.mjs';
+import { engineLoop } from '/assets/kit-worker.mjs';
+import { segment } from '/assets/kit-garment.mjs';
+import { logoPixels, photoPixels } from '/assets/kit-images.mjs';
 import { announce, followLanguage, pageTitle, refusal, request } from './local-tool.mjs';
 
 const host = document.getElementById('app-admin'), root = host.querySelector('[data-admin-kits]');
@@ -28,7 +29,7 @@ function post(message) {
   setTimeout(() => inPageRun(message));
 }
 function startWorker() {
-  const worker = new Worker('/__fc_kit_editor__/kit-worker.mjs', { type: 'module' });
+  const worker = new Worker('/assets/kit-worker.mjs', { type: 'module' });
   worker.onmessage = e => receive(e.data);
   worker.onerror = e => { e.preventDefault(); if (!inPageRun) usePage(); };
   return worker;
@@ -40,17 +41,6 @@ function usePage() {
 }
 
 let busy = false, again = false, ticket = 0, artCache = {};
-async function picture(src) { const img = new Image(); img.src = src; await img.decode(); return img; }
-function paint(img, width, height, area) {
-  const canvas = element('canvas'); canvas.width = width; canvas.height = height;
-  const ctx = canvas.getContext('2d', { willReadFrequently: true }); ctx.imageSmoothingQuality = 'high';
-  ctx.drawImage(img, ...area, 0, 0, width, height);
-  return ctx;
-}
-async function photoPixels(src) {
-  const img = await picture(src), { naturalWidth: w, naturalHeight: h } = img;
-  return paint(img, w, h, [0, 0, w, h]).getImageData(0, 0, w, h);
-}
 // A release-approved asset must also decode and pass the exact garment segmenter.
 const compatible = new Map();
 async function canWearKit(id) {
@@ -72,17 +62,6 @@ async function compatiblePlayers(result, requestTicket) {
     if (await canWearKit(candidate.id)) return { players: [candidate], signed: false };
   }
   return { players: [], signed: false };
-}
-// Logos lose their empty margin; competition patches are printed on their own light cloth.
-async function logoPixels({ src, cloth }) {
-  const img = await picture(src), { naturalWidth: w, naturalHeight: h } = img, k = 512 / Math.max(w, h), W = Math.round(w * k), H = Math.round(h * k);
-  const { data } = paint(img, W, H, [0, 0, w, h]).getImageData(0, 0, W, H);
-  let x0 = W, y0 = H, x1 = 0, y1 = 0;
-  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (data[(y * W + x) * 4 + 3] > 20) { x0 = Math.min(x0, x); x1 = Math.max(x1, x + 1); y0 = Math.min(y0, y); y1 = Math.max(y1, y + 1); }
-  const size = 144 / Math.max(x1 - x0, y1 - y0), sw = Math.round((x1 - x0) * size), sh = Math.round((y1 - y0) * size);
-  const small = paint(img, sw, sh, [x0 / k, y0 / k, (x1 - x0) / k, (y1 - y0) / k]);
-  if (cloth) { small.globalCompositeOperation = 'destination-over'; small.fillStyle = cloth; small.beginPath(); small.roundRect(1, 1, sw - 2, sh - 2, sw * 0.09); small.fill(); }
-  return small.getImageData(0, 0, sw, sh);
 }
 async function load(id) {
   if (status[id]) return;
