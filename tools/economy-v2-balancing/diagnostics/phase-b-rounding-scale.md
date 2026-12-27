@@ -1,6 +1,6 @@
 # ECOV2 Phase B — $CC rounding scale
 
-Diagnostic evidence for Phase C: not certification, not parameter approval. The scale of [`cc-rounding.md`](../../../docs/cc-rounding.md) (#1231) is in the calibration engine since `00e8b1f0`. It has been part of the baseline since the owner decision of 27 Dec 2026: the right-hand column below is the current baseline.
+Diagnostic evidence for Phase C: not certification, not parameter approval. The scale of [`cc-rounding.md`](../../../docs/cc-rounding.md) (#1231) is in the calibration engine since `00e8b1f0`. It has been part of the baseline since the owner decision of 27 Dec 2026: the right-hand column below was the baseline until the cash surplus rule joined it the same day, see [`phase-b-cash-surplus.md`](phase-b-cash-surplus.md).
 
 **Result: the scale does not visibly change the economy. Most differences are within the spread between seeds; short squads are slightly fewer on all four.**
 

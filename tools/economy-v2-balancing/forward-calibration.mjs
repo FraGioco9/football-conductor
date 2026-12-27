@@ -570,7 +570,7 @@ async function emergencyIntake(state,rosters,floor,seed,prizes,paid,fieldEleven,
 // earlier limits stay. Exempt: the free Academy introduction, the last resort under 11 players
 // and the Academy replacement in a forced sale, which the sale itself pays for.
 //
-// cashSurplus (rule under test, off by default): a club with no debt and more unlocked cash
+// cashSurplus: a club with no debt and more unlocked cash
 // than SURPLUS_RESERVE times last season's wages may use 1/SURPLUS_SHARE of the excess in the
 // season (`extra`). It is one amount for two uses: wages above its expected prizes (every limit
 // set by them, this market and the Academy included) and the part of a transfer price above
@@ -1001,8 +1001,9 @@ function newPlayerFromCanonical(raw,club,numericId,tier){
 // with the shared calculator, forced sales for clubs in debt, the C1 contract rules,
 // replacement sales, contract exits, the roster floor of 18, prizes expected in the current
 // division, payable renewals, the eleven-player rule, the Academy department choice,
-// squad planning, spread reserves, prudent wages and funded signings.
-// Comparison arms: prizes:'B-overlap' (the baseline before the round prizes, 27 Dec 2026; also
+// squad planning, spread reserves, prudent wages, funded signings and cash surplus.
+// Comparison arms: cashSurplus:false (the baseline before that rule, 27 Dec 2026; every earlier
+// baseline below needs it off too), prizes:'B-overlap' (the baseline before the round prizes, 27 Dec 2026; also
 // turns relegationRisk off; the earlier baselines below need it too, unless they set another
 // curve), relegationRisk:false (round prizes alone), fundedSignings:false (the baseline before that rule, 27 Dec 2026; the
 // earlier baselines below need it off too), prizes:'B' (the baseline before the overlapping
@@ -1014,14 +1015,14 @@ function newPlayerFromCanonical(raw,club,numericId,tier){
 // the department choice; also turns squadPlanning off), rosterFloor:0 with
 // currentPrizes:false and payableRenewals:false (the baseline before the roster and renewal
 // rules; also turns fieldEleven, academyRoles, squadPlanning, spreadReserves,
-// prudentWages and fundedSignings off),
+// prudentWages, fundedSignings and cashSurplus off),
 // fixedContracts:false with replacementSales:false (the baseline before the contract
-// rules; also turns contract exits and the nine later rules off), parachute:true (rule
-// under test, see parachutes), earlySales:true and cashSurplus:true (rules under test, see transferMarket),
+// rules; also turns contract exits and the ten later rules off), parachute:true (rule
+// under test, see parachutes), earlySales:true (rule under test, see transferMarket),
 // transfers:false (static market, which turns all of these off) and prizes:'C1-split'
 // (former C1-shaped split of the same pools; static market, because transfer prices are
 // not measured on it).
-export async function runForward(state0,seasons,{onSeason,allowUpgrades=true,prudentUpgrades=false,prizes='round',transfers=prizes in SLOPES,forcedSales=transfers,replacementSales=forcedSales,fixedContracts=transfers,contractExits=forcedSales&&fixedContracts,rosterFloor=fixedContracts?18:0,currentPrizes=fixedContracts,parachute=false,payableRenewals=fixedContracts,fieldEleven=rosterFloor>0,academyRoles=payableRenewals,squadPlanning=academyRoles,spreadReserves=payableRenewals,earlySales=false,prudentWages=payableRenewals&&rosterFloor>0,fundedSignings=payableRenewals,relegationRisk=prizes==='round',cashSurplus=false}={}){
+export async function runForward(state0,seasons,{onSeason,allowUpgrades=true,prudentUpgrades=false,prizes='round',transfers=prizes in SLOPES,forcedSales=transfers,replacementSales=forcedSales,fixedContracts=transfers,contractExits=forcedSales&&fixedContracts,rosterFloor=fixedContracts?18:0,currentPrizes=fixedContracts,parachute=false,payableRenewals=fixedContracts,fieldEleven=rosterFloor>0,academyRoles=payableRenewals,squadPlanning=academyRoles,spreadReserves=payableRenewals,earlySales=false,prudentWages=payableRenewals&&rosterFloor>0,fundedSignings=payableRenewals,relegationRisk=prizes==='round',cashSurplus=prudentWages&&fundedSignings}={}){
  if(cashSurplus&&!(prudentWages&&fundedSignings))throw Error('the cash surplus rule needs prudent wages and funded signings');
  if(prudentWages&&!(payableRenewals&&rosterFloor))throw Error('prudent wages need payable renewals and the roster floor');
  if(fundedSignings&&!payableRenewals)throw Error('funded signings need payable renewals');
