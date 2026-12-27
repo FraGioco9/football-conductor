@@ -38,6 +38,18 @@ The key is a secret named `CHEAPESTIMAGEN_API_KEY`. Never write it in the reposi
 
 Without the key the button answers that the service is not configured. Code: `backend/src/player-photo-service.ts` (service), `player-portrait-request.ts` (requests), `player-portrait-photo-prompt.mjs` (text).
 
+## Display on the site
+
+The saved photo always stays whole (3:4, full kit). Each view only frames it with CSS, anchored to the top so the hair is never cut.
+
+| Where | Framing |
+| --- | --- |
+| Player page | Wide bust: face, full sleeves and most of the shirt. 190 × 181 px on desktop, 120 × 114 px on mobile. |
+| Statistics, records and history | Round avatar with the whole head and the collar. 48 px on desktop, 40 px on mobile. |
+| Match lineups | The same round framing, 30 px on desktop and 24 px on mobile. |
+
+The club squad list shows no photos. The two shared values, `--fc-portrait-profile-scale` and `--fc-portrait-face-width`, are in `assets/app.css`: change them there, never per page.
+
 ## Quality rules
 
 The original is a transparent WebP of exactly 864 × 1152 px, from head to just below the shorts, facing forward, in a plain white short-sleeved shirt and dark charcoal shorts. The hair and arms are not cropped. Long hair is worn tied back or gathered behind the head so it never overlaps the collar, shoulders or shirt.
