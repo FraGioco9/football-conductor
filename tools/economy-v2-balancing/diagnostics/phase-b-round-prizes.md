@@ -1,8 +1,8 @@
 # ECOV2 Phase B — round prizes
 
-Diagnostic evidence for Phase C: not certification, not parameter approval. **Not part of the baseline**: `prizes:'round'` is off by default and awaits an owner decision.
+Diagnostic evidence for Phase C: not certification, not parameter approval. **Not part of the baseline**: `prizes:'round'` and `relegationRisk:true` are off by default and await an owner decision.
 
-**Result: debt more than doubles on all four seeds and short squads increase. The larger D1 guarantee is the likely cause: clubs commit more wages, then are relegated.**
+**Result: with the relegation-risk rule, the round prizes do about as well as the baseline on debt and better on short squads. Without it, clubs in debt more than double.**
 
 ## Prizes
 
@@ -11,6 +11,7 @@ Pools and issuance do not change: 500M per D1, 50M per D2, 360M Sovereign, 120M 
 - **Leagues:** one round amount per final rank and no points prize. The guaranteed part is included, so the last place gets nothing on top of it.
 - **Cups:** round amounts by round reached, plus the league-phase match prize.
 - **Guards:** besides the division's guaranteed prize, a club qualified for a cup counts that cup's first-phase amount, in that season only.
+- **Relegation-risk rule (second trial, owner request, 27 Dec 2026):** a D1 club at risk of relegation counts only 1M of league guarantee, as in D2. The prizes paid do not change. At risk is the weaker half of each D1 (8 of 16), by the strength of the best eleven when the season's market opens. The owner asked for the rule; this definition of risk is ours. In the first trial about 98% of the relegated clubs came from the weaker half, by strength during the season.
 
 | M | Guaranteed | Total by rank, 1st to 16th |
 |---|---:|---|
@@ -24,50 +25,55 @@ Pools and issuance do not change: 500M per D1, 50M per D2, 360M Sovereign, 120M 
 
 ## Runs
 
-- Engine at `74f7af5b`, 50 seasons, 4/4 seeds completed. The baseline column is the campaign in [`phase-b-funded-signings.md`](phase-b-funded-signings.md), not run again.
+- Round prizes alone: engine at `74f7af5b`. With the relegation-risk rule: `2d98b2fb`. Each ran 50 seasons, 4/4 seeds completed. The baseline column is the campaign in [`phase-b-funded-signings.md`](phase-b-funded-signings.md), not run again.
 - Issuance is exact and the cash identity holds in every season. No club falls below 11 players.
-- With the option off, two seasons on seeds 52841542 and 3943702941 are identical to the baseline.
+- With the option off, two seasons on seeds 52841542 and 3943702941 are identical to the baseline. At `2d98b2fb`, two seasons on one seed each confirm that the baseline (52841542) and the round prizes alone (3943702941) did not change.
 - Transfer-price gains: the paired simulations were rebuilt, because the original script was not kept. On the baseline curve they are mostly within about 10% of the engine's values, and up to 28% away in the least populated or smallest ones. The new curve therefore uses the engine's values plus the measured difference between the two curves, at most 0.6M per point.
 
 ## Comparison
 
 Means over seasons 11–50 and the four seeds, unless stated.
 
-| | Baseline | Round prizes |
-|---|---:|---:|
-| Clubs in debt | 2.7 | 6.3 |
-| Total debt (M) | 4.7 | 11.2 |
-| Total debt, season 50 (M) | 17.1 | 24.4 |
-| Debt spells, all seasons and seeds | 177 | 452 |
-| Spells of 10+ seasons | 3 | 9 |
-| Clubs under 18 players | 34.6 | 40.0 |
-| Clubs under 14 players | 11.4 | 16.6 |
-| Clubs that cannot fill every formation role | 76.7 | 82.6 |
-| Renewals not payable, per season | 110.9 | 140.7 |
-| Mean suitability | 72.92 | 72.90 |
-| Mean strength, D2 | 71.6 | 71.3 |
-| Total cash (bn) | 11.8 | 11.4 |
+| | Baseline | Round prizes alone | With relegation-risk rule |
+|---|---:|---:|---:|
+| Clubs in debt | 2.7 | 6.3 | 2.3 |
+| Total debt (M) | 4.7 | 11.2 | 3.6 |
+| Total debt, season 50 (M) | 17.1 | 24.4 | 7.5 |
+| Debt spells, all seasons and seeds | 177 | 452 | 181 |
+| Spells of 10+ seasons | 3 | 9 | 5 |
+| Clubs under 18 players | 34.6 | 40.0 | 30.5 |
+| Clubs under 14 players | 11.4 | 16.6 | 9.2 |
+| Clubs that cannot fill every formation role | 76.7 | 82.6 | 74.6 |
+| Renewals not payable, per season | 110.9 | 140.7 | 94.2 |
+| Mean suitability | 72.92 | 72.90 | 72.89 |
+| Mean strength, D1 | 82.46 | 82.45 | 82.38 |
+| Mean strength, D2 | 71.6 | 71.3 | 71.8 |
+| Total cash (bn) | 11.8 | 11.4 | 12.1 |
 
 By seed (52841542, 3943702941, 1268400334, 1100082976):
 
-- Clubs in debt: 2.1 → 6.2, 2.3 → 5.9, 2.9 → 8.0, 3.6 → 5.2.
-- Total debt (M): 2.0 → 8.9, 3.2 → 8.2, 6.2 → 21.0, 7.4 → 6.8.
+| | Baseline | Round prizes alone | With relegation-risk rule |
+|---|---|---|---|
+| Clubs in debt | 2.1 / 2.3 / 2.9 / 3.6 | 6.2 / 5.9 / 8.0 / 5.2 | 2.2 / 1.9 / 2.5 / 2.5 |
+| Total debt (M) | 2.0 / 3.2 / 6.2 / 7.4 | 8.9 / 8.2 / 21.0 / 6.8 | 2.7 / 2.3 / 4.1 / 5.5 |
 
-## Where the new debt starts
+## Where debt starts
 
 Clubs entering debt, all seasons and seeds:
 
-| Club | Baseline | Round prizes |
-|---|---:|---:|
-| Just relegated | 43 | 221 |
-| Stayed in D2 | 130 | 192 |
-| Stayed in D1 | 2 | 38 |
-| Just promoted | 2 | 1 |
+| Club | Baseline | Round prizes alone | With relegation-risk rule |
+|---|---:|---:|---:|
+| Just relegated | 43 | 221 | 29 |
+| Stayed in D2 | 130 | 192 | 136 |
+| Stayed in D1 | 2 | 38 | 15 |
+| Just promoted | 2 | 1 | 1 |
 
-- **Relegated clubs explain two thirds of the increase.** Their mean prizes go from about 8M in D1 to about 5M in D2, as before. With 7M guaranteed instead of 3.4M the signing check lets them commit more, and contracts outlast the division.
-- **The cup guarantee is not a visible source of debt.** Of the 221 relegated clubs that entered debt, one had played a cup the season before. Every cup club in these runs was in D1.
+- **Relegation is the main channel.** Alone, the round prizes add 178 cases among relegated clubs, two thirds of the increase. Prizes fall from about 8M in D1 to about 5M in D2 in all three runs, and contracts outlast the division. Counting 1M for the clubs at risk removes these cases, with the same prizes paid, so the 7M guarantee is their main cause.
+- **The gain on debt over the baseline is small.** Debt spells are the same (181 and 177), and seed 52841542 is slightly worse. Short squads improve on all four seeds. The lower average debt is within the spread between seeds.
+- **The cup guarantee is not a visible source of debt.** In each trial one relegated club that entered debt had played a cup the season before.
 
 ## Limits
 
 - The larger guarantee, the missing points prize and the cup guarantee were tried together; no run isolates one of them.
-- Total debt falls slightly on one seed; the number of clubs in debt rises on all four.
+- Only one definition of risk was tried. A stronger club that is relegated by surprise still counted 7M.
+- More D1 clubs enter debt than in the baseline (15 cases against 2 in 200 seasons), still very few.
