@@ -1,8 +1,24 @@
 # $CC rounding rule
 
-One rounding rule for every $CC amount: salaries, prizes, market values, prices, budgets, costs, fees and penalties. Decided by the owner on 27 December 2026 in [#1231](https://github.com/FraGioco9/football-conductor/issues/1231).
+One rounding scale for **salaries, offers and prizes**. Every other $CC amount is not rounded with it, and percentages are always exact. Decided by the owner on 27 December 2026 in [#1231](https://github.com/FraGioco9/football-conductor/issues/1231).
 
-**Status:** scale approved, **not yet implemented**. Code, data and the calibration baseline still use their previous rules until separately approved.
+**Status:** rule approved, **not yet implemented**. Code, data and the calibration baseline still use their previous rules until separately approved.
+
+## What is rounded
+
+- **Salaries:** the annual salary in a contract or a salary offer.
+- **Offers:** the price offered or agreed for a player.
+- **Prizes:** each single prize paid to a club.
+
+## What is not rounded
+
+- **Exact to the CC:** every percentage or share, such as loan instalments, agent and seller fees, release penalties, daily and partial payments.
+- **Exact to the CC:** balances, totals and debts. Instalments must add up to the full amount.
+- Market values keep their current rule (two significant digits, rounded up). Budgets and Academy costs stay the fixed amounts already set.
+
+"Exact to the CC" means no scale is applied. When a percentage does not give a whole CC, only the fraction is settled, with the rule that calculation already has.
+
+Example: 5% of an agreed price of 1,250,000 CC is 62,500 CC, not 63,000.
 
 ## Scale
 
@@ -31,15 +47,6 @@ Round half-up to the nearest multiple:
 
 Signed contracts keep their salary until renewal. No stored salary is recalculated because of this rule.
 
-## Still to be confirmed by the owner
-
-These are the recommendations in #1231, not approved rules:
-
-- **Always exact:** balances, totals, debts, daily and partial payments. For a fee, the fee is rounded and the other party receives the exact remainder.
-- **Prizes:** fixed round tables only, no formula shares.
-- **Display:** compact format in lists, full amount in confirmations and receipts.
-- **Limits:** an amount above zero is at least 250 CC; a price with a minimum and a maximum stays inside them.
-
 ## Needed before implementation
 
-The game ledger and payroll store multiples of 1,000 CC only, so they cannot hold steps of 250, 500 or 2,500. This must be solved first; [#1068](https://github.com/FraGioco9/football-conductor/issues/1068) tracks it for contract salaries.
+The game ledger and payroll store multiples of 1,000 CC only, so they can hold neither the steps of 250, 500 and 2,500 nor exact percentages. They must store whole CC first; [#1068](https://github.com/FraGioco9/football-conductor/issues/1068) tracks it.
