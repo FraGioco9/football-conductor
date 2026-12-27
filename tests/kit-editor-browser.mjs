@@ -114,18 +114,22 @@ async function checkPages(browser,origin){
   assert.equal(await page.locator('#me-nav-development').count(),1);
   assert.equal(await page.locator('#app-shell-nav [aria-current="page"], .fc-shell-link.is-active').count(),1,'Only Kit Editor is active');
   assert.equal(await save.isEnabled(),true,'Starting kits can be saved as they are');
-  // Sponsor choices redraw the shirt and remain independent of other kit slots.
+  // The sponsor dropdown selects the brand; colours appear only while a sponsor is selected.
   const sponsor=page.locator('#kit-field-sponsor');
-  assert.deepEqual(await sponsor.locator('option').evaluateAll(options=>options.map(option=>option.value)), ['none','football-conductor-white','football-conductor-graphite']);
-  const startingSponsor=await sponsor.inputValue();
-  assert.notEqual(startingSponsor, 'none');
+  assert.deepEqual(await sponsor.locator('option').evaluateAll(options=>options.map(option=>option.value)), ['none','football-conductor']);
+  assert.equal(await sponsor.inputValue(), 'football-conductor');
+  const palette=page.locator('#kit-field-sponsorColor');
+  const originalColour=await palette.locator('[aria-pressed="true"]').getAttribute('aria-label');
   const previous=await kit('portrait').getAttribute('data-ticket');
-  const logoResponse=page.waitForResponse(response=>response.url().endsWith('/assets/brand/horizontal-mono-graphite.svg'));
-  await sponsor.selectOption('football-conductor-graphite', {force:true});
-  assert.equal((await logoResponse).status(),200);
+  const before=await kit('portrait').evaluate(canvas=>canvas.toDataURL());
+  await palette.locator('button[aria-pressed="false"]').first().click();
   await page.waitForFunction(ticket=>document.querySelector('[data-kit="portrait"]').dataset.ticket!==ticket,previous,{timeout:60000});
-  assert.ok(await save.isEnabled());
-  await sponsor.selectOption(startingSponsor, {force:true});
+  assert.notEqual(await kit('portrait').evaluate(canvas=>canvas.toDataURL()),before,'The selected colour changes the rendered sponsor');
+  await palette.locator('button').evaluateAll((buttons,label)=>buttons.find(button=>button.getAttribute('aria-label')===label).click(),originalColour);
+  await sponsor.selectOption('none', {force:true});
+  assert.equal(await page.locator('#kit-field-sponsorColor').count(),0);
+  await page.locator('#kit-field-sponsor').selectOption('football-conductor', {force:true});
+  assert.equal(await page.locator('#kit-field-sponsorColor').count(),1);
 
   if(await selected()!=='IT-1')await chooseKitOption(page,'club','IT-1');
   await page.waitForFunction(()=>document.querySelector('[data-kit="name"]').textContent==='Second Player');

@@ -186,28 +186,33 @@ test('undo and redo walk through every edit, one slider drag at a time', () => {
   state.markSaved(state.kits()); assert.ok(!state.dirty() && state.canUndo()); state.undo(); assert.ok(state.dirty());
 });
 
-test('shirt sponsors are optional, versioned per kit and reject unknown artwork', () => {
+test('sponsor and colour are independent per kit and older kits stay valid', () => {
   const old = Object.fromEntries(Object.entries(defaultKits(club)).map(([slot, kit]) => {
     if (!kit) return [slot, null];
-    const { sponsor, ...legacy } = kit;
+    const { sponsor, sponsorColor, ...legacy } = kit;
     return [slot, legacy];
   }));
   const legacy = storedKits(club, old);
   assert.equal(legacy.home.sponsor, 'none');
-  assert.equal(defaultKits(club).home.sponsor, 'football-conductor-white');
-  assert.equal(defaultKits({ ...club, primaryColor: '#ffffff' }).home.sponsor, 'football-conductor-graphite');
+  assert.equal(defaultKits(club).home.sponsor, 'football-conductor');
+  assert.equal(defaultKits(club).home.sponsorColor, '#FFFFFF');
+  assert.equal(defaultKits({ ...club, primaryColor: '#ffffff' }).home.sponsorColor, '#333333');
+  for (const [name, colour] of [['football-conductor-white', '#FFFFFF'], ['football-conductor-graphite', '#333333']]) {
+    const oldVersion = structuredClone(old); oldVersion.home.sponsor = name;
+    assert.equal(storedKits(club, oldVersion).home.sponsor, 'football-conductor');
+    assert.equal(storedKits(club, oldVersion).home.sponsorColor, colour);
+  }
   const state = createState(club, old);
   assert.equal(state.dirty(), false);
-  state.createThird();
-  assert.notEqual(state.kit('third').sponsor, 'none');
-  state.removeThird();
-  state.change('home', 'sponsor', 'football-conductor-white');
+  state.createThird(); assert.equal(state.kit('third').sponsor, 'football-conductor'); state.removeThird();
+  state.change('home', 'sponsor', 'football-conductor');
+  state.change('home', 'sponsorColor', '#A52332');
   assert.equal(state.kit('away').sponsor, 'none');
-  assert.equal(validateKits(club, state.kits()).home.sponsor, 'football-conductor-white');
+  assert.equal(validateKits(club, state.kits()).home.sponsorColor, '#A52332');
   state.markSaved(state.kits());
-  assert.equal(createState(club, storedKits(club, state.kits())).kit('home').sponsor, 'football-conductor-white');
-  state.change('home', 'sponsor', 'football-conductor-graphite');
-  assert.ok(validateKits(club, state.kits()));
-  state.change('home', 'sponsor', 'unknown');
+  assert.equal(createState(club, storedKits(club, state.kits())).kit('home').sponsorColor, '#A52332');
+  state.change('home', 'sponsorColor', '#123456'); assert.equal(validateKits(club, state.kits()), null);
+  state.change('home', 'sponsorColor', '#FFFFFF'); state.change('home', 'sponsor', 'unknown');
   assert.equal(validateKits(club, state.kits()), null);
+  assert.deepEqual(palette(club, 'goalkeeper', 'sponsorColor'), palette(club, 'home'));
 });

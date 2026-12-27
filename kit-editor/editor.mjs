@@ -74,7 +74,7 @@ async function compatiblePlayers(result, requestTicket) {
   return { players: [], signed: false };
 }
 // Logos lose their empty margin; competition patches are printed on their own light cloth.
-async function logoPixels({ src, cloth }) {
+async function logoPixels({ src, cloth, colour }) {
   const img = await picture(src), { naturalWidth: w, naturalHeight: h } = img, k = 512 / Math.max(w, h), W = Math.round(w * k), H = Math.round(h * k);
   const { data } = paint(img, W, H, [0, 0, w, h]).getImageData(0, 0, W, H);
   let x0 = W, y0 = H, x1 = 0, y1 = 0;
@@ -82,7 +82,9 @@ async function logoPixels({ src, cloth }) {
   const size = 144 / Math.max(x1 - x0, y1 - y0), sw = Math.round((x1 - x0) * size), sh = Math.round((y1 - y0) * size);
   const small = paint(img, sw, sh, [x0 / k, y0 / k, (x1 - x0) / k, (y1 - y0) / k]);
   if (cloth) { small.globalCompositeOperation = 'destination-over'; small.fillStyle = cloth; small.beginPath(); small.roundRect(1, 1, sw - 2, sh - 2, sw * 0.09); small.fill(); }
-  return small.getImageData(0, 0, sw, sh);
+  const pixels = small.getImageData(0, 0, sw, sh);
+  if (colour) { const rgb = [1, 3, 5].map(at => parseInt(colour.slice(at, at + 2), 16)); for (let i = 0; i < pixels.data.length; i += 4) pixels.data.set(rgb, i); }
+  return pixels;
 }
 async function load(id) {
   if (status[id]) return;
@@ -145,10 +147,10 @@ async function draw() {
   if (busy) { again = true; return; }
   busy = true;
   const renderTicket = ++ticket, targetPlayer = player;
-  const wanted = toRender(kit), crest = crestOf(club), art = { crest: crest && { src: crest }, patch: patchOf(patch), sponsor: kit.sponsor === 'none' ? null : { src: '/assets/brand/horizontal-mono-' + (kit.sponsor === 'football-conductor-white' ? 'white' : 'graphite') + '.svg' } };
+  const wanted = toRender(kit), crest = crestOf(club), art = { crest: crest && { src: crest }, patch: patchOf(patch), sponsor: kit.sponsor === 'none' ? null : { src: '/assets/brand/horizontal-mono-white.svg', colour: kit.sponsorColor } };
   for (const [name, logo] of Object.entries(art)) {
     if (!logo) continue;
-    try { const { data, width, height } = artCache[logo.src] ??= await logoPixels(logo); wanted[name] = { data, width, height }; } catch { /* The shirt is still shown without it. */ }
+    try { const { data, width, height } = artCache[logo.src + (logo.colour ?? '')] ??= await logoPixels(logo); wanted[name] = { data, width, height }; } catch { /* The shirt is still shown without it. */ }
   }
   post({ type: 'draw', id: targetPlayer, kit: wanted, ticket: renderTicket });
 }
@@ -223,11 +225,11 @@ function buildFields() {
     row.append(element(native ? 'label' : 'span', native ? { id: labelId, for: id } : { id: labelId, class: 'admin-licenses-caption' }, t(key === 'primary' && isPlain(slot) ? 'keeperColor' : key === 'stripes' ? countLabel(kit.pattern) : key === 'shortsStripes' ? countLabel(kit.shortsPattern) : key)));
     const change = v => {
       state.change(slot, key, v); edited();
-      if (['pattern', 'hem', 'shortsPattern', 'side', 'sideStyle', 'sleevesStyle', 'primary'].includes(key)) { const at = document.activeElement?.getAttribute('aria-label'); buildFields(); const node = document.getElementById(id); (type === 'color' ? [...node.children].find(b => b.getAttribute('aria-label') === at) : node?.trigger ?? node)?.focus({ preventScroll: true }); }
+      if (['pattern', 'hem', 'shortsPattern', 'side', 'sideStyle', 'sleevesStyle', 'primary', 'sponsor'].includes(key)) { const at = document.activeElement?.getAttribute('aria-label'); buildFields(); const node = document.getElementById(id); (type === 'color' ? [...node.children].find(b => b.getAttribute('aria-label') === at) : node?.trigger ?? node)?.focus({ preventScroll: true }); }
     };
     if (type === 'select' || type === 'sleeves') {
       const select = element('select', { id, 'aria-labelledby': labelId });
-      if (type === 'select') fill(select, { shortsPattern: SHORTS_PATTERNS, sideStyle: SIDE_STYLES, sponsor: SPONSORS }[key] ?? PATTERNS, kit[key], value => key === 'sponsor' ? t(({ none: 'noSponsor', 'football-conductor-white': 'sponsorWhite', 'football-conductor-graphite': 'sponsorGraphite' })[value]) : t(value)); else fill(select, SLEEVES, sleevesStyle(kit), t);
+      if (type === 'select') fill(select, { shortsPattern: SHORTS_PATTERNS, sideStyle: SIDE_STYLES, sponsor: SPONSORS }[key] ?? PATTERNS, kit[key], value => key === 'sponsor' ? (value === 'none' ? t('noSponsor') : 'Football Conductor') : t(value)); else fill(select, SLEEVES, sleevesStyle(kit), t);
       row.append(select); fieldDropdowns.push(mountSelect(select)); select.addEventListener('change', () => change(select.value));
     }
     else if (type === 'color') { row.classList.add('kit-palette-field'); row.append(paletteControl(key, id, labelId, kit[key], change)); if (hasOpacity(key)) row.append(opacityControl(key, labelId)); }
@@ -246,6 +248,7 @@ function buildFields() {
       if (hasCount(kit.pattern)) field(box, 'stripes', 'range');
       if (hasWidth(kit.pattern)) field(box, 'width', 'range');
       field(box, 'sponsor', 'select');
+      if (kit.sponsor !== 'none') field(box, 'sponsorColor', 'color');
       // The crest is always on the shirt; only a club that has no crest yet gets a note.
       if (!crestOf(club)) { const row = element('div', { class: 'kit-field' }); row.append(element('span', {}, t('crest')), element('p', { class: 'kit-hint' }, t('noCrest'))); box.append(row); }
     },

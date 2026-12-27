@@ -82,4 +82,4 @@ These are pixel estimates. Shadows, colour casts, unusual framing or fingers ble
 
 ## Kit Editor shirt sponsor
 
-New kits start with the Football Conductor commercial sponsor in white or graphite, chosen for contrast with the starting shirt; either variant or no sponsor can be selected. The choice is saved with each kit version; older kits open without a sponsor. The editor uses the existing brand artwork and places it on the chest using the shared garment renderer. Check contrast against the selected shirt and pattern when choosing the variant.
+New kits start with the Football Conductor commercial sponsor in white or charcoal, chosen for contrast with the starting shirt. The sponsor can be removed or its colour changed to a club colour or an approved neutral. The choice is saved with each kit version; older kits open without a sponsor. The editor uses the existing brand artwork and places it on the chest using the shared garment renderer. Check contrast against the selected shirt and pattern when choosing the variant.
