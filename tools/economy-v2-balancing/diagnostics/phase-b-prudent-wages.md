@@ -1,6 +1,6 @@
 # ECOV2 Phase B — prudent wages
 
-Diagnostic evidence for Phase C: not certification, not parameter approval. The rule has been part of the baseline since the owner decision of 24 Dec 2026 (`70fd55f`); `prudentWages:false` turns it off. The prize distribution used here, `B-overlap`, joined the baseline the same day, so the right-hand column below is the current baseline.
+Diagnostic evidence for Phase C: not certification, not parameter approval. The rule has been part of the baseline since the owner decision of 24 Dec 2026 (`70fd55f`); `prudentWages:false` turns it off. The prize distribution used here, `B-overlap`, joined the baseline the same day, so the right-hand column below was the baseline until 27 Dec 2026, when [funded signings](phase-b-funded-signings.md) joined it.
 
 **Result: fewer clubs in debt on all four seeds, with the same squad quality. The cost is more idle cash, almost all in D1.**
 

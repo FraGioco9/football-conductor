@@ -1,6 +1,6 @@
 # ECOV2 Phase B — funded signings
 
-Diagnostic evidence for Phase C: not certification, not parameter approval. The rule is an option, off by default (`fundedSignings`). Its adoption is an open owner decision.
+Diagnostic evidence for Phase C: not certification, not parameter approval. The rule has been part of the baseline since the owner decision of 27 Dec 2026; `fundedSignings:false` turns it off. The right-hand column below is the current baseline.
 
 **Result: debt almost disappears on all four seeds, with the same average squad quality. The cost is three times as many unpayable renewals and more short squads, mostly in D2.**
 
@@ -15,14 +15,14 @@ Every signing, renewals included, must fit in the club's free money: unlocked ca
 ## Runs
 
 - Engine at `57b7863`, 50 seasons, 4/4 seeds completed with the rule on.
-- The baseline column comes from [`phase-b-prudent-wages.md`](phase-b-prudent-wages.md); it was not run again. With the option off, five seasons on seeds 3943702941 and 52841542 are identical to the previous engine.
+- The previous baseline column comes from [`phase-b-prudent-wages.md`](phase-b-prudent-wages.md); it was not run again. With the rule off, five seasons on seeds 3943702941 and 52841542 are identical to the previous engine.
 - Issuance is exactly 4.880bn, and the cash identity holds in every season. No club falls below 11 players or is without a goalkeeper.
 
 ## Comparison
 
 Means over seasons 11–50 and the four seeds, unless stated.
 
-| | Baseline | Funded signings |
+| | Previous baseline | Funded signings |
 |---|---:|---:|
 | Clubs in debt | 14.4 | 2.7 |
 | Total debt (M) | 53.6 | 4.7 |
@@ -45,13 +45,13 @@ By seed (52841542, 3943702941, 1268400334, 1100082976):
 
 ## Reading
 
-- **The debt effect is solid.** The worst seed with the rule (3.6 clubs) is far below the best baseline seed (13.1).
+- **The debt effect is solid.** The worst seed with the rule (3.6 clubs) is far below the best seed before it (13.1).
 - **The short squads are mostly in D2:** 28.7 of the 34.6 clubs under 18. With the rule on, 11.4 clubs a season have fewer than 14 players, and 77 spells under 18 last 10 seasons or more.
 - **The debt that remains is at the bottom.** In 154 of the 177 spells the club had 12 players when it entered debt; 43 clubs had just been relegated.
 - **Debt is not zero and still moves in waves:** 8–10 clubs are in debt at season 50, and 35 spells are still open.
 
 ## Limits
 
-- The baseline values for clubs under 14 players, last-resort signings and long short-squad spells were not recorded, so those figures have no comparison.
+- The previous baseline's values for clubs under 14 players, last-resort signings and long short-squad spells were not recorded, so those figures have no comparison.
 - Mean suitability covers all clubs; it does not show how much weaker the short D2 squads are.
 - The guaranteed prize is a small part of D2 income (0.75M per club, against an average prize of about 3.1M). A less strict measure was not tried.
