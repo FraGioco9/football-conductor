@@ -99,9 +99,9 @@ html[data-theme="light"] .club-kits .club-kits-tabs .app-competition-tab[aria-pr
 .club-kits-figure{display:block;width:100%;height:auto}
 .club-kits-stage.is-empty .club-kits-figure{opacity:0}
 .club-kits .club-kits-message{position:absolute;inset:auto 12px;margin:0;text-align:center;font-size:.85rem}
-.club-kits .club-kits-wearer,.club-kits .club-kits-note{margin:8px 0 0;text-align:center;font-size:.85rem}
+.club-kits .club-kits-wearer{margin:8px 0 0;text-align:center;font-size:.85rem}
 .club-kits .club-kits-wearer{color:var(--text);font-weight:650}
-.club-kits :is(.club-kits-message,.club-kits-wearer,.club-kits-note):empty{display:none}
+.club-kits :is(.club-kits-message,.club-kits-wearer):empty{display:none}
 @media(max-width:760px){.club-overview-layout{grid-template-columns:minmax(0,1fr)}}
 
 /* Country flag SVGs already contain the canonical rounded mask. Avoid a second CSS clip. */

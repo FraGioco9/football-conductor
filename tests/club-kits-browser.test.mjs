@@ -38,9 +38,8 @@ test('Club home page shows the current kits',{timeout:120000},async t=>{
    await ready();
    assert.deepEqual(await box.locator('[data-club-kit]').allTextContents(),['Home','Away','Goalkeeper']);
    assert.equal(await tab('home').getAttribute('aria-pressed'),'true');
-   // The player without a photo is skipped; the next one belongs to the club, so there is no note.
+   // The player without a photo is skipped; the next one belongs to the club, so the name is shown.
    assert.equal(await box.locator('.club-kits-wearer').textContent(),'Own Player');
-   assert.equal(await box.locator('.club-kits-note').textContent(),'');
    assert.equal(await box.locator(':scope>p:not([class])').isVisible(),false);
    const home=await pixels();assert.ok(home.seen>1000);
    await tab('away').click();await ready();
@@ -51,11 +50,13 @@ test('Club home page shows the current kits',{timeout:120000},async t=>{
    assert.deepEqual(errors,[]);
    await context.close();
   });
-  await t.test('a third kit and a player from another club are declared',async()=>{
+  await t.test('a third kit is offered and a player from another club stays unnamed',async()=>{
    const {context,box,ready}=await visit({answer:reply({kits:{...kits,third:kits.away},wearers:[{id:9,name:'Other Player',signed:false}]}),width:390});
    await ready();
    assert.deepEqual(await box.locator('[data-club-kit]').allTextContents(),['Home','Away','Goalkeeper','Third']);
-   assert.match(await box.locator('.club-kits-note').textContent(),/another club/);
+   assert.equal(await box.locator('.club-kits-wearer').textContent(),'');
+   assert.doesNotMatch(await box.textContent(),/another club|Other Player/);
+   assert.doesNotMatch(await box.locator('canvas').getAttribute('aria-label'),/Other Player/);
    assert.equal(await box.evaluate(node=>node.scrollWidth>node.clientWidth),false);
    await context.close();
   });

@@ -4,11 +4,11 @@ import { logoPixels, photoPixels } from './kit-images.mjs';
 
 const SLOTS = ['home', 'away', 'goalkeeper', 'third'];
 const COPY = {
-  en: { home: 'Home', away: 'Away', goalkeeper: 'Goalkeeper', third: 'Third', loading: 'Loading kits…', failed: 'This kit cannot be shown right now.', other: 'Shown on a player from another club: no player of this club has a suitable photo.' },
-  de: { home: 'Heim', away: 'Auswärts', goalkeeper: 'Torwart', third: 'Drittes', loading: 'Trikots werden geladen…', failed: 'Dieses Trikot kann gerade nicht angezeigt werden.', other: 'An einem Spieler eines anderen Vereins gezeigt: Kein Spieler dieses Vereins hat ein passendes Foto.' },
-  es: { home: 'Local', away: 'Visitante', goalkeeper: 'Portero', third: 'Tercera', loading: 'Cargando equipaciones…', failed: 'Esta equipación no se puede mostrar ahora.', other: 'Mostrada en un jugador de otro club: ningún jugador de este club tiene una foto adecuada.' },
-  fr: { home: 'Domicile', away: 'Extérieur', goalkeeper: 'Gardien', third: 'Troisième', loading: 'Chargement des tenues…', failed: 'Cette tenue ne peut pas être affichée pour le moment.', other: 'Portée par un joueur d’un autre club : aucun joueur de ce club n’a de photo adaptée.' },
-  it: { home: 'Casa', away: 'Trasferta', goalkeeper: 'Portiere', third: 'Terza', loading: 'Caricamento divise…', failed: 'Questa divisa non può essere mostrata ora.', other: 'Indossata da un giocatore di un altro club: nessun giocatore di questo club ha una foto adatta.' }
+  en: { home: 'Home', away: 'Away', goalkeeper: 'Goalkeeper', third: 'Third', loading: 'Loading kits…', failed: 'This kit cannot be shown right now.' },
+  de: { home: 'Heim', away: 'Auswärts', goalkeeper: 'Torwart', third: 'Drittes', loading: 'Trikots werden geladen…', failed: 'Dieses Trikot kann gerade nicht angezeigt werden.' },
+  es: { home: 'Local', away: 'Visitante', goalkeeper: 'Portero', third: 'Tercera', loading: 'Cargando equipaciones…', failed: 'Esta equipación no se puede mostrar ahora.' },
+  fr: { home: 'Domicile', away: 'Extérieur', goalkeeper: 'Gardien', third: 'Troisième', loading: 'Chargement des tenues…', failed: 'Cette tenue ne peut pas être affichée pour le moment.' },
+  it: { home: 'Casa', away: 'Trasferta', goalkeeper: 'Portiere', third: 'Terza', loading: 'Caricamento divise…', failed: 'Questa divisa non può essere mostrata ora.' }
 };
 
 /** The renderer as promises: in a worker when the browser allows it, otherwise inside the page. */
@@ -77,7 +77,7 @@ export function createClubKits({ clubKey, clubName, crest, signal }) {
 
   function build() {
     const element = (tag, className) => { const node = document.createElement(tag); node.className = className; return node; };
-    view = { tabs: element('div', 'app-competition-tabs club-kits-tabs'), stage: element('div', 'club-kits-stage'), canvas: element('canvas', 'club-kits-figure'), message: element('p', 'club-kits-message'), name: element('p', 'club-kits-wearer'), note: element('p', 'club-kits-note') };
+    view = { tabs: element('div', 'app-competition-tabs club-kits-tabs'), stage: element('div', 'club-kits-stage'), canvas: element('canvas', 'club-kits-figure'), message: element('p', 'club-kits-message'), name: element('p', 'club-kits-wearer') };
     view.tabs.setAttribute('role', 'group'); view.canvas.setAttribute('role', 'img'); view.message.setAttribute('role', 'status');
     // The usual photo size keeps the space before the first drawing arrives.
     view.canvas.width = 768; view.canvas.height = 1024;
@@ -111,10 +111,10 @@ export function createClubKits({ clubKey, clubName, crest, signal }) {
     view.stage.setAttribute('aria-busy', String(!image && !failed));
     view.stage.classList.toggle('is-empty', !image);
     view.message.textContent = image ? '' : failed ? copy.failed : copy.loading;
-    const name = state?.wearer.name || '';
+    // A player of another club only wears the kit: naming them here would read as a club member.
+    const name = state?.wearer.signed && state.wearer.name || '';
     view.canvas.setAttribute('aria-label', image ? [copy[slot], clubName, name].filter(Boolean).join(' — ') : copy.loading);
     view.name.textContent = name;
-    view.note.textContent = state && !state.wearer.signed ? copy.other : '';
   }
   return {
     mount(target, language) {
@@ -122,7 +122,7 @@ export function createClubKits({ clubKey, clubName, crest, signal }) {
       if (!view) build();
       const title = section.querySelector('h2'), unavailable = [...section.children].filter(node => node !== title);
       view.tabs.setAttribute('aria-label', title.textContent);
-      title.after(view.tabs, view.stage, view.name, view.note);
+      title.after(view.tabs, view.stage, view.name);
       for (const node of unavailable) node.hidden = true;
       show();
       if (state) return;
@@ -131,7 +131,7 @@ export function createClubKits({ clubKey, clubName, crest, signal }) {
       void pending.then(() => {
         if (signal.aborted || section !== target) return;
         if (state) { show(); return; }
-        for (const node of [view.tabs, view.stage, view.name, view.note]) node.remove();
+        for (const node of [view.tabs, view.stage, view.name]) node.remove();
         for (const node of unavailable) node.hidden = false;
       });
     }
