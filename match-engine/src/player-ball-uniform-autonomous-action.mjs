@@ -409,12 +409,16 @@ function opponentStillToBeat(player,ball,attack,actors){
 // found cleanly and is either nearer the goal or clearly has more room.
 // His own run counts: a passer who keeps going forward can get the ball back.
 const BETTER_PLACED=Object.freeze({closingInM:5,cleanLaneM:2,roomM:2,aheadM:1,moreRoomM:1.5,runSeconds:2.2});
-function teammateBetterPlaced(ball,recipient,attack,actors,team){
+// With two teammates to choose from there is less room for each: a narrower
+// lane is enough, and from far out the pass comes before an unhurried shot.
+const BETTER_PLACED_IN_GROUP=Object.freeze({closingInM:5,cleanLaneM:1.3,roomM:1.6,aheadM:1,moreRoomM:0.5,runSeconds:1});
+const GROUP_BUILD_UP=Object.freeze({beyondM:21,unhurriedM:4});
+function teammateBetterPlaced(ball,recipient,attack,actors,team,limits){
  const closest=Math.min(Infinity,...actors.filter(p=>p.team!==team&&p.role!=='goalkeeper'&&attack*(p.x-ball.x)>0)
   .map(p=>Math.hypot(p.x-ball.x,p.y-ball.y)));
- return closest<=BETTER_PLACED.closingInM&&recipient.laneClearanceM>=BETTER_PLACED.cleanLaneM&&recipient.nearestOpponentM>=BETTER_PLACED.roomM&&
-  (recipient.forward+attack*(recipient.player.vx??0)*BETTER_PLACED.runSeconds>=BETTER_PLACED.aheadM||
-   recipient.nearestOpponentM>=closest+BETTER_PLACED.moreRoomM);
+ return closest<=limits.closingInM&&recipient.laneClearanceM>=limits.cleanLaneM&&recipient.nearestOpponentM>=limits.roomM&&
+  (recipient.forward+attack*(recipient.player.vx??0)*limits.runSeconds>=limits.aheadM||
+   recipient.nearestOpponentM>=closest+limits.moreRoomM);
 }
 // Room to shoot although an opponent is still between ball and goal.
 const OBJECTIVE_SHOT=Object.freeze({roomM:1.5,distanceM:25,speedMps:18,rise:0.24});
@@ -580,6 +584,9 @@ export function selectUniformAutonomousContactAction({
   const ordinaryLane=permits('shot')&&shotRange?chooseLiveShotLane(ballPosition,goalX,player.team,actors):null;
   const objective=nativePlayerObjective(playerObjectives,id);
   const beating=objectiveTakesOpponentOn(objective),combining=objective==='combine-and-shoot';
+  const partners=combining?actors.filter(p=>p.team===player.team&&p.id!==id&&nativePlayerObjective(playerObjectives,p.id)===objective):[];
+  const inGroup=partners.length>1;
+  const buildUp=inGroup&&Math.hypot(toGoal,ballPosition.y)>GROUP_BUILD_UP.beyondM&&nearestOpponentM>GROUP_BUILD_UP.unhurriedM;
   // An opponent already beaten chases from behind the ball: near, but not in
   // the way of the shot. Physics still decides whether they reach it.
   const beaten=beating&&!block&&!activeKeeperAttacker&&!nativeShot?.lane&&!ordinaryLane&&permits('shot')&&shotRange&&
@@ -667,7 +674,11 @@ export function selectUniformAutonomousContactAction({
     defender:isolatedDribbleContext.situationId==='carry-solo'?null:actors.find(p=>p.team!==player.team)
    });
   if(modernLive&&recoveryCarry&&!dribbleTouch)continue;
-  const betterPlaced=combining&&contextualRecipient&&teammateBetterPlaced(ballPosition,contextualRecipient,attack,actors,player.team);
+  const options=!combining||!contextualAttacker||!permits('pass')||!groundPassAllowed||requiredLoftedProfile!==null?[]:
+   !inGroup?(contextualRecipient?[contextualRecipient]:[]):
+   partners.map(p=>chooseRecipient(player,ballPosition,actors,attackPolarity,{requiredRecipientId:p.id,minimumLaneClearanceM:BETTER_PLACED_IN_GROUP.cleanLaneM}))
+    .filter(Boolean).sort((a,b)=>b.score-a.score);
+  const betterPlaced=options.find(r=>teammateBetterPlaced(ballPosition,r,attack,actors,player.team,inGroup?BETTER_PLACED_IN_GROUP:BETTER_PLACED))??null;
   let action,recipient=null,recipientInfo=null,crossInfo=null,loftedInfo=null,dx,dy,vertical=0,objectiveNs=null,rule;
   if(block&&block.phase==='ready'){
    if(!permits('shot')||pairedPhysicalSource&&!blockLane)continue;
@@ -721,13 +732,13 @@ export function selectUniformAutonomousContactAction({
    if(gap<OBJECTIVE_CLEARANCE.underBodyM)continue;
    ({dx,dy,vertical,magnitudeNs:objectiveNs}=planObjectiveClearance(ballPosition,ballVelocity,attack,player,actors));
    action='clearance';rule='objective-first-touch-clearance';
-  }else if(beating&&chosenShotLane&&(!opponentStillToBeat(player,ballPosition,attack,actors)||
+  }else if(beating&&chosenShotLane&&!buildUp&&(!opponentStillToBeat(player,ballPosition,attack,actors)||
     combining&&!betterPlaced&&nearestOpponentM>=OBJECTIVE_SHOT.roomM&&Math.abs(toGoal)<=OBJECTIVE_SHOT.distanceM)){
    action='shot';dx=toGoal;dy=chosenShotLane.target.y-ballPosition.y;vertical=0.24;
    rule='objective-shot-past-opponent';
    if(combining)({dx,dy,vertical,magnitudeNs:objectiveNs}=strikeAtSpeed(dx,dy,OBJECTIVE_SHOT.speedMps,OBJECTIVE_SHOT.rise,ballVelocity));
   }else if(betterPlaced){
-   recipientInfo=contextualRecipient;recipient=recipientInfo.player;
+   recipientInfo=betterPlaced;recipient=recipientInfo.player;
    action='pass';dx=recipient.x-ballPosition.x;dy=recipient.y-ballPosition.y;
    rule='objective-pass-to-better-placed-teammate';
    if(Math.hypot(ballVelocity.x,ballVelocity.y)>OBJECTIVE_RETURN_PASS.movingBallMps){
