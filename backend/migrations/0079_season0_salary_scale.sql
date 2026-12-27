@@ -1,4 +1,4 @@
--- #1231: puts the stored Season 0 provisional salaries on the approved $CC scale (docs/cc-rounding.md rule, half up).
+-- #1231: puts the stored Season 0 provisional salaries on the approved $CC scale (half up).
 -- Apply only with separate operational authority and a verified backup: the previous amounts cannot be recomputed.
 -- D1 migrations are transactional; any failed assertion rolls back the whole file.
 -- Scope: open 'C1-genesis-provisional' contracts, stored in whole CC, before the first season starts.
