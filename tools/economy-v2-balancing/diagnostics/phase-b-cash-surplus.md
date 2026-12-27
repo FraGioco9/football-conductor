@@ -1,6 +1,6 @@
 # ECOV2 Phase B — cash surplus
 
-Diagnostic evidence for Phase C: not certification, not parameter approval. The rule has been part of the baseline since the owner decision of 27 Dec 2026, first with a share of one fifth and, by a second decision the same day, with one half. `cashSurplus:false` turns it off. The right-hand column below is the current baseline.
+Diagnostic evidence for Phase C: not certification, not parameter approval. The rule has been part of the baseline since the owner decision of 27 Dec 2026, first with a share of one fifth and, by a second decision the same day, with one half. `cashSurplus:false` turns it off. The right-hand column below was the baseline until the tens prizes and the squad depth rule, adopted the same day: see [`phase-b-squad-depth.md`](phase-b-squad-depth.md).
 
 **Result: with one half, rich clubs buy more and idle cash falls on all four seeds. Debt rises slightly, almost all on one seed. Cash still accumulates, more slowly.**
 
