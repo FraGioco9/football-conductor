@@ -2,7 +2,7 @@
 
 One rounding scale for **salaries, offers and prizes**. Every other $CC amount is not rounded with it, and percentages are always exact. Decided by the owner on 27 December 2026 in [#1231](https://github.com/FraGioco9/football-conductor/issues/1231).
 
-**Status:** applied in the calibration engine (`tools/economy-v2-standalone/core.js`, `roundCc`) on 27 December 2026 and run on the four usual seeds ([results](../tools/economy-v2-balancing/diagnostics/phase-b-rounding-scale.md)); adoption as the new calibration baseline is pending. **Not yet applied in the game**, which needs separate approval.
+**Status:** applied in the calibration engine (`tools/economy-v2-standalone/core.js`, `roundCc`) on 27 December 2026 and run on the four usual seeds ([results](../tools/economy-v2-balancing/diagnostics/phase-b-rounding-scale.md)); it is part of the calibration baseline by owner decision of the same day. **Not yet applied in the game**, which needs separate approval.
 
 ## What is rounded
 

@@ -1,6 +1,6 @@
 # ECOV2 Phase B — $CC rounding scale
 
-Diagnostic evidence for Phase C: not certification, not parameter approval. The scale of [`cc-rounding.md`](../../../docs/cc-rounding.md) (#1231) is in the calibration engine since `00e8b1f0`. Making this run the new baseline is **pending the owner's decision**.
+Diagnostic evidence for Phase C: not certification, not parameter approval. The scale of [`cc-rounding.md`](../../../docs/cc-rounding.md) (#1231) is in the calibration engine since `00e8b1f0`. It has been part of the baseline since the owner decision of 27 Dec 2026: the right-hand column below is the current baseline.
 
 **Result: the scale does not visibly change the economy. Most differences are within the spread between seeds; short squads are slightly fewer on all four.**
 
@@ -13,13 +13,13 @@ Diagnostic evidence for Phase C: not certification, not parameter approval. The 
 
 ## Run
 
-Engine at `00e8b1f0`, 50 seasons, 4/4 seeds completed. Issuance is exact, the cash identity holds in every season and no club falls below 11 players. The baseline column is the campaign with the relegation-risk rule in [`phase-b-round-prizes.md`](phase-b-round-prizes.md), not run again.
+Engine at `00e8b1f0`, 50 seasons, 4/4 seeds completed. Issuance is exact, the cash identity holds in every season and no club falls below 11 players. The previous baseline column is the campaign with the relegation-risk rule in [`phase-b-round-prizes.md`](phase-b-round-prizes.md), not run again.
 
 ## Comparison
 
 Means over seasons 11–50 and the four seeds, unless stated.
 
-| | Baseline | With the scale |
+| | Previous baseline | With the scale |
 |---|---:|---:|
 | Clubs in debt | 2.3 | 2.2 |
 | Total debt (M) | 3.6 | 3.4 |
@@ -39,7 +39,7 @@ Means over seasons 11–50 and the four seeds, unless stated.
 
 By seed (52841542, 3943702941, 1268400334, 1100082976):
 
-| | Baseline | With the scale |
+| | Previous baseline | With the scale |
 |---|---|---|
 | Clubs in debt | 2.2 / 1.9 / 2.5 / 2.5 | 2.6 / 2.0 / 2.0 / 2.1 |
 | Total debt (M) | 2.7 / 2.3 / 4.1 / 5.5 | 3.7 / 2.5 / 4.0 / 3.3 |
@@ -50,4 +50,4 @@ By seed (52841542, 3943702941, 1268400334, 1100082976):
 ## Limits
 
 - One run per seed. A changed amount alters every later choice, so small differences cannot be attributed to the scale itself.
-- Season 50 falls in a debt wave on two seeds. On 1268400334 debt grows from 1M to 19M in the last four seasons, 11M of it in one D2 club; the run ends there, so how that wave closes is unknown. Waves of similar size also occur in the baseline.
+- Season 50 falls in a debt wave on two seeds. On 1268400334 debt grows from 1M to 19M in the last four seasons, 11M of it in one D2 club; the run ends there, so how that wave closes is unknown. The previous baseline has waves of similar size, up to 18.7M.

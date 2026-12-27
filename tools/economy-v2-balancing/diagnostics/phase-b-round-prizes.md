@@ -1,6 +1,6 @@
 # ECOV2 Phase B — round prizes
 
-Diagnostic evidence for Phase C: not certification, not parameter approval. The round prizes and the relegation-risk rule have been part of the baseline since the owner decision of 27 Dec 2026. `prizes:'B-overlap'` restores the previous baseline and `relegationRisk:false` leaves the round prizes alone. The right-hand column below is the current baseline.
+Diagnostic evidence for Phase C: not certification, not parameter approval. The round prizes and the relegation-risk rule have been part of the baseline since the owner decision of 27 Dec 2026. `prizes:'B-overlap'` restores the previous baseline and `relegationRisk:false` leaves the round prizes alone. The right-hand column below was the baseline until the [rounding scale](phase-b-rounding-scale.md) was adopted the same day.
 
 **Result: with the relegation-risk rule, the round prizes do about as well as the previous baseline on debt and better on short squads. Without it, clubs in debt more than double.**
 
