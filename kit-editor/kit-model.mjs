@@ -137,7 +137,12 @@ const complete = kit => {
   const { shortsHem, shortsHemColor, ...rest } = kit;
   return { sponsor: 'none', ...solid, ...plainShorts(kit.secondary), ...rest };
 };
-const make = (a, b) => ({ sponsor: 'none', pattern: 'solid', primary: a, secondary: b, stripes: 5, width: 50, sleevesStyle: null, sleeves: a, edges: b, hem: true, shortsColor: a, ...plainShorts(b), side: false, sideColor: b, ...solid });
+// Starting kits use the more legible variant against their solid shirt colour.
+const initialSponsor = colour => {
+  const rgb = [1, 3, 5].map(at => parseInt(colour.slice(at, at + 2), 16) / 255).map(v => v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
+  return 0.2126 * rgb[0] + 0.7152 * rgb[1] + 0.0722 * rgb[2] > 0.18 ? 'football-conductor-graphite' : 'football-conductor-white';
+};
+const make = (a, b) => ({ sponsor: initialSponsor(a), pattern: 'solid', primary: a, secondary: b, stripes: 5, width: 50, sleevesStyle: null, sleeves: a, edges: b, hem: true, shortsColor: a, ...plainShorts(b), side: false, sideColor: b, ...solid });
 const KIT_KEYS = Object.keys(make('', ''));
 const initial = (club, slot, kits = null) => {
   const [p, s] = [club.primaryColor.toUpperCase(), club.secondaryColor.toUpperCase()];
@@ -263,7 +268,7 @@ export function createState(club, stored = null) {
       }, Object.hasOwn(RANGES, key) || Object.hasOwn(solid, key) ? slot + ' ' + key : '');
     },
     settle() { moving = ''; },
-    createThird() { edit(() => { kits.third ??= { ...kits.home }; }); },
+    createThird() { edit(() => { kits.third ??= { ...kits.home, sponsor: kits.home.sponsor === 'none' ? initialSponsor(kits.home.primary) : kits.home.sponsor }; }); },
     removeThird() { edit(() => { kits.third = null; }); },
     reset(slot) { if (kits[slot]) edit(() => { kits[slot] = initial(club, slot, kits); }); },
     canUndo: () => past.length > 0, canRedo: () => future.length > 0,

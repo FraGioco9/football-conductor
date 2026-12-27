@@ -137,12 +137,12 @@ it('opens goalkeepers stored in club colours as plain shirts in goalkeeper colou
 it('stores a shirt sponsor as a new version while retaining previous kits',async()=>{
  const {kits}=(await call('GET','?club=IT-5')).data;
  expect((await call('POST','',{clubKey:'IT-5',expectedVersion:0,kits})).status).toBe(200);
- const sponsored={...kits,home:{...kits.home,sponsor:'football-conductor-white'}};
+ const sponsored={...kits,home:{...kits.home,sponsor:kits.home.sponsor === 'football-conductor-white' ? 'football-conductor-graphite' : 'football-conductor-white'}};
  expect((await call('POST','',{clubKey:'IT-5',expectedVersion:1,kits:sponsored})).status).toBe(200);
- expect((await call('GET','?club=IT-5')).data.kits.home.sponsor).toBe('football-conductor-white');
+ expect((await call('GET','?club=IT-5')).data.kits.home.sponsor).toBe(sponsored.home.sponsor);
  const versions=await db.prepare("SELECT kits_json FROM club_kit_versions WHERE club_key='IT-5' ORDER BY version").all();
  expect(versions.results).toHaveLength(2);
- expect(JSON.parse((versions.results[0] as any).kits_json).home.sponsor).toBe('none');
+ expect(JSON.parse((versions.results[0] as any).kits_json).home.sponsor).toBe(kits.home.sponsor);
  expect((await call('POST','',{clubKey:'IT-5',expectedVersion:2,kits:{...sponsored,home:{...sponsored.home,sponsor:'unknown'}}})).status).toBe(422);
 });
 

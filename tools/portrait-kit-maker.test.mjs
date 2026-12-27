@@ -192,9 +192,15 @@ test('shirt sponsors are optional, versioned per kit and reject unknown artwork'
     const { sponsor, ...legacy } = kit;
     return [slot, legacy];
   }));
-  assert.deepEqual(storedKits(club, old), defaultKits(club));
+  const legacy = storedKits(club, old);
+  assert.equal(legacy.home.sponsor, 'none');
+  assert.equal(defaultKits(club).home.sponsor, 'football-conductor-white');
+  assert.equal(defaultKits({ ...club, primaryColor: '#ffffff' }).home.sponsor, 'football-conductor-graphite');
   const state = createState(club, old);
   assert.equal(state.dirty(), false);
+  state.createThird();
+  assert.notEqual(state.kit('third').sponsor, 'none');
+  state.removeThird();
   state.change('home', 'sponsor', 'football-conductor-white');
   assert.equal(state.kit('away').sponsor, 'none');
   assert.equal(validateKits(club, state.kits()).home.sponsor, 'football-conductor-white');

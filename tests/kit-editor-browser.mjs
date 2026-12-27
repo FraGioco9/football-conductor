@@ -117,13 +117,15 @@ async function checkPages(browser,origin){
   // Sponsor choices redraw the shirt and remain independent of other kit slots.
   const sponsor=page.locator('#kit-field-sponsor');
   assert.deepEqual(await sponsor.locator('option').evaluateAll(options=>options.map(option=>option.value)), ['none','football-conductor-white','football-conductor-graphite']);
+  const startingSponsor=await sponsor.inputValue();
+  assert.notEqual(startingSponsor, 'none');
   const previous=await kit('portrait').getAttribute('data-ticket');
   const logoResponse=page.waitForResponse(response=>response.url().endsWith('/assets/brand/horizontal-mono-graphite.svg'));
   await sponsor.selectOption('football-conductor-graphite', {force:true});
   assert.equal((await logoResponse).status(),200);
   await page.waitForFunction(ticket=>document.querySelector('[data-kit="portrait"]').dataset.ticket!==ticket,previous,{timeout:60000});
   assert.ok(await save.isEnabled());
-  await sponsor.selectOption('none', {force:true});
+  await sponsor.selectOption(startingSponsor, {force:true});
 
   if(await selected()!=='IT-1')await chooseKitOption(page,'club','IT-1');
   await page.waitForFunction(()=>document.querySelector('[data-kit="name"]').textContent==='Second Player');

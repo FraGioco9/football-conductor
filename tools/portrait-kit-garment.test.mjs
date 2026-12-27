@@ -476,7 +476,10 @@ test('shirt sponsor remains on the torso below the crest across patterns',()=>{
   const photo=segment(figure()), art={ width:20,height:6,data:new Uint8ClampedArray(20*6*4).fill(255).map((v,i)=>i%4===1?0:v) };
   for(const pattern of Object.keys(patterns)){
     const opts={pattern,primary:'#ffffff',secondary:'#ffffff'}, base=renderKit(photo,opts), out=renderKit(photo,{...opts,sponsor:art}); let count=0;
-    for(let i=0;i<w*h;i++) if(Math.abs(out[i*4+1]-base[i*4+1])>30){ count++; assert.equal(photo.surface.part[i],0); assert.ok(i/w>230&&i/w<370); }
+    for(let i=0;i<w*h;i++) if(Math.abs(out[i*4+1]-base[i*4+1])>30){ count++; assert.equal(photo.surface.part[i],0); assert.ok(i/w>200&&i/w<330); }
     assert.ok(count>100,pattern);
   }
+  const options={pattern:'solid',primary:'#ffffff'}, base=renderKit(photo,options), crest={width:4,height:4,data:new Uint8ClampedArray(64).fill(255).map((v,i)=>i%4===1?0:v)};
+  const sponsored=renderKit(photo,{...options,sponsor:art}), crested=renderKit(photo,{...options,crest});
+  for(let i=0;i<w*h;i++) assert.ok(!(base[i*4+1]-sponsored[i*4+1]>30 && base[i*4+1]-crested[i*4+1]>30),'sponsor and crest overlap');
 });

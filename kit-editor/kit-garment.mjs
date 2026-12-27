@@ -858,7 +858,7 @@ export function renderKit(photo, kit) {
   const crestSize = crest && s.half * 0.5 * Math.sqrt(crest.width / crest.height), legCrest = new Map();
   if (crest) badge(s, cloth, lay, 0, crest, s.half * 0.52, -s.length * 0.72, crestSize);
   // The shirt sponsor sits below the crest and follows the same cloth and shading.
-  if (sponsor) badge(s, cloth, lay, 0, sponsor, 0, -s.length * 0.43, s.half * 1.15);
+  if (sponsor) badge(s, cloth, lay, 0, sponsor, 0, -s.length * 0.50, s.half * 1.5);
   if (crest && pants) {
     // Low on the outer side of the leg. Photos end at different heights: it goes by the cloth in sight, down to the seam of the hem.
     const u = -hips.half * 0.72, size = crestSize * 0.6;
