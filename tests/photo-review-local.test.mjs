@@ -9,7 +9,7 @@ import {renderPhotoReviewShell} from '../photo-review/shell.mjs';
 import {SIZE,languages,reviewChecks,texts} from '../photo-review/review-model.mjs';
 import {isAllowlistedPublicPath,planPublicFiles} from '../tools/publication-guard.mjs';
 
-const files=['photo-review/review.mjs','photo-review/review.css','photo-review/review-model.mjs','kit-editor/local-tool.mjs','tools/portrait-v4-pixels.mjs','backend/src/player-portrait-image-size.mjs'];
+const files=['photo-review/review.mjs','photo-review/review.css','photo-review/review-model.mjs','photo-review/lossless-webp.mjs','photo-review/vendor/webp-encoder.mjs','photo-review/vendor/webp-encoder.wasm','photo-review/vendor/README.md','photo-review/vendor/LICENSE.apache-2.0.md','photo-review/vendor/LICENSE.libwebp.md','kit-editor/local-tool.mjs','tools/portrait-v4-pixels.mjs','backend/src/player-portrait-image-size.mjs'];
 const base='/__fc_photo_review__/',paths=['/dev/photo-review',...files.map(file=>base+file)];
 async function withServer(options,run){
  const server=createPreviewServer(options);server.listen(0,'127.0.0.1');await once(server,'listening');
@@ -26,6 +26,8 @@ test('Photo Review opens on the local app host, in the Development group',()=>wi
   const result=await get(path);assert.equal(result.status,200,path);
   assert.match(result.headers['cache-control'],/no-store/);assert.match(result.headers['content-security-policy'],/default-src 'none'/);
  }
+ assert.match((await get('/dev/photo-review')).headers['content-security-policy'],/wasm-unsafe-eval/);
+ assert.match((await get(base+'photo-review/vendor/webp-encoder.wasm')).headers['content-type'],/application\/wasm/);
  const {body}=await get('/dev/photo-review');
  assert.equal(body.split('id="me-nav-development"').length,2);
  assert.match(body,/is-active" href="\/dev\/photo-review" data-photo-dev-link aria-current="page"/);

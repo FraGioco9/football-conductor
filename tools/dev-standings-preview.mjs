@@ -118,7 +118,9 @@ const KIT_EDITOR = Object.freeze({
 // Each module keeps its repository path, so its relative imports resolve unchanged in the browser.
 const PHOTO_REVIEW = Object.freeze({
   '/dev/photo-review': 'admin/contracts/index.html',
-  ...Object.fromEntries(['photo-review/review.mjs','photo-review/review.css','photo-review/review-model.mjs','kit-editor/local-tool.mjs',
+  ...Object.fromEntries(['photo-review/review.mjs','photo-review/review.css','photo-review/review-model.mjs','photo-review/lossless-webp.mjs',
+    'photo-review/vendor/webp-encoder.mjs','photo-review/vendor/webp-encoder.wasm',
+    'photo-review/vendor/README.md','photo-review/vendor/LICENSE.apache-2.0.md','photo-review/vendor/LICENSE.libwebp.md','kit-editor/local-tool.mjs',
     'tools/portrait-v4-pixels.mjs','backend/src/player-portrait-image-size.mjs'].map(file => ['/__fc_photo_review__/' + file, file]))
 });
 // Local tools rendered inside the canonical Admin page.
@@ -136,7 +138,9 @@ const TYPES = {
   ".json": "application/json; charset=utf-8",
   ".ico": "image/x-icon",
   ".png": "image/png",
-  ".webp": "image/webp"
+  ".webp": "image/webp",
+  ".wasm": "application/wasm",
+  ".md": "text/plain; charset=utf-8"
 };
 const DETAIL = /^\/competitions\/(it|eng|es|de|fr|pt|nl|br)-[12](?:\/(?:standings|postseason|fixtures|stats|history|rules|awards|rewards|index\.html)?)?$/;
 const CUP_DETAIL = /^\/competitions\/(int-1|int-2)(?:\/(?:standings|postseason|fixtures|stats|history|rules|awards|rewards|index\.html)?)?$/;
@@ -378,7 +382,7 @@ export function createPreviewServer({ root = ROOT, subdomains = false, devPrevie
           'X-Frame-Options': 'DENY',
           // The canonical Admin shell carries inline first-paint scripts; the tools add a module worker and PNG export.
           'Content-Security-Policy': adminTool
-            ? "default-src 'none'; script-src 'self' 'unsafe-inline'; worker-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'"
+            ? "default-src 'none'; script-src 'self' 'unsafe-inline'" + (raw === '/dev/photo-review' ? " 'wasm-unsafe-eval'" : '') + "; worker-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'"
             : "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self'; connect-src 'self'; frame-ancestors 'none'"
         });
         res.end(req.method === 'HEAD' ? undefined : bytes);
