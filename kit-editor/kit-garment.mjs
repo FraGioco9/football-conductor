@@ -150,11 +150,11 @@ export function segment({ data, width: w, height: h }) {
       const darkNeckEdge = neckEdge && L[i] < clothLight * 0.5;
       // Tiny pale fragments of the collar can be isolated by hair and lost by erosion.
       // Only recover pixels much closer in colour to the shirt than to the skin.
-      const paleNeckEdge = neckEdge && !shirt[i] && nearCollar[i] && L[i] > clothLight * 0.65 &&
-        Math.abs(warm[i] - clothWarm) < (skinWarm - clothWarm) * 0.35;
+      const paleNeckEdge = neckEdge && !shirt[i] && nearCollar[i] && L[i] > clothLight * 0.6 &&
+        Math.abs(warm[i] - clothWarm) < (skinWarm - clothWarm) * 0.5;
       // Slivers with no clean skin nearby (armpit) are shaded cloth.
       if (darkNeckEdge) a.m[i] = 0;
-      else if (paleNeckEdge) a.m[i] = Math.max(a.m[i], smooth(0.6, 0.85, L[i] / clothLight));
+      else if (paleNeckEdge) a.m[i] = Math.max(a.m[i], 0.5, smooth(0.6, 0.85, L[i] / clothLight));
       else if (!core1[i] && !core2[i] && skinNear[i] <= 1e-3 && nearShirt[i] && !nearShorts[i]) { a.m[i] = 1; b.m[i] = 0; }
     } else if (data[i * 4 + 3]) {
       a.m[i] = clamp(rimShirt[i] / Math.max(rimAll[i], 1e-3)); b.m[i] = clamp(rimShorts[i] / Math.max(rimAll[i], 1e-3));
@@ -356,7 +356,9 @@ function borders({ w, h, data, light, shirt, shirtMask, hem, part, U, V, top, mi
     if (groove > Math.max(contrast, row(d) * 0.006)) { contrast = groove; collarBand = d + 0.5; }
   }
   const size = Math.round(w * 0.05), xs = rim.map(v => v[0]), x0 = Math.min(...xs) - size, x1 = Math.max(...xs) + size;
-  if (rim.length) for (let j = top; j < Math.min(h, y + size); j++) for (let x = Math.max(0, Math.floor(x0)); x < Math.min(w, x1); x++) {
+  // Soft cloth pixels can extend above the first fully detected shirt row, especially
+  // where hair separates a narrow visible piece of collar from the rest of the shirt.
+  if (rim.length) for (let j = Math.max(0, top - size); j < Math.min(h, y + size); j++) for (let x = Math.max(0, Math.floor(x0)); x < Math.min(w, x1); x++) {
     const i = j * w + x; if (!shirt[i]) continue;
     let best = far * far;
     for (const [px, py] of rim) { const d = (px - x) ** 2 + (py - j) ** 2; if (d < best) best = d; }

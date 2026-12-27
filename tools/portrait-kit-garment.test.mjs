@@ -373,6 +373,44 @@ test('a pale collar fragment separated by hair can receive the collar colour',()
   }
 });
 
+test('a shaded collar edge mixed with skin does not stay pale',()=>{
+  const source=figure(), fragment=[];
+  for(let y=108;y<140;y++)for(let x=150;x<=161;x++)source.data.set([30,25,24,255],(y*w+x)*4);
+  // Partially shaded pixels on the visible edge are neither white cloth nor skin.
+  for(let y=132;y<135;y++)for(let x=159;x<=161;x++){
+    source.data.set([150,140,144,255],(y*w+x)*4);fragment.push((y*w+x)*4);
+  }
+  const photo=segment(source);assert.deepEqual(photo.problems,[]);
+  const plain=renderKit(photo,{pattern:'solid',primary:'#ffffff'}),coloured=renderKit(photo,{pattern:'solid',primary:'#ffffff',collar:'#ff0000'});
+  assert.ok(fragment.filter(i=>plain[i+1]-coloured[i+1]>20).length>=5,'the shaded edge receives collar colour');
+  const skin=(130*w+192)*4;
+  assert.deepEqual(coloured.slice(skin,skin+4),source.data.slice(skin,skin+4),'skin remains unchanged');
+});
+
+test('visible collar pixels above the first solid shirt row use the collar colour',()=>{
+  const source=figure(), fragment=[];
+  // A small light fragment above the solid shirt can survive only in the soft mask.
+  for(let y=116;y<118;y++)for(let x=225;x<227;x++){
+    source.data.set([222,223,226,255],(y*w+x)*4);fragment.push((y*w+x)*4);
+  }
+  const photo=segment(source);assert.deepEqual(photo.problems,[]);
+  assert.ok(fragment.every(i=>Math.floor(i/4/w)<photo.surface.top),'the fragment lies above the solid shirt');
+  const plain=renderKit(photo,{pattern:'solid',primary:'#1559d0'}),coloured=renderKit(photo,{pattern:'solid',primary:'#1559d0',collar:'#ff0000'});
+  assert.ok(fragment.some(i=>coloured[i]>plain[i]+30&&coloured[i+2]<plain[i+2]-30),'the fragment follows the collar');
+});
+
+test('collar colouring preserves different skin tones next to the neckline',()=>{
+  for(const skin of [[224,188,171],[130,90,70],[214,199,192]]){
+    const source=figure();
+    for(let i=0;i<w*h;i++)if(SKIN.every((v,c)=>source.data[i*4+c]===v))source.data.set([...skin,255],i*4);
+    const photo=segment(source);assert.deepEqual(photo.problems,[]);
+    const out=renderKit(photo,{pattern:'solid',primary:'#ffffff',collar:'#ff0000'});
+    for(let y=125;y<140;y++)for(let x=162;x<222;x++){
+      const i=(y*w+x)*4;assert.deepEqual(out.slice(i,i+4),source.data.slice(i,i+4),`skin at ${x},${y}: ${skin}`);
+    }
+  }
+});
+
 test('the collar reaches the visible stitching at the centre of the neck',()=>{
   const source=figure();
   // The sewn groove lies farther from the neck than the default collar width.
