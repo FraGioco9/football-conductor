@@ -286,6 +286,7 @@ export const patchChoices = (club, competitions) => [...competitions.filter(c =>
 // Editor fields -> the options understood by renderKit (the crest and patch images are added by the page).
 // `hem` is the switch for every edge: collar, cuffs, bottom hem and the hem of the shorts.
 export const toRender = kit => ({
+  sponsorId: kit.sponsor, sponsorColor: kit.sponsorColor,
   pattern: kit.pattern, primary: kit.primary, secondary: kit.secondary, stripes: kit.stripes, width: kit.width,
   sleeves: sleevesStyle(kit) === 'follow' ? 'pattern' : kit.sleeves, ...Object.fromEntries(['collar', 'cuffs', 'hem', 'shortsHem'].map(k => [k, kit.hem ? kit.edges : null])),
   shorts: kit.shortsColor,

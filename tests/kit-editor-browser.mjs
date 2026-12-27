@@ -345,8 +345,8 @@ async function checkPages(browser,origin){
   assert.equal(await page.locator('[data-kit="warning"]').textContent(),'','This club has no light shirt to be mistaken for');
   await undo.click();assert.equal(await page.locator('[data-kit="warning"]').textContent(),'');
   await page.locator('[data-slot="home"]').click();
-  // Every colour has its own opacity except the edges; sleeves alike the shirt follow it.
-  assert.equal(await page.locator('.kit-opacity').count(),await page.locator('.kit-palette-field').count()-1);assert.equal(await page.locator('#kit-field-edgesOpacity').count(),0);
+  // Fabric colours have opacity, while edges and sponsor artwork stay opaque.
+  assert.equal(await page.locator('.kit-opacity').count(),await page.locator('.kit-palette-field').count()-2);assert.equal(await page.locator('#kit-field-edgesOpacity').count(),0);assert.equal(await page.locator('#kit-field-sponsorColorOpacity').count(),0);
   await page.evaluate(()=>{const select=document.querySelector('#kit-field-sleevesStyle');select.value='solid';select.dispatchEvent(new Event('change',{bubbles:true}));});
   await page.locator('#kit-field-primaryOpacity-value').fill('60');await page.locator('#kit-field-primaryOpacity-value').press('Enter');
   assert.equal(await page.locator('#kit-field-sleevesOpacity').inputValue(),'60');

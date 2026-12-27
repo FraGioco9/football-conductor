@@ -5,6 +5,7 @@ import {clearTestWorld} from './fixtures/test-world.ts';
 import {seedUnifiedAdminHttp} from './fixtures/unified-admin-http.ts';
 import {seedSignedTestTerm} from './fixtures/signed-contracts.ts';
 import {handleAdmin} from '../src/http-admin.ts';
+import worker from '../src/index.ts';
 import {buildV43PortraitSnapshotForPlayer} from '../src/player-portrait-v43.mjs';
 import {buildV44PortraitSnapshotForPlayer} from '../src/player-portrait-v44.mjs';
 import {readWorld} from '../src/world-repository.ts';
@@ -25,6 +26,11 @@ async function call(method:'GET'|'POST'|'PUT',path='',payload?:unknown,overrides
   body:method==='POST'?JSON.stringify(payload):undefined
  }),overrides.preview?{...service,PLAYER_MODE:'preview',PLAYER_ORIGIN:requestOrigin,PLAYER_TRUSTED_SOURCE:'cloudflare'}:service);
  return {status:response.status,data:await response.json() as any,headers:response.headers};
+}
+/** What any visitor of the club home page reads. */
+async function visit(club:string,query='',method='GET'){
+ const response=await worker.fetch(new Request(origin+'/api/clubs/'+club+'/kits'+query,{method}),{...bindings,...service} as any);
+ return {status:response.status,data:await response.json() as any};
 }
 beforeAll(async()=>{
  await applyD1Migrations(db,bindings.TEST_MIGRATIONS);
@@ -111,6 +117,22 @@ it('reads clubs, deterministic defaults and the player who can wear the shirt',a
  finally{await bindings.PORTRAITS.delete(archived)}
 });
 
+it('gives every visitor the starting kits of a club and the players who may wear them, its own first',async()=>{
+ const {status,data}=await visit('IT-1');
+ expect(status).toBe(200);
+ expect(Object.keys(data).sort()).toEqual(['clubKey','kits','league','wearers']);
+ expect(Object.keys(data.kits).sort()).toEqual(['away','goalkeeper','home']);
+ const {defaultKits,toRender}=await import('../../kit-editor/kit-model.mjs');
+ const club=((await import('../../data/clubs.json')).default as any[]).find((row:any)=>row.countryId+'-'+row.clubId==='IT-1');
+ expect(data).toMatchObject({clubKey:'IT-1',league:'IT-1',kits:{home:toRender(defaultKits(club).home)}});
+ // 46 is not approved and 47 has no contract yet.
+ expect(data.wearers).toEqual([1,44,45,48]);
+ expect((await visit('IT-2')).data.wearers).toEqual([45,48,1,44]);
+ expect((await visit('IT-41')).status).toBe(404);
+ expect((await visit('IT-1','?club=IT-2')).status).toBe(422);
+ expect((await visit('IT-1','','POST')).status).toBe(405);
+});
+
 it('reads kits stored before opacity existed as solid colours',async()=>{
  const {kits}=(await call('GET','?club=IT-3')).data;
  const old=Object.fromEntries(Object.entries(kits).map(([slot,kit])=>[slot,kit&&Object.fromEntries(Object.entries(kit).filter(([key])=>!key.endsWith('Opacity')&&!/^(shorts(Pattern|Secondary|Stripes|Width)|side(Style|Width))$/.test(key)))]));
@@ -159,11 +181,14 @@ it('saves every kit together as immutable versions and refuses unofficial, stale
  expect((await call('POST','',command,{preview:true,csrf:'bad'})).status).toBe(403);
  expect((await call('POST','',command,{preview:true})).data).toMatchObject({clubKey:'IT-1',version:1,kits:{third:{primary:'#000000'}}});
  expect((await call('POST','',{...command,kits})).status).toBe(409);
+ // The club page shows the saved kits, with the third one only while the club has it.
+ expect((await visit('IT-1')).data.kits.third).toBeTruthy();
  // Saving the same kits again is not a new version.
  expect((await call('POST','',{...command,expectedVersion:1})).data.version).toBe(1);
  expect((await call('POST','',{...command,expectedVersion:1,kits})).data.version).toBe(2);
  expect((await call('GET','?club=IT-1')).data).toMatchObject({version:2,kits:{third:null}});
  expect((await call('GET','?club=IT-2')).data.version).toBe(0);
+ expect((await visit('IT-1')).data.kits.third).toBeUndefined();
  expect((await db.prepare('SELECT version,actor_id AS actor FROM club_kit_versions WHERE club_key=\'IT-1\' ORDER BY version').all()).results)
   .toEqual([{version:1,actor:accountId},{version:2,actor:accountId}]);
  for(const sql of ["UPDATE club_kit_versions SET kits_json='{}'",'DELETE FROM club_kit_versions',
@@ -178,4 +203,5 @@ it('still opens the editor on a database without the kit table, without offering
  const read=await call('GET','?club=IT-1');
  expect(read.status).toBe(200);
  expect(read.data).toMatchObject({version:0,savable:false,kits:{third:null}});
+ expect(Object.keys((await visit('IT-1')).data.kits).sort()).toEqual(['away','goalkeeper','home']);
 });
