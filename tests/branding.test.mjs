@@ -462,7 +462,7 @@ if(process.env.GITHUB_ACTIONS==='true')test('BRAND-CLEANUP-01 exact checkout nam
   ["docs/matches/scoreboard-pilot-v1.html","hexadecimal color validation regex",[["~M-f",1]]],
   [".github/workflows/manual-cloudflare-dev-preview.yml","Phase 3 CI artifact, environment or seed contract",[["~L-cloudflare-preview-package",2],["~L-response",5],["~L-wrangler",2]]],
   [".github/workflows/ci-diagnostics.yml","Retained CI report and deterministic seed contracts",[["~L-ci-arti~Lcts",19],["~L-official-trial-01",8]]],
-  [".github/workflows/ci-periodic-full.yml","Retained FULL report directory contract",[["~L-ci-arti~Lcts",7]]],
+  [".github/workflows/ci-periodic-full.yml","Retained FULL report directory contract",[["~L-ci-arti~Lcts",5]]],
   ["backend/src/auth.ts","Phase 4 security or preview transport",[["~L-admin-csrf-v1:",1]]],
   ["backend/src/cc-read-projection.d.mts","currency transport #891/#894",[["X-~U-CC-Denomination",1]]],
   ["backend/src/cc-read-projection.mjs","currency transport #891/#894",[["X-~U-CC-Denomination",1]]],

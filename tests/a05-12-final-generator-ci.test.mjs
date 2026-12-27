@@ -25,8 +25,9 @@ test('A05-12: exact-head Node and Chromium CI remain mandatory and non-publishin
  assert.match(general,/Verify exact source/);
  assert.match(general,/tools\/generate-app-pages\.mjs --check/);
  assert.match(general,/tools\/ci-general-browser\.mjs/);
- assert.match(full,/Assert exact source checked-out SHA/);
- assert.match(full,/node tools\/ci-opt-01-node-runner\.mjs/);
+ for(const name of ['ongoing-world','account-browser','operator-final','match-engine','browser','parity'])
+  assert.match(full.split('\n  '+name+':\n')[1]?.split(/\n  [a-z][a-z-]*:\n/)[0],/test "\$\(git rev-parse HEAD\)" = "\$EXPECTED(?:_SHA)?"/,name);
+ assert.match(general,/node tools\/ci-general\.mjs site/);
  assert.match(full,/tests\/int24-browser-qa\.mjs/);
  assert.doesNotMatch(general+full,/vercel deploy|supabase db push/);
 });

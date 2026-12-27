@@ -265,7 +265,7 @@ test('C03c separates private runner paths from retained evidence protocols',()=>
  // instrumentation while tolerating authorized additions such as the cohort v2 diagnostics
  // added by fe89546c (#895), which moved ci-diagnostics.yml from 19 to 27 occurrences.
  for(const [path,floor] of [
-  ['.github/workflows/ci-periodic-full.yml',7],
+  ['.github/workflows/ci-periodic-full.yml',5],
   ['.github/workflows/ci-diagnostics.yml',27],
   ['tools/ci-run.mjs',1],
   ['tests/generator-windows.test.mjs',1],

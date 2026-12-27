@@ -127,15 +127,14 @@ test('General site tests run in exhaustive, disjoint and deterministic matrix gr
  assert.equal(new Set(ordered).size,canonical.length);
 });
 
-test('General backend contracts run unpartitioned in a single backend lane; FULL keeps the same',()=>{
+test('General backend contracts run unpartitioned in a single backend lane, not repeated by the nightly run',()=>{
  const backend=workflow.split('\n  backend:\n')[1]?.split(/\n  [a-z][a-z-]*:\n/)[0];
  assert.ok(backend);
  assert.equal((backend.match(/npm --prefix backend run test:contracts/g)||[]).length,1);
  assert.doesNotMatch(backend,/test:contracts -- general-/,'backend lane must not partition contracts');
  assert.ok(backend.indexOf('npm --prefix backend ci')<backend.indexOf('npm --prefix backend run test:contracts'));
  const full=readFileSync(new URL('../.github/workflows/ci-periodic-full.yml',import.meta.url),'utf8');
- assert.match(full,/npm --prefix backend run test:contracts(?:\s|$)/);
- assert.doesNotMatch(full,/test:contracts -- general-/);
+ assert.doesNotMatch(full,/test:contracts/,'every pull request already runs these contracts (#1235)');
 });
 
 test('diagnostics are opt-in, fixed and exact-head; automatic specialist workflows are retired',()=>{
@@ -154,11 +153,11 @@ test('diagnostics are opt-in, fixed and exact-head; automatic specialist workflo
 test('standalone regression aggregate rejects missing or unsuccessful lanes and distinguishes absent parity',()=>{
  const source=readFileSync(new URL('../.github/workflows/ci-periodic-full.yml',import.meta.url),'utf8');
  assert.doesNotMatch(source,/needs\.(?:scope|head-exact)|github\.event\.pull_request|continue-on-error|uses: \.\/\.github\/workflows\//);
- assert.equal(source.split('persist-credentials: false').length-1,8);
+ assert.equal(source.split('persist-credentials: false').length-1,6);
  assert.match(source,/git merge-base --is-ancestor "\$PR_BASE_SHA" HEAD/);
  const script=source.split("node --input-type=module <<'NODE'\n")[1]?.split('\n          NODE')[0].replace(/^          /gm,'');
  assert.ok(script);
- const green=Object.fromEntries(['verify','site','backend','ongoing-world','account-browser','operator-final','match-engine','browser'].map(k=>[k,{result:'success'}]));
+ const green=Object.fromEntries(['verify','ongoing-world','account-browser','operator-final','match-engine','browser'].map(k=>[k,{result:'success'}]));
  const run=(results,base='')=>spawnSync(process.execPath,['--input-type=module','-e',script],{env:{...process.env,RESULTS:JSON.stringify(results),BASE_SHA:base}});
  assert.equal(run({...green,parity:{result:'skipped'}}).status,0);
  assert.equal(run({...green,parity:{result:'success'}},'a'.repeat(40)).status,0);
@@ -265,11 +264,11 @@ test('CI-ARCH-02 active workflow inventory is exactly seven; only General runs a
  assert.match(workflow,/^  pull_request:$/m);
  assert.match(workflow,/^  push:$/m);
 });
-test('CI-ARCH-02 actual FULL retains exhaustive local suites, fixed browser engines and explicit parity',()=>{
+test('CI-ARCH-02 nightly FULL retains its unique suites, fixed browser engines and explicit parity; General owns the rest',()=>{
  const full=readFileSync(new URL('../.github/workflows/ci-periodic-full.yml',import.meta.url),'utf8');
  assert.match(full,/^  schedule:$/m);assert.match(full,/^  workflow_dispatch:$/m);
  assert.doesNotMatch(full,/continue-on-error:\s*true|wrangler deploy|--remote|PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD|ci-full-evidence|ci-active-plan|ci-opt-01-impact/);
- for(const command of ['tools/ci-opt-01-node-runner.mjs','Restore SURNAMES-01 provenance','npm --prefix backend run test:contracts','python3 -m unittest discover','npm --prefix backend run typecheck','backend/tests/import-graph.test.mjs','npm --prefix backend test -- --exclude tests/lineup-season56-e2e-runtime.test.ts','npm --prefix backend test -- tests/lineup-season56-e2e-runtime.test.ts','npm --prefix backend run test:operator','tests/admin-world-lifecycle-runner.mts','tests/admin-settings-browser.mjs','tests/player-safe-return-browser.mjs','tests/account-pages-browser.mjs','tests/account-feedback-browser.mjs','tests/account-usability-browser.mjs','tests/control-focus-browser.mjs','tests/profile-navigation-browser.mjs','tests/account-interaction-browser.mjs','tests/account-layout-browser.mjs','tests/competition-season-zero-club-links-browser.mjs','npm --prefix match-engine test','match-engine/tests/lab-viewport-browser.test.mjs','match-engine/tests/action-labs-browser.test.mjs','npm --prefix match-engine run bench','tests/int24-browser-qa.mjs','tests/fe-02-responsive-browser.mjs','tests/clean-ui-03-network-baseline.mjs','tests/clean-ui-03-webkit-iphone.mjs','tests/match-first-paint-browser.mjs','tests/clean-ui-03-css-parity.mjs','tests/fe-01-visual-parity.mjs','git merge-base --is-ancestor'])assert.ok(full.includes(command),command);
+ for(const command of ['npm --prefix backend test -- tests/lineup-season56-e2e-runtime.test.ts','npm --prefix backend run test:operator','tests/admin-world-lifecycle-runner.mts','tests/admin-settings-browser.mjs','tests/player-safe-return-browser.mjs','tests/account-pages-browser.mjs','tests/account-feedback-browser.mjs','tests/account-usability-browser.mjs','tests/control-focus-browser.mjs','tests/profile-navigation-browser.mjs','tests/account-interaction-browser.mjs','tests/account-layout-browser.mjs','tests/competition-season-zero-club-links-browser.mjs','npm --prefix match-engine test','match-engine/tests/lab-viewport-browser.test.mjs','match-engine/tests/action-labs-browser.test.mjs','npm --prefix match-engine run bench','tests/int24-browser-qa.mjs','tests/fe-02-responsive-browser.mjs','tests/clean-ui-03-network-baseline.mjs','tests/clean-ui-03-webkit-iphone.mjs','tests/match-first-paint-browser.mjs','tests/clean-ui-03-css-parity.mjs','tests/fe-01-visual-parity.mjs','git merge-base --is-ancestor'])assert.ok(full.includes(command),command);
  for(const name of ['account-browser','browser','parity']){
   const block=full.split('\n  '+name+':')[1]?.split(/\n  [a-z][a-z-]*:/)[0];
   assert.ok(block,name);assert.match(block,/image: mcr\.microsoft\.com\/playwright:v1\.58\.2-noble/);
@@ -277,10 +276,15 @@ test('CI-ARCH-02 actual FULL retains exhaustive local suites, fixed browser engi
   assert.match(block,/persist-credentials: false/);
   assert.match(block,/git rev-parse HEAD/);
  }
- const site=full.split('\n  site:\n')[1]?.split('\n  backend:\n')[0];
- const backend=full.split('\n  backend:\n')[1]?.split('\n  ongoing-world:\n')[0];
- assert.ok(site&&backend);
- const provision=site.split('      - name: Prepare Chrome for FULL Site browser contracts\n')[1]?.split('\n      - ')[0];
+ // Removed from the nightly run because every pull request already executes them (#1235).
+ const lane=name=>workflow.split('\n  '+name+':\n')[1]?.split(/\n  [a-z][a-z-]*:\n/)[0];
+ for(const [name,commands] of Object.entries({
+  source:['node tools/ci-discovery.mjs','node tools/ci-general.mjs syntax','node tools/generate-app-pages.mjs --check','Restore SURNAMES-01 provenance','node tools/ci-general.mjs site'],
+  backend:['npm --prefix backend run typecheck','npm --prefix backend run test:contracts','backend/tests/import-graph.test.mjs','python3 -m unittest discover'],
+  runtime:['node tools/ci-general.mjs runtime']
+ }))for(const command of commands)assert.ok(lane(name)?.includes(command),name+' '+command);
+ const site=lane('source'),backend=lane('backend');
+ const provision=site.split('      - name: Prepare Chrome for Site browser contracts\n')[1]?.split('\n      - ')[0];
  assert.ok(provision);
  assert.match(provision,/npm install --no-save --no-package-lock --no-bin-links --no-audit --no-fund playwright@1\.58\.2/);
  assert.match(provision,/find node_modules -type l -print -quit/);
@@ -288,10 +292,8 @@ test('CI-ARCH-02 actual FULL retains exhaustive local suites, fixed browser engi
  assert.match(provision,/chromium\.executablePath\(\)/);
  assert.ok(provision.indexOf('npm install')<provision.indexOf('find node_modules')&&provision.indexOf('find node_modules')<provision.indexOf('cli.js install chromium'));
  assert.doesNotMatch(provision,/npx playwright|if \[ -z "\$CHROME" \]/);
- const safety=backend.indexOf('Verify CI optimization safety contracts before dependency installation');
- const install=backend.indexOf('Install pinned Worker toolchain without remote credentials');
- const migration=backend.indexOf('Verify D1-compatible SQLite migration locally');
- assert.ok(safety>=0&&safety<install&&install<migration,'pinned local Wrangler precedes migrations, after safety contracts');
+ const install=backend.indexOf('npm --prefix backend ci'),migration=backend.indexOf('python3 -m unittest discover');
+ assert.ok(install>=0&&install<migration,'pinned local Wrangler precedes migrations');
  assert.match(backend,/npm --prefix backend ci --prefer-offline --no-audit --no-fund/);
  assert.match(full,/Full Regression Result/);
 });

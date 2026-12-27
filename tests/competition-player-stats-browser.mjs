@@ -265,7 +265,7 @@ export async function verifyCompetitionPlayerStats(browser,{engine='chromium'}={
      assert.equal(await portrait.evaluate(el=>el.tagName),'SPAN');
      assert.equal(await goals.locator('li a').count(),2,'player name and club name have independent links');
      assert.equal(await goals.locator('li a.fc-dev-stats-club-link[href="/clubs/it/1/overview"]').count(),1);
-     assert.equal(crop.radius,'50%');assert.equal(crop.overflow,'hidden');assert.equal(crop.width,crop.height);assert.equal(crop.state,'ready');assert.ok(crop.imageWidth>crop.width*2.7);
+     assert.equal(crop.radius,'50%');assert.equal(crop.overflow,'hidden');assert.equal(crop.width,crop.height);assert.equal(crop.state,'ready');assert.ok(Math.abs(crop.imageWidth-crop.width*2.65)<1,'The shared round crop is 265% of the avatar');
      mkdirSync('int24-browser-artifacts',{recursive:true});
      await page.screenshot({path:`int24-browser-artifacts/stats-643-face-${engine}-${id}-${width}.png`,fullPage:true});
     }

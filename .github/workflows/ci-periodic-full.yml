@@ -39,134 +39,6 @@ jobs:
               ;;
             *) exit 1 ;;
           esac
-  site:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 35
-    needs: verify
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: ${{ github.sha }}
-          fetch-depth: 0
-          persist-credentials: false
-      - name: Assert exact source checked-out SHA
-        env:
-          EXPECTED_SHA: ${{ github.sha }}
-        run: |
-          test "$(git rev-parse HEAD)" = "$EXPECTED_SHA"
-          echo "Verified source SHA: $EXPECTED_SHA"
-      - name: Discover test ownership before expensive checks
-        run: node tools/ci-discovery.mjs
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-      - name: Verify JavaScript syntax
-        run: |
-          node --check assets/admin-settings.js
-          node --check assets/authoritative-season.mjs
-          node --check assets/authoritative-calendar.mjs
-          node --check assets/authoritative-history.mjs
-          node --check assets/competition-tabs.js
-          node --check assets/calendar-simplified.js
-          node --check assets/world-calendar.js
-          node --check assets/landing.js
-          node --check assets/app.js
-          node --check assets/app-search.js
-          node --check assets/competition-page.js
-          node --check assets/competition-fixtures.js
-          node --check tools/validate-division-assets.mjs
-      - name: Restore SURNAMES-01 provenance for FULL contracts
-        run: |
-          git fetch --no-tags origin '+refs/pull/439/head:refs/remotes/origin/ci-surnames-01-provenance'
-          git cat-file -e d27a46a5b0f5ac086d16e2de7786590820214255:data/players/surnames/countries/ESP.json
-      # Site FULL has legacy CDP contracts requiring a Chrome executable.
-      # Browser QA uses the pinned Playwright image; the Site runner does not.
-      # The selected inventory can also contain CDP contracts. Provision only
-      # when absent; no selected suite may silently skip a required engine.
-      - name: Prepare Chrome for FULL Site browser contracts
-        run: |
-          # The publication guard rejects source symlinks, including npm bin links.
-          # Keep the existing pinned JS package and its matching browser and headless shell.
-          npm install --no-save --no-package-lock --no-bin-links --no-audit --no-fund playwright@1.58.2
-          test -z "$(find node_modules -type l -print -quit)"
-          node node_modules/playwright/cli.js install chromium
-          CHROME=$(node -e "process.stdout.write(require('playwright').chromium.executablePath())")
-          test -x "$CHROME"
-          "$CHROME" --version
-          echo "CHROME_BIN=$CHROME" >> "$GITHUB_ENV"
-      - name: Site contracts (full)
-        run: |
-          # Benchmarks are explicit diagnostics, not prerequisites for FULL.
-          # Stale reviewed inputs must fall back to the required serial lane.
-          node tools/ci-run.mjs 2-landing-checks -- node tools/ci-opt-01-node-runner.mjs
-      - name: Upload CI diagnostic evidence
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: diagnostics-${{ github.job }}-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/fc-ci-artifacts/
-          if-no-files-found: ignore
-          retention-days: 7
-
-  backend:
-    needs: verify
-    name: Full backend contracts, migrations and Worker
-    runs-on: ubuntu-24.04
-    timeout-minutes: 35
-    steps:
-      - name: Checkout exact regression source
-        uses: actions/checkout@v4
-        with:
-          ref: ${{ github.sha }}
-          persist-credentials: false
-      - name: Verify exact head
-        env:
-          EXPECTED_SHA: ${{ github.sha }}
-        run: test "$(git rev-parse HEAD)" = "$EXPECTED_SHA"
-      - name: Discover test ownership before expensive checks
-        run: node tools/ci-discovery.mjs
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-          cache: npm
-          cache-dependency-path: backend/package-lock.json
-      - name: Check current Admin and public JavaScript syntax before expensive tests
-        run: |
-          node --check assets/admin-settings.js
-          node --check assets/authoritative-season.mjs
-          node --check assets/authoritative-calendar.mjs
-          node --check assets/authoritative-history.mjs
-          node --check tests/admin-settings-browser.mjs
-          node --check tests/admin-world-lifecycle-browser.mjs
-          node --check tests/admin-world-lifecycle-runner.mts
-          node --check tests/season-two-navigation-browser.mjs
-      - name: Verify CI optimization safety contracts before dependency installation
-        run: node tools/ci-run.mjs 1-admin-world-checks -- node --test tests/ci-opt-02-workflow-contract.test.mjs
-      - name: Test password and world contracts (no remote services)
-        run: node tools/ci-run.mjs 2-admin-world-checks -- npm --prefix backend run test:contracts
-      - name: Install pinned Worker toolchain without remote credentials
-        run: |
-          npm install -g npm@11.6.2 --no-audit --no-fund
-          npm --prefix backend ci --prefer-offline --no-audit --no-fund
-      - name: Verify D1-compatible SQLite migration locally
-        run: node tools/ci-run.mjs 3-admin-world-checks -- python3 -m unittest discover -s backend/tests -p 'test_*migration.py' -v
-      - name: Typecheck backend with pinned TypeScript
-        run: node tools/ci-run.mjs 4-admin-world-checks -- npm --prefix backend run typecheck
-      - name: Audit backend imports and cycles (read-only BE-01)
-        run: |
-          node tools/ci-run.mjs 5-admin-world-checks -- node --test backend/tests/import-graph.test.mjs
-          node backend/tools/audit-import-graph.mjs
-      - name: Execute smoke tests in actual local Worker runtime
-        run: node tools/ci-run.mjs 7-admin-world-checks -- npm --prefix backend test -- --exclude tests/lineup-season56-e2e-runtime.test.ts
-      - name: Upload CI diagnostic evidence
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: diagnostics-${{ github.job }}-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/fc-ci-artifacts/
-          if-no-files-found: ignore
-          retention-days: 7
-
   ongoing-world:
     needs: verify
     name: Isolated ongoing-world lifecycle (Node 22)
@@ -407,7 +279,7 @@ jobs:
           EVENT: ${{ github.event_name }}
         run: |
           set -euo pipefail
-          node tools/dev-standings-preview.mjs > /tmp/int24-preview.log 2>&1 &
+          node tools/ci-browser-preview.mjs > /tmp/int24-preview.log 2>&1 &
           preview_pid=$!
           trap 'kill "$preview_pid" 2>/dev/null || true' EXIT
           for i in $(seq 1 30); do
@@ -500,7 +372,7 @@ jobs:
             echo "FULL_CSS_PARITY_UNCHANGED: all seven scoped CSS paths match explicit base"
           fi
           set -euo pipefail
-          node tools/dev-standings-preview.mjs > /tmp/int24-preview.log 2>&1 &
+          node tools/ci-browser-preview.mjs > /tmp/int24-preview.log 2>&1 &
           preview_pid=$!
           trap 'kill "$preview_pid" 2>/dev/null || true' EXIT
           for i in $(seq 1 30); do
@@ -526,7 +398,7 @@ jobs:
 
   result:
     name: Full Regression Result
-    needs: [verify, site, backend, ongoing-world, account-browser, operator-final, match-engine, browser, parity]
+    needs: [verify, ongoing-world, account-browser, operator-final, match-engine, browser, parity]
     if: ${{ always() }}
     runs-on: ubuntu-24.04
     timeout-minutes: 2
@@ -539,7 +411,7 @@ jobs:
           node --input-type=module <<'NODE'
           import assert from 'node:assert/strict';
           const results=JSON.parse(process.env.RESULTS);
-          const required=['account-browser','backend','browser','match-engine','ongoing-world','operator-final','site','verify'];
+          const required=['account-browser','browser','match-engine','ongoing-world','operator-final','verify'];
           assert.deepEqual(Object.keys(results).sort(),[...required,'parity'].sort());
           for(const name of required)assert.equal(results[name].result,'success',name);
           assert.equal(results.parity.result,process.env.BASE_SHA?'success':'skipped','parity');

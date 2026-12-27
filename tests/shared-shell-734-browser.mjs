@@ -645,7 +645,9 @@ export async function verifySharedShellNetwork(browser,{engine='chromium',expect
    try{
     const nativeRead=page.waitForRequest(request=>request.isNavigationRequest()&&request.frame()===page.mainFrame()&&new URL(request.url()).pathname==='/transfers',{timeout:15000});
     await page.evaluate(()=>{const a=document.createElement('a');a.id='qa-fallback-route';a.href='/transfers';a.textContent='Transfers';document.querySelector('#app-dashboard').prepend(a)});
-    await page.locator('#qa-fallback-route').click();await nativeRead;
+    // Transfers also lists players: let that read start here, or a slow run counts it in the next stage.
+    const playersRead=page.waitForRequest(request=>new URL(request.url()).pathname==='/api/players',{timeout:15000});
+    await page.locator('#qa-fallback-route').click();await nativeRead;await playersRead;
     await page.waitForFunction(()=>location.pathname==='/transfers'&&!!document.querySelector('.fc-transfers')&&!window.__persistentNodes);
     assert.equal(fallbackEvidence.length,1,'one bounded native fallback');
     assert.match(fallbackEvidence[0],/\/dashboard \/transfers push prepare:document/);
