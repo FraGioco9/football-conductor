@@ -2408,6 +2408,7 @@ export function createPlayerMovement(options={},sessionBinding=undefined,evidenc
     const approach={player:p,ball:ballPosition,velocity:realBallVelocity,
      opponent:nearestNativeCarryOpponent(p,ball,activePlayers),control:collectiveControl,attackPolarity,
      carryAllowed:defensiveMask.includes('carry'),shotAllowed:defensiveMask.includes('shot'),
+     hasObjective:nativePlayerObjective(playerObjectives,p.id)!==null,
      ...(request?{carryIntent:request}:{}),
       ...(requestProfile(p)?{playerAttributes:researchCarryAttributes}:{}),
       previousCycle:lastSmallSidedMovementDecisions.find(d=>d.id===p.id&&d.tick===tick&&d.kind==='carry-ball')?.carryCycle??null};

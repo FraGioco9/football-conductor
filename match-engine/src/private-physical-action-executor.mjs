@@ -625,7 +625,7 @@ export function createPrivatePhysicalActionExecutor({
        ...(canonicalBehaviorProfile===CANONICAL_BEHAVIOR_PROFILE&&
         chosen.decisionContext?.rule==='native-permitted-contested-shot'?
         {requestedTargetY:chosen.shotTarget.targetY}:{}),
-       opponents:playerFrame.players.filter(p=>p.team!==chosen.team&&
+       opponents:playerFrame.players.filter(p=>p.team!==chosen.team&&!chosen.shotTarget.beatenOpponentIds?.includes(p.id)&&
          (activePlayerIds===null||activePlayerIds.includes(p.id))&&
          (canonicalBehaviorProfile===CANONICAL_BEHAVIOR_PROFILE||blockShotSide!==chosen.team||p.role==='goalkeeper'))}):null;
     if(isolatedShotProfile==='tap-in'&&!shotCalibration)throw new Error('Tap-in contact outside calibrated low finishing envelope');

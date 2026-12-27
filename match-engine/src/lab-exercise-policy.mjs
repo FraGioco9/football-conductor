@@ -54,3 +54,33 @@ export function keeperSingleShotFinished(frame,{fixtureId}){
 export function carryPaceExerciseFinished(frame,exercise){
  return exercise==='change-pace'&&frame.physicsTick>=CARRY_MOVEMENT_LABS.find(s=>s.id==='change-pace').durationTicks;
 }
+// The two objective 1v1s end once the duel is decided. Goals and balls out
+// already end through the referee; this only watches the recorded clearance
+// and save, and never touches the simulation. The clearance is followed until
+// it lands; a save stays on screen for a moment, so a rebound can still go in.
+export const DUEL_SAVE_VIEW_TICKS=75;
+const DUEL_CLEARANCE_VIEW=Object.freeze({minimumTicks:45,maximumTicks:300,landedHeightM:.25});
+export function createDuelExerciseEnd({fixtureId,duelTackleProfile='mixed',side}){
+ if(!['dribble-1v1','defender-1v1'].includes(fixtureId)||duelTackleProfile!=='mixed')return null;
+ if(!['home','away'].includes(side))throw new TypeError('Known 1v1 attacking side required');
+ const other=side==='home'?'away':'home',attacker=side+'-10',defender=other+'-2',keeper=other+'-1';
+ let clearanceTick=null,shotTick=null,saveTick=null,outcome=null;
+ return Object.freeze({
+  outcome:()=>outcome,
+  observe(frame,records=[]){
+   if(outcome)return outcome;
+   const tick=frame.physicsTick,action=frame.action;
+   if(action?.appliedByRapier){
+    if(action.playerId===defender&&action.action==='clearance')clearanceTick??=tick;
+    if(action.playerId===attacker&&action.action==='shot')shotTick=tick;
+   }
+   if(shotTick!==null&&clearanceTick===null&&records.some(r=>r.kind==='contact'&&r.actorId===keeper&&r.occurrenceTick>=shotTick))saveTick??=tick;
+   if(saveTick!==null&&tick-saveTick>=DUEL_SAVE_VIEW_TICKS)outcome='saved';
+   else if(saveTick===null&&clearanceTick!==null){
+    const seen=tick-clearanceTick;
+    if(seen>=DUEL_CLEARANCE_VIEW.maximumTicks||seen>=DUEL_CLEARANCE_VIEW.minimumTicks&&frame.ball.position.z<=DUEL_CLEARANCE_VIEW.landedHeightM)outcome='cleared';
+   }
+   return outcome;
+  }
+ });
+}

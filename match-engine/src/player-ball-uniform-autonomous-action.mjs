@@ -3,6 +3,7 @@ import {nearestNativeCarryOpponent} from './solo-carry-phases.mjs';
 import {planNativeGroundLeadPass,nativeGroundPassDistanceScale} from './native-ground-lead-pass.mjs';
 import {createNativeContestRequest,createNativeCarryRequest,createNativeActionRestriction,evaluateNativeActionRestriction,createNativeFundamentalMask,nativeFundamentalAllowed,nativePhysicalActionAllowed} from './native-fundamental-mask.mjs';
 import {nativePlayerObjective} from './player-objectives.mjs';
+import {BALL_MASS_KG} from './core.mjs';
 // ME-PB-55 / A4.2b.1: self-contained, uniform 22-player football action
 // policy, called ONLY after an INTERNAL genuine Rapier shoe START.
 // Pure decision: never applies impulses, never accepts an authenticated
@@ -376,17 +377,27 @@ export function inspectPhysicalActionRejection({
  });
 }
 
-// A clearance goes forward, away from the own goal, on the line that leaves
-// the nearest opponents furthest from it. Straight ahead wins a tie.
-const CLEARANCE_ANGLES_RAD=Object.freeze([0,.35,-.35,.7,-.7]);
-function chooseClearanceDirection(ball,attack,team,actors){
+// An objective clearance is hit high and as far as possible: straight away
+// from the own goal unless a body stands in the way (a close opponent's, or
+// the kicker's own when he is not clearly behind the ball), then on the narrowest free
+// line, in an emergency almost sideways into touch. The strike also absorbs
+// the ball's own roll, so the ball leaves along the chosen line.
+const OBJECTIVE_CLEARANCE=Object.freeze({speedMps:28,elevationRad:.68,opponentLineM:.7,ownBodyLineM:.55,ownBehindM:.12,underBodyM:.32,nearM:4,
+ anglesRad:Object.freeze([0,.35,-.35,.7,-.7,1.05,-1.05,1.4,-1.4])});
+function planObjectiveClearance(ball,velocity,attack,player,actors){
  let best=null;
- for(const angle of CLEARANCE_ANGLES_RAD){
-  const dx=attack*Math.cos(angle)*25,dy=Math.sin(angle)*25;
-  const room=Math.min(3,lineClearance(ball,{x:ball.x+dx,y:ball.y+dy},team,actors))-Math.abs(angle);
-  if(best===null||room>best.room+1e-9)best={dx,dy,room};
+ for(const angle of OBJECTIVE_CLEARANCE.anglesRad){
+  const ux=attack*Math.cos(angle),uy=Math.sin(angle),dx=ux*OBJECTIVE_CLEARANCE.nearM,dy=uy*OBJECTIVE_CLEARANCE.nearM;
+  const ox=player.x-ball.x,oy=player.y-ball.y,own=ox*ux+oy*uy>-OBJECTIVE_CLEARANCE.ownBehindM?Math.abs(ox*uy-oy*ux):Infinity;
+  const room=Math.min(lineClearance(ball,{x:ball.x+dx,y:ball.y+dy},player.team,actors)-OBJECTIVE_CLEARANCE.opponentLineM,
+   own-OBJECTIVE_CLEARANCE.ownBodyLineM);
+  if(best===null||best.room<0&&room>best.room+1e-9||
+     room>=0&&Math.abs(angle)===Math.abs(best.angle)&&room>best.room+1e-9)best={dx,dy,room,angle};
  }
- return best;
+ const horizontal=OBJECTIVE_CLEARANCE.speedMps*Math.cos(OBJECTIVE_CLEARANCE.elevationRad)/OBJECTIVE_CLEARANCE.nearM;
+ const dx=best.dx*horizontal-velocity.x,dy=best.dy*horizontal-velocity.y;
+ const dz=OBJECTIVE_CLEARANCE.speedMps*Math.sin(OBJECTIVE_CLEARANCE.elevationRad)-velocity.z;
+ return {dx,dy,vertical:dz/Math.hypot(dx,dy),magnitudeNs:BALL_MASS_KG*Math.hypot(dx,dy,dz)};
 }
 // An outfield opponent is still to beat while level with or beyond the ball
 // and close enough to challenge.
@@ -545,8 +556,16 @@ export function selectUniformAutonomousContactAction({
   const blockLane=block&&block.phase==='ready'&&pairedPhysicalSource&&shotRange&&permits('shot')?chooseLiveShotLane(ballPosition,goalX,player.team,actors,{minimumClearanceM:0,aimY:ballPosition.y>=0?2.65:-2.65}):null;
   const nativeShot=usesNativeLiveActionRanking({nativeActionPolicy,pairedPhysicalSource})&&!block&&!activeKeeperAttacker&&permits('shot')&&shotRange?chooseNativeGroundShotLane(ballPosition,player.team,actors,attackPolarity):null;
   const ordinaryLane=permits('shot')&&shotRange?chooseLiveShotLane(ballPosition,goalX,player.team,actors):null;
-  const chosenShotLane=activeKeeperAttacker?(duelIntent?.action==='shot'?duelIntent.lane:null):nativeShot?.lane??ordinaryLane;
-  const keeperMinimum=activeKeeperAttacker?duelIntent?.minimum:nativeShot?.minimum;
+  const objective=nativePlayerObjective(playerObjectives,id);
+  const beating=objective==='beat-and-shoot';
+  // An opponent already beaten chases from behind the ball: near, but not in
+  // the way of the shot. Physics still decides whether they reach it.
+  const beaten=beating&&!block&&!activeKeeperAttacker&&!nativeShot?.lane&&!ordinaryLane&&permits('shot')&&shotRange&&
+   !opponentStillToBeat(player,ballPosition,attack,actors)?actors.filter(p=>p.team!==player.team&&
+    p.role!=='goalkeeper'&&attack*(p.x-ballPosition.x)<=0):[];
+  const beatenShot=beaten.length?chooseNativeGroundShotLane(ballPosition,player.team,actors.filter(p=>!beaten.includes(p)),attackPolarity):null;
+  const chosenShotLane=activeKeeperAttacker?(duelIntent?.action==='shot'?duelIntent.lane:null):nativeShot?.lane??ordinaryLane??beatenShot?.lane??null;
+  const keeperMinimum=activeKeeperAttacker?duelIntent?.minimum:nativeShot?.minimum??beatenShot?.minimum;
   const shotLaneM=chosenShotLane?.clearance??
    lineClearance(ballPosition,goalTarget,player.team,actors);
   const collective=nativeActionPolicy;
@@ -575,8 +594,6 @@ export function selectUniformAutonomousContactAction({
     ...(modernLive?{nearestOpponentM}:{})});
   const currentCarryIntent=movement?.kind==='carry-ball'&&movement.originalCanonicalMover===true&&
    movement.readOnly===true?movement.carryIntent??null:null;
-  const objective=nativePlayerObjective(playerObjectives,id);
-  const beating=objective==='beat-and-shoot';
   const nativeCarryProposal=()=>planNativeCarryTouch({attacker:player,attackingSide:player.team,
    defender:nearestNativeCarryOpponent(player,ballPosition,actors),ballPosition,ballVelocity,attackPolarity,
    phase:(movement?.kind==='carry-ball'?movement.carryPhase:null)??playerFrame.soloCarryPhase?.lockedPhase??null,
@@ -628,7 +645,7 @@ export function selectUniformAutonomousContactAction({
     defender:isolatedDribbleContext.situationId==='carry-solo'?null:actors.find(p=>p.team!==player.team)
    });
   if(modernLive&&recoveryCarry&&!dribbleTouch)continue;
-  let action,recipient=null,recipientInfo=null,crossInfo=null,loftedInfo=null,dx,dy,vertical=0,rule;
+  let action,recipient=null,recipientInfo=null,crossInfo=null,loftedInfo=null,dx,dy,vertical=0,clearanceNs=null,rule;
   if(block&&block.phase==='ready'){
    if(!permits('shot')||pairedPhysicalSource&&!blockLane)continue;
    action='shot';dx=toGoal;dy=(blockLane?.target.y??(ballPosition.y>=0?2.65:-2.65))-ballPosition.y;vertical=0;
@@ -677,8 +694,10 @@ export function selectUniformAutonomousContactAction({
    // has already been handled above.
    continue;
   }else if(objective==='clear'&&permits('clearance')){
-   ({dx,dy}=chooseClearanceDirection(ballPosition,attack,player.team,actors));
-   action='clearance';vertical=0.32;rule='objective-first-touch-clearance';
+   // A ball under his own body would only hit his legs: he steps off it first.
+   if(gap<OBJECTIVE_CLEARANCE.underBodyM)continue;
+   ({dx,dy,vertical,magnitudeNs:clearanceNs}=planObjectiveClearance(ballPosition,ballVelocity,attack,player,actors));
+   action='clearance';rule='objective-first-touch-clearance';
   }else if(beating&&chosenShotLane&&!opponentStillToBeat(player,ballPosition,attack,actors)){
    action='shot';dx=toGoal;dy=chosenShotLane.target.y-ballPosition.y;vertical=0.24;
    rule='objective-shot-past-opponent';
@@ -759,7 +778,7 @@ export function selectUniformAutonomousContactAction({
   }
   const length=Math.hypot(dx,dy);
   if(length<1e-5)continue;
-  const magnitude=duelDefensiveTouch?.magnitudeNs??nativeCarryTouch?.magnitudeNs??dribbleTouch?.magnitudeNs??(activeKeeperAttacker&&action==='carry'?duelIntent.magnitude:ACTION_IMPULSE_NS[action]),factor=magnitude/
+  const magnitude=clearanceNs??duelDefensiveTouch?.magnitudeNs??nativeCarryTouch?.magnitudeNs??dribbleTouch?.magnitudeNs??(activeKeeperAttacker&&action==='carry'?duelIntent.magnitude:ACTION_IMPULSE_NS[action]),factor=magnitude/
    Math.hypot(dx,dy,vertical*length);
   const impulseNs=Object.freeze({x:dx*factor,y:dy*factor,
    z:vertical*length*factor});
@@ -788,6 +807,7 @@ export function selectUniformAutonomousContactAction({
    targetX:block?goalX:chosenShotLane.target.x,targetY:block?ballPosition.y+dy:chosenShotLane.target.y,
    laneClearanceM:block?lineClearance(ballPosition,{x:goalX,y:ballPosition.y+dy},player.team,actors):chosenShotLane.clearance,
    ...(keeperMinimum!==undefined?{keeperDuelMinimumLaneClearanceM:keeperMinimum}:{}),
+   ...(beatenShot?.lane?{beatenOpponentIds:Object.freeze(beaten.map(p=>p.id))}:{}),
    attemptOnly:true,shotOnTarget:null,goalScored:null
   }):null;
   const carryTarget=action==='carry'?Object.freeze({
