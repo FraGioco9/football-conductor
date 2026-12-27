@@ -279,7 +279,7 @@ test('#733/#1119: player photos live only in the private archive and are never p
   const target=join(root,'public');
   cpSync(stagedDependencies(),target,{recursive:true,force:false,errorOnExist:true});
   mkdirSync(join(target,folder),{recursive:true});
-  cpSync(join(repositoryRoot,'tests/fixtures/portrait.webp'),join(target,path));
+  cpSync(join(repositoryRoot,'tests/fixtures/synthetic-portrait.webp'),join(target,path));
   assert.throws(()=>assertPublicArtifact(target),/Not allowlisted for publication: assets\/players\/portraits\/44\.webp/);
  }finally{rmSync(root,{recursive:true,force:true})}
 });
