@@ -54,7 +54,7 @@ async function store(archive:PortraitArchive,key:string,webp:Uint8Array,sha256:s
  const before=await archive.head(key);
  // The same photo again: an earlier approval stored it and stopped before the database step.
  if(before?.customMetadata?.source===sha256)return;
- if(before&&now-before.uploaded.getTime()<UPLOAD_GRACE_MS)throw new ApiError(409,'portrait_in_progress');
+ if(before&&now*1000-before.uploaded.getTime()<UPLOAD_GRACE_MS)throw new ApiError(409,'portrait_in_progress');
  let total=webp.length-(before?.size??0);
  for await(const photo of listObjects(archive,PREFIX))total+=photo.size;
  if(total>ARCHIVE_MAX_BYTES)throw new ApiError(409,'portrait_archive_full');

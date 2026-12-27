@@ -336,6 +336,8 @@ test('COMP-STATS-643: circular face photos use generic player paths and an hones
  const css=readFileSync(new URL('../assets/app.css',import.meta.url),'utf8');
  assert.match(css,/\.fc-dev-stats-player-portrait\{[^}]*overflow:hidden[^}]*width:48px;height:48px[^}]*border-radius:50%/);
  assert.match(css,/\.fc-dev-stats-player-portrait img\{[^}]*width:var\(--fc-portrait-face-width\)[^}]*height:auto[^}]*left:50%;top:0/);
+ const matchCss=readFileSync(new URL('../assets/match-detail.css',import.meta.url),'utf8');
+ assert.match(matchCss,/\.app-match-lineup-avatar img\{[^}]*width:var\(--fc-portrait-face-width\)/,'#1211 lineup avatars share the same round crop');
 });
 
 

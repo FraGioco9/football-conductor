@@ -1,6 +1,7 @@
 /** Admin Photo Review: look at the photos the photo service made, one at a time, then approve, discard or regenerate each. */
 import { announce, followLanguage, pageTitle, refusal, request } from '../kit-editor/local-tool.mjs';
 import { CHECKS, SIZE, languages, reviewChecks, translate } from './review-model.mjs';
+import { losslessWebP } from './lossless-webp.mjs';
 
 const host = document.getElementById('app-admin'), root = host.querySelector('[data-admin-photo]');
 const $ = name => root.querySelector('[data-photo="' + name + '"]');
@@ -50,7 +51,8 @@ function render() {
   $('checks').replaceChildren(...(photo ? checks : CHECKS.map(key => ({ key }))).map(({ key, level, detail }) => {
     const row = element('li', '');
     if (level) row.dataset.level = level;
-    row.append(element('span', t(key)), element('strong', level ? t(detail ?? level) : '—'));
+    const label = level === 'pass' ? level : detail ?? level;
+    row.append(element('span', t(key)), element('strong', label ? t(label) : '—'));
     return row;
   }));
   $('traits').replaceChildren(...(!photo ? [] : photo.traits.length ? photo.traits : [t('noTraits')]).map(text => element('li', text)));
@@ -119,12 +121,8 @@ async function pick(sha256) {
 }
 /** The photo on screen in the game format: the same pixels the automatic checks looked at. */
 async function gameFormat() {
-  // Quality 1 is lossless WebP, the project format, in Chromium browsers. Others stay lossy and are refused.
-  const blob = await new Promise(resolve => $('canvas').toBlob(resolve, 'image/webp', 1));
-  if (blob?.type !== 'image/webp') throw Error('This browser cannot write WebP');
-  const bytes = new Uint8Array(await blob.arrayBuffer());
+  const bytes = await losslessWebP($('canvas'));
   let binary = ''; for (let at = 0; at < bytes.length; at += 32768) binary += String.fromCharCode(...bytes.subarray(at, at + 32768));
-  if (!binary.includes('VP8L')) throw Error('This browser cannot write lossless WebP');
   return btoa(binary);
 }
 async function approve() {

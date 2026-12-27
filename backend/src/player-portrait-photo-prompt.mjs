@@ -58,9 +58,10 @@ Do not zoom in.
 Do not crop the hands, fingers, shorts hems or hair.
 
 MARGINS AND CENTERING — MANDATORY:
-Frame the complete head and hair with a 10-25 px transparent top margin.
-Never exceed 37 px; smaller margins are acceptable only if all hair is fully visible.
-Leave at least 54 px of transparent clearance on each side, never less than 44 px.
+On the 864 x 1152 canvas, frame the complete head and hair with a 10-25 px transparent top margin.
+Aim for 18 px above the highest point of the hair or scalp. Keep the entire top strip empty, including above curls and stray hair.
+Leave at least 54 px of transparent clearance on each side, measured from the outermost part of the player, including elbows, hands and fingertips.
+These margins are required. Compose the shot to fit them before rendering.
 Keep the subject horizontally centered within 21 px of frame center, never more than 27 px off center.
 Never upscale a small portrait, shrink the face, distort anatomy or crop hair or arms to force the margins.
 

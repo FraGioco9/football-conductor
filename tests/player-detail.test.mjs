@@ -716,6 +716,7 @@ test('#623 approved portraits use adjustable top-anchored shared crop in wider, 
  assert.ok(photoRule.includes('object-fit:cover;object-position:center top'),'photo must remain top aligned');
  assert.ok(photoRule.includes('transform-origin:50% 0'),'scale from the top so the head is not cropped');
  assert.ok(photoRule.includes('scale(var(--app-player-photo-scale,var(--fc-portrait-profile-scale)))'),'all approved portraits use the shared profile crop');
+ assert.match(read('assets/app.css'),/:root\{--fc-portrait-profile-scale:1\.25;--fc-portrait-face-width:265%\}/,'#1211 wide-bust profile and shared round crop');
  assert.ok(photoRule.includes('var(--app-player-photo-offset-x,0px)'),'future horizontal alignment can be tuned per player');
  assert.ok(photoRule.includes('var(--app-player-photo-offset-y,0px)'),'future vertical alignment can be tuned per player');
  assert.ok(frameRule.includes('width:190px;height:181px'),'desktop portrait expands horizontally while retaining height');

@@ -38,19 +38,35 @@ The key is a secret named `CHEAPESTIMAGEN_API_KEY`. Never write it in the reposi
 
 Without the key the button answers that the service is not configured. Code: `backend/src/player-photo-service.ts` (service), `player-portrait-request.ts` (requests), `player-portrait-photo-prompt.mjs` (text).
 
+## Display on the site
+
+The saved photo always stays whole (3:4, full kit). Each view only frames it with CSS, anchored to the top so the hair is never cut.
+
+| Where | Framing |
+| --- | --- |
+| Player page | Wide bust: face, full sleeves and most of the shirt. 190 × 181 px on desktop, 120 × 114 px on mobile. |
+| Statistics, records and history | Round avatar with the whole head and the collar. 48 px on desktop, 40 px on mobile. |
+| Match lineups | The same round framing, 30 px on desktop and 24 px on mobile. |
+
+The club squad list shows no photos. The two shared values, `--fc-portrait-profile-scale` and `--fc-portrait-face-width`, are in `assets/app.css`: change them there, never per page.
+
 ## Quality rules
 
 The original is a transparent WebP of exactly 864 × 1152 px, from head to just below the shorts, facing forward, in a plain white short-sleeved shirt and dark charcoal shorts. The hair and arms are not cropped. Long hair is worn tied back or gathered behind the head so it never overlaps the collar, shoulders or shirt.
 
 The arms hang naturally close to the sides. Both relaxed hands, including thumbs and fingertips, should have a small visible gap of transparent background between them and the shorts. This leaves the fabric edges clear for kit colours and side stripes.
 
-On approval Photo Review scales the whole image to 768 × 1024 px, the size used by the game, and saves it as lossless WebP. It never crops, stretches or cleans the image. Judge the edges in Photo Review, not in a chat preview: some previews show coloured pixels that are invisible in the real file.
+### Required margins
+
+The prompt requests 10–25 px of transparent space above the hair or scalp and at least 54 px on each side of the original. Photo Review checks the whole image after scaling it to the game size of 768 × 1024 px. **Approve** stays disabled unless the top margin is 9–22 px inclusive and both side margins are at least 48 px each. The top measurement starts at the first row with at least eight pixels at alpha 64 or higher. Each side uses the outermost pixel at that alpha threshold.
+
+On approval Photo Review saves the displayed image as lossless WebP, including in browsers that do not provide a lossless WebP encoder themselves. The fallback encoder runs locally in the browser. It never crops, stretches, cleans or automatically regenerates the image. Already approved photos are unchanged. Judge edges in Photo Review because some chat previews show colours hidden by transparency in the real file.
 
 ### Hand clearance in Photo Review
 
 The two checks refer to the left and right **as seen in the photo**. They scan out from each dark shorts leg towards the first warm-coloured patch on the review canvas. This avoids counting a hole between fingers as clearance. The checks are advisory. They never block approval, change pixels or request a new photo.
 
-- **Visible gap** means at least three near-transparent pixels separate the two regions on each detected row.
+- **Good** means at least three near-transparent pixels separate the two regions on each detected row.
 - **Possible contact** means at least six consecutive rows show an opaque connection. Touching and overlapping can look identical.
 - **Unclear** covers narrow or translucent gaps, brief contact and insufficient evidence. Each side needs at least 48 consecutive rows of usable evidence.
 
