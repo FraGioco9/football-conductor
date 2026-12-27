@@ -2,7 +2,7 @@ import {attackDirection,validateAttackPolarity,inNativeGroundShotRange,NATIVE_GR
 import {nearestNativeCarryOpponent} from './solo-carry-phases.mjs';
 import {planNativeGroundLeadPass,nativeGroundPassDistanceScale} from './native-ground-lead-pass.mjs';
 import {createNativeContestRequest,createNativeCarryRequest,createNativeActionRestriction,evaluateNativeActionRestriction,createNativeFundamentalMask,nativeFundamentalAllowed,nativePhysicalActionAllowed} from './native-fundamental-mask.mjs';
-import {nativePlayerObjective} from './player-objectives.mjs';
+import {nativePlayerObjective,objectiveTakesOpponentOn} from './player-objectives.mjs';
 import {BALL_MASS_KG} from './core.mjs';
 // ME-PB-55 / A4.2b.1: self-contained, uniform 22-player football action
 // policy, called ONLY after an INTERNAL genuine Rapier shoe START.
@@ -405,6 +405,28 @@ const STILL_TO_BEAT_M=8;
 function opponentStillToBeat(player,ball,attack,actors){
  return actors.some(p=>p.team!==player.team&&p.role!=='goalkeeper'&&attack*(p.x-ball.x)>0&&Math.hypot(p.x-ball.x,p.y-ball.y)<STILL_TO_BEAT_M);
 }
+// With an opponent closing in ahead, a teammate is better placed when he can be
+// found cleanly and is either nearer the goal or clearly has more room.
+// His own run counts: a passer who keeps going forward can get the ball back.
+const BETTER_PLACED=Object.freeze({closingInM:5,cleanLaneM:2,roomM:2,aheadM:1,moreRoomM:1.5,runSeconds:2.2});
+function teammateBetterPlaced(ball,recipient,attack,actors,team){
+ const closest=Math.min(Infinity,...actors.filter(p=>p.team!==team&&p.role!=='goalkeeper'&&attack*(p.x-ball.x)>0)
+  .map(p=>Math.hypot(p.x-ball.x,p.y-ball.y)));
+ return closest<=BETTER_PLACED.closingInM&&recipient.laneClearanceM>=BETTER_PLACED.cleanLaneM&&recipient.nearestOpponentM>=BETTER_PLACED.roomM&&
+  (recipient.forward+attack*(recipient.player.vx??0)*BETTER_PLACED.runSeconds>=BETTER_PLACED.aheadM||
+   recipient.nearestOpponentM>=closest+BETTER_PLACED.moreRoomM);
+}
+// Room to shoot although an opponent is still between ball and goal.
+const OBJECTIVE_SHOT=Object.freeze({roomM:1.5,distanceM:25,speedMps:18,rise:0.24});
+// A moving ball is played back at a pace the teammate can control, a little
+// ahead of his run.
+const OBJECTIVE_RETURN_PASS=Object.freeze({movingBallMps:2,baseMps:6,perMetre:0.3,maximumMps:12,leadSeconds:0.4});
+// The strike that sends the ball along (dx,dy) at the wanted speed whatever roll
+// it arrives with. Contact and flight stay with Rapier.
+function strikeAtSpeed(dx,dy,speedMps,rise,ballVelocity){
+ const length=Math.hypot(dx,dy),x=dx/length*speedMps-ballVelocity.x,y=dy/length*speedMps-ballVelocity.y,z=rise*speedMps;
+ return {dx:x,dy:y,vertical:z/Math.hypot(x,y),magnitudeNs:BALL_MASS_KG*Math.hypot(x,y,z)};
+}
 export function selectUniformAutonomousContactAction({
  tick,contactStarted,contactActive,playerFrame,ballPosition,ballVelocity,
  lastActionTick=-UNIFORM_AUTONOMOUS_ACTION_COOLDOWN_TICKS,ballRadiusM,
@@ -557,7 +579,7 @@ export function selectUniformAutonomousContactAction({
   const nativeShot=usesNativeLiveActionRanking({nativeActionPolicy,pairedPhysicalSource})&&!block&&!activeKeeperAttacker&&permits('shot')&&shotRange?chooseNativeGroundShotLane(ballPosition,player.team,actors,attackPolarity):null;
   const ordinaryLane=permits('shot')&&shotRange?chooseLiveShotLane(ballPosition,goalX,player.team,actors):null;
   const objective=nativePlayerObjective(playerObjectives,id);
-  const beating=objective==='beat-and-shoot';
+  const beating=objectiveTakesOpponentOn(objective),combining=objective==='combine-and-shoot';
   // An opponent already beaten chases from behind the ball: near, but not in
   // the way of the shot. Physics still decides whether they reach it.
   const beaten=beating&&!block&&!activeKeeperAttacker&&!nativeShot?.lane&&!ordinaryLane&&permits('shot')&&shotRange&&
@@ -645,7 +667,8 @@ export function selectUniformAutonomousContactAction({
     defender:isolatedDribbleContext.situationId==='carry-solo'?null:actors.find(p=>p.team!==player.team)
    });
   if(modernLive&&recoveryCarry&&!dribbleTouch)continue;
-  let action,recipient=null,recipientInfo=null,crossInfo=null,loftedInfo=null,dx,dy,vertical=0,clearanceNs=null,rule;
+  const betterPlaced=combining&&contextualRecipient&&teammateBetterPlaced(ballPosition,contextualRecipient,attack,actors,player.team);
+  let action,recipient=null,recipientInfo=null,crossInfo=null,loftedInfo=null,dx,dy,vertical=0,objectiveNs=null,rule;
   if(block&&block.phase==='ready'){
    if(!permits('shot')||pairedPhysicalSource&&!blockLane)continue;
    action='shot';dx=toGoal;dy=(blockLane?.target.y??(ballPosition.y>=0?2.65:-2.65))-ballPosition.y;vertical=0;
@@ -696,11 +719,22 @@ export function selectUniformAutonomousContactAction({
   }else if(objective==='clear'&&permits('clearance')){
    // A ball under his own body would only hit his legs: he steps off it first.
    if(gap<OBJECTIVE_CLEARANCE.underBodyM)continue;
-   ({dx,dy,vertical,magnitudeNs:clearanceNs}=planObjectiveClearance(ballPosition,ballVelocity,attack,player,actors));
+   ({dx,dy,vertical,magnitudeNs:objectiveNs}=planObjectiveClearance(ballPosition,ballVelocity,attack,player,actors));
    action='clearance';rule='objective-first-touch-clearance';
-  }else if(beating&&chosenShotLane&&!opponentStillToBeat(player,ballPosition,attack,actors)){
+  }else if(beating&&chosenShotLane&&(!opponentStillToBeat(player,ballPosition,attack,actors)||
+    combining&&!betterPlaced&&nearestOpponentM>=OBJECTIVE_SHOT.roomM&&Math.abs(toGoal)<=OBJECTIVE_SHOT.distanceM)){
    action='shot';dx=toGoal;dy=chosenShotLane.target.y-ballPosition.y;vertical=0.24;
    rule='objective-shot-past-opponent';
+   if(combining)({dx,dy,vertical,magnitudeNs:objectiveNs}=strikeAtSpeed(dx,dy,OBJECTIVE_SHOT.speedMps,OBJECTIVE_SHOT.rise,ballVelocity));
+  }else if(betterPlaced){
+   recipientInfo=contextualRecipient;recipient=recipientInfo.player;
+   action='pass';dx=recipient.x-ballPosition.x;dy=recipient.y-ballPosition.y;
+   rule='objective-pass-to-better-placed-teammate';
+   if(Math.hypot(ballVelocity.x,ballVelocity.y)>OBJECTIVE_RETURN_PASS.movingBallMps){
+    dx+=(recipient.vx??0)*OBJECTIVE_RETURN_PASS.leadSeconds;dy+=(recipient.vy??0)*OBJECTIVE_RETURN_PASS.leadSeconds;
+    const pace=Math.min(OBJECTIVE_RETURN_PASS.maximumMps,OBJECTIVE_RETURN_PASS.baseMps+Math.hypot(dx,dy)*OBJECTIVE_RETURN_PASS.perMetre);
+    ({dx,dy,vertical,magnitudeNs:objectiveNs}=strikeAtSpeed(dx,dy,pace,0,ballVelocity));
+   }
   }else if(beating&&carryPossible){
    action='carry';dx=attack*8;dy=0;rule='objective-carry-at-opponent';
   }else if((collective||modernLive)&&permits('cross')&&(crossInfo=chooseLiveCrossRecipient(player,ballPosition,actors,attackPolarity,requiredRecipientId))){
@@ -778,7 +812,7 @@ export function selectUniformAutonomousContactAction({
   }
   const length=Math.hypot(dx,dy);
   if(length<1e-5)continue;
-  const magnitude=clearanceNs??duelDefensiveTouch?.magnitudeNs??nativeCarryTouch?.magnitudeNs??dribbleTouch?.magnitudeNs??(activeKeeperAttacker&&action==='carry'?duelIntent.magnitude:ACTION_IMPULSE_NS[action]),factor=magnitude/
+  const magnitude=objectiveNs??duelDefensiveTouch?.magnitudeNs??nativeCarryTouch?.magnitudeNs??dribbleTouch?.magnitudeNs??(activeKeeperAttacker&&action==='carry'?duelIntent.magnitude:ACTION_IMPULSE_NS[action]),factor=magnitude/
    Math.hypot(dx,dy,vertical*length);
   const impulseNs=Object.freeze({x:dx*factor,y:dy*factor,
    z:vertical*length*factor});

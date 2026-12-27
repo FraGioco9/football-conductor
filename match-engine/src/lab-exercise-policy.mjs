@@ -1,4 +1,5 @@
 // SE-03C: fixture requests and read-only exercise termination.
+import {isLabDuel,labDuelPlayerIds} from './small-sided-lab-scenarios.mjs';
 import {SOLO_CARRY_PHASES,validateCarryMovementIntent} from './solo-carry-phases.mjs';
 // #893: LAB inputs only. The five 3s stages request pace changes,
 // never schedule a shoe strike, ball impulse, or guaranteed speed.
@@ -61,9 +62,9 @@ export function carryPaceExerciseFinished(frame,exercise){
 export const DUEL_SAVE_VIEW_TICKS=75;
 const DUEL_CLEARANCE_VIEW=Object.freeze({minimumTicks:45,maximumTicks:300,landedHeightM:.25});
 export function createDuelExerciseEnd({fixtureId,duelTackleProfile='mixed',side}){
- if(!['dribble-1v1','defender-1v1'].includes(fixtureId)||duelTackleProfile!=='mixed')return null;
- if(!['home','away'].includes(side))throw new TypeError('Known 1v1 attacking side required');
- const other=side==='home'?'away':'home',attacker=side+'-10',defender=other+'-2',keeper=other+'-1';
+ if(!isLabDuel(fixtureId)||duelTackleProfile!=='mixed')return null;
+ if(!['home','away'].includes(side))throw new TypeError('Known duel attacking side required');
+ const other=side==='home'?'away':'home',{attackers,defenders}=labDuelPlayerIds(fixtureId,side),keeper=other+'-1';
  let clearanceTick=null,shotTick=null,saveTick=null,outcome=null;
  return Object.freeze({
   outcome:()=>outcome,
@@ -71,8 +72,8 @@ export function createDuelExerciseEnd({fixtureId,duelTackleProfile='mixed',side}
    if(outcome)return outcome;
    const tick=frame.physicsTick,action=frame.action;
    if(action?.appliedByRapier){
-    if(action.playerId===defender&&action.action==='clearance')clearanceTick??=tick;
-    if(action.playerId===attacker&&action.action==='shot')shotTick=tick;
+    if(defenders.includes(action.playerId)&&action.action==='clearance')clearanceTick??=tick;
+    if(attackers.includes(action.playerId)&&action.action==='shot')shotTick=tick;
    }
    if(shotTick!==null&&clearanceTick===null&&records.some(r=>r.kind==='contact'&&r.actorId===keeper&&r.occurrenceTick>=shotTick))saveTick??=tick;
    if(saveTick!==null&&tick-saveTick>=DUEL_SAVE_VIEW_TICKS)outcome='saved';

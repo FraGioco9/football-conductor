@@ -4,7 +4,11 @@
 // objectives (11v11 included) passes null and keeps the ordinary choices.
 //  clear          - own touch on the ball sends it away from the own goal
 //  beat-and-shoot - dribble past the nearest opponent, then shoot
-export const NATIVE_PLAYER_OBJECTIVES=Object.freeze(['clear','beat-and-shoot']);
+//  combine-and-shoot - shoot with room, pass to a better placed teammate,
+//                      otherwise take the opponent on
+export const NATIVE_PLAYER_OBJECTIVES=Object.freeze(['clear','beat-and-shoot','combine-and-shoot']);
+// Both attacking objectives take an opponent on and never clear the ball.
+export const objectiveTakesOpponentOn=objective=>objective==='beat-and-shoot'||objective==='combine-and-shoot';
 export function createNativePlayerObjectives(assignments=null){
  if(assignments===null)return null;
  const entries=Object.entries(assignments);
