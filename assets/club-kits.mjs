@@ -74,7 +74,7 @@ async function toImage({ pixels, width, height }, signal) {
  * `mount` puts the same kits, selection and drawings back into the new section.
  */
 export function createClubKits({ clubKey, clubName, crest, signal }) {
-  let section, pending, copy = COPY.en, slot = 'home', state, view;
+  let section, pending, unavailable, copy = COPY.en, slot = 'home', state, view;
   const drawings = new Map();
 
   async function load() {
@@ -127,21 +127,22 @@ export function createClubKits({ clubKey, clubName, crest, signal }) {
   }
   return {
     mount(target, language) {
+      // One read for each visit: without kits the section keeps the text the page gave it.
+      if (unavailable) return;
       section = target; copy = COPY[language] ?? COPY.en;
       if (!view) build();
-      const title = section.querySelector('h2'), unavailable = [...section.children].filter(node => node !== title);
+      const title = section.querySelector('h2'), fallback = [...section.children].filter(node => node !== title);
       view.tabs.setAttribute('aria-label', title.textContent);
       title.after(view.tabs, view.stage);
-      for (const node of unavailable) node.hidden = true;
+      for (const node of fallback) node.hidden = true;
       show();
       if (state) return;
-      // A failed read is tried again the next time the section is painted.
-      pending ??= load().then(result => { state = result; }, () => {}).finally(() => { pending = null; });
+      pending ??= load().then(result => { state = result; }, () => { unavailable = true; });
       void pending.then(() => {
         if (signal.aborted || section !== target) return;
         if (state) { show(); return; }
         for (const node of [view.tabs, view.stage]) node.remove();
-        for (const node of unavailable) node.hidden = false;
+        for (const node of fallback) node.hidden = false;
       });
     }
   };
