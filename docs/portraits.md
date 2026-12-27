@@ -79,3 +79,7 @@ These are pixel estimates. Shadows, colour casts, unusual framing or fingers ble
 | **PASS** | A believable footballer who broadly matches the description. Small differences in hair, eyebrows or light are fine. |
 | **FAIL** | Clear contradiction of face, complexion or build, wrong anatomy or wrong format. |
 | **INCOMPLETE** | The real image could not be examined. |
+
+## Kit Editor shirt sponsor
+
+Each kit may show the Football Conductor commercial sponsor in white or graphite, or have no sponsor. The choice is saved with each kit version; older kits open without a sponsor. The editor uses the existing brand artwork and places it on the chest using the shared garment renderer. Check contrast against the selected shirt and pattern when choosing the variant. No sponsor is assigned automatically.

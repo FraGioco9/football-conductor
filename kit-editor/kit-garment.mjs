@@ -813,7 +813,7 @@ function badge(s, cloth, lay, part, art, u, v, size, wrap = upright) {
 // How opaque each colour is, in per cent: the shirt, solid sleeves and shorts lie on white cloth, the rest on what is below.
 // The collar, the cuffs and the two hems are always solid.
 export const opaque = Object.freeze({ primary: 100, secondary: 100, sleeves: 100, shorts: 100, shortsSecondary: 100, shortsSide: 100 });
-export const defaults = Object.freeze({ pattern: 'solid', stripes: 5, width: 50, sleeves: 'pattern', collar: null, cuffs: null, hem: null, shorts: null, shortsPattern: 'solid', shortsSecondary: null, shortsStripes: 5, shortsWidth: 50, shortsSide: null, shortsSideStyle: 'single', shortsSideWidth: 25, shortsHem: null, crest: null, patch: null });
+export const defaults = Object.freeze({ pattern: 'solid', stripes: 5, width: 50, sleeves: 'pattern', collar: null, cuffs: null, hem: null, shorts: null, shortsPattern: 'solid', shortsSecondary: null, shortsStripes: 5, shortsWidth: 50, shortsSide: null, shortsSideStyle: 'single', shortsSideWidth: 25, shortsHem: null, crest: null, patch: null, sponsor: null });
 // kit.crest is an image { data, width, height } (RGBA) printed on the wearer's left chest and, smaller, on the right leg of the shorts;
 // kit.patch is the competition badge, the same kind of image, on the wearer's right sleeve.
 export function renderKit(photo, kit) {
@@ -830,7 +830,7 @@ export function renderKit(photo, kit) {
   const tint = (value, role, below) => value && parse(value).map((v, c) => below[c] + (v - below[c]) * strength[role] / 100);
   const one = tint(kit.primary, 'primary', white), two = tint(kit.secondary, 'secondary', one);
   const arms = kit.sleeves === 'pattern' ? null : tint(kit.sleeves, 'sleeves', white), collar = optional(kit.collar), cuffs = optional(kit.cuffs), hem = optional(kit.hem), pantsHem = optional(kit.shortsHem);
-  const pants = tint(kit.shorts, 'shorts', white), pants2 = pants && kit.shortsPattern !== 'solid' && tint(kit.shortsSecondary ?? kit.shorts, 'shortsSecondary', pants), { crest, patch } = kit;
+  const pants = tint(kit.shorts, 'shorts', white), pants2 = pants && kit.shortsPattern !== 'solid' && tint(kit.shortsSecondary ?? kit.shorts, 'shortsSecondary', pants), { crest, patch, sponsor } = kit;
   const { w, h, data, rgb, surface: s } = photo, { cloth, pants: legsAt, body, relief, legs, side, sideBend, seam, hips, paint } = prepare(photo);
   const out = new Uint8ClampedArray(data), soft = d => clamp(d / (1.5 * s.unit) + 0.5), draw = patterns[kit.pattern](s, kit, soft);
   const lay = (i, colour, share) => {
@@ -857,6 +857,8 @@ export function renderKit(photo, kit) {
   // Wide and tall crests cover the same area, as on real shirts.
   const crestSize = crest && s.half * 0.5 * Math.sqrt(crest.width / crest.height), legCrest = new Map();
   if (crest) badge(s, cloth, lay, 0, crest, s.half * 0.52, -s.length * 0.72, crestSize);
+  // The shirt sponsor sits below the crest and follows the same cloth and shading.
+  if (sponsor) badge(s, cloth, lay, 0, sponsor, 0, -s.length * 0.43, s.half * 1.15);
   if (crest && pants) {
     // Low on the outer side of the leg. Photos end at different heights: it goes by the cloth in sight, down to the seam of the hem.
     const u = -hips.half * 0.72, size = crestSize * 0.6;

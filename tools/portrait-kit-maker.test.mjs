@@ -185,3 +185,23 @@ test('undo and redo walk through every edit, one slider drag at a time', () => {
   // Saving does not lose the way back.
   state.markSaved(state.kits()); assert.ok(!state.dirty() && state.canUndo()); state.undo(); assert.ok(state.dirty());
 });
+
+test('shirt sponsors are optional, versioned per kit and reject unknown artwork', () => {
+  const old = Object.fromEntries(Object.entries(defaultKits(club)).map(([slot, kit]) => {
+    if (!kit) return [slot, null];
+    const { sponsor, ...legacy } = kit;
+    return [slot, legacy];
+  }));
+  assert.deepEqual(storedKits(club, old), defaultKits(club));
+  const state = createState(club, old);
+  assert.equal(state.dirty(), false);
+  state.change('home', 'sponsor', 'football-conductor-white');
+  assert.equal(state.kit('away').sponsor, 'none');
+  assert.equal(validateKits(club, state.kits()).home.sponsor, 'football-conductor-white');
+  state.markSaved(state.kits());
+  assert.equal(createState(club, storedKits(club, state.kits())).kit('home').sponsor, 'football-conductor-white');
+  state.change('home', 'sponsor', 'football-conductor-graphite');
+  assert.ok(validateKits(club, state.kits()));
+  state.change('home', 'sponsor', 'unknown');
+  assert.equal(validateKits(club, state.kits()), null);
+});

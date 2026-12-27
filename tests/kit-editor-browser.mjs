@@ -114,6 +114,17 @@ async function checkPages(browser,origin){
   assert.equal(await page.locator('#me-nav-development').count(),1);
   assert.equal(await page.locator('#app-shell-nav [aria-current="page"], .fc-shell-link.is-active').count(),1,'Only Kit Editor is active');
   assert.equal(await save.isEnabled(),true,'Starting kits can be saved as they are');
+  // Sponsor choices redraw the shirt and remain independent of other kit slots.
+  const sponsor=page.locator('#kit-field-sponsor');
+  assert.deepEqual(await sponsor.locator('option').evaluateAll(options=>options.map(option=>option.value)), ['none','football-conductor-white','football-conductor-graphite']);
+  const previous=await kit('portrait').getAttribute('data-ticket');
+  const logoResponse=page.waitForResponse(response=>response.url().endsWith('/assets/brand/horizontal-mono-graphite.svg'));
+  await sponsor.selectOption('football-conductor-graphite', {force:true});
+  assert.equal((await logoResponse).status(),200);
+  await page.waitForFunction(ticket=>document.querySelector('[data-kit="portrait"]').dataset.ticket!==ticket,previous,{timeout:60000});
+  assert.ok(await save.isEnabled());
+  await sponsor.selectOption('none', {force:true});
+
   if(await selected()!=='IT-1')await chooseKitOption(page,'club','IT-1');
   await page.waitForFunction(()=>document.querySelector('[data-kit="name"]').textContent==='Second Player');
   await chooseKitOption(page,'player','46');

@@ -471,3 +471,12 @@ test('coloured cuffs stop at the armpit while remaining visible around both slee
   assert.ok(inner>=5,'the synthetic photo contains extrapolated cuff pixels');
   for(const arm of [-1,1])assert.ok(painted[arm]>20,`cuff remains visible on sleeve ${arm}`);
 });
+
+test('shirt sponsor remains on the torso below the crest across patterns',()=>{
+  const photo=segment(figure()), art={ width:20,height:6,data:new Uint8ClampedArray(20*6*4).fill(255).map((v,i)=>i%4===1?0:v) };
+  for(const pattern of Object.keys(patterns)){
+    const opts={pattern,primary:'#ffffff',secondary:'#ffffff'}, base=renderKit(photo,opts), out=renderKit(photo,{...opts,sponsor:art}); let count=0;
+    for(let i=0;i<w*h;i++) if(Math.abs(out[i*4+1]-base[i*4+1])>30){ count++; assert.equal(photo.surface.part[i],0); assert.ok(i/w>230&&i/w<370); }
+    assert.ok(count>100,pattern);
+  }
+});

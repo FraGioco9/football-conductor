@@ -31,6 +31,10 @@ const rows = {
   columns: ['Numero colonne', 'Column count', 'Spaltenanzahl', 'Nombre de colonnes', 'Número de columnas'], points: ['Numero punte', 'Point count', 'Zackenanzahl', 'Nombre de pointes', 'Número de puntas'],
   stripes: ['Numero strisce', 'Stripe count', 'Streifenanzahl', 'Nombre de bandes', 'Número de rayas'], opacity: ['Opacità (%)', 'Opacity (%)', 'Deckkraft (%)', 'Opacité (%)', 'Opacidad (%)'],
   width: ['Larghezza (%)', 'Width (%)', 'Breite (%)', 'Largeur (%)', 'Anchura (%)'],
+  sponsor: ['Sponsor commerciale', 'Shirt sponsor', 'Trikotsponsor', 'Sponsor du maillot', 'Patrocinador de la camiseta'],
+  noSponsor: ['Nessuno', 'None', 'Keiner', 'Aucun', 'Ninguno'],
+  sponsorWhite: ['Football Conductor — bianco', 'Football Conductor — white', 'Football Conductor — weiß', 'Football Conductor — blanc', 'Football Conductor — blanco'],
+  sponsorGraphite: ['Football Conductor — antracite', 'Football Conductor — graphite', 'Football Conductor — anthrazit', 'Football Conductor — anthracite', 'Football Conductor — grafito'],
   crest: ['Stemma', 'Club crest', 'Vereinswappen', 'Écusson', 'Escudo'], noCrest: ['Stemma non disponibile', 'Crest not available', 'Wappen nicht verfügbar', 'Écusson indisponible', 'Escudo no disponible'],
   sleevesStyle: ['Maniche', 'Sleeves', 'Ärmel', 'Manches', 'Mangas'], follow: ['Segui il motivo della maglia', 'Follow the shirt pattern', 'Muster des Trikots', 'Suivre le motif du maillot', 'Seguir el diseño de la camiseta'],
   sleeves: ['Colore maniche', 'Sleeve color', 'Ärmelfarbe', 'Couleur des manches', 'Color de las mangas'],
@@ -76,6 +80,7 @@ for (const [key, same] of Object.entries({ shortsPattern: 'pattern', shortsSecon
 export const labelRows = Object.freeze(rows);
 export const translate = (lang, key) => rows[key]?.[languages.indexOf(lang)] ?? key;
 
+export const SPONSORS = Object.freeze(['none', 'football-conductor-white', 'football-conductor-graphite']);
 export const SLOTS = Object.freeze(['home', 'away', 'third', 'goalkeeper']);
 const PLAYERS = SLOTS.filter(slot => slot !== 'goalkeeper');
 // What each pattern lets the user set. `count` and `width` are the values it starts from; `counts` names what is
@@ -130,9 +135,9 @@ const plainShorts = second => ({ shortsPattern: 'solid', shortsSecondary: second
 const complete = kit => {
   if (kit === null || typeof kit !== 'object' || Array.isArray(kit)) return kit;
   const { shortsHem, shortsHemColor, ...rest } = kit;
-  return { ...solid, ...plainShorts(kit.secondary), ...rest };
+  return { sponsor: 'none', ...solid, ...plainShorts(kit.secondary), ...rest };
 };
-const make = (a, b) => ({ pattern: 'solid', primary: a, secondary: b, stripes: 5, width: 50, sleevesStyle: null, sleeves: a, edges: b, hem: true, shortsColor: a, ...plainShorts(b), side: false, sideColor: b, ...solid });
+const make = (a, b) => ({ sponsor: 'none', pattern: 'solid', primary: a, secondary: b, stripes: 5, width: 50, sleevesStyle: null, sleeves: a, edges: b, hem: true, shortsColor: a, ...plainShorts(b), side: false, sideColor: b, ...solid });
 const KIT_KEYS = Object.keys(make('', ''));
 const initial = (club, slot, kits = null) => {
   const [p, s] = [club.primaryColor.toUpperCase(), club.secondaryColor.toUpperCase()];
@@ -150,7 +155,7 @@ export const defaultKits = club => ({ home: initial(club, 'home'), away: initial
 
 const sameKeys = (value, keys) => value !== null && typeof value === 'object' && !Array.isArray(value) && Object.keys(value).length === keys.length && keys.every(k => Object.hasOwn(value, k));
 const step = (value, [min, max, by]) => Number.isInteger(value) && value >= min && value <= max && (value - min) % by === 0;
-const validKit = (club, kit, slot) => sameKeys(kit, KIT_KEYS) && PATTERNS.includes(kit.pattern) && (!isPlain(slot) || Object.entries(plain(kit)).every(([k, v]) => kit[k] === v)) && SHORTS_PATTERNS.includes(kit.shortsPattern) && COLORS.every(k => palette(club, slot, k).includes(kit[k]))
+const validKit = (club, kit, slot) => sameKeys(kit, KIT_KEYS) && SPONSORS.includes(kit.sponsor) && PATTERNS.includes(kit.pattern) && (!isPlain(slot) || Object.entries(plain(kit)).every(([k, v]) => kit[k] === v)) && SHORTS_PATTERNS.includes(kit.shortsPattern) && COLORS.every(k => palette(club, slot, k).includes(kit[k]))
   && ['stripes', 'width', 'shortsStripes', 'shortsWidth', 'sideWidth'].every(k => step(kit[k], RANGES[k])) && SHEER.every(k => step(kit[opacityOf(k)], RANGES.opacity)) && (kit.sleevesStyle === null || SLEEVES.includes(kit.sleevesStyle))
   && SIDE_STYLES.includes(kit.sideStyle) && ['hem', 'side'].every(k => typeof kit[k] === 'boolean');
 // Returns a clean copy with a fixed key order, or null when a field is outside the editor's rules.
