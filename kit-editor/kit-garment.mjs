@@ -817,7 +817,7 @@ export function renderKit(photo, kit) {
     badge(hips, legsAt, (i, colour, share) => legCrest.set(i, [colour, share]), 0, crest, u, from + (to - from) * 0.7, size * Math.min(1, (to - from) * 0.5 / (size * crest.height / crest.width)), alongLeg);
   }
   // Sewn on the outer side of the arm: its far edge lies right where the arm turns out of sight.
-  const across = s.half * 0.28;
+  const across = s.half * 0.35;
   if (patch) badge(s, cloth, lay, -1, patch, across * 0.47, -s.sleeves[0].length * 0.44, across, outerSide);
   if (collar || cuffs || hem) for (const i of cloth) {
     if (hem) lay(i, hem, soft(s.hemBand - s.lower[i]));
