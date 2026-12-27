@@ -11,12 +11,16 @@ import {inspectPhysicalActionRejection,selectUniformAutonomousContactAction,choo
 import {FOOT_CONTACT_VERSION,FOOT_CONTACT_CENTER_HEIGHT_M,footProxyTransform} from './player-foot-contact.mjs';
 import {hasExclusiveNativeShoeStart} from './rapier-foot-contact-bridge.mjs';
 import {CANONICAL_BEHAVIOR_PROFILE,createNativeContestRequest,createNativeCarryRequest,createNativeTerminalActionBudget,createNativeActionRestriction,evaluateNativeActionRestriction,createNativeFundamentalMask,nativeFundamentalAllowed,nativePhysicalActionAllowed,nativeSequenceDeliveryAllowed,nativeSequenceAerialAllowed,nativeSequenceGroundMask,nativeFollowOnCarryMask,nativeFollowOnCarryAllowed,selectNativeCrossProfile,nativeCrossTargetHeight,nativePendingDeliveryValid,nativeDeliveryFlight,nativeDeliveryGroundReceptionEligible,nativeKeeperDistributionAllowed} from './native-fundamental-mask.mjs';
+import {nativePlayerObjective} from './player-objectives.mjs';
 import {chooseReceivingDirection} from './oriented-first-touch.mjs';
 import {calculateNativeDeliveryFirstTouch,calculateLowCrossSpinCushion,inspectGroundReceivingOrientation,CURRENT_LAB_DYNAMICS_VERSION} from './physical-receiving-cushion-m25.mjs';
 import {calculateCurrentLabShotCalibration,LAB_SHOT_PROFILES} from './lab-shot-calibration.mjs';
 import {choosePhysicalReceiverSecondTouch}
  from './physical-receiver-choice-m27.mjs';
 import {calculatePhysicalReceiverReleaseTap} from './physical-receiver-tap-m30.mjs';
+
+// Choices a combining attacker may make on an arriving ball without a trap.
+const FIRST_TIME_RULES=Object.freeze(['objective-shot-past-opponent','objective-pass-to-better-placed-teammate']);
 
 // The moment of the same authenticated linear impulse, not a second kick.
 // Half-radius effective upper-foot lever is a provisional common contact
@@ -472,7 +476,9 @@ export function createPrivatePhysicalActionExecutor({
     // First subsequent native contact consumes the delivery, even an
     // interruption or ambiguous contact. No later assisted trap.
     pendingDelivery=null;
-    if(eligible&&permits('reception')&&!suppressOriginalAction&&!suppressPhysicalBodyContact&&
+    // Combining attackers may play the arriving ball first time.
+    const firstTime=nativePlayerObjective(playerObjectives,d.recipientId)==='combine-and-shoot'&&FIRST_TIME_RULES.includes(selectedChoice?.decisionContext?.rule);
+    if(eligible&&!firstTime&&permits('reception')&&!suppressOriginalAction&&!suppressPhysicalBodyContact&&
        contact.started.length===1&&contact.active.length===1&&
        contact.started[0]===d.recipientId&&contact.active[0]===d.recipientId&&pairedSourceValid){
      const p=playerFrame.players.find(x=>x.id===d.recipientId);

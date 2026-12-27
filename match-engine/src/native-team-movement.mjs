@@ -4,7 +4,11 @@ import {attackDirection,validateAttackPolarity} from './match-directions.mjs';
 const freeze=Object.freeze;
 const bounded=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
 
-export function planNativeSupport({player,ball,opponents,reserved=[],attackPolarity=1}){
+// A supporter who runs beyond the ball values ground gained towards goal more
+// than one who only offers an outlet, and also looks at a deeper run.
+const SUPPORT=freeze({forwardWeight:0.30,forwards:freeze([2.5,5,0,-2.5])});
+const RUN_BEYOND=freeze({forwardWeight:1.3,forwards:freeze([2.5,5,7.5,0,-2.5])});
+export function planNativeSupport({player,ball,opponents,reserved=[],attackPolarity=1,runBeyond=false}){
  validateAttackPolarity(attackPolarity);
  if(!player||!['home','away'].includes(player.team)||!Array.isArray(opponents)||!Array.isArray(reserved)||!reserved.every(p=>[p.x,p.y].every(Number.isFinite))||
     ![player.x,player.y,ball?.x,ball?.y].every(Number.isFinite)||
@@ -12,6 +16,7 @@ export function planNativeSupport({player,ball,opponents,reserved=[],attackPolar
   throw new TypeError('Live teammate support geometry required');
  const dir=attackDirection(player.team,attackPolarity);
  const lateral=Math.abs(player.y-ball.y)>0.1?Math.sign(player.y-ball.y):ball.y>=0?-1:1;
+ const run=runBeyond?RUN_BEYOND:SUPPORT;
  const candidates=[];
  const evaluate=(x,y)=>{
   x=bounded(x,-51.99,51.99);y=bounded(y,-33.49,33.49);
@@ -24,13 +29,13 @@ export function planNativeSupport({player,ball,opponents,reserved=[],attackPolar
   const separation=Math.min(150,...opponents.map(p=>Math.hypot(p.x-x,p.y-y)));
   const travel=Math.hypot(x-player.x,y-player.y);
   const safe=lane>=1.9&&separation>=1.6;
-  const score=Math.min(lane,8)*1.2+Math.min(separation,8)*0.65+Math.min(forward,8)*0.30-travel*0.8-Math.abs(d-7)*0.12;
+  const score=Math.min(lane,8)*1.2+Math.min(separation,8)*0.65+Math.min(forward,8)*run.forwardWeight-travel*0.8-Math.abs(d-7)*0.12;
   candidates.push({x,y,lane,separation,travel,safe,score});
  };
  // Prefer holding an already useful position; otherwise compare both
  // lateral sides, forward and short backward support, including near lines.
  evaluate(player.x,player.y);
- for(const forward of [2.5,5,0,-2.5])for(const width of [4.5,7])for(const side of [lateral,-lateral])
+ for(const forward of run.forwards)for(const width of [4.5,7])for(const side of [lateral,-lateral])
   evaluate(ball.x+dir*forward,ball.y+side*width);
  candidates.sort((a,b)=>Number(b.safe)-Number(a.safe)||b.score-a.score||a.travel-b.travel);
  const best=candidates[0];
@@ -110,7 +115,7 @@ export function nativeLooseBallYieldTarget(player,rival,ball){
  return Object.freeze({x:ball.x+px/own*LOOSE_BALL_CONTAIN_M,y:ball.y+py/own*LOOSE_BALL_CONTAIN_M});
 }
 
-export function planNativeFootballMovement(players,ball,velocity,control=null,goalkeepers=[],attackPolarity=1,{contestRestingBall=false}={}){
+export function planNativeFootballMovement(players,ball,velocity,control=null,goalkeepers=[],attackPolarity=1,{contestRestingBall=false,runsBeyond=[]}={}){
  validateAttackPolarity(attackPolarity);
  if(!Array.isArray(players)||players.length<1||players.length>22||
     new Set(players.map(p=>p.id)).size!==players.length||
@@ -148,7 +153,7 @@ export function planNativeFootballMovement(players,ball,velocity,control=null,go
    const lateral=Math.abs(p.y-by)>0.1?Math.sign(p.y-by):by>=0?-1:1;
    // Defensive cover stays separate; attacking support searches open
    // lanes against all physically active opponents, including the keeper.
-   const support=rivalNear?null:planNativeSupport({player:p,ball,opponents:opposition,reserved:own.length>2?reserved:[],attackPolarity});
+   const support=rivalNear?null:planNativeSupport({player:p,ball,opponents:opposition,reserved:own.length>2?reserved:[],attackPolarity,runBeyond:runsBeyond.includes(p.id)});
    result[p.id]=freeze({kind:rivalNear?'press-ball':'support-run',
     target:support?.target??target(bx-dir*2.5,by+lateral*4.5),
     ...(support?{support}:{}),decisionOnly:true,officialPossession:false});

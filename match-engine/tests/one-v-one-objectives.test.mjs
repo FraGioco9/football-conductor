@@ -24,7 +24,7 @@ test('objectives are explicit, validated and absent by default',()=>{
   assert.throws(()=>createNativePlayerObjectives(invalid),TypeError);
 });
 
-test('only the two canonical 1v1 duels assign objectives',()=>{
+test('only the canonical 1v1 and 2v2 duels assign objectives',()=>{
  for(const side of ['home','away'])for(const id of ['dribble-1v1','defender-1v1']){
   const fixture={id,side},other=side==='home'?'away':'home';
   assert.deepEqual(resolveLabPlayerObjectives(fixture,duel),{[side+'-10']:'beat-and-shoot',[other+'-2']:'clear'});
@@ -93,7 +93,7 @@ test('an objective clearance is a high, long strike that absorbs the roll and av
  }
 });
 
-test('the duel ends when a clearance lands or shortly after a save, only in the two canonical 1v1s',()=>{
+test('the duel ends when a clearance lands or shortly after a save, only in the canonical duels',()=>{
  for(const fixtureId of ['pass-2v1','keeper-1v1','shot'])assert.equal(createDuelExerciseEnd({fixtureId,side:'home'}),null);
  for(const duelTackleProfile of ['standing','sliding','shoulder'])
   assert.equal(createDuelExerciseEnd({fixtureId:'dribble-1v1',duelTackleProfile,side:'home'}),null);

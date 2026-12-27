@@ -1,7 +1,7 @@
 import {createNativeDeliveryRequestProvider,createNativeDefensiveDeliveryRequestProvider} from './native-delivery-movement.mjs';
 import {LAB_SHOT_PROFILES} from './lab-shot-calibration.mjs';
 import {CANONICAL_BEHAVIOR_PROFILE,createNativeDuelFundamentalMask,nativeLabFundamentalMask,resolveNativeMovementPolicy,nativeLabAerialSequence,nativePermittedAerialSurfaces,nativeKeeperCloseChallengeAllowed} from './native-fundamental-mask.mjs';
-import {createNativePlayerObjectives} from './player-objectives.mjs';
+import {createNativePlayerObjectives,objectiveTakesOpponentOn} from './player-objectives.mjs';
 import {resolveNativeCarryReceiptPhase,createNativeMovementReceiptProvider,createNativeCarryPhaseReceiptProvider} from './native-movement-receipts.mjs';
 import {attackDirection,validateAttackPolarity} from './match-directions.mjs';
 import {resolveNativeCollectiveKeeperIntent,planNativeKeeperCloseDown,planNativeBallPursuit,createNativeMovementDutyProvider} from './native-team-movement.mjs';
@@ -644,21 +644,29 @@ export function resolveLabMovementPolicy(fixture,{boundNativeFundamentals=null,c
 // These descriptors do not prove any contact or grant action authority.
 // The two 1v1 duels state what each outfield player wants. The restricted
 // tackle and block exercises, and every other situation, state nothing.
+export const isLabDuel=id=>Object.hasOwn(LAB_DUEL_OBJECTIVES,id);
+// Outfield players of a duel, with the attack on the given side.
+export function labDuelPlayerIds(id,side){
+ const {attackers,defenders}=definitions[ids.indexOf(id)],other=side==='home'?'away':'home';
+ return freeze({attackers:freeze(attackers.map(n=>side+'-'+n)),defenders:freeze(defenders.map(n=>other+'-'+n))});
+}
 const LAB_DUEL_OBJECTIVES=freeze({
  'dribble-1v1':freeze({attacker:'beat-and-shoot',defender:'clear'}),
- 'defender-1v1':freeze({attacker:'beat-and-shoot',defender:'clear'})
+ 'defender-1v1':freeze({attacker:'beat-and-shoot',defender:'clear'}),
+ 'duel-2v2':freeze({attacker:'combine-and-shoot',defender:'clear'})
 });
 export function resolveLabPlayerObjectives(fixture,{canonicalBehaviorProfile=null,collective=false,duelTackleProfile='mixed'}={}){
  if(canonicalBehaviorProfile!==CANONICAL_BEHAVIOR_PROFILE||!collective||duelTackleProfile!=='mixed'||
     !fixture||!Object.hasOwn(LAB_DUEL_OBJECTIVES,fixture.id))return null;
  const {attacker,defender}=LAB_DUEL_OBJECTIVES[fixture.id];
- return createNativePlayerObjectives({[fixture.side+'-10']:attacker,[(fixture.side==='home'?'away':'home')+'-2']:defender});
+ const {attackers,defenders}=labDuelPlayerIds(fixture.id,fixture.side);
+ return createNativePlayerObjectives(Object.fromEntries([...attackers.map(id=>[id,attacker]),...defenders.map(id=>[id,defender])]));
 }
 export function resolveLabPhysicalActionPolicy(fixture,{collective=false,keeperSingleShot=false,directedDribble=false,duelTackleProfile='mixed',commonRestrictedDuel=false,playerObjectives=null}={}){
  const nativeFundamentals=nativeLabFundamentalMask({id:fixture?.id,collective,
   interceptionStart:fixture?.interceptionStart,blockStart:fixture?.blockStart,movingReceiver:!!fixture?.movingGroundReceiver,
   keeperSingleShot,directedDribble,duelTackleProfile,commonRestrictedDuel,
-  shootingObjective:playerObjectives!==null&&Object.values(playerObjectives).includes('beat-and-shoot')});
+  shootingObjective:playerObjectives!==null&&Object.values(playerObjectives).some(objectiveTakesOpponentOn)});
  const aerialSequence=nativeLabAerialSequence(fixture??{},{collective});
  const aerialRestriction=fixture?.aerialSurface??'all';
  const aerialSurfaces=nativePermittedAerialSurfaces(nativeFundamentals,aerialRestriction,collective);
