@@ -28,6 +28,7 @@ import {readPublicMatchLineupV1 as readPublicMatch,readPublicMatchStatisticsV1,r
 import {parsePublicPlayerQuery} from './public-players-filters.mjs';
 import {parseMatchDirectoryQuery,parseMatchContextQuery,parsePlayerMatchesQuery} from './public-match-query.mjs';
 import {readPublicPortrait} from './player-portrait-archive.ts';
+import {readPublicClubKits} from './club-kits.ts';
 import { readWorld, type WorldDatabase } from './world-repository.ts';
 
 export interface Env extends AdminEnv, PlayerEnv, CloudflareDeliveryEnv, LocalInboxEnv {
@@ -271,6 +272,12 @@ export default {
       if(url.search)return json(422,{error:{code:'invalid_public_request'}});
       try{return await readPublicPortrait(requireDatabase(env.DB),env,Number(portrait[1]),request)}
       catch{return json(503,{error:{code:'portrait_unavailable'}})}
+    }
+    const clubKits=url.pathname.match(/^\/api\/clubs\/((?:IT|ENG|ES|DE|FR|PT|NL|BR)-(?:[1-9]|[1-3][0-9]|40))\/kits$/);
+    if(clubKits){
+     const denied=routeMethod(request,'GET','public',false);if(denied)return denied;
+     if(url.search)return json(422,{error:{code:'invalid_public_request'}});
+     try{return json(200,await readPublicClubKits(requireDatabase(env.DB),clubKits[1]))}catch{return json(503,{error:{code:'club_kits_unavailable'}})}
     }
     const rosterStats=url.pathname.match(/^\/api\/clubs\/((?:IT|ENG|ES|DE|FR|PT|NL|BR)-(?:[1-9]|[1-3][0-9]|40))\/roster\/stats$/);
     if(rosterStats){

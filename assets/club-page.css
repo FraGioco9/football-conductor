@@ -87,6 +87,18 @@ html[data-theme="light"] .club-coefficient-table thead tr>:last-child{background
 .club-rivalries-list .app-link{min-height:0;padding:0;display:inline;width:auto;border:0;background:transparent;text-align:left;text-decoration:none}.club-rivalries-list .app-link:hover,.club-rivalries-list .app-link:focus-visible{text-decoration:underline;text-underline-offset:3px}
 .club-rivalries-list li span{color:var(--muted);font-size:.85rem}
 .club-kits{min-height:220px}.club-kits p{color:var(--muted)}
+/* Current kits: one figure with the compact selector used by the Roster and Standings views. */
+.club-kits .club-kits-tabs{display:flex;align-items:center;gap:4px;min-width:0;min-height:32px;overflow:visible;margin:0 0 12px;padding:0;border:0;-webkit-mask-image:none;mask-image:none}
+.club-kits .club-kits-tabs .app-competition-tab{box-sizing:border-box;flex:1 1 0;width:auto;min-width:0;max-width:none;height:32px;min-height:32px;padding:5px 2px;border-radius:6px;font-size:11px;line-height:1.2}
+.club-kits .club-kits-tabs .app-competition-tab[aria-pressed="true"]{color:var(--text);background:#21483d}
+html[data-theme="light"] .club-kits .club-kits-tabs .app-competition-tab[aria-pressed="true"]{background:#D9EEE1;color:#174C37}
+.club-kits .club-kits-tabs .app-competition-tab:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
+.club-kits .club-kits-tabs .app-competition-tab:disabled{opacity:.45;color:var(--muted);background:transparent;cursor:default}
+.club-kits-stage{position:relative;display:grid;place-items:center;width:100%;max-width:320px;aspect-ratio:3/4;margin:0 auto;border-radius:10px}
+.club-kits-stage.is-empty{background:var(--fc-crest-skeleton-fill)}
+.club-kits-figure{display:block;width:100%;height:auto}
+.club-kits .club-kits-message{position:absolute;inset:auto 12px;margin:0;text-align:center;font-size:.85rem}
+.club-kits .club-kits-message:empty{display:none}
 @media(max-width:760px){.club-overview-layout{grid-template-columns:minmax(0,1fr)}}
 
 /* Country flag SVGs already contain the canonical rounded mask. Avoid a second CSS clip. */

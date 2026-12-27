@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { segment,renderKit,patterns, sideStyles } from '../kit-editor/kit-garment.mjs';
+import { segment,renderKit,patterns, sideStyles } from '../assets/kit-garment.mjs';
 import { SHORTS_PATTERNS, SIDE_STYLES } from '../kit-editor/kit-model.mjs';
 
 // Synthetic figure on the approved baseline; `fold` adds one shaded diagonal crease.

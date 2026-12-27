@@ -329,6 +329,7 @@
     "tests/fixtures/synthetic-portrait.webp": "support",
     "tests/kit-editor-browser.mjs": "support",
     "tests/kit-editor-local.test.mjs": "site-node",
+    "tests/club-kits-browser.test.mjs": "site-node",
     "tests/club-pages-browser.test.mjs": "site-node",
     "tests/club-pages.test.mjs": "site-node",
     "tests/club-public-read-cache.test.mjs": "site-node",
