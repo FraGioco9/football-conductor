@@ -17,7 +17,7 @@ The world is stored in Cloudflare D1 (SQLite). D1 is the source of truth for the
 | Season archives | 0007–0009, 0012 |
 | Player accounts and permissions | 0013–0018, 0035 |
 | Stadiums and match receipts | 0027–0030 |
-| Economy, contracts, payments | 0037, 0039–0045, 0051 |
+| Economy, contracts, payments | 0037, 0039–0045, 0051, 0079 |
 | Coach, progression, training | 0053–0066, 0072 |
 | International coefficients | 0071 |
 | Club kits | 0073 |

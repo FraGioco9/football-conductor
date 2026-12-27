@@ -226,6 +226,7 @@
     "backend/tests/test_public_match_numbers_migration.py": "migration",
     "backend/tests/test_season_artifacts_migration.py": "migration",
     "backend/tests/test_season_zero_approval_migration.py": "migration",
+    "backend/tests/test_season_zero_salary_scale_migration.py": "migration",
     "backend/tests/test_sporting_read_foundation_migration.py": "migration",
     "backend/tests/test_world_migration.py": "migration",
     "backend/tests/worker-restart.test.mts": "backend-operator",
