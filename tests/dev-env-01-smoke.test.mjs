@@ -101,7 +101,7 @@ test('explicit LAN opt-in binds only an owned RFC1918 interface and configures l
 
 test('#1119: the local site reads player photos from the archive through the local Worker',async()=>{
  const oldTarget=process.env.FC_ADMIN_API_TARGET,oldPool=process.env.FC_ADMIN_API_POOL;
- const photo=readFileSync(new URL('./fixtures/portrait.webp',import.meta.url)),asked=[];
+ const photo=readFileSync(new URL('./fixtures/synthetic-portrait.webp',import.meta.url)),asked=[];
  const worker=createServer((req,res)=>{
   asked.push(req.url);
   const found=req.url==='/api/players/44/portrait.webp';
