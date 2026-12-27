@@ -308,7 +308,25 @@ function borders({ w, h, data, light, shirt, shirtMask, hem, part, U, V, top, mi
     while (r < w - 1 && !shirtMask[y * w + r]) r++;
     if (l > 0 && r < w - 1) rim.push([l + 0.5, y], [r - 0.5, y]);
   }
-  for (let x = middle - Math.round(w * 0.06); x < middle + w * 0.06; x++) { if (!shirtMask[y * w + x]) continue; let k = y; while (k > top && shirtMask[(k - 1) * w + x]) k--; if (data[((k - 2) * w + x) * 4 + 3] > 250) rim.push([x, k - 0.5]); }
+  for (let x = middle - Math.round(w * 0.06); x < middle + w * 0.06; x++) {
+    let k = y;
+    // The opening can extend below its centre on one side. Include that part of the rim instead
+    // of leaving a gap that cuts a notch into the middle of the coloured collar.
+    while (k < Math.min(h, y + w * 0.025) && !shirtMask[k * w + x]) k++;
+    if (k >= h || !shirtMask[k * w + x]) continue;
+    while (k > top && shirtMask[(k - 1) * w + x]) k--;
+    if (k >= 2 && data[((k - 2) * w + x) * 4 + 3] > 250) rim.push([x, k - 0.5]);
+  }
+  // Read the seam below the middle of the neck. A fixed-width band can stop short of the real
+  // stitching, leaving an indentation in the middle. If no clear groove is visible, retain the default.
+  const centreRim = rim.filter(([x, py]) => Math.abs(x - middle) < w * 0.04 && py >= y - w * 0.025);
+  const row = d => centreRim.reduce((sum, [x, py]) => sum + light[Math.round(py + d) * w + Math.round(x)], 0) / centreRim.length;
+  const step = Math.max(1, Math.round(w * 0.005));
+  let collarBand = w * 0.021, contrast = 0;
+  if (centreRim.length >= w * 0.02) for (let d = Math.max(step + 1, Math.round(w * 0.015)); d <= Math.round(w * 0.04); d++) {
+    const groove = (row(d - step) + row(d + step)) / 2 - row(d);
+    if (groove > Math.max(contrast, row(d) * 0.006)) { contrast = groove; collarBand = d + 0.5; }
+  }
   const size = Math.round(w * 0.05), xs = rim.map(v => v[0]), x0 = Math.min(...xs) - size, x1 = Math.max(...xs) + size;
   if (rim.length) for (let j = top; j < Math.min(h, y + size); j++) for (let x = Math.max(0, Math.floor(x0)); x < Math.min(w, x1); x++) {
     const i = j * w + x; if (!shirt[i]) continue;
@@ -329,7 +347,7 @@ function borders({ w, h, data, light, shirt, shirtMask, hem, part, U, V, top, mi
     for (let i = 0; i < n; i++) if (part[i] === arm) { V[i] = s.height(U[i], V[i]); cuff[i] = Math.max(0, -V[i]); }
   });
   for (let i = 0; i < n; i++) if (shirt[i] && !part[i]) lower[i] = Math.max(0, hem[i % w] - Math.floor(i / w));
-  return { collar, cuff, lower, hemBand: stitching(light, hem, w, h) * HEM_BAND };
+  return { collar, collarBand, cuff, lower, hemBand: stitching(light, hem, w, h) * HEM_BAND };
 }
 
 // The hem as one smooth curve from side to side. The rounded corners do not count: there the lowest
@@ -826,7 +844,7 @@ export function renderKit(photo, kit) {
       const arm = s.part[i], inside = arm ? smooth(0.94, 1.15, -arm * s.U[i] / s.sleeves[arm < 0 ? 0 : 1].half) : 0;
       lay(i, cuffs, soft(w * 0.022 - s.cuff[i]) * (1 - inside));
     }
-    if (collar) lay(i, collar, soft(w * 0.021 - s.collar[i]));
+    if (collar) lay(i, collar, soft(s.collarBand - s.collar[i]));
   }
   const stripes = kit.shortsSide && sideStyles[kit.shortsSideStyle](w, kit.shortsSideWidth);
   const print = pants2 && patterns[kit.shortsPattern](hips, below, soft);

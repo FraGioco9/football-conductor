@@ -342,6 +342,32 @@ test('hair beside the neck cannot create coloured collar patches on the shoulder
   for(const x of [145,239])for(let y=110;y<138;y++)assert.deepEqual(coloured.slice((y*w+x)*4,(y*w+x)*4+4),source.data.slice((y*w+x)*4,(y*w+x)*4+4),`hair at ${x},${y}`);
 });
 
+test('the collar reaches the visible stitching at the centre of the neck',()=>{
+  const source=figure();
+  // The sewn groove lies farther from the neck than the default collar width.
+  for(let x=177;x<=207;x++)for(let y=151;y<=153;y++)source.data.set([180,181,184,255],(y*w+x)*4);
+  const photo=segment(source);assert.deepEqual(photo.problems,[]);
+  const options={pattern:'solid',primary:'#ffffff'},plain=renderKit(photo,options),coloured=renderKit(photo,{...options,collar:'#ff0000'});
+  assert.ok(photo.surface.collarBand>w*0.021,'the seam sets the collar width');
+  for(const x of [184,192,200]){
+    const changed=y=>plain[(y*w+x)*4+1]-coloured[(y*w+x)*4+1]>30;
+    assert.ok(changed(151),`the collar misses the seam at ${x}`);
+    assert.ok(!changed(158),`the collar extends beyond the seam at ${x}`);
+  }
+  assert.deepEqual(coloured.slice((135*w+192)*4,(135*w+192)*4+4),source.data.slice((135*w+192)*4,(135*w+192)*4+4),'skin remains unchanged');
+});
+
+test('an uneven neck opening does not leave a notch in the centre of the collar',()=>{
+  const source=figure();
+  // The left side of the opening continues below its centre, as in some real portraits.
+  for(let y=140;y<146;y++)for(let x=174;x<192;x++)source.data.set([...SKIN,255],(y*w+x)*4);
+  const photo=segment(source);assert.deepEqual(photo.problems,[]);
+  const options={pattern:'solid',primary:'#ffffff'},plain=renderKit(photo,options),coloured=renderKit(photo,{...options,collar:'#ff0000'});
+  const pixel=(x,y)=>(y*w+x)*4;
+  for(const x of [180,184,188])assert.ok(plain[pixel(x,151)+1]-coloured[pixel(x,151)+1]>30,`missing collar at ${x}`);
+  assert.deepEqual(coloured.slice(pixel(184,143),pixel(184,143)+4),source.data.slice(pixel(184,143),pixel(184,143)+4),'skin remains unchanged');
+});
+
 test('a warm skin shadow below the shorts receives less hem colour',()=>{
   const source=figure(),put=(x,y,c)=>source.data.set(c,(y*w+x)*4);
   const end=d=>480-Math.round(10*((d-48)/48)**2);
