@@ -19,6 +19,7 @@
 | CI/QA workflows and exact-head evidence | [CI guide](ci/README.md) |
 | Evidence statuses and what counts as proof | [Evidence checklist](ci/evidence-checklist.md) |
 | Currency contract (#891 task branch; not yet released) | [Conductor Credits](currency-brand-891.md) |
+| $CC rounding scale (approved in #1231; PLANNED, not implemented) | [$CC rounding rule](cc-rounding.md) |
 
 ## AI development preparation
 
