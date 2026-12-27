@@ -342,6 +342,101 @@ test('hair beside the neck cannot create coloured collar patches on the shoulder
   for(const x of [145,239])for(let y=110;y<138;y++)assert.deepEqual(coloured.slice((y*w+x)*4,(y*w+x)*4+4),source.data.slice((y*w+x)*4,(y*w+x)*4+4),`hair at ${x},${y}`);
 });
 
+test('narrow dark hair strands touching the neckline retain their original colour',()=>{
+  const source=figure(), strands=[];
+  // Fine strands touch the light shirt but are too narrow for the normal skin core.
+  for(const [lo,hi] of [[152,154],[230,232]])for(let y=108;y<139;y++)for(let x=lo;x<=hi;x++){
+    source.data.set([30,25,24,255],(y*w+x)*4);if(y>=126)strands.push((y*w+x)*4);
+  }
+  // A separated fine strand can be enclosed by the cloth mask after hole filling.
+  for(let y=130;y<135;y++)for(let x=158;x<=159;x++){
+    source.data.set([30,25,24,255],(y*w+x)*4);strands.push((y*w+x)*4);
+  }
+  const photo=segment(source);assert.deepEqual(photo.problems,[]);
+  for(const kit of [{primary:'#1559d0',collar:'#ff0000'},{primary:'#101010',collar:'#ffffff'}]){
+    const out=renderKit(photo,{pattern:'solid',...kit});
+    for(const i of strands)assert.deepEqual(out.slice(i,i+4),source.data.slice(i,i+4),`hair at ${i/4%w},${Math.floor(i/4/w)}`);
+  }
+});
+
+test('a pale collar fragment separated by hair can receive the collar colour',()=>{
+  const source=figure(), fragment=[];
+  for(let y=108;y<140;y++)for(let x=150;x<=161;x++)source.data.set([30,25,24,255],(y*w+x)*4);
+  for(let y=130;y<135;y++)for(let x=159;x<=161;x++){
+    source.data.set([210,210,212,255],(y*w+x)*4);fragment.push((y*w+x)*4);
+  }
+  const photo=segment(source);assert.deepEqual(photo.problems,[]);
+  const plain=renderKit(photo,{pattern:'solid',primary:'#ffffff'}),coloured=renderKit(photo,{pattern:'solid',primary:'#ffffff',collar:'#ff0000'});
+  assert.ok(fragment.filter(i=>plain[i+1]-coloured[i+1]>30).length>=5,'the visible fragment receives collar colour');
+  for(let y=126;y<130;y++)for(let x=152;x<=154;x++){
+    const i=(y*w+x)*4;assert.deepEqual(coloured.slice(i,i+4),source.data.slice(i,i+4),`hair at ${x},${y}`);
+  }
+});
+
+test('a shaded collar edge mixed with skin does not stay pale',()=>{
+  const source=figure(), fragment=[];
+  for(let y=108;y<140;y++)for(let x=150;x<=161;x++)source.data.set([30,25,24,255],(y*w+x)*4);
+  // Partially shaded pixels on the visible edge are neither white cloth nor skin.
+  for(let y=132;y<135;y++)for(let x=159;x<=161;x++){
+    source.data.set([150,140,144,255],(y*w+x)*4);fragment.push((y*w+x)*4);
+  }
+  const photo=segment(source);assert.deepEqual(photo.problems,[]);
+  const plain=renderKit(photo,{pattern:'solid',primary:'#ffffff'}),coloured=renderKit(photo,{pattern:'solid',primary:'#ffffff',collar:'#ff0000'});
+  assert.ok(fragment.filter(i=>plain[i+1]-coloured[i+1]>20).length>=5,'the shaded edge receives collar colour');
+  const skin=(130*w+192)*4;
+  assert.deepEqual(coloured.slice(skin,skin+4),source.data.slice(skin,skin+4),'skin remains unchanged');
+});
+
+test('visible collar pixels above the first solid shirt row use the collar colour',()=>{
+  const source=figure(), fragment=[];
+  // A small light fragment above the solid shirt can survive only in the soft mask.
+  for(let y=116;y<118;y++)for(let x=225;x<227;x++){
+    source.data.set([222,223,226,255],(y*w+x)*4);fragment.push((y*w+x)*4);
+  }
+  const photo=segment(source);assert.deepEqual(photo.problems,[]);
+  assert.ok(fragment.every(i=>Math.floor(i/4/w)<photo.surface.top),'the fragment lies above the solid shirt');
+  const plain=renderKit(photo,{pattern:'solid',primary:'#1559d0'}),coloured=renderKit(photo,{pattern:'solid',primary:'#1559d0',collar:'#ff0000'});
+  assert.ok(fragment.some(i=>coloured[i]>plain[i]+30&&coloured[i+2]<plain[i+2]-30),'the fragment follows the collar');
+});
+
+test('collar colouring preserves different skin tones next to the neckline',()=>{
+  for(const skin of [[224,188,171],[130,90,70],[214,199,192]]){
+    const source=figure();
+    for(let i=0;i<w*h;i++)if(SKIN.every((v,c)=>source.data[i*4+c]===v))source.data.set([...skin,255],i*4);
+    const photo=segment(source);assert.deepEqual(photo.problems,[]);
+    const out=renderKit(photo,{pattern:'solid',primary:'#ffffff',collar:'#ff0000'});
+    for(let y=125;y<140;y++)for(let x=162;x<222;x++){
+      const i=(y*w+x)*4;assert.deepEqual(out.slice(i,i+4),source.data.slice(i,i+4),`skin at ${x},${y}: ${skin}`);
+    }
+  }
+});
+
+test('the collar reaches the visible stitching at the centre of the neck',()=>{
+  const source=figure();
+  // The sewn groove lies farther from the neck than the default collar width.
+  for(let x=177;x<=207;x++)for(let y=151;y<=153;y++)source.data.set([180,181,184,255],(y*w+x)*4);
+  const photo=segment(source);assert.deepEqual(photo.problems,[]);
+  const options={pattern:'solid',primary:'#ffffff'},plain=renderKit(photo,options),coloured=renderKit(photo,{...options,collar:'#ff0000'});
+  assert.ok(photo.surface.collarBand>w*0.021,'the seam sets the collar width');
+  for(const x of [184,192,200]){
+    const changed=y=>plain[(y*w+x)*4+1]-coloured[(y*w+x)*4+1]>30;
+    assert.ok(changed(151),`the collar misses the seam at ${x}`);
+    assert.ok(!changed(158),`the collar extends beyond the seam at ${x}`);
+  }
+  assert.deepEqual(coloured.slice((135*w+192)*4,(135*w+192)*4+4),source.data.slice((135*w+192)*4,(135*w+192)*4+4),'skin remains unchanged');
+});
+
+test('an uneven neck opening does not leave a notch in the centre of the collar',()=>{
+  const source=figure();
+  // The left side of the opening continues below its centre, as in some real portraits.
+  for(let y=140;y<146;y++)for(let x=174;x<192;x++)source.data.set([...SKIN,255],(y*w+x)*4);
+  const photo=segment(source);assert.deepEqual(photo.problems,[]);
+  const options={pattern:'solid',primary:'#ffffff'},plain=renderKit(photo,options),coloured=renderKit(photo,{...options,collar:'#ff0000'});
+  const pixel=(x,y)=>(y*w+x)*4;
+  for(const x of [180,184,188])assert.ok(plain[pixel(x,151)+1]-coloured[pixel(x,151)+1]>30,`missing collar at ${x}`);
+  assert.deepEqual(coloured.slice(pixel(184,143),pixel(184,143)+4),source.data.slice(pixel(184,143),pixel(184,143)+4),'skin remains unchanged');
+});
+
 test('a warm skin shadow below the shorts receives less hem colour',()=>{
   const source=figure(),put=(x,y,c)=>source.data.set(c,(y*w+x)*4);
   const end=d=>480-Math.round(10*((d-48)/48)**2);
