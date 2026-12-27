@@ -137,11 +137,25 @@ export function segment({ data, width: w, height: h }) {
   const a = matte(core1, shirt, maskOf(n, i => core2[i] | core0[i])), b = matte(core2, shorts, maskOf(n, i => core1[i] | core0[i]));
   const behind = localColour(rgb, core0, w, h, 5), skinNear = blur(core0, w, h, 3, 1);
   const nearShirt = dilate(shirt, w, h, 6), nearShorts = dilate(core2, w, h, 6);
+  const nearCollar = dilate(shirt, w, h, Math.max(6, Math.round(w * 0.02)));
   const rimShirt = blur(shirt, w, h, 2, 1), rimShorts = blur(shorts, w, h, 2, 1), rimAll = blur(opaque, w, h, 2, 1);
+  let neckBottom = 0;
+  while (neckBottom < h && !shirt[neckBottom * w + (w >> 1)]) neckBottom++;
   for (let i = 0; i < n; i++) {
     if (opaque[i]) {
+      // Narrow dark strands beside the neck may be too small to survive the clean-skin
+      // erosion. They are still hair, not the shaded shirt behind them.
+      const x = i % w, y = (i - x) / w;
+      const neckEdge = Math.abs(x - (w >> 1)) < w * 0.25 && y <= neckBottom && y >= neckBottom - w * 0.1;
+      const darkNeckEdge = neckEdge && L[i] < clothLight * 0.5;
+      // Tiny pale fragments of the collar can be isolated by hair and lost by erosion.
+      // Only recover pixels much closer in colour to the shirt than to the skin.
+      const paleNeckEdge = neckEdge && !shirt[i] && nearCollar[i] && L[i] > clothLight * 0.65 &&
+        Math.abs(warm[i] - clothWarm) < (skinWarm - clothWarm) * 0.35;
       // Slivers with no clean skin nearby (armpit) are shaded cloth.
-      if (!core1[i] && !core2[i] && skinNear[i] <= 1e-3 && nearShirt[i] && !nearShorts[i]) { a.m[i] = 1; b.m[i] = 0; }
+      if (darkNeckEdge) a.m[i] = 0;
+      else if (paleNeckEdge) a.m[i] = Math.max(a.m[i], smooth(0.6, 0.85, L[i] / clothLight));
+      else if (!core1[i] && !core2[i] && skinNear[i] <= 1e-3 && nearShirt[i] && !nearShorts[i]) { a.m[i] = 1; b.m[i] = 0; }
     } else if (data[i * 4 + 3]) {
       a.m[i] = clamp(rimShirt[i] / Math.max(rimAll[i], 1e-3)); b.m[i] = clamp(rimShorts[i] / Math.max(rimAll[i], 1e-3));
     }
@@ -306,7 +320,21 @@ function borders({ w, h, data, light, shirt, shirtMask, hem, part, U, V, top, mi
     let l = middle, r = middle;
     while (l > 0 && !shirtMask[y * w + l]) l--;
     while (r < w - 1 && !shirtMask[y * w + r]) r++;
-    if (l > 0 && r < w - 1) rim.push([l + 0.5, y], [r - 0.5, y]);
+    if (l > 0 && r < w - 1) {
+      // Hair at the neck can make the opening appear wider. If dark hair touches the
+      // cloth, find the neck just inside it instead of treating the hair as the rim.
+      const centre = (y * w + middle) * 4, centreLight = luminance(data[centre], data[centre + 1], data[centre + 2]);
+      const warmth = Math.max(10, (data[centre] - data[centre + 2]) * 0.3);
+      const neck = x => { const i = (y * w + x) * 4; return data[i + 3] > 128 && data[i] - data[i + 2] >= warmth && luminance(data[i], data[i + 1], data[i + 2]) >= centreLight * 0.6; };
+      const edge = (at, dir) => {
+        const i = (y * w + at + dir * 2) * 4;
+        if (luminance(data[i], data[i + 1], data[i + 2]) >= centreLight * 0.8) return at;
+        const limit = Math.min(Math.round(w * 0.05), Math.abs(middle - at) - 3);
+        for (let d = 2; d < limit; d++) if (neck(at + dir * d) && neck(at + dir * (d + 1))) return at + dir * (d - 0.5);
+        return at;
+      };
+      rim.push([edge(l, 1) + 0.5, y], [edge(r, -1) - 0.5, y]);
+    }
   }
   for (let x = middle - Math.round(w * 0.06); x < middle + w * 0.06; x++) {
     let k = y;

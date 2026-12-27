@@ -342,6 +342,37 @@ test('hair beside the neck cannot create coloured collar patches on the shoulder
   for(const x of [145,239])for(let y=110;y<138;y++)assert.deepEqual(coloured.slice((y*w+x)*4,(y*w+x)*4+4),source.data.slice((y*w+x)*4,(y*w+x)*4+4),`hair at ${x},${y}`);
 });
 
+test('narrow dark hair strands touching the neckline retain their original colour',()=>{
+  const source=figure(), strands=[];
+  // Fine strands touch the light shirt but are too narrow for the normal skin core.
+  for(const [lo,hi] of [[152,154],[230,232]])for(let y=108;y<139;y++)for(let x=lo;x<=hi;x++){
+    source.data.set([30,25,24,255],(y*w+x)*4);if(y>=126)strands.push((y*w+x)*4);
+  }
+  // A separated fine strand can be enclosed by the cloth mask after hole filling.
+  for(let y=130;y<135;y++)for(let x=158;x<=159;x++){
+    source.data.set([30,25,24,255],(y*w+x)*4);strands.push((y*w+x)*4);
+  }
+  const photo=segment(source);assert.deepEqual(photo.problems,[]);
+  for(const kit of [{primary:'#1559d0',collar:'#ff0000'},{primary:'#101010',collar:'#ffffff'}]){
+    const out=renderKit(photo,{pattern:'solid',...kit});
+    for(const i of strands)assert.deepEqual(out.slice(i,i+4),source.data.slice(i,i+4),`hair at ${i/4%w},${Math.floor(i/4/w)}`);
+  }
+});
+
+test('a pale collar fragment separated by hair can receive the collar colour',()=>{
+  const source=figure(), fragment=[];
+  for(let y=108;y<140;y++)for(let x=150;x<=161;x++)source.data.set([30,25,24,255],(y*w+x)*4);
+  for(let y=130;y<135;y++)for(let x=159;x<=161;x++){
+    source.data.set([210,210,212,255],(y*w+x)*4);fragment.push((y*w+x)*4);
+  }
+  const photo=segment(source);assert.deepEqual(photo.problems,[]);
+  const plain=renderKit(photo,{pattern:'solid',primary:'#ffffff'}),coloured=renderKit(photo,{pattern:'solid',primary:'#ffffff',collar:'#ff0000'});
+  assert.ok(fragment.filter(i=>plain[i+1]-coloured[i+1]>30).length>=5,'the visible fragment receives collar colour');
+  for(let y=126;y<130;y++)for(let x=152;x<=154;x++){
+    const i=(y*w+x)*4;assert.deepEqual(coloured.slice(i,i+4),source.data.slice(i,i+4),`hair at ${x},${y}`);
+  }
+});
+
 test('the collar reaches the visible stitching at the centre of the neck',()=>{
   const source=figure();
   // The sewn groove lies farther from the neck than the default collar width.
