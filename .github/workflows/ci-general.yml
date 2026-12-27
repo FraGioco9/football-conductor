@@ -586,7 +586,7 @@ jobs:
     outputs:
       ecov2_receipt: ${{ steps.ecov2_replay.outputs.receipt }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 12
+    timeout-minutes: 25
     container:
       image: mcr.microsoft.com/playwright:v1.58.2-noble
       options: --add-host=app.localhost:127.0.0.1
@@ -607,13 +607,19 @@ jobs:
           node-version: '22'
           cache: npm
           cache-dependency-path: backend/package-lock.json
-      - run: npm install --no-save --no-package-lock --no-audit --no-fund playwright@1.58.2
+      - run: npm install --no-save --no-package-lock --no-audit --no-fund playwright@1.58.2 pixelmatch@7.1.0 pngjs@7.0.0
       - run: npm --prefix backend ci --prefer-offline --no-audit --no-fund
       - run: npm --prefix match-engine ci --prefer-offline --no-audit --no-fund
         if: needs.changes.outputs.browser == 'true' || needs.changes.outputs.site == 'true'
       - name: Local navigation, rendering, account access and isolated player reset
         if: needs.changes.outputs.browser == 'true' || needs.changes.outputs.site == 'true'
         run: node --experimental-strip-types tools/ci-general-browser.mjs
+      - name: Browser suites of the changed areas
+        # The nightly run covers main; here each PR proves the pages it touches (#1235).
+        if: github.event_name != 'push' && (needs.changes.outputs.browser == 'true' || needs.changes.outputs.site == 'true')
+        env:
+          FC_IMPACT_BASE: ${{ github.event.pull_request.base.sha || 'origin/main' }}
+        run: node tools/ci-impact-browser.mjs
       - name: Economy V2 standalone offline replay
         id: ecov2_replay
         if: needs.changes.outputs.economy == 'true'
@@ -656,7 +662,9 @@ jobs:
         if: failure()
         with:
           name: general-browser-failure
-          path: general-browser-artifacts/
+          path: |
+            general-browser-artifacts/
+            int24-browser-artifacts/
           if-no-files-found: ignore
           retention-days: 7
       - uses: actions/upload-artifact@v4

@@ -57,11 +57,11 @@ test('FULL fails closed when no test files are discovered',()=>{
  assert.throws(()=>buildPlan({list:()=>[]}),/No Node test files/);
 });
 
-test('routine Site FULL executes the complete partition without a diagnostic benchmark prerequisite',()=>{
- const workflow=readFileSync(new URL('../.github/workflows/ci-periodic-full.yml',import.meta.url),'utf8');
- const full=workflow.split('      - name: Site contracts (full)\n')[1]?.split('\n      - name: ')[0];
- assert.ok(full,'required FULL step must exist');
- assert.match(full,/node tools\/ci-run\.mjs 2-landing-checks -- node tools\/ci-opt-01-node-runner\.mjs\s*$/);
+test('pull requests execute the complete Site partition without a diagnostic benchmark prerequisite',()=>{
+ const workflow=readFileSync(new URL('../.github/workflows/ci-general.yml',import.meta.url),'utf8');
+ const full=workflow.split('      - name: General site contracts\n')[1]?.split(/\n\s*\n/)[0];
+ assert.ok(full,'required Site step must exist');
+ assert.match(full,/run: node tools\/ci-general\.mjs site \$\{\{ matrix\.group \}\}\/4\s*$/);
  assert.doesNotMatch(workflow,/ci-opt-01-node-runner\.mjs\s+--benchmark/);
  const stale=make(p=>Buffer.from(p==='assets/shared.js'?'changed':files[p]));
  assert.deepEqual([...stale.parallel,...stale.serial].sort(),list().map(x=>'tests/'+x).sort());

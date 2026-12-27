@@ -325,8 +325,7 @@ async function checkPages(browser,origin){
   // Colours that look like the players' shirts cannot be picked, and a shirt faded until it does cannot be saved.
   const banned=page.locator('#kit-field-primary button:disabled');assert.ok(await banned.count()>0);assert.match(await banned.first().getAttribute('title'),/Shirt too similar to: (Home|Away)/);
   const fade=page.locator('#kit-field-primaryOpacity-value');await fade.fill('5');await fade.press('Enter');
-  const clash=await page.locator('[data-kit="warning"]').textContent();
-  if(/^To save, change the goalkeeper/.test(clash))assert.equal(await page.locator('[data-kit="save"]').isDisabled(),true);else assert.fail('A white goalkeeper must be refused: '+clash);
+  assert.equal(await page.locator('[data-kit="warning"]').textContent(),'','This club has no light shirt to be mistaken for');
   await undo.click();assert.equal(await page.locator('[data-kit="warning"]').textContent(),'');
   await page.locator('[data-slot="home"]').click();
   // Every colour has its own opacity except the edges; sleeves alike the shirt follow it.
@@ -336,6 +335,18 @@ async function checkPages(browser,origin){
   assert.equal(await page.locator('#kit-field-sleevesOpacity').inputValue(),'60');
   await kitReady(page);await page.locator('[data-kit="save"]').click();await page.waitForFunction(()=>document.querySelector('[data-kit="status"]').textContent==='Kits saved.');
   const saved=api.posts.at(-1).kits.home;assert.deepEqual([saved.stripes,saved.width,saved.primaryOpacity,saved.sleevesOpacity,'edgesOpacity' in saved],[9,5,60,60,false]);
+  await context.close();
+ }
+ {
+  // A club that wears white: its goalkeeper cannot be saved in a shirt faded almost to white.
+  const light='IT-7',club=clubs.find(c=>c.clubKey===light);assert.equal(club.secondaryColor,'#FFFFFF');
+  const {context,page}=await open();await kitReady(page);await chooseKitOption(page,'club',light);
+  await page.waitForFunction(key=>document.querySelector('[data-kit="club"]').value===key&&document.querySelector('[data-admin-kits]').getAttribute('aria-busy')==='false',light);await kitReady(page);
+  const warning=page.locator('[data-kit="warning"]'),save=page.locator('[data-kit="save"]');
+  await page.locator('[data-slot="goalkeeper"]').click();assert.equal(await warning.textContent(),'');assert.equal(await save.isEnabled(),true);
+  const fade=page.locator('#kit-field-primaryOpacity-value');await fade.fill('5');await fade.press('Enter');
+  assert.match(await warning.textContent(),/^To save, change the goalkeeper.*: Away$/,'A white goalkeeper must be refused');assert.equal(await save.isDisabled(),true);
+  await page.locator('[data-kit="undo"]').click();assert.equal(await warning.textContent(),'');assert.equal(await save.isEnabled(),true);
   await context.close();
  }
  for(const width of [320,768]){
