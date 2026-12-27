@@ -109,7 +109,7 @@ async function checkPages(browser,origin){
   assert.ok(ui.swatches.length>0);
   assert.ok([...ui.dropdowns,...ui.actions,...ui.swatches].every(value=>value===ui.regular),'Regular control geometry: '+JSON.stringify(ui));
   const selected=()=>page.evaluate(()=>document.querySelector('[data-kit="club"]').value);
-  assert.equal(await page.locator('[data-kit-dev-link][aria-current="page"]').innerText(),'Kit Editor');
+  assert.equal(await page.locator('[data-kit-dev-link][aria-current="page"]').innerText().then(text=>text.trim()),'Kit Editor');
   assert.equal(await page.locator('[aria-labelledby="me-nav-development"] [data-kit-dev-link]').count(),1,'Kit Editor sits in the Development group');
   assert.equal(await page.locator('#me-nav-development').count(),1);
   assert.equal(await page.locator('#app-shell-nav [aria-current="page"], .fc-shell-link.is-active').count(),1,'Only Kit Editor is active');
