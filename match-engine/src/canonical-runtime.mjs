@@ -105,7 +105,7 @@ export function createCanonicalRuntime(RAPIER,initial,engineOptions,resolveMovem
     movementOptions.researchRunningSide!==admission.expected.side))
    throw new TypeError('Canonical movement admission requires original actor and intent');
   const movementSession=createSmallSidedMovementSession(movementOptions,INITIAL_PLAYERS,PLAYER_KINEMATIC_LIMITS,
-   engineOptions?.canonicalBehaviorProfile??null);
+   engineOptions?.canonicalBehaviorProfile??null,engine.nativePlayerObjectivesSnapshot?.()??null);
   const movementEvidenceAuthority=Object.freeze({});
   const mover=createPlayerMovement(movementOptions,movementSession,movementEvidenceAuthority);
   // Only the runtime that constructed the authenticated binding owns fixture

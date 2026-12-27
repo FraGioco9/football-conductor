@@ -391,17 +391,19 @@ export function nearestNativeCarryOpponent(player,ball,activePlayers){
 // an already selected physical intervention, a delivery or a restart.
 // Share the loose-ground-ball safety and priority gates between actual
 // Carry acquisition and a movement-only recovery approach.
-function nativeGroundCarryApproachGeometry({player,ball,velocity,opponent=null,control,attackPolarity=1,carryAllowed=false,shotAllowed=false,afterControl=false}){
+function nativeGroundCarryApproachGeometry({player,ball,velocity,opponent=null,control,attackPolarity=1,carryAllowed=false,shotAllowed=false,afterControl=false,hasObjective=false}){
  if(!carryAllowed||control?.kind!=='loose'||control.delivery||control.keeperHold||
     player?.role==='goalkeeper'||!['home','away'].includes(player?.team)||
     ![player?.x,player?.y,ball?.x,ball?.y,ball?.z,velocity?.x,velocity?.y,velocity?.z].every(Number.isFinite)||
     ball.z<.095||ball.z>(afterControl?AFTER_CONTROL_MAX_HEIGHT_M:.23)||
     Math.abs(velocity.z)>(afterControl?AFTER_CONTROL_MAX_VERTICAL_MPS:.8)||
-    !(afterControl?hasNativeLooseBallPrecedence(player,ball,opponent):hasNativeOpenCarrySpace(ball,opponent)))return false;
+    !(afterControl||hasObjective?hasNativeLooseBallPrecedence(player,ball,opponent):hasNativeOpenCarrySpace(ball,opponent)))return false;
  // Do not replace the ordinary loose-ball approach in the shared shot
  // envelope when shooting is permitted. Contact-time lane ranking still
  // decides whether a shot, pass or carry is actually appropriate.
- if(shotAllowed&&inNativeGroundShotRange(ball,player.team,attackPolarity))return false;
+ // A player with an objective still has to get a boot to the ball first:
+ // the ordinary full-speed chase only pushes it along with the body.
+ if(shotAllowed&&!hasObjective&&inNativeGroundShotRange(ball,player.team,attackPolarity))return false;
  return true;
 }
 function nativeGroundCarryApproachEligible(args){
@@ -440,15 +442,15 @@ export function nativeLooseCarryContinuation({player,ball,velocity,opponent=null
 // Deliberate acquisition of a reachable loose ground ball is a carry
 // movement intent, not an awarded possession or permission to kick.
 // Use the same live open-space geometry for every participant count.
-export function nativeLooseBallCarryIntent({player,ball,velocity,opponent=null,control,attackPolarity=1,carryAllowed=false,shotAllowed=false,previousCycle=null,carryIntent=null}={}){
+export function nativeLooseBallCarryIntent({player,ball,velocity,opponent=null,control,attackPolarity=1,carryAllowed=false,shotAllowed=false,previousCycle=null,carryIntent=null,hasObjective=false}={}){
  const requested=validateCarryMovementIntent(carryIntent);
  const afterControl=requested===null&&isNativeFirstPushOpen(player,control);
  // A previously witnessed open-space cycle may need to recover a rolling
  // ball after control is temporarily loose. This authorizes movement only.
- const continuing=Number.isSafeInteger(previousCycle?.witnessTick)&&
+ const continuing=hasObjective||Number.isSafeInteger(previousCycle?.witnessTick)&&
   (['release','roll','intercept','strike'].includes(previousCycle.stage)||
    !!requested&&previousCycle.stage==='acquire');
- if(!nativeGroundCarryApproachEligible({player,ball,velocity,opponent,control,attackPolarity,carryAllowed,shotAllowed,continuing,afterControl}))return false;
+ if(!nativeGroundCarryApproachEligible({player,ball,velocity,opponent,control,attackPolarity,carryAllowed,shotAllowed,continuing,afterControl,hasObjective}))return false;
  const dir=attackDirection(player.team,attackPolarity),ahead=(ball.x-player.x)*dir,lateral=ball.y-player.y;
  const gap=Math.hypot(ahead,lateral);
  // Explicit stop/turn may legitimately put the sphere beside or behind

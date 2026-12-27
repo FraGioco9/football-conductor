@@ -5,6 +5,7 @@ import {selectNativeMovementReceiptKind,resolveNativeCarryReceiptPhase} from './
 import {planNativeFootballMovement,resolveNativeCollectiveKeeperIntent} from './native-team-movement.mjs';
 import {nativeShieldingWaypointWitness,resolveNativeDuelPriorityIntent,resolveNativeDuelChaseIntent,planNativeOpposedCarryMotion,resolveDuelActors,resolveNativeDuelActors,isDuelGettingUp,planShoulderBalanceRecovery,isShoulderCollecting,isSlideCollecting,routeDuelAroundOpponent,planDuelRecoveryApproach,planLooseDuelApproaches,planDuelPostContactAlignment,planDribbleContactRelease,dribbleReleaseApproach,planNativeDefensiveIntervention,isNativeRecoveryLocked} from './isolated-dribble-touches.mjs';
 import {CANONICAL_BEHAVIOR_PROFILE,createNativeFundamentalMask,nativeDefensiveInterventionAllowed,resolveNativeMovementPolicy,nativeKeeperCloseChallengeAllowed} from './native-fundamental-mask.mjs';
+import {nativePlayerObjective} from './player-objectives.mjs';
 import {advanceSlidingTackle,planSlidingTackle,SLIDE_MAX_SPEED_MPS,SLIDE_ACCEL_MPS2,SLIDE_BRAKE_MPS2} from './sliding-tackle.mjs';
 // ME-PLAYER-01/24 — autonomous movement and current handoff-corridor safety.
 // 22 tactical placeholders at fixed 60Hz, using the actual ball XY position.
@@ -1681,6 +1682,7 @@ export function createPlayerMovement(options={},sessionBinding=undefined,evidenc
  if(runningActor)runningLabIntent(options.researchRunningScenario,options.researchRunningSide,0);
  const movementSession=resolveSmallSidedMovementSession(options,INITIAL_PLAYERS,PLAYER_KINEMATIC_LIMITS,sessionBinding);
  const modernBehavior=movementSession?.canonicalBehaviorProfile===CANONICAL_BEHAVIOR_PROFILE;
+ const playerObjectives=movementSession?.playerObjectives??null;
  // SE-04B.22: the mover consumes only the authenticated participant roster and initial staging.
  const smallSided=movementSession?.participantContext??null;
  const soloCarryActorId=movementSession?.soloCarryActorId??null;
@@ -2311,7 +2313,7 @@ export function createPlayerMovement(options={},sessionBinding=undefined,evidenc
   }
   const shoulderBalance=directedDribble?Object.fromEntries(players.map(p=>[p.id,planShoulderBalanceRecovery(p,duelTransition,tick+1)])):{};
   const perception=smallActive?observeActiveMovementParticipants(players,smallActive):null;
-  const nativeApproaches=modernBehavior||options.researchCollectiveApproaches===true?planNativeFootballMovement(perception.outfield,{...ball,z:ballPosition.z},realBallVelocity??{x:0,y:0},collectiveControl,perception.goalkeepers,attackPolarity):null;
+  const nativeApproaches=modernBehavior||options.researchCollectiveApproaches===true?planNativeFootballMovement(perception.outfield,{...ball,z:ballPosition.z},realBallVelocity??{x:0,y:0},collectiveControl,perception.goalkeepers,attackPolarity,{contestRestingBall:modernBehavior}):null;
   const collectiveApproaches=options.researchCollectiveApproaches===true?nativeApproaches:null;
   const firstTimeStrikers=new Set();
   const {plans:nativeDeliveryPlans,facing:groundReceivingFacing}=observeNativeDeliveryMovement({
@@ -2369,7 +2371,8 @@ export function createPlayerMovement(options={},sessionBinding=undefined,evidenc
      ...(requestProfile(p)?{playerAttributes:researchCarryAttributes}:{})});
    if(motion)openCarryMotion[p.id]=motion;
    else{
-    const opposed=planNativeOpposedCarryMotion({player:p,ball,velocity:realBallVelocity,opponent,attackPolarity,
+    const opposed=planNativeOpposedCarryMotion({player:p,ball,velocity:realBallVelocity,opponent,attackPolarity,contestRestingBall:modernBehavior,
+      evade:nativePlayerObjective(playerObjectives,p.id)==='beat-and-shoot',
       previousPhase:previousNativeCarryPhase(lastSmallSidedMovementDecisions,p.id,tick),previousCycle,
       witnessTick:collectiveControl?.playerId===p.id?collectiveControl.sourceTick:null,
       ...(modernBehavior&&requestedCarry?.stop&&p.id===explicitCarryActorId&&collectiveControl?.kind==='controlled'&&
@@ -2405,6 +2408,7 @@ export function createPlayerMovement(options={},sessionBinding=undefined,evidenc
     const approach={player:p,ball:ballPosition,velocity:realBallVelocity,
      opponent:nearestNativeCarryOpponent(p,ball,activePlayers),control:collectiveControl,attackPolarity,
      carryAllowed:defensiveMask.includes('carry'),shotAllowed:defensiveMask.includes('shot'),
+     hasObjective:nativePlayerObjective(playerObjectives,p.id)!==null,
      ...(request?{carryIntent:request}:{}),
       ...(requestProfile(p)?{playerAttributes:researchCarryAttributes}:{}),
       previousCycle:lastSmallSidedMovementDecisions.find(d=>d.id===p.id&&d.tick===tick&&d.kind==='carry-ball')?.carryCycle??null};
@@ -2778,6 +2782,7 @@ export function createPlayerMovement(options={},sessionBinding=undefined,evidenc
     const facingIntent=restartPlacement&&p.id===restartPlacement.takerId&&duelBallGap<1.65?'ball':keeperDuel?'keeper-ball':
      ((pacedCarry(p.id)?.cycle?.rearRecovery===true||
        pacedCarry(p.id)?.cycle?.faceBall===true||
+       opposedCarryMotion[p.id]?.faceBall===true||
        pacedCarry(p.id)?.cycle?.turnContactHandoff===true)&&duelBallGap>.12||
        faceIncomingGroundBall||turnAway||faceDuelBall)?'ball':firstTimeStrikers.has(p.id)?'hold':'velocity';
     const wantedFacing=advanceContextPlayerOrientation(p,faceIncomingGroundBall&&receivingFacing.direction?
