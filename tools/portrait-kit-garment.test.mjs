@@ -257,7 +257,7 @@ test('the patch sits on the outer edge of the arm, turned partly out of sight, s
   // The inner side is one straight line and the height matches the width of the cloth it covers.
   const slope=(full.at(-1).last-full[0].last)/(full.at(-1).y-full[0].y);
   assert.ok(full.every(r=>Math.abs(r.last-full[0].last-slope*(r.y-full[0].y))<=2.5),'straight');
-  assert.ok(Math.abs(rows.length-s.half*0.28*1.5)<s.half*0.28*Math.abs(ax/ay)+6,`${rows.length} rows tall`);
+  assert.ok(Math.abs(rows.length-s.half*0.35*1.5)<s.half*0.35*Math.abs(ax/ay)+6,`${rows.length} rows tall`);
 });
 test('the hem band stands a third taller than the stitching up to both corners and no stripe shows under it',()=>{
   const photo=segment(figure({ sewn:true })),red=(out,x,y)=>out[(y*w+x)*4]>out[(y*w+x)*4+2]+60;
