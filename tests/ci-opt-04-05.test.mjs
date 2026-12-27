@@ -607,7 +607,9 @@ test('nightly FULL regression is self-contained and never PR evidence',()=>{
  assert.match(source,/schedule:/);assert.match(source,/workflow_dispatch:/);
  assert.doesNotMatch(source,/uses: \.\/\.github\/workflows\/|^  pull_request:|secrets: inherit|wrangler deploy|--remote|ci-economic-inputs/m);
  assert.match(source,/GITHUB_REF.*refs\/heads\/main/);
- for(const command of ['tools/ci-opt-01-node-runner.mjs','npm --prefix backend run test:contracts','npm --prefix backend test -- --exclude tests/lineup-season56-e2e-runtime.test.ts','npm --prefix backend test -- tests/lineup-season56-e2e-runtime.test.ts','npm --prefix backend run test:operator','tests/admin-world-lifecycle-runner.mts','tests/int24-browser-qa.mjs','tests/fe-02-responsive-browser.mjs','match-engine/tests/action-labs-browser.test.mjs'])assert.ok(source.includes(command),command);
+ for(const command of ['npm --prefix backend test -- tests/lineup-season56-e2e-runtime.test.ts','npm --prefix backend run test:operator','tests/admin-world-lifecycle-runner.mts','tests/int24-browser-qa.mjs','tests/fe-02-responsive-browser.mjs','match-engine/tests/action-labs-browser.test.mjs'])assert.ok(source.includes(command),command);
+ const general=readFileSync('.github/workflows/ci-general.yml','utf8');
+ for(const command of ['tools/ci-general.mjs site','npm --prefix backend run test:contracts','tools/ci-general.mjs runtime'])assert.ok(general.includes(command),command);
  for(const event of ['schedule','workflow_dispatch','workflow_call'])
   assert.equal(evaluateRun(run({event}),jobs('landing-checks.yml'),sha,'landing-checks.yml').state,'IGNORED');
 });

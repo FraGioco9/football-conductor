@@ -200,7 +200,7 @@ CI runs on every PR to `main` (`ci-general.yml`) with three logical modes — se
 - **IMPACT (draft PR):** runs only the lanes matching changed files (docs-only PRs skip all lanes).
 - **FULL (pre-merge certification):** runs all lanes plus Economy V2 verification and emits an exact-head `ci-general-certification` artifact (ready PRs, pushes to `main`, or manual dispatch via `gh workflow run ci-general.yml --ref <branch> -f mode=FULL -f pr_number=<N>`).
 - **REUSE (verified exact-head reuse):** skips re-running test lanes on Draft → Ready or duplicate dispatches **only** when a prior passing `FULL` run matches the exact candidate (HEAD, tree, base, merge-base, policy digest, 10 jobs, Economy V2 receipt); any mismatch fails closed to **FULL**. Post-merge pushes to `main` never reuse.
-- **FULL Regression** (`ci-periodic-full.yml`): nightly at 02:17 UTC on `main` (not a PR gate). Required branch-protection check: **CI Result**.
+- **FULL Regression** (`ci-periodic-full.yml`): nightly at 02:17 UTC on `main` (not a PR gate); only the checks PR lanes do not run, such as Safari/WebKit. PRs also run the nightly Chromium suites of the areas they change. Required branch-protection check: **CI Result**.
 
 **Shared agent CI flow:** Draft (`IMPACT`) → check existing runs → request `FULL` when final → wait for exact-head PASS → verify unchanged → mark Ready (`REUSE`) and enable auto-merge only when authorized.
 

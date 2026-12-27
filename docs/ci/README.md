@@ -42,7 +42,7 @@ On `ready_for_review`, `reopened`, or duplicate `workflow_dispatch`, **REUSE** s
 | **backend** | General backend contracts and migrations | TypeScript typecheck, pure contracts, import graph, Python migrations, RF-04 |
 | **runtime** | General local Worker and data integrity | Every Worker/D1 runtime test via Vitest except the ongoing-world lifecycle (~14 min, FULL only), GEN-04 formation backfill |
 | **engine** | General match engine | Full match engine suite (~40 files), physics, replays |
-| **browser** | General desktop browser | Playwright Chromium: navigation, rendering, accounts, crests, SB23 |
+| **browser** | General desktop browser | Playwright Chromium: navigation, rendering, accounts, crests, SB23; in PRs also the nightly Chromium suites of the changed areas |
 | **result** | CI Result | Aggregator: validates that every required lane succeeded and every skipped lane is correctly skipped |
 
 ### Required check
@@ -54,7 +54,9 @@ Branch protection requires **CI Result**. It passes when:
 
 ### FULL Regression
 
-`ci-periodic-full.yml` runs every night at 02:17 UTC on `main` or on manual dispatch. It executes all exhaustive local suites, both browser engines, and optional visual parity. It is not a PR gate.
+`ci-periodic-full.yml` runs every night at 02:17 UTC on `main` or on manual dispatch. It runs only what the PR lanes do not: the ongoing-world lifecycle, operator and Admin browser suites, account pages, the full browser suites on Chromium and Safari/WebKit, the engine benchmark and optional visual parity. Site and backend tests are not repeated there. It is not a PR gate.
+
+**Keeping browser tests current:** in a PR the `browser` lane also runs `tools/ci-impact-browser.mjs`. It selects the nightly Chromium suites of the areas the PR touches (`admin` or `site`), so a change that breaks one of them is fixed in the same PR. Safari/WebKit stays nightly only. These suites use `tools/ci-browser-preview.mjs`, a synthetic world that needs no Worker, D1 or private portrait archive.
 
 ### Diagnostics
 
