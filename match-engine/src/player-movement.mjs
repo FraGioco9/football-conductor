@@ -2313,7 +2313,8 @@ export function createPlayerMovement(options={},sessionBinding=undefined,evidenc
   }
   const shoulderBalance=directedDribble?Object.fromEntries(players.map(p=>[p.id,planShoulderBalanceRecovery(p,duelTransition,tick+1)])):{};
   const perception=smallActive?observeActiveMovementParticipants(players,smallActive):null;
-  const nativeApproaches=modernBehavior||options.researchCollectiveApproaches===true?planNativeFootballMovement(perception.outfield,{...ball,z:ballPosition.z},realBallVelocity??{x:0,y:0},collectiveControl,perception.goalkeepers,attackPolarity,{contestRestingBall:modernBehavior,runsBeyond:perception.outfield.filter(p=>nativePlayerObjective(playerObjectives,p.id)==='combine-and-shoot').map(p=>p.id)}):null;
+  const nativeApproaches=modernBehavior||options.researchCollectiveApproaches===true?planNativeFootballMovement(perception.outfield,{...ball,z:ballPosition.z},realBallVelocity??{x:0,y:0},collectiveControl,perception.goalkeepers,attackPolarity,{contestRestingBall:modernBehavior,runsBeyond:perception.outfield.filter(p=>nativePlayerObjective(playerObjectives,p.id)==='combine-and-shoot').map(p=>p.id),
+   marksOpponents:perception.outfield.filter(p=>nativePlayerObjective(playerObjectives,p.id)==='clear').map(p=>p.id)}):null;
   const collectiveApproaches=options.researchCollectiveApproaches===true?nativeApproaches:null;
   const firstTimeStrikers=new Set();
   const {plans:nativeDeliveryPlans,facing:groundReceivingFacing}=observeNativeDeliveryMovement({

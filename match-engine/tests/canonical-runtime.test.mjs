@@ -2797,11 +2797,27 @@ async function auditUNI02ReducedLocomotion(){
   const added=differences.filter(d=>d.modern.eligible).length,removed=differences.filter(d=>d.baseline.eligible).length;
   assert.equal(counts.modern-counts.baseline,added-removed);
   // Preserve the observed and owner-approved trace, not just its net count.
-  // ME01-F step 2 (#1112): the 11 ticks where only the modern world pressed
-  // (home-2, from tick 50) are gone; both worlds now admit the same samples.
-  assert.deepEqual(counts,{baseline:272,modern:272});
-  assert.equal(added,0);assert.equal(removed,0);
-  assert.deepEqual(differences,[]);
+  // O03 (#1023): the modern 3v3 states player objectives, the historical world
+  // does not, so the two play different football from the first touch. Every
+  // sample admitted in one world only is listed: player, ticks, both decisions.
+  const spans=[];
+  for(const d of [...differences].sort((p,q)=>p.id.localeCompare(q.id)||p.tick-q.tick)){
+   const key=[d.id,d.modern.eligible?'modern':'baseline',d.baseline.kind,d.modern.kind].join(' '),last=spans.at(-1);
+   if(last?.key===key&&last.to===d.tick-1)last.to=d.tick;else spans.push({key,from:d.tick,to:d.tick});
+  }
+  assert.deepEqual(counts,{baseline:272,modern:276});
+  assert.equal(added,60);assert.equal(removed,56);
+  assert.deepEqual(spans.map(s=>`${s.key} ${s.from}-${s.to}`),[
+   'away-10 baseline support-run carry-ball 13-35',
+   'away-10 baseline support-run approach-ball 36-44',
+   'away-11 modern approach-ball support-run 13-44',
+   'home-2 modern approach-ball press-ball 2-29',
+   'home-2 baseline press-ball approach-ball 36-54',
+   'home-4 baseline cover-pass approach-ball 55-59'
+  ]);
+  // Always a different decision, never a body blocked or touched in one world.
+  for(const d of differences)for(const world of [d.baseline,d.modern])
+   assert.deepEqual([world.blocked,world.priorTouch,world.currentTouch],[null,false,false]);
   console.log('UNI02_TRACE_AUDIT_LOCOMOTION '+JSON.stringify({side,variantIndex,counts,added,removed,differences,firstDifference,
    independentWorldMatches:0}));
  }finally{baseline?.dispose();modern?.dispose();}

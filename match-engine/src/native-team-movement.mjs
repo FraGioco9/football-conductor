@@ -8,7 +8,13 @@ const bounded=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
 // than one who only offers an outlet, and also looks at a deeper run.
 const SUPPORT=freeze({forwardWeight:0.30,forwards:freeze([2.5,5,0,-2.5])});
 const RUN_BEYOND=freeze({forwardWeight:1.3,forwards:freeze([2.5,5,7.5,0,-2.5])});
-export function planNativeSupport({player,ball,opponents,reserved=[],attackPolarity=1,runBeyond=false}){
+// Two supporters share the work: one stays near to receive, the other goes
+// wide or deep. Each keeps clear of the ball and of the space already taken.
+const SUPPORT_ROLES=freeze({
+ near:freeze({forwardWeight:0.45,forwards:freeze([0,2.5,-2.5,5]),widths:freeze([4.5,7]),idealM:6,spacingM:5}),
+ far:freeze({forwardWeight:1.3,forwards:freeze([5,7.5,2.5,10]),widths:freeze([7,10,13]),idealM:11,spacingM:5})
+});
+export function planNativeSupport({player,ball,opponents,reserved=[],attackPolarity=1,runBeyond=false,role=null}){
  validateAttackPolarity(attackPolarity);
  if(!player||!['home','away'].includes(player.team)||!Array.isArray(opponents)||!Array.isArray(reserved)||!reserved.every(p=>[p.x,p.y].every(Number.isFinite))||
     ![player.x,player.y,ball?.x,ball?.y].every(Number.isFinite)||
@@ -16,12 +22,13 @@ export function planNativeSupport({player,ball,opponents,reserved=[],attackPolar
   throw new TypeError('Live teammate support geometry required');
  const dir=attackDirection(player.team,attackPolarity);
  const lateral=Math.abs(player.y-ball.y)>0.1?Math.sign(player.y-ball.y):ball.y>=0?-1:1;
- const run=runBeyond?RUN_BEYOND:SUPPORT;
+ const run=role?SUPPORT_ROLES[role]:runBeyond?RUN_BEYOND:SUPPORT;
+ const spacing=run.spacingM??1.8,ideal=run.idealM??7;
  const candidates=[];
  const evaluate=(x,y)=>{
   x=bounded(x,-51.99,51.99);y=bounded(y,-33.49,33.49);
   const dx=x-ball.x,dy=y-ball.y,d=Math.hypot(dx,dy),forward=dir*dx;
-  if(d<3||d>25||forward< -3||reserved.some(p=>Math.hypot(p.x-x,p.y-y)<1.8))return;
+  if(d<3||d>25||forward< -3||reserved.some(p=>Math.hypot(p.x-x,p.y-y)<spacing))return;
   const lane=Math.min(150,...opponents.map(p=>{
    const u=bounded(((p.x-ball.x)*dx+(p.y-ball.y)*dy)/(d*d),0,1);
    return Math.hypot(p.x-ball.x-u*dx,p.y-ball.y-u*dy);
@@ -29,13 +36,13 @@ export function planNativeSupport({player,ball,opponents,reserved=[],attackPolar
   const separation=Math.min(150,...opponents.map(p=>Math.hypot(p.x-x,p.y-y)));
   const travel=Math.hypot(x-player.x,y-player.y);
   const safe=lane>=1.9&&separation>=1.6;
-  const score=Math.min(lane,8)*1.2+Math.min(separation,8)*0.65+Math.min(forward,8)*run.forwardWeight-travel*0.8-Math.abs(d-7)*0.12;
+  const score=Math.min(lane,8)*1.2+Math.min(separation,8)*0.65+Math.min(forward,8)*run.forwardWeight-travel*0.8-Math.abs(d-ideal)*0.12;
   candidates.push({x,y,lane,separation,travel,safe,score});
  };
  // Prefer holding an already useful position; otherwise compare both
  // lateral sides, forward and short backward support, including near lines.
  evaluate(player.x,player.y);
- for(const forward of run.forwards)for(const width of [4.5,7])for(const side of [lateral,-lateral])
+ for(const forward of run.forwards)for(const width of run.widths??[4.5,7])for(const side of [lateral,-lateral])
   evaluate(ball.x+dir*forward,ball.y+side*width);
  candidates.sort((a,b)=>Number(b.safe)-Number(a.safe)||b.score-a.score||a.travel-b.travel);
  const best=candidates[0];
@@ -115,7 +122,35 @@ export function nativeLooseBallYieldTarget(player,rival,ball){
  return Object.freeze({x:ball.x+px/own*LOOSE_BALL_CONTAIN_M,y:ball.y+py/own*LOOSE_BALL_CONTAIN_M});
 }
 
-export function planNativeFootballMovement(players,ball,velocity,control=null,goalkeepers=[],attackPolarity=1,{contestRestingBall=false,runsBeyond=[]}={}){
+// The supporter already further forward, or wider at the same height, goes on
+// running away from the ball; everyone else stays near it.
+export function nativeSupportRoles(supporters,ball,dir){
+ const away=p=>dir*(p.x-ball.x)+0.5*Math.abs(p.y-ball.y);
+ const far=[...supporters].sort((a,b)=>away(b)-away(a)||a.y-b.y)[0];
+ return freeze(Object.fromEntries(supporters.map(p=>[p.id,p===far?'far':'near'])));
+}
+// Each defender away from the ball takes one opponent: goal side of him and a
+// little towards the ball, near enough to challenge when the pass arrives.
+const MARKING=freeze({goalSideM:2,ballSideM:0.5,leadSeconds:0.25});
+export function planNativeMarking({markers,opponents,ball,attackPolarity=1}){
+ validateAttackPolarity(attackPolarity);
+ const plans={},free=[...markers];
+ const goalX=markers.length?-attackDirection(markers[0].team,attackPolarity)*52.5:0;
+ const danger=[...opponents].sort((a,b)=>Math.hypot(a.x-goalX,a.y)-Math.hypot(b.x-goalX,b.y)||a.y-b.y);
+ for(const opponent of danger){
+  if(!free.length)break;
+  free.sort((a,b)=>Math.hypot(a.x-opponent.x,a.y-opponent.y)-Math.hypot(b.x-opponent.x,b.y-opponent.y)||a.y-b.y);
+  const marker=free.shift(),x=opponent.x+(opponent.vx??0)*MARKING.leadSeconds,y=opponent.y+(opponent.vy??0)*MARKING.leadSeconds;
+  const toward=(tx,ty)=>{const d=Math.max(0.01,Math.hypot(tx-x,ty-y));return[(tx-x)/d,(ty-y)/d]};
+  const [gx,gy]=toward(goalX,0),[bx,by]=toward(ball.x,ball.y);
+  plans[marker.id]=freeze({kind:'cover-pass',markedOpponentId:opponent.id,
+   target:freeze({x:bounded(x+gx*MARKING.goalSideM+bx*MARKING.ballSideM,-51.99,51.99),y:bounded(y+gy*MARKING.goalSideM+by*MARKING.ballSideM,-33.49,33.49)}),
+   decisionOnly:true,officialPossession:false});
+ }
+ return freeze(plans);
+}
+
+export function planNativeFootballMovement(players,ball,velocity,control=null,goalkeepers=[],attackPolarity=1,{contestRestingBall=false,runsBeyond=[],marksOpponents=[]}={}){
  validateAttackPolarity(attackPolarity);
  if(!Array.isArray(players)||players.length<1||players.length>22||
     new Set(players.map(p=>p.id)).size!==players.length||
@@ -143,7 +178,20 @@ export function planNativeFootballMovement(players,ball,velocity,control=null,go
   result[runner.id]=defending?planNativeDefense({player:runner,ball,velocity,opponents:opposition,owner,attackPolarity,contestRestingBall}):freeze({kind:owner?.id===runner.id?'carry-ball':rivalNear?'press-ball':'approach-ball',
    target:yieldTarget?target(yieldTarget.x,yieldTarget.y):target(bx+0.25*tx,by+0.25*ty),decisionOnly:true,officialPossession:false});
   const reserved=[result[runner.id].target],coveredReceivers=[];
-  for(const p of own.filter(p=>p.id!==runner.id)){
+  const others=own.filter(p=>p.id!==runner.id),opposing=players.filter(p=>p.team!==team);
+  // In a group of three or more the players off the ball share out the roles.
+  // The opponent on the ball belongs to the runner; the others are marked.
+  const onBall=(owner&&owner.team!==team?owner:rival)?.id;
+  const marking=others.length>1&&owner?.team!==team&&others.every(p=>marksOpponents.includes(p.id))?
+   planNativeMarking({markers:others,opponents:opposing.filter(p=>p.id!==onBall),ball,attackPolarity}):{};
+  const roles=others.length>1&&!defending&&others.every(p=>runsBeyond.includes(p.id))?nativeSupportRoles(others,ball,dir):null;
+  for(const p of roles?[...others].sort((a,b)=>(roles[a.id]==='far')-(roles[b.id]==='far')):others){
+   if(marking[p.id]){result[p.id]=marking[p.id];reserved.push(result[p.id].target);continue}
+   if(roles){
+    const support=planNativeSupport({player:p,ball,opponents:opposition,reserved,attackPolarity,role:roles[p.id]});
+    result[p.id]=freeze({kind:'support-run',target:support.target,support,decisionOnly:true,officialPossession:false});
+    reserved.push(result[p.id].target);continue;
+   }
    if(defending){
     result[p.id]=planNativeDefense({player:p,ball,velocity,opponents:opposition,owner,primary:false,reserved,coveredReceivers,attackPolarity});
     reserved.push(result[p.id].target);

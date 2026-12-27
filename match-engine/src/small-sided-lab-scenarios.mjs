@@ -642,7 +642,7 @@ export function resolveLabMovementPolicy(fixture,{boundNativeFundamentals=null,c
 // SE-04B.23: the physical construction adapter translates the original
 // exercise into immutable capabilities, restrictions and sequence descriptors.
 // These descriptors do not prove any contact or grant action authority.
-// The two 1v1 duels state what each outfield player wants. The restricted
+// The two 1v1 duels, the 2v2 and the 3v3 state what each outfield player wants. The restricted
 // tackle and block exercises, and every other situation, state nothing.
 export const isLabDuel=id=>Object.hasOwn(LAB_DUEL_OBJECTIVES,id);
 // Outfield players of a duel, with the attack on the given side.
@@ -653,7 +653,8 @@ export function labDuelPlayerIds(id,side){
 const LAB_DUEL_OBJECTIVES=freeze({
  'dribble-1v1':freeze({attacker:'beat-and-shoot',defender:'clear'}),
  'defender-1v1':freeze({attacker:'beat-and-shoot',defender:'clear'}),
- 'duel-2v2':freeze({attacker:'combine-and-shoot',defender:'clear'})
+ 'duel-2v2':freeze({attacker:'combine-and-shoot',defender:'clear'}),
+ 'duel-3v3':freeze({attacker:'combine-and-shoot',defender:'clear'})
 });
 export function resolveLabPlayerObjectives(fixture,{canonicalBehaviorProfile=null,collective=false,duelTackleProfile='mixed'}={}){
  if(canonicalBehaviorProfile!==CANONICAL_BEHAVIOR_PROFILE||!collective||duelTackleProfile!=='mixed'||
