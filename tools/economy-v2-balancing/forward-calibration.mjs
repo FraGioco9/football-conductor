@@ -140,19 +140,42 @@ export const PRIZES_OVERLAP=Object.freeze({
  d1:{participation:55_000_000n,points:125_000_000n,placement:320_000_000n,exponent:4n},
  d2:{participation:12_000_000n,points:10_000_000n,placement:28_000_000n,exponent:3n},
 });
-const DOMESTIC=Object.freeze({'B':{1:PRIZES_B.d1},'B-overlap':{1:PRIZES_OVERLAP.d1,2:PRIZES_OVERLAP.d2}});
+// Round prizes under test (prizes:'round', off by default): same pools, one amount per final
+// rank, no points prize. `floor` is guaranteed and part of `rank`; the rest is placement, so
+// the last place gets nothing on top of its floor. In the cups the last `band` amount is
+// guaranteed to every entrant, and the guards count it for the clubs qualified this season.
+const M=x=>BigInt(Math.round(x*1e6));
+export const PRIZES_ROUND=Object.freeze({
+ d1:{floor:M(7),rank:[101,81,64,51,40,32,25,20,16,13,12,11,10,9,8,7].map(M)},
+ d2:{floor:M(1),rank:[8,6.7,5.7,4.8,4.1,3.4,2.9,2.5,2.1,1.8,1.6,1.5,1.4,1.3,1.2,1].map(M)},
+ cups:{
+  'int-1':{match:M(1),band:[75,45,30,15,6,2].map(M)},
+  'int-2':{match:M(.3),band:[25,15,10,5,2.5,.7].map(M)},
+ },
+});
+const DOMESTIC=Object.freeze({'B':{1:PRIZES_B.d1},'B-overlap':{1:PRIZES_OVERLAP.d1,2:PRIZES_OVERLAP.d2},'round':{1:PRIZES_ROUND.d1,2:PRIZES_ROUND.d2}});
+const CUPS=Object.freeze({'B':PRIZES_B.cups,'B-overlap':PRIZES_B.cups,'round':PRIZES_ROUND.cups});
 // Split of a division under a curve; undefined where C1 rules apply.
 const splitOf=(division,prizes)=>DOMESTIC[prizes]?.[division];
 function domesticSplit(rows,d){
+ if(d.rank)return [rows.map(x=>({id:x.id,amount:d.rank[x.rank-1]}))];
  const w=(pool,weight)=>C.weighted(pool,rows.map(x=>({id:x.id,rank:x.rank,weight:weight(x)}))).alloc;
  return [rows.map(x=>({id:x.id,amount:d.participation/16n})),w(d.points,x=>BigInt(x.points)),w(d.placement,x=>BigInt(17-x.rank)**d.exponent)];
 }
-export function cupPrizesB(cup){
- const {match,band}=PRIZES_B.cups[cup.id];
+export function cupPrizesB(cup,prizes='B'){
+ const {match,band}=CUPS[prizes][cup.id];
  return cup.rows.map(x=>({id:x.id,amount:band[x.band]+match*BigInt(x.leagueWins)+match/2n*BigInt(x.leagueDraws)}));
 }
 // Guaranteed yearly income used by the coverage guard.
-const guaranteed=(division,prizes)=>{const d=splitOf(division,prizes);return d?d.participation/16n:C.participation(division);};
+const guaranteed=(division,prizes)=>{const d=splitOf(division,prizes);return d?d.floor??d.participation/16n:C.participation(division);};
+// The same for a club, with the cup amount already guaranteed this season (set by setCupFloors).
+const guaranteedTo=(club,prizes)=>guaranteed(club.division,prizes)+(club.cupFloor??0n);
+// Under the round prizes only: the other curves keep ignoring it.
+function setCupFloors(clubs,cups,prizes){
+ if(prizes!=='round')return;
+ const floor=new Map(Object.entries(cups).flatMap(([cup,ids])=>ids.map(id=>[id,CUPS[prizes][cup].band.at(-1)])));
+ for(const c of clubs)c.cupFloor=floor.get(c.id)??0n;
+}
 const meanOf=x=>x.reduce((a,b)=>a+b,0n)/BigInt(x.length);
 // Season prizes a club counts on: the mean of its last three, null before the first season.
 // Under currentPrizes (baseline) `outlook` replaces it, see setOutlooks.
@@ -186,7 +209,7 @@ function domesticIssuance(close,prizes){
 }
 function cupIssuance(close,prizes){
  const issue=new Map();
- for(const cup of close.cups)for(const x of DOMESTIC[prizes]?cupPrizesB(cup):C.cupRewards(cup.id,cup.rows.map(({id,rank,band})=>({id,rank,band}))).alloc)issue.set(x.id,(issue.get(x.id)||0n)+x.amount);
+ for(const cup of close.cups)for(const x of DOMESTIC[prizes]?cupPrizesB(cup,prizes):C.cupRewards(cup.id,cup.rows.map(({id,rank,band})=>({id,rank,band}))).alloc)issue.set(x.id,(issue.get(x.id)||0n)+x.amount);
  return issue;
 }
 
@@ -220,7 +243,7 @@ function parachutes(clubs,division,dom,cup,season){
 // participation; O1/G1 = next-season forecast (static market => same roster wages)
 // plus the S+1 D2 stress input. Returns the C.coverage verdict for the club.
 function clubCoverage(club,division,wageForecast,prizes){
- const G0=guaranteed(division,prizes);
+ const G0=guaranteed(division,prizes)+(club.cupFloor??0n);
  const G1=G0+guaranteed(2,prizes); // + S+1 D2 stress (nextActive)
  const O0=wageForecast,O1=wageForecast;
  const prefixes=[
@@ -335,7 +358,7 @@ async function academyIntake(state,club,roster,target,seed,{allowUpgrades=true,p
  // Prudent rule (diagnostic arm): cash net of debt, plus three seasons of expected prizes
  // (mean of the club's last three, or only the guaranteed part before any is known),
  // must cover the price and three seasons of wages including the new player.
- const expected=expectedPrizes(club)??guaranteed(club.division,prizes);
+ const expected=expectedPrizes(club)??guaranteedTo(club,prizes);
  const prudent=tier=>{const price=BigInt(ECON.academyCosts[tier-1]);return unlocked(club)-club.debt+3n*expected>=price+3n*(wageForecast+plan(tier)-price);};
  // prudentWages: above prudentFloor players a paid youngster must leave wages within expected prizes.
  const known=expectedPrizes(club),within=annual=>!prudentFloor||known===null||roster.length+added.length<prudentFloor||wageForecast+annual<=known;
@@ -551,7 +574,13 @@ export const MARKET_SLOPE_OVERLAP=Object.freeze({
  1:{from:-12,step:3,m:[1.20,1.96,3.06,6.86,12.73,25.30,30.24,28.79]},
  2:{from:-21,step:3,m:[.12,.22,.40,1.13,2.00,2.67,4.23,7.10]},
 });
-const SLOPES=Object.freeze({'B':MARKET_SLOPE,'B-overlap':MARKET_SLOPE_OVERLAP});
+// Round prizes: the values above plus the difference between the two curves, measured on the
+// same paired simulations (4 seeds, seasons 11-50 of the baseline campaigns).
+export const MARKET_SLOPE_ROUND=Object.freeze({
+ 1:{from:-12,step:3,m:[1.02,1.92,3.04,6.69,12.57,25.08,29.82,28.21]},
+ 2:{from:-21,step:3,m:[.09,.21,.39,1.13,2.05,2.71,4.17,6.86]},
+});
+const SLOPES=Object.freeze({'B':MARKET_SLOPE,'B-overlap':MARKET_SLOPE_OVERLAP,'round':MARKET_SLOPE_ROUND});
 // Three-season prize change (CC) when a club moves from gap `g` by `d` mean points.
 export function prizeGain(division,g,d,prizes='B'){
  const {from,step,m}=SLOPES[prizes][division],x=Math.min(m.length-1,Math.max(0,(g+d/2-from)/step)),i=Math.min(m.length-2,Math.floor(x));
@@ -605,7 +634,7 @@ async function transferMarket(state,rosters,target,seed,prizes,{forcedSales=fals
  // prudentWages: with more than rosterFloor players (`size`, the choice at hand included) only expected prizes count.
  const income=(b,term,size)=>{if(prudentWages&&size>rosterFloor)return b.expected;const left=unlocked(b.club)-b.club.debt;return b.expected+(left>0n?left/BigInt(spreadReserves?term:1):0n);};
  // fundedSignings: the wages the free money can carry, those already due included.
- const funded=b=>b.club.debt>0n?0n:unlocked(b.club)-b.club.held+guaranteed(b.club.division,prizes);
+ const funded=b=>b.club.debt>0n?0n:unlocked(b.club)-b.club.held+guaranteedTo(b.club,prizes);
  const means=(b,term=1,size=b.roster.length)=>{
   if(!fundedSignings)return income(b,term,size);
   const most=funded(b);if(b.expected===null)return most;
@@ -932,7 +961,7 @@ function newPlayerFromCanonical(raw,club,numericId,tier){
 // under test, see parachutes), earlySales:true (rule under test, see transferMarket),
 // transfers:false (static market, which turns all of these off) and prizes:'C1-split'
 // (former C1-shaped split of the same pools; static market, because transfer prices are
-// measured on curves 'B' and 'B-overlap' only, see PRIZES_OVERLAP).
+// not measured on it), prizes:'round' (round amounts under test, see PRIZES_ROUND).
 export async function runForward(state0,seasons,{onSeason,allowUpgrades=true,prudentUpgrades=false,prizes='B-overlap',transfers=prizes in SLOPES,forcedSales=transfers,replacementSales=forcedSales,fixedContracts=transfers,contractExits=forcedSales&&fixedContracts,rosterFloor=fixedContracts?18:0,currentPrizes=fixedContracts,parachute=false,payableRenewals=fixedContracts,fieldEleven=rosterFloor>0,academyRoles=payableRenewals,squadPlanning=academyRoles,spreadReserves=payableRenewals,earlySales=false,prudentWages=payableRenewals&&rosterFloor>0,fundedSignings=payableRenewals}={}){
  if(prudentWages&&!(payableRenewals&&rosterFloor))throw Error('prudent wages need payable renewals and the roster floor');
  if(fundedSignings&&!payableRenewals)throw Error('funded signings need payable renewals');
@@ -962,7 +991,7 @@ export async function runForward(state0,seasons,{onSeason,allowUpgrades=true,pru
  let cups=openingCups(state0);const coefficients=new Map();
  const pdraw=syntheticDraw(seed,'forward-progression');
  for(let season=1;season<=seasons;season++){
-  state.season=season;
+  state.season=season;setCupFloors(state.clubs,cups,prizes);
   // 1) progression (R2) for all active players
   for(const p of state.players)await progressOneSeason(p,pdraw);
   // 2) aging + R3 retirement
