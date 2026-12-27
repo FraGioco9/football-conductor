@@ -5,7 +5,8 @@ import {once} from 'node:events';
 import {defaultKits} from '../kit-editor/kit-model.mjs';
 import {createPreviewServer} from '../tools/dev-standings-preview.mjs';
 
-const samplePhoto=readFileSync(new URL('./fixtures/portrait.webp',import.meta.url));
+// A synthetic figure exercises garment rendering without keeping a player's photo in Git.
+const samplePhoto=readFileSync(new URL('./fixtures/synthetic-portrait.webp',import.meta.url));
 const catalogue=JSON.parse(readFileSync(new URL('../data/clubs.json',import.meta.url),'utf8'));
 const clubs=catalogue.map(c=>({clubKey:c.countryId+'-'+c.clubId,name:c.primaryName,primaryColor:c.primaryColor.toUpperCase(),
  secondaryColor:c.secondaryColor.toUpperCase(),league:c.clubId<=16?c.countryId+'-1':c.clubId<=32?c.countryId+'-2':null}));

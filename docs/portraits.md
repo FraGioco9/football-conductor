@@ -19,7 +19,7 @@ Each player has one fixed description of their appearance, stored in `player_por
 4. The image is reviewed against the description in Photo Review (`/dev/photo-review`), available on the local site (`node tools/dev.mjs`) and on Cloudflare DEV Preview for authenticated Administrators only (never in Production).
 5. On approval, the photo goes to the private archive as `assets/players/portraits/<player-id>.webp` and becomes visible.
 
-Until then the player shows the standard silhouette. Photos are **not** stored in this repository. The archive stops accepting approvals at 8 GB, below the free limit.
+Until then the player shows the standard silhouette. Player photos are **not** stored in the current repository; automated tests use a synthetic figure instead, so they do not need access to R2. The archive stops accepting approvals at 8 GB, below the free limit.
 
 ### When something goes wrong
 
