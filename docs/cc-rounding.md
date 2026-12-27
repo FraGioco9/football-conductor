@@ -2,7 +2,7 @@
 
 One rounding scale for **salaries, offers and prizes**. Every other $CC amount is not rounded with it, and percentages are always exact. Decided by the owner on 27 December 2026 in [#1231](https://github.com/FraGioco9/football-conductor/issues/1231).
 
-**Status:** rule approved, **not yet implemented**. Code, data and the calibration baseline still use their previous rules until separately approved.
+**Status:** applied in the calibration engine (`tools/economy-v2-standalone/core.js`, `roundCc`) on 27 December 2026; the four-seed verification run is in progress. **Not yet applied in the game**, which needs separate approval.
 
 ## What is rounded
 
@@ -45,8 +45,14 @@ Round half-up to the nearest multiple:
 
 ## Existing contracts
 
-Signed contracts keep their salary until renewal. No stored salary is recalculated because of this rule.
+Signed contracts keep their salary until renewal. No stored salary is recalculated because of this rule, with one exception: the provisional Season 0 salaries, stored before the season starts. Their migration is in [PR #1233](https://github.com/FraGioco9/football-conductor/pull/1233) and has not been applied to any remote database.
 
-## Needed before implementation
+## Special cases
+
+- **Higher old salary:** when a player keeps the old salary at renewal or transfer because it is higher, it stays exactly as it is, even if it is not on the scale.
+- **No amount fits:** when no amount on the scale lies between the seller's and the buyer's limits, there is no sale.
+- **Typed offers:** when a person types an offer that is not on the scale, the game shows the rounded amount before they confirm.
+
+## Needed before the game can use it
 
 The game ledger and payroll store multiples of 1,000 CC only, so they can hold neither the steps of 250, 500 and 2,500 nor exact percentages. They must store whole CC first; [#1068](https://github.com/FraGioco9/football-conductor/issues/1068) tracks it.
