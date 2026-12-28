@@ -637,7 +637,7 @@ async function emergencyIntake(state,rosters,floor,seed,prizes,paid,fieldEleven,
 // pays for itself, the club takes the best player it can reach this way. The other limits stay.
 // Clubs without an excess, and season 1, follow the ordinary rules. `idle` counts why each club
 // with an excess bought nothing more, by the last step its best candidate reached.
-const SURPLUS_RESERVE=3n,SURPLUS_SHARE=2n;
+const SURPLUS_RESERVE=2n,SURPLUS_SHARE=2n;
 const surplusOf=club=>{
  if(club.debt>0n||club.lastWages===undefined||expectedPrizes(club)===null)return 0n;
  const over=unlocked(club)-SURPLUS_RESERVE*club.lastWages;return over>0n?over/SURPLUS_SHARE:0n;

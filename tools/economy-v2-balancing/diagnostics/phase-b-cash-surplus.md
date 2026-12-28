@@ -1,12 +1,12 @@
 # ECOV2 Phase B — cash surplus
 
-Diagnostic evidence for Phase C: not certification, not parameter approval. The rule has been part of the baseline since the owner decision of 27 Dec 2026, first with a share of one fifth and, by a second decision the same day, with one half. `cashSurplus:false` turns it off. The right-hand column below was the baseline until the tens prizes and the squad depth rule, adopted the same day: see [`phase-b-squad-depth.md`](phase-b-squad-depth.md).
+Diagnostic evidence for Phase C: not certification, not parameter approval. The rule has been part of the baseline since the owner decision of 27 Dec 2026, first with a share of one fifth and, by a second decision the same day, with one half. `cashSurplus:false` turns it off. The first tables below predate the tens prizes and the squad depth rule ([`phase-b-squad-depth.md`](phase-b-squad-depth.md)). The reserve is two seasons of wages since 28 Dec 2026: see [Reserve of two seasons](#reserve-of-two-seasons), with the current results.
 
-**Result: with one half, rich clubs buy more and idle cash falls on all four seeds. Debt rises slightly, almost all on one seed. Cash still accumulates, more slowly.**
+**Result of the share: with one half, rich clubs buy more and idle cash falls on all four seeds. Debt rises slightly, almost all on one seed.**
 
 ## Rule
 
-A club with no debt keeps three seasons of wages in unlocked cash. It may use one half of the rest each season for:
+A club with no debt keeps two seasons of wages in unlocked cash (three in the trials of the share below). It may use one half of the rest each season for:
 
 - wages above its expected prizes;
 - the part of a transfer price above what the player is worth to it, never above the calculator's high price. This applies only when no purchase pays for itself.
@@ -71,10 +71,71 @@ Per season, seasons 11–50:
 
 With one half, at the end of the market the best target still costs more than they may offer for 14 clubs, 10 have no squad place left (many because they have just bought) and 9 are stopped by a money limit.
 
+## Reserve of two seasons
+
+Second trial, on top of the tens prizes and the squad depth rule. **The reserve is two seasons of wages instead of three since the owner decision of 28 Dec 2026**; the share stays one half. The right-hand column is the current baseline.
+
+**Result: total cash falls by 12% and transfers rise by 25%, on all four seeds. Squads and strength gaps barely change. Purchases above the club's own valuation are for older players, and debt is slightly higher.**
+
+Runs: engine at `37c04435` with only `SURPLUS_RESERVE` changed from 3 to 2, 50 seasons, 4/4 seeds completed. With the new default, the first five seasons are identical on the two seeds checked. The left-hand column is the campaign in [`phase-b-squad-depth.md`](phase-b-squad-depth.md). Issuance is exactly 4.880bn in every season, and no club falls below 11 players or has negative cash.
+
+Means over seasons 11–50 and the four seeds, unless stated.
+
+| | Three seasons | Two seasons |
+|---|---:|---:|
+| Total cash (bn) | 9.5 | 8.4 |
+| Total cash, season 50 (bn) | 11.5 | 10.5 |
+| Cash held by D1 / D2 (bn) | 8.9 / 0.6 | 7.8 / 0.6 |
+| Cash of the 16 richest clubs (bn) | 4.1 | 3.5 |
+| Transfers per season | 85.0 | 106.0 |
+| Transfer volume per season (M) | 1,124 | 1,418 |
+| Clubs in debt | 1.7 | 1.9 |
+| Total debt (M) | 4.5 | 6.7 |
+| Total debt, season 50 (M) | 2.1 | 2.7 |
+| Clubs with 18 or more players, balanced | 233.8 | 234.8 |
+| Clubs under 18 players | 7.4 | 7.5 |
+| Clubs that cannot fill every formation role | 64.4 | 64.0 |
+| Renewals not payable, per season | 68.8 | 72.0 |
+| Wages due per season (bn) | 4.01 | 4.01 |
+| Mean suitability | 71.20 | 71.06 |
+| Mean strength, D1 / D2 | 82.53 / 71.48 | 82.46 / 71.37 |
+| Strength gap in D1, 16 strongest and 16 weakest clubs | 15.5 | 15.6 |
+| New clubs among the 16 strongest, per season | 3.8 | 3.5 |
+| Clubs with a surplus | 48 | 99 |
+| Amount they may use (M) | 496 | 892 |
+| Put into prices above their own valuation (M) | 292 | 477 |
+| Purchases that use it | 20 | 39 |
+| Average price of those purchases (M) | 30.4 | 23.2 |
+| Players aged 31 or older among them | 49% | 56% |
+
+By seed (52841542, 3943702941, 1268400334, 1100082976):
+
+| | Three seasons | Two seasons |
+|---|---|---|
+| Total cash (bn) | 9.5 / 9.5 / 9.7 / 9.4 | 8.6 / 8.4 / 8.2 / 8.5 |
+| Transfers per season | 83 / 85 / 88 / 84 | 109 / 107 / 101 / 107 |
+| Clubs in debt | 1.8 / 1.7 / 2.6 / 0.9 | 2.2 / 1.8 / 1.7 / 1.8 |
+| Total debt (M) | 4.3 / 3.4 / 7.9 / 2.3 | 12.0 / 4.4 / 3.9 / 6.7 |
+
+### Cash moves in a wave
+
+Season 50 is close to a peak, so a comparison that starts in a low season overstates the growth. Mean of the four seeds, total cash in bn:
+
+| | Three seasons | Two seasons |
+|---|---:|---:|
+| First low (seasons 13–16) | 7.8 | 6.9 |
+| First peak (seasons 24–27) | 10.8 | 9.5 |
+| Second low (seasons 36–37) | 7.6 | 6.5 |
+| Second peak (seasons 47–49) | 11.6 | 10.6 |
+
+- The lows do not rise; the second peak is higher than the first. Two cycles are too few to establish a trend.
+- The wave follows the generations: when many players retire and many youngsters arrive, wages fall and cash builds up. This link is observed, not tested.
+- D1 earns about 4.5bn a season in prizes and owes about 3.65bn in wages. The reserve does not change this.
+
 ## Limits
 
 - One run per seed.
-- The rule does not stop accumulation: from season 40 to 50 total cash grows by about 193M a season, against 231M with one fifth and 270M without the rule.
+- From season 40 to 50 total cash grows by about 193M a season, against 231M with one fifth and 270M without the rule. Those seasons are the rising part of a wave, so this is not the long-run growth.
 - Transfers only move cash between clubs; what leaves the system is the transfer fee. Wages due do not rise from one fifth to one half.
 - With one half, 51% of the players bought this way are 31 or older (38% with one fifth), and turnover at the top is lower on three seeds of four.
-- The reserve of three seasons and the share were chosen, not optimised. One fifth and one half are the only shares tried.
+- The reserve and the share were chosen, not optimised. Tried so far: shares of one fifth and one half, reserves of three and two seasons.

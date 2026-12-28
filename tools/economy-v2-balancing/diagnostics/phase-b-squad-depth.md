@@ -1,6 +1,6 @@
 # ECOV2 Phase B — tens prizes and squad depth
 
-Diagnostic evidence for Phase C: not certification, not parameter approval. Both changes have been part of the baseline since the owner decision of 27 Dec 2026. `prizes:'round'` with `squadDepth:false` restores the previous baseline. The right-hand column below is the current baseline.
+Diagnostic evidence for Phase C: not certification, not parameter approval. Both changes have been part of the baseline since the owner decision of 27 Dec 2026. `prizes:'round'` with `squadDepth:false` restores the previous baseline. The right-hand column below was the baseline until the cash reserve of two seasons, adopted on 28 Dec 2026: see [`phase-b-cash-surplus.md`](phase-b-cash-surplus.md#reserve-of-two-seasons).
 
 **Result: on all four seeds, balanced squads of 18 or more go from about 150 to about 234 of 256 clubs, and clubs under 18 players from 29 to 7. The price is slightly weaker squads at the bottom of D2 and a little more idle cash.**
 
@@ -71,6 +71,6 @@ The rule makes 12.8 sales per season under the obligation and 0.6 under the goal
 - One run per seed. The two changes were tested together, so their separate effects are not known.
 - About 22 clubs per season are still short or unbalanced, mostly in D2: nobody buys the players they offer, or wages are at the limit.
 - Average debt rises on three seeds of four, although fewer clubs are in debt.
-- Cash still accumulates, faster than before: it is higher on all four seeds.
+- Total cash is higher than before on all four seeds.
 - Mean suitability falls because squads hold more youngsters; the weakest D2 clubs lose some strength.
 - Results come from the neutral seeded match model, not the certified match adapter.
