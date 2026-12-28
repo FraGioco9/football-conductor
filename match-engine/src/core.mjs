@@ -12,6 +12,7 @@ import {createPrivatePhysicalActionExecutor}
  from './private-physical-action-executor.mjs';
 import {CANONICAL_BEHAVIOR_PROFILE,nativeKeeperSequenceInterrupted,nativeDefensiveInterventionAllowed,nativeKeeperCloseChallengeAllowed} from './native-fundamental-mask.mjs';
 import {INITIAL_PLAYERS} from './player-movement.mjs';
+import {lineUp} from './team-shape.mjs';
 import {createBasicMatchRefereeB05,nativeRefereeKeeperEvidence} from './basic-match-referee-b05.mjs';
 import {requireDiagnosticEndReceipt} from './period-clock-a3.mjs';
 import {resolveLabFixture,resolveLabShotStart,bindLabFixtureRequest,labFixtureExclusiveSourceAllowed,resolveLabResearchAdmissionScope,resolveLabAdmissionScope,resolveLabPlayerObjectives,resolveLabPhysicalActionPolicy,resolveLabExecutorContext,resolveLabKeeperConstructionContext,resolveLabObserverConstructionContext,resolveLabBodyGuardConstructionContext,resolveLabShoeConstructionContext,resolveLabRuntimeContext,resolveLabInitialContext,labTackleProfileInvalid,resolveLabGroundDeliveryAdmission,resolveLabIsolatedExerciseAdmission,resolveLabBodyAdmission,resolveLabCollectiveAdmission,resolveLabPeriodAdmission,resolveLabShotAdmission,resolveLabCarryStagingAdmission,labLatestDynamicsInvalid,labFullFieldCollectiveInvalid,resolveLabGroundSurfaceMode,resolveLabKeeperReceiptMode,resolveLabBlockWitnessMode,resolveLabExecutorDeliveryContext,resolveLabRuntimeDeliveryEvidenceContext,resolveLabKeeperSingleShotPhase,labCurledShotFlightEnabled,labPhysicalActionAdmissionInvalid} from './small-sided-lab-scenarios.mjs';
@@ -131,6 +132,7 @@ export function createEngine(RAPIER, input = {}, {
   diagnosticNativeHalfTicks = null,
   diagnosticNativeOpeningRequired = false,
   nativeOpeningTeam = 'home',
+  nativeTeamFormations = null,
   diagnosticPeriodAuthority = null,
   diagnosticNativeAerialEnabled = false,
   diagnosticKeeperSingleShot = false,
@@ -275,11 +277,16 @@ export function createEngine(RAPIER, input = {}, {
   }else scenario=normalizeScenario(input);
  // M13: only the same original 22-body/shoe queue, NO staged encounter
  // and NO football action authority. This is never enabled by default.
+ if(nativeTeamFormations!==null&&diagnosticSmallSidedSituation!=='full-field-native')
+  throw new TypeError('Team formations require the full field');
  const smallSided=resolveLabFixture(diagnosticSmallSidedSituation,
    diagnosticSmallSidedSide,INITIAL_PLAYERS,labFixtureRequest.options);
  // Locked carry exercises keep their experimental physical setup. Open
  // play uses the same ordinary ball and shoe physics for every fixture.
- const labInitialContext=resolveLabInitialContext(smallSided,{collective:diagnosticCollectiveActions});
+ const fixtureContext=resolveLabInitialContext(smallSided,{collective:diagnosticCollectiveActions});
+ // Whole teams open in their own formation.
+ const labInitialContext=nativeTeamFormations===null?fixtureContext:
+  Object.freeze({...fixtureContext,stagedPlayers:lineUp(fixtureContext.stagedPlayers,nativeTeamFormations)});
  const isolatedCarry=labInitialContext.isolatedCarry;
  // Current worlds allocate bodies for all physically present participants.
  // Original exercise admission still validates the raw historical options.
@@ -414,6 +421,8 @@ export function createEngine(RAPIER, input = {}, {
       ballBody:body,shoeBridge,ballRadiusM:BALL_RADIUS,latestLabDynamics:diagnosticLatestLabDynamics,allowedFundamentals:nativeFundamentals,aerialSequence,playerObjectives,
       physicalBodyGuardEnabled,canonicalBodyContacts,
       canonicalBehaviorProfile,
+      // #963: only the full pitch spreads players enough to need weighted passes.
+      weightedGroundPasses:canonicalBehaviorProfile===CANONICAL_BEHAVIOR_PROFILE&&labRuntimeContext.refereeEnabled,
       canonicalGroundLeadDecelerationMps2:canonicalBehaviorProfile===CANONICAL_BEHAVIOR_PROFILE?
        GRASS_ROLL_DECELERATION:null,
       ...resolveLabExecutorContext(smallSided,{

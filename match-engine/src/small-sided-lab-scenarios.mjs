@@ -1025,6 +1025,7 @@ export function hasInvalidSmallSidedMovementOptions(options,soloCarryPhases,bind
         (options.researchCollectiveApproaches===true?1:0)+
         (options.researchShoulderStart===true?1:0)+
         (options.researchInterceptionStart===true?1:0)+
+        (options.teamFormations===undefined?0:1)+
         (options.researchBlockStart===true?1:0)+
         (options.researchMovingGroundReceiver===true?1:0)+
         (options.researchTapInStart===true?1:0)+
