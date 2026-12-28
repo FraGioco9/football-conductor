@@ -118,8 +118,15 @@ async function checkPages(browser,origin){
   // The sponsor dropdown selects the brand; colours appear only while a sponsor is selected.
   const sponsor=page.locator('#kit-field-sponsor');
   assert.deepEqual(await sponsor.locator('option').evaluateAll(options=>options.map(option=>option.value)), ['none',...SPONSOR_CATALOG.map(brand=>brand.id)]);
-  assert.deepEqual(await sponsor.locator('option').allTextContents(), ['None','Football Conductor','Aubel','Aurivo','Bellune','Bramwell','Caiuna','Dijken','Eisenwerk','Krauft','Lumera','Maralto','Northmere','Solvera','Terravo','Valdora','Veldam','Veromar']);
+  assert.deepEqual(await sponsor.locator('option').allTextContents(), ['None','Football Conductor','Almavia','Aubel','Aurivo','Bellune','Bramwell','Caiuna','Dijken','Eisenwerk','Kernix','Krauft','Lumera','Lusora','Maralto','Northmere','Rochel','Solvera','Terravo','Traveno','Tucora','Valdora','Veerland','Veldam','Veromar','Westbriar']);
   assert.equal(await sponsor.inputValue(), 'football-conductor');
+  // Each new asset must decode on the site and retain transparent and painted pixels when tinted.
+  const art=await page.evaluate(async ids=>{
+   const {logoPixels}=await import('/assets/kit-images.mjs');
+   const {sponsorById}=await import('/assets/sponsor-catalog.mjs');
+   return Promise.all(ids.map(async id=>{const pixels=await logoPixels({src:sponsorById(id).src,colour:'#FFFFFF'});let painted=0,clear=0;for(let i=3;i<pixels.data.length;i+=4){painted+=pixels.data[i]>0;clear+=pixels.data[i]===0}return {id,width:pixels.width,height:pixels.height,painted,clear}}));
+  },['almavia','kernix','lusora','rochel','traveno','tucora','veerland','westbriar']);
+  for(const image of art) assert.ok(image.width>0&&image.height>0&&image.painted>30&&image.clear>0,JSON.stringify(image));
   const palette=page.locator('#kit-field-sponsorColor');
   const originalColour=await palette.locator('[aria-pressed="true"]').getAttribute('aria-label');
   const previous=await kit('portrait').getAttribute('data-ticket');

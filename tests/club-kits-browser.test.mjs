@@ -54,7 +54,7 @@ test('Club home page shows the current kits',{timeout:120000},async t=>{
   });
   await t.test('the saved sponsor and its colour appear on the club kit',async()=>{
    const sums=[];
-   for(const change of [{sponsorId:'none'},{sponsorId:'football-conductor',sponsorColor:'#FFFFFF'},{sponsorId:'football-conductor',sponsorColor:'#000000'},{sponsorId:'aurivo',sponsorColor:'#FFFFFF'}]){
+   for(const change of [{sponsorId:'none'},{sponsorId:'football-conductor',sponsorColor:'#FFFFFF'},{sponsorId:'football-conductor',sponsorColor:'#000000'},{sponsorId:'veerland',sponsorColor:'#FFFFFF'}]){
     const answer=reply({kits:{...kits,home:{...kits.home,...change}}});
     const {context,ready,pixels,errors}=await visit({answer});
     await ready(); sums.push((await pixels()).sum); assert.deepEqual(errors,[]); await context.close();
