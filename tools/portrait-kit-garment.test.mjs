@@ -573,10 +573,14 @@ test('new patterns render gradients, staggered stripes and reversed sleeves', ()
   assert.equal(inverse(-10, 0, 0), 0); assert.equal(inverse(10, 0, 0), 1);
   assert.equal(inverse(-10, 0, -1), 1); assert.equal(inverse(10, 0, 1), 0);
   const staggered = patterns.staggered(s, { stripes: 7, width: 50 }, soft);
-  assert.notEqual(staggered(0, -20, 0), staggered(32, -20, 0));
+  assert.notEqual(staggered(8, -20, 0), staggered(40, -20, 0));
   const unit = s.half * 2.24 / 7, tall = s.length / Math.round(s.length / unit);
-  assert.ok(Math.abs(staggered(4, -tall / 2, 0) - staggered(4 + unit / 4, tall / 2, 0)) < 0.01);
+  assert.ok(Math.abs(staggered(4, -tall / 2, 0) - staggered(4 + unit / 2, tall / 2, 0)) < 0.01);
   assert.equal(staggered(4, -tall / 2, 0), staggered(4, 3 * tall / 2, 0));
+  for (const width of [25, 50, 75]) {
+    const draw = patterns.staggered(s, { stripes: 7, width }, soft), shift = unit * width / 100;
+    for (const x of [0, 8, 16, 24]) assert.ok(Math.abs(draw(x, -tall / 2, 0) - draw(x + shift, tall / 2, 0)) < 0.01);
+  }
 });
 
 test('gradient remains continuous where sleeves meet the torso', () => {
