@@ -29,3 +29,10 @@ export const SPONSOR_CATALOG = Object.freeze([
   { id: 'westbriar', name: 'Westbriar', country: 'ENG', src: '/assets/brand/sponsor-westbriar.png' }
 ].map(item => Object.freeze(item)));
 export const sponsorById = id => SPONSOR_CATALOG.find(item => item.id === id) ?? null;
+
+// National sponsor PNGs use dark artwork; the white areas inside it are knockouts.
+// The Football Conductor SVG uses white artwork and already has transparent knockouts.
+export const sponsorLogo = (id, colour) => {
+  const sponsor = sponsorById(id);
+  return sponsor ? { src: sponsor.src, colour, darkInk: sponsor.src.endsWith('.png') } : null;
+};

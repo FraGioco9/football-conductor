@@ -11,7 +11,7 @@ export async function photoPixels(src) {
   return paint(img, w, h, [0, 0, w, h]).getImageData(0, 0, w, h);
 }
 // Logos lose their empty margin; competition patches are printed on their own light cloth.
-export async function logoPixels({ src, cloth, colour }) {
+export async function logoPixels({ src, cloth, colour, darkInk = false }) {
   const img = await picture(src), { naturalWidth: w, naturalHeight: h } = img, k = 512 / Math.max(w, h), W = Math.round(w * k), H = Math.round(h * k);
   const { data } = paint(img, W, H, [0, 0, w, h]).getImageData(0, 0, W, H);
   let x0 = W, y0 = H, x1 = 0, y1 = 0;
@@ -20,6 +20,13 @@ export async function logoPixels({ src, cloth, colour }) {
   const small = paint(img, sw, sh, [x0 / k, y0 / k, (x1 - x0) / k, (y1 - y0) / k]);
   if (cloth) { small.globalCompositeOperation = 'destination-over'; small.fillStyle = cloth; small.beginPath(); small.roundRect(1, 1, sw - 2, sh - 2, sw * 0.09); small.fill(); }
   const pixels = small.getImageData(0, 0, sw, sh);
-  if (colour) { const rgb = [1, 3, 5].map(at => parseInt(colour.slice(at, at + 2), 16)); for (let i = 0; i < pixels.data.length; i += 4) pixels.data.set(rgb, i); }
+  if (colour) {
+    const rgb = [1, 3, 5].map(at => parseInt(colour.slice(at, at + 2), 16));
+    for (let i = 0; i < pixels.data.length; i += 4) {
+      // Preserve holes drawn in white in monochrome PNG artwork when changing ink colour.
+      if (darkInk) pixels.data[i + 3] *= 1 - (0.2126 * pixels.data[i] + 0.7152 * pixels.data[i + 1] + 0.0722 * pixels.data[i + 2]) / 255;
+      pixels.data.set(rgb, i);
+    }
+  }
   return pixels;
 }

@@ -123,10 +123,24 @@ async function checkPages(browser,origin){
   // Each new asset must decode on the site and retain transparent and painted pixels when tinted.
   const art=await page.evaluate(async ids=>{
    const {logoPixels}=await import('/assets/kit-images.mjs');
-   const {sponsorById}=await import('/assets/sponsor-catalog.mjs');
-   return Promise.all(ids.map(async id=>{const pixels=await logoPixels({src:sponsorById(id).src,colour:'#FFFFFF'});let painted=0,clear=0;for(let i=3;i<pixels.data.length;i+=4){painted+=pixels.data[i]>0;clear+=pixels.data[i]===0}return {id,width:pixels.width,height:pixels.height,painted,clear}}));
+   const {sponsorLogo}=await import('/assets/sponsor-catalog.mjs');
+   return Promise.all(ids.map(async id=>{const pixels=await logoPixels(sponsorLogo(id,'#FFFFFF'));let painted=0,clear=0;for(let i=3;i<pixels.data.length;i+=4){painted+=pixels.data[i]>0;clear+=pixels.data[i]===0}return {id,width:pixels.width,height:pixels.height,painted,clear}}));
   },['almavia','kernix','lusora','rochel','traveno','tucora','veerland','westbriar']);
   for(const image of art) assert.ok(image.width>0&&image.height>0&&image.painted>30&&image.clear>0,JSON.stringify(image));
+  // The white sail shapes inside Veerland's A must stay transparent for every ink colour.
+  const sail=await page.evaluate(async()=>{
+   const {logoPixels}=await import('/assets/kit-images.mjs'),{sponsorLogo}=await import('/assets/sponsor-catalog.mjs');
+   const sample=(image,x,y)=>image.data[(Math.floor(image.height*y)*image.width+Math.floor(image.width*x))*4+3];
+   const before=await logoPixels({src:sponsorLogo('veerland','#FFFFFF').src,colour:'#FFFFFF'});
+   const result=[];
+   for(const colour of ['#FFFFFF','#000000','#A52332']){
+    const after=await logoPixels(sponsorLogo('veerland',colour));
+    result.push([sample(before,.3455,.743),sample(after,.3455,.743),sample(after,.3859,.7504)]);
+   }
+   return result;
+  });
+  for(const [oldAlpha,leftSail,rightSail] of sail) assert.ok(oldAlpha>200&&leftSail<30&&rightSail<30,JSON.stringify(sail));
+
   const palette=page.locator('#kit-field-sponsorColor');
   const originalColour=await palette.locator('[aria-pressed="true"]').getAttribute('aria-label');
   const previous=await kit('portrait').getAttribute('data-ticket');

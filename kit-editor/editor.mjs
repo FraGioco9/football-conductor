@@ -1,4 +1,4 @@
-import { sponsorById } from '/assets/sponsor-catalog.mjs';
+import { sponsorById, sponsorLogo } from '/assets/sponsor-catalog.mjs';
 /** Admin Kit Editor: choose a club, edit its kits on a real player photo and save them. */
 import { SPONSORS, PATTERNS, RANGES, SHORTS_PATTERNS, SIDE_STYLES, SLEEVES, createState, countLabel, hasCount, hasOpacity, hasSleevesChoice, hasWidth, isPlain, keeperColors, languages, neutrals, opacityOf, palette, patchChoices, sleevesStyle, toRender, translate } from './kit-model.mjs';
 import { engineLoop } from '/assets/kit-worker.mjs';
@@ -126,7 +126,7 @@ async function draw() {
   if (busy) { again = true; return; }
   busy = true;
   const renderTicket = ++ticket, targetPlayer = player;
-  const wanted = toRender(kit), crest = crestOf(club), art = { crest: crest && { src: crest }, patch: patchOf(patch), sponsor: sponsorById(kit.sponsor) && { src: sponsorById(kit.sponsor).src, colour: kit.sponsorColor } };
+  const wanted = toRender(kit), crest = crestOf(club), art = { crest: crest && { src: crest }, patch: patchOf(patch), sponsor: sponsorLogo(kit.sponsor, kit.sponsorColor) };
   for (const [name, logo] of Object.entries(art)) {
     if (!logo) continue;
     try { const { data, width, height } = artCache[logo.src + (logo.colour ?? '')] ??= await logoPixels(logo); wanted[name] = { data, width, height }; } catch { /* The shirt is still shown without it. */ }
