@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { patterns } from '../assets/kit-garment.mjs';
+import { SPONSOR_CATALOG, sponsorById } from '../assets/sponsor-catalog.mjs';
 import { PATTERNS, SHORTS_PATTERNS, SIDE_STYLES, SLEEVES, SLOTS, countLabel, createState, defaultKits, keeperColors, labelRows, languages, neutrals, palette, patchChoices, storedKits, toRender, translate, validateKits } from '../kit-editor/kit-model.mjs';
 import { kitArtwork } from '../kit-editor/shell.mjs';
 
@@ -215,4 +216,18 @@ test('sponsor and colour are independent per kit and older kits stay valid', () 
   state.change('home', 'sponsorColor', '#FFFFFF'); state.change('home', 'sponsor', 'unknown');
   assert.equal(validateKits(club, state.kits()), null);
   assert.deepEqual(palette(club, 'goalkeeper', 'sponsorColor'), palette(club, 'home'));
+});
+
+test('all national sponsors are selectable by any club and resolve to local artwork', () => {
+  assert.deepEqual(SPONSOR_CATALOG.filter(item => item.country).map(item => item.country).sort(), ['BR','DE','ENG','ES','FR','IT','NL','PT']);
+  const state = createState(club);
+  for (const brand of SPONSOR_CATALOG) {
+    assert.equal(sponsorById(brand.id), brand);
+    assert.ok(readFileSync(new URL('..' + brand.src, import.meta.url)).length > 0, brand.id);
+    state.change('home', 'sponsor', brand.id);
+    assert.equal(validateKits(club, state.kits()).home.sponsor, brand.id);
+    assert.equal(storedKits(club, state.kits()).home.sponsor, brand.id);
+    assert.equal(toRender(state.kit('home')).sponsorId, brand.id);
+  }
+  assert.equal(sponsorById('unknown'), null);
 });

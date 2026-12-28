@@ -1,3 +1,4 @@
+import { SPONSOR_CATALOG } from '../assets/sponsor-catalog.mjs';
 // Club kits: state, rules and labels shared by the admin Kit Editor and the Worker.
 export const languages = Object.freeze(['it', 'en', 'de', 'fr', 'es']);
 const rows = {
@@ -79,7 +80,7 @@ for (const [key, same] of Object.entries({ shortsPattern: 'pattern', shortsSecon
 export const labelRows = Object.freeze(rows);
 export const translate = (lang, key) => rows[key]?.[languages.indexOf(lang)] ?? key;
 
-export const SPONSORS = Object.freeze(['none', 'football-conductor']);
+export const SPONSORS = Object.freeze(['none', ...SPONSOR_CATALOG.map(sponsor => sponsor.id)]);
 export const SLOTS = Object.freeze(['home', 'away', 'third', 'goalkeeper']);
 const PLAYERS = SLOTS.filter(slot => slot !== 'goalkeeper');
 // What each pattern lets the user set. `count` and `width` are the values it starts from; `counts` names what is

@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {once} from 'node:events';
 import {defaultKits} from '../kit-editor/kit-model.mjs';
+import {SPONSOR_CATALOG} from '../assets/sponsor-catalog.mjs';
 import {createPreviewServer} from '../tools/dev-standings-preview.mjs';
 
 // A synthetic figure exercises garment rendering without keeping a player's photo in Git.
@@ -116,7 +117,7 @@ async function checkPages(browser,origin){
   assert.equal(await save.isEnabled(),true,'Starting kits can be saved as they are');
   // The sponsor dropdown selects the brand; colours appear only while a sponsor is selected.
   const sponsor=page.locator('#kit-field-sponsor');
-  assert.deepEqual(await sponsor.locator('option').evaluateAll(options=>options.map(option=>option.value)), ['none','football-conductor']);
+  assert.deepEqual(await sponsor.locator('option').evaluateAll(options=>options.map(option=>option.value)), ['none',...SPONSOR_CATALOG.map(brand=>brand.id)]);
   assert.equal(await sponsor.inputValue(), 'football-conductor');
   const palette=page.locator('#kit-field-sponsorColor');
   const originalColour=await palette.locator('[aria-pressed="true"]').getAttribute('aria-label');
@@ -130,6 +131,9 @@ async function checkPages(browser,origin){
   assert.equal(await page.locator('#kit-field-sponsorColor').count(),0);
   await page.locator('#kit-field-sponsor').selectOption('football-conductor', {force:true});
   assert.equal(await page.locator('#kit-field-sponsorColor').count(),1);
+  await page.locator('#kit-field-sponsor').selectOption('valdora', {force:true});
+  assert.match(await page.locator('#kit-field-sponsor option:checked').innerText(),/Valdora.*Ital/);
+  await page.locator('#kit-field-sponsor').selectOption('football-conductor', {force:true});
 
   if(await selected()!=='IT-1')await chooseKitOption(page,'club','IT-1');
   await page.waitForFunction(()=>document.querySelector('[data-kit="name"]').textContent==='Second Player');

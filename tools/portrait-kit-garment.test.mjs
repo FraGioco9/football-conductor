@@ -482,4 +482,6 @@ test('shirt sponsor remains on the torso below the crest across patterns',()=>{
   const options={pattern:'solid',primary:'#ffffff'}, base=renderKit(photo,options), crest={width:4,height:4,data:new Uint8ClampedArray(64).fill(255).map((v,i)=>i%4===1?0:v)};
   const sponsored=renderKit(photo,{...options,sponsor:art}), crested=renderKit(photo,{...options,crest});
   for(let i=0;i<w*h;i++) assert.ok(!(base[i*4+1]-sponsored[i*4+1]>30 && base[i*4+1]-crested[i*4+1]>30),'sponsor and crest overlap');
+  const tall={width:20,height:13,data:new Uint8ClampedArray(20*13*4).fill(255).map((v,i)=>i%4===1?0:v)}, tallPrint=renderKit(photo,{...options,sponsor:tall});
+  for(let i=0;i<w*h;i++) assert.ok(!(base[i*4+1]-tallPrint[i*4+1]>30 && base[i*4+1]-crested[i*4+1]>30),'tall sponsor overlaps crest');
 });

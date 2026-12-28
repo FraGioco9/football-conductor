@@ -1,3 +1,4 @@
+import { sponsorById } from './sponsor-catalog.mjs';
 /** Club home page: the current kits, worn by a real player photo and drawn by the shared kit renderer. */
 import { engineLoop } from './kit-worker.mjs';
 import { logoPixels, photoPixels } from './kit-images.mjs';
@@ -90,8 +91,9 @@ export function createClubKits({ clubKey, clubName, crest, signal }) {
       const sponsors = new Map();
       return { slots: SLOTS.filter(name => kits[name]), draw: async name => {
         const kit = kits[name];
-        if (kit.sponsorId === 'football-conductor' && !sponsors.has(kit.sponsorColor)) sponsors.set(kit.sponsorColor, optional(logo({ src: '/assets/brand/horizontal-mono-white.svg', colour: kit.sponsorColor })));
-        const sponsor = kit.sponsorId === 'football-conductor' ? await sponsors.get(kit.sponsorColor) : null;
+        const brand = sponsorById(kit.sponsorId), key = kit.sponsorId + ':' + kit.sponsorColor;
+        if (brand && !sponsors.has(key)) sponsors.set(key, optional(logo({ src: brand.src, colour: kit.sponsorColor })));
+        const sponsor = brand ? await sponsors.get(key) : null;
         return toImage(await engine.draw(id, { ...kit, crest: crestPixels, patch: patchPixels, sponsor }), signal);
       } };
     }
