@@ -1,3 +1,4 @@
+import {probeKitsLeave} from '../tools/kits-leave-probe.mjs';
 import {verifyCanonicalStateBrowser} from './canonical-state-browser.mjs';
 import {webkit,devices} from "playwright";
 import assert from "node:assert/strict";
@@ -11,6 +12,7 @@ timing.mark('browser-ready');
 const pages=["/calendar","/competitions/it-1/standings","/clubs","/guide"];
 const results=[];
 try{
+ await probeKitsLeave(browser,'webkit');
  await verifyCanonicalStateBrowser(browser,'webkit');
  timing.mark('canonical-state-complete');
  for(const area of Object.keys(areaRoutes)){
