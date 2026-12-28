@@ -99,6 +99,8 @@ test('the step off a ball by a line or in a corner stays on the pitch and off th
 
 test('a run-up without ground behind the ball is recognised by the lines only',()=>{
  assert.equal(hasRoomBesideBall({x:9.5,y:10},{x:10,y:10}),true);
+ // Away from the lines he always keeps his own run-up, even a very short one.
+ assert.equal(hasRoomBesideBall({x:9.9,y:10},{x:10,y:10}),true);
  assert.equal(hasRoomBesideBall({x:-52.6,y:34},{x:-52.13,y:33.61}),false);
  assert.equal(hasRoomBesideBall({x:-51.6,y:33.4},{x:-52.13,y:33.61}),true);
  // The way round behind this ball lies past the touchline: cut short, it would

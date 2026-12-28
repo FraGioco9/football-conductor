@@ -148,7 +148,8 @@ export function nativeLineBallBodyLimits(player,ball){
 const CUT_RUN_UP_M=0.2;
 export const hasRoomBesideBall=(target,ball)=>{
  const x=bounded(target.x,-51.99,51.99),y=bounded(target.y,-33.49,33.49);
- return Math.hypot(x-ball.x,y-ball.y)>=UNDER_BODY_M&&Math.hypot(x-target.x,y-target.y)<CUT_RUN_UP_M;
+ const outside=Math.hypot(x-target.x,y-target.y);
+ return outside===0||Math.hypot(x-ball.x,y-ball.y)>=UNDER_BODY_M&&outside<CUT_RUN_UP_M;
 };
 
 // Two opponents chest to chest with a loose ball between them cannot both
