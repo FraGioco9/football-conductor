@@ -105,7 +105,7 @@ test('the crest on the shorts leans with the leg',()=>{
 });
 test('every pattern can go on over both sleeves or leave them plain',()=>{
   // Skip the few pixels next to the shoulder seam, where sleeve and chest are blended on purpose.
-  const crossing=['chevron','sash'],oneTone=['gradient','inverseHalves','halves','quarters','central','yoke','cross','sides','twin','graded'];
+  const crossing=['chevron','sash'],oneTone=['gradient','halves','quarters','central','yoke','cross','sides','twin','graded'];
   const photo=segment(figure()),{ part,seam }=photo.surface,sleeve=i=>part[i]&&photo.shirt[i]>.99&&seam.every(at=>Math.abs(i%w-at(Math.floor(i/w)))>3);
   for(const pattern of Object.keys(patterns).filter(p=>p!=='solid')){
     const tones=sleeves=>{ const out=renderKit(photo,{ ...kit,primary:'#ffffff',secondary:'#000000',pattern,width:crossing.includes(pattern)?85:35,sleeves }),found={ '-1':new Set(),1:new Set() };for(let i=0;i<w*h;i++)if(sleeve(i))found[part[i]].add(out[i*4]>128);return found; };
@@ -565,13 +565,26 @@ test('every manufacturer mark prints in proportion to its canvas',()=>{
   assert.ok(Math.abs(area(24,24,0.6)/full-2)<0.2,'the shape does not change the printed width');
 });
 
-test('new patterns render gradients, geometry and reversed sleeves', () => {
-  const s = { half: 100, length: 200 }, soft = n => Math.max(0, Math.min(1, n / 2 + 0.5));
+test('new patterns render gradients, triangles and reversed sleeves', () => {
+  const s = { half: 100, length: 200, sleeves: [] }, soft = n => Math.max(0, Math.min(1, n / 2 + 0.5));
   const gradient = patterns.gradient(s, {}, soft);
   assert.ok(gradient(0, -180, 0) > gradient(0, -20, 0));
-  const inverse = patterns.inverseHalves(s, {}, soft);
+  const inverse = patterns.halves(s, { reverseSleeves: true }, soft);
   assert.equal(inverse(-10, 0, 0), 0); assert.equal(inverse(10, 0, 0), 1);
   assert.equal(inverse(-10, 0, -1), 1); assert.equal(inverse(10, 0, 1), 0);
-  const geometric = patterns.geometric(s, { stripes: 7 }, soft);
-  assert.notEqual(geometric(0, -30, 0), geometric(20, -30, 0));
+  const triangles = patterns.triangles(s, { stripes: 7 }, soft);
+  assert.notEqual(triangles(0, -30, 0), triangles(20, -30, 0));
+});
+
+test('gradient remains continuous where sleeves meet the torso', () => {
+  const photo = segment(figure()), s = photo.surface, gradient = patterns.gradient(s);
+  let samples = 0;
+  for (const seam of s.seam) for (let y = s.top + 30; y < s.pit - 8; y += 3) {
+    const x = Math.floor(seam(y)), a = y * w + x - 3, b = y * w + x + 3;
+    if (!photo.shirt[a] || !photo.shirt[b] || s.part[a] === s.part[b]) continue;
+    const left = gradient(s.U[a], s.V[a], s.part[a]), right = gradient(s.U[b], s.V[b], s.part[b]);
+    assert.ok(Math.abs(left - right) < 0.1, `seam ${x},${y}: ${left} / ${right}`);
+    samples++;
+  }
+  assert.ok(samples > 5);
 });

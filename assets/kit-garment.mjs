@@ -487,13 +487,18 @@ export const patterns = Object.freeze({
     const ends = stop(stripes / 2), cuffs = [-1, 1].map(part => stop(phase(row.cuff(part))));
     return (u, v, part) => soft(alternate(clamp(phase(row(v, part)), -ends, part ? cuffs[part < 0 ? 0 : 1] : ends), share) * unit);
   },
-  gradient: (s) => (u, v) => clamp(-v / s.length),
-  geometric: (s, { stripes }, soft) => {
-    const unit = s.half * 2.24 / stripes;
-    return (u, v) => { const x = u / unit, y = v / unit; return soft(alternate(x + Math.floor(y) * 0.5, 0.5) * unit * (Math.abs((y % 1 + 1) % 1 - 0.5) * 2)); };
+  gradient: (s) => { const row = rows(s); return (u, v, part) => clamp(-row(v, part) / s.length); },
+  // Alternating triangles form a continuous tessellation across the shirt.
+  triangles: (s, { stripes }, soft) => {
+    const unit = s.half * 2.24 / stripes, row = rows(s);
+    return (u, v, part) => {
+      const x = u / unit, y = row(v, part) / unit;
+      const column = Math.floor(x), line = Math.floor(y), dx = x - column, dy = y - line;
+      const distance = (column + line) % 2 === 0 ? dx + dy - 1 : dx - dy;
+      return soft(distance * unit * 0.707);
+    };
   },
-  inverseHalves: (s, kit, soft) => (u, v, part) => part ? (part < 0 ? 1 : 0) : soft(u),
-  halves: (s, kit, soft) => (u, v, part) => part ? (part > 0 ? 1 : 0) : soft(u),
+  halves: (s, { reverseSleeves }, soft) => (u, v, part) => part ? (part > 0 ? +!reverseSleeves : +!!reverseSleeves) : soft(u),
   quarters: (s, kit, soft) => (u, v, part) => {
     if (part) return part < 0 ? 1 : 0;
     const right = soft(u), low = soft(v + s.length * 0.47);

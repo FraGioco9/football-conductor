@@ -313,7 +313,21 @@ test('only approved patterns are accepted', () => {
     const kits = defaultKits(club); kits.home.pattern = name;
     assert.equal(validateKits(club, kits), null); assert.equal(storedKits(club, kits), null);
   }
-  for (const name of ['diamonds', 'diagonal', 'twin', 'gradient', 'geometric', 'inverseHalves']) assert.ok(PATTERNS.includes(name));
+  for (const name of ['diamonds', 'diagonal', 'twin', 'gradient', 'triangles']) assert.ok(PATTERNS.includes(name));
   const kits = defaultKits(club); kits.home.shortsPattern = 'checks';
   assert.equal(validateKits(club, kits), null); assert.equal(storedKits(club, kits), null);
+});
+
+
+test('halves can reverse sleeves without adding a separate pattern', async () => {
+  const { sleeveChoices } = await import('../kit-editor/kit-model.mjs');
+  const state = createState(club); state.change('home', 'pattern', 'halves');
+  assert.ok(sleeveChoices('halves').includes('reversed'));
+  assert.ok(!sleeveChoices('vertical').includes('reversed'));
+  state.change('home', 'sleevesStyle', 'reversed');
+  assert.equal(toRender(state.kit('home')).reverseSleeves, true);
+  assert.ok(validateKits(club, state.kits()));
+  state.change('home', 'pattern', 'vertical');
+  assert.equal(state.kit('home').sleevesStyle, null);
+  assert.ok(validateKits(club, state.kits()));
 });

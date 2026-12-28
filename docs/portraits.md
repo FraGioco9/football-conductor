@@ -96,4 +96,4 @@ New kits start with the Football Conductor commercial sponsor in white or charco
 
 ## Kit pattern choices
 
-The shirt selector offers classic patterns alongside a gradient, geometric shapes and halves with reversed sleeves. Shorts offer solid, vertical stripes and halves. Pattern opacity is controlled by the existing colour opacity settings.
+The shirt selector offers classic patterns alongside a gradient, a triangle pattern and halves with a reversed-sleeve option. Shorts offer solid, vertical stripes and halves. Pattern choices are sorted by their translated names with solid first. The gradient follows the shirt onto the sleeves. Pattern opacity is controlled by the existing colour opacity settings.

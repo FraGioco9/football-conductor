@@ -38,6 +38,7 @@ const rows = {
   sponsorColor: ['Colore sponsor e numero', 'Sponsor and number colour', 'Farbe für Sponsoren und Nummer', 'Couleur des sponsors et du numéro', 'Color de patrocinadores y número'],
   manufacturer: ['Sponsor tecnico', 'Kit manufacturer', 'Ausrüster', 'Équipementier', 'Fabricante'], noManufacturer: ['Nessuno', 'None', 'Keiner', 'Aucun', 'Ninguno'],
   crest: ['Stemma', 'Club crest', 'Vereinswappen', 'Écusson', 'Escudo'], noCrest: ['Stemma non disponibile', 'Crest not available', 'Wappen nicht verfügbar', 'Écusson indisponible', 'Escudo no disponible'],
+  reversed: ['Invertite', 'Reversed', 'Umgekehrt', 'Inversées', 'Invertidas'],
   sleevesStyle: ['Maniche', 'Sleeves', 'Ärmel', 'Manches', 'Mangas'], follow: ['Segui il motivo della maglia', 'Follow the shirt pattern', 'Muster des Trikots', 'Suivre le motif du maillot', 'Seguir el diseño de la camiseta'],
   sleeves: ['Colore maniche', 'Sleeve color', 'Ärmelfarbe', 'Couleur des manches', 'Color de las mangas'],
   shortsEdge: ['Bordo pantaloncini', 'Shorts hem', 'Hosensaum', 'Bord du short', 'Borde del pantalón'], shortsEdgeColor: ['Colore bordo pantaloncini', 'Shorts hem colour', 'Farbe des Hosensaums', 'Couleur du bord du short', 'Color del borde del pantalón'],
@@ -48,7 +49,7 @@ const rows = {
   wedge: ['Banda a cuneo', 'Wedge', 'Keil', 'Bande évasée', 'Banda en cuña'],
   sideColor: ['Colore bande', 'Stripe color', 'Streifenfarbe', 'Couleur des bandes', 'Color de las bandas'],
   solid: ['Tinta unita', 'Solid', 'Einfarbig', 'Uni', 'Liso'], vertical: ['Strisce verticali', 'Vertical stripes', 'Längsstreifen', 'Rayures verticales', 'Rayas verticales'],
-  gradient: ['Sfumatura', 'Gradient', 'Farbverlauf', 'Dégradé', 'Degradado'], geometric: ['Geometrico', 'Geometric', 'Geometrisch', 'Géométrique', 'Geométrico'], inverseHalves: ['Bicolore con maniche invertite', 'Halves with reversed sleeves', 'Hälften mit umgekehrten Ärmeln', 'Moitiés à manches inversées', 'Mitades con mangas invertidas'],
+  gradient: ['Sfumatura', 'Gradient', 'Farbverlauf', 'Dégradé', 'Degradado'], triangles: ['Triangoli', 'Triangles', 'Dreiecke', 'Triangles', 'Triángulos'],
   horizontal: ['Strisce orizzontali', 'Horizontal stripes', 'Querstreifen', 'Rayures horizontales', 'Rayas horizontales'], halves: ['Bicolore', 'Halves', 'Hälften', 'Moitiés', 'Mitades'],
   quarters: ['Quartieri', 'Quarters', 'Viertel', 'Quartiers', 'Cuartos'], sash: ['Banda diagonale', 'Sash', 'Schärpe', 'Écharpe', 'Banda diagonal'],
   central: ['Banda centrale', 'Central band', 'Mittelstreifen', 'Bande centrale', 'Banda central'], band: ['Fascia orizzontale', 'Chest band', 'Brustring', 'Bande horizontale', 'Franja horizontal'],
@@ -101,7 +102,7 @@ const PLAYERS = SLOTS.filter(slot => slot !== 'goalkeeper');
 // `share` is how much of the chest takes the second colour (at full width, where the width can be set), measured on the
 // photos; `arms` is the same for sleeves that follow the shirt but do not look like the chest.
 const RULES = Object.freeze({
-  solid: { share: 0 }, gradient: { sleeves: 'follow', share: 0.5 }, geometric: { count: 7, sleeves: 'follow', share: 0.5 }, inverseHalves: { sleeves: 'follow', share: 0.5 },
+  solid: { share: 0 }, gradient: { sleeves: 'follow', share: 0.5 }, triangles: { count: 7, sleeves: 'follow', share: 0.5 },
   vertical: { count: 5, width: 50, sleeves: 'follow', share: 1 }, horizontal: { count: 5, width: 50, sleeves: 'follow', share: 1 }, diagonal: { count: 5, width: 50, sleeves: 'follow', share: 1 },
   graded: { count: 9, share: 0.45 },
   checks: { count: 7, sleeves: 'follow', counts: 'columns', share: 0.5 }, diamonds: { count: 7, sleeves: 'follow', counts: 'columns', share: 0.5 },
@@ -118,7 +119,8 @@ const startSize = pattern => ({ stripes: RULES[pattern].count ?? 5, width: RULES
 export const neutrals = Object.freeze({ '#FFFFFF': 'white', '#C0C0C0': 'silver', '#808080': 'grey', '#333333': 'charcoal', '#000000': 'black' });
 // The usual colours of goalkeepers, who wear none of the club's on the shirt and shorts.
 export const keeperColors = Object.freeze({ '#E3F01E': 'fluoYellow', '#5FDC3A': 'fluoGreen', '#FF7A1A': 'keeperOrange', '#EC3F8C': 'keeperPink', '#4DB4EA': 'keeperSky', '#14B8A6': 'keeperTurquoise', '#6D3FA8': 'keeperPurple', '#0B8A4B': 'keeperGreen', '#D3262F': 'keeperRed' });
-export const SLEEVES = Object.freeze(['solid', 'follow']);
+export const SLEEVES = Object.freeze(['solid', 'follow', 'reversed']);
+export const sleeveChoices = pattern => pattern === 'halves' ? SLEEVES : SLEEVES.filter(style => style !== 'reversed');
 export const hasSleevesChoice = pattern => Boolean(RULES[pattern].sleeves);
 export const sleevesStyle = kit => !hasSleevesChoice(kit.pattern) ? 'solid' : kit.sleevesStyle ?? RULES[kit.pattern].sleeves;
 export const hasCount = pattern => Boolean(RULES[pattern].count);
@@ -187,7 +189,7 @@ const withDefaultManufacturer = (club, kits) => {
   }));
 };
 const validKit = (club, kit, slot) => sameKeys(kit, KIT_KEYS) && SPONSORS.includes(kit.sponsor) && palette(club, slot, 'sponsorColor').includes(kit.sponsorColor) && PATTERNS.includes(kit.pattern) && (!isPlain(slot) || Object.entries(plain(kit)).every(([k, v]) => kit[k] === v)) && SHORTS_PATTERNS.includes(kit.shortsPattern) && COLORS.every(k => palette(club, slot, k).includes(kit[k]))
-  && ['stripes', 'width', 'shortsStripes', 'shortsWidth', 'sideWidth'].every(k => step(kit[k], RANGES[k])) && SHEER.every(k => step(kit[opacityOf(k)], RANGES.opacity)) && (kit.sleevesStyle === null || SLEEVES.includes(kit.sleevesStyle))
+  && ['stripes', 'width', 'shortsStripes', 'shortsWidth', 'sideWidth'].every(k => step(kit[k], RANGES[k])) && SHEER.every(k => step(kit[opacityOf(k)], RANGES.opacity)) && (kit.sleevesStyle === null || sleeveChoices(kit.pattern).includes(kit.sleevesStyle))
   && (kit.manufacturer === null || Object.hasOwn(MANUFACTURERS, kit.manufacturer)) && SIDE_STYLES.includes(kit.sideStyle) && ['hem', 'shortsEdge', 'side'].every(k => typeof kit[k] === 'boolean');
 // Returns a clean copy with a fixed key order, or null when a field is outside the editor's rules.
 function cleanKits(club, kits) {
@@ -226,7 +228,7 @@ const over = (hex, opacity, below) => [1, 3, 5].map((at, c) => below[c] + (parse
 const look = kit => {
   const { share, arms, width } = RULES[kit.pattern], white = [255, 255, 255], second = share * (width ? kit.width / 100 : 1);
   const one = over(kit.primary, kit.primaryOpacity, white), two = over(kit.secondary, kit.secondaryOpacity, one);
-  const sleeves = sleevesStyle(kit) === 'follow' ? [[one, 1 - (arms ?? second)], [two, arms ?? second]] : [[over(kit.sleeves, kit.sleevesOpacity, white), 1]];
+  const sleeves = sleevesStyle(kit) !== 'solid' ? [[one, 1 - (arms ?? second)], [two, arms ?? second]] : [[over(kit.sleeves, kit.sleevesOpacity, white), 1]];
   return [[one, 0.8 * (1 - second)], [two, 0.8 * second], ...sleeves.map(([colour, part]) => [colour, part * 0.2])];
 };
 // CIELAB, where equal distances look about equally different to the eye.
@@ -289,7 +291,7 @@ export function createState(club, stored = null) {
         const alike = kit.sleeves === kit.primary && kit.sleevesOpacity === kit.primaryOpacity;
         if (key === 'primary' && kit.sleeves === kit.primary) kit.sleeves = value;
         if (key === 'primaryOpacity' && alike) kit.sleevesOpacity = value;
-        if (key === 'pattern') Object.assign(kit, startSize(value));
+        if (key === 'pattern') { Object.assign(kit, startSize(value)); if (kit.sleevesStyle === 'reversed' && value !== 'halves') kit.sleevesStyle = null; }
         if (key === 'shortsPattern') { const { stripes, width } = startSize(value); Object.assign(kit, { shortsStripes: stripes, shortsWidth: width }); }
         if (key === 'sideStyle') kit.sideWidth = SIDE_WIDTHS[value];
         kit[key] = value;
@@ -316,7 +318,7 @@ export const patchChoices = (club, competitions) => [...competitions.filter(c =>
 export const toRender = kit => ({
   manufacturer: kit.manufacturer, sponsorId: kit.sponsor, sponsorColor: kit.sponsorColor,
   pattern: kit.pattern, primary: kit.primary, secondary: kit.secondary, stripes: kit.stripes, width: kit.width,
-  sleeves: sleevesStyle(kit) === 'follow' ? 'pattern' : kit.sleeves, ...Object.fromEntries(['collar', 'cuffs', 'hem'].map(k => [k, kit.hem ? kit.edges : null])), shortsHem: kit.shortsEdge ? kit.shortsEdgeColor : null,
+  sleeves: sleevesStyle(kit) !== 'solid' ? 'pattern' : kit.sleeves, reverseSleeves: sleevesStyle(kit) === 'reversed', ...Object.fromEntries(['collar', 'cuffs', 'hem'].map(k => [k, kit.hem ? kit.edges : null])), shortsHem: kit.shortsEdge ? kit.shortsEdgeColor : null,
   shorts: kit.shortsColor,
   shortsPattern: kit.shortsPattern, shortsSecondary: kit.shortsSecondary, shortsStripes: kit.shortsStripes, shortsWidth: kit.shortsWidth, shortsSide: kit.side ? kit.sideColor : null,
   shortsSideStyle: kit.sideStyle, shortsSideWidth: kit.sideWidth,
