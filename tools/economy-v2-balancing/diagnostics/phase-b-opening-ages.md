@@ -1,6 +1,6 @@
 # ECOV2 Phase B — opening ages of the game
 
-Diagnostic evidence for Phase C: not certification, not parameter approval. By owner decision of 28 Dec 2026, the calibration starts from the opening ages the game plans for Season 0. The C1 `config.js` is unchanged.
+Diagnostic evidence for Phase C: not certification, not parameter approval. By owner decision of 28 Dec 2026, the calibration starts from the opening ages the game plans for Season 0. The C1 `config.js` is unchanged. The column "Game ages" below was the baseline until the cheap free agents rule, adopted on the same day: see [`phase-b-cheap-free-agents.md`](phase-b-cheap-free-agents.md).
 
 **Result: the wave in cash, wages and retirements was caused mainly by the opening ages. With the game's ages it is much smaller on all four seeds, and total cash stays between 8.5bn and 9.2bn from season 20 to 50. More D2 clubs are short of players, and more money moves on the market.**
 

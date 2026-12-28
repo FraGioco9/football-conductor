@@ -352,7 +352,7 @@ function departmentsAtRisk(roster,leaving){
 // A club in debt stays under the forced-sale rules, because its money pays the debt first.
 export const BALANCE=Object.freeze({GK:2,DF:6,MF:6,FW:4});
 const DEPTH_SALES=2;
-// freeDepth (rule under test, owner approval for the trial, 28 Dec 2026): a club with fewer than
+// freeDepth (baseline, owner decision, 28 Dec 2026): a club with fewer than
 // `rosterFloor` players and no debt may sign free agents on a season salary of LOW_WAGE or less
 // without first keeping the money for the youngsters it still misses, and chooses them before the
 // clubs that have those players already. The wages already due, the wage limits and the
@@ -1125,8 +1125,10 @@ function newPlayerFromCanonical(raw,club,numericId,tier){
 // with the shared calculator, forced sales for clubs in debt, the C1 contract rules,
 // replacement sales, contract exits, the roster floor of 18, prizes expected in the current
 // division, payable renewals, the eleven-player rule, the Academy department choice,
-// squad planning, spread reserves, prudent wages, funded signings, cash surplus and squad depth (see BALANCE).
-// Comparison arms: prizes:'round' with squadDepth:false (the baseline before those two, 27 Dec
+// squad planning, spread reserves, prudent wages, funded signings, cash surplus, squad depth (see BALANCE)
+// and cheap free agents (see LOW_WAGE).
+// Comparison arms: freeDepth:false (the baseline before that rule, 28 Dec 2026; turning squadDepth
+// or fieldEleven off turns it off too), prizes:'round' with squadDepth:false (the baseline before those two, 27 Dec
 // 2026; the baselines below need 'round' unless they set another curve, and squadDepth off),
 // cashSurplus:false (the baseline before that rule; also turns squadDepth off, 27 Dec 2026; every earlier
 // baseline below needs it off too), prizes:'B-overlap' (the baseline before the round prizes, 27 Dec 2026; also
@@ -1145,11 +1147,10 @@ function newPlayerFromCanonical(raw,club,numericId,tier){
 // fixedContracts:false with replacementSales:false (the baseline before the contract
 // rules; also turns contract exits and the ten later rules off), parachute:true (rule
 // under test, see parachutes), earlySales:true (rule under test, see transferMarket),
-// freeDepth:true (rule under test, see LOW_WAGE),
 // transfers:false (static market, which turns all of these off) and prizes:'C1-split'
 // (former C1-shaped split of the same pools; static market, because transfer prices are
 // not measured on it).
-export async function runForward(state0,seasons,{onSeason,allowUpgrades=true,prudentUpgrades=false,prizes='tens',transfers=prizes in SLOPES,forcedSales=transfers,replacementSales=forcedSales,fixedContracts=transfers,contractExits=forcedSales&&fixedContracts,rosterFloor=fixedContracts?18:0,currentPrizes=fixedContracts,parachute=false,payableRenewals=fixedContracts,fieldEleven=rosterFloor>0,academyRoles=payableRenewals,squadPlanning=academyRoles,spreadReserves=payableRenewals,earlySales=false,prudentWages=payableRenewals&&rosterFloor>0,fundedSignings=payableRenewals,relegationRisk=PER_RANK.has(prizes),cashSurplus=prudentWages&&fundedSignings,squadDepth=cashSurplus&&squadPlanning,freeDepth=false}={}){
+export async function runForward(state0,seasons,{onSeason,allowUpgrades=true,prudentUpgrades=false,prizes='tens',transfers=prizes in SLOPES,forcedSales=transfers,replacementSales=forcedSales,fixedContracts=transfers,contractExits=forcedSales&&fixedContracts,rosterFloor=fixedContracts?18:0,currentPrizes=fixedContracts,parachute=false,payableRenewals=fixedContracts,fieldEleven=rosterFloor>0,academyRoles=payableRenewals,squadPlanning=academyRoles,spreadReserves=payableRenewals,earlySales=false,prudentWages=payableRenewals&&rosterFloor>0,fundedSignings=payableRenewals,relegationRisk=PER_RANK.has(prizes),cashSurplus=prudentWages&&fundedSignings,squadDepth=cashSurplus&&squadPlanning,freeDepth=squadDepth&&fieldEleven}={}){
  if(freeDepth&&!(squadDepth&&fieldEleven))throw Error('the cheap free agents rule needs the squad depth rule');
  if(squadDepth&&!(cashSurplus&&squadPlanning))throw Error('the squad depth rule needs the baseline market rules');
  if(cashSurplus&&!(prudentWages&&fundedSignings))throw Error('the cash surplus rule needs prudent wages and funded signings');
