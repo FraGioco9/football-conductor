@@ -565,15 +565,17 @@ test('every manufacturer mark prints in proportion to its canvas',()=>{
   assert.ok(Math.abs(area(24,24,0.6)/full-2)<0.2,'the shape does not change the printed width');
 });
 
-test('new patterns render gradients, triangles and reversed sleeves', () => {
-  const s = { half: 100, length: 200, sleeves: [] }, soft = n => Math.max(0, Math.min(1, n / 2 + 0.5));
+test('new patterns render gradients, geometric checks and reversed sleeves', () => {
+  const s = { half: 100, length: 200, unit: 1, sleeves: [] }, soft = n => Math.max(0, Math.min(1, n / 2 + 0.5));
   const gradient = patterns.gradient(s, {}, soft);
   assert.ok(gradient(0, -180, 0) > gradient(0, -20, 0));
   const inverse = patterns.halves(s, { reverseSleeves: true }, soft);
   assert.equal(inverse(-10, 0, 0), 0); assert.equal(inverse(10, 0, 0), 1);
   assert.equal(inverse(-10, 0, -1), 1); assert.equal(inverse(10, 0, 1), 0);
-  const triangles = patterns.triangles(s, { stripes: 7 }, soft);
-  assert.notEqual(triangles(0, -30, 0), triangles(20, -30, 0));
+  const geometric = patterns.geometric(s, { stripes: 7 }, soft);
+  assert.notEqual(geometric(0, -20, 0), geometric(32, -20, 0));
+  const unit = s.half * 2.24 / 7, tall = s.length / Math.round(s.length / unit);
+  assert.ok(Math.abs(geometric(4, -tall / 2, 0) + geometric(4 + unit / 4, tall / 2, 0) - 1) < 0.01);
 });
 
 test('gradient remains continuous where sleeves meet the torso', () => {

@@ -29,7 +29,6 @@ let clubs = [], club, state, version = 0, storable = true, players = [], signed 
 let slot = 'home', openSection = 'shirt', patch = null, note = '', gateKey = 'checking', working = false, switching = false, opening = 0;
 const lang = () => languages.includes(document.documentElement.lang) ? document.documentElement.lang : 'en';
 const t = key => translate(lang(), key);
-const sortedPatterns = values => ['solid', ...values.filter(v => v !== 'solid').sort((a, b) => t(a).localeCompare(t(b), lang()))];
 const element = (tag, attrs = {}, text = '') => { const el = document.createElement(tag); for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v); el.textContent = text; return el; };
 const chevron = '<svg class="language-chevron" viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="m5 7 5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const playerName = () => player === null ? '' : players.find(p => p.id === player)?.name || t('player') + ' ' + player;
@@ -225,7 +224,7 @@ function buildFields() {
     if (type === 'select' || type === 'sleeves' || type === 'manufacturer') {
       const select = element('select', { id, 'aria-labelledby': labelId });
       if (type === 'manufacturer') fill(select, [null, ...Object.keys(MANUFACTURERS)], kit.manufacturer, v => v ? MANUFACTURERS[v].name : t('noManufacturer'));
-      else if (type === 'select') fill(select, { pattern: sortedPatterns(PATTERNS), shortsPattern: sortedPatterns(SHORTS_PATTERNS), sideStyle: SIDE_STYLES, sponsor: SPONSORS }[key], kit[key], value => { if (key !== 'sponsor') return t(value); if (value === 'none') return t('noSponsor'); return sponsorById(value).name; });
+      else if (type === 'select') fill(select, { pattern: PATTERNS, shortsPattern: SHORTS_PATTERNS, sideStyle: SIDE_STYLES, sponsor: SPONSORS }[key], kit[key], value => { if (key !== 'sponsor') return t(value); if (value === 'none') return t('noSponsor'); return sponsorById(value).name; });
       else fill(select, sleeveChoices(kit.pattern), sleevesStyle(kit), t);
       row.append(select); fieldDropdowns.push(mountSelect(select)); select.addEventListener('change', () => change(type === 'manufacturer' ? select.value || null : select.value));
     }
