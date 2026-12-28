@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { manufacturerLogo } from '../assets/kit-images.mjs';
 import { patterns } from '../assets/kit-garment.mjs';
 import { SPONSOR_CATALOG, sponsorById, sponsorLogo } from '../assets/sponsor-catalog.mjs';
-import { MANUFACTURERS, PATTERNS, SHORTS_PATTERNS, SIDE_STYLES, SLEEVES, SLOTS, countLabel, createState, defaultKits, keeperColors, labelRows, languages, neutrals, palette, patchChoices, storedKits, toRender, translate, validateKits } from '../kit-editor/kit-model.mjs';
+import { MANUFACTURERS, PATTERNS, SHORTS_PATTERNS, SIDE_STYLES, SLEEVES, SLOTS, countLabel, createState, defaultKits, defaultManufacturer, keeperColors, labelRows, languages, neutrals, palette, patchChoices, storedKits, toRender, translate, validateKits } from '../kit-editor/kit-model.mjs';
 import { kitArtwork } from '../kit-editor/shell.mjs';
 
 const club = { countryId: 'IT', clubId: 1, primaryName: 'Example', primaryColor: '#a52332', secondaryColor: '#d5aa46' };
@@ -280,4 +280,27 @@ test('manufacturer and commercial sponsor use the selected colour', () => {
     }
   }
   assert.equal(manufacturerLogo('arveno', 'red'), null);
+});
+
+
+test('each canonical club gets a stable manufacturer without overwriting saved choices',()=>{
+  const clubs=JSON.parse(readFileSync(new URL('../data/clubs.json',import.meta.url),'utf8')), counts=new Map();
+  for(const entry of clubs){
+    const selected=defaultManufacturer(entry), kits=defaultKits(entry), key=entry.countryId+'-'+entry.clubId;
+    assert.ok(Object.hasOwn(MANUFACTURERS,selected),key);
+    assert.equal(defaultManufacturer({...entry,clubKey:key}),selected,key);
+    assert.equal(kits.home.manufacturer,selected,key);
+    assert.equal(kits.away.manufacturer,selected,key);
+    assert.equal(kits.goalkeeper.manufacturer,selected,key);
+    counts.set(selected,(counts.get(selected)??0)+1);
+  }
+  assert.equal(clubs.length,320);assert.equal(counts.size,4);assert.ok([...counts.values()].every(n=>n>0));
+  const kits=defaultKits(club),legacy=Object.fromEntries(Object.entries(kits).map(([slot,kit])=>[slot,kit&&Object.fromEntries(Object.entries(kit).filter(([key])=>key!=='manufacturer'))]));
+  const before=JSON.stringify(legacy), restored=storedKits(club,legacy);
+  assert.equal(restored.home.manufacturer,defaultManufacturer(club));
+  assert.equal(JSON.stringify(legacy),before,'reading older kits never writes to the original');
+  const explicit=Object.fromEntries(Object.entries(kits).map(([slot,kit])=>[slot,kit&&{...kit,manufacturer:null}]));
+  assert.equal(storedKits(club,explicit).home.manufacturer,null,'an explicit choice is preserved');
+  const selected=Object.fromEntries(Object.entries(kits).map(([slot,kit])=>[slot,kit&&{...kit,manufacturer:'veltra'}]));
+  assert.equal(storedKits(club,selected).home.manufacturer,'veltra');
 });

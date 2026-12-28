@@ -33,8 +33,6 @@ const rows = {
   stripes: ['Numero strisce', 'Stripe count', 'Streifenanzahl', 'Nombre de bandes', 'Número de rayas'], opacity: ['Opacità (%)', 'Opacity (%)', 'Deckkraft (%)', 'Opacité (%)', 'Opacidad (%)'],
   width: ['Larghezza (%)', 'Width (%)', 'Breite (%)', 'Largeur (%)', 'Anchura (%)'],
   sponsors: ['Sponsor', 'Sponsors', 'Sponsoren', 'Sponsors', 'Patrocinadores'],
-  manufacturerScope: ['Vale per tutte le divise del club.', 'Applies to all club kits.', 'Gilt für alle Trikots des Vereins.', 'Valable pour toutes les tenues du club.', 'Se aplica a todas las equipaciones del club.'],
-  sponsorScope: ['Sponsor commerciale e colore valgono per la divisa selezionata.', 'The shirt sponsor and colour apply to the selected kit.', 'Trikotsponsor und Farbe gelten für das ausgewählte Trikot.', 'Le sponsor et la couleur concernent la tenue sélectionnée.', 'El patrocinador y el color se aplican a la equipación seleccionada.'],
   sponsor: ['Sponsor commerciale', 'Shirt sponsor', 'Trikotsponsor', 'Sponsor du maillot', 'Patrocinador de la camiseta'],
   noSponsor: ['Nessuno', 'None', 'Keiner', 'Aucun', 'Ninguno'],
   sponsorColor: ['Colore sponsor e numero', 'Sponsor and number colour', 'Farbe für Sponsoren und Nummer', 'Couleur des sponsors et du numéro', 'Color de patrocinadores y número'],
@@ -87,6 +85,14 @@ export const translate = (lang, key) => rows[key]?.[languages.indexOf(lang)] ?? 
 
 export const SPONSORS = Object.freeze(['none', ...SPONSOR_CATALOG.map(sponsor => sponsor.id)]);
 export const MANUFACTURERS = Object.freeze({ arveno: { name: 'Aurex', font: 'Open Sans Condensed Bold', fontFile: 'OpenSans-CondBold.ttf' }, veltra: { name: 'Veldor', font: 'Liberation Sans Bold', fontFile: 'LiberationSans-Bold.ttf' }, norvik: { name: 'Neravo', font: 'Neravo Display Bold', fontFile: 'NeravoDisplay-Bold.ttf' }, caldera: { name: 'Cortan', font: 'DejaVu Serif Condensed Bold', fontFile: 'DejaVuSerifCondensed-Bold.ttf' } });
+// The order is fixed: adding a manufacturer must not change existing starting assignments.
+const DEFAULT_MANUFACTURERS = Object.freeze(['arveno', 'veltra', 'norvik', 'caldera']);
+export function defaultManufacturer(club) {
+  const key = club.clubKey ?? (club.countryId != null && club.clubId != null ? club.countryId + '-' + club.clubId : club.primaryColor + '/' + club.secondaryColor);
+  let hash = 2166136261;
+  for (const ch of key) hash = Math.imul(hash ^ ch.charCodeAt(0), 16777619) >>> 0;
+  return DEFAULT_MANUFACTURERS[hash % DEFAULT_MANUFACTURERS.length];
+}
 export const SLOTS = Object.freeze(['home', 'away', 'third', 'goalkeeper']);
 const PLAYERS = SLOTS.filter(slot => slot !== 'goalkeeper');
 // What each pattern lets the user set. `count` and `width` are the values it starts from; `counts` names what is
@@ -165,16 +171,29 @@ const initial = (club, slot, kits = null) => {
   const best = Math.max(...options.map(distance)), clear = options.filter(kit => distance(kit) >= best * 0.85);
   return clear[(parseInt(p.slice(1), 16) + parseInt(s.slice(1), 16)) % clear.length];
 };
-export const defaultKits = club => ({ home: initial(club, 'home'), away: initial(club, 'away'), third: null, goalkeeper: initial(club, 'goalkeeper') });
+export const defaultKits = club => {
+  const manufacturer = defaultManufacturer(club);
+  return { home: { ...initial(club, 'home'), manufacturer }, away: { ...initial(club, 'away'), manufacturer }, third: null, goalkeeper: { ...initial(club, 'goalkeeper'), manufacturer } };
+};
 
 const sameKeys = (value, keys) => value !== null && typeof value === 'object' && !Array.isArray(value) && Object.keys(value).length === keys.length && keys.every(k => Object.hasOwn(value, k));
 const step = (value, [min, max, by]) => Number.isInteger(value) && value >= min && value <= max && (value - min) % by === 0;
+// Older versions have no manufacturer field; a deliberate null or an existing choice is retained.
+const withDefaultManufacturer = (club, kits) => {
+  if (!sameKeys(kits, SLOTS) || !kits.home || typeof kits.home !== 'object' || Array.isArray(kits.home)) return kits;
+  const choice = Object.hasOwn(kits.home, 'manufacturer') ? kits.home.manufacturer : defaultManufacturer(club);
+  return Object.fromEntries(SLOTS.map(slot => {
+    const kit = kits[slot];
+    return [slot, kit && typeof kit === 'object' && !Array.isArray(kit) && !Object.hasOwn(kit, 'manufacturer') ? { ...kit, manufacturer: choice } : kit];
+  }));
+};
 const validKit = (club, kit, slot) => sameKeys(kit, KIT_KEYS) && SPONSORS.includes(kit.sponsor) && palette(club, slot, 'sponsorColor').includes(kit.sponsorColor) && PATTERNS.includes(kit.pattern) && (!isPlain(slot) || Object.entries(plain(kit)).every(([k, v]) => kit[k] === v)) && SHORTS_PATTERNS.includes(kit.shortsPattern) && COLORS.every(k => palette(club, slot, k).includes(kit[k]))
   && ['stripes', 'width', 'shortsStripes', 'shortsWidth', 'sideWidth'].every(k => step(kit[k], RANGES[k])) && SHEER.every(k => step(kit[opacityOf(k)], RANGES.opacity)) && (kit.sleevesStyle === null || SLEEVES.includes(kit.sleevesStyle))
   && (kit.manufacturer === null || Object.hasOwn(MANUFACTURERS, kit.manufacturer)) && SIDE_STYLES.includes(kit.sideStyle) && ['hem', 'shortsEdge', 'side'].every(k => typeof kit[k] === 'boolean');
 // Returns a clean copy with a fixed key order, or null when a field is outside the editor's rules.
 function cleanKits(club, kits) {
   if (!sameKeys(kits, SLOTS)) return null;
+  kits = withDefaultManufacturer(club, kits);
   kits = Object.fromEntries(SLOTS.map(slot => [slot, complete(kits[slot])]));
   if (!SLOTS.every(slot => slot === 'third' && kits.third === null || validKit(club, kits[slot], slot))) return null;
   if (!SLOTS.every(slot => !kits[slot] || kits[slot].manufacturer === kits.home.manufacturer)) return null;
@@ -193,6 +212,7 @@ export function validateKits(club, kits) {
 // the players. They turn plain, and such a colour becomes the one a new goalkeeper kit has there. Anything else out
 // of the rules is still refused.
 export function storedKits(club, kits) {
+  kits = withDefaultManufacturer(club, kits);
   const kit = complete(kits?.goalkeeper), players = cleanKits(club, { ...kits, goalkeeper: { ...initial(club, 'goalkeeper'), manufacturer: kits?.home?.manufacturer ?? null } });
   if (!players || !sameKeys(kit, KIT_KEYS) || !PATTERNS.includes(kit.pattern) || !SHORTS_PATTERNS.includes(kit.shortsPattern)) return null;
   const start = initial(club, 'goalkeeper', players), before = [...palette(club), ...palette(club, 'goalkeeper')];
@@ -236,7 +256,7 @@ function confusable(keeper, player) {
 const TOO_CLOSE = 1 / 3, STEPS = 100;
 
 export function createState(club, stored = null) {
-  const kits = structuredClone(stored ?? defaultKits(club));
+  const kits = structuredClone(withDefaultManufacturer(club, stored ?? defaultKits(club)));
   for (const slot of SLOTS) kits[slot] = complete(kits[slot]);
   const text = () => JSON.stringify(cleanKits(club, kits)), now = () => JSON.stringify(kits);
   let clean = text(), past = [], future = [], moving = '';

@@ -262,16 +262,9 @@ function buildFields() {
       field(box, 'shortsEdge', 'boolean'); if (kit.shortsEdge) field(box, 'shortsEdgeColor', 'color');
     },
     sponsors(box) {
-      const addScope = (row, key) => {
-        const id = 'kit-' + key, note = element('p', { id, class: 'kit-hint kit-field-note' }, t(key));
-        row.append(note); row.querySelector('select')?.trigger?.setAttribute('aria-describedby', id);
-      };
-      addScope(field(box, 'manufacturer', 'manufacturer'), 'manufacturerScope');
-      addScope(field(box, 'sponsor', 'select'), 'sponsorScope');
-      if (kit.sponsor !== 'none' || kit.manufacturer) {
-        const colour = field(box, 'sponsorColor', 'color');
-        colour.querySelector('[role="group"]')?.setAttribute('aria-describedby', 'kit-sponsorScope');
-      }
+      field(box, 'manufacturer', 'manufacturer');
+      field(box, 'sponsor', 'select');
+      if (kit.sponsor !== 'none' || kit.manufacturer) field(box, 'sponsorColor', 'color');
     }
   };
   for (const [name, build] of Object.entries(sections)) {

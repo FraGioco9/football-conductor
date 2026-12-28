@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {once} from 'node:events';
-import {defaultKits} from '../kit-editor/kit-model.mjs';
+import {defaultKits,defaultManufacturer} from '../kit-editor/kit-model.mjs';
 import {SPONSOR_CATALOG} from '../assets/sponsor-catalog.mjs';
 import {createPreviewServer} from '../tools/dev-standings-preview.mjs';
 
@@ -115,17 +115,16 @@ async function checkPages(browser,origin){
   assert.equal(await page.locator('#me-nav-development').count(),1);
   assert.equal(await page.locator('#app-shell-nav [aria-current="page"], .fc-shell-link.is-active').count(),1,'Only Kit Editor is active');
   assert.equal(await save.isEnabled(),true,'Starting kits can be saved as they are');
-  // The four groups keep related settings together, with scope explained at each sponsor selector.
+  // The four groups keep related settings together without extra captions.
   assert.deepEqual(await page.locator('.kit-section').evaluateAll(nodes=>nodes.map(node=>node.dataset.section)),['shirt','trims','shorts','sponsors']);
   await page.locator('[data-section="sponsors"]>button').click();
   assert.equal(await page.locator('[data-section="shirt"]>button').getAttribute('aria-expanded'),'false');
   assert.equal(await page.locator('[data-section="sponsors"]>button').getAttribute('aria-expanded'),'true');
   const grouped=page.locator('[data-section="sponsors"]');
   assert.deepEqual(await grouped.locator('.kit-fields > .kit-field').evaluateAll(rows=>rows.map(row=>row.querySelector('select,[role="group"]')?.id)),['kit-field-manufacturer','kit-field-sponsor','kit-field-sponsorColor']);
-  assert.equal(await grouped.locator('#kit-manufacturerScope').textContent(),'Applies to all club kits.');
-  assert.equal(await grouped.locator('#kit-sponsorScope').textContent(),'The shirt sponsor and colour apply to the selected kit.');
-  for(const key of ['manufacturer','sponsor']) assert.equal(await grouped.locator('#kit-field-'+key+' + .admin-licenses-dropdown button').getAttribute('aria-describedby'),'kit-'+key+'Scope');
-  assert.equal(await grouped.locator('#kit-field-sponsorColor').getAttribute('aria-describedby'),'kit-sponsorScope');
+  assert.equal(await grouped.locator('.kit-field-note').count(),0);
+  const startingManufacturer=defaultManufacturer(clubs.find(c=>c.clubKey==='IT-1'));
+  assert.equal(await grouped.locator('#kit-field-manufacturer').inputValue(),startingManufacturer);
   // The sponsor dropdown selects the brand; colours appear only while a sponsor is selected.
   const sponsor=page.locator('#kit-field-sponsor');
   assert.deepEqual(await sponsor.locator('option').evaluateAll(options=>options.map(option=>option.value)), ['none',...SPONSOR_CATALOG.map(brand=>brand.id)]);
@@ -161,6 +160,8 @@ async function checkPages(browser,origin){
   assert.notEqual(await kit('portrait').evaluate(canvas=>canvas.toDataURL()),before,'The selected colour changes the rendered sponsor');
   await palette.locator('button').evaluateAll((buttons,label)=>buttons.find(button=>button.getAttribute('aria-label')===label).click(),originalColour);
   await sponsor.selectOption('none', {force:true});
+  assert.equal(await page.locator('#kit-field-sponsorColor').count(),1);
+  await page.locator('#kit-field-manufacturer').selectOption('',{force:true});
   assert.equal(await page.locator('#kit-field-sponsorColor').count(),0);
   await page.locator('#kit-field-sponsor').selectOption('football-conductor', {force:true});
   assert.equal(await page.locator('#kit-field-sponsorColor').count(),1);
@@ -201,6 +202,7 @@ async function checkPages(browser,origin){
   await page.locator('#kit-field-manufacturer').selectOption('',{force:true});
   assert.equal(await page.locator('#kit-field-sponsorColor').count(),0);
   await page.locator('#kit-field-sponsor').selectOption('football-conductor',{force:true});
+  await page.locator('#kit-field-manufacturer').selectOption(startingManufacturer,{force:true});
   await page.locator('[data-section="shirt"]>button').click();
 
   if(await selected()!=='IT-1')await chooseKitOption(page,'club','IT-1');
