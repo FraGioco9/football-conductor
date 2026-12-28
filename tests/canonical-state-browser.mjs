@@ -52,7 +52,7 @@ export async function verifyCanonicalStateBrowser(browser,engine){
  page.on('requestfinished',request=>evidence.request('finished',request));
  page.on('requestfailed',request=>evidence.request('failed',request,{failure:request.failure()}));
  page.on('framenavigated',frame=>{if(frame===page.mainFrame())evidence.navigation(frame.url())});
- let offline=false,admin=false,worldCalls=0,holdSeasonOne=null,heldStarted=null,holdNumber='1',populated=false,apiWorld=world;
+ let offline=false,admin=false,worldCalls=0,holdSeasonOne=null,heldStarted=null,holdNumber='1',populated=false,apiWorld=world,holdKits=null,kitsRequested=null;
  await page.route('**/api/**',async route=>{
   const url=new URL(route.request().url()),path=url.pathname;
   evidence.request('intercepted',route.request());
@@ -65,6 +65,11 @@ export async function verifyCanonicalStateBrowser(browser,engine){
    const status=offline?503:200;
    evidence.request('synthetic-coefficients',route.request(),{status});
    return json(route,status,offline?{error:{code:'coefficient_evidence_invalid'}}:{data:null});
+  }
+  if(kitsRequested&&path==='/api/clubs/IT-1/kits'){
+   // The page is left while this read is still open: the browser cancels it.
+   evidence.request('held',route.request());kitsRequested();await holdKits;
+   return route.abort().catch(()=>{});
   }
   if(path==='/api/world'){worldCalls++;return json(route,offline?503:200,offline?{}:{world:apiWorld})}
   if(path==='/api/admin/session'&&admin)return json(route,200,{actor:{id:'read-only-admin',email:'operator@example.invalid'},csrfToken:'a'.repeat(64)});
@@ -268,6 +273,15 @@ export async function verifyCanonicalStateBrowser(browser,engine){
    assert.deepEqual(await page.evaluate(()=>window.fcWorldState.get().current),{season:0,day:0},'protected '+path);checks++;
   }
   assert.equal(worldCalls,callsBefore,'Debug pages must not read public world');
+  // Leaving the club page while its kits are still loading is not a page error.
+  assert.deepEqual(errors,[],engine+' errors before leaving the club page');
+  let releaseKits;holdKits=new Promise(resolve=>{releaseKits=resolve});
+  const kitsStarted=new Promise(resolve=>{kitsRequested=resolve});
+  await page.goto(debugOrigin+'/clubs/it/1/overview',{waitUntil:'domcontentloaded'});
+  await bounded(kitsStarted,'club kits read');
+  await page.goto(debugOrigin+'/settings',{waitUntil:'networkidle'});
+  kitsRequested=null;releaseKits();
+  assert.deepEqual(errors,[],engine+' errors after leaving the club page during its kits read');checks++;
   evidence.setStage('debug-route-matrix-complete');timing.mark('debug-route-matrix-complete');
   await page.goto(debugOrigin+'/competitions/it-1/standings',{waitUntil:'networkidle'});
   await page.locator('.fc-dev-widget-button').click();
