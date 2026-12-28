@@ -264,6 +264,8 @@ test('manufacturer is shared, version compatible and validated', () => {
 test('approved manufacturer choices retain their artwork and fonts', () => {
   assert.equal(manufacturerLogo('veltra', '#ffffff').src, '/assets/kit-manufacturers/veldor.png');
   assert.equal(manufacturerLogo('caldera', '#ffffff').src, '/assets/kit-manufacturers/cortan.png');
+  assert.equal(manufacturerLogo('norvik', '#ffffff').scale, 0.9);
+  assert.equal(manufacturerLogo('caldera', '#ffffff').scale, 1);
   assert.equal(MANUFACTURERS.caldera.fontFile, 'DejaVuSerifCondensed-Bold.ttf');
   assert.equal(MANUFACTURERS.veltra.fontFile, 'LiberationSans-Bold.ttf');
 });

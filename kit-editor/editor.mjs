@@ -143,7 +143,7 @@ async function draw() {
   wanted.manufacturer = null;
   for (const [name, logo] of Object.entries(art)) {
     if (!logo) continue;
-    try { const key = [logo.src, logo.colour, logo.ink, logo.darkInk].join(':'); const { data, width, height } = artCache[key] ??= await logoPixels(logo); wanted[name] = { data, width, height }; } catch { /* The shirt is still shown without it. */ }
+    try { const key = [logo.src, logo.colour, logo.ink, logo.darkInk].join(':'); const { data, width, height } = artCache[key] ??= await logoPixels(logo); wanted[name] = { data, width, height, scale: logo.scale }; } catch { /* The shirt is still shown without it. */ }
   }
   if (kit.manufacturer) { try { wanted.number = await sampleNumber(kit.manufacturer, kit.sponsorColor); } catch { /* Keep the kit visible if the sample font is unavailable. */ } }
   post({ type: 'draw', id: targetPlayer, kit: wanted, ticket: renderTicket });

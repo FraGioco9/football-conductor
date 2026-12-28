@@ -41,7 +41,7 @@ export function manufacturerLogo(id, colour) {
   if (!Object.hasOwn(artwork, id) && !Object.hasOwn(shapes, id)) return null;
   if (typeof colour !== 'string' || !/^#[0-9a-f]{6}$/i.test(colour)) return null;
   const ink = colour;
-  if (Object.hasOwn(artwork, id)) return { src: '/assets/kit-manufacturers/' + artwork[id], ink };
+  if (Object.hasOwn(artwork, id)) return { src: '/assets/kit-manufacturers/' + artwork[id], ink, scale: id === 'norvik' ? 0.9 : 1 };
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 40" width="48" height="40" fill="${ink}">${shapes[id]}</svg>`;
   return { src: 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg) };
 }

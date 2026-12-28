@@ -857,7 +857,7 @@ export function renderKit(photo, kit) {
   }
   // Wide and tall crests cover the same area, as on real shirts.
   const crestSize = crest && s.half * 0.5 * Math.sqrt(crest.width / crest.height), legCrest = new Map();
-  const crestV = -s.length * 0.75, manufacturerSize = manufacturer && s.half * 0.35 * Math.sqrt(manufacturer.width / manufacturer.height);
+  const crestV = -s.length * 0.75, manufacturerSize = manufacturer && s.half * 0.35 * (manufacturer.scale ?? 1) * Math.sqrt(manufacturer.width / manufacturer.height);
   if (crest) badge(s, cloth, lay, 0, crest, s.half * 0.52, crestV, crestSize);
   if (manufacturer) badge(s, cloth, lay, 0, manufacturer, -s.half * 0.52, crestV, manufacturerSize);
   // Keep the sponsor high on the chest and leave room below even unusually tall crests.
