@@ -794,7 +794,7 @@ function alongLeg(s, cloth, part, u0, v0, size, tall, lean = s.lean) {
   const flat = upright(s, cloth, part, u0, v0, size, tall), u = u0 + size / 2, v = v0 + tall / 2, unit = Math.hypot(1, lean);
   return i => { const at = flat(i), x = at.u - u, y = at.v - v; return { u: u + (x - lean * y) / unit, v: v + (y + lean * x) / unit }; };
 }
-const alongOppositeLeg = (s, cloth, part, u0, v0, size, tall) => alongLeg(s, cloth, part, u0, v0, size, tall, s.oppositeLean);
+const alongOppositeLeg = (s, cloth, part, u0, v0, size, tall) => alongLeg(s, cloth, part, u0, v0, size, tall, s.oppositeLean * 1.7);
 // Prints an image (RGBA) on one part of the shirt, centred on (u, v), keeping only the curve and the folds.
 function badge(s, cloth, lay, part, art, u, v, size, wrap = upright) {
   const tall = size * art.height / art.width, u0 = u - size / 2, v0 = v - tall / 2, level = wrap(s, cloth, part, u0, v0, size, tall);
@@ -857,7 +857,7 @@ export function renderKit(photo, kit) {
   }
   // Wide and tall crests cover the same area, as on real shirts.
   const crestSize = crest && s.half * 0.5 * Math.sqrt(crest.width / crest.height), legCrest = new Map();
-  const crestV = -s.length * 0.75, manufacturerSize = manufacturer && s.half * 0.5 * Math.sqrt(manufacturer.width / manufacturer.height);
+  const crestV = -s.length * 0.75, manufacturerSize = manufacturer && s.half * 0.35 * Math.sqrt(manufacturer.width / manufacturer.height);
   if (crest) badge(s, cloth, lay, 0, crest, s.half * 0.52, crestV, crestSize);
   if (manufacturer) badge(s, cloth, lay, 0, manufacturer, -s.half * 0.52, crestV, manufacturerSize);
   // Keep the sponsor high on the chest and leave room below even unusually tall crests.

@@ -534,11 +534,11 @@ test('the number follows the opposite shorts leg as it flares outward',()=>{
     return -Math.tan(Math.atan2(2*sum((x,y)=>x*y),sum((x,y)=>y*y-x*x))/2);
   };
   for(const flare of [0,0.15]) for(const crest of [null,{width:12,height:12,data:new Uint8ClampedArray(576).fill(255)}]) {
-    const slope=lean(flare,crest);assert.ok(Math.abs(slope+flare)<0.04,`flare ${flare}: slope ${slope}`);
+    const slope=lean(flare,crest);assert.ok(Math.abs(slope+flare*1.7)<0.04,`flare ${flare}: slope ${slope}`);
   }
 });
 
-test('manufacturer mirrors the club crest at the same size',()=>{
+test('manufacturer mirrors the club crest at a smaller size',()=>{
   const photo=segment(figure()),kit={pattern:'solid',primary:'#ffffff'},base=renderKit(photo,kit);
   const art={width:12,height:12,data:new Uint8ClampedArray(12*12*4).fill(255).map((v,i)=>i%4===1?0:v)};
   const samples=['crest','manufacturer'].map(key=>{
@@ -550,5 +550,5 @@ test('manufacturer mirrors the club crest at the same size',()=>{
   });
   assert.ok(Math.abs(samples[0].x+samples[1].x-(w-1))<3,JSON.stringify(samples));
   assert.ok(Math.abs(samples[0].y-samples[1].y)<3,JSON.stringify(samples));
-  assert.ok(samples[0].area/samples[1].area>0.85&&samples[0].area/samples[1].area<1.18,JSON.stringify(samples));
+  assert.ok(samples[0].area/samples[1].area>1.7&&samples[0].area/samples[1].area<2.5,JSON.stringify(samples));
 });
