@@ -925,7 +925,7 @@ export function createNativeThrowInHands(R,world,ballCollider,ballBody,placement
   carrier.setNextKinematicTranslation({x:now.x+dx*scale,y:now.y+dy*scale,z:now.z+dz*scale});
   prepared={tick,near};
  }
- function observe(tick,foot,otherContacts){
+ function observe(tick,foot,otherContacts,planImpulse=null){
   if(prepared?.tick!==tick)throw new TypeError('Native throw-in requires current solver step');
   const contact=hands.map(hand=>{let hit=false;world.contactPair(ballCollider,hand,m=>{
    if(m.numContacts()>0&&m.numSolverContacts()>0)hit=true;
@@ -946,7 +946,7 @@ export function createNativeThrowInHands(R,world,ballCollider,ballBody,placement
    if(confirmedTicks>=6&&tick-gripTick>=30&&p.z>=1.65&&p.z<=2.2&&Math.abs(p.y-at.y)<=0.35&&exclusive){
     const before=freeze({...v}),origin=freeze({...p});
     world.removeImpulseJoint(joint,true);joint=null;disable();done=true;
-    const impulseNs=freeze({x:0,y:-side*1.8,z:0.55});
+    const impulseNs=planImpulse?.({origin,velocity:before,massKg:ballBody.mass()})??freeze({x:0,y:-side*1.8,z:0.55});
     ballBody.applyImpulse(impulseNs,true);
     take=freeze({tick,type:'throw-in',team:actor.team,actorId:actor.id,sourceEventTick:placement.sourceEventTick,
      impulseNs,origin,before,after:freeze({...ballBody.linvel()}),singleOriginalRapierBall:true,sameOriginalRapierWorld:true,

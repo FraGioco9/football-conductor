@@ -205,7 +205,8 @@ export function createNativeFullFieldSession(RAPIER,{side='home',variantIndex=0,
    const {physics,frame}=runtime.step(prior,{
     reconcileBody:true,context:{realBallVelocity:prior.ball.velocity,collectiveControl:control,
      attackPolarity:engine.nativeAttackPolaritySnapshot(),carryMovementIntent,
-     priorGroundLeadDelivery:engine.groundLeadDeliverySnapshot()}
+     priorGroundLeadDelivery:engine.groundLeadDeliverySnapshot(),
+     restartTakerId:engine.nativeRestartTakerSnapshot()}
    });
    if(physics.tick!==latest.tick+1||frame.tick!==physics.tick)throw new Error('Native match requires consecutive physical 60Hz ticks');
    playedTicks++;
