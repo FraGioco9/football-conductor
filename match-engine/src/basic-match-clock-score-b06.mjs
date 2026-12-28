@@ -9,11 +9,13 @@ import {FOOT_SOLVER_EVIDENCE_VERSION} from './player-foot-contact-solver.mjs';
 import {validateAttackPolarity,teamAttackingEnd,oppositeTeam} from './match-directions.mjs';
 import {FOOT_CONTACT_VERSION} from './player-foot-contact.mjs';
 import {UNIFORM_AUTONOMOUS_ACTION_VERSION} from './player-ball-uniform-autonomous-action.mjs';
-import {B05_REFEREE_VERSION,detectFirstFullyOutBallB05}
+import {B05_REFEREE_VERSION,detectFirstFullyOutBallB05,verifiedSharedContactTeam}
  from './basic-match-referee-b05.mjs';
 export const B06_TIMELINE_VERSION='me-628-b06-native-match-timeline-v1';
 export const B06_HALF_TICKS=45*60*60;
 export const B06_FULL_TICKS=90*60*60;
+// Two minutes: far beyond any real restart, so a taker who never kicks fails loudly.
+export const B06_MAX_RESTART_WAIT_TICKS=2*60*60;
 const freeze=Object.freeze;
 const validTeam=x=>x==='home'||x==='away';
 const positiveInteger=n=>Number.isSafeInteger(n)&&n>=0;
@@ -48,6 +50,9 @@ export function createBasicMatchTimelineB06({b06bRealHalftimePause=false,nativeH
   throw new TypeError('B06 native period ledger requires bounded real physical half');
  if(typeof b06bRealHalftimePause!=='boolean')
   throw new TypeError('B06b half-time pause is exclusively boolean');
+ // Dead-ball waiting is real physical time but never played time, so it must
+ // not use up the physical allowance of a complete native match.
+ let deadBallTicks=0,restartWaitTicks=0;
  let tick=-1,lastBall=null,lastEvent=null,lastRestart=null,
   lastSetPiece=null,lastGoalKickoff=null,lastNativeShot=null,
   nativeOpeningPlacement=null,nativeOpeningTake=null,nativeHalfPlacement=null,nativeHalfTake=null,nativeFullTime=null,
@@ -99,7 +104,7 @@ export function createBasicMatchTimelineB06({b06bRealHalftimePause=false,nativeH
   if(nativeFullTime||diagnosticPeriodAuthority&&(diagnosticPeriodAuthority().blocked||diagnosticFirstEnd&&!nativeHalfPlacement))throw new TypeError('B06 native period ledger is terminal');
   const n=physics?.tick,b=physics?.ball?.position;
   if(!positiveInteger(n)||n!==tick+1||
-    n>(diagnosticPeriodAuthority?diagnosticPeriodAuthority().physicalBudgetTicks:(b06bRealHalftimePause?B06_FULL_TICKS+7200:B06_FULL_TICKS))||
+    n-deadBallTicks>(diagnosticPeriodAuthority?diagnosticPeriodAuthority().physicalBudgetTicks:(b06bRealHalftimePause?B06_FULL_TICKS+7200:B06_FULL_TICKS))||
     physics?.version!==ENGINE_VERSION||!ballXYZ(b)||
     refereeEvidence?.version!==B05_REFEREE_VERSION||
     refereeEvidence.tick!==n||
@@ -112,6 +117,8 @@ export function createBasicMatchTimelineB06({b06bRealHalftimePause=false,nativeH
     !positiveInteger(refereeEvidence.provisionalGoals?.home)||
     !positiveInteger(refereeEvidence.provisionalGoals?.away))
    throw new TypeError('B06 requires the next exact original Rapier/B05 referee tick');
+  const waiting=!diagnosticPeriodAuthority&&nativeRestartAwaitingTake();
+  if(waiting&&restartWaitTicks>=B06_MAX_RESTART_WAIT_TICKS)throw new TypeError('B06 native restart was never taken');
   if(nativeOpeningRequired&&n>0&&!nativeOpeningPlacement)
    throw new TypeError('B06 native opening placement required before physical preparation');
   const latest=refereeEvidence.lastEvent;
@@ -136,7 +143,7 @@ export function createBasicMatchTimelineB06({b06bRealHalftimePause=false,nativeH
     throw new TypeError('B06 must independently re-observe true fully crossed original Rapier ball');
    const goal=latest.kind==='goal';
    const scorer=goal?teamAttackingEnd(crossing.side,attackPolarity):null;
-   const lastTeam=latest.lastVerifiedTouch?.team??null;
+   const lastTeam=latest.lastVerifiedTouch?.team??verifiedSharedContactTeam(latest.sharedContact,n);
    const attacking= crossing.axis==='x'?teamAttackingEnd(crossing.side,attackPolarity):null;
    const expectedKind=goal?'kickoff':crossing.edge==='touchline'?
     lastTeam===null?'unresolved-throw-in':'throw-in':
@@ -184,6 +191,7 @@ export function createBasicMatchTimelineB06({b06bRealHalftimePause=false,nativeH
   if(score.home!==refereeEvidence.provisionalGoals.home||
      score.away!==refereeEvidence.provisionalGoals.away)
    throw new TypeError('B06 score must match independently verified original B05 goals');
+  restartWaitTicks=waiting?restartWaitTicks+1:0;if(waiting)deadBallTicks++;
   tick=n;lastBall=freeze({...b});
   return snapshot();
  }

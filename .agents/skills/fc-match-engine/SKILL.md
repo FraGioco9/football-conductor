@@ -8,7 +8,7 @@ description: Develop, test, and validate the 3D Rapier physics Match Engine, 60 
 ## When to use
 - Modifying or debugging physical simulation modules, shoe-to-ball contact, movement, actions, or LAB scenarios in `match-engine/`.
 - Validating determinism, seeds, trajectories, events, or performance benchmarks for the 60 Hz Rapier engine.
-- Preparing or testing incremental Match Engine roadmap steps (such as `#1023` opposed mechanics, `#962` rules, `#963` tactics).
+- Preparing or testing incremental Match Engine roadmap steps (such as `#962` rules, `#963` tactics).
 
 ## When NOT to use
 - Editing calendar days, domestic/cup structures, standings, promotions/relegations, or official D1 sporting history → use `fc-sporting-world`.
@@ -17,7 +17,7 @@ description: Develop, test, and validate the 3D Rapier physics Match Engine, 60 
 ## Authoritative sources
 - Match Engine overview, module map, and commands: `match-engine/README.md`
 - Single living design, decision log & roadmap: GitHub issue `#452` (`MATCH-ENGINE-01`, consolidates former `#1022`)
-- Active step issues: `#1023` (1v1–11v11 opposed mechanics), `#962` (rules), `#963` (intelligence & tactics)
+- Active step issues: `#962` (11v11 check and rules), `#963` (intelligence & tactics); `#1023` (1v1–3v3 opposed mechanics) is complete
 - Core modules: `match-engine/src/core.mjs`, `match-engine/src/canonical-runtime.mjs`, `match-engine/src/canonical-tick.mjs`, `match-engine/src/canonical-scenario.mjs`, `match-engine/src/player-movement.mjs`, `match-engine/src/private-physical-action-executor.mjs`
 
 ## Procedure

@@ -108,6 +108,31 @@ export function bodyScreensBall(holder,opponent,ball){
  return along>=0.12&&along<gap&&Math.abs(ax*dy-ay*dx)/gap<=0.35;
 }
 
+// Closer than this the ball is under the body, out of reach of either boot; a
+// step to the side, across the line to the opponent, puts it back in front.
+const UNDER_BODY_M=0.20,BOOT_CLEARANCE_M=0.36;
+export function nativeStepOffBallTarget(player,opponent,ball){
+ const px=player.x-ball.x,py=player.y-ball.y,ballGap=Math.hypot(px,py);
+ const ox=opponent.x-ball.x,oy=opponent.y-ball.y,pressureGap=Math.hypot(ox,oy);
+ if(pressureGap<0.15)return null;
+ const steppingOff=px*(player.vx??0)+py*(player.vy??0)>0;
+ if(!(ballGap<UNDER_BODY_M||ballGap<BOOT_CLEARANCE_M&&steppingOff))return null;
+ const away={x:-ox/pressureGap,y:-oy/pressureGap};
+ const side=-px*away.y+py*away.x>=0?1:-1;
+ return freeze({x:ball.x-away.y*side*0.5,y:ball.y+away.x*side*0.5});
+}
+
+// A ball resting on a line is in play but further out than a body normally goes.
+// The player going to it may stand on the line, just near enough to use a boot.
+// Beside a goal post there is no room for a body, so the usual limit stays.
+const LINE_BALL_STANCE_M=0.25;
+export function nativeLineBallBodyLimits(player,ball){
+ const byPost=Math.abs(Math.abs(player.y)-3.66)<0.44;
+ const maxX=byPost?51.99:bounded(Math.abs(ball.x)-LINE_BALL_STANCE_M,51.99,52.5);
+ const maxY=bounded(Math.abs(ball.y)-LINE_BALL_STANCE_M,33.49,34);
+ return maxX>51.99||maxY>33.49?freeze({maxX,maxY}):null;
+}
+
 // Two opponents chest to chest with a loose ball between them cannot both
 // reach it. The one farther from the ball eases back to a containing stance,
 // leaving room for a real touch by the nearer one. Movement only. A ball in
@@ -158,8 +183,11 @@ export function planNativeFootballMovement(players,ball,velocity,control=null,go
     ![ball?.x,ball?.y,velocity?.x,velocity?.y].every(Number.isFinite)||!Array.isArray(goalkeepers)||
     !goalkeepers.every(p=>['home','away'].includes(p.team)&&[p.x,p.y].every(Number.isFinite)))
   throw new TypeError('Live physical outfield participants required');
- const bx=bounded(ball.x+velocity.x*0.18,-51.75,51.75);
- const by=bounded(ball.y+velocity.y*0.18,-33.25,33.25);
+ // A ball straddling a line is still in play. Aiming short of it would turn a
+ // player who is already there back infield, with the ball out of his reach.
+ const edgeX=contestRestingBall?52.61:51.75,edgeY=contestRestingBall?34.11:33.25;
+ const bx=bounded(ball.x+velocity.x*0.18,-edgeX,edgeX);
+ const by=bounded(ball.y+velocity.y*0.18,-edgeY,edgeY);
  const target=(x,y)=>freeze({x:bounded(x,-51.99,51.99),y:bounded(y,-33.49,33.49)});
  const gap=p=>Math.hypot(p.x-bx,p.y-by);
  const result={};
@@ -170,13 +198,19 @@ export function planNativeFootballMovement(players,ball,velocity,control=null,go
   const owner=control?.kind==='controlled'?players.find(p=>p.id===control.playerId):null;
   const runner=own.find(p=>p.id===owner?.id)??own[0],dir=attackDirection(team,attackPolarity);
   const rivalNear=owner?owner.team!==team:!!rival&&gap(rival)<=1.15&&gap(rival)+0.15<gap(runner);
-  const yieldTarget=owner?null:nativeLooseBallYieldTarget(runner,rival,ball);
+  // A free ball that has stopped under the runner's body is stepped off first.
+  const restingBall=!owner&&contestRestingBall&&isRestingGroundBall(ball,velocity);
+  const bodyLimits=restingBall?nativeLineBallBodyLimits(runner,ball):null;
+  const reach=(x,y)=>bodyLimits?freeze({x:bounded(x,-bodyLimits.maxX,bodyLimits.maxX),y:bounded(y,-bodyLimits.maxY,bodyLimits.maxY)}):target(x,y);
+  const stepOff=restingBall?
+   nativeStepOffBallTarget(runner,rival??{x:ball.x-dir,y:ball.y},ball):null;
+  const yieldTarget=owner?null:stepOff??nativeLooseBallYieldTarget(runner,rival,ball);
   const dx=bx-runner.x,dy=by-runner.y,d=Math.hypot(dx,dy);
   const tx=d>0.05?dx/d:dir,ty=d>0.05?dy/d:0;
   const opposition=[...players,...goalkeepers].filter(q=>q.team!==team);
   const defending=owner&&owner.team!==team;
   result[runner.id]=defending?planNativeDefense({player:runner,ball,velocity,opponents:opposition,owner,attackPolarity,contestRestingBall}):freeze({kind:owner?.id===runner.id?'carry-ball':rivalNear?'press-ball':'approach-ball',
-   target:yieldTarget?target(yieldTarget.x,yieldTarget.y):target(bx+0.25*tx,by+0.25*ty),decisionOnly:true,officialPossession:false});
+   target:yieldTarget?reach(yieldTarget.x,yieldTarget.y):reach(bx+0.25*tx,by+0.25*ty),...(bodyLimits?{bodyLimits}:{}),decisionOnly:true,officialPossession:false});
   const reserved=[result[runner.id].target],coveredReceivers=[];
   const others=own.filter(p=>p.id!==runner.id),opposing=players.filter(p=>p.team!==team);
   // In a group of three or more the players off the ball share out the roles.
