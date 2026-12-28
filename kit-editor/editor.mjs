@@ -237,15 +237,12 @@ function buildFields() {
   };
   const sections = {
     shirt(box) {
-      field(box, 'manufacturer', 'manufacturer');
       if (!isPlain(slot)) field(box, 'pattern', 'select');
       const colour = field(box, 'primary', 'color');
       if (isPlain(slot)) colour.append(element('p', { class: 'kit-hint' }, t('keeperHint')));
       if (kit.pattern !== 'solid') field(box, 'secondary', 'color');
       if (hasCount(kit.pattern)) field(box, 'stripes', 'range');
       if (hasWidth(kit.pattern)) field(box, 'width', 'range');
-      field(box, 'sponsor', 'select');
-      if (kit.sponsor !== 'none' || kit.manufacturer) field(box, 'sponsorColor', 'color');
       // The crest is always on the shirt; only a club that has no crest yet gets a note.
       if (!crestOf(club)) { const row = element('div', { class: 'kit-field' }); row.append(element('span', {}, t('crest')), element('p', { class: 'kit-hint' }, t('noCrest'))); box.append(row); }
     },
@@ -256,13 +253,25 @@ function buildFields() {
       field(box, 'hem', 'boolean'); if (kit.hem) field(box, 'edges', 'color');
     },
     shorts(box) {
-      field(box, 'shortsEdge', 'boolean'); if (kit.shortsEdge) field(box, 'shortsEdgeColor', 'color');
       if (!isPlain(slot)) { field(box, 'shortsPattern', 'select'); field(box, 'shortsColor', 'color'); }
       if (kit.shortsPattern !== 'solid') field(box, 'shortsSecondary', 'color');
       if (hasCount(kit.shortsPattern)) field(box, 'shortsStripes', 'range');
       if (hasWidth(kit.shortsPattern)) field(box, 'shortsWidth', 'range');
       field(box, 'side', 'boolean');
       if (kit.side) { field(box, 'sideStyle', 'select'); field(box, 'sideColor', 'color'); field(box, 'sideWidth', 'range'); }
+      field(box, 'shortsEdge', 'boolean'); if (kit.shortsEdge) field(box, 'shortsEdgeColor', 'color');
+    },
+    sponsors(box) {
+      const addScope = (row, key) => {
+        const id = 'kit-' + key, note = element('p', { id, class: 'kit-hint kit-field-note' }, t(key));
+        row.append(note); row.querySelector('select')?.trigger?.setAttribute('aria-describedby', id);
+      };
+      addScope(field(box, 'manufacturer', 'manufacturer'), 'manufacturerScope');
+      addScope(field(box, 'sponsor', 'select'), 'sponsorScope');
+      if (kit.sponsor !== 'none' || kit.manufacturer) {
+        const colour = field(box, 'sponsorColor', 'color');
+        colour.querySelector('[role="group"]')?.setAttribute('aria-describedby', 'kit-sponsorScope');
+      }
     }
   };
   for (const [name, build] of Object.entries(sections)) {

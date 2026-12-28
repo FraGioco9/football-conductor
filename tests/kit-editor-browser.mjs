@@ -115,6 +115,17 @@ async function checkPages(browser,origin){
   assert.equal(await page.locator('#me-nav-development').count(),1);
   assert.equal(await page.locator('#app-shell-nav [aria-current="page"], .fc-shell-link.is-active').count(),1,'Only Kit Editor is active');
   assert.equal(await save.isEnabled(),true,'Starting kits can be saved as they are');
+  // The four groups keep related settings together, with scope explained at each sponsor selector.
+  assert.deepEqual(await page.locator('.kit-section').evaluateAll(nodes=>nodes.map(node=>node.dataset.section)),['shirt','trims','shorts','sponsors']);
+  await page.locator('[data-section="sponsors"]>button').click();
+  assert.equal(await page.locator('[data-section="shirt"]>button').getAttribute('aria-expanded'),'false');
+  assert.equal(await page.locator('[data-section="sponsors"]>button').getAttribute('aria-expanded'),'true');
+  const grouped=page.locator('[data-section="sponsors"]');
+  assert.deepEqual(await grouped.locator('.kit-fields > .kit-field').evaluateAll(rows=>rows.map(row=>row.querySelector('select,[role="group"]')?.id)),['kit-field-manufacturer','kit-field-sponsor','kit-field-sponsorColor']);
+  assert.equal(await grouped.locator('#kit-manufacturerScope').textContent(),'Applies to all club kits.');
+  assert.equal(await grouped.locator('#kit-sponsorScope').textContent(),'The shirt sponsor and colour apply to the selected kit.');
+  for(const key of ['manufacturer','sponsor']) assert.equal(await grouped.locator('#kit-field-'+key+' + .admin-licenses-dropdown button').getAttribute('aria-describedby'),'kit-'+key+'Scope');
+  assert.equal(await grouped.locator('#kit-field-sponsorColor').getAttribute('aria-describedby'),'kit-sponsorScope');
   // The sponsor dropdown selects the brand; colours appear only while a sponsor is selected.
   const sponsor=page.locator('#kit-field-sponsor');
   assert.deepEqual(await sponsor.locator('option').evaluateAll(options=>options.map(option=>option.value)), ['none',...SPONSOR_CATALOG.map(brand=>brand.id)]);
@@ -190,6 +201,7 @@ async function checkPages(browser,origin){
   await page.locator('#kit-field-manufacturer').selectOption('',{force:true});
   assert.equal(await page.locator('#kit-field-sponsorColor').count(),0);
   await page.locator('#kit-field-sponsor').selectOption('football-conductor',{force:true});
+  await page.locator('[data-section="shirt"]>button').click();
 
   if(await selected()!=='IT-1')await chooseKitOption(page,'club','IT-1');
   await page.waitForFunction(()=>document.querySelector('[data-kit="name"]').textContent==='Second Player');
@@ -372,7 +384,7 @@ async function checkPages(browser,origin){
    running.forEach(a=>a.finish());
    const to=total();return {at,seen,from,to,visible:sections.map(s=>getComputedStyle(fold(s)).visibility)};
   });
-  assert.deepEqual(folds.at,['shorts']);assert.deepEqual(folds.visible,['hidden','hidden','visible']);
+  assert.deepEqual(folds.at,['shorts']);assert.deepEqual(folds.visible,['hidden','hidden','visible','hidden']);
   assert.ok(Math.max(...folds.seen)<=Math.max(folds.from,folds.to)+1,'Two sections are never fully open together');
   assert.ok(folds.seen.some(n=>Math.abs(n-folds.from)>1&&Math.abs(n-folds.to)>1),'The change is animated');
   // The shorts have their own pattern; choosing it keeps the section open and its menu fully reachable.
@@ -434,6 +446,14 @@ async function checkPages(browser,origin){
  for(const width of [320,768]){
   const {context,page}=await open({width});await kitReady(page);
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,'No sideways scrolling at '+width);
+  await page.locator('[data-section="sponsors"]>button').click();
+  assert.equal(await page.locator('[data-section="sponsors"]>button').getAttribute('aria-expanded'),'true');
+  await page.locator('#kit-field-manufacturer + .admin-licenses-dropdown button').waitFor({state:'visible'});
+  await page.locator('#kit-field-sponsor + .admin-licenses-dropdown button').waitFor({state:'visible'});
+  const manufacturerTrigger=page.locator('#kit-field-manufacturer + .admin-licenses-dropdown button');
+  await manufacturerTrigger.click();assert.equal(await manufacturerTrigger.getAttribute('aria-expanded'),'true');
+  await manufacturerTrigger.press('Escape');assert.equal(await manufacturerTrigger.getAttribute('aria-expanded'),'false');
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,'Sponsor controls fit at '+width);
   await context.close();
  }
  assert.deepEqual(errors,[]);
