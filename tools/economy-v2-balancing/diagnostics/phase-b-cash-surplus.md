@@ -1,6 +1,6 @@
 # ECOV2 Phase B — cash surplus
 
-Diagnostic evidence for Phase C: not certification, not parameter approval. The rule has been part of the baseline since the owner decision of 27 Dec 2026, first with a share of one fifth and, by a second decision the same day, with one half. `cashSurplus:false` turns it off. The first tables below predate the tens prizes and the squad depth rule ([`phase-b-squad-depth.md`](phase-b-squad-depth.md)). The reserve is two seasons of wages since 28 Dec 2026: see [Reserve of two seasons](#reserve-of-two-seasons), with the current results.
+Diagnostic evidence for Phase C: not certification, not parameter approval. The rule has been part of the baseline since the owner decision of 27 Dec 2026, first with a share of one fifth and, by a second decision the same day, with one half. `cashSurplus:false` turns it off. The first tables below predate the tens prizes and the squad depth rule ([`phase-b-squad-depth.md`](phase-b-squad-depth.md)). The reserve is two seasons of wages since 28 Dec 2026: see [Reserve of two seasons](#reserve-of-two-seasons). All tables here use the C1 opening ages; the current results are in [`phase-b-opening-ages.md`](phase-b-opening-ages.md).
 
 **Result of the share: with one half, rich clubs buy more and idle cash falls on all four seeds. Debt rises slightly, almost all on one seed.**
 
@@ -73,7 +73,7 @@ With one half, at the end of the market the best target still costs more than th
 
 ## Reserve of two seasons
 
-Second trial, on top of the tens prizes and the squad depth rule. **The reserve is two seasons of wages instead of three since the owner decision of 28 Dec 2026**; the share stays one half. The right-hand column is the current baseline.
+Second trial, on top of the tens prizes and the squad depth rule. **The reserve is two seasons of wages instead of three since the owner decision of 28 Dec 2026**; the share stays one half. The right-hand column was the baseline until the change of opening ages.
 
 **Result: total cash falls by 12% and transfers rise by 25%, on all four seeds. Squads and strength gaps barely change. Purchases above the club's own valuation are for older players, and debt is slightly higher.**
 
@@ -129,7 +129,7 @@ Season 50 is close to a peak, so a comparison that starts in a low season overst
 | Second peak (seasons 47–49) | 11.6 | 10.6 |
 
 - The lows do not rise; the second peak is higher than the first. Two cycles are too few to establish a trend.
-- The wave follows the generations: when many players retire and many youngsters arrive, wages fall and cash builds up. This link is observed, not tested.
+- The wave follows the generations. While many players retire, clubs buy many youngsters and cash falls; it builds up again afterwards, when Academy spending drops and the young squads are still cheap. The cause is the uneven opening ages: with the game's ages the wave is much smaller ([`phase-b-opening-ages.md`](phase-b-opening-ages.md)).
 - D1 earns about 4.5bn a season in prizes and owes about 3.65bn in wages. The reserve does not change this.
 
 ## Limits

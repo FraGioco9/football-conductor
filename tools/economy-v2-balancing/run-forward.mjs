@@ -1,7 +1,7 @@
 // ECOV2 — forward neutral calibration diagnostic runner.
 //
 // Drives the deterministic neutral forward calibration engine
-// (./forward-calibration.mjs) over a certified cached S0 world state and prints
+// (./forward-calibration.mjs) over a cached S0 world state and prints
 // one metric row per season (incrementally, so an interrupted run still yields
 // data) followed by the full table.
 //
@@ -11,10 +11,10 @@
 // Usage:
 //   node --experimental-strip-types tools/economy-v2-balancing/run-forward.mjs <seasons> <s0-state.json>
 //
-// <s0-state.json> is the certified cached year-0 world state (e.g. seed
-// 52841542, year-0 digest bcbc3725…), with bigints serialized as {"$cc":"…"}.
-// That state is a large certified artifact and is NOT committed to the repo;
-// point this runner at a local copy. The S0 path may also be given via the
+// <s0-state.json> is a year-0 world state with bigints serialized as {"$cc":"…"}.
+// The current baseline uses the states made by ./calibration-s0.mjs (opening ages of
+// the game); campaigns before 28 Dec 2026 used the certified C1 states. They are large
+// and NOT committed: point this runner at a local copy. The path may also be given via the
 // ECOV2_S0 environment variable.
 //
 // Metric units: upgrades = paid Academy players of the tier above; academy/issuance/wages/paid/unpaid/totCash/totDebt in CC billions
