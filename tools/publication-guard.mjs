@@ -34,7 +34,7 @@ const runtimeAssets=new Set(["sponsor-catalog.mjs","club-kits.mjs","kit-garment.
 export function isAllowlistedPublicPath(path,sourceRoot=repositoryRoot) {
  if(path.startsWith("clubs/_profiles/"))
   return /^clubs\/_profiles\/(?:IT|ENG|ES|DE|FR|PT|NL|BR)-(?:[1-9]|[1-3][0-9]|40)\.json$/.test(path);
- if(["assets/kit-manufacturers/aurex.svg","assets/kit-manufacturers/veldor.svg","assets/kit-manufacturers/cortan.svg","assets/kit-manufacturers/neravo.svg","assets/kit-manufacturers/veldor.png","assets/kit-manufacturers/cortan.png","assets/kit-manufacturers/neravo.png"].includes(path))return true;
+ if(["assets/kit-manufacturers/aurex.svg","assets/kit-manufacturers/veldor.svg","assets/kit-manufacturers/cortan.svg","assets/kit-manufacturers/neravo.svg"].includes(path))return true;
  if(path.startsWith("assets/clubs/"))return clubCrestAssets(sourceRoot).paths.has(path);
  if(path.startsWith("assets/competitions/"))return validateDivisionAssets(sourceRoot).paths.has(path);
  if(rootFiles.has(path)||divisions.includes(path))return true;
