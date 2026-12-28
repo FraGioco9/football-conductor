@@ -219,7 +219,10 @@ test('sponsor and colour are independent per kit and older kits stay valid', () 
 });
 
 test('all national sponsors are selectable by any club and resolve to local artwork', () => {
-  assert.deepEqual(SPONSOR_CATALOG.filter(item => item.country).map(item => item.country).sort(), ['BR','DE','ENG','ES','FR','IT','NL','PT']);
+  assert.equal(SPONSOR_CATALOG[0].id, 'football-conductor');
+  const countries = ['BR','DE','ENG','ES','FR','IT','NL','PT'];
+  for (const country of countries) assert.equal(SPONSOR_CATALOG.filter(item => item.country === country).length, 2, country);
+  assert.deepEqual(SPONSOR_CATALOG.slice(1).map(item => item.name), [...SPONSOR_CATALOG.slice(1).map(item => item.name)].sort());
   const state = createState(club);
   for (const brand of SPONSOR_CATALOG) {
     assert.equal(sponsorById(brand.id), brand);

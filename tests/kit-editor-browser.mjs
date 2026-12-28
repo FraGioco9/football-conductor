@@ -118,6 +118,7 @@ async function checkPages(browser,origin){
   // The sponsor dropdown selects the brand; colours appear only while a sponsor is selected.
   const sponsor=page.locator('#kit-field-sponsor');
   assert.deepEqual(await sponsor.locator('option').evaluateAll(options=>options.map(option=>option.value)), ['none',...SPONSOR_CATALOG.map(brand=>brand.id)]);
+  assert.deepEqual(await sponsor.locator('option').allTextContents(), ['None','Football Conductor','Aubel','Aurivo','Bellune','Bramwell','Caiuna','Dijken','Eisenwerk','Krauft','Lumera','Maralto','Northmere','Solvera','Terravo','Valdora','Veldam','Veromar']);
   assert.equal(await sponsor.inputValue(), 'football-conductor');
   const palette=page.locator('#kit-field-sponsorColor');
   const originalColour=await palette.locator('[aria-pressed="true"]').getAttribute('aria-label');
@@ -132,7 +133,7 @@ async function checkPages(browser,origin){
   await page.locator('#kit-field-sponsor').selectOption('football-conductor', {force:true});
   assert.equal(await page.locator('#kit-field-sponsorColor').count(),1);
   await page.locator('#kit-field-sponsor').selectOption('valdora', {force:true});
-  assert.match(await page.locator('#kit-field-sponsor option:checked').innerText(),/Valdora.*Ital/);
+  assert.equal(await page.locator('#kit-field-sponsor option:checked').innerText(),'Valdora');
   await page.locator('#kit-field-sponsor').selectOption('football-conductor', {force:true});
 
   if(await selected()!=='IT-1')await chooseKitOption(page,'club','IT-1');
