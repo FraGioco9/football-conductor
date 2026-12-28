@@ -309,14 +309,16 @@ test('each canonical club gets a stable manufacturer without overwriting saved c
 test('only approved patterns are accepted', () => {
   assert.deepEqual(SHORTS_PATTERNS, ['solid', 'vertical', 'halves']);
   assert.deepEqual(PATTERNS.slice(0, 4), ['solid', 'vertical', 'horizontal', 'halves']);
-  assert.equal(PATTERNS.at(-1), 'geometric');
+  assert.equal(PATTERNS.at(-1), 'staggered');
   assert.ok(!PATTERNS.includes('triangles'));
+  assert.ok(!PATTERNS.includes('geometric'));
+  assert.ok(languages.every(code => translate(code, 'staggered') !== 'staggered'));
   for (const name of ['waves', 'zigzag', 'saltire', 'diagonalHalves']) {
     assert.ok(!PATTERNS.includes(name));
     const kits = defaultKits(club); kits.home.pattern = name;
     assert.equal(validateKits(club, kits), null); assert.equal(storedKits(club, kits), null);
   }
-  for (const name of ['diamonds', 'diagonal', 'twin', 'gradient', 'geometric']) assert.ok(PATTERNS.includes(name));
+  for (const name of ['diamonds', 'diagonal', 'twin', 'gradient', 'staggered']) assert.ok(PATTERNS.includes(name));
   const kits = defaultKits(club); kits.home.shortsPattern = 'checks';
   assert.equal(validateKits(club, kits), null); assert.equal(storedKits(club, kits), null);
 });

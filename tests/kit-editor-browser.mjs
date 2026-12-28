@@ -355,7 +355,7 @@ async function checkPages(browser,origin){
   const menu=page.locator('#kit-field-pattern + .admin-licenses-dropdown'),choose=(field,value)=>page.evaluate(([field,value])=>{const select=document.querySelector('#kit-field-'+field);select.value=value;select.dispatchEvent(new Event('change',{bubbles:true}));},[field,value]),choosePattern=value=>choose('pattern',value);
   const ordered=await page.locator('#kit-field-pattern option').evaluateAll(options=>options.map(o=>({value:o.value,label:o.textContent})));
   assert.deepEqual(ordered.slice(0,4).map(o=>o.value),['solid','vertical','horizontal','halves']);
-  assert.equal(ordered.at(-1).value,'geometric');
+  assert.equal(ordered.at(-1).value,'staggered');
   await choosePattern('halves');
   assert.ok(await page.locator('#kit-field-sleevesStyle option[value="reversed"]').count());
   await choose('sleevesStyle','reversed');
@@ -363,7 +363,7 @@ async function checkPages(browser,origin){
   await choosePattern('vertical');
   assert.equal(await page.locator('#kit-field-sleevesStyle option[value="reversed"]').count(),0);
   // The menu opens on the chosen option, wherever it is in the list.
-  for(const value of ['sides','geometric','solid']){
+  for(const value of ['sides','staggered','solid']){
    await choosePattern(value);await menu.locator('button').first().click();
    const seen=await menu.evaluate(root=>{const list=root.querySelector('.language-menu'),a=list.getBoundingClientRect(),b=root.querySelector('[role="option"][aria-selected="true"]').getBoundingClientRect();return {hidden:list.hidden,inside:b.top>=a.top-1&&b.bottom<=a.bottom+1,scrolls:list.scrollHeight>list.clientHeight}});
    assert.deepEqual(seen,{hidden:false,inside:true,scrolls:true},'Menu opens on '+value);

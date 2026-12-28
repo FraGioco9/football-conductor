@@ -488,15 +488,14 @@ export const patterns = Object.freeze({
     return (u, v, part) => soft(alternate(clamp(phase(row(v, part)), -ends, part ? cuffs[part < 0 ? 0 : 1] : ends), share) * unit);
   },
   gradient: (s) => { const row = rows(s); return (u, v, part) => clamp(-row(v, part) / s.length); },
-  // Alternate rows of checks are shifted sideways by a quarter of a square.
-  geometric: (s, { stripes }, soft) => {
-    const unit = s.half * 2.24 / stripes, tall = s.length / Math.max(3, Math.round(s.length / unit)), row = rows(s), edge = 1.5 * s.unit;
+  // Vertical stripes shift by a quarter of a stripe on alternate horizontal rows.
+  staggered: (s, { stripes, width }, soft) => {
+    const unit = s.half * 2.24 / stripes, tall = s.length / Math.max(3, Math.round(s.length / unit)), row = rows(s), share = width / 100;
+    const phase = ((stripes - 1) / 2) % 2 ? 0 : 1;
     return (u, v, part) => {
       const a = part ? unit * 0.9 : unit, y = row(v, part) / tall + 0.5;
       const shift = ((Math.floor(y) % 2 + 2) % 2) * 0.25;
-      const p = clamp(alternate(u / a + 1 - shift, 0.5) * a / edge, -0.5, 0.5);
-      const q = clamp(alternate(y, 0.5) * tall / edge, -0.5, 0.5);
-      return 0.5 - 2 * p * q;
+      return soft(alternate(u / a + phase - shift, share) * a);
     };
   },
   halves: (s, { reverseSleeves }, soft) => (u, v, part) => part ? (part > 0 ? +!reverseSleeves : +!!reverseSleeves) : soft(u),
