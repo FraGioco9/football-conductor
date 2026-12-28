@@ -6,7 +6,7 @@ import {requireDiagnosticEndReceipt} from './period-clock-a3.mjs';
 // or permission to bypass the real half-time restart.
 import {FIXED_DT,ENGINE_VERSION,BALL_RADIUS} from './core.mjs';
 import {FOOT_SOLVER_EVIDENCE_VERSION} from './player-foot-contact-solver.mjs';
-import {validateAttackPolarity,teamAttackingEnd,oppositeTeam} from './match-directions.mjs';
+import {attackDirection,periodKickoffTeam,validateAttackPolarity,teamAttackingEnd,oppositeTeam} from './match-directions.mjs';
 import {OFFENCE_RULES,UNDECIDED_TOUCH_SOURCE,directGoalCounts,indirectFreeKick,undecidedTouchTeam} from './rules-of-play.mjs';
 import {FOOT_CONTACT_VERSION} from './player-foot-contact.mjs';
 import {UNIFORM_AUTONOMOUS_ACTION_VERSION} from './player-ball-uniform-autonomous-action.mjs';
@@ -41,7 +41,8 @@ export function basicMatchClockB06(tick){
   readOnlyClock:true
  });
 }
-export function createBasicMatchTimelineB06({b06bRealHalftimePause=false,nativeHalfTicks=null,attackPolarity=1,nativeOpeningRequired=false,diagnosticPeriodAuthority=null,rulesOfPlay=false}={}){
+export function createBasicMatchTimelineB06({b06bRealHalftimePause=false,nativeHalfTicks=null,attackPolarity=1,nativeOpeningRequired=false,nativeOpeningTeam='home',diagnosticPeriodAuthority=null,rulesOfPlay=false}={}){
+ const openingTeam=periodKickoffTeam(nativeOpeningTeam,'opening'),secondHalfTeam=periodKickoffTeam(nativeOpeningTeam,'second-half');
  if(typeof rulesOfPlay!=='boolean')throw new TypeError('B06 rules of play must be explicit');
  validateAttackPolarity(attackPolarity);
  if(typeof nativeOpeningRequired!=='boolean'||nativeOpeningRequired&&(nativeHalfTicks===null||attackPolarity!==1))
@@ -450,7 +451,7 @@ export function createBasicMatchTimelineB06({b06bRealHalftimePause=false,nativeH
  function recordNativeOpeningPlacement({physicsTick,playedTicks,placement}={}){
   if(!nativeOpeningRequired||nativeOpeningPlacement||tick!==0||physicsTick!==tick||playedTicks!==0||lastEvent!==null||
      placement?.tick!==tick||placement.playedTicks!==0||placement.periodRestart!=='opening'||
-     placement.kind!=='kickoff'||placement.assignedTeam!=='home'||placement.takerId!=='home-10'||
+     placement.kind!=='kickoff'||placement.assignedTeam!==openingTeam||placement.takerId!==openingTeam+'-10'||
      placement.attackPolarity!==1||placement.sourceEventTick!==null||
      placement.originalRapierBallRepositioned!==true||placement.sameOriginalRapierWorld!==true||
      placement.deadBallPlacementOnly!==true||placement.realShoeContact!==false||placement.playerTeleports!==false||
@@ -460,14 +461,14 @@ export function createBasicMatchTimelineB06({b06bRealHalftimePause=false,nativeH
      !ballXYZ(placement.ball?.velocity)||Math.hypot(...Object.values(placement.ball.velocity))!==0)
    throw new TypeError('B06 refuses opening placement without exact native period source');
   nativeOpeningPlacement=placement;lastBall=freeze({...placement.ball.position});
-  add(freeze({type:'opening-placement',tick,playedTicks:0,team:'home',sameOriginalRapierBall:true,officialMatchEvent:false}));
+  add(freeze({type:'opening-placement',tick,playedTicks:0,team:openingTeam,sameOriginalRapierBall:true,officialMatchEvent:false}));
   return snapshot();
  }
  function recordNativeOpeningTake({physicsTick,playedTicks,take,foot,solver}={}){
   if(!nativeOpeningRequired||!nativeOpeningPlacement||nativeOpeningTake||physicsTick!==tick||tick<=nativeOpeningPlacement.tick||
      playedTicks!==0||take?.tick!==tick||take.playedTicks!==0||take.periodRestart!=='opening'||take.sourceEventTick!==null||
-     take.type!=='kickoff'||take.actorId!=='home-10'||take.team!=='home'||take.attackPolarity!==1||take.formationReady!==true||
-     !ballXYZ(take.impulseNs)||take.impulseNs.x<=0||
+     take.type!=='kickoff'||take.actorId!==openingTeam+'-10'||take.team!==openingTeam||take.attackPolarity!==1||take.formationReady!==true||
+     !ballXYZ(take.impulseNs)||!rulesOfPlay&&take.impulseNs.x*attackDirection(openingTeam,1)<=0||
      take.originalNativeShoeStart!==true||take.currentRapierContactManifold!==true||
      take.physicalImpulseApplied!==true||take.sameOriginalRapierWorld!==true||
      take.officialMatchResult!==null||take.officialPossession!==false||
@@ -485,7 +486,7 @@ export function createBasicMatchTimelineB06({b06bRealHalftimePause=false,nativeH
      (diagnosticPeriodAuthority?(!diagnosticFirstEnd||diagnosticPeriodAuthority().endReceipt!==diagnosticFirstEnd||playedTicks!==diagnosticFirstEnd.playedTicks):playedTicks!==nativeHalfTicks)||
      outstanding()||nativeRestartAwaitingTake()||nativeFullTime||
      placement?.tick!==tick||placement.playedTicks!==playedTicks||placement.periodRestart!=='second-half'||
-     placement.kind!=='kickoff'||placement.assignedTeam!=='away'||placement.takerId!=='away-10'||
+     placement.kind!=='kickoff'||placement.assignedTeam!==secondHalfTeam||placement.takerId!==secondHalfTeam+'-10'||
      attackPolarity!==1||placement.attackPolarity!==-1||
      placement.originalRapierBallRepositioned!==true||placement.sameOriginalRapierWorld!==true||
      placement.realShoeContact!==false||placement.playerTeleports!==false||
@@ -495,15 +496,15 @@ export function createBasicMatchTimelineB06({b06bRealHalftimePause=false,nativeH
      !ballXYZ(placement.ball?.velocity)||Math.hypot(...Object.values(placement.ball.velocity))!==0)
    throw new TypeError('B06 refuses second-half placement without exact native period source');
   nativeHalfPlacement=placement;attackPolarity=-1;lastBall=freeze({...placement.ball.position});
-  add(freeze({type:'half-time-placement',tick,playedTicks,team:'away',sameOriginalRapierBall:true,officialMatchEvent:false}));
+  add(freeze({type:'half-time-placement',tick,playedTicks,team:secondHalfTeam,sameOriginalRapierBall:true,officialMatchEvent:false}));
   return snapshot();
  }
  function recordNativeHalfTake({physicsTick,playedTicks,take,foot,solver}={}){
   if(nativeHalfTicks===null||!nativeHalfPlacement||nativeHalfTake||physicsTick!==tick||
      playedTicks!==(diagnosticPeriodAuthority?diagnosticFirstEnd?.playedTicks:nativeHalfTicks)||take?.tick!==tick||tick<=nativeHalfPlacement.tick||
      take.periodRestart!=='second-half'||take.playedTicks!==playedTicks||take.sourceEventTick!==null||
-     take.type!=='kickoff'||take.actorId!=='away-10'||take.team!=='away'||
-     attackPolarity!==-1||take.attackPolarity!==-1||take.formationReady!==true||!(take.impulseNs?.x>0)||
+     take.type!=='kickoff'||take.actorId!==secondHalfTeam+'-10'||take.team!==secondHalfTeam||
+     attackPolarity!==-1||take.attackPolarity!==-1||take.formationReady!==true||!rulesOfPlay&&!(take.impulseNs?.x*attackDirection(secondHalfTeam,-1)>0)||
      take.originalNativeShoeStart!==true||take.currentRapierContactManifold!==true||
      take.physicalImpulseApplied!==true||take.sameOriginalRapierWorld!==true||
      take.officialMatchResult!==null||take.officialPossession!==false||

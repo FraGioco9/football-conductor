@@ -2,6 +2,7 @@
 // runtime as the modern LABs. Clock/restart/official-authority gates stay here.
 import {createCanonicalRuntime} from './canonical-runtime.mjs';
 import {INITIAL_PLAYERS} from './player-movement.mjs';
+import {advanceDangerousAttack} from './match-clock-policy.mjs';
 import {smallSidedSetup} from './small-sided-lab-scenarios.mjs';
 import {createBasicMatchTimelineB06,basicMatchClockB06,B06_HALF_TICKS} from './basic-match-clock-score-b06.mjs';
 import {createClockState,advanceClock,recordPeriodEnd,evaluateDiagnosticTerminal,createDiagnosticEndReceipt,projectDiagnosticSportingClock} from './period-clock-a3.mjs';
@@ -11,7 +12,7 @@ import {createClockState,advanceClock,recordPeriodEnd,evaluateDiagnosticTerminal
 // policy. Existing B05/B06 independently observe the original ball.
 // A dead ball or half-time closes the live gate until physical restart
 // support is authenticated; this adapter never fabricates a restart.
-export function createNativeFullFieldSession(RAPIER,{side='home',variantIndex=0,researchHalfTicks=B06_HALF_TICKS,nativeOpeningRequired=false,diagnosticPeriodClockPolicy=null,diagnosticPeriodAuthorityPolicy=null,groundLeadEnabled=false,groundControlMode='legacy',canonicalPhysicalProfile=null,canonicalBehaviorProfile=null,modernAdmission=null}={}){
+export function createNativeFullFieldSession(RAPIER,{side='home',variantIndex=0,researchHalfTicks=B06_HALF_TICKS,nativeOpeningRequired=false,openingTeam='home',diagnosticPeriodClockPolicy=null,diagnosticPeriodAuthorityPolicy=null,groundLeadEnabled=false,groundControlMode='legacy',canonicalPhysicalProfile=null,canonicalBehaviorProfile=null,modernAdmission=null}={}){
  if(!RAPIER||typeof RAPIER.World!=='function'||!Number.isSafeInteger(researchHalfTicks)||
     researchHalfTicks<120||researchHalfTicks>B06_HALF_TICKS||typeof nativeOpeningRequired!=='boolean')
   throw new TypeError('Native full-field session requires Rapier and bounded physical half');
@@ -25,16 +26,17 @@ export function createNativeFullFieldSession(RAPIER,{side='home',variantIndex=0,
  // legacy live-tick gates and all official period lengths remain unchanged.
  const secondPeriodTicks=a?.secondPeriodTicks??researchHalfTicks;
  if(a!==null&&(!nativeOpeningRequired||diagnosticPeriodClockPolicy!==null||!a||typeof a!=='object'||Array.isArray(a)||
-    Object.keys(a).some(k=>!['policyVersion','ordinaryAllowanceTicks','physicalBudgetTicks','neutralEnvelope','maxContinuationTicks','secondPeriodTicks'].includes(k))||
+    Object.keys(a).some(k=>!['policyVersion','ordinaryAllowanceTicks','physicalBudgetTicks','neutralEnvelope','dangerousAttack','maxContinuationTicks','secondPeriodTicks'].includes(k))||
     !Number.isSafeInteger(secondPeriodTicks)||secondPeriodTicks<120||secondPeriodTicks>B06_HALF_TICKS||
     !Number.isSafeInteger(a.physicalBudgetTicks)||a.physicalBudgetTicks<researchHalfTicks+secondPeriodTicks||
-    !Number.isSafeInteger(a.maxContinuationTicks)||a.maxContinuationTicks<0||!a.neutralEnvelope||
-    Object.keys(a.neutralEnvelope).length!==4||!['maxAbsX','maxAbsY','maxHeight','maxSpeed'].every(k=>Number.isFinite(a.neutralEnvelope[k])&&a.neutralEnvelope[k]>=0)))
+    !Number.isSafeInteger(a.maxContinuationTicks)||a.maxContinuationTicks<0||
+    (Object.hasOwn(a,'dangerousAttack')?a.dangerousAttack!==true||Object.hasOwn(a,'neutralEnvelope'):!a.neutralEnvelope||
+    Object.keys(a.neutralEnvelope).length!==4||!['maxAbsX','maxAbsY','maxHeight','maxSpeed'].every(k=>Number.isFinite(a.neutralEnvelope[k])&&a.neutralEnvelope[k]>=0))))
   throw new TypeError('A3 authority requires exclusive bounded test policy and explicit neutral envelope');
- const authority=a===null?null:Object.freeze({physicalBudgetTicks:a.physicalBudgetTicks,maxContinuationTicks:a.maxContinuationTicks,neutralEnvelope:Object.freeze({...a.neutralEnvelope})});
+ const authority=a===null?null:Object.freeze({physicalBudgetTicks:a.physicalBudgetTicks,maxContinuationTicks:a.maxContinuationTicks,neutralEnvelope:a.neutralEnvelope?Object.freeze({...a.neutralEnvelope}):null});
  let comparisonClock=a!==null?createClockState({policyVersion:a.policyVersion,ordinaryAllowanceTicks:a.ordinaryAllowanceTicks,nominalPeriodTicks:[researchHalfTicks,secondPeriodTicks]}):diagnosticPeriodClockPolicy===null?null:createClockState({
   ...diagnosticPeriodClockPolicy,nominalPeriodTicks:[researchHalfTicks,researchHalfTicks]});
- let comparisonBlocked=null,endReceipt=null,continuation=null,stagedEnd=null;
+ let comparisonBlocked=null,endReceipt=null,continuation=null,stagedEnd=null,attack=null;
  const authorityRead=authority?()=>Object.freeze({state:stagedEnd?.state??comparisonClock,blocked:comparisonBlocked,endReceipt:stagedEnd?.endReceipt??endReceipt,physicalBudgetTicks:authority.physicalBudgetTicks}):null;
  function comparisonSnapshot(){
   return Object.freeze({state:comparisonClock,projection:projectDiagnosticSportingClock(comparisonClock),blocked:comparisonBlocked,
@@ -48,15 +50,15 @@ export function createNativeFullFieldSession(RAPIER,{side='home',variantIndex=0,
   diagnosticPlayerFootContactsEnabled:true,diagnosticAutonomousFixtureActionEnabled:true,
   diagnosticSmallSidedBodyGuardEnabled:true,diagnosticSmallSidedBodyFeedbackEnabled:true,
   diagnosticCollectiveActions:true,diagnosticLatestLabDynamics:true,diagnosticGroundLeadEnabled:groundLeadEnabled,diagnosticGroundControlMode:groundControlMode,diagnosticNativeHalfTicks:researchHalfTicks,
-  diagnosticNativeOpeningRequired:nativeOpeningRequired,diagnosticPeriodAuthority:authorityRead
+  diagnosticNativeOpeningRequired:nativeOpeningRequired,nativeOpeningTeam:openingTeam,diagnosticPeriodAuthority:authorityRead
  },engine=>({researchSmallSidedSituation:id,researchSmallSidedSide:side,
    researchSmallSidedVariantIndex:variantIndex,researchSmallSidedBodyFeedback:true,researchCollectiveApproaches:true,
    researchNativeFundamentals:engine.nativeFundamentalsSnapshot()}),modernAdmission);
  const {engine,mover}=runtime;
  try{
-  const ledger=createBasicMatchTimelineB06({b06bRealHalftimePause:true,nativeHalfTicks:researchHalfTicks,nativeOpeningRequired,diagnosticPeriodAuthority:authorityRead,rulesOfPlay:modernAdmission!==null});
+  const ledger=createBasicMatchTimelineB06({b06bRealHalftimePause:true,nativeHalfTicks:researchHalfTicks,nativeOpeningRequired,nativeOpeningTeam:openingTeam,diagnosticPeriodAuthority:authorityRead,rulesOfPlay:modernAdmission!==null});
   let disposed=false,phase=nativeOpeningRequired?'opening-awaiting-native-placement':'first-half',playedTicks=0,secondHalfStarted=false,latest;
-  function observeComparison(tick,timeline,evidence,restartTake,physics){
+  function observeComparison(tick,timeline,evidence,restartTake,physics,players){
    if(!comparisonClock||comparisonBlocked||tick===0)return;
    const prior=comparisonClock;
    // Unknown native ownership or allowance stops this comparison only.
@@ -102,14 +104,16 @@ export function createNativeFullFieldSession(RAPIER,{side='home',variantIndex=0,
     if(comparisonClock.phase==='period-active'){
      const fresh=evidence.lastEvent?.tick===tick?evidence.lastEvent:null;
      const ball=physics.ball,env=authority.neutralEnvelope;
-     // Explicit test-only neutral envelope. No native threat/penalty law
-     // source exists yet; outside this envelope the diagnostic fails closed.
-     const neutral=!comparisonClock.episode&&Math.abs(ball.position.x)<=env.maxAbsX&&
+     // The match follows the attack in progress. Diagnostic runs keep their
+     // explicit neutral envelope and fail closed outside it.
+     attack=env||fresh||comparisonClock.episode?null:advanceDangerousAttack(attack,{tick,players,
+      control:engine.collectiveControlSnapshot(),ball,attackPolarity:engine.nativeAttackPolaritySnapshot()});
+     const neutral=env===null?!attack?.threat:!comparisonClock.episode&&Math.abs(ball.position.x)<=env.maxAbsX&&
       Math.abs(ball.position.y)<=env.maxAbsY&&ball.position.z<=env.maxHeight&&Math.hypot(...Object.values(ball.velocity))<=env.maxSpeed;
      // A verified take on the target interval is already executed, not a
      // newly entitled attack and not a cancelled restart. Count it once.
-     const classification=fresh?'boundary':comparisonClock.lastInterval.kind==='dead-ball'?'dead-ball':neutral?'neutral':'unknown';
-     const decision=evaluateDiagnosticTerminal(comparisonClock,{classification,continuation,maxContinuationTicks:authority.maxContinuationTicks});
+     const classification=fresh?'boundary':comparisonClock.lastInterval.kind==='dead-ball'?'dead-ball':neutral?'neutral':env===null?'threat':'unknown';
+     const decision=evaluateDiagnosticTerminal(comparisonClock,{classification,threat:attack?.threat??null,continuation,maxContinuationTicks:authority.maxContinuationTicks});
      continuation=decision.continuation;
      if(decision.decision==='blocked'){block(decision.reason,fresh?.tick??null);return;}
      if(decision.decision==='end'){
@@ -167,7 +171,7 @@ export function createNativeFullFieldSession(RAPIER,{side='home',variantIndex=0,
     timeline=ledger.recordNativeFullTime({physicsTick:physics.tick,playedTicks});phase='full-time';
    }else if(timeline.outstandingDeadBall)phase='dead-ball-awaiting-native-restart';
    else if(!authority&&playedTicks===researchHalfTicks&&!secondHalfStarted&&phase!=='dead-ball-placed-awaiting-native-take')phase='half-time-awaiting-native-restart';
-   observeComparison(physics.tick,timeline,evidence,restartTake,physics);
+   observeComparison(physics.tick,timeline,evidence,restartTake,physics,frame.players);
    if(authority&&endReceipt?.tick===physics.tick)timeline=ledger.snapshot();
    latest=Object.freeze({
     ...(comparisonClock?{a3ClockComparison:comparisonSnapshot()}:{}),
@@ -272,7 +276,7 @@ export function createNativeFullFieldSession(RAPIER,{side='home',variantIndex=0,
    canonicalActionJournalSnapshot:engine.canonicalActionJournalSnapshot,
    canonicalActionJournalLatest:engine.canonicalActionJournalLatest,
    ...(nativeOpeningRequired?{placeOpening}:{})},()=>({phase,playedTicks,secondHalfStarted,comparisonClock,
-    comparisonBlocked,endReceipt,continuation,stagedEnd,ledger:ledger.canonicalFutureStateSnapshot()}));
+    comparisonBlocked,endReceipt,continuation,stagedEnd,...(attack===null?{}:{attack}),ledger:ledger.canonicalFutureStateSnapshot()}));
  }catch(error){runtime.dispose();throw error;}
 }
 

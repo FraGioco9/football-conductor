@@ -1,7 +1,7 @@
 import {createNativeCarryContactObserver} from './native-carry-contact-events.mjs';
 import {createCanonicalActionRecorder} from './canonical-action-recorder.mjs';
 import {observeNativeShotBlock} from './defensive-intervention-selection.mjs';
-import {attackDirection,nativeHalfFormationReady,nativeOpeningFormationReady} from './match-directions.mjs';
+import {attackDirection,nativeHalfFormationReady,nativeOpeningFormationReady,periodKickoffTeam} from './match-directions.mjs';
 import {createNativeRestartMask,nativeRestartAllowed,planNativeGroundRestartImpulse,planNativeAimedRestartImpulse,planNativeAimedThrowImpulse,nativeGroundRestartContactReady} from './native-restart-policy.mjs';
 import {INDIRECT_FREE_KICK} from './rules-of-play.mjs';
 import {chooseRestartDelivery,restartPositionsLawful,restartTakerBehindBall} from './restart-positions.mjs';
@@ -130,6 +130,7 @@ export function createEngine(RAPIER, input = {}, {
   diagnosticCollectiveActions = false,
   diagnosticNativeHalfTicks = null,
   diagnosticNativeOpeningRequired = false,
+  nativeOpeningTeam = 'home',
   diagnosticPeriodAuthority = null,
   diagnosticNativeAerialEnabled = false,
   diagnosticKeeperSingleShot = false,
@@ -226,6 +227,8 @@ export function createEngine(RAPIER, input = {}, {
      opening:diagnosticNativeOpeningRequired,authority:diagnosticPeriodAuthority});
   if(labPeriodAdmission.invalidHalf)
    throw new TypeError('Native match half requires guarded full-field physical clock');
+  if(!['home','away'].includes(nativeOpeningTeam)||nativeOpeningTeam!=='home'&&!diagnosticNativeOpeningRequired)
+   throw new TypeError('Native opening team requires the original opening kickoff');
   if(labPeriodAdmission.invalidOpening)
    throw new TypeError('Native opening requires guarded full-field period clock');
   if(labPeriodAdmission.invalidAuthority)
@@ -678,8 +681,8 @@ export function createEngine(RAPIER, input = {}, {
        body.resetForces(true);body.resetTorques(true);
       }
      }else if(lawful&&exclusive&&(!delivery||restartTakerBehindBall({taker:playerFrame.players.find(q=>q.id===id),ball:p,delivery}))&&!otherBody&&Math.hypot(p.x-at.x,p.y-at.y)<=0.65&&Math.abs(p.z-BALL_RADIUS)<=0.35&&
-       (placement.periodRestart!=='second-half'||playerFrame.nativeHalfFormationPhase==='ready'&&nativeHalfFormationReady(playerFrame.players))&&
-       (placement.periodRestart!=='opening'||nativeOpeningFormationReady(playerFrame.players))){
+       (placement.periodRestart!=='second-half'||playerFrame.nativeHalfFormationPhase==='ready'&&nativeHalfFormationReady(playerFrame.players,placement.takerId))&&
+       (placement.periodRestart!=='opening'||nativeOpeningFormationReady(playerFrame.players,placement.takerId))){
       const impulse=(delivery?planNativeAimedRestartImpulse({delivery,spot:p,velocity:body.linvel(),massKg:body.mass(),
        rollDecelerationMps2:GRASS_ROLL_DECELERATION}):null)??planNativeGroundRestartImpulse({mask:restartMask,kind:placement.kind,team:placement.assignedTeam,spot:at,attackPolarity:nativeAttackPolarity});
       if(!impulse)throw new TypeError('Native restart impulse not permitted');
@@ -871,8 +874,9 @@ export function createEngine(RAPIER, input = {}, {
    const at=Object.freeze({x:0,y:0,z:BALL_RADIUS});
    body.setTranslation(at,true);body.setLinvel({x:0,y:0,z:0},true);body.setAngvel({x:0,y:0,z:0},true);
    body.resetForces(true);body.resetTorques(true);
+   const team=periodKickoffTeam(nativeOpeningTeam,'opening');
    const placement=Object.freeze({tick,kind:'kickoff',periodRestart:'opening',playedTicks:0,
-    assignedTeam:'home',takerId:'home-10',spot:at,sourceEventTick:null,attackPolarity:1,
+    assignedTeam:team,takerId:team+'-10',spot:at,sourceEventTick:null,attackPolarity:1,
     originalRapierBallRepositioned:true,realShoeContact:false,officialMatchResult:null,
     sameOriginalRapierWorld:true,playerTeleports:false,deadBallPlacementOnly:true,ball:snapshot().ball});
    nativeMatchReferee.clearTouchForOpening(tick,placement.ball.position);
@@ -918,8 +922,9 @@ export function createEngine(RAPIER, input = {}, {
    const at=Object.freeze({x:0,y:0,z:BALL_RADIUS});
    body.setTranslation(at,true);body.setLinvel({x:0,y:0,z:0},true);body.setAngvel({x:0,y:0,z:0},true);
    body.resetForces(true);body.resetTorques(true);
+   const team=periodKickoffTeam(nativeOpeningTeam,'second-half');
    const placement=Object.freeze({tick,kind:'kickoff',periodRestart:'second-half',playedTicks:nativePlayedTicks,
-    assignedTeam:'away',takerId:'away-10',spot:at,sourceEventTick:null,attackPolarity:-1,
+    assignedTeam:team,takerId:team+'-10',spot:at,sourceEventTick:null,attackPolarity:-1,
     originalRapierBallRepositioned:true,realShoeContact:false,officialMatchResult:null,
     sameOriginalRapierWorld:true,playerTeleports:false,deadBallPlacementOnly:true,ball:snapshot().ball});
    nativeMatchReferee.clearTouchForPeriod(tick,-1,placement.ball.position);

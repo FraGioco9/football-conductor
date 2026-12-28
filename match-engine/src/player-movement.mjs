@@ -1986,10 +1986,10 @@ export function createPlayerMovement(options={},sessionBinding=undefined,evidenc
    throw new TypeError('Original full-field restart placement required');
   if(restartPlacement?.periodRestart==='opening'&&
      (attackPolarity!==1||restartPlacement.attackPolarity!==1||restartPlacement.tick!==0||
-      restartPlacement.assignedTeam!=='home'||restartPlacement.takerId!=='home-10'))
+      !(modernBehavior?['home','away']:['home']).includes(restartPlacement.assignedTeam)||restartPlacement.takerId!==restartPlacement.assignedTeam+'-10'))
    throw new TypeError('Native opening requires original home kickoff placement');
   if(restartPlacement?.periodRestart==='second-half'&&attackPolarity===-1){
-   if(restartPlacement.attackPolarity!==-1||restartPlacement.assignedTeam!=='away'||restartPlacement.takerId!=='away-10')
+   if(restartPlacement.attackPolarity!==-1||!(modernBehavior?['home','away']:['away']).includes(restartPlacement.assignedTeam)||restartPlacement.takerId!==restartPlacement.assignedTeam+'-10')
     throw new TypeError('Native period transition requires original away kickoff placement');
    if(!nativePeriodSwitched){
     nativeSlides=Object.freeze({});nativeShoulders=Object.freeze({});nativePeriodSwitched=true;
@@ -2499,12 +2499,12 @@ export function createPlayerMovement(options={},sessionBinding=undefined,evidenc
    if(nativeHalfFormationPhase==='cross-field'&&players.every(p=>{
     const route=nativeHalfRoutes[p.id];return aligned(p,route.endX,route.laneY);
    }))nativeHalfFormationPhase='restore-shape';
-   if(nativeHalfFormationPhase==='restore-shape'&&nativeHalfFormationReady(players))
+   if(nativeHalfFormationPhase==='restore-shape'&&nativeHalfFormationReady(players,restartPlacement.takerId))
     nativeHalfFormationPhase='ready';
   }
-  const halfReady=halfPreparation&&nativeHalfFormationPhase==='ready'&&nativeHalfFormationReady(players);
+  const halfReady=halfPreparation&&nativeHalfFormationPhase==='ready'&&nativeHalfFormationReady(players,restartPlacement.takerId);
   const openingPreparation=restartPlacement?.periodRestart==='opening';
-  const openingReady=openingPreparation&&nativeOpeningFormationReady(players);
+  const openingReady=openingPreparation&&nativeOpeningFormationReady(players,restartPlacement.takerId);
   // The canonical adapter supplies the ordinary destination/pace request.
   // Direct historical mover comparators retain the old schedule fallback.
   const runningIntent=explicitRunningIntent??(runningActor?runningLabIntent(options.researchRunningScenario,options.researchRunningSide,tick):null);
