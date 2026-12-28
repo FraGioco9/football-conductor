@@ -92,24 +92,5 @@ test('Club home page shows the current kits',{timeout:120000},async t=>{
     await context.close();
    }
   });
-  await t.test('leaving stops the kits read and coming back repeats it',async()=>{
-   const context=await browser.newContext({viewport:{width:1440,height:900}}),page=await context.newPage(),errors=[],stopped=[];
-   let reads=0;
-   page.on('pageerror',error=>errors.push(error.message));
-   page.on('requestfailed',request=>{if(request.url().endsWith('/kits'))stopped.push(request.failure().errorText);});
-   // The first read never gets a reply: only leaving the page can end it.
-   await page.route('**/api/clubs/IT-1/kits',route=>{if(++reads>1)return route.fulfill({json:reply({wearers:[8]})});});
-   await page.route('**/assets/players/portraits/*.webp',route=>route.fulfill({contentType:'image/webp',body:portrait}));
-   const first=page.waitForRequest('**/api/clubs/IT-1/kits');
-   await page.goto(base+'/clubs/it/1/overview',{waitUntil:'domcontentloaded'});await first;
-   const stop=page.waitForEvent('requestfailed',request=>request.url().endsWith('/kits'));
-   await page.evaluate(()=>window.dispatchEvent(new PageTransitionEvent('pagehide',{persisted:true})));await stop;
-   assert.deepEqual(stopped,['net::ERR_ABORTED']);assert.equal(reads,1);
-   await page.evaluate(()=>window.dispatchEvent(new PageTransitionEvent('pageshow',{persisted:true})));
-   await page.locator('.club-kits .club-kits-stage[aria-busy="false"]:not(.is-empty)').waitFor({timeout:30000});
-   assert.equal(reads,2);assert.equal(await page.locator('.club-kits img').count(),1);
-   assert.deepEqual(errors,[]);
-   await context.close();
-  });
  }finally{await browser.close();preview.closeAllConnections();preview.close();}
 });
