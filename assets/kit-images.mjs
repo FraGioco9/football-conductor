@@ -10,7 +10,7 @@ export async function photoPixels(src) {
   const img = await picture(src), { naturalWidth: w, naturalHeight: h } = img;
   return paint(img, w, h, [0, 0, w, h]).getImageData(0, 0, w, h);
 }
-// Logos lose their empty margin; competition patches are printed on their own light cloth.
+// Logos lose their empty margin, but remember in `share` how much of the canvas width they filled; competition patches are printed on their own light cloth.
 export async function logoPixels({ src, cloth, colour, darkInk = false, ink }) {
   const img = await picture(src), { naturalWidth: w, naturalHeight: h } = img, k = 512 / Math.max(w, h), W = Math.round(w * k), H = Math.round(h * k);
   const { data } = paint(img, W, H, [0, 0, w, h]).getImageData(0, 0, W, H);
@@ -29,7 +29,7 @@ export async function logoPixels({ src, cloth, colour, darkInk = false, ink }) {
       pixels.data.set(rgb, i);
     }
   }
-  return pixels;
+  return Object.assign(pixels, { share: (x1 - x0) / W });
 }
 
 // Manufacturer marks use the same selected ink as the commercial sponsor.

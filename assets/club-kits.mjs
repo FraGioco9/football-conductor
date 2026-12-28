@@ -45,7 +45,7 @@ function startEngine(signal) {
 }
 
 const optional = work => work.catch(() => null);
-const logo = async source => { const { data, width, height } = await logoPixels(source); return { data, width, height }; };
+const logo = async source => { const { data, width, height, share } = await logoPixels(source); return { data, width, height, share }; };
 /** Competition patches sit on the light cloth declared by the logo itself. */
 async function patchLogo(league, signal) {
   const src = '/assets/competitions/' + league + '/primary.svg';

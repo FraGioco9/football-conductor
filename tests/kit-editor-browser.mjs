@@ -181,6 +181,12 @@ async function checkPages(browser,origin){
    return result;
   });
   for(const {colour,id,rgb} of inks){const expected=[1,3,5].map(at=>parseInt(colour.slice(at,at+2),16));assert.ok(rgb.every(value=>value && value.every((channel,index)=>Math.abs(channel-expected[index])<=1)),id+' '+colour+' '+JSON.stringify(rgb));}
+  // A mark drawn smaller on its canvas reports a smaller share, which sets its printed size.
+  const shares=await page.evaluate(async()=>{
+   const {logoPixels}=await import('/assets/kit-images.mjs');
+   return Promise.all([40,20].map(async width=>(await logoPixels({src:'data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 40" width="48" height="40"><path d="M4 10h${width}v10H4z"/></svg>`)})).share));
+  });
+  assert.ok(Math.abs(shares[0]-40/48)<0.01&&Math.abs(shares[1]-20/48)<0.01,JSON.stringify(shares));
   await page.locator('#kit-field-manufacturer').selectOption('arveno',{force:true});
   await page.locator('#kit-field-sponsor').selectOption('none',{force:true});
   assert.equal(await page.locator('#kit-field-sponsorColor').count(),1);
