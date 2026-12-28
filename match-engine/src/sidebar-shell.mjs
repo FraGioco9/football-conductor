@@ -95,6 +95,26 @@ export function renderMatchEngineLab(html, canonicalAppPage, siteOrigin = 'http:
     .replace('</head>','<script defer src="/assets/app-search.js"></script>\n</head>');
 }
 
+const GATE_MESSAGES = Object.freeze({
+  signIn: 'Sign in to use this page.',
+  denied: 'You do not have permission to use this page.',
+  unavailable: 'The local service is not responding. Reload the page to try again.'
+});
+/** The lab page without its simulator, for visitors the local Worker does not recognise as Administrators. */
+export function renderMatchEngineGate(html, reason) {
+  const message = GATE_MESSAGES[reason];
+  if (!message) throw new Error('Unknown Match Engine gate reason');
+  const start = html.indexOf('<div class="me-layout">'), end = html.lastIndexOf('</section>', html.indexOf('</main>'));
+  const script = '<script type="module" src="/__fc_match_engine__/lab.mjs"></script>';
+  const status = '<p id="status" class="me-status" role="status" aria-live="polite">Loading physics…</p>';
+  const theme = /<div class="me-theme-picker[\s\S]*?<\/div>/;
+  if (start < 0 || end < start || !html.includes(script) || !html.includes(status) || !theme.test(html))
+    throw new Error('Match Engine lab structure changed');
+  return (html.slice(0, start) + html.slice(end)).replace(script, '').replace(theme, '')
+    .replace('</head>', '<link rel="stylesheet" href="/assets/admin-licenses.css">\n</head>')
+    .replace(status, `<p class="admin-licenses-message" data-me-gate="${reason}" role="status">${message}</p>`);
+}
+
 export function labFirstPaintBootstrap(canonicalSource) {
   if (canonicalSource.split(BOOTSTRAP_SELECTED).length !== 2)
     throw new Error('Canonical navigation selection contract changed');

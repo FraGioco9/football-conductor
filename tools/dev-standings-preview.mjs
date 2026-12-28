@@ -1,5 +1,5 @@
 import {proxyAdminApi} from './dev-admin-api-proxy.mjs';
-import {addDevelopmentToAppHtml,renderMatchEngineLab,labFirstPaintBootstrap,renderKitEditorSidebar,renderPhotoReviewSidebar} from '../match-engine/src/sidebar-shell.mjs';
+import {addDevelopmentToAppHtml,renderMatchEngineLab,renderMatchEngineGate,labFirstPaintBootstrap,renderKitEditorSidebar,renderPhotoReviewSidebar} from '../match-engine/src/sidebar-shell.mjs';
 import {renderKitsShell} from '../kit-editor/shell.mjs';
 import {renderPhotoReviewShell} from '../photo-review/shell.mjs';
 import {PORTRAIT_MAX_BYTES} from '../backend/src/api-response-bounds.mjs';
@@ -9,7 +9,7 @@ import {request as httpRequest} from 'node:http';
 import {createRequire} from 'node:module';
 const require=createRequire(import.meta.url);
 const {validPublicWorld}=require('../assets/world-clock-adapter.js');
-// Loopback-only static DEV server. Never stage this module in a public artifact.
+// Local DEV server: loopback, plus one private interface with the explicit LAN opt-in. Never stage this module in a public artifact.
 import {resolveSubpage,clubViews} from "../assets/subpage-routes.mjs";
 import {parseRoute,buildRoute} from "../assets/routes-registry.mjs";
 import { createServer } from "node:http";
@@ -42,7 +42,7 @@ const VIRTUAL = Object.freeze({
   "/__fc_dev__/stats-data.mjs": "dev-competition-stats-data.mjs",
   "/__fc_dev__/stats-client.mjs": "dev-competition-stats-client.mjs"
 });
-// ME-01: explicit loopback + app-host only. Never listed in public artifacts.
+// ME-01: local tool hosts only (allowsLocalTools). Never listed in public artifacts.
 // Local player Debug must restore the same session preferences as every other
 // protected page. Only the explicit Reset all control resets Debug settings.
 const PLAYER_PROGRESSION_DEBUG_BOOTSTRAP='<script data-fc-local-player-progression>window.fcDevPlayerProgression=true;</script>';
@@ -185,7 +185,7 @@ function allowedHost(value, subdomains, lanHost = null) {
   return isLoopback(address);
 }
 // Navigation preview is presentation-only; LAN opt-in grants the same fixture
-// controls as loopback, but never the private Match Engine laboratory.
+// controls as loopback.
 export function allowsNavigationPreview({devPreview,subdomains,remote,host,lanEnabled=LAN_ENABLED}){
   if(!devPreview)return false;
   if(subdomains)return isLoopback(remote)&&host==='app.localhost:2000';
@@ -193,6 +193,15 @@ export function allowsNavigationPreview({devPreview,subdomains,remote,host,lanEn
   if(typeof host!=='string'||!host.endsWith(':'+PORT))return false;
   const address=host.slice(0,-(String(PORT).length+1));
   return isLoopback(address)||isPrivateIPv4(address);
+}
+// Local tools (Kit Editor, Match Engine, Photo Review) and the Debug dataset:
+// the loopback app host, or the private LAN address when LAN is opted in.
+// Admin permissions are enforced separately; hosts and peers are the only gate here.
+export function allowsLocalTools({subdomains,remote,host,lanHost=null,lanEnabled=LAN_ENABLED}){
+  if(subdomains)return isLoopback(remote)&&host==='app.localhost:2000';
+  if(!lanEnabled||!(isLoopback(remote)||isPrivateIPv4(remote)))return false;
+  const address=typeof host==='string'&&host.endsWith(':'+PORT)?host.slice(0,-(String(PORT).length+1)):'';
+  return isPrivateIPv4(address)&&(!lanHost||address===lanHost);
 }
 // Serve the public 404 document only for missing HTML navigations. Asset,
 // API, unsafe-path, forbidden and method-denied responses keep their status/type.
@@ -237,8 +246,7 @@ async function respondMissingDocument(req,res,root,raw,context){
     if(!isAllowlistedPublicPath('404.html'))return reject(res,404);
     let html=await safeFile(root,'404.html');
     html=rewriteLocalAppShellLinks(html,(context.devPreview||context.sharedBackend)&&context.subdomains);
-    html=insertLocalDevelopmentSidebar(html,context.kitPreview&&context.subdomains&&
-      isLoopback(context.remote)&&req.headers.host==='app.localhost:2000',context.devPreview);
+    html=insertLocalDevelopmentSidebar(html,context.kitPreview&&allowsLocalTools({...context,host:req.headers.host}),context.devPreview);
     html=insertNavigationPreview(html,allowsNavigationPreview({...context,host:req.headers.host}));
     res.writeHead(404,{'Content-Type':'text/html; charset=utf-8',
       'Cache-Control':'private, no-store','X-Robots-Tag':'noindex, nofollow',
@@ -315,6 +323,22 @@ async function readArchivedPortrait(playerId){
   req.on('timeout',()=>req.destroy());req.on('error',()=>resolve(null));req.end();
  });
 }
+// The Match Engine has no protected API of its own, so its page asks the local Worker for the
+// same Admin session the other tools need. Only a server started without a Worker has no accounts.
+async function matchEngineAccess(req){
+ const target=process.env.FC_ADMIN_API_TARGET;
+ if(!target)return null;
+ let url;try{url=new URL(target)}catch{return 'unavailable'}
+ if(url.protocol!=='http:'||!isLoopback(url.hostname.replace(/^\[|\]$/g,'')))return 'unavailable';
+ return new Promise(resolve=>{
+  const check=httpRequest({hostname:url.hostname.replace(/^\[|\]$/g,''),port:url.port,path:'/api/admin/session',method:'GET',timeout:15000,
+   headers:{host:req.headers.host,accept:'application/json',...(req.headers.cookie?{cookie:req.headers.cookie}:{})}},res=>{
+   res.resume();
+   resolve(res.statusCode===200?null:res.statusCode===401?'signIn':res.statusCode===403?'denied':'unavailable');
+  });
+  check.on('timeout',()=>check.destroy());check.on('error',()=>resolve('unavailable'));check.end();
+ });
+}
 // The same fixed local Worker and external host as the protected roster proxy.
 async function readDebugSimulationRoster(){
  if(process.env.FC_ADMIN_API_POOL==='dev-preview'||process.env.FC_ADMIN_API_TARGET?.replace(/\/$/,'')!=='http://127.0.0.1:8787')throw Error('DEV database Worker unavailable');
@@ -329,7 +353,7 @@ async function readDebugSimulationRoster(){
   req.on('timeout',()=>req.destroy(Error('DEV roster timeout')));req.on('error',reject);req.end();
  });
 }
-// Exported solely to test the server without opening a production or LAN socket.
+// Exported to test the server without opening a production or LAN socket.
 export function createPreviewServer({ root = ROOT, subdomains = false, devPreview = true,
   readInitialWorld = readPublicWorldForFirstPaint, sharedBackend = process.env.FC_ADMIN_API_POOL==='dev-preview', fixtureDatasetForTests = false, readPortrait = readArchivedPortrait, lanHost = null } = {}) {
   const kitPreview=devPreview;
@@ -360,22 +384,25 @@ export function createPreviewServer({ root = ROOT, subdomains = false, devPrevie
       if(/^\/__[a-z][a-z0-9]*_(?:dev|match_engine|kit_editor|photo_review)__(?:\/|$)/.test(raw)&&!Object.hasOwn(VIRTUAL,raw)&&!Object.hasOwn(LOCAL_TOOLS,raw))return reject(res,404);
       const labFile = Object.hasOwn(LOCAL_TOOLS,raw)?LOCAL_TOOLS[raw]:undefined, adminTool = Object.hasOwn(KIT_EDITOR,raw)||Object.hasOwn(PHOTO_REVIEW,raw);
       if (labFile) {
-        // Kit Editor and Photo Review also support the loopback shared Preview bridge. Match Engine stays local-only.
-        if (!(adminTool ? kitPreview : devPreview) || !subdomains || !isLoopback(remote) ||
-            req.headers.host !== 'app.localhost:2000') return reject(res, 404);
+        // Kit Editor and Photo Review also support the loopback shared Preview bridge. Match Engine needs the local Worker.
+        if (!(adminTool ? kitPreview : devPreview) ||
+            !allowsLocalTools({subdomains,remote,host:req.headers.host,lanHost})) return reject(res, 404);
+        const refused = raw === '/dev/match-engine' ? await matchEngineAccess(req) : null;
         let bytes = await safeFile(root, labFile);
         if (raw === '/dev/match-engine') {
           const canonicalDashboard = await safeFile(root, 'dashboard/index.html');
-          bytes = Buffer.from(renderMatchEngineLab(bytes.toString('utf8'), canonicalDashboard.toString('utf8')).replace('</head>','<script src="/__fc_dev__/navigation-preview.js"></script></head>'), 'utf8');
+          const lab = refused ? renderMatchEngineGate(bytes.toString('utf8'), refused) : bytes.toString('utf8');
+          // LAN serves site and app from one address, so its links stay relative.
+          bytes = Buffer.from(renderMatchEngineLab(lab, canonicalDashboard.toString('utf8'), subdomains ? undefined : '').replace('</head>','<script src="/__fc_dev__/navigation-preview.js"></script></head>'), 'utf8');
         }
         if (Object.hasOwn(ADMIN_TOOL_PAGES,raw))
-          bytes = Buffer.from(rewriteLocalAppShellLinks(Buffer.from(ADMIN_TOOL_PAGES[raw](bytes.toString('utf8'),devPreview)), true)
+          bytes = Buffer.from(rewriteLocalAppShellLinks(Buffer.from(ADMIN_TOOL_PAGES[raw](bytes.toString('utf8'),devPreview)), subdomains)
             .toString('utf8').replace('</head>',devPreview?'<script src="/__fc_dev__/navigation-preview.js"></script></head>':'</head>'), 'utf8');
         if (raw === '/__fc_match_engine__/sidebar-first-paint.js')
           bytes = Buffer.from(labFirstPaintBootstrap(bytes.toString('utf8')), 'utf8');
         const type = TYPES[extname(labFile)];
         if (!type) return reject(res, 404);
-        res.writeHead(200, {
+        res.writeHead(refused ? {signIn:401,denied:403,unavailable:503}[refused] : 200, {
           'Content-Type': type,
           'Cache-Control': 'private, no-store',
           'X-Robots-Tag': 'noindex, nofollow',
@@ -439,7 +466,7 @@ export function createPreviewServer({ root = ROOT, subdomains = false, devPrevie
         const query=req.url.includes('?')?req.url.slice(req.url.indexOf('?')):'';
         res.writeHead(308,{Location:'/inbox'+query,'Cache-Control':'private, no-store'});res.end();return;
       }
-      if(raw==='/404.html')return respondMissingDocument(req,res,root,raw,{devPreview,kitPreview,sharedBackend,subdomains,remote:req.socket.remoteAddress});
+      if(raw==='/404.html')return respondMissingDocument(req,res,root,raw,{devPreview,kitPreview,sharedBackend,subdomains,lanHost,remote:req.socket.remoteAddress});
       const virtual = VIRTUAL[raw];
       let body, type;
       if (virtual) {
@@ -456,7 +483,7 @@ export function createPreviewServer({ root = ROOT, subdomains = false, devPrevie
         if(virtual==='dev-standings-preview-data.mjs'){
           if(fixtureDatasetForTests&&isLoopback(remote))body=await embedCanonicalDebugDatasetAsync(body,ROOT);
           else{
-          if(!isLoopback(remote)||!subdomains||req.headers.host!=='app.localhost:2000')return reject(res,404);
+          if(!allowsLocalTools({subdomains,remote,host:req.headers.host,lanHost}))return reject(res,404);
           try{body=await embedDatabaseDebugDatasetAsync(body,ROOT,await readDebugSimulationRoster());}
           catch{return reject(res,503);}
           }
@@ -476,10 +503,10 @@ export function createPreviewServer({ root = ROOT, subdomains = false, devPrevie
         const file = publicRequestFile(appHost && (raw === "/" || raw === "/index.html") ? "/dashboard" : raw);
         const portraitId=/^assets\/players\/portraits\/([1-9]\d{0,8})\.webp$/.exec(file)?.[1];
         const archived=portraitId?await readPortrait(portraitId):null;
-        if (!archived&&!isAllowlistedPublicPath(file,root)) return respondMissingDocument(req,res,root,raw,{devPreview,kitPreview,sharedBackend,subdomains,remote:req.socket.remoteAddress});
+        if (!archived&&!isAllowlistedPublicPath(file,root)) return respondMissingDocument(req,res,root,raw,{devPreview,kitPreview,sharedBackend,subdomains,lanHost,remote:req.socket.remoteAddress});
         body = archived ?? await safeFile(root, file);
         type = TYPES[extname(file)];
-        if (!type) return respondMissingDocument(req,res,root,raw,{devPreview,kitPreview,sharedBackend,subdomains,remote:req.socket.remoteAddress});
+        if (!type) return respondMissingDocument(req,res,root,raw,{devPreview,kitPreview,sharedBackend,subdomains,lanHost,remote:req.socket.remoteAddress});
         // Isolated DEV only: loopback or the existing explicit private LAN opt-in.
         // Public/protected artifacts and shared D1 remain unchanged.
         if(file==="players/_shared/index.html"&&allowsNavigationPreview({devPreview,subdomains,remote,host:req.headers.host}))body=Buffer.from(body.toString("utf8").replace("</head>",DEBUG_MODE_BOOTSTRAP+PLAYER_PROGRESSION_DEBUG_BOOTSTRAP+'<script type="module" src="/__fc_dev__/debug-settings.mjs"></script>\n</head>'),"utf8");
@@ -564,8 +591,7 @@ export function createPreviewServer({ root = ROOT, subdomains = false, devPrevie
       if(devPreview && !privateTraining && type === TYPES[".html"]) body=Buffer.from(body.toString("utf8").replace("</head>",DEBUG_MODE_BOOTSTRAP+'\n</head>'),"utf8");
       // Keep local Development navigation identical to the 404 document.
       if(type===TYPES[".html"]){
-        body=insertLocalDevelopmentSidebar(body,kitPreview&&subdomains&&
-          isLoopback(remote)&&req.headers.host==='app.localhost:2000',devPreview);
+        body=insertLocalDevelopmentSidebar(body,kitPreview&&allowsLocalTools({subdomains,remote,host:req.headers.host,lanHost}),devPreview);
         if(!privateTraining)body=insertNavigationPreview(body,allowsNavigationPreview({devPreview,subdomains,remote,host:req.headers.host}));
       }
       res.writeHead(200, {
@@ -578,7 +604,7 @@ export function createPreviewServer({ root = ROOT, subdomains = false, devPrevie
       res.end(req.method === "HEAD" ? undefined : body);
     } catch {
       const raw=req.url?.split('?')[0]??'';
-      if(isMissingDocumentRequest(req,raw))return respondMissingDocument(req,res,root,raw,{devPreview,kitPreview,sharedBackend,subdomains,remote:req.socket.remoteAddress});
+      if(isMissingDocumentRequest(req,raw))return respondMissingDocument(req,res,root,raw,{devPreview,kitPreview,sharedBackend,subdomains,lanHost,remote:req.socket.remoteAddress});
       reject(res); // Fail closed: never serve a partial or unchecked artifact.
     }
   });
