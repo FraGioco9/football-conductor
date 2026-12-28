@@ -169,6 +169,20 @@ it('stores a shirt sponsor as a new version while retaining previous kits',async
 });
 
 
+it('stores a manufacturer, shared sponsor ink and independent shorts hem without changing earlier versions',async()=>{
+ const {kits}=(await call('GET','?club=IT-6')).data;
+ expect((await call('POST','',{clubKey:'IT-6',expectedVersion:0,kits})).status).toBe(200);
+ const changed=Object.fromEntries(Object.entries(kits).map(([slot,kit]:[string,any])=>[slot,kit&&{...kit,manufacturer:'veltra'}]));
+ changed.home={...changed.home,sponsor:'football-conductor',sponsorColor:'#000000',edges:'#000000',shortsEdge:true,shortsEdgeColor:'#FFFFFF'};
+ expect((await call('POST','',{clubKey:'IT-6',expectedVersion:1,kits:changed})).status).toBe(200);
+ expect((await call('GET','?club=IT-6')).data.kits.home).toMatchObject({manufacturer:'veltra',sponsorColor:'#000000',edges:'#000000',shortsEdgeColor:'#FFFFFF'});
+ expect((await visit('IT-6')).data.kits.home).toMatchObject({manufacturer:'veltra',sponsorColor:'#000000',hem:'#000000',shortsHem:'#FFFFFF'});
+ const versions=await db.prepare("SELECT kits_json FROM club_kit_versions WHERE club_key='IT-6' ORDER BY version").all();
+ expect(JSON.parse((versions.results[0] as any).kits_json).home.manufacturer).toBeNull();
+ expect(JSON.parse((versions.results[1] as any).kits_json).home.manufacturer).toBe('veltra');
+});
+
+
 it('saves every kit together as immutable versions and refuses unofficial, stale or unauthorised changes',async()=>{
  const {kits}=(await call('GET','?club=IT-1')).data;
  const command={clubKey:'IT-1',expectedVersion:0,kits:{...kits,third:{...kits.home,primary:'#000000'}}};

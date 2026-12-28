@@ -509,3 +509,16 @@ test('sample number appears on the shorts opposite the crest', () => {
   for(let y=0;y<h;y++)for(let x=0;x<w;x++){ const i=(y*w+x)*4; if(out[i]!==base[i] || out[i+1]!==base[i+1] || out[i+2]!==base[i+2]) { assert.ok(x>w/2 && y>=400); count++; } }
   assert.ok(count>0);
 });
+
+test('manufacturer and commercial sponsor do not overlap each other or the crest',()=>{
+  const photo=segment(figure()),kit={pattern:'solid',primary:'#ffffff'},base=renderKit(photo,kit);
+  const image=(width,height)=>({width,height,data:new Uint8ClampedArray(width*height*4).fill(255).map((v,i)=>i%4===1?0:v)});
+  const crest=image(12,12),manufacturer=image(12,12),sponsor=image(30,8);
+  const prints=[crest,manufacturer,sponsor].map((art,n)=>renderKit(photo,{...kit,...[{crest:art},{manufacturer:art},{sponsor:art}][n]}));
+  const count=[0,0,0];
+  for(let i=0;i<w*h;i++){
+    const present=prints.map((pixels,n)=>{const painted=base[i*4+1]-pixels[i*4+1]>30;if(painted)count[n]++;return painted});
+    assert.ok(present.filter(Boolean).length<=1,'artwork overlaps');
+  }
+  assert.ok(count.every(n=>n>20),'each mark is visible');
+});

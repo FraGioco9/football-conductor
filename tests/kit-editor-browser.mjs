@@ -156,6 +156,25 @@ async function checkPages(browser,origin){
   await page.locator('#kit-field-sponsor').selectOption('valdora', {force:true});
   assert.equal(await page.locator('#kit-field-sponsor option:checked').innerText(),'Valdora');
   await page.locator('#kit-field-sponsor').selectOption('football-conductor', {force:true});
+  // Both marks use the same selected colour, including when only the manufacturer is shown.
+  const inks=await page.evaluate(async()=>{
+   const {logoPixels,manufacturerLogo}=await import('/assets/kit-images.mjs');
+   const {sponsorLogo}=await import('/assets/sponsor-catalog.mjs');
+   const result=[];
+   for(const colour of ['#FFFFFF','#000000','#A52332']) for(const id of ['arveno','veltra','norvik','caldera']){
+    const marks=await Promise.all([logoPixels(sponsorLogo('football-conductor',colour)),logoPixels(manufacturerLogo(id,colour))]);
+    const rgb=marks.map(mark=>{for(let i=0;i<mark.data.length;i+=4)if(mark.data[i+3]>200)return [...mark.data.slice(i,i+3)];return null});
+    result.push({colour,id,rgb});
+   }
+   return result;
+  });
+  for(const {colour,id,rgb} of inks){const expected=[1,3,5].map(at=>parseInt(colour.slice(at,at+2),16));assert.ok(rgb.every(value=>value && value.every((channel,index)=>Math.abs(channel-expected[index])<=1)),id+' '+colour+' '+JSON.stringify(rgb));}
+  await page.locator('#kit-field-manufacturer').selectOption('arveno',{force:true});
+  await page.locator('#kit-field-sponsor').selectOption('none',{force:true});
+  assert.equal(await page.locator('#kit-field-sponsorColor').count(),1);
+  await page.locator('#kit-field-manufacturer').selectOption('',{force:true});
+  assert.equal(await page.locator('#kit-field-sponsorColor').count(),0);
+  await page.locator('#kit-field-sponsor').selectOption('football-conductor',{force:true});
 
   if(await selected()!=='IT-1')await chooseKitOption(page,'club','IT-1');
   await page.waitForFunction(()=>document.querySelector('[data-kit="name"]').textContent==='Second Player');
@@ -345,10 +364,12 @@ async function checkPages(browser,origin){
   await choose('shortsPattern','checks');assert.equal(await page.locator('#kit-field-shortsStripes').isVisible(),true);assert.equal(await page.locator('#kit-field-pattern').inputValue()==='checks',false);
   assert.equal(await page.locator('[data-section="shorts"]>button').getAttribute('aria-expanded'),'true');
   await undo.click();assert.equal(await page.locator('#kit-field-shortsStripes').count(),0);
-  // The side stripes offer a style, a width and a colour; the hem of the shorts goes with the edges of the shirt.
+  // The side stripes and shorts hem have controls independent from the shirt.
   const toggle=key=>page.locator('#kit-field-'+key).evaluate(input=>input.click());
   await toggle('side');await choose('sideStyle','triple');assert.equal(await page.locator('#kit-field-sideWidth').inputValue(),'35');assert.equal(await page.locator('#kit-field-sideColorOpacity').count(),1);
-  assert.equal(await page.locator('[id^="kit-field-shortsHem"]').count(),0);
+  assert.equal(await page.locator('#kit-field-shortsEdge').count(),1);
+  assert.equal(await page.locator('#kit-field-shortsEdgeColor').count(),1);
+  assert.equal(await page.locator('#kit-field-shortsEdgeColorOpacity').count(),0);
   assert.equal(await page.locator('[data-section="shorts"]>button').getAttribute('aria-expanded'),'true');
   for(let k=0;k<2;k++)await undo.click();assert.equal(await page.locator('#kit-field-sideStyle').count(),0);
   await page.locator('[data-section="shirt"]>button').click();
@@ -363,7 +384,7 @@ async function checkPages(browser,origin){
   assert.deepEqual(await page.locator('#kit-field-primary button').evaluateAll(all=>[all.length,all.filter(b=>/Club/.test(b.title)).length,all.filter(b=>b.getAttribute('aria-pressed')==='true').length]),[14,0,1]);
   await page.locator('#kit-field-primary button[title^="Orange"]').click();assert.equal(await page.locator('#kit-field-primary button[aria-pressed="true"]').getAttribute('title'),'Orange — #FF7A1A');await undo.click();
   assert.deepEqual(await page.locator('#kit-field-edges button').evaluateAll(all=>[all.length,all.filter(b=>/Club/.test(b.title)).length]),[7,2]);
-  // One switch for the collar, the cuffs, the bottom hem and the hem of the shorts.
+  // The shirt switch controls the collar, cuffs and shirt hem independently from the shorts.
   await toggle('hem');assert.equal(await page.locator('#kit-field-edges').count(),0);await undo.click();assert.equal(await page.locator('#kit-field-edges').count(),1);
   // Its sleeves and shorts go with the shirt; only the edges and the side stripes are left to choose.
   for(const key of ['sleevesStyle','sleeves','shortsPattern','shortsColor'])assert.equal(await page.locator('#kit-field-'+key).count(),0,key);
@@ -375,7 +396,7 @@ async function checkPages(browser,origin){
   await undo.click();assert.equal(await page.locator('[data-kit="warning"]').textContent(),'');
   await page.locator('[data-slot="home"]').click();
   // Fabric colours have opacity, while edges and sponsor artwork stay opaque.
-  assert.equal(await page.locator('.kit-opacity').count(),await page.locator('.kit-palette-field').count()-2);assert.equal(await page.locator('#kit-field-edgesOpacity').count(),0);assert.equal(await page.locator('#kit-field-sponsorColorOpacity').count(),0);
+  assert.equal(await page.locator('.kit-opacity').count(),await page.locator('.kit-palette-field').count()-3);assert.equal(await page.locator('#kit-field-edgesOpacity').count(),0);assert.equal(await page.locator('#kit-field-sponsorColorOpacity').count(),0);
   await page.evaluate(()=>{const select=document.querySelector('#kit-field-sleevesStyle');select.value='solid';select.dispatchEvent(new Event('change',{bubbles:true}));});
   await page.locator('#kit-field-primaryOpacity-value').fill('60');await page.locator('#kit-field-primaryOpacity-value').press('Enter');
   assert.equal(await page.locator('#kit-field-sleevesOpacity').inputValue(),'60');
