@@ -88,3 +88,7 @@ These are pixel estimates. Shadows, colour casts, unusual framing or fingers ble
 | **PASS** | A believable footballer who broadly matches the description. Small differences in hair, eyebrows or light are fine. |
 | **FAIL** | Clear contradiction of face, complexion or build, wrong anatomy or wrong format. |
 | **INCOMPLETE** | The real image could not be examined. |
+
+## Kit Editor shirt sponsor
+
+New kits start with the Football Conductor commercial sponsor in white or charcoal, chosen for contrast with the starting shirt. The editor offers three fictional sponsors from each of the eight countries, available to clubs in any country. The selector lists None, Football Conductor, then the remaining names alphabetically, without country labels. The sponsor can be removed or its colour changed to a club colour or an approved neutral. The choice is saved with each kit version; older kits open without a sponsor. The editor and club page preserve transparent details in sponsor artwork when changing its colour and use the shared garment renderer: the crest sits high on the wearer’s left chest, and the sponsor sits below it, sized to leave room for the crest. Check contrast against the selected shirt and pattern when choosing the variant.

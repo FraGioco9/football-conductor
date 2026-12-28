@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {once} from 'node:events';
 import {defaultKits} from '../kit-editor/kit-model.mjs';
+import {SPONSOR_CATALOG} from '../assets/sponsor-catalog.mjs';
 import {createPreviewServer} from '../tools/dev-standings-preview.mjs';
 
 // A synthetic figure exercises garment rendering without keeping a player's photo in Git.
@@ -114,6 +115,48 @@ async function checkPages(browser,origin){
   assert.equal(await page.locator('#me-nav-development').count(),1);
   assert.equal(await page.locator('#app-shell-nav [aria-current="page"], .fc-shell-link.is-active').count(),1,'Only Kit Editor is active');
   assert.equal(await save.isEnabled(),true,'Starting kits can be saved as they are');
+  // The sponsor dropdown selects the brand; colours appear only while a sponsor is selected.
+  const sponsor=page.locator('#kit-field-sponsor');
+  assert.deepEqual(await sponsor.locator('option').evaluateAll(options=>options.map(option=>option.value)), ['none',...SPONSOR_CATALOG.map(brand=>brand.id)]);
+  assert.deepEqual(await sponsor.locator('option').allTextContents(), ['None','Football Conductor','Almavia','Aubel','Aurivo','Bellune','Bramwell','Caiuna','Dijken','Eisenwerk','Kernix','Krauft','Lumera','Lusora','Maralto','Northmere','Rochel','Solvera','Terravo','Traveno','Tucora','Valdora','Veerland','Veldam','Veromar','Westbriar']);
+  assert.equal(await sponsor.inputValue(), 'football-conductor');
+  // Each new asset must decode on the site and retain transparent and painted pixels when tinted.
+  const art=await page.evaluate(async ids=>{
+   const {logoPixels}=await import('/assets/kit-images.mjs');
+   const {sponsorLogo}=await import('/assets/sponsor-catalog.mjs');
+   return Promise.all(ids.map(async id=>{const pixels=await logoPixels(sponsorLogo(id,'#FFFFFF'));let painted=0,clear=0;for(let i=3;i<pixels.data.length;i+=4){painted+=pixels.data[i]>0;clear+=pixels.data[i]===0}return {id,width:pixels.width,height:pixels.height,painted,clear}}));
+  },['almavia','kernix','lusora','rochel','traveno','tucora','veerland','westbriar']);
+  for(const image of art) assert.ok(image.width>0&&image.height>0&&image.painted>30&&image.clear>0,JSON.stringify(image));
+  // The white sail shapes inside Veerland's A must stay transparent for every ink colour.
+  const sail=await page.evaluate(async()=>{
+   const {logoPixels}=await import('/assets/kit-images.mjs'),{sponsorLogo}=await import('/assets/sponsor-catalog.mjs');
+   const sample=(image,x,y)=>image.data[(Math.floor(image.height*y)*image.width+Math.floor(image.width*x))*4+3];
+   const before=await logoPixels({src:sponsorLogo('veerland','#FFFFFF').src,colour:'#FFFFFF'});
+   const result=[];
+   for(const colour of ['#FFFFFF','#000000','#A52332']){
+    const after=await logoPixels(sponsorLogo('veerland',colour));
+    result.push([sample(before,.3455,.743),sample(after,.3455,.743),sample(after,.3859,.7504)]);
+   }
+   return result;
+  });
+  for(const [oldAlpha,leftSail,rightSail] of sail) assert.ok(oldAlpha>200&&leftSail<30&&rightSail<30,JSON.stringify(sail));
+
+  const palette=page.locator('#kit-field-sponsorColor');
+  const originalColour=await palette.locator('[aria-pressed="true"]').getAttribute('aria-label');
+  const previous=await kit('portrait').getAttribute('data-ticket');
+  const before=await kit('portrait').evaluate(canvas=>canvas.toDataURL());
+  await palette.locator('button[aria-pressed="false"]').first().click();
+  await page.waitForFunction(ticket=>document.querySelector('[data-kit="portrait"]').dataset.ticket!==ticket,previous,{timeout:60000});
+  assert.notEqual(await kit('portrait').evaluate(canvas=>canvas.toDataURL()),before,'The selected colour changes the rendered sponsor');
+  await palette.locator('button').evaluateAll((buttons,label)=>buttons.find(button=>button.getAttribute('aria-label')===label).click(),originalColour);
+  await sponsor.selectOption('none', {force:true});
+  assert.equal(await page.locator('#kit-field-sponsorColor').count(),0);
+  await page.locator('#kit-field-sponsor').selectOption('football-conductor', {force:true});
+  assert.equal(await page.locator('#kit-field-sponsorColor').count(),1);
+  await page.locator('#kit-field-sponsor').selectOption('valdora', {force:true});
+  assert.equal(await page.locator('#kit-field-sponsor option:checked').innerText(),'Valdora');
+  await page.locator('#kit-field-sponsor').selectOption('football-conductor', {force:true});
+
   if(await selected()!=='IT-1')await chooseKitOption(page,'club','IT-1');
   await page.waitForFunction(()=>document.querySelector('[data-kit="name"]').textContent==='Second Player');
   await chooseKitOption(page,'player','46');
@@ -328,8 +371,8 @@ async function checkPages(browser,origin){
   assert.equal(await page.locator('[data-kit="warning"]').textContent(),'','This club has no light shirt to be mistaken for');
   await undo.click();assert.equal(await page.locator('[data-kit="warning"]').textContent(),'');
   await page.locator('[data-slot="home"]').click();
-  // Every colour has its own opacity except the edges; sleeves alike the shirt follow it.
-  assert.equal(await page.locator('.kit-opacity').count(),await page.locator('.kit-palette-field').count()-1);assert.equal(await page.locator('#kit-field-edgesOpacity').count(),0);
+  // Fabric colours have opacity, while edges and sponsor artwork stay opaque.
+  assert.equal(await page.locator('.kit-opacity').count(),await page.locator('.kit-palette-field').count()-2);assert.equal(await page.locator('#kit-field-edgesOpacity').count(),0);assert.equal(await page.locator('#kit-field-sponsorColorOpacity').count(),0);
   await page.evaluate(()=>{const select=document.querySelector('#kit-field-sleevesStyle');select.value='solid';select.dispatchEvent(new Event('change',{bubbles:true}));});
   await page.locator('#kit-field-primaryOpacity-value').fill('60');await page.locator('#kit-field-primaryOpacity-value').press('Enter');
   assert.equal(await page.locator('#kit-field-sleevesOpacity').inputValue(),'60');
