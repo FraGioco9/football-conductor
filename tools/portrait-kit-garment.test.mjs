@@ -522,3 +522,18 @@ test('manufacturer and commercial sponsor do not overlap each other or the crest
   }
   assert.ok(count.every(n=>n>20),'each mark is visible');
 });
+
+
+test('the number stays upright when the shorts leg flares outward',()=>{
+  const number={width:4,height:12,data:new Uint8ClampedArray(192).fill(255).map((v,i)=>i%4===1?0:v)};
+  const lean=(flare,crest)=>{
+    const photo=segment(figure({flare})),plain={pattern:'solid',primary:'#ffffff',shorts:'#ffffff',crest},base=renderKit(photo,plain),out=renderKit(photo,{...plain,number}),at=[];
+    for(let y=400;y<h;y++)for(let x=w/2;x<w;x++)if(base[(y*w+x)*4+1]-out[(y*w+x)*4+1]>30)at.push([x,y]);
+    assert.ok(at.length>40,'the number is visible');
+    const mean=k=>at.reduce((sum,p)=>sum+p[k],0)/at.length,mx=mean(0),my=mean(1),sum=f=>at.reduce((total,[x,y])=>total+f(x-mx,y-my),0);
+    return -Math.tan(Math.atan2(2*sum((x,y)=>x*y),sum((x,y)=>y*y-x*x))/2);
+  };
+  for(const flare of [0,0.15]) for(const crest of [null,{width:12,height:12,data:new Uint8ClampedArray(576).fill(255)}]) {
+    const slope=lean(flare,crest);assert.ok(Math.abs(slope)<0.04,`flare ${flare}: slope ${slope}`);
+  }
+});

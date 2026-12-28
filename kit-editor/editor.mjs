@@ -21,8 +21,7 @@ async function sampleNumber(manufacturer, colour) {
   await loaded;
   const canvas = document.createElement('canvas'); canvas.width = 160; canvas.height = 120;
   const ctx = canvas.getContext('2d'); ctx.font = `100px kit-sample-${manufacturer}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  const rgb = colour.match(/[0-9a-f]{2}/gi).map(v => parseInt(v, 16));
-  ctx.fillStyle = (rgb[0] * 299 + rgb[1] * 587 + rgb[2] * 114) / 1000 > 150 ? '#111' : '#fff';
+  ctx.fillStyle = colour;
   ctx.fillText('10', 80, 60);
   return ctx.getImageData(0, 0, canvas.width, canvas.height);
 }
@@ -146,7 +145,7 @@ async function draw() {
     if (!logo) continue;
     try { const key = [logo.src, logo.colour, logo.ink, logo.darkInk].join(':'); const { data, width, height } = artCache[key] ??= await logoPixels(logo); wanted[name] = { data, width, height }; } catch { /* The shirt is still shown without it. */ }
   }
-  if (kit.manufacturer) { try { wanted.number = await sampleNumber(kit.manufacturer, kit.shortsColor); } catch { /* Keep the kit visible if the sample font is unavailable. */ } }
+  if (kit.manufacturer) { try { wanted.number = await sampleNumber(kit.manufacturer, kit.sponsorColor); } catch { /* Keep the kit visible if the sample font is unavailable. */ } }
   post({ type: 'draw', id: targetPlayer, kit: wanted, ticket: renderTicket });
 }
 

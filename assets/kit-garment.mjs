@@ -870,9 +870,9 @@ export function renderKit(photo, kit) {
     let from = 0, to = -hips.length;
     for (const i of legsAt) if (Math.abs(hips.U[i] + u) < crestWidth / 2 && !photo.shirt[i] && !(seam[i] > 0)) { from = Math.min(from, hips.V[i]); to = Math.max(to, hips.V[i]); }
     const v = from + (to - from) * 0.7;
-    const printLeg = (art, at, size) => badge(hips, legsAt, (i, colour, share) => legCrest.set(i, [colour, share]), 0, art, at, v, size * Math.min(1, (to - from) * 0.5 / (size * art.height / art.width)), alongLeg);
-    if (crest) printLeg(crest, -u, crestWidth);
-    if (number) printLeg(number, u, hips.half * 0.55);
+    const printLeg = (art, at, size, wrap) => badge(hips, legsAt, (i, colour, share) => legCrest.set(i, [colour, share]), 0, art, at, v, size * Math.min(1, (to - from) * 0.5 / (size * art.height / art.width)), wrap);
+    if (crest) printLeg(crest, -u, crestWidth, alongLeg);
+    if (number) printLeg(number, u, hips.half * 0.55, upright);
   }
   // Sewn on the outer side of the arm: its far edge lies right where the arm turns out of sight.
   const across = s.half * 0.35;

@@ -172,6 +172,21 @@ async function checkPages(browser,origin){
   await page.locator('#kit-field-manufacturer').selectOption('arveno',{force:true});
   await page.locator('#kit-field-sponsor').selectOption('none',{force:true});
   assert.equal(await page.locator('#kit-field-sponsorColor').count(),1);
+  await page.waitForFunction(()=>document.fonts.check('16px kit-sample-arveno'),null,{timeout:10000});
+  const shortsPixels=()=>kit('portrait').evaluate(canvas=>{
+   const ctx=canvas.getContext('2d'),x=Math.floor(canvas.width/2),y=Math.floor(canvas.height*.78);
+   return Array.from(ctx.getImageData(x,y,canvas.width-x,canvas.height-y).data);
+  });
+  const chooseInk=async colour=>{
+   const ticket=await kit('portrait').getAttribute('data-ticket');
+   await page.locator('#kit-field-sponsorColor button[title$="'+colour+'"]').click();
+   await page.waitForFunction(previous=>document.querySelector('[data-kit="portrait"]').dataset.ticket!==previous,ticket,{timeout:60000});
+  };
+  await chooseInk('#FFFFFF');const whiteNumber=await shortsPixels();
+  await chooseInk('#000000');const blackNumber=await shortsPixels();
+  let changed=0;for(let i=0;i<whiteNumber.length;i+=4)if(Math.abs(whiteNumber[i]-blackNumber[i])>50)changed++;
+  assert.ok(changed>5,'The number changes colour with the sponsor ink');
+  await page.locator('#kit-field-sponsorColor button').evaluateAll((buttons,label)=>buttons.find(button=>button.getAttribute('aria-label')===label).click(),originalColour);
   await page.locator('#kit-field-manufacturer').selectOption('',{force:true});
   assert.equal(await page.locator('#kit-field-sponsorColor').count(),0);
   await page.locator('#kit-field-sponsor').selectOption('football-conductor',{force:true});
