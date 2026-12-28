@@ -487,6 +487,12 @@ export const patterns = Object.freeze({
     const ends = stop(stripes / 2), cuffs = [-1, 1].map(part => stop(phase(row.cuff(part))));
     return (u, v, part) => soft(alternate(clamp(phase(row(v, part)), -ends, part ? cuffs[part < 0 ? 0 : 1] : ends), share) * unit);
   },
+  gradient: (s) => (u, v) => clamp(-v / s.length),
+  geometric: (s, { stripes }, soft) => {
+    const unit = s.half * 2.24 / stripes;
+    return (u, v) => { const x = u / unit, y = v / unit; return soft(alternate(x + Math.floor(y) * 0.5, 0.5) * unit * (Math.abs((y % 1 + 1) % 1 - 0.5) * 2)); };
+  },
+  inverseHalves: (s, kit, soft) => (u, v, part) => part ? (part < 0 ? 1 : 0) : soft(u),
   halves: (s, kit, soft) => (u, v, part) => part ? (part > 0 ? 1 : 0) : soft(u),
   quarters: (s, kit, soft) => (u, v, part) => {
     if (part) return part < 0 ? 1 : 0;

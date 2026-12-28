@@ -48,6 +48,7 @@ const rows = {
   wedge: ['Banda a cuneo', 'Wedge', 'Keil', 'Bande évasée', 'Banda en cuña'],
   sideColor: ['Colore bande', 'Stripe color', 'Streifenfarbe', 'Couleur des bandes', 'Color de las bandas'],
   solid: ['Tinta unita', 'Solid', 'Einfarbig', 'Uni', 'Liso'], vertical: ['Strisce verticali', 'Vertical stripes', 'Längsstreifen', 'Rayures verticales', 'Rayas verticales'],
+  gradient: ['Sfumatura', 'Gradient', 'Farbverlauf', 'Dégradé', 'Degradado'], geometric: ['Geometrico', 'Geometric', 'Geometrisch', 'Géométrique', 'Geométrico'], inverseHalves: ['Bicolore con maniche invertite', 'Halves with reversed sleeves', 'Hälften mit umgekehrten Ärmeln', 'Moitiés à manches inversées', 'Mitades con mangas invertidas'],
   horizontal: ['Strisce orizzontali', 'Horizontal stripes', 'Querstreifen', 'Rayures horizontales', 'Rayas horizontales'], halves: ['Bicolore', 'Halves', 'Hälften', 'Moitiés', 'Mitades'],
   quarters: ['Quartieri', 'Quarters', 'Viertel', 'Quartiers', 'Cuartos'], sash: ['Banda diagonale', 'Sash', 'Schärpe', 'Écharpe', 'Banda diagonal'],
   central: ['Banda centrale', 'Central band', 'Mittelstreifen', 'Bande centrale', 'Banda central'], band: ['Fascia orizzontale', 'Chest band', 'Brustring', 'Bande horizontale', 'Franja horizontal'],
@@ -101,7 +102,7 @@ const PLAYERS = SLOTS.filter(slot => slot !== 'goalkeeper');
 // `share` is how much of the chest takes the second colour (at full width, where the width can be set), measured on the
 // photos; `arms` is the same for sleeves that follow the shirt but do not look like the chest.
 const RULES = Object.freeze({
-  solid: { share: 0 },
+  solid: { share: 0 }, gradient: { sleeves: 'follow', share: 0.5 }, geometric: { count: 7, sleeves: 'follow', share: 0.5 }, inverseHalves: { sleeves: 'follow', share: 0.5 },
   vertical: { count: 5, width: 50, sleeves: 'follow', share: 1 }, horizontal: { count: 5, width: 50, sleeves: 'follow', share: 1 }, diagonal: { count: 5, width: 50, sleeves: 'follow', share: 1 },
   graded: { count: 9, share: 0.45 }, waves: { count: 7, width: 50, share: 1 }, zigzag: { count: 7, width: 50, counts: 'points', share: 0.3 },
   checks: { count: 7, sleeves: 'follow', counts: 'columns', share: 0.5 }, diamonds: { count: 7, sleeves: 'follow', counts: 'columns', share: 0.5 },
@@ -110,8 +111,10 @@ const RULES = Object.freeze({
   cross: { width: 35, share: 0.8 }, saltire: { width: 30, share: 0.9 }, yoke: { width: 50, sleeves: 'follow', share: 0.46, arms: 1 }, sides: { width: 50, share: 0.21 }
 });
 export const PATTERNS = Object.freeze(Object.keys(RULES));
-// The patterns that still read well on the part of the shorts a photo shows.
+// Legacy patterns remain valid so saved kits keep their appearance.
+export const SHIRT_CHOICES = Object.freeze(PATTERNS.filter(p => !['waves', 'zigzag', 'saltire', 'diagonalHalves'].includes(p)));
 export const SHORTS_PATTERNS = Object.freeze(['solid', 'vertical', 'horizontal', 'diagonal', 'graded', 'waves', 'zigzag', 'checks', 'diamonds', 'halves', 'diagonalHalves', 'quarters', 'sash', 'chevron']);
+export const SHORTS_CHOICES = Object.freeze(['solid', 'vertical', 'halves']);
 // The stripes down the sides of the shorts, each with the width it starts from.
 const SIDE_WIDTHS = Object.freeze({ single: 25, double: 35, triple: 35, wedge: 60 });
 export const SIDE_STYLES = Object.freeze(Object.keys(SIDE_WIDTHS));

@@ -305,3 +305,14 @@ test('each canonical club gets a stable manufacturer without overwriting saved c
   const selected=Object.fromEntries(Object.entries(kits).map(([slot,kit])=>[slot,kit&&{...kit,manufacturer:'veltra'}]));
   assert.equal(storedKits(club,selected).home.manufacturer,'veltra');
 });
+
+test('current choices keep older saved motifs readable', async () => {
+  const { SHIRT_CHOICES, SHORTS_CHOICES } = await import('../kit-editor/kit-model.mjs');
+  assert.deepEqual(SHORTS_CHOICES, ['solid', 'vertical', 'halves']);
+  for (const name of ['waves', 'zigzag', 'saltire', 'diagonalHalves']) assert.ok(!SHIRT_CHOICES.includes(name));
+  for (const name of ['diamonds', 'diagonal', 'twin', 'gradient', 'geometric', 'inverseHalves']) assert.ok(SHIRT_CHOICES.includes(name));
+  const kits = defaultKits(club);
+  kits.home.pattern = 'waves'; kits.home.shortsPattern = 'checks';
+  assert.deepEqual(storedKits(club, kits), kits);
+  assert.deepEqual(validateKits(club, kits), kits);
+});

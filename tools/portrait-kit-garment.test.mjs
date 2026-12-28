@@ -564,3 +564,14 @@ test('every manufacturer mark prints in proportion to its canvas',()=>{
   assert.ok(Math.abs(area(24,12,0.3)/full-0.25)<0.06,'half the drawn size prints at half the size');
   assert.ok(Math.abs(area(24,24,0.6)/full-2)<0.2,'the shape does not change the printed width');
 });
+
+test('new patterns render gradients, geometry and reversed sleeves', () => {
+  const s = { half: 100, length: 200 }, soft = n => Math.max(0, Math.min(1, n / 2 + 0.5));
+  const gradient = patterns.gradient(s, {}, soft);
+  assert.ok(gradient(0, -180, 0) > gradient(0, -20, 0));
+  const inverse = patterns.inverseHalves(s, {}, soft);
+  assert.equal(inverse(-10, 0, 0), 0); assert.equal(inverse(10, 0, 0), 1);
+  assert.equal(inverse(-10, 0, -1), 1); assert.equal(inverse(10, 0, 1), 0);
+  const geometric = patterns.geometric(s, { stripes: 7 }, soft);
+  assert.notEqual(geometric(0, -30, 0), geometric(20, -30, 0));
+});

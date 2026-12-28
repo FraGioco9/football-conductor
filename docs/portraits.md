@@ -93,3 +93,7 @@ These are pixel estimates. Shadows, colour casts, unusual framing or fingers ble
 ## Kit Editor shirt sponsor
 
 New kits start with the Football Conductor commercial sponsor in white or charcoal, chosen for contrast with the starting shirt. The editor offers three fictional sponsors from each of the eight countries, available to clubs in any country. The selector lists None, Football Conductor, then the remaining names alphabetically, without country labels. The sponsor can be removed or its colour changed to a club colour or an approved neutral. The choice is saved with each kit version; older kits open without a sponsor. The editor and club page preserve transparent details in sponsor artwork when changing its colour and use the shared garment renderer: the crest sits high on the wearer’s left chest, and the sponsor sits below it, sized to leave room for the crest. Check contrast against the selected shirt and pattern when choosing the variant.
+
+## Kit pattern choices
+
+The shirt selector offers classic patterns alongside a gradient, geometric shapes and halves with reversed sleeves. Waves, zigzag, diagonal cross and diagonal halves are retained for existing saved kits but are no longer offered for new selections. Shorts offer solid, vertical stripes and halves. Previously saved shorts patterns remain readable and editable without changing their appearance. Pattern opacity is controlled by the existing colour opacity settings.
