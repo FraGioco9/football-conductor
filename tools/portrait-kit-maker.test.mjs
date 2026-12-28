@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { patterns } from '../assets/kit-garment.mjs';
+import { SPONSOR_CATALOG, sponsorById } from '../assets/sponsor-catalog.mjs';
 import { PATTERNS, SHORTS_PATTERNS, SIDE_STYLES, SLEEVES, SLOTS, countLabel, createState, defaultKits, keeperColors, labelRows, languages, neutrals, palette, patchChoices, storedKits, toRender, translate, validateKits } from '../kit-editor/kit-model.mjs';
 import { kitArtwork } from '../kit-editor/shell.mjs';
 
@@ -184,4 +185,52 @@ test('undo and redo walk through every edit, one slider drag at a time', () => {
   assert.equal(state.undo(), 'away'); assert.equal(state.kit('away').width, 70);
   // Saving does not lose the way back.
   state.markSaved(state.kits()); assert.ok(!state.dirty() && state.canUndo()); state.undo(); assert.ok(state.dirty());
+});
+
+test('sponsor and colour are independent per kit and older kits stay valid', () => {
+  const old = Object.fromEntries(Object.entries(defaultKits(club)).map(([slot, kit]) => {
+    if (!kit) return [slot, null];
+    const { sponsor, sponsorColor, ...legacy } = kit;
+    return [slot, legacy];
+  }));
+  const legacy = storedKits(club, old);
+  assert.equal(legacy.home.sponsor, 'none');
+  assert.equal(defaultKits(club).home.sponsor, 'football-conductor');
+  assert.equal(defaultKits(club).home.sponsorColor, '#FFFFFF');
+  assert.equal(defaultKits({ ...club, primaryColor: '#ffffff' }).home.sponsorColor, '#333333');
+  for (const [name, colour] of [['football-conductor-white', '#FFFFFF'], ['football-conductor-graphite', '#333333']]) {
+    const oldVersion = structuredClone(old); oldVersion.home.sponsor = name;
+    assert.equal(storedKits(club, oldVersion).home.sponsor, 'football-conductor');
+    assert.equal(storedKits(club, oldVersion).home.sponsorColor, colour);
+  }
+  const state = createState(club, old);
+  assert.equal(state.dirty(), false);
+  state.createThird(); assert.equal(state.kit('third').sponsor, 'football-conductor'); state.removeThird();
+  state.change('home', 'sponsor', 'football-conductor');
+  state.change('home', 'sponsorColor', '#A52332');
+  assert.equal(state.kit('away').sponsor, 'none');
+  assert.equal(validateKits(club, state.kits()).home.sponsorColor, '#A52332');
+  state.markSaved(state.kits());
+  assert.equal(createState(club, storedKits(club, state.kits())).kit('home').sponsorColor, '#A52332');
+  state.change('home', 'sponsorColor', '#123456'); assert.equal(validateKits(club, state.kits()), null);
+  state.change('home', 'sponsorColor', '#FFFFFF'); state.change('home', 'sponsor', 'unknown');
+  assert.equal(validateKits(club, state.kits()), null);
+  assert.deepEqual(palette(club, 'goalkeeper', 'sponsorColor'), palette(club, 'home'));
+});
+
+test('all national sponsors are selectable by any club and resolve to local artwork', () => {
+  assert.equal(SPONSOR_CATALOG[0].id, 'football-conductor');
+  const countries = ['BR','DE','ENG','ES','FR','IT','NL','PT'];
+  for (const country of countries) assert.equal(SPONSOR_CATALOG.filter(item => item.country === country).length, 3, country);
+  assert.deepEqual(SPONSOR_CATALOG.slice(1).map(item => item.name), [...SPONSOR_CATALOG.slice(1).map(item => item.name)].sort());
+  const state = createState(club);
+  for (const brand of SPONSOR_CATALOG) {
+    assert.equal(sponsorById(brand.id), brand);
+    assert.ok(readFileSync(new URL('..' + brand.src, import.meta.url)).length > 0, brand.id);
+    state.change('home', 'sponsor', brand.id);
+    assert.equal(validateKits(club, state.kits()).home.sponsor, brand.id);
+    assert.equal(storedKits(club, state.kits()).home.sponsor, brand.id);
+    assert.equal(toRender(state.kit('home')).sponsorId, brand.id);
+  }
+  assert.equal(sponsorById('unknown'), null);
 });

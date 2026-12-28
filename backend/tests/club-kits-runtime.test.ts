@@ -156,6 +156,19 @@ it('opens goalkeepers stored in club colours as plain shirts in goalkeeper colou
  expect((await call('POST','',{clubKey:'IT-4',expectedVersion:1,kits:{...kits,home:{...kits.home,...white}}})).status).toBe(200);
 });
 
+it('stores a shirt sponsor as a new version while retaining previous kits',async()=>{
+ const {kits}=(await call('GET','?club=IT-5')).data;
+ expect((await call('POST','',{clubKey:'IT-5',expectedVersion:0,kits})).status).toBe(200);
+ const sponsored={...kits,home:{...kits.home,sponsor:'traveno',sponsorColor:kits.home.sponsorColor === '#FFFFFF' ? '#333333' : '#FFFFFF'}};
+ expect((await call('POST','',{clubKey:'IT-5',expectedVersion:1,kits:sponsored})).status).toBe(200);
+ expect((await call('GET','?club=IT-5')).data.kits.home).toMatchObject({sponsor:'traveno',sponsorColor:sponsored.home.sponsorColor});
+ const versions=await db.prepare("SELECT kits_json FROM club_kit_versions WHERE club_key='IT-5' ORDER BY version").all();
+ expect(versions.results).toHaveLength(2);
+ expect(JSON.parse((versions.results[0] as any).kits_json).home.sponsorColor).toBe(kits.home.sponsorColor);
+ expect((await call('POST','',{clubKey:'IT-5',expectedVersion:2,kits:{...sponsored,home:{...sponsored.home,sponsor:'unknown'}}})).status).toBe(422);
+});
+
+
 it('saves every kit together as immutable versions and refuses unofficial, stale or unauthorised changes',async()=>{
  const {kits}=(await call('GET','?club=IT-1')).data;
  const command={clubKey:'IT-1',expectedVersion:0,kits:{...kits,third:{...kits.home,primary:'#000000'}}};
