@@ -475,13 +475,18 @@ test('coloured cuffs stop at the armpit while remaining visible around both slee
 test('shirt sponsor remains on the torso below the crest across patterns',()=>{
   const photo=segment(figure()), art={ width:20,height:6,data:new Uint8ClampedArray(20*6*4).fill(255).map((v,i)=>i%4===1?0:v) };
   for(const pattern of Object.keys(patterns)){
-    const opts={pattern,primary:'#ffffff',secondary:'#ffffff'}, base=renderKit(photo,opts), out=renderKit(photo,{...opts,sponsor:art}); let count=0;
-    for(let i=0;i<w*h;i++) if(Math.abs(out[i*4+1]-base[i*4+1])>30){ count++; assert.equal(photo.surface.part[i],0); assert.ok(i/w>200&&i/w<330); }
+    const opts={pattern,primary:'#ffffff',secondary:'#ffffff'}, base=renderKit(photo,opts), out=renderKit(photo,{...opts,sponsor:art}); let count=0, sumY=0;
+    for(let i=0;i<w*h;i++) if(Math.abs(out[i*4+1]-base[i*4+1])>30){ count++; sumY+=Math.floor(i/w); assert.equal(photo.surface.part[i],0); assert.ok(i/w>200&&i/w<330); }
     assert.ok(count>100,pattern);
+    assert.ok(sumY/count<256,pattern + ': sponsor should remain high on the chest');
   }
   const options={pattern:'solid',primary:'#ffffff'}, base=renderKit(photo,options), crest={width:4,height:4,data:new Uint8ClampedArray(64).fill(255).map((v,i)=>i%4===1?0:v)};
   const sponsored=renderKit(photo,{...options,sponsor:art}), crested=renderKit(photo,{...options,crest});
   for(let i=0;i<w*h;i++) assert.ok(!(base[i*4+1]-sponsored[i*4+1]>30 && base[i*4+1]-crested[i*4+1]>30),'sponsor and crest overlap');
   const tall={width:20,height:13,data:new Uint8ClampedArray(20*13*4).fill(255).map((v,i)=>i%4===1?0:v)}, tallPrint=renderKit(photo,{...options,sponsor:tall});
   for(let i=0;i<w*h;i++) assert.ok(!(base[i*4+1]-tallPrint[i*4+1]>30 && base[i*4+1]-crested[i*4+1]>30),'tall sponsor overlaps crest');
+  const tallCrest={width:4,height:8,data:new Uint8ClampedArray(4*8*4).fill(255).map((v,i)=>i%4===1?0:v)}, tallCrestPrint=renderKit(photo,{...options,crest:tallCrest}), both=renderKit(photo,{...options,crest:tallCrest,sponsor:tall});
+  let added=0;
+  for(let i=0;i<w*h;i++) if(Math.abs(both[i*4+1]-tallCrestPrint[i*4+1])>30){ added++; assert.ok(!(base[i*4+1]-tallCrestPrint[i*4+1]>30),'tall sponsor overlaps tall crest'); }
+  assert.ok(added>100,'tall sponsor stays visible beside a tall crest');
 });
