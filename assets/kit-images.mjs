@@ -34,14 +34,9 @@ export async function logoPixels({ src, cloth, colour, darkInk = false, ink }) {
 
 // Manufacturer marks use the same selected ink as the commercial sponsor.
 export function manufacturerLogo(id, colour) {
-  const shapes = {
-    arveno: '<path d="M24 2C26 12 30 17 44 20 30 23 26 28 24 38 22 28 18 23 4 20 18 17 22 12 24 2Z"/>',
-  };
-  const artwork = { veltra: 'veldor.png', caldera: 'cortan.png', norvik: 'neravo.png' };
-  if (!Object.hasOwn(artwork, id) && !Object.hasOwn(shapes, id)) return null;
+  const artwork = { arveno: 'aurex.svg', veltra: 'veldor.png', caldera: 'cortan.png', norvik: 'neravo.png' };
+  if (!Object.hasOwn(artwork, id)) return null;
   if (typeof colour !== 'string' || !/^#[0-9a-f]{6}$/i.test(colour)) return null;
   const ink = colour;
-  if (Object.hasOwn(artwork, id)) return { src: '/assets/kit-manufacturers/' + artwork[id], ink, scale: id === 'norvik' ? 0.9 : 1 };
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 40" width="48" height="40" fill="${ink}">${shapes[id]}</svg>`;
-  return { src: 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg) };
+  return { src: '/assets/kit-manufacturers/' + artwork[id], ink };
 }
