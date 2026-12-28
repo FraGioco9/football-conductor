@@ -24,7 +24,7 @@ description: Develop, test, and validate the 3D Rapier physics Match Engine, 60 
 1. **Retrieve approved decisions first:** read `match-engine/README.md` and `#452` (`MATCH-ENGINE-01`). Respect all `APPROVED` invariants:
    - Single unified 3D Rapier engine (60 Hz) rendered in 2D for all LABs and 11v11.
    - Single grass pitch model; neutral reference attributes until final calibration.
-   - Experimental and **DEV-only / lab-only** (`/dev/match-engine` on `app.localhost:2000`; blocked on all other hosts). Not connected to official fixtures or D1.
+   - Experimental and **DEV-only / lab-only** (`/dev/match-engine` on `app.localhost:2000`, the opted-in `--lan` address, or Cloudflare DEV Preview; Admin session required, blocked on all other hosts). Not connected to official fixtures or D1.
 2. **Locate exact modules:** map the target mechanic to `match-engine/src/` before editing. Never reintroduce removed Archive LABs or unknown/unvalidated options.
 3. **Preserve physical integrity and determinism:**
    - Every contact, possession, event, and score must come from the physical simulation — never fabricate outcomes.

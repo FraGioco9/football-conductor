@@ -136,7 +136,7 @@ Keep these metrics strictly distinct when evaluating efficiency: context size, t
 | Command | Data | Use it for |
 |---|---|---|
 | `node tools/dev.mjs` | **Cloudflare Preview D1 & R2**: the same accounts, world, kits, and photos as Preview | Everyday development (frontend, local Worker, Kit Editor, Photo Review, Match Engine LAB). Writes are visible on Preview |
-| `node tools/dev.mjs --lan <private IPv4>` | **Cloudflare Preview D1 & R2** over an explicitly selected owned RFC1918 LAN IP (`http://<IP>:2000`) | Testing full app flows — including `/api/*`, sign-in, authenticated player pages, and Admin pages — from a phone or another device on the same private LAN. Writes are visible on Preview |
+| `node tools/dev.mjs --lan <private IPv4>` | **Cloudflare Preview D1 & R2** over an explicitly selected owned RFC1918 LAN IP (`http://<IP>:2000`) | Testing full app flows — including `/api/*`, sign-in, authenticated player pages, Admin pages, Debug Settings, Kit Editor, Photo Review and Match Engine — from a phone or another device on the same private LAN. Writes are visible on Preview |
 
 The site opens at `http://localhost:2000` and the app at `http://app.localhost:2000`. The Worker always listens on `127.0.0.1:8787` (never directly exposed on LAN).
 
@@ -144,7 +144,8 @@ The site opens at `http://localhost:2000` and the app at `http://app.localhost:2
 - Do not create local development databases. Automated tests (Vitest/Miniflare, SQLite integrity, migration checks, browser CI) remain strictly on ephemeral isolated databases and never mutate Preview D1 or call CheapestImagen.
 - The launcher never migrates, deploys or copies a database.
 - Sign in separately on localhost, on a LAN IP, and on Preview: cookies are host-only and never shared across hosts.
-- In `--lan` mode, only the explicitly selected RFC1918 interface assigned to this PC is accepted (`PLAYER_LAN_ORIGIN=http://<IP>:2000`, `PLAYER_MODE=local` only), while `/api/dev/operator`, `/api/dev/inbox`, and local DEV tools (`/dev/kit-editor`, `/dev/photo-review`, `/dev/match-engine`) remain loopback-only.
+- In `--lan` mode, only the explicitly selected RFC1918 interface assigned to this PC is accepted (`PLAYER_LAN_ORIGIN=http://<IP>:2000`, `PLAYER_MODE=local` only), and everything else works as on localhost, including the DEV tools and their sidebar links. Only `/api/dev/operator` and `/api/dev/inbox` stay closed to other devices; `--lan` does not switch them off on this PC.
+- Kit Editor, Photo Review and Match Engine need an Admin session, both on localhost and on LAN.
 - LAN pages use plain HTTP, so browsers hide secure-context APIs. `assets/theme.js` supplies `crypto.randomUUID` there for every page; clipboard buttons fall back to their manual-copy message.
 
 ## Troubleshooting
@@ -173,6 +174,6 @@ An hourly job removes uncommitted player previews (`backend/src/player-preview-r
 `tools/dev-operator.ps1` prepares the shared DEV world in separate phases: `start`, `status`, `fit-preview`, `rebase`, `prepare`, `fund-preview`, `fund`, `populate`, `sign`, `publish`, `settle`, `reserve-next`, `refresh-values`, `roster-check`.
 
 - **Every phase that writes needs its own owner approval** and a fresh backup.
-- It is off unless `FC_DEV_OPERATOR_SOURCE` holds the exact 40-character commit, and it only answers on loopback against the `dev-preview` database.
+- It is off unless `FC_DEV_OPERATOR_SOURCE` holds the exact 40-character commit, and it only answers on loopback against the `dev-preview` database. It can be used while `--lan` is on, but only from this PC.
 - After a timeout run `status` and resume. Never run two operations together.
 - Rules for the resulting world are in [players and contracts](players-and-contracts.md).

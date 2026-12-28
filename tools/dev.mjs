@@ -33,10 +33,13 @@ export function localDevPlan({platform=process.platform,execPath=process.execPat
  const localEnv={...env,FC_ADMIN_API_TARGET:LOCAL_API,FC_ADMIN_API_POOL:'',FC_DEV_LAN:'',FC_DEV_LAN_HOST:''};
  if(lanAddress!==null&&!isPrivateIPv4Literal(lanAddress))throw Error('LAN address must be a private RFC1918 IPv4 address');
  const source=env.FC_DEV_OPERATOR_SOURCE??'';
- if(source&&(lanAddress||!/^[a-f0-9]{40}$/.test(source)))throw Error('DEV operator requires loopback mode and exact source SHA');
- const workerVars=source
-  ?['--','--var','DEV_OPERATOR_ENABLED:true','--var','DEV_OPERATOR_SOURCE:'+source]
-  :lanAddress?['--','--var','PLAYER_LAN_ORIGIN:http://'+lanAddress+':2000']:[];
+ if(source&&!/^[a-f0-9]{40}$/.test(source))throw Error('DEV operator requires an exact source SHA');
+ // The operator still answers only on this PC: the LAN listener never forwards it.
+ const vars=[
+  ...(source?['--var','DEV_OPERATOR_ENABLED:true','--var','DEV_OPERATOR_SOURCE:'+source]:[]),
+  ...(lanAddress?['--var','PLAYER_LAN_ORIGIN:http://'+lanAddress+':2000']:[])
+ ];
+ const workerVars=vars.length?['--',...vars]:[];
  const frontendEnv=lanAddress?{...localEnv,FC_DEV_LAN:'1',FC_DEV_LAN_HOST:lanAddress}:localEnv;
  return [
   {name:'backend',command:platform==='win32'?'npm.cmd':'npm',args:['run','dev:shared','--prefix','backend',...workerVars],options:{cwd:ROOT,env:localEnv,stdio:'inherit',shell:platform==='win32'}},
