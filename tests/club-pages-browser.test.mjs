@@ -85,10 +85,10 @@ test('CLUB-01 browser: desktop/mobile, themes, five languages, keyboard, refresh
    if(holdDeferred&&file.endsWith('.js')&&!['assets/theme.js','assets/role-navigation.js'].includes(file))deferredResponses.push(send);else send();
   }catch{res.writeHead(404);res.end()}
  });
- const router=createPreviewServer({fixtureDatasetForTests:true});let devManifestDelay=0;
+ const router=createPreviewServer({fixtureDatasetForTests:true});let devManifestDelay=0,clubKitsAnswers=0;
  // Build the protected dataset once before the browser waits start; a cold build outlasts them.
  embedCanonicalDebugDataset(readFileSync(join(repositoryRoot,'tools/dev-standings-preview-data.mjs')),repositoryRoot);
- const devServer=createServer((req,res)=>{req.headers.host='127.0.0.1:2000';if(devManifestDelay&&req.url==='/competitions/_shared/manifest.json')setTimeout(()=>router.emit('request',req,res),devManifestDelay);else router.emit('request',req,res)});
+ const devServer=createServer((req,res)=>{req.headers.host='127.0.0.1:2000';if(req.url==='/api/clubs/FR-1/kits')res.once('finish',()=>clubKitsAnswers++);if(devManifestDelay&&req.url==='/competitions/_shared/manifest.json')setTimeout(()=>router.emit('request',req,res),devManifestDelay);else router.emit('request',req,res)});
  server.listen(0,'127.0.0.1');await once(server,'listening');
  devServer.listen(0,'127.0.0.1');await once(devServer,'listening');
  const origin='http://127.0.0.1:'+server.address().port;
@@ -1734,9 +1734,16 @@ test('CLUB-01 browser: desktop/mobile, themes, five languages, keyboard, refresh
     // FR-1 regression: hover the exact match-name node on the reported route.
     for(const width of [1440,768,390,320]){
      await cmd('Emulation.setDeviceMetricsOverride',{width,height:900,deviceScaleFactor:1,mobile:width<620});
+     const answered=clubKitsAnswers;
      await visit('/clubs/fr/1/overview',devOrigin);
      await run("sessionStorage.setItem('football-conductor:standings-dev-preview','on');sessionStorage.setItem('football-conductor:standings-dev-season','1');sessionStorage.setItem('football-conductor:standings-dev-matchdays','0');sessionStorage.removeItem('football-conductor:calendar-dev-world-day');window.dispatchEvent(new Event('fc:fictional-standings-change'))");
      await wait("document.querySelector('.club-competition-match-name')!==null");
+     // The kits box above opens late and closes again without kits (404 here). A position read before the
+     // browser re-anchors the scroll is hundreds of pixels off on one-column widths, so let it settle first.
+     for(let i=0;i<500&&clubKitsAnswers===answered;i++)await delay(20);
+     assert.ok(clubKitsAnswers>answered,'FR-1 kits request is answered at '+width);
+     await wait("document.querySelector('.club-kits')!==null&&document.querySelector('.club-kits-stage')===null");
+     await run("new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>done(true))))");
      await run("document.querySelector('.club-competition-match-name').scrollIntoView({block:'center',behavior:'instant'})");
      await cmd('Input.dispatchMouseEvent',{type:'mouseMoved',x:0,y:0});
      assert.equal(await run("getComputedStyle(document.querySelector('.club-competition-match-name')).textDecorationLine"),'none');
