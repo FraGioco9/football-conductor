@@ -6,7 +6,7 @@ import {teamAttackingEnd,oppositeTeam} from './match-directions.mjs';
 // nothing here moves the ball or a player.
 export const INDIRECT_FREE_KICK='indirect-free-kick';
 export const UNDECIDED_TOUCH_SOURCE='undecided-last-touch-to-defenders';
-export const OFFENCE_RULES=Object.freeze(['second-touch','keeper-handled-back-pass']);
+export const OFFENCE_RULES=Object.freeze(['second-touch','keeper-handled-back-pass','offside']);
 const BALL_LEFT_M=1,SPOT_MAX=Object.freeze({x:50.5,y:33}),GOAL_AREA=Object.freeze({x:47,y:9.16});
 const clamp=(v,limit)=>Math.max(-limit,Math.min(limit,v));
 

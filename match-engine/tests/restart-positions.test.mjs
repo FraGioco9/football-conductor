@@ -4,8 +4,8 @@ import R from '@dimforge/rapier3d-deterministic-compat';
 import {INITIAL_PLAYERS} from '../src/player-movement.mjs';
 import {createModernSessionFromSelection} from '../src/canonical-scenario.mjs';
 import {planNativeAimedRestartImpulse,planNativeAimedThrowImpulse} from '../src/native-restart-policy.mjs';
-import {RESTART_CIRCLE_M,chooseRestartDelivery,planReleasedTaker,planRestartApproach,planRestartTargets,restartPositionsLawful,
- restartTakerBehindBall} from '../src/restart-positions.mjs';
+import {RESTART_CIRCLE_M,chooseRestartDelivery,planReleasedTaker,planRestartApproach,planRestartTargets,planWaitingThrower,
+ restartPositionsLawful,restartTakerBehindBall} from '../src/restart-positions.mjs';
 await R.init();
 
 const formation=polarity=>INITIAL_PLAYERS.map(p=>({id:p.id,team:p.team,role:p.role,x:polarity*p.x,y:p.y}));
@@ -119,4 +119,26 @@ test('In the 11v11 every restart is taken only from lawful positions, goal kicks
  assert.ok((seen['goal-kick']??0)>0&&Object.values(seen).reduce((a,b)=>a+b,0)>=4,JSON.stringify(seen));
  assert.deepEqual(again,[],'nobody plays his own restart twice');
  assert.deepEqual(lost,[],'corners stay on the pitch');
+});
+
+test('The thrower opens the way out for an opponent shut in beside the ball, and otherwise waits behind it',()=>{
+ // Taken from a full match: ball by the corner flag, home-6 between it, the goal line and the thrower.
+ for(const sx of [1,-1])for(const sy of [1,-1])for(const [team,taker,shut] of [['away','away-8','home-6'],['home','home-8','away-6']]){
+  const at=(x,y)=>({x:x*sx,y:y*sy}),spot={...at(51.354,33.89),z:.11},placement={kind:'throw-in',assignedTeam:team,takerId:taker,tick:100,spot};
+  const body=(id,x,y)=>({id,team:id.split('-')[0],role:'midfielder',...at(x,y)});
+  const plan=(tick,...players)=>planWaitingThrower({placement,players:[body(taker,51.35,32.29),...players],tick});
+  const opened=plan(101,body(shut,51.65,33.25));
+  assert.ok(Math.abs(opened.x)<=49&&Math.hypot(opened.x-spot.x,opened.y-spot.y)>2.2,'the thrower stayed in the way');
+  assert.ok(Math.hypot(opened.x-51.65*sx,opened.y-33.25*sy)>2.2,'no lane for a body');
+  // Nobody there, or only a team-mate: he waits just behind the ball.
+  const mate=body(shut,51.65,33.25);mate.team=team;
+  for(const waiting of [plan(101),plan(101,body(shut,47,33)),plan(101,mate)]){
+   assert.ok(Math.abs(waiting.x-spot.x)<1e-9&&Math.abs(Math.abs(waiting.y-spot.y)-1.6)<1e-9);
+  }
+  // Away from the flag an opponent has room to leave; only if he does not, the thrower makes more.
+  const open={...placement,spot:{...at(10,33.9),z:.11}},near=body(shut,10.8,33);
+  const wait=tick=>planWaitingThrower({placement:open,players:[near],tick});
+  assert.ok(Math.abs(wait(399).x-open.spot.x)<1e-9);
+  assert.ok(Math.abs((wait(400).x-open.spot.x)*sx+2.4)<1e-9,'away from the opponent');
+ }
 });

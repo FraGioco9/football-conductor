@@ -150,7 +150,7 @@ function restartScenario() {
 }
 const keeperSingleShotFinished=frame=>observedKeeperFinished(frame,{fixtureId:activeScene?.id});
 const carryExerciseFinished=frame=>activeScene?.kind==='action'&&carryRunwayFinished(frame);
-const endedPlayLabel=event=>event?.kind==='goal'?'Goal observed':event?.kind==='offence'?'Offence':event?.disallowedGoal?'No goal':'Ball out';
+const endedPlayLabel=event=>event?.kind==='goal'?'Goal observed':event?.kind==='offence'?(event.offence?.rule==='offside'?'Offside':'Offence'):event?.disallowedGoal?'No goal':'Ball out';
 const carryCompleteMessage=frame=>`${endedPlayLabel(frame.refereeEvidence?.lastEvent)} · Reset for another attempt`;
 const duelCompleteMessage=()=>duelEnd.outcome()==='saved'?'Shot saved · Exercise complete · Reset for another attempt':'Ball cleared · Exercise complete · Reset for another attempt';
 function advance() {

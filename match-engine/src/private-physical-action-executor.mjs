@@ -5,6 +5,7 @@ import {planNativeAerialCushion,NATIVE_AERIAL_CONTROL_VERSION,exclusiveNativeAer
 // Extracted #481 A4.2b.1 physical impulse boundary.
 // A private, opt-in adapter for the SAME Rapier ball body and canonical
 // 22-shoe event source. No world, policy/mover override or official results.
+import {withoutOffsideMates} from './offside.mjs';
 import {inspectPhysicalActionRejection,selectUniformAutonomousContactAction,chooseNativeHeaderIntent,chooseNativeVolleyIntent,
  UNIFORM_AUTONOMOUS_ACTION_COOLDOWN_TICKS,refineNativeGroundPassTarget}
  from './player-ball-uniform-autonomous-action.mjs';
@@ -312,7 +313,7 @@ export function createPrivatePhysicalActionExecutor({
  let firstReceiverChoice=null,firstReceiverTap=null;
  const ensureOpen=()=>{if(closed)throw new Error('Physical action executor disposed');};
  function apply(nextTick,playerFrame,{
-  suppressOriginalAction=false,suppressPhysicalBodyContact=false,priorNativeBallVelocity=null,priorNativeBall=null,duelTransition=null,collectiveControl=null,canonicalControl=null,keeperDistribution=null,attackPolarity=1,aerialEvidence=null,aerialConflict=false
+  suppressOriginalAction=false,suppressPhysicalBodyContact=false,priorNativeBallVelocity=null,priorNativeBall=null,duelTransition=null,collectiveControl=null,canonicalControl=null,offsideRule=false,keeperDistribution=null,attackPolarity=1,aerialEvidence=null,aerialConflict=false
  }={}){
   ensureOpen();
   validateAttackPolarity(attackPolarity);
@@ -358,7 +359,8 @@ export function createPrivatePhysicalActionExecutor({
        nextTick-lastActionTick>=UNIFORM_AUTONOMOUS_ACTION_COOLDOWN_TICKS){
      const origin=Object.freeze({...ballBody.translation()}),before=Object.freeze({...ballBody.linvel()});
      const control=head.version===NATIVE_AERIAL_CONTROL_VERSION;
-     const plan=control?null:chooseNativeHeaderIntent(actor,origin,before,playerFrame.players.filter(p=>activePlayerIds.includes(p.id)),attackPolarity,fundamentalMask);
+     const participants=playerFrame.players.filter(p=>activePlayerIds.includes(p.id));
+     const plan=control?null:chooseNativeHeaderIntent(actor,origin,before,offsideRule?withoutOffsideMates(actor,origin,participants,attackPolarity):participants,attackPolarity,fundamentalMask);
      const mass=ballBody.mass();
      if(control){
       const volley=head.surface==='foot'?chooseNativeVolleyIntent(actor,origin,head.incomingVelocity,playerFrame.players.filter(p=>activePlayerIds.includes(p.id)),attackPolarity,fundamentalMask):null;
@@ -454,7 +456,7 @@ export function createPrivatePhysicalActionExecutor({
     smallSidedDecisionContext:canonicalBehaviorProfile===CANONICAL_BEHAVIOR_PROFILE?null:smallSidedDecisionContext,
     isolatedDribbleContext:modernBehavior?null:isolatedDribbleContext,
     keeperSingleShotSide:modernBehavior?null:keeperSingleShotSide,duelTransition,collectiveControl,nativeActionPolicy,attackPolarity,
-    ...(modernBehavior?{canonicalControl,carryRequest:carryScope,playerObjectives,
+    ...(modernBehavior?{canonicalControl,offsideRule,carryRequest:carryScope,playerObjectives,
      contestRequest:contestScope===null?null:createNativeContestRequest({...contestScope,
       phase:contestScope.kind==='shot'?(blockShotTaken?'flight':'ready'):interceptionPhase})}:{}),
     interceptionContext:modernBehavior||interceptionPassSide===null?null:{side:interceptionPassSide,phase:interceptionPhase},

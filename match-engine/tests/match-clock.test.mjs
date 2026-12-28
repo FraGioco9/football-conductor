@@ -71,7 +71,7 @@ test('RULES-CLOCK a match is asked for explicitly and only on the full field',()
 });
 
 // Two whole matches with 30-second halves, one for each result of the draw.
-for(const [variantIndex,first,second] of [[0,'home','away'],[2,'away','home']])
+for(const [variantIndex,first,second] of [[0,'home','away'],[5,'away','home']])
  test(`RULES-CLOCK ${first} opens, ${second} starts the second half, and the match reaches full time`,{timeout:120000},()=>{
   assert.equal(drawOpeningTeam('full-field-native|home|'+variantIndex),first);
   const match=play({side:'home',variantIndex,matchHalfTicks:1800});
@@ -85,5 +85,5 @@ for(const [variantIndex,first,second] of [[0,'home','away'],[2,'away','home']])
    assert.ok(period.sportingTicks<=period.minimumTargetTicks+DANGEROUS_ATTACK_MAX_TICKS+1,'a late attack is bounded');
   }
   // In this match the last attack is allowed to finish past the time.
-  if(variantIndex===0)assert.ok(match.periods[1].sportingTicks>match.periods[1].minimumTargetTicks+60);
+  if(variantIndex===5)assert.ok(match.periods[1].sportingTicks>match.periods[1].minimumTargetTicks+60);
  });

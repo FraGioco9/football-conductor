@@ -1,3 +1,4 @@
+import {withoutOffsideMates} from './offside.mjs';
 import {attackDirection} from './match-directions.mjs';
 // Real-football restart positions: who must stand where before the ball may be
 // played, where everybody goes meanwhile, and whom the taker aims at. Pure
@@ -121,6 +122,19 @@ export function planReleasedTaker({taker,ball,velocity={x:0,y:0},base}={}){
  return place(taker.x,taker.y);
 }
 
+// Where the thrower waits: behind the ball, unless he is what keeps an opponent
+// from leaving it. Next to a corner flag there is no way out between him and the
+// goal line, so he opens it by stepping along the touchline, away from both.
+const THROW_WAIT_M=1.6,THROW_GIVE_WAY_M=2.4,THROW_GIVE_WAY_TICKS=300,BODY_LANE_M=1.1;
+export function planWaitingThrower({placement,players,tick}={}){
+ const {spot,assignedTeam:team}=placement,behind=spot.y-Math.sign(spot.y)*THROW_WAIT_M;
+ const near=players.filter(p=>p.team!==team&&gap(p,spot)<RESTART_THROW_IN_M+.1).sort((a,b)=>gap(a,spot)-gap(b,spot)||byId(a,b))[0];
+ const shutIn=near&&BODY_MAX.x-Math.abs(spot.x)<BODY_LANE_M&&(near.x-spot.x)*Math.sign(spot.x)>-.3;
+ if(!shutIn&&!(near&&tick-placement.tick>=THROW_GIVE_WAY_TICKS))return Object.freeze({x:clamp(spot.x,BODY_MAX.x),y:behind});
+ const away=shutIn||Math.abs(spot.x)+THROW_GIVE_WAY_M>BODY_MAX.x?-Math.sign(spot.x):Math.sign(spot.x-near.x)||1;
+ return Object.freeze({x:clamp(spot.x+away*THROW_GIVE_WAY_M,BODY_MAX.x),y:behind});
+}
+
 // The taker waits for lawful positions, then for the shape, but not forever.
 export function restartTakerMayGo({placement,players,targets,tick,attackPolarity=1}={}){
  if(!restartPositionsLawful({kind:placement.kind,team:placement.assignedTeam,takerId:placement.takerId,spot:placement.spot,
@@ -140,8 +154,10 @@ const laneClear=(from,to,opponents,width)=>{
 };
 // The taker's choice: a free team-mate nearby, or a long ball. It only picks a
 // real team-mate to aim at; the flight and what follows stay physical.
-export function chooseRestartDelivery({placement,players,attackPolarity=1}={}){
+export function chooseRestartDelivery({placement,players:everybody,attackPolarity=1}={}){
  const {kind,assignedTeam:team,takerId,spot,tick}=placement;
+ // Only a free kick can put a receiver offside.
+ const players=kind==='indirect-free-kick'?withoutOffsideMates({id:takerId,team},spot,everybody,attackPolarity):everybody;
  const mates=players.filter(p=>p.team===team&&p.id!==takerId&&p.role!=='goalkeeper').sort(byId);
  const opponents=players.filter(p=>p.team!==team),dir=attackDirection(team,attackPolarity);
  const mix=Math.imul((tick|0)+1,0x9e3779b1)>>>8,pick=list=>list.length?list[mix%list.length]:null;
