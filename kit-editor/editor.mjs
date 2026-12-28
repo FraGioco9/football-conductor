@@ -1,9 +1,9 @@
 import { sponsorById, sponsorLogo } from '/assets/sponsor-catalog.mjs';
 /** Admin Kit Editor: choose a club, edit its kits on a real player photo and save them. */
-import { SPONSORS, PATTERNS, RANGES, SHORTS_PATTERNS, SIDE_STYLES, SLEEVES, createState, countLabel, hasCount, hasOpacity, hasSleevesChoice, hasWidth, isPlain, keeperColors, languages, neutrals, opacityOf, palette, patchChoices, sleevesStyle, toRender, translate } from './kit-model.mjs';
+import { MANUFACTURERS, SPONSORS, PATTERNS, RANGES, SHORTS_PATTERNS, SIDE_STYLES, SLEEVES, createState, countLabel, hasCount, hasOpacity, hasSleevesChoice, hasWidth, isPlain, keeperColors, languages, neutrals, opacityOf, palette, patchChoices, sleevesStyle, toRender, translate } from './kit-model.mjs';
 import { engineLoop } from '/assets/kit-worker.mjs';
 import { segment } from '/assets/kit-garment.mjs';
-import { logoPixels, photoPixels } from '/assets/kit-images.mjs';
+import { manufacturerLogo, logoPixels, photoPixels } from '/assets/kit-images.mjs';
 import { announce, followLanguage, pageTitle, refusal, request } from './local-tool.mjs';
 
 const host = document.getElementById('app-admin'), root = host.querySelector('[data-admin-kits]');
@@ -12,6 +12,19 @@ const { crests, competitions } = JSON.parse($('data').textContent), withCrest = 
 const crestOf = c => withCrest.has(c.clubKey) ? '/assets/clubs/' + c.clubKey.replace('-', '/') + '/crest.svg' : null;
 const patchOf = id => { const found = competitions.find(c => c.id === id); return found ? { src: '/assets/competitions/' + found.id + '/primary.svg', cloth: found.cloth } : null; };
 const photoOf = id => '/assets/players/portraits/' + id + '.webp';
+const sampleFonts = new Map();
+async function sampleNumber(manufacturer, colour) {
+  const entry = MANUFACTURERS[manufacturer];
+  if (!entry?.fontFile) return null;
+  let loaded = sampleFonts.get(manufacturer);
+  if (!loaded) { loaded = new FontFace('kit-sample-' + manufacturer, `url(/__fc_kit_editor__/fonts/${entry.fontFile})`).load().then(font => { document.fonts.add(font); return font; }); sampleFonts.set(manufacturer, loaded); }
+  await loaded;
+  const canvas = document.createElement('canvas'); canvas.width = 160; canvas.height = 120;
+  const ctx = canvas.getContext('2d'); ctx.font = `100px kit-sample-${manufacturer}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillStyle = colour;
+  ctx.fillText('10', 80, 60);
+  return ctx.getImageData(0, 0, canvas.width, canvas.height);
+}
 let clubs = [], club, state, version = 0, storable = true, players = [], signed = false, player = null;
 let slot = 'home', openSection = 'shirt', patch = null, note = '', gateKey = 'checking', working = false, switching = false, opening = 0;
 const lang = () => languages.includes(document.documentElement.lang) ? document.documentElement.lang : 'en';
@@ -126,11 +139,13 @@ async function draw() {
   if (busy) { again = true; return; }
   busy = true;
   const renderTicket = ++ticket, targetPlayer = player;
-  const wanted = toRender(kit), crest = crestOf(club), art = { crest: crest && { src: crest }, patch: patchOf(patch), sponsor: sponsorLogo(kit.sponsor, kit.sponsorColor) };
+  const wanted = toRender(kit), crest = crestOf(club), art = { crest: crest && { src: crest }, patch: patchOf(patch), sponsor: sponsorLogo(kit.sponsor, kit.sponsorColor), manufacturer: manufacturerLogo(kit.manufacturer, kit.sponsorColor) };
+  wanted.manufacturer = null;
   for (const [name, logo] of Object.entries(art)) {
     if (!logo) continue;
-    try { const { data, width, height } = artCache[logo.src + (logo.colour ?? '')] ??= await logoPixels(logo); wanted[name] = { data, width, height }; } catch { /* The shirt is still shown without it. */ }
+    try { const key = [logo.src, logo.colour, logo.ink, logo.darkInk].join(':'); const { data, width, height, share } = artCache[key] ??= await logoPixels(logo); wanted[name] = { data, width, height, share }; } catch { /* The shirt is still shown without it. */ }
   }
+  if (kit.manufacturer) { try { wanted.number = await sampleNumber(kit.manufacturer, kit.sponsorColor); } catch { /* Keep the kit visible if the sample font is unavailable. */ } }
   post({ type: 'draw', id: targetPlayer, kit: wanted, ticket: renderTicket });
 }
 
@@ -204,12 +219,14 @@ function buildFields() {
     row.append(element(native ? 'label' : 'span', native ? { id: labelId, for: id } : { id: labelId, class: 'admin-licenses-caption' }, t(key === 'primary' && isPlain(slot) ? 'keeperColor' : key === 'stripes' ? countLabel(kit.pattern) : key === 'shortsStripes' ? countLabel(kit.shortsPattern) : key)));
     const change = v => {
       state.change(slot, key, v); edited();
-      if (['pattern', 'hem', 'shortsPattern', 'side', 'sideStyle', 'sleevesStyle', 'primary', 'sponsor'].includes(key)) { const at = document.activeElement?.getAttribute('aria-label'); buildFields(); const node = document.getElementById(id); (type === 'color' ? [...node.children].find(b => b.getAttribute('aria-label') === at) : node?.trigger ?? node)?.focus({ preventScroll: true }); }
+      if (['pattern', 'hem', 'shortsPattern', 'side', 'sideStyle', 'sleevesStyle', 'primary', 'sponsor', 'manufacturer', 'shortsEdge'].includes(key)) { const at = document.activeElement?.getAttribute('aria-label'); buildFields(); const node = document.getElementById(id); (type === 'color' ? [...node.children].find(b => b.getAttribute('aria-label') === at) : node?.trigger ?? node)?.focus({ preventScroll: true }); }
     };
-    if (type === 'select' || type === 'sleeves') {
+    if (type === 'select' || type === 'sleeves' || type === 'manufacturer') {
       const select = element('select', { id, 'aria-labelledby': labelId });
-      if (type === 'select') fill(select, { shortsPattern: SHORTS_PATTERNS, sideStyle: SIDE_STYLES, sponsor: SPONSORS }[key] ?? PATTERNS, kit[key], value => { if (key !== 'sponsor') return t(value); if (value === 'none') return t('noSponsor'); return sponsorById(value).name; }); else fill(select, SLEEVES, sleevesStyle(kit), t);
-      row.append(select); fieldDropdowns.push(mountSelect(select)); select.addEventListener('change', () => change(select.value));
+      if (type === 'manufacturer') fill(select, [null, ...Object.keys(MANUFACTURERS)], kit.manufacturer, v => v ? MANUFACTURERS[v].name : t('noManufacturer'));
+      else if (type === 'select') fill(select, { shortsPattern: SHORTS_PATTERNS, sideStyle: SIDE_STYLES, sponsor: SPONSORS }[key] ?? PATTERNS, kit[key], value => { if (key !== 'sponsor') return t(value); if (value === 'none') return t('noSponsor'); return sponsorById(value).name; });
+      else fill(select, SLEEVES, sleevesStyle(kit), t);
+      row.append(select); fieldDropdowns.push(mountSelect(select)); select.addEventListener('change', () => change(type === 'manufacturer' ? select.value || null : select.value));
     }
     else if (type === 'color') { row.classList.add('kit-palette-field'); row.append(paletteControl(key, id, labelId, kit[key], change)); if (hasOpacity(key)) row.append(opacityControl(key, labelId)); }
     else if (type === 'boolean') { const input = element('input', { id, type: 'checkbox' }); input.checked = kit[key]; input.addEventListener('change', () => change(input.checked)); row.append(input); }
@@ -226,15 +243,13 @@ function buildFields() {
       if (kit.pattern !== 'solid') field(box, 'secondary', 'color');
       if (hasCount(kit.pattern)) field(box, 'stripes', 'range');
       if (hasWidth(kit.pattern)) field(box, 'width', 'range');
-      field(box, 'sponsor', 'select');
-      if (kit.sponsor !== 'none') field(box, 'sponsorColor', 'color');
       // The crest is always on the shirt; only a club that has no crest yet gets a note.
       if (!crestOf(club)) { const row = element('div', { class: 'kit-field' }); row.append(element('span', {}, t('crest')), element('p', { class: 'kit-hint' }, t('noCrest'))); box.append(row); }
     },
     trims(box) {
       if (hasSleevesChoice(kit.pattern)) field(box, 'sleevesStyle', 'sleeves');
       if (sleevesStyle(kit) === 'solid' && !isPlain(slot)) field(box, 'sleeves', 'color');
-      // Collar, cuffs, bottom hem and the hem of the shorts go together: all in one colour, or none.
+      // Collar, cuffs and shirt hem go together.
       field(box, 'hem', 'boolean'); if (kit.hem) field(box, 'edges', 'color');
     },
     shorts(box) {
@@ -244,6 +259,12 @@ function buildFields() {
       if (hasWidth(kit.shortsPattern)) field(box, 'shortsWidth', 'range');
       field(box, 'side', 'boolean');
       if (kit.side) { field(box, 'sideStyle', 'select'); field(box, 'sideColor', 'color'); field(box, 'sideWidth', 'range'); }
+      field(box, 'shortsEdge', 'boolean'); if (kit.shortsEdge) field(box, 'shortsEdgeColor', 'color');
+    },
+    sponsors(box) {
+      field(box, 'manufacturer', 'manufacturer');
+      field(box, 'sponsor', 'select');
+      if (kit.sponsor !== 'none' || kit.manufacturer) field(box, 'sponsorColor', 'color');
     }
   };
   for (const [name, build] of Object.entries(sections)) {
