@@ -138,6 +138,10 @@ test('canonical FC DEV variables do not consume legacy FA operator settings',()=
  const source='b'.repeat(40);
  const [reviewed]=localDevPlan({env:{...legacy,FC_DEV_OPERATOR_SOURCE:source}});
  assert.deepEqual(reviewed.args,['run','dev:shared','--prefix','backend','--','--var','DEV_OPERATOR_ENABLED:true','--var','DEV_OPERATOR_SOURCE:'+source]);
- assert.throws(()=>localDevPlan({lanAddress:'192.168.1.90',env:{FC_DEV_OPERATOR_SOURCE:source}}),/DEV operator requires/);
+ // LAN does not switch the operator off on this PC; the LAN proxy refuses it from other devices.
+ const [both]=localDevPlan({lanAddress:'192.168.1.90',env:{FC_DEV_OPERATOR_SOURCE:source}});
+ assert.deepEqual(both.args,['run','dev:shared','--prefix','backend','--','--var','DEV_OPERATOR_ENABLED:true','--var','DEV_OPERATOR_SOURCE:'+source,
+  '--var','PLAYER_LAN_ORIGIN:http://192.168.1.90:2000']);
+ assert.throws(()=>localDevPlan({lanAddress:'192.168.1.90',env:{FC_DEV_OPERATOR_SOURCE:'invalid'}}),/DEV operator requires/);
  assert.throws(()=>localDevPlan({env:{FC_DEV_OPERATOR_SOURCE:'invalid'}}),/DEV operator requires/);
 });

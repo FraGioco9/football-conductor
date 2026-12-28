@@ -1,5 +1,6 @@
 // Fixed-upstream DEV API bridge: LAN opt-in forwards public, player, and admin APIs
-// on the selected owned RFC1918 interface; /api/dev/* always stays loopback-only.
+// on the selected owned RFC1918 interface, plus the DEV tool APIs. The operator and the
+// local delivery inbox always stay loopback-only.
 import {proxySharedNonproduction,protectedResponseLimit,upstreamTimeoutMs} from './shared-nonproduction-proxy.mjs';
 import {accountClubRoleMethod} from '../backend/src/account-club-role-routes.mjs';
 import {DEV_OPERATOR_MAX_BYTES,DEV_OPERATOR_TIMEOUT_MS,DEV_PHOTO_MAX_BYTES} from '../backend/src/dev-operator-wire.mjs';
@@ -153,17 +154,18 @@ export async function proxyAdminApi(req,res,{target=process.env.FC_ADMIN_API_TAR
  const lanClient=lanEnabled&&!shared&&(privateIPv4(req.socket.remoteAddress)||loopback(req.socket.remoteAddress))&&lanHostAllowed(req.headers.host,lanHosts);
  const lanPublic=lanEnabled&&anonymousRead&&req.method==='GET'&&privateIPv4(req.socket.remoteAddress)&&lanHostAllowed(req.headers.host,lanHosts);
  if(!(localClient||lanClient||lanPublic)||(raw.includes('%')&&!playersRead&&!licenseAccountQuery&&!economyQuery&&!auditQuery)||raw.includes('\\')||(raw.includes('?')&&!directoryRead&&!matchContextRead&&!playersRead&&!clubRoster&&!contractsListQuery&&!licenseAccountQuery&&!economyQuery&&!matchesAdminQuery&&!inboxList&&!auditQuery&&!coefficientsRead&&!devKitsPath&&!devPhotoPath)||raw.includes('#')||/\/\.{1,2}(?:\/|$)/.test(raw))return reply(res,403,'forbidden');
- if(lanClient&&(raw==='/api/dev'||raw.startsWith('/api/dev/')))return reply(res,403,'forbidden');
- // Only the explicit shared-D1 loopback launcher may proxy the operator.
- const devOperator=raw==='/api/dev/operator'&&localClient&&!shared&&!lanEnabled&&
+ if(lanClient&&(raw==='/api/dev'||raw.startsWith('/api/dev/'))&&!(devKitsPath||devPhotoPath||raw==='/api/dev/match-players'))return reply(res,403,'forbidden');
+ // DEV tools answer to the exact loopback app host or the opted-in LAN address, never to other hosts.
+ const devAppClient=localClient&&req.headers.host==='app.localhost:2000'||lanClient;
+ // Only this PC may proxy the operator, with or without LAN: LAN peers are never a loopback client.
+ const devOperator=raw==='/api/dev/operator'&&localClient&&!shared&&
   req.headers.host==='app.localhost:2000'&&target.replace(/\/$/,'')==='http://127.0.0.1:8787'&&
   typeof operatorSource==='string'&&/^[a-f0-9]{40}$/.test(operatorSource);
- // A single read-only DEV XI snapshot; never forward to a remote/shared proxy
- // or LAN peer. Preserve the exact app loopback origin for Worker verification.
- const devMatchPlayers=raw==='/api/dev/match-players'&&localClient&&!shared&&
-  req.headers.host==='app.localhost:2000'&&target.replace(/\/$/,'')==='http://127.0.0.1:8787';
- // Kit Editor and Photo Review: loopback app host only, even when LAN is enabled. Shared mode uses only the approved Preview origin.
- const devTool=(devKitsPath||devPhotoPath)&&localClient&&req.headers.host==='app.localhost:2000'&&
+ // A single read-only DEV XI snapshot; never forward to a remote/shared proxy.
+ // Preserve the exact app or LAN origin for Worker verification.
+ const devMatchPlayers=raw==='/api/dev/match-players'&&devAppClient&&!shared&&target.replace(/\/$/,'')==='http://127.0.0.1:8787';
+ // Kit Editor and Photo Review: the Worker checks Admin permissions. Shared mode uses only the approved Preview origin.
+ const devTool=(devKitsPath||devPhotoPath)&&devAppClient&&
   (shared?target==='https://app.preview.footballconductor.com':target.replace(/\/$/,'')==='http://127.0.0.1:8787');
  // Local delivery inbox is not a shared Preview or LAN browser route.
  const inbox=!shared&&localClient&&raw==='/api/dev/inbox';
