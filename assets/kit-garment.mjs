@@ -490,11 +490,16 @@ export const patterns = Object.freeze({
   gradient: (s) => { const row = rows(s); return (u, v, part) => clamp(-row(v, part) / s.length); },
   // Each successive row shifts left by another half stripe.
   staggered: (s, { stripes, width }, soft) => {
-    const unit = s.half * 2.24 / stripes, tall = s.length / Math.max(3, Math.round(s.length / unit)), row = rows(s), share = width / 100;
+    const unit = s.half * 2.24 / stripes, tall = s.length / Math.max(3, Math.round(s.length / unit)), share = width / 100;
     const phase = ((stripes - 1) / 2) % 2 ? 0 : 1;
-    return (u, v, part) => {
-      const a = part ? unit * 0.9 : unit, line = Math.floor((row(v, part) + s.length) / tall);
-      return soft(alternate(u / a + phase + line * share, share) * a);
+    // Extend the chest coordinates past each shoulder so the pattern meets at the seam.
+    const arm = s.sleeves.map((_, side) => [beyond(s, side, u => u, Infinity), beyond(s, side, (u, v) => v, Infinity)]), row = rows(s);
+    return (u, v, part, i) => {
+      const at = part && arm[part < 0 ? 0 : 1], x = i % s.w, y = Math.floor(i / s.w);
+      const projectedU = part ? at[0](x, y) : u, projectedV = part ? at[1](x, y) : v;
+      const across = Number.isFinite(projectedU) ? projectedU : u, height = Number.isFinite(projectedV) ? projectedV : row(v, part);
+      const line = Math.floor((height + s.length) / tall);
+      return soft(alternate(across / unit + phase + line * share, share) * unit);
     };
   },
   halves: (s, { reverseSleeves }, soft) => (u, v, part) => part ? (part > 0 ? +!reverseSleeves : +!!reverseSleeves) : soft(u),

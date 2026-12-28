@@ -594,3 +594,22 @@ test('gradient remains continuous where sleeves meet the torso', () => {
   }
   assert.ok(samples > 5);
 });
+
+test('staggered stripes continue from torso to both sleeves at the seam', () => {
+  const photo = segment(figure()), s = photo.surface;
+  for (const stripes of [3, 5, 7]) for (const width of [35, 50, 75]) {
+    const draw = patterns.staggered(s, { stripes, width }, d => Math.max(0, Math.min(1, d / (1.5 * s.unit) + 0.5)));
+    for (const side of [0, 1]) {
+      let matched = 0, sampled = 0;
+      for (let y = s.top + 30; y < s.pit - 10; y++) {
+        const x = Math.round(s.seam[side](y)), dir = side ? -1 : 1;
+        const torso = y * w + x + 1 * dir, sleeve = y * w + x - 1 * dir;
+        if (photo.shirt[torso] < 0.99 || photo.shirt[sleeve] < 0.99 || s.part[torso] || !s.part[sleeve]) continue;
+        const a = draw(s.U[torso], s.V[torso], s.part[torso], torso), b = draw(s.U[sleeve], s.V[sleeve], s.part[sleeve], sleeve);
+        if (a > 0.85 && b > 0.85 || a < 0.15 && b < 0.15) matched++;
+        sampled++;
+      }
+      assert.ok(sampled > 30 && matched / sampled > 0.6, `${stripes}/${width}, sleeve ${side}: ${matched}/${sampled}`);
+    }
+  }
+});
