@@ -488,14 +488,13 @@ export const patterns = Object.freeze({
     return (u, v, part) => soft(alternate(clamp(phase(row(v, part)), -ends, part ? cuffs[part < 0 ? 0 : 1] : ends), share) * unit);
   },
   gradient: (s) => { const row = rows(s); return (u, v, part) => clamp(-row(v, part) / s.length); },
-  // Alternate horizontal rows shift by half the width of the coloured stripe.
+  // Each successive row shifts left by another half stripe.
   staggered: (s, { stripes, width }, soft) => {
     const unit = s.half * 2.24 / stripes, tall = s.length / Math.max(3, Math.round(s.length / unit)), row = rows(s), share = width / 100;
     const phase = ((stripes - 1) / 2) % 2 ? 0 : 1;
     return (u, v, part) => {
-      const a = part ? unit * 0.9 : unit, y = row(v, part) / tall + 0.5;
-      const shift = ((Math.floor(y) % 2 + 2) % 2) * share;
-      return soft(alternate(u / a + phase - shift, share) * a);
+      const a = part ? unit * 0.9 : unit, line = Math.floor((row(v, part) + s.length) / tall);
+      return soft(alternate(u / a + phase + line * share, share) * a);
     };
   },
   halves: (s, { reverseSleeves }, soft) => (u, v, part) => part ? (part > 0 ? +!reverseSleeves : +!!reverseSleeves) : soft(u),
