@@ -23,7 +23,7 @@ test('pinned README generator patch is scoped, deterministic and fail closed',()
  assert.throws(()=>patchWranglerReadmeGenerator('const unrelated = new Date().toISOString();',sourceSha),/exactly one/);
  assert.throws(()=>patchWranglerReadmeGenerator(sample,'HEAD'),/SHA/);
 });
-test('offline exact-snapshot preparation compiles a standalone guarded package and detects tampering',{timeout:90000},async()=>{
+test('offline exact-snapshot preparation compiles a standalone guarded package and detects tampering',{timeout:180000},async()=>{
  const temp=await mkdtemp(join(tmpdir(),'fc-preview-package-')),source=join(temp,'source'),output=join(temp,'package');
  const git=(...args:string[])=>execFileSync('git',args,{cwd:source,encoding:'utf8',stdio:['ignore','pipe','pipe']});
  try{

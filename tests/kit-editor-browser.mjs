@@ -332,7 +332,10 @@ async function checkPages(browser,origin){
   const folds=await page.evaluate(async()=>{
    const sections=[...document.querySelectorAll('.kit-section')],fold=s=>s.querySelector('.kit-fold'),total=()=>sections.reduce((n,s)=>n+fold(s).getBoundingClientRect().height,0),open=()=>sections.filter(s=>s.firstChild.getAttribute('aria-expanded')==='true').map(s=>s.dataset.section);
    const from=total(),seen=[];sections[2].firstChild.click();const at=open();
-   for(const end=performance.now()+400;performance.now()<end;){await new Promise(requestAnimationFrame);seen.push(total());}
+   // Step through the real animations: live frames are missed when the browser stalls for their 0.2 s (#1235).
+   const running=sections.flatMap(s=>fold(s).getAnimations({subtree:true}));running.forEach(a=>a.pause());
+   for(let time=0;time<=200;time+=20){running.forEach(a=>{a.currentTime=time});seen.push(total());}
+   running.forEach(a=>a.finish());
    const to=total();return {at,seen,from,to,visible:sections.map(s=>getComputedStyle(fold(s)).visibility)};
   });
   assert.deepEqual(folds.at,['shorts']);assert.deepEqual(folds.visible,['hidden','hidden','visible']);

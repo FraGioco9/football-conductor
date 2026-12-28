@@ -38,6 +38,23 @@ async function server(devPreview){
  const host=createServer((req,res)=>{req.headers.host='127.0.0.1:2000';router.emit('request',req,res)});
  host.listen(0,'127.0.0.1');await once(host,'listening');return host;
 }
+// WebKit reports a read that starts while its page is being replaced as a page
+// error (#1235). Follow the real requests, so a visit ends only once they are
+// finished; Playwright's own networkidle never fires on some idle Debug pages.
+export function trackReads(page){
+ const open=new Set();let last=Date.now();
+ page.on('request',request=>{open.add(request);last=Date.now()});
+ for(const event of ['requestfinished','requestfailed'])page.on(event,request=>{open.delete(request);last=Date.now()});
+ return async(label,{quiet=500,timeout=15000}={})=>{
+  await page.waitForLoadState('load');
+  const deadline=Date.now()+timeout;last=Date.now();
+  while(open.size||Date.now()-last<quiet){
+   if(Date.now()>deadline)throw Error('Reads did not settle on '+label+': '+[...open].map(request=>new URL(request.url()).pathname).join(', '));
+   await new Promise(resolve=>setTimeout(resolve,50));
+  }
+ };
+}
+
 export async function verifyCanonicalStateBrowser(browser,engine){
  const timing=createBrowserTiming('sh03-canonical-state',engine);
  const publicHost=await server(false),debugHost=await server(true);
@@ -260,12 +277,13 @@ export async function verifyCanonicalStateBrowser(browser,engine){
   await page.locator('[data-dev-control="debug-enabled"]').check();
   await page.waitForFunction(()=>window.fcWorldState?.get().source==='dev'&&window.fcWorldState.get().current?.season===0);
   // Protected source ignores API data and retains its own empty Season 0 after reset/reload.
-  const callsBefore=worldCalls;
+  const callsBefore=worldCalls,readsSettled=trackReads(page);
   for(const path of routes){
    await page.goto(debugOrigin+path,{waitUntil:'domcontentloaded'});
    await page.waitForFunction(()=>window.fcWorldState?.get().source==='dev'&&
     window.fcWorldState.get().current?.season===0&&window.fcWorldState.get().current?.day===0);
    assert.deepEqual(await page.evaluate(()=>window.fcWorldState.get().current),{season:0,day:0},'protected '+path);checks++;
+   await readsSettled(path);
   }
   assert.equal(worldCalls,callsBefore,'Debug pages must not read public world');
   evidence.setStage('debug-route-matrix-complete');timing.mark('debug-route-matrix-complete');
