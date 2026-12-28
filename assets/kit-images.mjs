@@ -34,7 +34,7 @@ export async function logoPixels({ src, cloth, colour, darkInk = false, ink }) {
 
 // Manufacturer marks use the same selected ink as the commercial sponsor.
 export function manufacturerLogo(id, colour) {
-  const artwork = { arveno: 'aurex.svg', veltra: 'veldor.png', caldera: 'cortan.png', norvik: 'neravo.png' };
+  const artwork = { arveno: 'aurex.svg', veltra: 'veldor.svg', caldera: 'cortan.svg', norvik: 'neravo.svg' };
   if (!Object.hasOwn(artwork, id)) return null;
   if (typeof colour !== 'string' || !/^#[0-9a-f]{6}$/i.test(colour)) return null;
   const ink = colour;
