@@ -1,6 +1,7 @@
+import { sponsorLogo } from './sponsor-catalog.mjs';
 /** Club home page: the current kits, worn by a real player photo and drawn by the shared kit renderer. */
 import { engineLoop } from './kit-worker.mjs';
-import { logoPixels, photoPixels } from './kit-images.mjs';
+import { manufacturerLogo, logoPixels, photoPixels } from './kit-images.mjs';
 
 const SLOTS = ['home', 'away', 'goalkeeper', 'third'];
 const COPY = {
@@ -44,7 +45,7 @@ function startEngine(signal) {
 }
 
 const optional = work => work.catch(() => null);
-const logo = async source => { const { data, width, height } = await logoPixels(source); return { data, width, height }; };
+const logo = async source => { const { data, width, height, share } = await logoPixels(source); return { data, width, height, share }; };
 /** Competition patches sit on the light cloth declared by the logo itself. */
 async function patchLogo(league, signal) {
   const src = '/assets/competitions/' + league + '/primary.svg';
@@ -87,7 +88,21 @@ export function createClubKits({ clubKey, clubName, crest, signal }) {
       if (signal.aborted) return null;
       if (!photo || !await engine.wears(id, { data: photo.data, width: photo.width, height: photo.height })) continue;
       const [crestPixels, patchPixels] = await Promise.all([crest ? optional(logo({ src: crest })) : null, league ? optional(patchLogo(league, signal)) : null]);
-      return { slots: SLOTS.filter(name => kits[name]), draw: async name => toImage(await engine.draw(id, { ...kits[name], crest: crestPixels, patch: patchPixels }), signal) };
+      const logos = new Map();
+      const getLogo = artwork => {
+        if (!artwork) return null;
+        const key = [artwork.src, artwork.colour, artwork.ink, artwork.darkInk].join(':');
+        if (!logos.has(key)) logos.set(key, optional(logo(artwork)));
+        return logos.get(key);
+      };
+      return { slots: SLOTS.filter(name => kits[name]), draw: async name => {
+        const kit = kits[name];
+        const [sponsor, manufacturer] = await Promise.all([
+          getLogo(sponsorLogo(kit.sponsorId, kit.sponsorColor)),
+          getLogo(manufacturerLogo(kit.manufacturer, kit.sponsorColor))
+        ]);
+        return toImage(await engine.draw(id, { ...kit, crest: crestPixels, patch: patchPixels, sponsor, manufacturer }), signal);
+      } };
     }
     throw Error('No photo can wear a kit');
   }

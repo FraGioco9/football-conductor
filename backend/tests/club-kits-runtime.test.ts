@@ -156,6 +156,51 @@ it('opens goalkeepers stored in club colours as plain shirts in goalkeeper colou
  expect((await call('POST','',{clubKey:'IT-4',expectedVersion:1,kits:{...kits,home:{...kits.home,...white}}})).status).toBe(200);
 });
 
+it('stores a shirt sponsor as a new version while retaining previous kits',async()=>{
+ const {kits}=(await call('GET','?club=IT-5')).data;
+ expect((await call('POST','',{clubKey:'IT-5',expectedVersion:0,kits})).status).toBe(200);
+ const sponsored={...kits,home:{...kits.home,sponsor:'traveno',sponsorColor:kits.home.sponsorColor === '#FFFFFF' ? '#333333' : '#FFFFFF'}};
+ expect((await call('POST','',{clubKey:'IT-5',expectedVersion:1,kits:sponsored})).status).toBe(200);
+ expect((await call('GET','?club=IT-5')).data.kits.home).toMatchObject({sponsor:'traveno',sponsorColor:sponsored.home.sponsorColor});
+ const versions=await db.prepare("SELECT kits_json FROM club_kit_versions WHERE club_key='IT-5' ORDER BY version").all();
+ expect(versions.results).toHaveLength(2);
+ expect(JSON.parse((versions.results[0] as any).kits_json).home.sponsorColor).toBe(kits.home.sponsorColor);
+ expect((await call('POST','',{clubKey:'IT-5',expectedVersion:2,kits:{...sponsored,home:{...sponsored.home,sponsor:'unknown'}}})).status).toBe(422);
+});
+
+
+it('stores a manufacturer, shared sponsor ink and independent shorts hem without changing earlier versions',async()=>{
+ const {kits}=(await call('GET','?club=IT-6')).data;
+ expect((await call('POST','',{clubKey:'IT-6',expectedVersion:0,kits})).status).toBe(200);
+ const changed=Object.fromEntries(Object.entries(kits).map(([slot,kit]:[string,any])=>[slot,kit&&{...kit,manufacturer:'veltra'}]));
+ changed.home={...changed.home,sponsor:'football-conductor',sponsorColor:'#000000',edges:'#000000',shortsEdge:true,shortsEdgeColor:'#FFFFFF'};
+ expect((await call('POST','',{clubKey:'IT-6',expectedVersion:1,kits:changed})).status).toBe(200);
+ expect((await call('GET','?club=IT-6')).data.kits.home).toMatchObject({manufacturer:'veltra',sponsorColor:'#000000',edges:'#000000',shortsEdgeColor:'#FFFFFF'});
+ expect((await visit('IT-6')).data.kits.home).toMatchObject({manufacturer:'veltra',sponsorColor:'#000000',hem:'#000000',shortsHem:'#FFFFFF'});
+ const versions=await db.prepare("SELECT kits_json FROM club_kit_versions WHERE club_key='IT-6' ORDER BY version").all();
+ expect(JSON.parse((versions.results[0] as any).kits_json).home.manufacturer).toBe(kits.home.manufacturer);
+ expect(JSON.parse((versions.results[1] as any).kits_json).home.manufacturer).toBe('veltra');
+});
+
+
+
+it('provides a default manufacturer for legacy kits while preserving explicit choices and stored history',async()=>{
+ const {kits}=(await call('GET','?club=IT-9')).data;
+ const legacy=Object.fromEntries(Object.entries(kits).map(([slot,kit]:[string,any])=>{
+  if(!kit)return [slot,null];const {manufacturer,...rest}=kit;return [slot,rest];
+ }));
+ const text=JSON.stringify(legacy);
+ await db.prepare("INSERT INTO club_kit_versions(club_key,version,kits_json,actor_id,created_at_ms) VALUES('IT-9',1,?,?,1)").bind(text,accountId).run();
+ const restored=(await call('GET','?club=IT-9')).data.kits;
+ expect(restored.home.manufacturer).toBe(kits.home.manufacturer);
+ expect((await visit('IT-9')).data.kits.home.manufacturer).toBe(kits.home.manufacturer);
+ const original=await db.prepare("SELECT kits_json FROM club_kit_versions WHERE club_key='IT-9' AND version=1").first();
+ expect((original as any).kits_json).toBe(text);
+ const without=Object.fromEntries(Object.entries(restored).map(([slot,kit]:[string,any])=>[slot,kit&&{...kit,manufacturer:null}]));
+ expect((await call('POST','',{clubKey:'IT-9',expectedVersion:1,kits:without})).status).toBe(200);
+ expect((await call('GET','?club=IT-9')).data.kits.home.manufacturer).toBeNull();
+});
+
 it('saves every kit together as immutable versions and refuses unofficial, stale or unauthorised changes',async()=>{
  const {kits}=(await call('GET','?club=IT-1')).data;
  const command={clubKey:'IT-1',expectedVersion:0,kits:{...kits,third:{...kits.home,primary:'#000000'}}};
