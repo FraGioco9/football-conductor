@@ -493,3 +493,19 @@ test('shirt sponsor remains on the torso below the crest across patterns',()=>{
   for(let i=0;i<w*h;i++) if(Math.abs(both[i*4+1]-tallCrestPrint[i*4+1])>30){ added++; assert.ok(!(base[i*4+1]-tallCrestPrint[i*4+1]>30),'tall sponsor overlaps tall crest'); }
   assert.ok(added>100,'tall sponsor stays visible beside a tall crest');
 });
+
+test('manufacturer mark is on the opposite side of the chest to the crest', () => {
+  const photo=segment(figure()), plain={pattern:'solid',primary:'#ffffff'}, base=renderKit(photo,plain);
+  const art={width:4,height:4,data:new Uint8ClampedArray(Array.from({length:64},(_,i)=>i%4===3?255:0))};
+  const changed=renderKit(photo,{...plain,manufacturer:art}); let count=0;
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){ const i=(y*w+x)*4; if(changed[i]!==base[i] || changed[i+1]!==base[i+1] || changed[i+2]!==base[i+2]) { assert.ok(x<w/2 && y<400); count++; } }
+  assert.ok(count>0);
+});
+
+test('sample number appears on the shorts opposite the crest', () => {
+  const photo=segment(figure()), kit={pattern:'solid',primary:'#ffffff',shorts:'#aa2233'}, base=renderKit(photo,kit);
+  const number={width:4,height:4,data:new Uint8ClampedArray(64).fill(255)};
+  const out=renderKit(photo,{...kit,number}); let count=0;
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){ const i=(y*w+x)*4; if(out[i]!==base[i] || out[i+1]!==base[i+1] || out[i+2]!==base[i+2]) { assert.ok(x>w/2 && y>=400); count++; } }
+  assert.ok(count>0);
+});

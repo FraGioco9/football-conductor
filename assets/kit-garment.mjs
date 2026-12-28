@@ -830,7 +830,7 @@ export function renderKit(photo, kit) {
   const tint = (value, role, below) => value && parse(value).map((v, c) => below[c] + (v - below[c]) * strength[role] / 100);
   const one = tint(kit.primary, 'primary', white), two = tint(kit.secondary, 'secondary', one);
   const arms = kit.sleeves === 'pattern' ? null : tint(kit.sleeves, 'sleeves', white), collar = optional(kit.collar), cuffs = optional(kit.cuffs), hem = optional(kit.hem), pantsHem = optional(kit.shortsHem);
-  const pants = tint(kit.shorts, 'shorts', white), pants2 = pants && kit.shortsPattern !== 'solid' && tint(kit.shortsSecondary ?? kit.shorts, 'shortsSecondary', pants), { crest, patch, sponsor } = kit;
+  const pants = tint(kit.shorts, 'shorts', white), pants2 = pants && kit.shortsPattern !== 'solid' && tint(kit.shortsSecondary ?? kit.shorts, 'shortsSecondary', pants), { crest, patch, sponsor, manufacturer, number } = kit;
   const { w, h, data, rgb, surface: s } = photo, { cloth, pants: legsAt, body, relief, legs, side, sideBend, seam, hips, paint } = prepare(photo);
   const out = new Uint8ClampedArray(data), soft = d => clamp(d / (1.5 * s.unit) + 0.5), draw = patterns[kit.pattern](s, kit, soft);
   const lay = (i, colour, share) => {
@@ -858,18 +858,21 @@ export function renderKit(photo, kit) {
   const crestSize = crest && s.half * 0.5 * Math.sqrt(crest.width / crest.height), legCrest = new Map();
   const crestV = -s.length * 0.75;
   if (crest) badge(s, cloth, lay, 0, crest, s.half * 0.52, crestV, crestSize);
+  if (manufacturer) badge(s, cloth, lay, 0, manufacturer, -s.half * 0.52, crestV, s.half * 0.32);
   // Keep the sponsor high on the chest and leave room below even unusually tall crests.
   if (sponsor) {
     const v = -s.length * 0.56, crestBottom = crest ? crestV + crestSize * crest.height / crest.width / 2 : -s.length;
     const height = Math.min(s.length * 0.18, Math.max(s.length * 0.04, 2 * (v - crestBottom - s.length * 0.02)));
     badge(s, cloth, lay, 0, sponsor, 0, v, Math.min(s.half * 1.5, height * sponsor.width / sponsor.height));
   }
-  if (crest && pants) {
-    // Low on the outer side of the leg. Photos end at different heights: it goes by the cloth in sight, down to the seam of the hem.
-    const u = -hips.half * 0.72, size = crestSize * 0.6;
+  if ((crest || number) && pants) {
+    const u = hips.half * 0.72, crestWidth = crest ? crestSize * 0.6 : hips.half * 0.55;
     let from = 0, to = -hips.length;
-    for (const i of legsAt) if (Math.abs(hips.U[i] - u) < size / 2 && !photo.shirt[i] && !(seam[i] > 0)) { from = Math.min(from, hips.V[i]); to = Math.max(to, hips.V[i]); }
-    badge(hips, legsAt, (i, colour, share) => legCrest.set(i, [colour, share]), 0, crest, u, from + (to - from) * 0.7, size * Math.min(1, (to - from) * 0.5 / (size * crest.height / crest.width)), alongLeg);
+    for (const i of legsAt) if (Math.abs(hips.U[i] + u) < crestWidth / 2 && !photo.shirt[i] && !(seam[i] > 0)) { from = Math.min(from, hips.V[i]); to = Math.max(to, hips.V[i]); }
+    const v = from + (to - from) * 0.7;
+    const printLeg = (art, at, size) => badge(hips, legsAt, (i, colour, share) => legCrest.set(i, [colour, share]), 0, art, at, v, size * Math.min(1, (to - from) * 0.5 / (size * art.height / art.width)), alongLeg);
+    if (crest) printLeg(crest, -u, crestWidth);
+    if (number) printLeg(number, u, hips.half * 0.55);
   }
   // Sewn on the outer side of the arm: its far edge lies right where the arm turns out of sight.
   const across = s.half * 0.35;
