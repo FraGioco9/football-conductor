@@ -55,10 +55,9 @@ const rows = {
   chevron: ['Chevron', 'Chevron', 'Chevron', 'Chevron', 'Chevron'],
   diagonal: ['Righe diagonali', 'Diagonal stripes', 'Diagonalstreifen', 'Rayures diagonales', 'Rayas diagonales'], checks: ['Scacchi', 'Checks', 'Karos', 'Damier', 'Cuadros'],
   diamonds: ['Rombi', 'Diamonds', 'Rauten', 'Losanges', 'Rombos'], cross: ['Croce', 'Cross', 'Kreuz', 'Croix', 'Cruz'],
-  saltire: ['Croce diagonale', 'Diagonal cross', 'Diagonalkreuz', 'Croix diagonale', 'Cruz diagonal'], diagonalHalves: ['Metà diagonale', 'Diagonal halves', 'Diagonale Hälften', 'Moitiés diagonales', 'Mitades diagonales'],
   yoke: ['Spalle a contrasto', 'Contrast shoulders', 'Kontrastschultern', 'Épaules contrastées', 'Hombros en contraste'], sides: ['Fianchi a contrasto', 'Contrast sides', 'Kontrastseiten', 'Côtés contrastés', 'Laterales en contraste'],
-  twin: ['Doppia riga centrale', 'Twin central stripes', 'Doppelter Mittelstreifen', 'Double bande centrale', 'Doble franja central'], zigzag: ['Zigzag', 'Zigzag', 'Zickzack', 'Zigzag', 'Zigzag'],
-  waves: ['Onde', 'Waves', 'Wellen', 'Vagues', 'Ondas'], graded: ['Righe sfumate', 'Graded stripes', 'Verlaufsstreifen', 'Rayures dégradées', 'Rayas degradadas'],
+  twin: ['Doppia riga centrale', 'Twin central stripes', 'Doppelter Mittelstreifen', 'Double bande centrale', 'Doble franja central'],
+  graded: ['Righe sfumate', 'Graded stripes', 'Verlaufsstreifen', 'Rayures dégradées', 'Rayas degradadas'],
   fluoYellow: ['Giallo fluo', 'Fluorescent yellow', 'Neongelb', 'Jaune fluo', 'Amarillo flúor'], fluoGreen: ['Verde fluo', 'Fluorescent green', 'Neongrün', 'Vert fluo', 'Verde flúor'],
   keeperGreen: ['Verde', 'Green', 'Grün', 'Vert', 'Verde'], keeperOrange: ['Arancione', 'Orange', 'Orange', 'Orange', 'Naranja'], keeperPink: ['Fucsia', 'Fuchsia', 'Pink', 'Fuchsia', 'Fucsia'],
   keeperSky: ['Azzurro', 'Sky blue', 'Himmelblau', 'Bleu ciel', 'Celeste'], keeperTurquoise: ['Turchese', 'Turquoise', 'Türkis', 'Turquoise', 'Turquesa'], keeperPurple: ['Viola', 'Purple', 'Violett', 'Violet', 'Morado'], keeperRed: ['Rosso', 'Red', 'Rot', 'Rouge', 'Rojo'],
@@ -104,17 +103,14 @@ const PLAYERS = SLOTS.filter(slot => slot !== 'goalkeeper');
 const RULES = Object.freeze({
   solid: { share: 0 }, gradient: { sleeves: 'follow', share: 0.5 }, geometric: { count: 7, sleeves: 'follow', share: 0.5 }, inverseHalves: { sleeves: 'follow', share: 0.5 },
   vertical: { count: 5, width: 50, sleeves: 'follow', share: 1 }, horizontal: { count: 5, width: 50, sleeves: 'follow', share: 1 }, diagonal: { count: 5, width: 50, sleeves: 'follow', share: 1 },
-  graded: { count: 9, share: 0.45 }, waves: { count: 7, width: 50, share: 1 }, zigzag: { count: 7, width: 50, counts: 'points', share: 0.3 },
+  graded: { count: 9, share: 0.45 },
   checks: { count: 7, sleeves: 'follow', counts: 'columns', share: 0.5 }, diamonds: { count: 7, sleeves: 'follow', counts: 'columns', share: 0.5 },
-  halves: { sleeves: 'follow', share: 0.5 }, diagonalHalves: { sleeves: 'follow', share: 0.5 }, quarters: { sleeves: 'follow', share: 0.5 },
+  halves: { sleeves: 'follow', share: 0.5 }, quarters: { sleeves: 'follow', share: 0.5 },
   sash: { width: 35, share: 0.5 }, central: { width: 35, share: 1 }, twin: { width: 45, share: 0.46 }, band: { width: 50, sleeves: 'solid', share: 0.5, arms: 0.85 }, chevron: { width: 50, share: 0.35 },
-  cross: { width: 35, share: 0.8 }, saltire: { width: 30, share: 0.9 }, yoke: { width: 50, sleeves: 'follow', share: 0.46, arms: 1 }, sides: { width: 50, share: 0.21 }
+  cross: { width: 35, share: 0.8 }, yoke: { width: 50, sleeves: 'follow', share: 0.46, arms: 1 }, sides: { width: 50, share: 0.21 }
 });
 export const PATTERNS = Object.freeze(Object.keys(RULES));
-// Legacy patterns remain valid so saved kits keep their appearance.
-export const SHIRT_CHOICES = Object.freeze(PATTERNS.filter(p => !['waves', 'zigzag', 'saltire', 'diagonalHalves'].includes(p)));
-export const SHORTS_PATTERNS = Object.freeze(['solid', 'vertical', 'horizontal', 'diagonal', 'graded', 'waves', 'zigzag', 'checks', 'diamonds', 'halves', 'diagonalHalves', 'quarters', 'sash', 'chevron']);
-export const SHORTS_CHOICES = Object.freeze(['solid', 'vertical', 'halves']);
+export const SHORTS_PATTERNS = Object.freeze(['solid', 'vertical', 'halves']);
 // The stripes down the sides of the shorts, each with the width it starts from.
 const SIDE_WIDTHS = Object.freeze({ single: 25, double: 35, triple: 35, wedge: 60 });
 export const SIDE_STYLES = Object.freeze(Object.keys(SIDE_WIDTHS));

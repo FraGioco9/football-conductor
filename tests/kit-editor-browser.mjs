@@ -354,7 +354,7 @@ async function checkPages(browser,origin){
   const {context,page,api}=await open();await kitReady(page);
   const menu=page.locator('#kit-field-pattern + .admin-licenses-dropdown'),choose=(field,value)=>page.evaluate(([field,value])=>{const select=document.querySelector('#kit-field-'+field);select.value=value;select.dispatchEvent(new Event('change',{bubbles:true}));},[field,value]),choosePattern=value=>choose('pattern',value);
   // The menu opens on the chosen option, wherever it is in the list.
-  for(const value of ['sides','waves','solid']){
+  for(const value of ['sides','geometric','solid']){
    await choosePattern(value);await menu.locator('button').first().click();
    const seen=await menu.evaluate(root=>{const list=root.querySelector('.language-menu'),a=list.getBoundingClientRect(),b=root.querySelector('[role="option"][aria-selected="true"]').getBoundingClientRect();return {hidden:list.hidden,inside:b.top>=a.top-1&&b.bottom<=a.bottom+1,scrolls:list.scrollHeight>list.clientHeight}});
    assert.deepEqual(seen,{hidden:false,inside:true,scrolls:true},'Menu opens on '+value);
@@ -396,7 +396,7 @@ async function checkPages(browser,origin){
   assert.ok(Math.max(...folds.seen)<=Math.max(folds.from,folds.to)+1,'Two sections are never fully open together');
   assert.ok(folds.seen.some(n=>Math.abs(n-folds.from)>1&&Math.abs(n-folds.to)>1),'The change is animated');
   // The shorts have their own pattern; choosing it keeps the section open and its menu fully reachable.
-  await choose('shortsPattern','checks');assert.equal(await page.locator('#kit-field-shortsStripes').isVisible(),true);assert.equal(await page.locator('#kit-field-pattern').inputValue()==='checks',false);
+  await choose('shortsPattern','vertical');assert.equal(await page.locator('#kit-field-shortsStripes').isVisible(),true);assert.equal(await page.locator('#kit-field-pattern').inputValue()==='vertical',false);
   assert.equal(await page.locator('[data-section="shorts"]>button').getAttribute('aria-expanded'),'true');
   await undo.click();assert.equal(await page.locator('#kit-field-shortsStripes').count(),0);
   // The side stripes and shorts hem have controls independent from the shirt.

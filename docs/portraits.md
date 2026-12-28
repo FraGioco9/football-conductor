@@ -96,4 +96,4 @@ New kits start with the Football Conductor commercial sponsor in white or charco
 
 ## Kit pattern choices
 
-The shirt selector offers classic patterns alongside a gradient, geometric shapes and halves with reversed sleeves. Waves, zigzag, diagonal cross and diagonal halves are retained for existing saved kits but are no longer offered for new selections. Shorts offer solid, vertical stripes and halves. Previously saved shorts patterns remain readable and editable without changing their appearance. Pattern opacity is controlled by the existing colour opacity settings.
+The shirt selector offers classic patterns alongside a gradient, geometric shapes and halves with reversed sleeves. Shorts offer solid, vertical stripes and halves. Pattern opacity is controlled by the existing colour opacity settings.

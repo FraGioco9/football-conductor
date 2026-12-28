@@ -40,7 +40,7 @@ test('editor fields become renderer options', () => {
   assert.equal(toRender({ ...kit, pattern: 'vertical' }).sleeves, 'pattern');
   for (const pattern of PATTERNS.filter(p => p !== 'solid')) {
     assert.equal(toRender({ ...kit, pattern, sleevesStyle: 'solid' }).sleeves, '#A52332', pattern);
-    assert.equal(toRender({ ...kit, pattern, sleevesStyle: 'follow' }).sleeves, ['sash', 'central', 'chevron', 'cross', 'saltire', 'sides', 'twin', 'zigzag', 'waves', 'graded'].includes(pattern) ? '#A52332' : 'pattern', pattern);
+    assert.equal(toRender({ ...kit, pattern, sleevesStyle: 'follow' }).sleeves, ['sash', 'central', 'chevron', 'cross', 'sides', 'twin', 'graded'].includes(pattern) ? '#A52332' : 'pattern', pattern);
   }
   // One switch and one colour for every edge of the shirt; the sleeves have their own.
   const edged = hem => { const { sleeves, collar, cuffs, hem: bottom } = toRender({ ...kit, sleeves: '#000000', edges: '#FFFFFF', hem }); return [sleeves, collar, cuffs, bottom]; };
@@ -129,7 +129,7 @@ test('goalkeepers wear a plain shirt in their own colours, with the club colours
   const { sleeves, sleevesOpacity, shortsColor, shortsColorOpacity, shortsPattern } = state.kit('goalkeeper');
   assert.deepEqual([sleeves, sleevesOpacity, shortsColor, shortsColorOpacity, shortsPattern], ['#4DB4EA', 90, '#4DB4EA', 90, 'solid']);
   // Kits saved under the old rules still open; only what is no longer allowed changes.
-  assert.deepEqual(storedKits(club, keeper({ pattern: 'sash', primary: '#A52332', sleeves: '#C0C0C0', shortsPattern: 'checks', shortsColor: '#000000', edges: '#FFFFFF' })), keeper({ edges: '#FFFFFF' }));
+  assert.deepEqual(storedKits(club, keeper({ pattern: 'sash', primary: '#A52332', sleeves: '#C0C0C0', shortsPattern: 'vertical', shortsColor: '#000000', edges: '#FFFFFF' })), keeper({ edges: '#FFFFFF' }));
   assert.deepEqual(storedKits(club, keeper({ edges: '#EC3F8C', sideColor: '#4DB4EA' })), kits);
   for (const fields of [{ primary: '#123456' }, { pattern: 'dots' }, { shortsPattern: 'dots' }, { primaryOpacity: 4 }, { extra: 1 }]) assert.equal(storedKits(club, keeper(fields)), null);
   assert.equal(storedKits(club, null), null); assert.equal(storedKits(club, { ...kits, goalkeeper: null }), null);
@@ -306,13 +306,14 @@ test('each canonical club gets a stable manufacturer without overwriting saved c
   assert.equal(storedKits(club,selected).home.manufacturer,'veltra');
 });
 
-test('current choices keep older saved motifs readable', async () => {
-  const { SHIRT_CHOICES, SHORTS_CHOICES } = await import('../kit-editor/kit-model.mjs');
-  assert.deepEqual(SHORTS_CHOICES, ['solid', 'vertical', 'halves']);
-  for (const name of ['waves', 'zigzag', 'saltire', 'diagonalHalves']) assert.ok(!SHIRT_CHOICES.includes(name));
-  for (const name of ['diamonds', 'diagonal', 'twin', 'gradient', 'geometric', 'inverseHalves']) assert.ok(SHIRT_CHOICES.includes(name));
-  const kits = defaultKits(club);
-  kits.home.pattern = 'waves'; kits.home.shortsPattern = 'checks';
-  assert.deepEqual(storedKits(club, kits), kits);
-  assert.deepEqual(validateKits(club, kits), kits);
+test('only approved patterns are accepted', () => {
+  assert.deepEqual(SHORTS_PATTERNS, ['solid', 'vertical', 'halves']);
+  for (const name of ['waves', 'zigzag', 'saltire', 'diagonalHalves']) {
+    assert.ok(!PATTERNS.includes(name));
+    const kits = defaultKits(club); kits.home.pattern = name;
+    assert.equal(validateKits(club, kits), null); assert.equal(storedKits(club, kits), null);
+  }
+  for (const name of ['diamonds', 'diagonal', 'twin', 'gradient', 'geometric', 'inverseHalves']) assert.ok(PATTERNS.includes(name));
+  const kits = defaultKits(club); kits.home.shortsPattern = 'checks';
+  assert.equal(validateKits(club, kits), null); assert.equal(storedKits(club, kits), null);
 });

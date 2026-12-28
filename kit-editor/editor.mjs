@@ -1,6 +1,6 @@
 import { sponsorById, sponsorLogo } from '/assets/sponsor-catalog.mjs';
 /** Admin Kit Editor: choose a club, edit its kits on a real player photo and save them. */
-import { MANUFACTURERS, SPONSORS, SHIRT_CHOICES, RANGES, SHORTS_CHOICES, SIDE_STYLES, SLEEVES, createState, countLabel, hasCount, hasOpacity, hasSleevesChoice, hasWidth, isPlain, keeperColors, languages, neutrals, opacityOf, palette, patchChoices, sleevesStyle, toRender, translate } from './kit-model.mjs';
+import { MANUFACTURERS, SPONSORS, PATTERNS, RANGES, SHORTS_PATTERNS, SIDE_STYLES, SLEEVES, createState, countLabel, hasCount, hasOpacity, hasSleevesChoice, hasWidth, isPlain, keeperColors, languages, neutrals, opacityOf, palette, patchChoices, sleevesStyle, toRender, translate } from './kit-model.mjs';
 import { engineLoop } from '/assets/kit-worker.mjs';
 import { segment } from '/assets/kit-garment.mjs';
 import { manufacturerLogo, logoPixels, photoPixels } from '/assets/kit-images.mjs';
@@ -224,7 +224,7 @@ function buildFields() {
     if (type === 'select' || type === 'sleeves' || type === 'manufacturer') {
       const select = element('select', { id, 'aria-labelledby': labelId });
       if (type === 'manufacturer') fill(select, [null, ...Object.keys(MANUFACTURERS)], kit.manufacturer, v => v ? MANUFACTURERS[v].name : t('noManufacturer'));
-      else if (type === 'select') { const choices = { shortsPattern: SHORTS_CHOICES, sideStyle: SIDE_STYLES, sponsor: SPONSORS }[key] ?? SHIRT_CHOICES; fill(select, choices.includes(kit[key]) ? choices : [...choices, kit[key]], kit[key], value => { if (key !== 'sponsor') return t(value); if (value === 'none') return t('noSponsor'); return sponsorById(value).name; }); }
+      else if (type === 'select') fill(select, { shortsPattern: SHORTS_PATTERNS, sideStyle: SIDE_STYLES, sponsor: SPONSORS }[key] ?? PATTERNS, kit[key], value => { if (key !== 'sponsor') return t(value); if (value === 'none') return t('noSponsor'); return sponsorById(value).name; });
       else fill(select, SLEEVES, sleevesStyle(kit), t);
       row.append(select); fieldDropdowns.push(mountSelect(select)); select.addEventListener('change', () => change(type === 'manufacturer' ? select.value || null : select.value));
     }

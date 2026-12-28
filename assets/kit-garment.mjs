@@ -531,14 +531,6 @@ export const patterns = Object.freeze({
     };
   },
   cross: (s, { width }, soft) => { const reach = s.half * width / 100 * 0.62; return (u, v, part) => part ? 0 : soft(Math.max(reach - Math.abs(u), reach - Math.abs(v + s.length * 0.58))); },
-  saltire: (s, { width }, soft) => {
-    const dx = s.half * 1.72, dy = s.length, size = Math.hypot(dx, dy), reach = s.half * width / 200;
-    return (u, v, part, i) => { const a = Math.abs(s.FX[i]) * dy, b = Math.abs(s.FY[i] + s.length * 0.5) * dx; return soft(reach - Math.abs(a - b) / size); };
-  },
-  diagonalHalves: (s, kit, soft) => {
-    const line = slant(s, 1.72);
-    return (u, v, part, i) => part ? (part > 0 ? 1 : 0) : soft(line(i));
-  },
   yoke: (s, { width }, soft) => { const line = -s.length * (0.93 - width * 0.004); return (u, v, part) => part ? 1 : soft(line - v); },
   sides: (s, { width }, soft) => {
     const cut = s.half * (1.007 - width / 100 * 0.533);
@@ -547,14 +539,6 @@ export const patterns = Object.freeze({
     return (u, v, part) => part ? 0 : soft(Math.min(Math.abs(u) - cut - (s.half * 1.2 - cut) * clamp(v / high) ** 3, v - high));
   },
   twin: (s, { width }, soft) => { const reach = s.half * width / 100 * 0.24, at = s.half * 0.3; return (u, v, part) => part ? 0 : soft(reach - Math.abs(Math.abs(u) - Math.max(at, reach * 1.45))); },
-  zigzag: (s, { stripes, width }, soft) => {
-    const unit = s.half * 2.24 / stripes, tall = unit * 0.55, reach = s.length * width / 100 * 0.16;
-    return (u, v, part) => part ? 0 : soft((reach - Math.abs(v + s.length * 0.5 + tall * (Math.abs(((u / unit) % 2 + 3) % 2 - 1) * 2 - 1))) * 0.7);
-  },
-  waves: (s, { stripes, width }, soft) => {
-    const unit = s.length / stripes, share = width / 100, bend = u => Math.cos(u / s.half * Math.PI * 1.6) * unit * 0.3, ends = lastBand(stripes / 2, share, unit, sliver(s, unit));
-    return (u, v, part) => part ? 0 : soft(alternate(clamp((v + s.length / 2 + bend(u)) / unit, -ends, ends), share) * unit * 0.85);
-  },
   graded: (s, { stripes }, soft) => {
     const n = stripes, unit = s.length * 0.8 / n;
     return (u, v, part) => { if (part) return 0; const x = -v / unit, k = Math.floor(x), share = 0.92 - 0.78 * (k + 0.5) / n; return k >= n ? 0 : k < 0 ? 1 : soft((share / 2 - Math.abs(x - k - 0.5)) * unit); };
@@ -844,7 +828,7 @@ export function renderKit(photo, kit) {
     if (!(share > 0)) return;
     i *= 3; paint[i] += (colour[0] - paint[i]) * share; paint[i + 1] += (colour[1] - paint[i + 1]) * share; paint[i + 2] += (colour[2] - paint[i + 2]) * share;
   };
-  const over = ['chevron', 'sash', 'saltire'].includes(kit.pattern); // drawn on top of the plain sleeves, so they cross the seam unbroken
+  const over = ['chevron', 'sash'].includes(kit.pattern); // drawn on top of the plain sleeves, so they cross the seam unbroken
   for (const i of cloth) {
     const part = s.part[i];
     if (part && arms && !over) { lay(i, arms, 1); continue; }
