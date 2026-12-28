@@ -613,3 +613,28 @@ test('staggered stripes continue from torso to both sleeves at the seam', () => 
     }
   }
 });
+
+test('new patterns have distinct geometry', () => {
+  const s = { half: 100, length: 200, unit: 1, sleeves: [], pit: 100, hemY: 400, U: [], V: [], part: [], round: [] };
+  const soft = d => Math.max(0, Math.min(1, d / 1.5 + 0.5));
+  const broken = patterns.broken(s, { stripes: 5, width: 50 }, soft), unit = s.half * 2.24 / 5;
+  assert.notEqual(broken(-unit, -30, 0), broken(unit, -30, 0), 'adjacent stripes end at different heights');
+  for (const center of [-unit, unit]) assert.equal(broken(center - unit * 0.3, -30, 0), broken(center + unit * 0.3, -30, 0), 'each stripe ends evenly');
+  const band = patterns.doubleBand(s, { width: 50 }, soft);
+  assert.ok(band(0, -s.length * 0.66, 0) > 0.9 && band(0, -s.length * 0.54, 0) > 0.9);
+  assert.ok(band(0, -s.length * 0.60, 0) > 0.9, 'the bands touch');
+});
+
+test('touching chest bands render independently chosen colours on the torso and sleeves', () => {
+  const photo = segment(figure()), s = photo.surface;
+  const out = renderKit(photo, { ...kit, pattern: 'doubleBand', width: 50, primary: '#ffffff', secondary: '#ff0000', tertiary: '#0000ff', sleeves: 'pattern' });
+  const found = { torso: [0, 0], left: [0, 0], right: [0, 0] };
+  for (let i = 0; i < w * h; i++) {
+    if (photo.shirt[i] < 0.99) continue;
+    const group = s.part[i] < 0 ? 'left' : s.part[i] > 0 ? 'right' : 'torso';
+    const r = out[i * 4], b = out[i * 4 + 2];
+    if (r > b + 60) found[group][0]++;
+    if (b > r + 60) found[group][1]++;
+  }
+  for (const [part, counts] of Object.entries(found)) assert.ok(counts.every(n => n > 20), `${part}: ${counts}`);
+});

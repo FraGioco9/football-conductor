@@ -336,3 +336,23 @@ test('halves can reverse sleeves without adding a separate pattern', async () =>
   assert.equal(state.kit('home').sleevesStyle, null);
   assert.ok(validateKits(club, state.kits()));
 });
+
+
+test('new patterns are selectable', () => {
+  const state = createState(club);
+  for (const pattern of ['broken', 'doubleBand']) {
+    state.change('home', 'pattern', pattern);
+    assert.ok(validateKits(club, state.kits()), pattern);
+  }
+  assert.ok(!PATTERNS.includes('toneChecks'));
+  assert.ok(!PATTERNS.includes('sideSash'));
+  state.change('home', 'pattern', 'doubleBand');
+  state.change('home', 'tertiary', '#000000');
+  state.change('home', 'tertiaryOpacity', 35);
+  assert.equal(toRender(state.kit('home')).tertiary, '#000000');
+  assert.equal(toRender(state.kit('home')).opacity.tertiary, 35);
+  assert.ok(validateKits(club, state.kits()));
+  assert.deepEqual(storedKits(club, state.kits()), state.kits());
+  const invalid = state.kits(); invalid.home.tertiary = '#123456';
+  assert.equal(validateKits(club, invalid), null);
+});
