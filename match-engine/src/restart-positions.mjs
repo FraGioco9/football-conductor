@@ -21,17 +21,20 @@ export function restartPositionsLawful({kind,team,takerId,spot,players,attackPol
   if(kind==='kickoff'&&p.x*attackDirection(p.team,attackPolarity)>-marginM)return false;
   if(p.team===team)return true;
   if(kind==='goal-kick')return p.x*Math.sign(spot.x)<=PENALTY_AREA.x-marginM||Math.abs(p.y)>=PENALTY_AREA.y+marginM;
-  return gap(p,spot)>=requiredGap(kind)+marginM;
+  // Close to goal, defenders may stand on their own goal line between the posts.
+  return gap(p,spot)>=requiredGap(kind)+marginM||kind==='indirect-free-kick'&&
+   p.x*-attackDirection(p.team,attackPolarity)>=GOAL_LINE_X-.4&&Math.abs(p.y)<=GOAL_HALF_WIDTH_M;
  });
 }
 
+const GOAL_LINE_X=BODY_MAX.x,GOAL_HALF_WIDTH_M=3.66;
 function clearOfSpot(target,spot,radius){
  const distance=gap(target,spot);
  if(distance>=radius)return target;
  const ux=distance>1e-6?(target.x-spot.x)/distance:0,uy=distance>1e-6?(target.y-spot.y)/distance:-Math.sign(spot.y)||1;
  const out={x:clamp(spot.x+ux*radius,BODY_MAX.x),y:clamp(spot.y+uy*radius,BODY_MAX.y)};
  // Shut in by a touchline or goal line: leave towards the pitch instead.
- return gap(out,spot)>=radius-.05?out:{x:clamp(spot.x-Math.sign(spot.x)*radius*.7072,BODY_MAX.x),y:clamp(spot.y-Math.sign(spot.y)*radius*.7072,BODY_MAX.y)};
+ return gap(out,spot)>=radius-.05?out:{x:clamp(spot.x-Math.sign(spot.x)*radius*.7072,BODY_MAX.x),y:clamp(spot.y-(Math.sign(spot.y)||1)*radius*.7072,BODY_MAX.y)};
 }
 
 // Corner shape in the attacking team's frame: x towards the attacked goal, y
@@ -75,8 +78,11 @@ export function planRestartTargets({kind,team,takerId,spot,players,base,attackPo
   if(keeper)targets[keeper.id]=place([51,.6]);
  }
  const radius=requiredGap(kind);
- if(radius)for(const p of players)if(p.id!==takerId&&p.team!==team)
-  targets[p.id]=clearOfSpot(targets[p.id],spot,radius+TARGET_MARGIN_M);
+ for(const p of players)if(radius&&p.id!==takerId&&p.team!==team){
+  const onLine={x:-attackDirection(p.team,attackPolarity)*GOAL_LINE_X,y:clamp(spot.y*.3,GOAL_HALF_WIDTH_M-1)};
+  targets[p.id]=kind==='indirect-free-kick'&&p.role==='goalkeeper'&&gap(onLine,spot)<radius+TARGET_MARGIN_M?onLine:
+   clearOfSpot(targets[p.id],spot,radius+TARGET_MARGIN_M);
+ }
  return Object.freeze(Object.fromEntries(Object.entries(targets).map(([id,t])=>[id,Object.freeze(t)])));
 }
 
@@ -157,6 +163,12 @@ export function chooseRestartDelivery({placement,players,attackPolarity=1}={}){
   const short=near(5,14,4)[0]??null;
   const area=pick(mates.filter(p=>p.x*dir>=38&&Math.abs(p.y)<=12&&gap(p,spot)>=26.5&&gap(p,spot)<=47));
   return short&&(mix>>>4)%4===0||!area?deliver('short',short):deliver('long',area);
+ }
+ if(kind==='indirect-free-kick'){
+  const ahead=pick(mates.filter(p=>gap(p,spot)>=27&&gap(p,spot)<=47&&(p.x-spot.x)*dir>=15));
+  // Never without a team-mate to aim at: somebody else must touch it next.
+  return deliver('short',near(5,26,4)[0]??null)??deliver('long',ahead)??
+   deliver('short',mates.filter(p=>gap(p,spot)>=5).sort((a,b)=>gap(a,spot)-gap(b,spot)||byId(a,b))[0]??null);
  }
  if(kind==='throw-in'){
   const lane=near(4,THROW_REACH_M,2.5);

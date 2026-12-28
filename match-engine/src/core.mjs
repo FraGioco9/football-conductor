@@ -3,6 +3,7 @@ import {createCanonicalActionRecorder} from './canonical-action-recorder.mjs';
 import {observeNativeShotBlock} from './defensive-intervention-selection.mjs';
 import {attackDirection,nativeHalfFormationReady,nativeOpeningFormationReady} from './match-directions.mjs';
 import {createNativeRestartMask,nativeRestartAllowed,planNativeGroundRestartImpulse,planNativeAimedRestartImpulse,planNativeAimedThrowImpulse,nativeGroundRestartContactReady} from './native-restart-policy.mjs';
+import {INDIRECT_FREE_KICK} from './rules-of-play.mjs';
 import {chooseRestartDelivery,restartPositionsLawful,restartTakerBehindBall} from './restart-positions.mjs';
 import {magnusLift} from './magnus.mjs';
 import {createPrivateRapierFootContactBridge,hasExclusiveNativeShoeStart,usesNativePairedShoeBridge}
@@ -437,7 +438,7 @@ export function createEngine(RAPIER, input = {}, {
   const blockWitnessMode=resolveLabBlockWitnessMode(diagnosticCollectiveActions);
   const nativeMatchReferee=labRuntimeContext.refereeEnabled?createBasicMatchRefereeB05({allowedFundamentals:nativeFundamentals,diagnosticPeriodAuthority,
    sharedContactEvidence:canonicalBehaviorProfile===CANONICAL_BEHAVIOR_PROFILE}):null;
-  const restartMask=createNativeRestartMask({fullField:!!nativeMatchReferee,boundaryEnabled:false,boundaryType:null,kickoffEnabled:false});
+  const restartMask=createNativeRestartMask({fullField:!!nativeMatchReferee,rulesOfPlay:!!nativeMatchReferee&&canonicalBehaviorProfile===CANONICAL_BEHAVIOR_PROFILE,boundaryEnabled:false,boundaryType:null,kickoffEnabled:false});
   let nativeRestartPending=null,nativeRestartTake=null,nativeRestartTakerId=null,nativeMatchFrame=null,nativeThrowHands=null;
   let nativePlayedTicks=0,nativeOpeningPlacement=null,nativeOpeningTake=null,nativeHalfPlacement=null,nativeHalfTake=null,nativeAttackPolarity=1;
   let diagnosticFirstEnd=null,diagnosticFinalEnd=null;
@@ -717,6 +718,7 @@ export function createEngine(RAPIER, input = {}, {
        aerialConflict:smallBodyGuard.snapshot().lowerLegBallContacts.length>0||keeperSnapshots().some(k=>k.contact||k.catchState?.active||k.distribution?.tick===tick||k.boundedRelease?.tick===tick)}:{})});
      if(nativeRestartTake?.tick===tick&&nativeRestartTake.type==='throw-in')
       nativeMatchReferee.recordNativeThrowIn(nativeRestartTake);
+     if(nativeRestartTake?.tick===tick&&canonicalBehaviorProfile===CANONICAL_BEHAVIOR_PROFILE)nativeMatchReferee.recordRestartTake(nativeRestartTake);
     }
     // Record once at the common completed native step, after executor,
     // carry, receiving and keeper observations. No LAB projection or ball writes.
@@ -781,7 +783,7 @@ export function createEngine(RAPIER, input = {}, {
   // Only an exact-tick referee ticket describing the ACTUAL fully-out ball
   // unlocks this explicitly DEV-only operation.
   function applyBasicRestartAtBoundary(event){
-    const native=!!nativeMatchReferee;
+    const native=!!nativeMatchReferee,offence=event?.kind==='offence';
     // Match the existing bounded native terminal live gate. An original
     // boundary ticket cannot reopen a completed diagnostic session.
     // Official final-tick precedence and added time remain ME02-A3.
@@ -794,12 +796,15 @@ export function createEngine(RAPIER, input = {}, {
         nativeMatchReferee.snapshot().restartApplied||tick<=basicRestartTick))||
        !event||event.tick!==tick||(!native&&basicRestartTick>=0)||
        event.originalRapierSource!==true||
-       event.crossing?.fullBallCrossed!==true||
-       event.crossing?.source!=='real-consecutive-rapier-centres'||
+       (offence?event.crossing!==null||event.offence?.playerId!==event.lastVerifiedTouch?.playerId||event.lastVerifiedTouch?.tick!==tick:
+        event.crossing?.fullBallCrossed!==true||
+        event.crossing?.source!=='real-consecutive-rapier-centres')||
        !event.restart?.ready||event.restart.sameBallRapierRestart!==true||
        !['home','away'].includes(event.restart.team)||
-       !['goal','goal-line','touchline'].includes(event.kind)||
-       event.crossing.edge!==event.kind||
+       !['goal','goal-line','touchline','offence'].includes(event.kind)||
+       !offence&&event.crossing.edge!==(event.disallowedGoal?'goal':event.kind)||
+       event.disallowedGoal&&event.kind!=='goal-line'||
+       offence!==(event.restart.type===INDIRECT_FREE_KICK)||
        !nativeRestartAllowed(restartMask,event.restart.type))
       throw new TypeError('B05 needs an original exact-tick verified full-ball exit and ready restart');
     const p=body.translation(),at=event.restart.spot;
@@ -811,7 +816,8 @@ export function createEngine(RAPIER, input = {}, {
        (event.kind==='touchline'&&
         (Math.abs(p.y)<34+BALL_RADIUS-1e-6||
          Math.abs(Math.abs(at.y)-(34-BALL_RADIUS))>1e-6))||
-       (event.kind!=='touchline'&&
+       (offence&&(Math.abs(at.x)>=52.5||Math.abs(at.y)>=34))||
+       (event.kind!=='touchline'&&!offence&&
         (Math.abs(p.x)<52.5+BALL_RADIUS-1e-6||
          (event.kind==='goal'&&(
           at.x!==0||at.y!==0))||

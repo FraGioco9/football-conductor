@@ -1,0 +1,118 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {cp,mkdtemp,readFile,rm,symlink,writeFile} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {fileURLToPath,pathToFileURL} from 'node:url';
+import {BALL_RADIUS} from '../src/core.mjs';
+import {resolveB05BoundaryRestart} from '../src/basic-match-referee-b05.mjs';
+import {createNativeRestartMask,nativeRestartAllowed} from '../src/native-restart-policy.mjs';
+import {planRestartTargets,restartPositionsLawful,chooseRestartDelivery} from '../src/restart-positions.mjs';
+import {INITIAL_PLAYERS} from '../src/player-movement.mjs';
+import {advanceBackPass,advanceRestartPhase,beginRestartPhase,defendingTeamAt,directGoalCounts,indirectFreeKick,isSecondTouch,undecidedTouchTeam} from '../src/rules-of-play.mjs';
+
+const take={tick:100,type:'corner',team:'home',actorId:'home-7'};
+const touch=(playerId,tick)=>({playerId,tick,team:playerId.split('-')[0]});
+
+test('the taker may not play the ball again before somebody else touches it',()=>{
+ let phase=beginRestartPhase(take);
+ // Several contacts of the same kick are still one touch.
+ phase=advanceRestartPhase(phase,{touchingIds:['home-7'],takerDistanceM:.4});
+ assert.equal(isSecondTouch(phase,touch('home-7',101)),false);
+ phase=advanceRestartPhase(phase,{touchingIds:[],takerDistanceM:1.4});
+ assert.equal(isSecondTouch(phase,undefined),false);
+ assert.equal(isSecondTouch(phase,touch('home-7',130)),true);
+ assert.equal(isSecondTouch(phase,touch('home-8',130)),false);
+ assert.equal(advanceRestartPhase(phase,{touchingIds:['home-7','away-3'],takerDistanceM:2}),null);
+ assert.equal(isSecondTouch(null,touch('home-7',140)),false);
+});
+
+test('a goal straight from a restart counts only where the laws allow it',()=>{
+ for(const kind of ['kickoff','corner','goal-kick'])assert.equal(directGoalCounts({kind,team:'home'},'home'),true,kind);
+ for(const kind of ['throw-in','indirect-free-kick'])assert.equal(directGoalCounts({kind,team:'home'},'home'),false,kind);
+ for(const kind of ['kickoff','corner','goal-kick','throw-in','indirect-free-kick'])assert.equal(directGoalCounts({kind,team:'home'},'away'),false,kind);
+ // Into the opponents' goal it is a goal kick, into the taker's own a corner.
+ const award=(side,lastTouchTeam)=>resolveB05BoundaryRestart({edge:'goal-line',side,intersection:{x:side*52.6,y:1,z:1},lastTouchTeam,attackPolarity:1});
+ assert.deepEqual([award(1,'home').type,award(1,'home').team],['goal-kick','away']);
+ assert.deepEqual([award(-1,'home').type,award(-1,'home').team],['corner','away']);
+});
+
+test('an undecided last touch gives the ball to the defending team',()=>{
+ for(const polarity of [1,-1])for(const side of [1,-1]){
+  const goalLine={axis:'x',side,intersection:{x:side*52.6,y:20,z:.11}},defenders=defendingTeamAt(goalLine,polarity);
+  const award=resolveB05BoundaryRestart({edge:'goal-line',side,intersection:goalLine.intersection,lastTouchTeam:undecidedTouchTeam(goalLine,polarity),attackPolarity:polarity});
+  assert.equal(award.type,'goal-kick');assert.equal(award.team,defenders);assert.equal(award.ready,true);
+  const touchline={axis:'y',side:1,intersection:{x:side*30,y:34.1,z:.11}};
+  const throwIn=resolveB05BoundaryRestart({edge:'touchline',side:1,intersection:touchline.intersection,lastTouchTeam:undecidedTouchTeam(touchline,polarity),attackPolarity:polarity});
+  assert.equal(throwIn.type,'throw-in');assert.equal(throwIn.team,defenders);assert.equal(throwIn.ready,true);
+ }
+});
+
+test('hands on a deliberate back-pass are punished only until somebody else plays the ball',()=>{
+ const sent={tick:10,passerId:'home-4',keeperId:'home-1'};
+ let pass=advanceBackPass(null,{sent,touchingIds:['home-4']});
+ pass=advanceBackPass(pass,{touchingIds:['home-4']});pass=advanceBackPass(pass,{touchingIds:['home-1']});
+ assert.deepEqual(pass,sent);
+ assert.equal(advanceBackPass(pass,{touchingIds:['away-9']}),null);
+});
+
+test('an indirect free kick is taken where it happened, never inside the offender\'s goal area',()=>{
+ const kick=indirectFreeKick({x:12,y:-8,z:1.4},'home',1);
+ assert.deepEqual({...kick.spot},{x:12,y:-8,z:BALL_RADIUS});assert.equal(kick.team,'away');assert.equal(kick.ready,true);
+ assert.equal(indirectFreeKick({x:-50,y:3,z:.11},'home',1).spot.x,-47);
+ assert.equal(indirectFreeKick({x:50,y:3,z:.11},'home',1).spot.x,50);
+ assert.equal(indirectFreeKick({x:50,y:3,z:.11},'home',-1).spot.x,47);
+ const corner=indirectFreeKick({x:52.4,y:-33.9,z:.11},'home',1).spot;
+ assert.ok(Math.abs(corner.x)<52&&Math.abs(corner.y)<34);
+});
+
+test('every free-kick spot lets opponents stand 9.15 m away and gives the taker a team-mate',()=>{
+ for(const spot of [{x:47,y:0},{x:-47,y:0},{x:50.5,y:33},{x:-50.5,y:-33},{x:0,y:0},{x:47,y:9}])for(const team of ['home','away']){
+  const players=INITIAL_PLAYERS.map(p=>({id:p.id,team:p.team,role:p.role,x:p.x,y:p.y,vx:0,vy:0}));
+  const takerId=players.find(p=>p.team===team&&p.role!=='goalkeeper').id,placement={kind:'indirect-free-kick',team,assignedTeam:team,takerId,spot,tick:7};
+  const base=Object.fromEntries(players.map(p=>[p.id,{x:p.x,y:p.y}]));
+  const targets=planRestartTargets({kind:'indirect-free-kick',team,takerId,spot,players,base,attackPolarity:1});
+  const settled=players.map(p=>targets[p.id]?{...p,...targets[p.id]}:p);
+  assert.equal(restartPositionsLawful({kind:'indirect-free-kick',team,takerId,spot,players:settled,attackPolarity:1,marginM:.1}),true,JSON.stringify([spot,team]));
+  const delivery=chooseRestartDelivery({placement,players:settled,attackPolarity:1});
+  assert.ok(delivery&&delivery.recipientId.startsWith(team)&&delivery.recipientId!==takerId);
+ }
+});
+
+test('indirect free kicks exist only in matches played by the current rules',()=>{
+ assert.equal(nativeRestartAllowed(createNativeRestartMask({fullField:true}),'indirect-free-kick'),false);
+ assert.equal(nativeRestartAllowed(createNativeRestartMask({fullField:true,rulesOfPlay:true}),'indirect-free-kick'),true);
+ assert.equal(nativeRestartAllowed(createNativeRestartMask({kickoffEnabled:true,rulesOfPlay:true}),'indirect-free-kick'),false);
+});
+
+// Nobody breaks these rules often enough to wait for it in a normal match, so
+// this copy of the engine calls every later touch by the last taker an offence.
+// Whistle, ledger, ball placement, distances and the free kick stay the real ones.
+test('a whistled offence restarts the real match with an indirect free kick',{timeout:120000},async t=>{
+ const engine=fileURLToPath(new URL('..',import.meta.url)),copy=await mkdtemp(join(tmpdir(),'fc-rules-'));
+ t.after(()=>rm(copy,{recursive:true,force:true}));
+ await cp(join(engine,'src'),join(copy,'src'),{recursive:true});await cp(join(engine,'package.json'),join(copy,'package.json'));
+ await symlink(join(engine,'node_modules'),join(copy,'node_modules'),'dir');
+ const rules=join(copy,'src','rules-of-play.mjs'),source=await readFile(rules,'utf8');
+ const strict=source.replace('if(!phase||touchingIds.some(id=>id!==phase.takerId))return null;','if(!phase)return null;');
+ assert.notEqual(strict,source);await writeFile(rules,strict);
+ const RAPIER=(await import('@dimforge/rapier3d-deterministic-compat')).default;await RAPIER.init();
+ const {createModernSessionFromSelection}=await import(pathToFileURL(join(copy,'src','canonical-scenario.mjs')));
+ const {restartPositionsLawful:lawful}=await import(pathToFileURL(join(copy,'src','restart-positions.mjs')));
+ const session=createModernSessionFromSelection(RAPIER,'full-field-native',{side:'away',variantIndex:1});
+ let frame=session.snapshot(),offence=null,take=null;
+ while(frame.tick<4000&&!take){
+  const before=frame;
+  frame=before.phase==='dead-ball-awaiting-native-restart'?session.placeRestart():
+   before.phase==='dead-ball-placed-awaiting-native-take'?session.advanceRestart():session.step();
+  if(frame.referee?.lastEvent?.kind==='offence')offence??=frame.referee.lastEvent;
+  if(offence&&before.phase==='dead-ball-placed-awaiting-native-take'&&frame.phase!==before.phase){
+   take=frame.restartTake;
+   assert.equal(lawful({kind:'indirect-free-kick',team:take.team,takerId:take.actorId,spot:offence.restart.spot,players:before.players,attackPolarity:1}),true);
+  }
+ }
+ assert.ok(offence&&take,'the offence is whistled and play restarts');
+ assert.equal(offence.offence.rule,'second-touch');
+ assert.equal(take.type,'indirect-free-kick');assert.equal(take.team,offence.restart.team);assert.notEqual(take.team,offence.offence.team);
+ assert.ok(frame.timeline.events===undefined||frame.timeline.events.some(e=>e.type==='offence'));
+});

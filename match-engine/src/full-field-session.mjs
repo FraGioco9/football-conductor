@@ -54,7 +54,7 @@ export function createNativeFullFieldSession(RAPIER,{side='home',variantIndex=0,
    researchNativeFundamentals:engine.nativeFundamentalsSnapshot()}),modernAdmission);
  const {engine,mover}=runtime;
  try{
-  const ledger=createBasicMatchTimelineB06({b06bRealHalftimePause:true,nativeHalfTicks:researchHalfTicks,nativeOpeningRequired,diagnosticPeriodAuthority:authorityRead});
+  const ledger=createBasicMatchTimelineB06({b06bRealHalftimePause:true,nativeHalfTicks:researchHalfTicks,nativeOpeningRequired,diagnosticPeriodAuthority:authorityRead,rulesOfPlay:modernAdmission!==null});
   let disposed=false,phase=nativeOpeningRequired?'opening-awaiting-native-placement':'first-half',playedTicks=0,secondHalfStarted=false,latest;
   function observeComparison(tick,timeline,evidence,restartTake,physics){
    if(!comparisonClock||comparisonBlocked||tick===0)return;

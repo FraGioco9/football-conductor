@@ -1,14 +1,16 @@
 import {attackDirection} from './match-directions.mjs';
+import {INDIRECT_FREE_KICK} from './rules-of-play.mjs';
 import {calculateNativeLoftedPassImpulse} from './private-physical-action-executor.mjs';
 // Dead-ball permissions are separate from open-play action capabilities.
 export const NATIVE_RESTART_TYPES=Object.freeze(['kickoff','throw-in','corner','goal-kick']);
-export function createNativeRestartMask({fullField=false,boundaryEnabled=false,boundaryType=null,kickoffEnabled=false}={}){
- if(![fullField,boundaryEnabled,kickoffEnabled].every(v=>typeof v==='boolean')||
+export function createNativeRestartMask({fullField=false,boundaryEnabled=false,boundaryType=null,kickoffEnabled=false,rulesOfPlay=false}={}){
+ if(![fullField,boundaryEnabled,kickoffEnabled,rulesOfPlay].every(v=>typeof v==='boolean')||
     boundaryType!==null&&(!boundaryEnabled||!NATIVE_RESTART_TYPES.includes(boundaryType)||boundaryType==='kickoff'))throw new TypeError('Known restart configuration required');
- return Object.freeze(NATIVE_RESTART_TYPES.filter(kind=>fullField||kind==='kickoff'&&kickoffEnabled||boundaryEnabled&&(boundaryType===null||kind===boundaryType)));
+ return Object.freeze([...NATIVE_RESTART_TYPES.filter(kind=>fullField||kind==='kickoff'&&kickoffEnabled||boundaryEnabled&&(boundaryType===null||kind===boundaryType)),
+  ...(fullField&&rulesOfPlay?[INDIRECT_FREE_KICK]:[])]);
 }
 export function nativeRestartAllowed(mask,kind){
- return NATIVE_RESTART_TYPES.includes(kind)&&Array.isArray(mask)&&mask.includes(kind);
+ return (NATIVE_RESTART_TYPES.includes(kind)||kind===INDIRECT_FREE_KICK)&&Array.isArray(mask)&&mask.includes(kind);
 }
 // Pure direction/geometry policy. Only the original executor can apply
 // this impulse after an authenticated ticket and real shoe manifold.

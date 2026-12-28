@@ -1979,7 +1979,7 @@ export function createPlayerMovement(options={},sessionBinding=undefined,evidenc
    throw new TypeError('LAB native feedback requires the prior tick acknowledgment');
   const ball=ballXY(ballPosition);
   if(restartPlacement!==null&&(!worldCapabilities?.fullField||options.researchCollectiveApproaches!==true||
-   !['kickoff','corner','goal-kick','throw-in'].includes(restartPlacement.kind)||restartPlacement.deadBallPlacementOnly!==true||
+   !['kickoff','corner','goal-kick','throw-in','indirect-free-kick'].includes(restartPlacement.kind)||restartPlacement.deadBallPlacementOnly!==true||
    !players.some(p=>p.id===restartPlacement.takerId&&p.team===restartPlacement.assignedTeam)||
    ![restartPlacement.spot?.x,restartPlacement.spot?.y].every(finite)||
    !Number.isSafeInteger(restartPlacement.tick)||restartPlacement.tick>tick))
@@ -2554,7 +2554,7 @@ export function createPlayerMovement(options={},sessionBinding=undefined,evidenc
      // collision-safe restart router while still remote from the ball.
      // Preserve the established final shoe approach and all take gates.
      const remoteOpeningReturn=openingPreparation&&p.x*dir>1&&Math.hypot(p.x-at.x,p.y-at.y)>2.2;
-     return remoteOpeningReturn||['corner','goal-kick'].includes(restartPlacement.kind)?
+     return remoteOpeningReturn||['corner','goal-kick','indirect-free-kick'].includes(restartPlacement.kind)?
       planNativeRestartTakerApproach(p,destination,players):destination;
     }
     // First align laterally at the original X, then traverse in separate
