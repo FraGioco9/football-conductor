@@ -44,12 +44,33 @@ function startEngine(signal) {
   };
 }
 
+/** A public read that stops when the visitor leaves, and starts again if the browser brings back the same page. */
+async function pageRead(url, signal, parse, options) {
+  for (;;) {
+    const attempt = new AbortController(), stop = () => attempt.abort();
+    let returned;
+    const leave = () => { returned = new Promise(done => window.addEventListener('pageshow', done, { once: true, signal })); stop(); };
+    signal.addEventListener('abort', stop);
+    window.addEventListener('pagehide', leave);
+    try {
+      signal.throwIfAborted();
+      return await parse(await fetch(url, { ...options, signal: attempt.signal }));
+    } catch (error) {
+      if (!returned || signal.aborted) throw error;
+    } finally {
+      signal.removeEventListener('abort', stop);
+      window.removeEventListener('pagehide', leave);
+    }
+    await returned;
+  }
+}
+
 const optional = work => work.catch(() => null);
 const logo = async source => { const { data, width, height } = await logoPixels(source); return { data, width, height }; };
 /** Competition patches sit on the light cloth declared by the logo itself. */
 async function patchLogo(league, signal) {
   const src = '/assets/competitions/' + league + '/primary.svg';
-  const metadata = (await (await fetch(src, { signal })).text()).match(/<metadata[^>]*>([\s\S]*?)<\/metadata>/)[1];
+  const metadata = (await pageRead(src, signal, response => response.text())).match(/<metadata[^>]*>([\s\S]*?)<\/metadata>/)[1];
   return logo({ src, cloth: JSON.parse(metadata).palette.dark.secondary });
 }
 
@@ -79,9 +100,10 @@ export function createClubKits({ clubKey, clubName, crest, signal }) {
   const drawings = new Map();
 
   async function load() {
-    const response = await fetch('/api/clubs/' + clubKey + '/kits', { headers: { Accept: 'application/json' }, signal });
-    if (!response.ok) throw Error('Kits unavailable');
-    const { kits, league, wearers } = await response.json();
+    const { kits, league, wearers } = await pageRead('/api/clubs/' + clubKey + '/kits', signal, response => {
+      if (!response.ok) throw Error('Kits unavailable');
+      return response.json();
+    }, { headers: { Accept: 'application/json' } });
     const engine = startEngine(signal);
     for (const id of wearers) {
       const photo = await optional(photoPixels('/assets/players/portraits/' + id + '.webp'));
