@@ -118,3 +118,8 @@ test('ME-01-QA U-01F2: permission mask precedes native and archived scoring',()=
  }
  assert.throws(()=>chooseNativeFootballAction({...base,allowedFundamentals:['fake'] }),/Unique/);
 });
+test('#962 a ball still touching its own goal line can be played, one beyond it cannot',()=>{
+ const args={...base,variantIndex:1,canShoot:false,canPass:false};
+ assert.equal(chooseSmallSidedContextAction({...args,goalDistanceM:105.11}).selected,'carry');
+ assert.throws(()=>chooseSmallSidedContextAction({...args,goalDistanceM:105.2}),TypeError);
+});

@@ -119,19 +119,37 @@ export function nativeStepOffBallTarget(player,opponent,ball){
  if(!(ballGap<UNDER_BODY_M||ballGap<BOOT_CLEARANCE_M&&steppingOff))return null;
  const away={x:-ox/pressureGap,y:-oy/pressureGap};
  const side=-px*away.y+py*away.x>=0?1:-1;
- return freeze({x:ball.x-away.y*side*0.5,y:ball.y+away.x*side*0.5});
+ const beside=s=>({x:ball.x-away.y*s*0.5,y:ball.y+away.x*s*0.5});
+ // By a line one side can be off the pitch: a step there would end back on
+ // the ball. Then he takes the other side or, in a corner, steps infield.
+ const inward=Math.max(0.01,Math.hypot(ball.x,ball.y));
+ const roomy=t=>Math.hypot(bounded(t.x,-51.99,51.99)-ball.x,bounded(t.y,-33.49,33.49)-ball.y)>=BOOT_CLEARANCE_M;
+ return freeze([beside(side),beside(-side)].find(roomy)??{x:ball.x*(1-0.5/inward),y:ball.y*(1-0.5/inward)});
 }
 
 // A ball resting on a line is in play but further out than a body normally goes.
 // The player going to it may stand on the line, just near enough to use a boot.
 // Beside a goal post there is no room for a body, so the usual limit stays.
+// In a corner both distances add up, so he may come closer along each line.
 const LINE_BALL_STANCE_M=0.25;
 export function nativeLineBallBodyLimits(player,ball){
- const byPost=Math.abs(Math.abs(player.y)-3.66)<0.44;
- const maxX=byPost?51.99:bounded(Math.abs(ball.x)-LINE_BALL_STANCE_M,51.99,52.5);
- const maxY=bounded(Math.abs(ball.y)-LINE_BALL_STANCE_M,33.49,34);
- return maxX>51.99||maxY>33.49?freeze({maxX,maxY}):null;
+ const byPost=Math.abs(Math.abs(player.y)-3.66)<0.44,bx=Math.abs(ball.x),by=Math.abs(ball.y);
+ const diagonal=LINE_BALL_STANCE_M*Math.SQRT1_2;
+ const stance=bx-diagonal>51.99&&by-diagonal>33.49?diagonal:LINE_BALL_STANCE_M;
+ const maxX=byPost?51.99:bounded(bx-stance,51.99,52.5);
+ const maxY=bounded(by-stance,33.49,34);
+ // Even without extra ground he turns to a ball lying past his usual limit.
+ return !byPost&&bx>51.99||by>33.49?freeze({maxX,maxY}):null;
 }
+
+// Beside a line there may be no ground to run up from: kept on the pitch, that
+// target would leave him standing over the ball, or stopped short of it because
+// the way round behind it lies outside.
+const CUT_RUN_UP_M=0.2;
+export const hasRoomBesideBall=(target,ball)=>{
+ const x=bounded(target.x,-51.99,51.99),y=bounded(target.y,-33.49,33.49);
+ return Math.hypot(x-ball.x,y-ball.y)>=UNDER_BODY_M&&Math.hypot(x-target.x,y-target.y)<CUT_RUN_UP_M;
+};
 
 // Two opponents chest to chest with a loose ball between them cannot both
 // reach it. The one farther from the ball eases back to a containing stance,
@@ -200,7 +218,8 @@ export function planNativeFootballMovement(players,ball,velocity,control=null,go
   const rivalNear=owner?owner.team!==team:!!rival&&gap(rival)<=1.15&&gap(rival)+0.15<gap(runner);
   // A free ball that has stopped under the runner's body is stepped off first.
   const restingBall=!owner&&contestRestingBall&&isRestingGroundBall(ball,velocity);
-  const bodyLimits=restingBall?nativeLineBallBodyLimits(runner,ball):null;
+  // Whoever already has the ball may reach it on a line too.
+  const bodyLimits=contestRestingBall&&(!owner||owner.id===runner.id)&&isRestingGroundBall(ball,velocity)?nativeLineBallBodyLimits(runner,ball):null;
   const reach=(x,y)=>bodyLimits?freeze({x:bounded(x,-bodyLimits.maxX,bodyLimits.maxX),y:bounded(y,-bodyLimits.maxY,bodyLimits.maxY)}):target(x,y);
   const stepOff=restingBall?
    nativeStepOffBallTarget(runner,rival??{x:ball.x-dir,y:ball.y},ball):null;

@@ -17,12 +17,14 @@ function deterministicFraction(key){
  for(const char of key)h=Math.imul(h^char.charCodeAt(0),16777619)>>>0;
  return h/4294967296;
 }
+// A ball still touching its own goal line is in play, a radius beyond the pitch.
+const MAX_GOAL_DISTANCE_M=105.11+1e-6;
 // UME-02: pure shared scoring, no fixture metadata, actor identity or count.
 function scoreFootballAffordances({
  goalDistanceM,nearestOpponentM,shotLaneClearanceM=null,passLaneClearanceM=null,minimumShotLaneClearanceM=2.4,
  recipientOpponentGapM=null,passForwardM=null,canShoot=false,canPass=false,canCarry=false,allowedFundamentals=null
 }={}){
- if(!finite(goalDistanceM)||goalDistanceM<0||goalDistanceM>105||
+ if(!finite(goalDistanceM)||goalDistanceM<0||goalDistanceM>MAX_GOAL_DISTANCE_M||
     !finite(nearestOpponentM)||nearestOpponentM<0||nearestOpponentM>150||
     [canShoot,canPass,canCarry].some(x=>typeof x!=='boolean')||
     (canShoot&&(!finite(minimumShotLaneClearanceM)||minimumShotLaneClearanceM<0||minimumShotLaneClearanceM>2.4||!finite(shotLaneClearanceM)||shotLaneClearanceM<minimumShotLaneClearanceM))||
@@ -93,7 +95,7 @@ export function chooseSmallSidedContextAction({
     !Number.isSafeInteger(tick)||tick<1||
     !['home','away'].includes(team)||team!==attackingSide||
     !new RegExp('^'+team+'-([1-9]|10|11)$').test(actorId)||
-    !finite(goalDistanceM)||goalDistanceM<0||goalDistanceM>105||
+    !finite(goalDistanceM)||goalDistanceM<0||goalDistanceM>MAX_GOAL_DISTANCE_M||
     !finite(nearestOpponentM)||nearestOpponentM<0||nearestOpponentM>150||
     [canShoot,canPass,canCarry].some(x=>typeof x!=='boolean')||
     (canShoot&&(!finite(shotLaneClearanceM)||shotLaneClearanceM<2.4))||
