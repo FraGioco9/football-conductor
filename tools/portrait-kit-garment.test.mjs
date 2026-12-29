@@ -855,3 +855,26 @@ test('checkered columns and rows continue across both shoulder seams', () => {
     for (const side of [0, 1]) assert.ok(compared[side] > 25 && same[side] / compared[side] > 0.75, `${stripes} columns, side ${side}: ${same[side]}/${compared[side]}`);
   }
 });
+
+
+test('shorts use smaller hexagons without changing the shirt grid', () => {
+  const s = { half: 100, length: 240, unit: 1 }, soft = d => Math.max(0, Math.min(1, d / 1.5 + 0.5));
+  const unit = s.half * 2.24 / 7, shirt = patterns.hive(s, { stripes: 7 }, soft), shorts = patterns.hive(s, { stripes: 7, isShorts: true }, soft);
+  assert.ok(shirt(unit * 0.5, 0, 0) > 0.9);
+  assert.ok(shorts(unit * 0.4, 0, 0) > 0.9);
+  assert.equal(shirt(unit * 0.4, 0, 0), 0);
+  assert.equal(shorts(unit * 0.4, -s.length * 0.75, 0), 0);
+});
+
+test('fan sash lines vary subtly along the band while remaining inside it', () => {
+  const s = { half: 100, length: 200, unit: 1, FX: [], FY: [] }, soft = d => Math.max(0, Math.min(1, d / 1.5 + 0.5));
+  const draw = patterns.fanSash(s, { width: 50, component: 2 }, soft);
+  const sample = (t, ratio) => {
+    const center = s.half * (1.20 - 2.40 * t + 0.10 * Math.sin(Math.PI * t)), reach = s.half * 0.5 * (1 - 0.35 * t), step = Math.max(s.unit * 3, reach / 4), i = s.FX.length;
+    s.FX.push(center + ratio * step); s.FY.push((t - 1) * s.length); return draw(0, 0, 0, i);
+  };
+  let different = 0;
+  for (let ratio = 0.1; ratio < 3.8; ratio += 0.05) if (Math.abs(sample(0.1, ratio) - sample(0.6, ratio)) > 0.05) different++;
+  assert.ok(different > 5, 'the line spacing varies along the sash');
+  assert.equal(sample(0.5, 5), 0, 'the lines stay inside the sash');
+});

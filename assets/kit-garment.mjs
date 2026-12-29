@@ -557,8 +557,8 @@ export const patterns = Object.freeze({
     return soft(reach - Math.abs(line));
   },
   // Equal-size adjoining hexagon outlines fade towards the top of the shirt.
-  hive: (s, { stripes }, soft) => {
-    const unit = s.half * 2.24 / stripes, rowHeight = unit * Math.sqrt(3) / 2;
+  hive: (s, { stripes, isShorts }, soft) => {
+    const unit = s.half * 2.24 / stripes * (isShorts ? 0.8 : 1), rowHeight = unit * Math.sqrt(3) / 2;
     return (u, v, part) => {
       if (part) return 0;
       let distance = Infinity;
@@ -627,7 +627,7 @@ export const patterns = Object.freeze({
       const center = s.half * (1.20 - 2.40 * t + 0.10 * Math.sin(Math.PI * t));
       const reach = s.half * width / 100 * (1.0 - 0.35 * t), x = s.FX[i] - center;
       const lo = component === 1 ? -reach : 0, hi = component === 1 ? 0 : reach;
-      const step = Math.max(s.unit * 3, reach / 4), stripe = (((x / step) % 1) + 1) % 1;
+      const step = Math.max(s.unit * 3, reach / 4), phase = x / step + 0.11 * Math.sin(t * Math.PI * 3 + x / step * 0.7), stripe = ((phase % 1) + 1) % 1;
       return soft(Math.min(x - lo, hi - x)) * soft((0.82 - stripe) * s.unit);
     };
   },
@@ -964,7 +964,7 @@ export const defaults = Object.freeze({ pattern: 'solid', stripes: 5, width: 50,
 export function renderKit(photo, kit) {
   if (!photo.ok) throw Error('Unsupported portrait: ' + photo.problems.join(', '));
   kit = { ...defaults, secondary: kit.primary, ...kit };
-  const below = { stripes: kit.shortsStripes, width: kit.shortsWidth };
+  const below = { stripes: kit.shortsStripes, width: kit.shortsWidth, isShorts: true };
   if (![kit.pattern, kit.shortsPattern].every(name => Object.hasOwn(patterns, name))) throw Error('Unknown pattern');
   if (!Object.hasOwn(sideStyles, kit.shortsSideStyle)) throw Error('Unknown side stripes');
   if (!(kit.shortsSideWidth >= 5 && kit.shortsSideWidth <= 95)) throw Error('Invalid side stripes size');

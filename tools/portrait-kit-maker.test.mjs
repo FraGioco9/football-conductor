@@ -416,3 +416,13 @@ test('fan sash has no sleeve style choice and the new shorts patterns can be sav
     assert.equal(storedKits(club, state.kits()).home.shortsPattern, pattern);
   }
 });
+
+
+test('stepped gradients start with eleven steps on both shirt and shorts', () => {
+  const state = createState(club);
+  state.change('home', 'pattern', 'stepped');
+  assert.equal(state.kit('home').stripes, 11);
+  state.change('home', 'shortsPattern', 'stepped');
+  assert.equal(state.kit('home').shortsStripes, 11);
+  assert.ok(validateKits(club, state.kits()));
+});
