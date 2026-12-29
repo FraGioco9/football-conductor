@@ -189,7 +189,7 @@ export const defaultKits = club => {
 
 // First review batch. These proposals are shown only in the editor until saved.
 const REVIEW_BATCH = Object.freeze({
-  'BR-1': ['crestBand', 'caiuna'], 'BR-2': ['etched', 'tucora'],
+  'BR-1': ['split3', 'caiuna'], 'BR-2': ['etched', 'tucora'],
   'BR-3': ['split2', 'veromar'], 'BR-4': ['doubleBand', 'caiuna'],
   'BR-5': ['crestChecks', 'tucora'], 'BR-6': ['gradient', 'veromar'],
   'BR-7': ['stepped', 'caiuna'], 'BR-8': ['hive', 'kernix'],
@@ -201,6 +201,10 @@ export const reviewKits = club => {
   const proposal = REVIEW_BATCH[club.clubKey ?? `${club.countryId}-${club.clubId}`];
   if (proposal) {
     Object.assign(kits.home, { pattern: proposal[0], ...startSize(proposal[0]) });
+    if ((club.clubKey ?? `${club.countryId}-${club.clubId}`) === 'BR-1') {
+      kits.away = { ...make('#FFFFFF', club.primaryColor.toUpperCase()), manufacturer: kits.home.manufacturer };
+      Object.assign(kits.away, { pattern: 'crestBand', ...startSize('crestBand') });
+    }
     for (const slot of ['home', 'away', 'goalkeeper']) kits[slot].sponsor = proposal[1];
   }
   return kits;
