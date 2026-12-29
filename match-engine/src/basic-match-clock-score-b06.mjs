@@ -223,6 +223,7 @@ export function createBasicMatchTimelineB06({b06bRealHalftimePause=false,nativeH
     !OFFENCE_RULES.includes(o.rule)||touch?.tick!==n||touch.playerId!==o.playerId||touch.team!==o.team||!o.playerId.startsWith(o.team+'-')||
     Math.abs(latest.gameClockS-n*FIXED_DT)>1e-7||
     (o.rule==='second-touch'?!take||o.restartTakeTick!==take.tick||o.playerId!==take.actorId:
+     o.rule==='keeper-second-handling'?!positiveInteger(o.releaseTick)||o.releaseTick>=n:
      typeof o.passerId!=='string'||!o.passerId.startsWith(o.team+'-')||o.passerId===o.playerId||!positiveInteger(o.passTick)||o.passTick>=n))
    throw new TypeError('B06 rejects an unverified offence');
   if(outstanding()||nativeRestartAwaitingTake()||nativeHalfAwaitingTake()||nativeOpeningRequired&&!nativeOpeningTake)

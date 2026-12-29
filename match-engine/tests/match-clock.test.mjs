@@ -70,20 +70,20 @@ test('RULES-CLOCK a match is asked for explicitly and only on the full field',()
  assert.throws(()=>describeModernScenario('action:dribble-1v1',{side:'home',variantIndex:0,matchHalfTicks:1800}),RangeError);
 });
 
-// Two whole matches with 30-second halves, one for each result of the draw.
-for(const [variantIndex,first,second] of [[0,'home','away'],[16,'away','home']])
+// Two whole matches with very short halves, one for each result of the draw.
+for(const [variantIndex,first,second,matchHalfTicks] of [[0,'home','away',1800],[4,'away','home',2000]])
  test(`RULES-CLOCK ${first} opens, ${second} starts the second half, and the match reaches full time`,{timeout:120000},()=>{
   assert.equal(drawOpeningTeam('full-field-native|home|'+variantIndex),first);
-  const match=play({side:'home',variantIndex,matchHalfTicks:1800});
+  const match=play({side:'home',variantIndex,matchHalfTicks});
   assert.deepEqual(match.seen[0],{kind:'opening',team:first});
   assert.deepEqual(match.seen.find(r=>r.kind==='second-half'),{kind:'second-half',team:second});
   assert.equal(match.periods.length,2);
   for(const period of match.periods){
-   assert.equal(period.nominalTicks,1800);
+   assert.equal(period.nominalTicks,matchHalfTicks);
    assert.equal(period.initialAnnouncedMinutes,Math.floor((period.qualifyingLossTicks-period.additionalRecoveryLossTicks)/3600+0.5));
    assert.ok(period.sportingTicks>=period.minimumTargetTicks,'never whistled early');
    assert.ok(period.sportingTicks<=period.minimumTargetTicks+DANGEROUS_ATTACK_MAX_TICKS+1,'a late attack is bounded');
   }
   // In this match the last attack is allowed to finish past the time.
-  if(variantIndex===16)assert.ok(match.periods[1].sportingTicks>match.periods[1].minimumTargetTicks+60);
+  if(variantIndex===4)assert.ok(match.periods[1].sportingTicks>match.periods[1].minimumTargetTicks+60);
  });

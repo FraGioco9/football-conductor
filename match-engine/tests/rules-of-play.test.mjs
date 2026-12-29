@@ -9,7 +9,7 @@ import {resolveB05BoundaryRestart} from '../src/basic-match-referee-b05.mjs';
 import {createNativeRestartMask,nativeRestartAllowed} from '../src/native-restart-policy.mjs';
 import {planRestartTargets,restartPositionsLawful,chooseRestartDelivery} from '../src/restart-positions.mjs';
 import {INITIAL_PLAYERS} from '../src/player-movement.mjs';
-import {advanceBackPass,advanceRestartPhase,beginRestartPhase,defendingTeamAt,directGoalCounts,indirectFreeKick,isSecondTouch,undecidedTouchTeam} from '../src/rules-of-play.mjs';
+import {advanceBackPass,advanceKeeperHands,advanceRestartPhase,beginRestartPhase,defendingTeamAt,directGoalCounts,indirectFreeKick,isSecondTouch,undecidedTouchTeam} from '../src/rules-of-play.mjs';
 
 const take={tick:100,type:'corner',team:'home',actorId:'home-7'};
 const touch=(playerId,tick)=>({playerId,tick,team:playerId.split('-')[0]});
@@ -56,6 +56,20 @@ test('hands on a deliberate back-pass are punished only until somebody else play
  assert.equal(advanceBackPass(pass,{touchingIds:['away-9']}),null);
 });
 
+test('a keeper who let the ball go may take it in his hands again only after somebody else touched it',()=>{
+ for(const keeperId of ['home-1','away-1']){
+  let hands=advanceKeeperHands(null,{tick:10,holderId:keeperId,touchingIds:[keeperId]});
+  assert.deepEqual(hands,{keeperId,releaseTick:null});
+  // A disputed contact neither proves a hold nor its end.
+  assert.equal(advanceKeeperHands(hands,{tick:11,holderId:undefined,touchingIds:[]}),hands);
+  hands=advanceKeeperHands(hands,{tick:12,holderId:null,touchingIds:[keeperId]});
+  hands=advanceKeeperHands(hands,{tick:40,holderId:null,touchingIds:[]});
+  assert.deepEqual(hands,{keeperId,releaseTick:12},'his own touches do not free his hands');
+  assert.equal(advanceKeeperHands(hands,{tick:41,holderId:null,touchingIds:['away-9']}),null);
+  assert.equal(advanceKeeperHands(hands,{tick:41,holderId:null,touchingIds:['home-4']}),null);
+ }
+});
+
 test('an indirect free kick is taken where it happened, never inside the offender\'s goal area',()=>{
  const kick=indirectFreeKick({x:12,y:-8,z:1.4},'home',1);
  assert.deepEqual({...kick.spot},{x:12,y:-8,z:BALL_RADIUS});assert.equal(kick.team,'away');assert.equal(kick.ready,true);
@@ -86,33 +100,54 @@ test('indirect free kicks exist only in matches played by the current rules',()=
 });
 
 // Nobody breaks these rules often enough to wait for it in a normal match, so
-// this copy of the engine calls every later touch by the last taker an offence.
-// Whistle, ledger, ball placement, distances and the free kick stay the real ones.
-test('a whistled offence restarts the real match with an indirect free kick',{timeout:120000},async t=>{
+// copies of the engine get one careless habit each. Whistle, ledger, ball
+// placement, distances and the free kick stay the real ones.
+const RAPIER_MODULE='@dimforge/rapier3d-deterministic-compat',GUARD='small-sided-native-body-guard.mjs';
+const HABITS={
+ // Every later touch by the last taker is called an offence.
+ strictTaker:[['rules-of-play.mjs','if(!phase||touchingIds.some(id=>id!==phase.takerId))return null;','if(!phase)return null;']],
+ // A keeper drops the ball at his feet and takes hold of it again, allowed or not.
+ carelessKeeper:[[GUARD,'&&!handsBarredIds?.includes(keeper.id)',''],
+  [GUARD,'const candidate=shotCandidate??danger?','const grab=handsBarredIds?.includes(keeper.id)?planNativeKeeperChallenge(actor,attacker,ball,attackPolarity,{unopposed:true}):null,candidate=grab??(shotCandidate??danger?'],
+  [GUARD,'highCandidate??challenge;','highCandidate??challenge);'],
+  [GUARD,'const magnitude=Math.hypot(delta.x,delta.y,delta.z)','delta.x*=.12;delta.y*=.12;delta.z=0;const magnitude=Math.hypot(delta.x,delta.y,delta.z)']],
+};
+async function carelessEngine(t,habit){
  const engine=fileURLToPath(new URL('..',import.meta.url)),copy=await mkdtemp(join(tmpdir(),'fc-rules-'));
  t.after(()=>rm(copy,{recursive:true,force:true}));
  await cp(join(engine,'src'),join(copy,'src'),{recursive:true});await cp(join(engine,'package.json'),join(copy,'package.json'));
  await symlink(join(engine,'node_modules'),join(copy,'node_modules'),'dir');
- const rules=join(copy,'src','rules-of-play.mjs'),source=await readFile(rules,'utf8');
- const strict=source.replace('if(!phase||touchingIds.some(id=>id!==phase.takerId))return null;','if(!phase)return null;');
- assert.notEqual(strict,source);await writeFile(rules,strict);
- const RAPIER=(await import('@dimforge/rapier3d-deterministic-compat')).default;await RAPIER.init();
- const {createModernSessionFromSelection}=await import(pathToFileURL(join(copy,'src','canonical-scenario.mjs')));
- const {restartPositionsLawful:lawful}=await import(pathToFileURL(join(copy,'src','restart-positions.mjs')));
- const session=createModernSessionFromSelection(RAPIER,'full-field-native',{side:'away',variantIndex:1});
- let frame=session.snapshot(),offence=null,take=null;
- while(frame.tick<4000&&!take){
-  const before=frame;
-  frame=before.phase==='dead-ball-awaiting-native-restart'?session.placeRestart():
-   before.phase==='dead-ball-placed-awaiting-native-take'?session.advanceRestart():session.step();
-  if(frame.referee?.lastEvent?.kind==='offence')offence??=frame.referee.lastEvent;
-  if(offence&&before.phase==='dead-ball-placed-awaiting-native-take'&&frame.phase!==before.phase){
-   take=frame.restartTake;
-   assert.equal(lawful({kind:'indirect-free-kick',team:take.team,takerId:take.actorId,spot:offence.restart.spot,players:before.players,attackPolarity:1}),true);
-  }
+ for(const [file,own,careless] of HABITS[habit]){
+  const path=join(copy,'src',file),source=await readFile(path,'utf8'),changed=source.replace(own,()=>careless);
+  assert.notEqual(changed,source);await writeFile(path,changed);
  }
- assert.ok(offence&&take,'the offence is whistled and play restarts');
- assert.equal(offence.offence.rule,'second-touch');
- assert.equal(take.type,'indirect-free-kick');assert.equal(take.team,offence.restart.team);assert.notEqual(take.team,offence.offence.team);
- assert.ok(frame.timeline.events===undefined||frame.timeline.events.some(e=>e.type==='offence'));
+ const {createModernSessionFromSelection}=await import(pathToFileURL(join(copy,'src','canonical-scenario.mjs')));
+ const {restartPositionsLawful}=await import(pathToFileURL(join(copy,'src','restart-positions.mjs')));
+ return {createModernSessionFromSelection,restartPositionsLawful};
+}
+for(const [habit,rule,matches] of [
+ ['strictTaker','second-touch',[['home',9],['away',5]]],
+ ['carelessKeeper','keeper-second-handling',[['home',6],['away',6]]],
+ ['carelessKeeper','keeper-handled-back-pass',[['home',10]]],
+])test(`a whistled ${rule} restarts the real match with an indirect free kick`,{timeout:120000},async t=>{
+ const RAPIER=(await import(RAPIER_MODULE)).default;await RAPIER.init();
+ const {createModernSessionFromSelection,restartPositionsLawful:lawful}=await carelessEngine(t,habit);
+ for(const [side,variantIndex] of matches){
+  const session=createModernSessionFromSelection(RAPIER,'full-field-native',{side,variantIndex});
+  let frame=session.snapshot(),offence=null,take=null;
+  while(frame.tick<4000&&!take){
+   const before=frame;
+   frame=before.phase==='dead-ball-awaiting-native-restart'?session.placeRestart():
+    before.phase==='dead-ball-placed-awaiting-native-take'?session.advanceRestart():session.step();
+   if(frame.referee?.lastEvent?.kind==='offence')offence??=frame.referee.lastEvent;
+   if(offence&&before.phase==='dead-ball-placed-awaiting-native-take'&&frame.phase!==before.phase){
+    take=frame.restartTake;
+    assert.equal(lawful({kind:'indirect-free-kick',team:take.team,takerId:take.actorId,spot:offence.restart.spot,players:before.players,attackPolarity:1}),true);
+   }
+  }
+  assert.ok(offence&&take,'the offence is whistled and play restarts');
+  assert.equal(offence.offence.rule,rule);
+  assert.equal(take.type,'indirect-free-kick');assert.equal(take.team,offence.restart.team);assert.notEqual(take.team,offence.offence.team);
+  assert.ok(frame.timeline.events===undefined||frame.timeline.events.some(e=>e.type==='offence'));
+ }
 });
