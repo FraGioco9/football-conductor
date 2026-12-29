@@ -129,6 +129,19 @@ it('offers the first review batch only in the editor until the owner saves it',a
  expect((await visit('BR-1')).data.kits.home.sponsorId).toBe('caiuna');
 });
 
+it('opens a kit version saved before sponsor backgrounds were introduced',async()=>{
+ const draft=await call('GET','?club=BR-10');
+ const previous=structuredClone(draft.data.kits);
+ for(const kit of Object.values(previous) as any[]) if(kit) {
+  for(const key of ['sponsorPatch','sponsorPatchColor','tertiary','quaternary','tertiaryOpacity','quaternaryOpacity']) delete kit[key];
+ }
+ await db.prepare('INSERT INTO club_kit_versions(club_key,version,kits_json,actor_id,created_at_ms) VALUES(?,?,?,?,?)')
+  .bind('BR-10',1,JSON.stringify(previous),actor,now).run();
+ const result=await call('GET','?club=BR-10');
+ expect(result.status).toBe(200);
+ expect(result.data).toMatchObject({version:1,kits:{home:{sponsorPatch:false},away:{sponsorPatch:false},goalkeeper:{sponsorPatch:false}}});
+});
+
 it('gives every visitor the starting kits of a club and the players who may wear them, its own first',async()=>{
  const {status,data}=await visit('IT-1');
  expect(status).toBe(200);

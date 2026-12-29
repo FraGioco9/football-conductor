@@ -161,7 +161,7 @@ const complete = kit => {
   const oldSponsor = rest.sponsor;
   const legacyColor = oldSponsor === 'football-conductor-graphite' ? '#333333' : '#FFFFFF';
   if (oldSponsor === 'football-conductor-white' || oldSponsor === 'football-conductor-graphite') rest.sponsor = 'football-conductor';
-  return { manufacturer: null, sponsor: 'none', sponsorColor: legacyColor, shortsEdge: kit.hem, shortsEdgeColor: kit.edges, tertiary: '#FFFFFF', quaternary: '#333333', ...solid, ...plainShorts(kit.secondary), ...rest };
+  return { manufacturer: null, sponsor: 'none', sponsorColor: legacyColor, sponsorPatch: false, sponsorPatchColor: '#FFFFFF', shortsEdge: kit.hem, shortsEdgeColor: kit.edges, tertiary: '#FFFFFF', quaternary: '#333333', ...solid, ...plainShorts(kit.secondary), ...rest };
 };
 // Starting kits use the more legible variant against their solid shirt colour.
 const initialSponsor = colour => {

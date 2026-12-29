@@ -7,6 +7,24 @@ import { SPONSOR_CATALOG, sponsorById, sponsorLogo } from '../assets/sponsor-cat
 import { MANUFACTURERS, PATTERNS, SHORTS_PATTERNS, SIDE_STYLES, SLEEVES, SLOTS, countLabel, createState, defaultKits, reviewKits, defaultManufacturer, keeperColors, labelRows, languages, neutrals, palette, patchChoices, storedKits, toRender, translate, validateKits } from '../kit-editor/kit-model.mjs';
 import { kitArtwork } from '../kit-editor/shell.mjs';
 
+test('kits saved before sponsor backgrounds remain readable without changing their appearance', () => {
+  const club = { countryId: 'BR', clubId: 1, primaryColor: '#9B2E35', secondaryColor: '#181818' };
+  const original = reviewKits(club);
+  const old = Object.fromEntries(Object.entries(original).map(([slot, kit]) => {
+    if (!kit) return [slot, null];
+    const { sponsorPatch, sponsorPatchColor, tertiary, quaternary, tertiaryOpacity, quaternaryOpacity, ...previous } = kit;
+    return [slot, previous];
+  }));
+  const before = JSON.stringify(old), restored = storedKits(club, old);
+  assert.ok(restored);
+  for (const slot of ['home', 'away', 'goalkeeper']) {
+    assert.equal(restored[slot].sponsorPatch, false);
+    assert.equal(toRender(restored[slot]).sponsorPatch, null);
+    assert.equal(restored[slot].sponsor, original[slot].sponsor);
+  }
+  assert.equal(JSON.stringify(old), before);
+});
+
 const club = { countryId: 'IT', clubId: 1, primaryName: 'Example', primaryColor: '#a52332', secondaryColor: '#d5aa46' };
 
 test('the editor offers exactly the patterns of the renderer', () => assert.deepEqual([...PATTERNS].sort(), Object.keys(patterns).sort()));
