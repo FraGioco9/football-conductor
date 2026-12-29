@@ -938,7 +938,7 @@ function alongLeg(s, cloth, part, u0, v0, size, tall, lean = s.lean) {
   const flat = upright(s, cloth, part, u0, v0, size, tall), u = u0 + size / 2, v = v0 + tall / 2, unit = Math.hypot(1, lean);
   return i => { const at = flat(i), x = at.u - u, y = at.v - v; return { u: u + (x - lean * y) / unit, v: v + (y + lean * x) / unit }; };
 }
-const alongOppositeLeg = (s, cloth, part, u0, v0, size, tall) => alongLeg(s, cloth, part, u0, v0, size, tall, s.oppositeLean * 1.7);
+const alongOppositeLeg = (s, cloth, part, u0, v0, size, tall) => alongLeg(s, cloth, part, u0, v0, size, tall, s.oppositeLean);
 // Prints an image (RGBA) on one part of the shirt, centred on (u, v), keeping only the curve and the folds.
 function badge(s, cloth, lay, part, art, u, v, size, wrap = upright) {
   const tall = size * art.height / art.width, u0 = u - size / 2, v0 = v - tall / 2, level = wrap(s, cloth, part, u0, v0, size, tall);
