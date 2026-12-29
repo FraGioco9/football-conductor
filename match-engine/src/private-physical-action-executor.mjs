@@ -615,7 +615,7 @@ export function createPrivatePhysicalActionExecutor({
   // Full match: whoever meets a ball he does not have yet, with room around
   // him, softens the touch and keeps it near. Same real shoe START, same
   // measured first touch as a received pass; under pressure he may still play.
-  if(sharedDynamics&&activePlayerIds?.length===22&&!orientedCandidate&&!groundReceivingOrientationRejected&&pairedSourceValid&&
+  if(weightedGroundPasses&&activePlayerIds?.length===22&&!orientedCandidate&&!groundReceivingOrientationRejected&&pairedSourceValid&&
      permits('reception')&&permits('carry')&&!suppressOriginalAction&&!suppressPhysicalBodyContact&&
      contact.started.length===1&&contact.active.length===1&&contact.started[0]===contact.active[0]&&selectedChoice?.action!=='shot'){
    const p=playerFrame.players.find(x=>x.id===contact.started[0]),held=canonicalControl??collectiveControl,pos=ballBody.translation();
