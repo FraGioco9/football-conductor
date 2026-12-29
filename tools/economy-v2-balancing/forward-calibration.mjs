@@ -365,7 +365,7 @@ const LOW_WAGE=75_000n;
 // not change, and neither do clubs with fewer players.
 const reserveMinimum=status=>status+2<LAST_TIER?ECON.tierBounds[status+1][0]:0;
 const LAST_TIER=ECON.academyCosts.length;
-// signingLevels (trial approved on 29 Dec 2026, off by default): free agents and purchases must
+// signingLevels (baseline, owner decision, 29 Dec 2026): free agents and purchases must
 // fit the club and its division. A player is out of level only when he misses the tolerance on
 // both means, taken at the opening of the market: the club's squad and all the players of the
 // same division and country. Points allowed below and above:
@@ -1192,9 +1192,11 @@ function newPlayerFromCanonical(raw,club,numericId,tier){
 // replacement sales, contract exits, the roster floor of 18, prizes expected in the current
 // division, payable renewals, the eleven-player rule, the Academy department choice,
 // squad planning, spread reserves, prudent wages, funded signings, cash surplus, squad depth (see BALANCE),
-// cheap free agents (see LOW_WAGE) and reserve quality (see reserveMinimum).
-// Rule under test: signingLevels:true (29 Dec 2026; see levelRange).
-// Comparison arms: reserveQuality:false (the baseline before that rule, 29 Dec 2026; turning
+// cheap free agents (see LOW_WAGE), reserve quality (see reserveMinimum) and signing levels (see
+// levelRange).
+// Comparison arms: signingLevels:false (the baseline before that rule, 29 Dec 2026; turning
+// freeDepth or fieldEleven off turns it off too, and every earlier baseline below needs it off),
+// reserveQuality:false (the baseline before that rule, 29 Dec 2026; turning
 // squadDepth off turns it off too, and every earlier baseline below needs it off), freeDepth:false
 // (the baseline before that rule, 28 Dec 2026; turning squadDepth
 // or fieldEleven off turns it off too), prizes:'round' with squadDepth:false (the baseline before those two, 27 Dec
@@ -1219,7 +1221,7 @@ function newPlayerFromCanonical(raw,club,numericId,tier){
 // transfers:false (static market, which turns all of these off) and prizes:'C1-split'
 // (former C1-shaped split of the same pools; static market, because transfer prices are
 // not measured on it).
-export async function runForward(state0,seasons,{onSeason,allowUpgrades=true,prudentUpgrades=false,prizes='tens',transfers=prizes in SLOPES,forcedSales=transfers,replacementSales=forcedSales,fixedContracts=transfers,contractExits=forcedSales&&fixedContracts,rosterFloor=fixedContracts?18:0,currentPrizes=fixedContracts,parachute=false,payableRenewals=fixedContracts,fieldEleven=rosterFloor>0,academyRoles=payableRenewals,squadPlanning=academyRoles,spreadReserves=payableRenewals,earlySales=false,prudentWages=payableRenewals&&rosterFloor>0,fundedSignings=payableRenewals,relegationRisk=PER_RANK.has(prizes),cashSurplus=prudentWages&&fundedSignings,squadDepth=cashSurplus&&squadPlanning,freeDepth=squadDepth&&fieldEleven,reserveQuality=squadDepth,signingLevels=false}={}){
+export async function runForward(state0,seasons,{onSeason,allowUpgrades=true,prudentUpgrades=false,prizes='tens',transfers=prizes in SLOPES,forcedSales=transfers,replacementSales=forcedSales,fixedContracts=transfers,contractExits=forcedSales&&fixedContracts,rosterFloor=fixedContracts?18:0,currentPrizes=fixedContracts,parachute=false,payableRenewals=fixedContracts,fieldEleven=rosterFloor>0,academyRoles=payableRenewals,squadPlanning=academyRoles,spreadReserves=payableRenewals,earlySales=false,prudentWages=payableRenewals&&rosterFloor>0,fundedSignings=payableRenewals,relegationRisk=PER_RANK.has(prizes),cashSurplus=prudentWages&&fundedSignings,squadDepth=cashSurplus&&squadPlanning,freeDepth=squadDepth&&fieldEleven,reserveQuality=squadDepth,signingLevels=freeDepth&&fieldEleven}={}){
  if(signingLevels&&!(freeDepth&&fieldEleven))throw Error('the signing levels rule needs the cheap free agents and eleven-player rules');
  if(reserveQuality&&!squadDepth)throw Error('the reserve quality rule needs the squad depth rule');
  if(freeDepth&&!(squadDepth&&fieldEleven))throw Error('the cheap free agents rule needs the squad depth rule');

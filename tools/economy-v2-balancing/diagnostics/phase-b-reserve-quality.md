@@ -1,6 +1,6 @@
 # ECOV2 Phase B — reserve quality for free agents
 
-Diagnostic evidence for Phase C: not certification, not parameter approval. The rule has been part of the baseline since the owner decision of 29 Dec 2026. `reserveQuality:false` restores the previous baseline. The C1 `config.js` is unchanged.
+Diagnostic evidence for Phase C: not certification, not parameter approval. The rule has been part of the baseline since the owner decision of 29 Dec 2026. `reserveQuality:false` with `signingLevels:false` restores the previous baseline. The C1 `config.js` is unchanged. The column "With the rule" below was the baseline until the signing levels, adopted on 29 Dec 2026: see [`phase-b-signing-levels.md`](phase-b-signing-levels.md).
 
 **Result: Elite reserves are much stronger (the weakest player goes from 62.0 to 71.2 on average). The price is slightly more clubs in debt or under 18 players, and a transfer market 13% smaller by count.** The owner's goal is sensible values, not zero debt.
 
@@ -65,7 +65,9 @@ By seed (52841542, 3943702941, 1268400334, 1100082976):
 | Transfers per season | 92 / 99 / 104 / 104 | 89 / 82 / 86 / 90 |
 | Total cash (bn) | 8.0 / 8.3 / 8.5 / 8.4 | 7.8 / 7.6 / 7.6 / 7.8 |
 
-## Open: expensive last-resort signings
+## Expensive last-resort signings
+
+Solved by the signing levels: see [`phase-b-signing-levels.md`](phase-b-signing-levels.md). With this rule alone:
 
 A club under 11 players signs the cheapest free agent left, at any salary. When no cheap one is left, that can be a veteran star. It happened 78 times in the 200 simulated seasons (62 before this rule), at more than 1M CC a season and mostly above 8M. No club was in debt the season before.
 
