@@ -78,7 +78,7 @@
     },
     {
       "path": "backend/src/domain/progression",
-      "gitObject": "fc38fdf7d1af510b510074bcbccb29da26821d31",
+      "gitObject": "d30a3ec8c57a141a3bc07043ace6bc014293579d",
       "type": "tree"
     },
     {
@@ -113,7 +113,7 @@
     },
     {
       "path": "backend/src/domain/progression/natural-event-repository.ts",
-      "gitObject": "a5fa9249080c023d1a710a6d95ca167a030fc53c",
+      "gitObject": "ec2f911e9977279acad9089ade8f16e1a7c22766",
       "type": "blob"
     },
     {
@@ -333,12 +333,12 @@
     },
     {
       "path": "backend/src/players-generation-command.ts",
-      "gitObject": "d7a4e9872a158fe52c1a839ba9a99b7ade59588b",
+      "gitObject": "4d0ee7e9a03ac588091c21ef48ec2794f53622c5",
       "type": "blob"
     },
     {
       "path": "backend/src/players-generator-core.mjs",
-      "gitObject": "ee1566df084b29c2c85ff2d08da9c0fdf9bb4963",
+      "gitObject": "2418d56c765967c5e84e923720744c5254e3d45c",
       "type": "blob"
     },
     {
