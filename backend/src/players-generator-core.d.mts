@@ -27,3 +27,8 @@ export function generateOpeningCandidateWithCatalog(slot:OpeningCandidateSlot,po
 export function calculatePositionSuitability(attributes:Readonly<Record<string,number>>,position:string,goalkeeperSuitability?:'70-30'):number;
 
 export function getPositionAttributeProfile(position:string):{essential:string[];support:string[];additional:string[]};
+
+export function seededRandom(seed:string):()=>number;
+export const CONTRARY_ATTRIBUTE_RANGE:readonly [number,number];
+export function getContraryAttributes(position:string,secondaries?:readonly string[]):string[];
+export function drawContraryAttributes(position:string,secondaries:readonly string[],suitability:number,seed:string):Record<string,number>;

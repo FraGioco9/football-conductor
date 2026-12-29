@@ -117,9 +117,12 @@ it('shows a server-generated preview but creates zero permanent players until ex
   expect(row.retirement_age).toBeLessThanOrEqual(40);
   expect(row).not.toHaveProperty('retirement_seed');
   const keys=Object.keys(row);
-  expect(keys[keys.indexOf('age')+1]).toBe('retirement_age');
-  expect(keys.filter(k=>k!=='retirement_age')).toEqual([...Object.keys(item).filter(k=>k!=='preview_id'&&k!=='market_value_cc'),'id']);
+  expect(keys).toEqual(['id','first_name','last_name','display_name','nationality','secondary_nationality','birthplace','formationClubId',
+   'career_status','initial_age','age','growth_slowdown_age','retirement_age','height_cm','preferred_foot','primary_position','secondary_positions','development_aptitude','attributes']);
+  expect(Object.keys(row.attributes)).toEqual(ATTRIBUTES);
+  expect([26,27,28,29]).toContain(row.growth_slowdown_age);
   expect(item).not.toHaveProperty('retirement_age');
+  expect(item).not.toHaveProperty('growth_slowdown_age');
   expect('preview_id' in row).toBe(false);
  }
 
@@ -128,6 +131,7 @@ it('shows a server-generated preview but creates zero permanent players until ex
  expect(read.count).toBe(2);
  for(const p of read.players){
   expect(p).not.toHaveProperty('retirement_age');
+  expect(p).not.toHaveProperty('growth_slowdown_age');
   expect(p).not.toHaveProperty('retirement_seed');
  }
  expect((await db.prepare('SELECT payload_json FROM generated_players ORDER BY id').all<any>()).results.map((r:any)=>JSON.parse(r.payload_json))).toEqual(actual);
@@ -374,7 +378,7 @@ it('anonymous /api/players lists approved records only, with safe fields and pag
   expect(player.secondary_nationality===null||typeof player.secondary_nationality==='string').toBe(true);
   expect(Object.keys(player.attributes)).toHaveLength(20);
   for(const value of Object.values(player.attributes) as number[])expect(Number.isInteger(value)&&value>=1&&value<=95).toBe(true);
-  for(const privateField of ['initial_age','development_aptitude','retirement_seed','retirement_age','batch_id','seed','preview_id','identity_sources']){
+  for(const privateField of ['initial_age','development_aptitude','retirement_seed','retirement_age','growth_slowdown_age','batch_id','seed','preview_id','identity_sources']){
    expect(player).not.toHaveProperty(privateField);
   }
  }

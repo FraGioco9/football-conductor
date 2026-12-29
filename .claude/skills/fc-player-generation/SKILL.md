@@ -25,6 +25,7 @@ description: Work on footballer identity, names, nationalities, birthplaces, phy
 1. **Verify approved rules in `docs/players-and-contracts.md`:**
    - Initial generated sporting attributes are capped at `1–95`; career progression and aptitude remain `1–99`.
    - Outfield suitability conditioning scales positive lift by role relevance (`100%` essential, `100%` support, `75%` additional, `40%` non-influential) and excludes non-influential attributes from marked dispersion compression.
+   - Attributes contrary to the primary role (`getContraryAttributes`, e.g. tackling for ST) are always low (`15–42`) unless a secondary position uses them.
    - XP age multipliers use 4 sets driven by a private per-player growth-slowdown age (`26–29`, bell weights `20/30/30/20%`, 6-year decay).
    - Youth Academy seasonal supply follows `E3-A` (5 candidates per active club per season, 5 distinct primary roles; 0 for the 64 inactive clubs).
    - Never expose private fields (development aptitude, generation seed, retirement age, growth-slowdown age) in public projections.

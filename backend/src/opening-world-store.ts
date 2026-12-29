@@ -11,7 +11,8 @@ import {requireEconomicGenesisGuard} from './economic-genesis.ts';
 import {economicReconciliationGuard} from './economic-ledger.ts';
 import {playerRecord} from './players-generation-command.ts';
 import {isFormationClubId} from './player-formation-club.mjs';
-import {generateOpeningCandidateWithCatalog} from './players-generator-core.mjs';
+import {generateOpeningCandidateWithCatalog,seededRandom} from './players-generator-core.mjs';
+import {selectGrowthSlowdownAge} from './domain/progression/numerical-rules.ts';
 import {loadRuntimePlayerCatalog} from './players-catalog.mjs';
 import {buildV44PortraitSnapshotForPlayer,V44_PROMPT_VERSION,V44_SCHEMA_VERSION} from './player-portrait-v44.mjs';
 import {resolveCatalogueNameOrigins} from './player-portrait-name-origins.mjs';
@@ -131,8 +132,10 @@ export async function commitLocalOpeningBatch(db:Database,session:AdminSession,r
   insist(isFormationClubId(destination)&&e.slotKey.startsWith(destination+'/'),'invalid opening formation club');
   const candidate=playerRecord(generateOpeningCandidateWithCatalog({...e.slot,clubKey:destination},catalog!)),id=++seq;
   insist(Number.isSafeInteger(id),'player sequence overflow');
-  const payload=Object.fromEntries(Object.entries(candidate).flatMap(([key,value])=>key==='age'?[[key,value],['retirement_age',e.privateRetirementAge]]:[[key,value]]));
-  payload.id=id;
+  // Reproducible from the pinned slot seed, independent of identity and attributes.
+  const growthSlowdownAge=selectGrowthSlowdownAge(seededRandom('growth-slowdown-age:'+e.slot.generatorSeed)());
+  const payload=Object.fromEntries([['id',id],...Object.entries(candidate).flatMap(([key,value])=>key==='age'?
+   [[key,value],['growth_slowdown_age',growthSlowdownAge],['retirement_age',e.privateRetirementAge]]:[[key,value]])]);
   const portrait=await buildV44PortraitSnapshotForPlayer({...candidate,id,name_origins:resolveCatalogueNameOrigins(candidate)});
   const update=marketValueIndexUpdate(id,0,null,candidate);
   const row={id,batch_id:draftId!,world_generation:root.worldGeneration,entry_season:0,payload_json:JSON.stringify(payload),schema_version:portrait.schema_version,prompt_version:portrait.prompt_version,snapshot_json:JSON.stringify(portrait),status:'pending',asset_key:null,input_revision:0,config_version:indexVersion,market_value_cc:update.value};
@@ -155,7 +158,7 @@ export async function commitLocalOpeningBatch(db:Database,session:AdminSession,r
    AND v.input_revision IS json_extract(j.value,'$.input_revision') AND v.config_version IS json_extract(j.value,'$.config_version')
    AND v.market_value_cc IS json_extract(j.value,'$.market_value_cc')))`,[JSON.stringify(reusedRows)]));
  if(draftId){
-  // Private retirement is in the permanent payload only; ordinary draft JSON is sanitized.
+  // Private growth-slowdown and retirement ages are in the permanent payload only; ordinary draft JSON is sanitized.
   statements.push(db.prepare("INSERT INTO player_generation_drafts(id,world_generation,season_number,account_id,options_json,candidates_json,count,seed,status,created_at,expires_at,committed_at) VALUES(?,?,0,?,?,?,?,?,'committed',?,?,?)")
    .bind(draftId,root.worldGeneration,session.unified!.playerId,JSON.stringify({mode:'opening-world-internal',runKey,index}),JSON.stringify(records),records.length,'opening-'+index,now,now+3600,now));
   statements.push(db.prepare(`INSERT INTO generated_players(id,batch_id,world_generation,entry_season,payload_json,created_at)

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
 import {generateTrial,summarize,generateOpeningCandidate} from '../tools/players-generation-trial.mjs';
 import {loadPlayerNamePools} from '../tools/players-name-pools.mjs';
-import {generateTrialWithCatalog,generateOpeningCandidateWithCatalog,calculatePositionSuitability,getPositionAttributeProfile,ATTRIBUTES,summarize as summarizeWorker} from '../backend/src/players-generator-core.mjs';
+import {generateTrialWithCatalog,generateOpeningCandidateWithCatalog,getContraryAttributes,CONTRARY_ATTRIBUTE_RANGE,calculatePositionSuitability,getPositionAttributeProfile,ATTRIBUTES,summarize as summarizeWorker} from '../backend/src/players-generator-core.mjs';
 import {loadRuntimePlayerCatalog} from '../backend/src/players-catalog.mjs';
 
 test('Worker player engine source is regenerated from the canonical Node generator',()=>{
@@ -125,6 +125,36 @@ test('The Admin marked curve reduces role-relevant dispersion as suitability ris
  assert.throws(()=>generateTrial(impossible),/Unattainable primary suitability 90 for CM/);
  const keeper={count:8,seed:'c01-marked-gk',primaryPosition:'GK',secondaryPositionPolicy:'c01'};
  assert.deepEqual(generateTrialWithCatalog({...keeper,attributeDispersion:'marked'},pools),generateTrialWithCatalog(keeper,pools));
+});
+
+test('attributes contrary to the primary role stay low without touching its suitability',()=>{
+ const pools=loadRuntimePlayerCatalog(),[lo,hi]=CONTRARY_ATTRIBUTE_RANGE;
+ for(const role of 'GK RB CB LB RWB LWB DM CM AM RM LM RW LW ST'.split(' ')){
+  const {essential,support,additional}=getPositionAttributeProfile(role),used=[...essential,...support,...additional];
+  const contrary=getContraryAttributes(role);
+  assert.equal(contrary.length>0,role!=='GK');
+  assert.ok(contrary.every(key=>!used.includes(key)),role+' contrary attributes must not influence the role');
+  if(role==='GK')continue;
+  const means=[45,85].map(target=>{
+   const {candidates}=generateTrialWithCatalog({count:150,seed:'contrary-'+role,primaryPosition:role,primarySuitability:target,
+    secondaryPositionPolicy:'c01',positionRelationship:'c01',attributeDispersion:'marked'},pools);
+   const values=candidates.flatMap(player=>{
+    const raised={...player.attributes,...Object.fromEntries(contrary.map(key=>[key,95]))};
+    assert.equal(calculatePositionSuitability(raised,role),calculatePositionSuitability(player.attributes,role));
+    return getContraryAttributes(role,player.secondary_positions).map(key=>player.attributes[key]);
+   });
+   assert.ok(values.length&&values.every(value=>value>=lo&&value<=hi));
+   return values.reduce((a,b)=>a+b)/values.length;
+  });
+  assert.ok(means.every(mean=>mean>24&&mean<32)&&Math.abs(means[1]-means[0])<6,role+' '+means);
+ }
+ // A secondary position that uses the attribute keeps it; manual values stay locked.
+ assert.deepEqual(getContraryAttributes('ST',['CM']),['tackling','marking'].filter(key=>
+  !Object.values(getPositionAttributeProfile('CM')).flat().includes(key)));
+ assert.deepEqual(getContraryAttributes('RW',['RB']),['heading'].filter(key=>
+  !Object.values(getPositionAttributeProfile('RB')).flat().includes(key)));
+ const manual=generateTrialWithCatalog({count:10,seed:'contrary-manual',primaryPosition:'ST',attributes:{tackling:70}},pools);
+ assert.ok(manual.candidates.every(player=>player.attributes.tackling===70&&player.attributes.marking<=hi));
 });
 
 test('The Admin GK policy uses 70/30 with no auxiliary contribution',()=>{

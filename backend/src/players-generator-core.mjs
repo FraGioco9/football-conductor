@@ -174,7 +174,7 @@ const relatedPairs=[
 const related=new Set(relatedPairs.flatMap(pair=>{const [a,b]=pair.split('-');return [`${a}:${b}`,`${b}:${a}`]}));
 
 // Deterministic random stream. NOT for security tokens or permanent database identifiers.
-function seededRandom(seed){
+export function seededRandom(seed){
  let h=2166136261;for(const ch of String(seed)){h^=ch.codePointAt(0);h=Math.imul(h,16777619)}
  return ()=>{h+=0x6D2B79F5;let t=h;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return ((t^(t>>>14))>>>0)/4294967296};
 }
@@ -452,6 +452,28 @@ function fitPositionRelationship(attributes,primary,secondaries,target,options,s
  throw Error('Unattainable position relationship for '+primary+' with the requested attributes and suitability');
 }
 const OUTFIELD_SUITABILITY_OFFSET_SCALE=Object.freeze({essential:1,support:1,additional:.75,other:.4});
+// Approved attributes contrary to each primary role: always low, never a mid-range
+// draw plus an offset. All are outside the role's suitability formula.
+const contraryAttributes=Object.freeze({
+ ST:'tackling marking',LW:'tackling marking heading',RW:'tackling marking heading',
+ AM:'tackling marking heading',LM:'marking heading',RM:'marking heading',CM:'heading',
+ DM:'shooting crossing',CB:'shooting crossing dribbling',
+ LB:'shooting',RB:'shooting',LWB:'shooting',RWB:'shooting'
+});
+export const CONTRARY_ATTRIBUTE_RANGE=Object.freeze([15,42]);
+/** Contrary attributes of a primary role, minus those any secondary position uses. */
+export function getContraryAttributes(position,secondaries=[]){
+ if(position==='GK')return [];
+ const used=new Set(secondaries.flatMap(role=>Object.values(getPositionAttributeProfile(role)).flat()));
+ return contraryAttributes[position].split(' ').filter(attribute=>!used.has(attribute));
+}
+/** Typical value 28, rising only slightly with ability. Separate PRNG stream:
+ * identity, positions and every other attribute stay exactly replayable. */
+export function drawContraryAttributes(position,secondaries,suitability,seed){
+ const [lo,hi]=CONTRARY_ATTRIBUTE_RANGE,rng=seededRandom('contrary-attributes:'+seed);
+ return Object.fromEntries(getContraryAttributes(position,secondaries).map(attribute=>
+  [attribute,discrete(rng,lo,hi,normalWeights(lo,hi,28+(suitability-65)*.08,5.5))]));
+}
 function suitabilityOffsetScale(attribute,role,secondaries,goalkeeperSuitability){
  if(role==='GK'){
   const {essential,support}=getPositionAttributeProfile('GK');
@@ -795,6 +817,13 @@ function generateCandidate(rng,index,options,trialSeed,nationalNamePools,opening
  const relation=drawRelationship?
   fitPositionRelationship(attributes,position,secondaries,primarySuitabilityTarget,options,trialSeed+':'+index):null;
  if(relation)Object.assign(attributes,relation.attributes);
+ if(!legacy){
+  const contrary=drawContraryAttributes(position,secondaries,
+   primarySuitabilityTarget??calculatePositionSuitability(attributes,position),trialSeed+':'+index);
+  // Explicit Admin values or ranges stay locked.
+  for(const [attribute,value] of Object.entries(contrary))
+   if(options.attributes?.[attribute]===undefined)attributes[attribute]=value;
+ }
  if(ATTRIBUTES.some(a=>!Number.isInteger(attributes[a])||attributes[a]<1||attributes[a]>GENERATED_ATTRIBUTE_MAX))throw Error('Generated attribute outside permitted range');
  const secondary=context?context.secondary:secondaryNationality(country,rng,options);
  const nameRng=seededRandom('dual-name:'+trialSeed+':'+index);

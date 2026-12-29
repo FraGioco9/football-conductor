@@ -22,9 +22,9 @@ async function context(fill=19){
  return createPrivateProgressionContext(core,'isolated-f2-key',key);
 }
 beforeAll(async()=>{await applyD1Migrations(db,bindings.TEST_MIGRATIONS);});
-async function fixture(value=60,options:{entry?:number;init?:boolean;calibrated?:boolean}={}){
+async function fixture(value=60,options:{entry?:number;init?:boolean;calibrated?:boolean;age?:number;growthSlowdownAge?:26|27|28|29}={}){
  const w=await readWorld(db),batch=crypto.randomUUID();
- const payload={first_name:'Test',last_name:'Player',nationality:'ITA',primary_position:'ST',secondary_positions:['RW'],height_cm:180,preferred_foot:'right' as const,age:18,initial_age:18,development_aptitude:60,retirement_age:38,career_status:'active',attributes:Object.fromEntries(PROGRESSION_ATTRIBUTES.map(a=>[a,value]))};
+ const payload={first_name:'Test',last_name:'Player',nationality:'ITA',primary_position:'ST',secondary_positions:['RW'],height_cm:180,preferred_foot:'right' as const,age:options.age??18,initial_age:options.age??18,...(options.growthSlowdownAge?{growth_slowdown_age:options.growthSlowdownAge}:{}),development_aptitude:60,retirement_age:38,career_status:'active',attributes:Object.fromEntries(PROGRESSION_ATTRIBUTES.map(a=>[a,value]))};
  await db.prepare(`INSERT INTO player_generation_drafts(id,world_generation,season_number,account_id,options_json,candidates_json,count,seed,status,created_at,expires_at,committed_at)
  VALUES(?,?,0,'isolated-f2-fixture','{}','[]',1,'fixture','committed',1,3,2)`).bind(batch,w.generation).run();
  await db.prepare('INSERT INTO generated_players(batch_id,world_generation,entry_season,payload_json,created_at) VALUES(?,?,?,?,2)').bind(batch,w.generation,options.entry??0,JSON.stringify(payload)).run();
@@ -157,6 +157,15 @@ async function calibratedContext(){
  const key=await crypto.subtle.importKey('raw',new Uint8Array(32).fill(19),{name:'HMAC',hash:'SHA-256'},false,['sign']);
  return createPrivateProgressionContext(createNumericalProgressionRuleset(),'isolated-f2-key',key);
 }
+it('the stored growth-slowdown age drives daily progression',async()=>{
+ const f=await fixture(60,{calibrated:true,age:28,growthSlowdownAge:29});
+ const p={playerId:f.id,age:28,careerStatus:'active',primaryPosition:'ST',secondaryPositions:['RW'],attributes:f.payload.attributes,developmentAptitude:60};
+ const prepare=(growthSlowdownAge:26|29)=>prepareCalibratedDailyEvent({...p,growthSlowdownAge},f.payload.attributes,f.initial!,f.boundary,f.ctx,{kind:'ineligible'});
+ const expected=await prepare(29);
+ expect(expected.state).not.toEqual((await prepare(26)).state);
+ await commitIsolatedNaturalEvent(db,f.id,f.boundary,f.ctx,rules);
+ expect((await readPrivateProgression(db,f.id,f.boundary,f.ctx))!.state).toEqual(expected.state);
+});
 it('explicit calibrated ruleset uses the existing atomic daily writer and verified baseline',async()=>{
  const f=await fixture(60,{calibrated:true});
  const p={playerId:f.id,age:f.payload.age,careerStatus:f.payload.career_status,primaryPosition:f.payload.primary_position,secondaryPositions:f.payload.secondary_positions,attributes:f.payload.attributes,developmentAptitude:f.payload.development_aptitude};

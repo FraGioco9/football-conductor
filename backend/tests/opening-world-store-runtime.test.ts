@@ -96,6 +96,9 @@ it('local opening journal preserves existing player, atomically rolls back and r
  }
  const adults=after.rawRows.slice(1).map(r=>JSON.parse(r.payload_json));
  expect(adults.every(p=>p.age===39&&p.retirement_age===40)).toBe(true);
+ expect(adults.every(p=>[26,27,28,29].includes(p.growth_slowdown_age))).toBe(true);
+ expect(new Set(adults.map(p=>p.growth_slowdown_age)).size).toBeGreaterThan(1);
+ expect(Object.keys(adults[0]).slice(0,2)).toEqual(['id','first_name']);
  // GEN-03: persist the actual new generator vectors without rewriting the retained row.
  const catalog=loadRuntimePlayerCatalog();
  for(let i=0;i<adults.length;i++){
@@ -116,7 +119,7 @@ it('local opening journal preserves existing player, atomically rolls back and r
  expect((await readLocalOpeningJournal(db,root.runKey)).receipts).toEqual([result.receipt]);
  await expect(db.prepare('DELETE FROM opening_world_runs').run()).rejects.toThrow();
  const privateDraft=await db.prepare("SELECT id,options_json,candidates_json,status,seed FROM player_generation_drafts WHERE seed='opening-0'").first<{id:string;options_json:string;candidates_json:string;status:string;seed:string}>();
- expect(JSON.parse(privateDraft!.candidates_json).every((p:any)=>!Object.hasOwn(p,'retirement_age'))).toBe(true);
+ expect(JSON.parse(privateDraft!.candidates_json).every((p:any)=>!Object.hasOwn(p,'retirement_age')&&!Object.hasOwn(p,'growth_slowdown_age'))).toBe(true);
  expect(privateDraft!.status).toBe('committed');
  const origin='http://app.localhost:2000';
  const response=await handleAdmin(new Request(origin+'/api/admin/players/draft',{method:'POST',headers:{Origin:origin,Cookie:'fc_player_local='+token,'X-CSRF-Token':csrf,'Content-Type':'application/json','X-FC-Player-Replay-Version':'1'},body:JSON.stringify({draftId:privateDraft!.id})}),{DB:db,PLAYER_MODE:'local',PLAYER_ORIGIN:origin});
