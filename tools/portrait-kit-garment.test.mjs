@@ -105,13 +105,13 @@ test('the crest on the shorts leans with the leg',()=>{
 });
 test('every pattern can go on over both sleeves or leave them plain',()=>{
   // Skip the few pixels next to the shoulder seam, where sleeve and chest are blended on purpose.
-  const crossing=['chevron','sash','sash2','sashLines'],oneTone=['gradient','halves','quarters','central','yoke','cross','cross2','sides','twin','graded','stepped','halftone','hive','chestChevron','crestBand','crestChecks'];
+  const crossing=['chevron','sash','sash2','sashLines','fanSash'],oneTone=['gradient','halves','quarters','central','yoke','cross','cross2','sides','twin','graded','stepped','halftone','hive','chestChevron','crestBand','crestChecks'];
   const photo=segment(figure()),{ part,seam }=photo.surface,sleeve=i=>part[i]&&photo.shirt[i]>.99&&seam.every(at=>Math.abs(i%w-at(Math.floor(i/w)))>3);
   for(const pattern of Object.keys(patterns).filter(p=>p!=='solid')){
     const tones=sleeves=>{ const out=renderKit(photo,{ ...kit,primary:'#ffffff',secondary:'#000000',pattern,width:crossing.includes(pattern)?85:35,sleeves }),found={ '-1':new Set(),1:new Set() };for(let i=0;i<w*h;i++)if(sleeve(i))found[part[i]].add(out[i*4]>128);return found; };
     const follow=tones('pattern'),plain=tones('#ffffff');
     for(const arm of [-1,1]){ if(crossing.includes(pattern))continue;assert.deepEqual([...plain[arm]],[true],pattern);assert.equal(follow[arm].size,oneTone.includes(pattern)?1:2,pattern); }
-    if(['chevron','sash','sash2','sashLines'].includes(pattern))assert.ok(plain[-1].size+plain[1].size>2,`${pattern} runs on over a shoulder`);
+    if(['chevron','sash','sash2','sashLines','fanSash'].includes(pattern))assert.ok(plain[-1].size+plain[1].size>2,`${pattern} runs on over a shoulder`);
   }
 });
 test('a sash is one straight band from the shoulder to the opposite hip',()=>{
@@ -588,7 +588,7 @@ test('new patterns have distinct geometry', () => {
   const stepped = patterns.stepped(s, { stripes: 7 }, soft);
   assert.ok(stepped(0, -s.length * 0.9, 0) > stepped(0, -s.length * 0.1, 0));
   const dots = patterns.halftone(s, { stripes: 7 }, soft);
-  const dotUnit = s.half * 2.24 / 7, dotY = -(0.58 * dotUnit + 0.84 * dotUnit * dotUnit / s.length) / (1 - 0.84 * dotUnit / s.length);
+  const dotUnit = s.half * 2.24 / 7, dotY = -(0.58 * dotUnit + 0.63 * dotUnit * dotUnit / s.length) / (1 - 0.63 * dotUnit / s.length);
   assert.ok(dots(0, dotY, 0) > dots(s.half * 2.24 / 14, dotY, 0));
   assert.equal(dots(0, 0, 0), 0, 'the lower hem remains clear');
   assert.equal(dots(0, -s.length * 0.75, 0), 0);
@@ -624,7 +624,7 @@ test('split stripes and cross expose separate adjacent colour regions', () => {
   for (const [x, dy] of [[-10,-30],[10,30],[-40,-10],[40,10]]) assert.ok(second(x, middle + dy, 0) > first(x, middle + dy, 0), `second colour ${x}/${dy}`);
 });
 
-test('stepped gradient uses equal-height steps and halftone stays in the lower half', () => {
+test('stepped gradient uses equal-height steps and halftone stays in the lower two thirds', () => {
   const s = { half: 100, length: 210, unit: 1, sleeves: [] }, soft = d => Math.max(0, Math.min(1, d / 1.5 + 0.5));
   const steps = patterns.stepped(s, { stripes: 7 }), dots = patterns.halftone(s, { stripes: 7 }, soft);
   for (let n = 0; n < 7; n++) {
@@ -632,8 +632,8 @@ test('stepped gradient uses equal-height steps and halftone stays in the lower h
     assert.equal(steps(0, high, 0), steps(0, low, 0), `step ${n}`);
     if (n < 6) assert.ok(steps(0, high, 0) > steps(0, low + 0.2 * s.length / 7, 0));
   }
-  for (const v of [-200, -160, -120]) for (const u of [-20, 0, 20]) assert.equal(dots(u, v, 0), 0);
-  const unit = s.half * 2.24 / 7, last = -(0.58 * unit + 0.84 * unit * unit / s.length) / (1 - 0.84 * unit / s.length);
+  for (const v of [-200, -160, -145]) for (const u of [-20, 0, 20]) assert.equal(dots(u, v, 0), 0);
+  const unit = s.half * 2.24 / 7, last = -(0.58 * unit + 0.63 * unit * unit / s.length) / (1 - 0.63 * unit / s.length);
   assert.ok(dots(0, last, 0) > 0);
   assert.equal(dots(0, 0, 0), 0, 'no dots at the hem');
 });
@@ -673,7 +673,7 @@ test('halftone hem spacing matches the last row gap at every stripe count', () =
   for (const hem of [null, '#000000']) for (let stripes = 5; stripes <= 21; stripes += 2) {
     const border = hem ? s.hemBand : 0, dot = patterns.halftone(s, { stripes, hem }, soft), segments = [];
     let start = null;
-    for (let v = -s.length / 2; v <= 0.1; v += 0.05) {
+    for (let v = -s.length * 2 / 3; v <= 0.1; v += 0.05) {
       const inside = dot(0, v, 0) > 0.5;
       if (inside && start === null) start = v;
       if (!inside && start !== null) { segments.push([start, v]); start = null; }
@@ -765,6 +765,7 @@ test('two-colour sash renders both chosen colours on the garment', () => {
 
 test('opaque sponsor background hides the shirt pattern and leaves the rest untouched', () => {
   const photo = segment(figure()), art = { width: 40, height: 10, data: new Uint8ClampedArray(40 * 10 * 4) };
+  for (let y = 3; y < 7; y++) for (let x = 5; x < 35; x++) art.data[(y * 40 + x) * 4 + 3] = 255;
   const options = { ...kit, pattern: 'vertical', primary: '#ff0000', secondary: '#0000ff', sponsor: art };
   const bare = renderKit(photo, options), backed = renderKit(photo, { ...options, sponsorPatch: '#ffffff' });
   let covered = 0;
@@ -779,4 +780,62 @@ test('opaque sponsor background hides the shirt pattern and leaves the rest unto
   const noSponsor = renderKit(photo, { ...options, sponsor: null, sponsorPatch: '#ffffff' });
   const noSponsorBare = renderKit(photo, { ...options, sponsor: null });
   assert.deepEqual(noSponsor, noSponsorBare, 'no sponsor means no background');
+});
+
+test('checks use complete rows at the hem and at the shoulder', () => {
+  const s = { half: 100, length: 240, unit: 1, hemBand: 6, U: [52], V: [-210], round: [1], part: [0], sleeves: [] };
+  const soft = d => Math.max(0, Math.min(1, d / 1.5 + 0.5));
+  for (const stripes of [5, 9, 21]) for (const hem of [null, '#000000']) {
+    const bottom = hem ? -s.hemBand : 0, unit = s.half * 2.24 / stripes;
+    const count = Math.max(3, Math.round((bottom + 210) / unit)), tall = (bottom + 210) / count;
+    const checks = patterns.checks(s, { stripes, hem }, soft);
+    for (let k = 0; k < count; k++) {
+      const a = checks(0, bottom - (k + 0.2) * tall, 0), b = checks(0, bottom - (k + 0.8) * tall, 0);
+      assert.equal(a, b, `count ${stripes}, row ${k}`);
+      if (k) assert.notEqual(a, checks(0, bottom - (k - 0.2) * tall, 0));
+    }
+  }
+});
+
+test('fan sash stays within its band on the sleeves', () => {
+  const s = { half: 100, length: 200, unit: 1, FX: [0, 0, 0], FY: [-180, -100, -20] };
+  const soft = d => Math.max(0, Math.min(1, d / 1.5 + 0.5));
+  for (const width of [25, 50, 90]) for (const component of [1, 2]) {
+    const draw = patterns.fanSash(s, { width, component }, soft);
+    for (let i = 0; i < s.FX.length; i++) {
+      const t = (s.FY[i] + s.length) / s.length, center = s.half * (1.20 - 2.40 * t + 0.10 * Math.sin(Math.PI * t)), reach = s.half * width / 100 * (1 - 0.35 * t);
+      for (const x of [center - reach - 3, center + reach + 3]) {
+        s.FX[i] = x;
+        assert.equal(draw(0, 0, -1, i), 0);
+        assert.equal(draw(0, 0, 1, i), 0);
+      }
+      s.FX[i] = center - reach * 0.25;
+      assert.equal(draw(0, 0, 0, i), draw(0, 0, -1, i));
+    }
+  }
+});
+
+test('sponsor background has equal padding around off-centre artwork', () => {
+  const photo = segment(figure()), art = { width: 80, height: 20, data: new Uint8ClampedArray(80 * 20 * 4) };
+  for (let y = 2; y < 10; y++) for (let x = 10; x < 70; x++) art.data[(y * 80 + x) * 4 + 3] = 255;
+  const out = renderKit(photo, { ...kit, pattern: 'solid', primary: '#ff0000', sponsor: art, sponsorPatch: '#ffffff' });
+  const white = [], black = [];
+  for (let y = photo.surface.top; y < photo.surface.hemY; y++) {
+    const i = (y * w + 192) * 4, r = out[i], g = out[i + 1], b = out[i + 2];
+    if (r > 140 && g > 140 && b > 140) white.push(y);
+    if (r < 60 && g < 60 && b < 60) black.push(y);
+  }
+  assert.ok(white.length > 2 && black.length > 2, 'artwork and background are visible');
+  const above = black[0] - white[0], below = white.at(-1) - black.at(-1);
+  assert.ok(Math.abs(above - below) <= 2, `top ${above}, bottom ${below}`);
+});
+
+test('halftone circles reach the lower two thirds and never the upper third', () => {
+  const s = { half: 100, length: 300, unit: 1 }, soft = d => Math.max(0, Math.min(1, d / 1.5 + 0.5));
+  const stripes = 11, unit = s.half * 2.24 / stripes;
+  const last = -(0.58 * unit + 0.63 * unit * unit / s.length) / (1 - 0.63 * unit / s.length);
+  const dots = patterns.halftone(s, { stripes }, soft), nearTop = last - 8 * unit;
+  assert.ok(nearTop < -s.length * 0.5 && nearTop > -s.length * 2 / 3);
+  assert.ok(dots(0, nearTop, 0) > 0.5, 'circles extend above the halfway point');
+  for (const v of [-201, -230, -299]) for (const u of [-15, 0, 15]) assert.equal(dots(u, v, 0), 0);
 });

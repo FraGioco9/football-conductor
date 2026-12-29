@@ -537,15 +537,16 @@ export const patterns = Object.freeze({
   gradient: (s) => { const row = rows(s); return (u, v, part) => clamp(-row(v, part) / s.length); },
   stepped: (s, { stripes }) => { const row = rows(s); return (u, v, part) => 1 - Math.min(stripes - 1, Math.floor(clamp((row(v, part) + s.length) / s.length) * stripes)) / (stripes - 1); },
   halftone: (s, { stripes, hem }, soft) => {
-    const unit = s.half * 2.24 / stripes;
+    // Keep at least one complete row in short garments at low counts.
+    const unit = Math.min(s.half * 2.24 / stripes, s.length * 0.4);
     return (u, v, part) => {
       if (part) return 0;
       const x = ((u / unit + 0.5) % 1 + 1) % 1 - 0.5;
       // Anchor the final complete row just above the shirt hem.
-      const last = -((hem ? s.hemBand ?? 0 : 0) + 0.58 * unit + 0.84 * unit * unit / s.length) / Math.max(0.2, 1 - 0.84 * unit / s.length);
+      const last = -((hem ? s.hemBand ?? 0 : 0) + 0.58 * unit + 0.63 * unit * unit / s.length) / Math.max(0.2, 1 - 0.63 * unit / s.length);
       const center = last + Math.round((v - last) / unit) * unit, y = (v - center) / unit;
-      if (center < -s.length * 0.5 || center > last + s.unit * 0.5) return 0;
-      const radius = 0.42 * clamp(1 + center / (s.length * 0.5));
+      if (center < -s.length * 2 / 3 || center > last + s.unit * 0.5) return 0;
+      const radius = 0.42 * clamp(1 + center / (s.length * 2 / 3));
       return soft((radius - Math.hypot(x, y)) * unit);
     };
   },
@@ -622,10 +623,6 @@ export const patterns = Object.freeze({
   },
   fanSash: (s, { width, component = 1 }, soft) => {
     return (u, v, part, i) => {
-      if (part) {
-        const region = component === 1 ? -u : u, step = Math.max(s.unit * 3, s.half * width / 100 * 0.22), stripe = (((u / step) % 1) + 1) % 1;
-        return soft(region) * soft((0.82 - stripe) * s.unit);
-      }
       const t = clamp((s.FY[i] + s.length) / s.length);
       const center = s.half * (1.20 - 2.40 * t + 0.10 * Math.sin(Math.PI * t));
       const reach = s.half * width / 100 * (1.0 - 0.35 * t), x = s.FX[i] - center;
@@ -659,11 +656,20 @@ export const patterns = Object.freeze({
     const line = slant(s, 1.72), unit = s.half * 2 / stripes * 0.92, share = width / 100;
     return (u, v, part, i) => soft(alternate(line(i) / unit, share) * unit);
   },
-  checks: (s, { stripes }, soft) => {
-    const unit = s.half * 2.24 / stripes, tall = s.length / Math.max(3, Math.round(s.length / unit)), row = rows(s), edge = 1.5 * s.unit, level = v => v / tall + 0.5;
+  checks: (s, { stripes, hem }, soft) => {
+    const unit = s.half * 2.24 / stripes, row = rows(s), edge = 1.5 * s.unit;
+    // Align whole rows with the visible hem and shoulder above the crest.
+    let top = -s.length;
+    if (s.U && s.V && s.round && s.part && s.U.length) {
+      let found = Infinity;
+      for (let i = 0; i < s.U.length; i++) if (!s.part[i] && s.round[i] > 0 && Math.abs(Math.abs(s.U[i]) - s.half * 0.52) < unit * 0.15) found = Math.min(found, s.V[i]);
+      if (Number.isFinite(found)) top = found;
+    }
+    const bottom = -(hem ? s.hemBand ?? 0 : 0), height = Math.max(s.unit, bottom - top), count = Math.max(3, Math.round(height / unit)), tall = height / count;
+    const level = v => (v - bottom) / tall + 0.5;
     const cuffs = [-1, 1].map(part => lastBand(level(row.cuff(part)), 0.5, tall, sliver(s, tall)));
     return (u, v, part) => {
-      const a = part ? unit * 0.9 : unit, p = clamp(alternate(u / a + 1, 0.5) * a / edge, -0.5, 0.5), q = clamp(alternate(part ? Math.min(level(row(v, part)), cuffs[part < 0 ? 0 : 1]) : level(v), 0.5) * tall / edge, -0.5, 0.5);
+      const a = part ? unit * 0.9 : unit, p = clamp(alternate(u / a + 1, 0.5) * a / edge, -0.5, 0.5), q = clamp(alternate(part ? Math.min(level(row(v, part)), cuffs[part < 0 ? 0 : 1]) : clamp(level(v), 0.5 - count + 1e-6, 0.5 - 1e-6), 0.5) * tall / edge, -0.5, 0.5);
       return 0.5 - 2 * p * q;
     };
   },
@@ -972,7 +978,7 @@ export function renderKit(photo, kit) {
     if (!(share > 0)) return;
     i *= 3; paint[i] += (colour[0] - paint[i]) * share; paint[i + 1] += (colour[1] - paint[i + 1]) * share; paint[i + 2] += (colour[2] - paint[i + 2]) * share;
   };
-  const over = ['chevron', 'sash', 'sash2', 'sashLines'].includes(kit.pattern); // drawn on top of the plain sleeves, so they cross the seam unbroken
+  const over = ['chevron', 'sash', 'sash2', 'sashLines', 'fanSash'].includes(kit.pattern); // drawn on top of the plain sleeves, so they cross the seam unbroken
   for (const i of cloth) {
     const part = s.part[i];
     if (part && arms && !over) { lay(i, arms, 1); continue; }
@@ -1001,15 +1007,23 @@ export function renderKit(photo, kit) {
   if (sponsor) {
     const v = -s.length * 0.56, crestBottom = Math.max(crest ? crestV + crestSize * crest.height / crest.width / 2 : -s.length, manufacturer ? crestV + manufacturerSize * manufacturer.height / manufacturer.width / 2 : -s.length);
     const height = Math.min(s.length * 0.18, Math.max(s.length * 0.04, 2 * (v - crestBottom - s.length * 0.02)));
-    const size = Math.min(s.half * 1.5, height * sponsor.width / sponsor.height);
+    const margin = kit.sponsorPatch ? s.length * 0.012 : 0;
+    const size = Math.min(s.half * 1.5, Math.max(s.unit, height - 2 * margin) * sponsor.width / sponsor.height);
     if (kit.sponsorPatch) {
-      const colour = parse(kit.sponsorPatch), margin = s.length * 0.012;
-      const boxWidth = Math.min(s.half * 1.65, size + margin * 2), boxHeight = Math.min(height + margin, size * sponsor.height / sponsor.width + margin * 2);
-      const u0 = -boxWidth / 2, v0 = v - boxHeight / 2, level = upright(s, cloth, 0, u0, v0, boxWidth, boxHeight);
-      for (const i of cloth) {
-        if (s.part[i]) continue;
-        const at = level(i), distance = Math.min(boxWidth / 2 - Math.abs(at.u), boxHeight / 2 - Math.abs(at.v - v));
-        lay(i, colour, soft(distance));
+      const colour = parse(kit.sponsorPatch), tall = size * sponsor.height / sponsor.width;
+      const u0 = -size / 2, v0 = v - tall / 2, level = upright(s, cloth, 0, u0, v0, size, tall);
+      let left = sponsor.width, right = -1, top = sponsor.height, bottom = -1;
+      for (let y = 0; y < sponsor.height; y++) for (let x = 0; x < sponsor.width; x++) if (sponsor.data[(y * sponsor.width + x) * 4 + 3] > 0) {
+        left = Math.min(left, x); right = Math.max(right, x + 1); top = Math.min(top, y); bottom = Math.max(bottom, y + 1);
+      }
+      if (right > left && bottom > top) {
+        const l = u0 + size * left / sponsor.width - margin, r = u0 + size * right / sponsor.width + margin;
+        const t = v0 + tall * top / sponsor.height - margin, b = v0 + tall * bottom / sponsor.height + margin;
+        for (const i of cloth) {
+          if (s.part[i]) continue;
+          const at = level(i), distance = Math.min(at.u - l, r - at.u, at.v - t, b - at.v);
+          lay(i, colour, soft(distance));
+        }
       }
     }
     badge(s, cloth, lay, 0, sponsor, 0, v, size);
