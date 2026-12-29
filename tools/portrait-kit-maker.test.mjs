@@ -396,6 +396,33 @@ test('halves can reverse sleeves without adding a separate pattern', async () =>
   assert.ok(validateKits(club, state.kits()));
 });
 
+test('new halves and quarters start with reversed sleeves without altering saved choices or shirt colours', () => {
+  for (const pattern of ['halves', 'quarters']) {
+    const state = createState(club);
+    state.change('home', 'primary', '#000000');
+    state.change('home', 'secondary', '#FFFFFF');
+    state.change('home', 'pattern', pattern);
+    assert.equal(state.kit('home').sleevesStyle, 'reversed');
+    assert.deepEqual([state.kit('home').primary, state.kit('home').secondary], ['#000000', '#FFFFFF']);
+    state.change('home', 'sleevesStyle', 'follow');
+    state.change('home', 'pattern', pattern);
+    assert.equal(state.kit('home').sleevesStyle, 'follow');
+    const saved = state.kits(); saved.home.sleevesStyle = null;
+    const read = createState(club, storedKits(club, saved));
+    assert.equal(toRender(read.kit('home')).reverseSleeves, false);
+  }
+});
+
+test('choosing a shirt pattern never changes the selected colours or their opacity', () => {
+  const state = createState(club);
+  const fields = ['primary', 'secondary', 'tertiary', 'quaternary', 'primaryOpacity', 'secondaryOpacity', 'tertiaryOpacity', 'quaternaryOpacity'];
+  const before = fields.map(key => state.kit('home')[key]);
+  for (const pattern of PATTERNS) {
+    state.change('home', 'pattern', pattern);
+    assert.deepEqual(fields.map(key => state.kit('home')[key]), before, pattern);
+  }
+});
+
 
 test('new patterns are selectable', () => {
   const state = createState(club);

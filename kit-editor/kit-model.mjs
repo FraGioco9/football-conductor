@@ -349,7 +349,11 @@ export function createState(club, stored = null) {
         const alike = kit.sleeves === kit.primary && kit.sleevesOpacity === kit.primaryOpacity;
         if (key === 'primary' && kit.sleeves === kit.primary) kit.sleeves = value;
         if (key === 'primaryOpacity' && alike) kit.sleevesOpacity = value;
-        if (key === 'pattern') { Object.assign(kit, startSize(value)); if (kit.sleevesStyle === 'reversed' && !sleeveChoices(value).includes('reversed')) kit.sleevesStyle = null; }
+        if (key === 'pattern') {
+          Object.assign(kit, startSize(value));
+          if (value !== kit.pattern && ['halves', 'quarters'].includes(value)) kit.sleevesStyle = 'reversed';
+          else if (kit.sleevesStyle === 'reversed' && !sleeveChoices(value).includes('reversed')) kit.sleevesStyle = null;
+        }
         if (key === 'shortsPattern') { const { stripes, width } = startSize(value); Object.assign(kit, { shortsStripes: stripes, shortsWidth: width }); }
         if (key === 'sideStyle') kit.sideWidth = SIDE_WIDTHS[value];
         kit[key] = value;

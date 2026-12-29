@@ -385,6 +385,7 @@ async function checkPages(browser,origin){
   assert.ok(!ordered.some(o=>o.value==='staggered'));
   await choosePattern('halves');
   assert.ok(await page.locator('#kit-field-sleevesStyle option[value="reversed"]').count());
+  assert.equal(await page.locator('#kit-field-sleevesStyle').inputValue(),'reversed');
   await choose('sleevesStyle','reversed');
   assert.equal(await page.locator('#kit-field-sleevesStyle').inputValue(),'reversed');
   await choosePattern('quarters');

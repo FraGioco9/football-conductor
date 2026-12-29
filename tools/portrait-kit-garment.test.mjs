@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { segment,renderKit,patterns, sideStyles } from '../assets/kit-garment.mjs';
-import { SHORTS_PATTERNS, SIDE_STYLES } from '../kit-editor/kit-model.mjs';
+import { PATTERNS, SHORTS_PATTERNS, SIDE_STYLES } from '../kit-editor/kit-model.mjs';
 
 // Synthetic figure on the approved baseline; `fold` adds one shaded diagonal crease.
 const w=384,h=512,WHITE=[222,223,226],SKIN=[196,146,118],DARK=[51,51,51];
@@ -56,6 +56,47 @@ test('every pattern preserves the source, alpha, skin and background',()=>{
     assert.ok(changed>10000);
   }
   assert.deepEqual(source.data,before);
+});
+
+test('every selectable shirt and shorts pattern responds to its own selected colours', () => {
+  const photo = segment(figure()), shirt = [], shorts = [];
+  for (let i = 0; i < w * h; i++) {
+    if (photo.shirt[i] === 1 && !photo.surface.part[i]) shirt.push(i);
+    if (photo.shorts[i] === 1 && !photo.shirt[i]) shorts.push(i);
+  }
+  const options = { pattern:'solid', primary:'#CF251E', secondary:'#3355CC', tertiary:'#E0BB1A', quaternary:'#AA47E0', sleeves:'pattern', shorts:'#CF251E', shortsSecondary:'#3355CC' };
+  const changes = (a,b,indices) => indices.reduce((n,i) => n + (Math.abs(a[i*4]-b[i*4])+Math.abs(a[i*4+1]-b[i*4+1])+Math.abs(a[i*4+2]-b[i*4+2]) > 25 ? 1 : 0), 0);
+  const third = new Set(['doubleBand','split2','split3','cross2','fanSash','sash2']);
+  const alternative = { primary:'#15BC45', secondary:'#D4B012', tertiary:'#8517E0', quaternary:'#00BBC0', shorts:'#15BC45', shortsSecondary:'#D4B012' };
+  const mono = { ...options, secondary:options.primary, tertiary:options.primary, quaternary:options.primary };
+  const solid = renderKit(photo, mono);
+  for (const pattern of PATTERNS) {
+    const config = { ...options, pattern }, baseline = renderKit(photo, config);
+    assert.equal(changes(solid, renderKit(photo, { ...mono, pattern }), shirt), 0, `${pattern}: matching colours`);
+    for (const role of ['primary', ...(pattern === 'solid' ? [] : ['secondary']), ...(third.has(pattern) ? ['tertiary'] : []), ...(pattern === 'split3' ? ['quaternary'] : [])]) {
+      assert.ok(changes(baseline, renderKit(photo, { ...config, [role]: alternative[role] }), shirt) > 20, `${pattern}: ${role}`);
+    }
+  }
+  for (const shortsPattern of SHORTS_PATTERNS) {
+    const config = { ...options, shortsPattern }, baseline = renderKit(photo, config);
+    for (const role of ['shorts', ...(shortsPattern === 'solid' ? [] : ['shortsSecondary'])]) {
+      assert.ok(changes(baseline, renderKit(photo, { ...config, [role]: alternative[role] }), shorts) > 20, `${shortsPattern}: ${role}`);
+    }
+  }
+});
+
+test('quarters use the selected first and second colours in alternating torso quadrants', () => {
+  const photo = segment(figure()), s = photo.surface;
+  const options = { pattern:'quarters', primary:'#CF251E', secondary:'#3355CC', sleeves:'pattern' };
+  const out = renderKit(photo, options), first = renderKit(photo, { ...options, secondary:options.primary }), second = renderKit(photo, { ...options, primary:options.secondary });
+  const counts = [0,0,0,0];
+  for (let i = 0; i < w * h; i++) {
+    if (photo.shirt[i] !== 1 || s.part[i] || Math.abs(s.U[i]) < s.half * 0.3 || Math.abs(s.V[i] + s.length * 0.47) < s.length * 0.1) continue;
+    const right = s.U[i] > 0, bottom = s.V[i] > -s.length * 0.47, isSecond = right === bottom;
+    const expected = isSecond ? second : first;
+    if ([0,1,2].every(c => Math.abs(out[i*4+c] - expected[i*4+c]) <= 1)) counts[(right ? 1 : 0) + (bottom ? 2 : 0)]++;
+  }
+  assert.ok(counts.every(n => n > 100), `quarter colours: ${counts}`);
 });
 test('stripes narrow towards the sides and bend at a fold',()=>{
   const flat=renderKit(segment(figure()),kit),folded=renderKit(segment(figure({ fold:true })),kit);
