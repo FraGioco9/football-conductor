@@ -43,7 +43,7 @@ const presentation=(r:Row)=>{
   ...(typeof r.nationality==='string'?{nationality:r.nationality}:{}),
   ...(Number.isSafeInteger(r.age)?{age:r.age}:{}),
   ...(Number.isSafeInteger(r.height_cm)?{height_cm:r.height_cm}:{}),
-  ...(r.preferred_foot==='left'||r.preferred_foot==='right'?{preferred_foot:r.preferred_foot}:{}),
+  ...(r.preferred_foot==='left'||r.preferred_foot==='right'||r.preferred_foot==='both'?{preferred_foot:r.preferred_foot}:{}),
   ...(typeof r.primary_position==='string'?{primary_position:r.primary_position}:{}),
   secondary_positions:secondary,
   contract:r.contract_id===null?null:{id:r.contract_id,...(r.annual_salary_cc===null?{annualSalaryBaseCc:null}:publicSalaryFact('annualSalary',r.annual_salary_cc,r.policy_version)),durationSeasons:r.duration_seasons,startTick:r.start_tick,endTick:r.end_tick,signedAt:new Date(r.signed_at_ms!).toISOString()}};

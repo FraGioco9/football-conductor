@@ -553,3 +553,57 @@ test('#931 contract summary is explicit, globally sortable and does not change l
  assert.equal(unassigned.players[0].clubKey,null);
  await assert.rejects(readPublicPlayers(mockDb(null).db,1,{contractSummary:true}),/players_unavailable/);
 });
+
+test('#1252 PLAYERS-FILTERS-02 club, clubCountry, contractStatus, expires and salary filters work end-to-end in Worker/D1',async()=>{
+ const bindings=env as unknown as {DB:Database;TEST_MIGRATIONS:Parameters<typeof applyD1Migrations>[1]};
+ const db=bindings.DB;
+ await applyD1Migrations(db as Parameters<typeof applyD1Migrations>[0],bindings.TEST_MIGRATIONS);
+ const world=(await db.prepare('SELECT generation FROM world_state WHERE id=1').first<{generation:string}>())!;
+ const batch=crypto.randomUUID(),now=1800000000;
+ await db.prepare("INSERT INTO player_generation_drafts(id,world_generation,season_number,account_id,options_json,candidates_json,count,seed,status,created_at,expires_at,committed_at) VALUES(?,?,0,'fixture','{}','[]',4,'fixture','committed',?,?,?)").bind(batch,world.generation,now,now+3600,now).run();
+ const fixtures=[
+  {name:'Filter Alpha',club:'IT-1',endTick:56,salary:125,ref:100,policy:'contract-draft-v1',status:'active'},
+  {name:'Filter Beta',club:'ENG-2',endTick:168,salary:250000,ref:250000,policy:'C1-genesis-provisional',status:'active'},
+  {name:'Filter Gamma',club:null,endTick:null,salary:null,ref:null,policy:null,status:'active'},
+  {name:'Filter Delta',club:null,endTick:null,salary:null,ref:null,policy:null,status:'retired'}
+ ];
+ const ids:number[]=[];
+ for(let i=0;i<fixtures.length;i++){
+   const f=fixtures[i],payload={...stored,first_name:f.name.split(' ')[0],last_name:f.name.split(' ')[1],display_name:f.name,career_status:f.status,preferred_foot:i===0?'both':'right'};
+   const inserted=await db.prepare("INSERT INTO generated_players(world_generation,batch_id,entry_season,payload_json,created_at) VALUES(?,?,0,?,?) RETURNING id").bind(world.generation,batch,JSON.stringify(payload),now+i).first<{id:number}>();
+   const id=inserted!.id;ids.push(id);
+   if(f.club){
+    await db.prepare("INSERT INTO player_signed_contracts(player_id,world_generation,club_key,signed_at_ms,start_tick,duration_seasons,scheduled_end_tick,annual_salary_cc,minimum_cc,reference_cc,maximum_cc,policy_version,ai_demand_cc,signing_key) VALUES(?,?,?,?,0,?,?,?,40,?,?,?,?,?)").bind(id,world.generation,f.club,now*1000,f.endTick!/56,f.endTick,f.salary,f.ref,f.ref!*2,f.policy,f.salary,'filter-fixture:'+id).run();
+   }
+  }
+  await refreshMarketValueIndexBatch(db);
+  const call=async(q:string)=>{
+   const res=await worker.fetch(new Request('https://example.invalid/api/players'+q),{DB:db} as Env);
+   assert.equal(res.status,200,q);
+   return await res.json() as {count:number;players:{id:number;display_name:string;clubKey:string|null;preferred_foot:string;contract?:{expiresSeason:number|null;currentSeasonalSalaryCc:number|null}}[]};
+  };
+  const contracted=await call('?name=Filter&contractStatus=under_contract&contractSummary=1');
+  assert.deepEqual(contracted.players.map(p=>p.id).sort((a,b)=>a-b),[ids[0],ids[1]]);
+  assert.equal(contracted.count,2);
+  const freeAgents=await call('?name=Filter&contractStatus=free_agent');
+  assert.deepEqual(freeAgents.players.map(p=>p.id),[ids[2]],'retired players are excluded from free_agent');
+  assert.equal(freeAgents.count,1);
+  const byClub=await call('?name=Filter&club=IT-1');
+  assert.deepEqual(byClub.players.map(p=>p.id),[ids[0]]);
+  assert.equal(byClub.players[0].preferred_foot,'both');
+  const byCountry=await call('?name=Filter&clubCountry=ENG');
+  assert.deepEqual(byCountry.players.map(p=>p.id),[ids[1]]);
+  const byExpires=await call('?name=Filter&expiresMin=2&expiresMax=3&contractSummary=1');
+  assert.deepEqual(byExpires.players.map(p=>p.id),[ids[1]]);
+  const bySalary=await call('?name=Filter&salaryMin=120000&salaryMax=130000&contractSummary=1');
+  assert.deepEqual(bySalary.players.map(p=>p.id),[ids[0]],'regular policy 125 base = 125,000 public CC');
+  const bySalaryProvisional=await call('?name=Filter&salaryMin=200000&salaryMax=300000&contractSummary=1');
+  assert.deepEqual(bySalaryProvisional.players.map(p=>p.id),[ids[1]],'provisional policy 250,000 = 250,000 public CC');
+  // Exercise the ranked market_value_cc CTE path with both affiliation and summary filters.
+  const rankedCombined=await call('?name=Filter&clubCountry=IT&expiresMin=1&expiresMax=1&salaryMin=50000&valueMin=0&sort=market_value_cc&order=desc&contractSummary=1');
+  assert.equal(rankedCombined.count,1);
+  assert.deepEqual(rankedCombined.players.map(p=>p.id),[ids[0]]);
+ for(const bad of ['?club=IT-41','?clubCountry=ITA','?contractStatus=unknown','?expiresMin=3&expiresMax=1','?salaryMin=500&salaryMax=100']){
+  assert.equal((await worker.fetch(new Request('https://example.invalid/api/players'+bad),{DB:db} as Env)).status,422,bad);
+ }
+});
