@@ -69,6 +69,9 @@ test('CAL-IMP-04 isolated Chrome Back Forward restores navigation context',{time
     // CAL-IMP-04: deterministic same-document browser Back/Forward history.
     await visit();
     assert.equal(await run("!!window.fcWorldCalendar"),true);
+    // The calendar canonicalizes its URL only once the world state has settled.
+    for(let i=0;i<100&&await run("window.fcWorldState.get().worldStatus==='pending'");i++)await delay(100);
+    assert.notEqual(await run("window.fcWorldState.get().worldStatus"),'pending');
     const routes=['/calendar?season=1&calendarView=season','/calendar?season=1&calendarView=week&week=2','/calendar?season=1&calendarView=season','/calendar?season=1&calendarView=week&week=4'];
     await run("history.replaceState(null,'',"+JSON.stringify(routes[0])+")");
     for(const route of routes.slice(1))await run("history.pushState(null,'',"+JSON.stringify(route)+")");
