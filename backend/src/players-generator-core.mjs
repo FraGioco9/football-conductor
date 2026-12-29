@@ -467,6 +467,37 @@ export function getContraryAttributes(position,secondaries=[]){
  const used=new Set(secondaries.flatMap(role=>Object.values(getPositionAttributeProfile(role)).flat()));
  return contraryAttributes[position].split(' ').filter(attribute=>!used.has(attribute));
 }
+// Approved spread (standard deviation) inside each role group: players of equal
+// ability get recognisable strengths and weaknesses instead of flat values.
+export const ATTRIBUTE_VARIETY=Object.freeze({essential:5,support:6,additional:7,other:8});
+/** Widens the values inside each outfield role group around that group's own average.
+ * Every group total is kept, so primary suitability never changes. Contrary and
+ * Admin-set attributes are left out. Separate PRNG stream, like contrary attributes. */
+export function applyAttributeVariety(attributes,position,secondaries,seed,overrides){
+ if(position==='GK')return {...attributes};
+ const result={...attributes},rng=seededRandom('attribute-variety:'+seed),profile=getPositionAttributeProfile(position);
+ const relevant=Object.values(profile).flat(),contrary=getContraryAttributes(position,secondaries);
+ const other=ATTRIBUTES.filter(key=>!keeperAttributes.includes(key)&&!relevant.includes(key)&&!contrary.includes(key));
+ for(const [group,spread] of Object.entries(ATTRIBUTE_VARIETY)){
+  const keys=(profile[group]??other).filter(key=>overrides?.[key]===undefined),n=keys.length;
+  if(n<2)continue;
+  const total=keys.reduce((sum,key)=>sum+attributes[key],0);
+  const missing=spread**2-keys.reduce((sum,key)=>sum+(attributes[key]-total/n)**2,0)/n;
+  if(missing<=0)continue;
+  // Redraw rather than clamp, so values never pile up on the cap; near it, shrink gently.
+  for(let attempt=0;attempt<60;attempt++){
+   const noise=keys.map(()=>Math.max(-2,Math.min(2,gaussian(rng)))),center=noise.reduce((a,b)=>a+b)/n;
+   const scale=Math.sqrt(missing*n/(n-1))*.96**Math.max(0,attempt-15);
+   const values=keys.map((key,i)=>Math.round(attributes[key]+scale*(noise[i]-center)));
+   let drift=total-values.reduce((a,b)=>a+b);
+   for(let i=Math.floor(rng()*n);drift;i=(i+1)%n){values[i]+=Math.sign(drift);drift-=Math.sign(drift);}
+   if(values.some(value=>value<5||value>GENERATED_ATTRIBUTE_MAX))continue;
+   keys.forEach((key,i)=>{result[key]=values[i];});
+   break;
+  }
+ }
+ return result;
+}
 /** Typical value 28, rising only slightly with ability. Separate PRNG stream:
  * identity, positions and every other attribute stay exactly replayable. */
 export function drawContraryAttributes(position,secondaries,suitability,seed){
@@ -814,6 +845,7 @@ function generateCandidate(rng,index,options,trialSeed,nationalNamePools,opening
  if(options.attributeDispersion==='marked')applyMarkedAttributeDispersion(attributes,position,
   primarySuitabilityTarget??calculatePositionSuitability(attributes,position,options.goalkeeperSuitability),
   options.attributes,options.goalkeeperSuitability);
+ if(!legacy)Object.assign(attributes,applyAttributeVariety(attributes,position,secondaries,trialSeed+':'+index,options.attributes));
  const relation=drawRelationship?
   fitPositionRelationship(attributes,position,secondaries,primarySuitabilityTarget,options,trialSeed+':'+index):null;
  if(relation)Object.assign(attributes,relation.attributes);

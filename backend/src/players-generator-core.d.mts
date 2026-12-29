@@ -32,3 +32,5 @@ export function seededRandom(seed:string):()=>number;
 export const CONTRARY_ATTRIBUTE_RANGE:readonly [number,number];
 export function getContraryAttributes(position:string,secondaries?:readonly string[]):string[];
 export function drawContraryAttributes(position:string,secondaries:readonly string[],suitability:number,seed:string):Record<string,number>;
+export const ATTRIBUTE_VARIETY:Readonly<{essential:number;support:number;additional:number;other:number}>;
+export function applyAttributeVariety(attributes:Readonly<Record<string,number>>,position:string,secondaries:readonly string[],seed:string,overrides?:Readonly<Record<string,unknown>>):Record<string,number>;

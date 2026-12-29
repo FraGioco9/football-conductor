@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
 import {generateTrial,summarize,generateOpeningCandidate} from '../tools/players-generation-trial.mjs';
 import {loadPlayerNamePools} from '../tools/players-name-pools.mjs';
-import {generateTrialWithCatalog,generateOpeningCandidateWithCatalog,getContraryAttributes,CONTRARY_ATTRIBUTE_RANGE,calculatePositionSuitability,getPositionAttributeProfile,ATTRIBUTES,summarize as summarizeWorker} from '../backend/src/players-generator-core.mjs';
+import {generateTrialWithCatalog,generateOpeningCandidateWithCatalog,getContraryAttributes,CONTRARY_ATTRIBUTE_RANGE,applyAttributeVariety,ATTRIBUTE_VARIETY,calculatePositionSuitability,getPositionAttributeProfile,ATTRIBUTES,summarize as summarizeWorker} from '../backend/src/players-generator-core.mjs';
 import {loadRuntimePlayerCatalog} from '../backend/src/players-catalog.mjs';
 
 test('Worker player engine source is regenerated from the canonical Node generator',()=>{
@@ -157,6 +157,42 @@ test('attributes contrary to the primary role stay low without touching its suit
  assert.ok(manual.candidates.every(player=>player.attributes.tackling===70&&player.attributes.marking<=hi));
 });
 
+test('attribute variety widens each role group without changing primary suitability',()=>{
+ const pools=loadRuntimePlayerCatalog(),deviation=values=>{
+  const mean=values.reduce((a,b)=>a+b)/values.length;
+  return Math.sqrt(values.reduce((sum,value)=>sum+(value-mean)**2,0)/values.length);
+ };
+ for(const role of 'RB CB LB RWB LWB DM CM AM RM LM RW LW ST'.split(' ')){
+  const profile=getPositionAttributeProfile(role),contrary=getContraryAttributes(role);
+  const used=[...Object.values(profile).flat(),...contrary];
+  const groups={...profile,other:ATTRIBUTES.slice(0,16).filter(key=>!used.includes(key))};
+  const flat=Object.fromEntries(ATTRIBUTES.map(key=>[key,profile.essential.includes(key)?78:70]));
+  const spreads={};
+  for(let i=0;i<200;i++){
+   const varied=applyAttributeVariety(flat,role,[],'variety-'+i);
+   assert.deepEqual(varied,applyAttributeVariety(flat,role,[],'variety-'+i));
+   assert.ok(Math.abs(calculatePositionSuitability(varied,role)-calculatePositionSuitability(flat,role))<1e-9);
+   for(const key of [...contrary,...ATTRIBUTES.slice(16)])assert.equal(varied[key],flat[key]);
+   for(const [group,keys] of Object.entries(groups))if(keys.length>1)(spreads[group]??=[]).push(deviation(keys.map(key=>varied[key])));
+  }
+  for(const [group,values] of Object.entries(spreads)){
+   const mean=values.reduce((a,b)=>a+b)/values.length;
+   assert.ok(mean>ATTRIBUTE_VARIETY[group]*.7&&mean<ATTRIBUTE_VARIETY[group]*1.15,`${role} ${group} ${mean}`);
+  }
+  // Near the cap the group stays varied and never exceeds it.
+  const elite=Object.fromEntries(ATTRIBUTES.map(key=>[key,90]));
+  for(let i=0;i<50;i++){
+   const varied=applyAttributeVariety(elite,role,[],'elite-'+i);
+   assert.ok(Object.values(varied).every(value=>value<=95));
+   assert.ok(deviation(profile.essential.map(key=>varied[key]))>0,role+' elite essentials stay flat');
+  }
+  const locked=applyAttributeVariety(flat,role,[],'locked',{[profile.essential[0]]:78});
+  assert.equal(locked[profile.essential[0]],78);
+ }
+ const keeper=Object.fromEntries(ATTRIBUTES.map(key=>[key,60]));
+ assert.deepEqual(applyAttributeVariety(keeper,'GK',[],'keeper'),keeper);
+});
+
 test('The Admin GK policy uses 70/30 with no auxiliary contribution',()=>{
  const pools=loadRuntimePlayerCatalog();
  const dispersion=({attributes:a})=>{
@@ -255,9 +291,9 @@ test('GEN-02 opening population audit uses real catalogues and matches the 19,20
  console.log('GEN02_OPENING_AUDIT '+JSON.stringify(report));
  assert.equal(report.count,19200);
  assert.equal(report.attributes,384000);
- assert.deepEqual(report.bands,{'1-84':377992,'85-89':4012,'90-94':1983,'95':13,'96-99':0});
- assert.deepEqual(report.tail,[746,485,404,237,111,13,0,0,0,0]);
- assert.equal(report.playersAtLeast[95],10);
+ assert.deepEqual(report.bands,{'1-84':377432,'85-89':4402,'90-94':2080,'95':86,'96-99':0});
+ assert.deepEqual(report.tail,[744,531,410,243,152,86,0,0,0,0]);
+ assert.equal(report.playersAtLeast[95],73);
  assert.equal(report.playersAtLeast[96],0);
  assert.ok(report.maxError<=.500001);
 });
