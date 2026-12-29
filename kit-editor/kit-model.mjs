@@ -195,10 +195,22 @@ const REVIEW_BATCH = Object.freeze({
   'BR-7': ['stepped', 'caiuna'], 'BR-8': ['hive', 'kernix'],
   'BR-9': ['sashLines', 'krauft'], 'BR-10': ['chestChevron', 'football-conductor']
 });
+// Reviewable design choices for the remaining clubs in the first batch.
+const REVIEW_DETAILS = Object.freeze({
+  'BR-3': { home: { stripes: 7, width: 60, tertiary: '#000000', side: true, sideColor: '#000000' }, away: { pattern: 'sash', width: 35, side: true } },
+  'BR-4': { home: { width: 40, secondaryOpacity: 90, side: true, sideStyle: 'double', sideWidth: 35 }, away: { pattern: 'vertical', stripes: 7, width: 35, secondaryOpacity: 75 } },
+  'BR-5': { home: { width: 25, secondaryOpacity: 85, side: true }, away: { pattern: 'yoke', width: 40, sleevesStyle: 'follow' } },
+  'BR-6': { home: { secondaryOpacity: 75, side: true, sideStyle: 'double', sideWidth: 35 }, away: { pattern: 'horizontal', stripes: 7, width: 25, secondaryOpacity: 80 } },
+  'BR-7': { home: { stripes: 7, secondaryOpacity: 70, side: true }, away: { pattern: 'diagonal', stripes: 9, width: 25, secondaryOpacity: 65 } },
+  'BR-8': { home: { stripes: 9, secondaryOpacity: 70, side: true, sideStyle: 'double', sideWidth: 35 }, away: { pattern: 'vertical', stripes: 9, width: 30, secondaryOpacity: 80 } },
+  'BR-9': { home: { width: 40, secondaryOpacity: 90, side: true }, away: { pattern: 'crestBand', width: 25, side: true } },
+  'BR-10': { home: { width: 35, secondaryOpacity: 90, side: true }, away: { pattern: 'halves', sleevesStyle: 'reversed', secondaryOpacity: 85 } }
+});
 export const hasReviewKits = club => Object.hasOwn(REVIEW_BATCH, club.clubKey ?? `${club.countryId}-${club.clubId}`);
 export const reviewKits = club => {
   const kits = defaultKits(club);
-  const proposal = REVIEW_BATCH[club.clubKey ?? `${club.countryId}-${club.clubId}`];
+  const key = club.clubKey ?? `${club.countryId}-${club.clubId}`;
+  const proposal = REVIEW_BATCH[key];
   if (proposal) {
     Object.assign(kits.home, { pattern: proposal[0], ...startSize(proposal[0]) });
     if ((club.clubKey ?? `${club.countryId}-${club.clubId}`) === 'BR-1') {
@@ -208,6 +220,10 @@ export const reviewKits = club => {
     if ((club.clubKey ?? `${club.countryId}-${club.clubId}`) === 'BR-2') {
       kits.away = { ...make('#FFFFFF', club.primaryColor.toUpperCase()), manufacturer: kits.home.manufacturer };
       Object.assign(kits.away, { pattern: 'sashLines', ...startSize('sashLines') });
+    }
+    for (const [slot, details] of Object.entries(REVIEW_DETAILS[key] ?? {})) {
+      if (details.pattern) Object.assign(kits[slot], startSize(details.pattern));
+      Object.assign(kits[slot], details);
     }
     for (const slot of ['home', 'away', 'goalkeeper']) kits[slot].sponsor = proposal[1];
   }
