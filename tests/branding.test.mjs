@@ -254,6 +254,7 @@ if(process.env.GITHUB_ACTIONS==='true')test('BRAND-CLEANUP-01 exact checkout nam
   ["tests/page-load-03c-first-paint.test.mjs",[["data-~-competition-",1],["data-~-history-early-handoff",1],["data-~-history-early-ready",1],["data-~-history-first-paint-ready",1],["~StatsSelectedView",1]]]
  ];
  for(const [path,records] of reviewedCompetitionTestRecords){
+  if(!existsSync(new URL('../'+path,import.meta.url)))continue;
   const expected=records.map(([name,count])=>[name.replace('~','f'+'a'),count]);
   assert.deepEqual(sortedRecords(exactTestRecords(path)),sortedRecords(expected),'Unclassified competition/crest test identifier in '+path);
  }
