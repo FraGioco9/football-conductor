@@ -478,10 +478,8 @@ const splitStripes = parts => (s, { stripes, width, component = 1 }, soft) => {
     return soft(Math.min(x - lo, hi - x) * a);
   };
 };
-export const patterns = Object.freeze({
-  solid: () => () => 0,
-  // The middle band always has the first colour, so the shirt stays symmetric.
-  vertical: (s, { stripes, width }, soft) => {
+// Shared positioning keeps decorative outlines aligned with every torso and sleeve stripe.
+const verticalCoordinates = (s, { stripes, width }) => {
     const span = s.half * 2.24, unit = span / stripes, share = width / 100;
     // Sleeves carry an odd number of similar bands and start with the colour the chest does not end with.
     const arm = s.sleeves.map(k => { const full = k.half * 2.33, count = Math.max(3, Math.round((full / unit - 1) / 2) * 2 + 1); return full / count; });
@@ -490,14 +488,24 @@ export const patterns = Object.freeze({
     const last = span / 2 - 2 * s.unit, high = s.pit - s.hemY;
     let wide = 0; if (stripes > 11) for (let i = 0; i < s.U.length; i++) if (s.round[i] > 0 && !s.part[i] && s.V[i] < high) wide = Math.max(wide, Math.abs(s.U[i]));
     const top = last + Math.max(0, Math.floor((wide - span / 2) / unit)) * unit;
-    return (u, v, part) => { const size = part ? arm[part < 0 ? 0 : 1] : unit, end = v < high ? top : last; if (!part) u = clamp(u, -end, end); return soft(alternate(u / size + (part ? shift : 0), share) * size); };
+    return (u, v, part) => {
+      const size = part ? arm[part < 0 ? 0 : 1] : unit, end = v < high ? top : last;
+      return { x: (part ? u : clamp(u, -end, end)) / size + (part ? shift : 0), size };
+    };
+};
+export const patterns = Object.freeze({
+  solid: () => () => 0,
+  // The middle band always has the first colour, so the shirt stays symmetric.
+  vertical: (s, kit, soft) => {
+    const coords = verticalCoordinates(s, kit), share = kit.width / 100;
+    return (u, v, part) => { const { x, size } = coords(u, v, part); return soft(alternate(x, share) * size); };
   },
   split2: splitStripes(2),
   split3: splitStripes(3),
   outlined: (s, kit, soft) => {
-    const base = patterns.vertical(s, kit, soft), unit = s.half * 2.24 / kit.stripes, share = kit.width / 100;
+    const base = patterns.vertical(s, kit, soft), coords = verticalCoordinates(s, kit), share = kit.width / 100;
     return (u, v, part, i) => {
-      const x = ((u / unit % 2 + 3) % 2) - 1, edge = Math.abs(x), core = base(u, v, part, i);
+      const { x: position, size: unit } = coords(u, v, part), x = ((position % 2 + 3) % 2) - 1, edge = Math.abs(x), core = base(u, v, part, i);
       const boundary = 1 - share, span = Math.min(share, 1 - share) * 0.9;
       let fine = 0;
       for (let k = 0; k < 4; k++) {
@@ -509,7 +517,7 @@ export const patterns = Object.freeze({
   },
   // Evenly spaced diagonal lines progressively exchange the two stripe colours, then restore them.
   etched: (s, kit, soft) => {
-    const base = patterns.vertical(s, kit, soft), transition = 0.18, lineWidth = transition / 8;
+    const base = patterns.vertical(s, kit, soft), transition = 0.18, lineWidth = transition / 16;
     return (u, v, part, i) => {
       const colour = base(u, v, part, i);
       if (part) return colour;
@@ -520,22 +528,6 @@ export const patterns = Object.freeze({
       return colour + (1 - 2 * colour) * flip;
     };
   },
-  // Individual bristles start and finish at different heights, leaving irregular dry-brush streaks.
-  brush: (s, kit, soft) => {
-    const unit = s.half * 2.24 / kit.stripes, reach = unit * kit.width / 100;
-    const random = (a, b) => { const n = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return n - Math.floor(n); };
-    return (u, v, part) => {
-      if (part) return 0;
-      const column = Math.round(u / (2 * unit)), center = column * 2 * unit;
-      const strand = Math.floor((u - center) / (s.unit * 1.15)), seed = random(strand, column), seed2 = random(strand + 19, column - 7);
-      const edge = unit * (0.045 * Math.sin(v / (unit * 0.6) + column * 2.4) + 0.018 * Math.sin(v / (s.unit * 3.1) + column));
-      const shape = soft(reach - Math.abs(u - center + edge));
-      const start = -s.length * (0.98 - 0.10 * seed), end = -s.length * (0.02 + 0.16 * seed2 * seed2);
-      const length = soft(Math.min(v - start, end - v));
-      const dry = 0.64 + 0.36 * seed;
-      return shape * length * dry;
-    };
-  },
   // The sleeves carry on the bands of the chest, down to the cuff.
   horizontal: (s, { stripes, width }, soft) => {
     const unit = s.length / stripes, share = width / 100, row = rows(s), phase = v => (v + s.length / 2) / unit, stop = end => lastBand(end, share, unit, sliver(s, unit));
@@ -544,13 +536,13 @@ export const patterns = Object.freeze({
   },
   gradient: (s) => { const row = rows(s); return (u, v, part) => clamp(-row(v, part) / s.length); },
   stepped: (s, { stripes }) => { const row = rows(s); return (u, v, part) => 1 - Math.min(stripes - 1, Math.floor(clamp((row(v, part) + s.length) / s.length) * stripes)) / (stripes - 1); },
-  halftone: (s, { stripes }, soft) => {
+  halftone: (s, { stripes, hem }, soft) => {
     const unit = s.half * 2.24 / stripes;
     return (u, v, part) => {
       if (part) return 0;
       const x = ((u / unit + 0.5) % 1 + 1) % 1 - 0.5;
       // Anchor the final complete row just above the shirt hem.
-      const last = -0.88 * unit / Math.max(0.2, 1 - 0.84 * unit / s.length);
+      const last = -((hem ? s.hemBand ?? 0 : 0) + 0.58 * unit + 0.84 * unit * unit / s.length) / Math.max(0.2, 1 - 0.84 * unit / s.length);
       const center = last + Math.round((v - last) / unit) * unit, y = (v - center) / unit;
       if (center < -s.length * 0.5 || center > last + s.unit * 0.5) return 0;
       const radius = 0.42 * clamp(1 + center / (s.length * 0.5));
@@ -560,21 +552,33 @@ export const patterns = Object.freeze({
   // Shallow V restricted to the chest.
   chestChevron: (s, { width }, soft) => (u, v, part) => {
     if (part) return 0;
-    const reach = s.length * width * 0.0012, line = v + s.length * 0.70 + Math.abs(u) * 0.16;
+    const reach = s.length * width * 0.0012, line = v + s.length * 0.62 + Math.abs(u) * 0.16;
     return soft(reach - Math.abs(line));
   },
-  // Hexagonal cells grow down the lower half and fade into the shirt colour.
+  // Equal-size adjoining hexagon outlines fade towards the top of the shirt.
   hive: (s, { stripes }, soft) => {
-    const unit = s.half * 2.24 / stripes, last = -0.88 * unit / Math.max(0.2, 1 - 0.84 * unit / s.length);
+    const unit = s.half * 2.24 / stripes, rowHeight = unit * Math.sqrt(3) / 2;
     return (u, v, part) => {
       if (part) return 0;
-      const row = Math.round((v - last) / unit), center = last + row * unit;
-      if (center < -s.length * 0.5 || row > 0) return 0;
-      const shift = ((row % 2 + 2) % 2) * 0.5;
-      const x = ((u / unit - shift + 0.5) % 1 + 1) % 1 - 0.5, y = (v - center) / unit;
-      const radius = 0.42 * clamp(1 + center / (s.length * 0.5));
-      const distance = Math.max(Math.abs(x) * 0.866 + Math.abs(y) * 0.5, Math.abs(y));
-      return soft((radius - distance) * unit);
+      let distance = Infinity;
+      const row = Math.round(v / rowHeight);
+      for (let r = row - 1; r <= row + 1; r++) {
+        const shift = ((r % 2 + 2) % 2) * unit / 2;
+        const x = u - (Math.round((u - shift) / unit) * unit + shift), y = v - r * rowHeight;
+        const edge = Math.max(Math.abs(x), Math.abs(x) * 0.5 + Math.abs(y) * Math.sqrt(3) / 2);
+        distance = Math.min(distance, Math.abs(edge - unit / 2));
+      }
+      return soft(Math.max(s.unit * 0.8, unit * 0.025) - distance) * clamp(1 + v / s.length);
+    };
+  },
+  // The vertical stripe is centred on the club crest.
+  crestBand: (s, { width }, soft) => (u, v, part) => part ? 0 : soft(s.half * width / 100 - Math.abs(u - s.half * 0.52)),
+  crestChecks: (s, { width }, soft) => {
+    const reach = s.half * width / 100, center = s.half * 0.52;
+    return (u, v, part) => {
+      if (part) return 0;
+      const x = u - center, row = Math.floor((v + s.length) / reach), side = x >= 0 ? 1 : 0;
+      return soft(reach - Math.abs(x)) * ((row + side) % 2 === 0 ? 1 : 0);
     };
   },
   halves: (s, { reverseSleeves }, soft) => (u, v, part) => part ? (part > 0 ? +!reverseSleeves : +!!reverseSleeves) : soft(u),
@@ -595,7 +599,7 @@ export const patterns = Object.freeze({
         return soft(region) * soft((0.82 - stripe) * s.unit);
       }
       const t = clamp((s.FY[i] + s.length) / s.length);
-      const center = s.half * (1.45 - 2.40 * t + 0.10 * Math.sin(Math.PI * t));
+      const center = s.half * (1.20 - 2.40 * t + 0.10 * Math.sin(Math.PI * t));
       const reach = s.half * width / 100 * (1.0 - 0.35 * t), x = s.FX[i] - center;
       const lo = component === 1 ? -reach : 0, hi = component === 1 ? 0 : reach;
       const step = Math.max(s.unit * 3, reach / 4), stripe = (((x / step) % 1) + 1) % 1;

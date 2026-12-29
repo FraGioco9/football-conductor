@@ -105,7 +105,7 @@ test('the crest on the shorts leans with the leg',()=>{
 });
 test('every pattern can go on over both sleeves or leave them plain',()=>{
   // Skip the few pixels next to the shoulder seam, where sleeve and chest are blended on purpose.
-  const crossing=['chevron','sash'],oneTone=['gradient','halves','quarters','central','yoke','cross','cross2','sides','twin','graded','stepped','halftone','hive','chestChevron','brush'];
+  const crossing=['chevron','sash'],oneTone=['gradient','halves','quarters','central','yoke','cross','cross2','sides','twin','graded','stepped','halftone','hive','chestChevron','crestBand','crestChecks'];
   const photo=segment(figure()),{ part,seam }=photo.surface,sleeve=i=>part[i]&&photo.shirt[i]>.99&&seam.every(at=>Math.abs(i%w-at(Math.floor(i/w)))>3);
   for(const pattern of Object.keys(patterns).filter(p=>p!=='solid')){
     const tones=sleeves=>{ const out=renderKit(photo,{ ...kit,primary:'#ffffff',secondary:'#000000',pattern,width:crossing.includes(pattern)?85:35,sleeves }),found={ '-1':new Set(),1:new Set() };for(let i=0;i<w*h;i++)if(sleeve(i))found[part[i]].add(out[i*4]>128);return found; };
@@ -588,7 +588,7 @@ test('new patterns have distinct geometry', () => {
   const stepped = patterns.stepped(s, { stripes: 7 }, soft);
   assert.ok(stepped(0, -s.length * 0.9, 0) > stepped(0, -s.length * 0.1, 0));
   const dots = patterns.halftone(s, { stripes: 7 }, soft);
-  const dotUnit = s.half * 2.24 / 7, dotY = -0.88 * dotUnit / (1 - 0.84 * dotUnit / s.length);
+  const dotUnit = s.half * 2.24 / 7, dotY = -(0.58 * dotUnit + 0.84 * dotUnit * dotUnit / s.length) / (1 - 0.84 * dotUnit / s.length);
   assert.ok(dots(0, dotY, 0) > dots(s.half * 2.24 / 14, dotY, 0));
   assert.equal(dots(0, 0, 0), 0, 'the lower hem remains clear');
   assert.equal(dots(0, -s.length * 0.75, 0), 0);
@@ -633,7 +633,7 @@ test('stepped gradient uses equal-height steps and halftone stays in the lower h
     if (n < 6) assert.ok(steps(0, high, 0) > steps(0, low + 0.2 * s.length / 7, 0));
   }
   for (const v of [-200, -160, -120]) for (const u of [-20, 0, 20]) assert.equal(dots(u, v, 0), 0);
-  const unit = s.half * 2.24 / 7, last = -0.88 * unit / (1 - 0.84 * unit / s.length);
+  const unit = s.half * 2.24 / 7, last = -(0.58 * unit + 0.84 * unit * unit / s.length) / (1 - 0.84 * unit / s.length);
   assert.ok(dots(0, last, 0) > 0);
   assert.equal(dots(0, 0, 0), 0, 'no dots at the hem');
 });
@@ -652,13 +652,49 @@ test('etched stripes invert through a diagonal transition then return', () => {
 test('new chest chevron and fading hexagons are confined to the torso', () => {
   const s = { half: 100, length: 200, unit: 1, sleeves: [] }, soft = d => Math.max(0, Math.min(1, d / 1.5 + 0.5));
   const chest = patterns.chestChevron(s, { width: 40 }, soft);
-  assert.ok(chest(0, -140, 0) > 0.9);
-  assert.ok(chest(50, -148, 0) > 0.9);
-  assert.equal(chest(0, -140, 1), 0);
+  assert.ok(chest(0, -124, 0) > 0.9);
+  assert.ok(chest(50, -132, 0) > 0.9);
+  assert.equal(chest(0, -124, 1), 0);
   const hive = patterns.hive(s, { stripes: 7 }, soft), unit = s.half * 2.24 / 7;
-  const last = -0.88 * unit / (1 - 0.84 * unit / s.length);
-  assert.ok(hive(0, last, 0) > 0.9);
-  assert.equal(hive(unit / 2, last, 0), 0);
-  assert.equal(hive(0, -s.length * 0.75, 0), 0);
-  assert.equal(hive(0, last, 1), 0);
+  assert.equal(hive(0, 0, 0), 0, 'hexagon centres stay empty');
+  assert.ok(hive(unit / 2, 0, 0) > 0.9, 'neighbouring outlines meet');
+  assert.ok(hive(unit / 2, -s.length * 0.75, 0) < hive(unit / 2, 0, 0), 'outline fades upward');
+  assert.equal(hive(unit / 2, 0, 1), 0);
+  const band = patterns.crestBand(s, { width: 30 }, soft), checks = patterns.crestChecks(s, { width: 30 }, soft);
+  assert.ok(band(52, -100, 0) > 0.9 && band(-52, -100, 0) === 0);
+  assert.notEqual(checks(45, -100, 0), checks(59, -100, 0));
+  assert.notEqual(checks(45, -100, 0), checks(45, -70, 0));
+  assert.equal(band(52, -100, 1), 0);
+
+});
+
+test('halftone hem spacing matches the last row gap at every stripe count', () => {
+  const s = { half: 100, length: 300, unit: 1, hemBand: 6 }, soft = d => Math.max(0, Math.min(1, d / 1.5 + 0.5));
+  for (const hem of [null, '#000000']) for (let stripes = 5; stripes <= 21; stripes += 2) {
+    const border = hem ? s.hemBand : 0, dot = patterns.halftone(s, { stripes, hem }, soft), segments = [];
+    let start = null;
+    for (let v = -s.length / 2; v <= 0.1; v += 0.05) {
+      const inside = dot(0, v, 0) > 0.5;
+      if (inside && start === null) start = v;
+      if (!inside && start !== null) { segments.push([start, v]); start = null; }
+    }
+    assert.ok(segments.length >= 2, `count ${stripes}: two rows`);
+    const last = segments.at(-1), previous = segments.at(-2);
+    assert.ok(Math.abs(-border - last[1] - (last[0] - previous[1])) < 0.2, `count ${stripes}: hem and row gaps`);
+  }
+});
+
+test('outlined stripe edges use the same positions on the sides and sleeves', () => {
+  const s = { half: 100, length: 200, unit: 1, sleeves: [{ half: 30 }, { half: 40 }], pit: 100, hemY: 400, U: [], V: [], part: [], round: [] };
+  const soft = d => Math.max(0, Math.min(1, d / 1.5 + 0.5));
+  for (const stripes of [5, 9, 21]) for (const width of [25, 50, 75]) {
+    const outlined = patterns.outlined(s, { stripes, width }, soft), edge = s.half * 1.12 - 2;
+    for (const sign of [-1, 1]) assert.equal(outlined(sign * 1000, -50, 0), outlined(sign * edge, -50, 0));
+    const unit = s.half * 2.24 / stripes;
+    for (const side of [-1, 1]) {
+      const arm = s.sleeves[side < 0 ? 0 : 1].half * 2.33;
+      const size = arm / Math.max(3, Math.round((arm / unit - 1) / 2) * 2 + 1);
+      assert.ok(Math.abs(outlined(size * 0.2, -50, side) - outlined(size * 2.2, -50, side)) < 1e-8);
+    }
+  }
 });
