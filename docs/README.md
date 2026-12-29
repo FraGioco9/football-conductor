@@ -29,7 +29,6 @@ One short, current page per topic. Shared agent rules live in [AGENTS.md](../AGE
 ## Living decision logs and roadmap
 
 - [Roadmap #681](https://github.com/FraGioco9/football-conductor/issues/681) — unique development priority roadmap
-- [Issue #390](https://github.com/FraGioco9/football-conductor/issues/390) — `PLAYERS-01` footballer identity & attributes decision log
 - [Issue #452](https://github.com/FraGioco9/football-conductor/issues/452) — `MATCH-ENGINE-01` physics simulation design, decision log & roadmap
 - [Issue #1068](https://github.com/FraGioco9/football-conductor/issues/1068) — Economy V2 baseline, balancing, certification & game integration
 
