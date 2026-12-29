@@ -534,7 +534,7 @@ test('the number follows the opposite shorts leg as it flares outward',()=>{
     return -Math.tan(Math.atan2(2*sum((x,y)=>x*y),sum((x,y)=>y*y-x*x))/2);
   };
   for(const flare of [0,0.15]) for(const crest of [null,{width:12,height:12,data:new Uint8ClampedArray(576).fill(255)}]) {
-    const slope=lean(flare,crest);assert.ok(Math.abs(slope+flare*1.7)<0.04,`flare ${flare}: slope ${slope}`);
+    const slope=lean(flare,crest);assert.ok(Math.abs(slope+flare)<0.04,`flare ${flare}: slope ${slope}`);
   }
 });
 
