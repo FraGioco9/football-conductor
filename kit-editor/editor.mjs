@@ -1,6 +1,6 @@
 import { sponsorById, sponsorLogo } from '/assets/sponsor-catalog.mjs';
 /** Admin Kit Editor: choose a club, edit its kits on a real player photo and save them. */
-import { MANUFACTURERS, SPONSORS, PATTERNS, RANGES, SHORTS_PATTERNS, SIDE_STYLES, SLEEVES, createState, countLabel, hasCount, hasOpacity, hasSleevesChoice, hasWidth, isPlain, keeperColors, languages, neutrals, opacityOf, palette, patchChoices, sleevesStyle, toRender, translate } from './kit-model.mjs';
+import { MANUFACTURERS, SPONSORS, PATTERNS, RANGES, SHORTS_PATTERNS, SIDE_STYLES, sleeveChoices, createState, countLabel, hasCount, hasOpacity, hasSleevesChoice, hasWidth, isPlain, keeperColors, languages, neutrals, opacityOf, palette, patchChoices, sleevesStyle, toRender, translate } from './kit-model.mjs';
 import { engineLoop } from '/assets/kit-worker.mjs';
 import { segment } from '/assets/kit-garment.mjs';
 import { manufacturerLogo, logoPixels, photoPixels } from '/assets/kit-images.mjs';
@@ -219,13 +219,13 @@ function buildFields() {
     row.append(element(native ? 'label' : 'span', native ? { id: labelId, for: id } : { id: labelId, class: 'admin-licenses-caption' }, t(key === 'primary' && isPlain(slot) ? 'keeperColor' : key === 'stripes' ? countLabel(kit.pattern) : key === 'shortsStripes' ? countLabel(kit.shortsPattern) : key)));
     const change = v => {
       state.change(slot, key, v); edited();
-      if (['pattern', 'hem', 'shortsPattern', 'side', 'sideStyle', 'sleevesStyle', 'primary', 'sponsor', 'manufacturer', 'shortsEdge'].includes(key)) { const at = document.activeElement?.getAttribute('aria-label'); buildFields(); const node = document.getElementById(id); (type === 'color' ? [...node.children].find(b => b.getAttribute('aria-label') === at) : node?.trigger ?? node)?.focus({ preventScroll: true }); }
+      if (['pattern', 'hem', 'shortsPattern', 'side', 'sideStyle', 'sleevesStyle', 'primary', 'sponsor', 'sponsorPatch', 'manufacturer', 'shortsEdge'].includes(key)) { const at = document.activeElement?.getAttribute('aria-label'); buildFields(); const node = document.getElementById(id); (type === 'color' ? [...node.children].find(b => b.getAttribute('aria-label') === at) : node?.trigger ?? node)?.focus({ preventScroll: true }); }
     };
     if (type === 'select' || type === 'sleeves' || type === 'manufacturer') {
       const select = element('select', { id, 'aria-labelledby': labelId });
       if (type === 'manufacturer') fill(select, [null, ...Object.keys(MANUFACTURERS)], kit.manufacturer, v => v ? MANUFACTURERS[v].name : t('noManufacturer'));
-      else if (type === 'select') fill(select, { shortsPattern: SHORTS_PATTERNS, sideStyle: SIDE_STYLES, sponsor: SPONSORS }[key] ?? PATTERNS, kit[key], value => { if (key !== 'sponsor') return t(value); if (value === 'none') return t('noSponsor'); return sponsorById(value).name; });
-      else fill(select, SLEEVES, sleevesStyle(kit), t);
+      else if (type === 'select') fill(select, { pattern: PATTERNS, shortsPattern: SHORTS_PATTERNS, sideStyle: SIDE_STYLES, sponsor: SPONSORS }[key], kit[key], value => { if (key !== 'sponsor') return t(value); if (value === 'none') return t('noSponsor'); return sponsorById(value).name; });
+      else fill(select, sleeveChoices(kit.pattern), sleevesStyle(kit), t);
       row.append(select); fieldDropdowns.push(mountSelect(select)); select.addEventListener('change', () => change(type === 'manufacturer' ? select.value || null : select.value));
     }
     else if (type === 'color') { row.classList.add('kit-palette-field'); row.append(paletteControl(key, id, labelId, kit[key], change)); if (hasOpacity(key)) row.append(opacityControl(key, labelId)); }
@@ -241,6 +241,8 @@ function buildFields() {
       const colour = field(box, 'primary', 'color');
       if (isPlain(slot)) colour.append(element('p', { class: 'kit-hint' }, t('keeperHint')));
       if (kit.pattern !== 'solid') field(box, 'secondary', 'color');
+      if (['doubleBand', 'split2', 'split3', 'cross2', 'fanSash', 'sash2'].includes(kit.pattern)) field(box, 'tertiary', 'color');
+      if (kit.pattern === 'split3') field(box, 'quaternary', 'color');
       if (hasCount(kit.pattern)) field(box, 'stripes', 'range');
       if (hasWidth(kit.pattern)) field(box, 'width', 'range');
       // The crest is always on the shirt; only a club that has no crest yet gets a note.
@@ -265,6 +267,7 @@ function buildFields() {
       field(box, 'manufacturer', 'manufacturer');
       field(box, 'sponsor', 'select');
       if (kit.sponsor !== 'none' || kit.manufacturer) field(box, 'sponsorColor', 'color');
+      if (kit.sponsor !== 'none') { field(box, 'sponsorPatch', 'boolean'); if (kit.sponsorPatch) field(box, 'sponsorPatchColor', 'color'); }
     }
   };
   for (const [name, build] of Object.entries(sections)) {

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
 import {generateTrial,summarize,generateOpeningCandidate} from '../tools/players-generation-trial.mjs';
 import {loadPlayerNamePools} from '../tools/players-name-pools.mjs';
-import {generateTrialWithCatalog,generateOpeningCandidateWithCatalog,calculatePositionSuitability,summarize as summarizeWorker} from '../backend/src/players-generator-core.mjs';
+import {generateTrialWithCatalog,generateOpeningCandidateWithCatalog,calculatePositionSuitability,getPositionAttributeProfile,ATTRIBUTES,summarize as summarizeWorker} from '../backend/src/players-generator-core.mjs';
 import {loadRuntimePlayerCatalog} from '../backend/src/players-catalog.mjs';
 
 test('Worker player engine source is regenerated from the canonical Node generator',()=>{
@@ -78,13 +78,18 @@ test('C01 automatic secondaries respect prerequisites and preferred-foot overrid
  assert.ok(gk.candidates.every(player=>player.secondary_positions.length===0));
 });
 
-test('The Admin marked curve reduces outfield dispersion as suitability rises',()=>{
+test('The Admin marked curve reduces role-relevant dispersion as suitability rises while keeping non-influential contrast',()=>{
  const pools=loadRuntimePlayerCatalog();
+ const cmProfile=getPositionAttributeProfile('CM');
+ const roleKeys=[...cmProfile.essential,...cmProfile.support,...cmProfile.additional];
+ const otherKeys=ATTRIBUTES.slice(0,16).filter(key=>!roleKeys.includes(key));
  const spread=players=>players.reduce((sum,player)=>{
-  const values=Object.values(player.attributes).slice(0,16);
+  const values=roleKeys.map(key=>player.attributes[key]);
   const average=values.reduce((a,b)=>a+b)/values.length;
   return sum+Math.sqrt(values.reduce((acc,value)=>acc+(value-average)**2,0)/values.length);
  },0)/players.length;
+ const averageGroup=(players,keys)=>players.reduce((sum,player)=>
+  sum+keys.reduce((acc,key)=>acc+player.attributes[key],0)/keys.length,0)/players.length;
  const averageDispersions=[];
  for(const target of [45,60,75,85,90]){
   const opts={count:100,seed:'c01-marked-curve',primaryPosition:'CM',primarySuitability:target,secondaryPositionPolicy:'c01'};
@@ -98,6 +103,10 @@ test('The Admin marked curve reduces outfield dispersion as suitability rises',(
   else assert.ok(spread(marked.candidates)<spread(base.candidates));
   for(const [i,player] of marked.candidates.entries()){
    assert.ok(Math.abs(calculatePositionSuitability(player.attributes,'CM')-calculatePositionSuitability(base.candidates[i].attributes,'CM'))<1e-9);
+  }
+  if(target>=85){
+   const gap=averageGroup(marked.candidates,cmProfile.essential)-averageGroup(marked.candidates,otherKeys);
+   assert.ok(gap>=24,`Expected >=24 pt essential-vs-other gap at suitability ${target}, got ${gap.toFixed(1)}`);
   }
   averageDispersions.push(spread(marked.candidates));
  }
@@ -216,9 +225,9 @@ test('GEN-02 opening population audit uses real catalogues and matches the 19,20
  console.log('GEN02_OPENING_AUDIT '+JSON.stringify(report));
  assert.equal(report.count,19200);
  assert.equal(report.attributes,384000);
- assert.deepEqual(report.bands,{'1-84':378210,'85-89':3921,'90-94':1858,'95':11,'96-99':0});
- assert.deepEqual(report.tail,[696,477,366,221,98,11,0,0,0,0]);
- assert.equal(report.playersAtLeast[95],8);
+ assert.deepEqual(report.bands,{'1-84':377992,'85-89':4012,'90-94':1983,'95':13,'96-99':0});
+ assert.deepEqual(report.tail,[746,485,404,237,111,13,0,0,0,0]);
+ assert.equal(report.playersAtLeast[95],10);
  assert.equal(report.playersAtLeast[96],0);
  assert.ok(report.maxError<=.500001);
 });

@@ -318,10 +318,8 @@ function roundedGroup(values,total){
 function applyMarkedAttributeDispersion(attributes,role,suitability,overrides,goalkeeperSuitability){
  const keeper=role==='GK';
  if(keeper&&goalkeeperSuitability!=='70-30')return;
- const fieldSkills=ATTRIBUTES.filter(key=>!keeperAttributes.includes(key));
  const shaped=Object.values(getPositionAttributeProfile(role));
- const other=fieldSkills.filter(key=>!shaped.flat().includes(key));
- const selected=keeper?shaped.slice(0,2):[...shaped,other];
+ const selected=keeper?shaped.slice(0,2):shaped;
  const groups=selected.map(keys=>keys.filter(key=>
   !Object.prototype.hasOwnProperty.call(overrides??{},key)));
  const automatic=groups.flat();
@@ -453,19 +451,39 @@ function fitPositionRelationship(attributes,primary,secondaries,target,options,s
  }
  throw Error('Unattainable position relationship for '+primary+' with the requested attributes and suitability');
 }
-function conditionAttributesToPrimarySuitability(attributes,role,target,overrides,goalkeeperSuitability,allowUnattainable=false){
+const OUTFIELD_SUITABILITY_OFFSET_SCALE=Object.freeze({essential:1,support:1,additional:.75,other:.4});
+function suitabilityOffsetScale(attribute,role,secondaries,goalkeeperSuitability){
+ if(role==='GK'){
+  const {essential,support}=getPositionAttributeProfile('GK');
+  if(essential.includes(attribute)||support.includes(attribute))return 1;
+  return goalkeeperSuitability==='70-30'?.3:1;
+ }
+ let best=OUTFIELD_SUITABILITY_OFFSET_SCALE.other;
+ for(const position of [role,...(secondaries??[])]){
+  if(position==='GK')continue;
+  const {essential,support,additional}=getPositionAttributeProfile(position);
+  if(essential.includes(attribute)||support.includes(attribute))return 1;
+  if(additional.includes(attribute))best=Math.max(best,OUTFIELD_SUITABILITY_OFFSET_SCALE.additional);
+ }
+ return best;
+}
+function conditionAttributesToPrimarySuitability(attributes,role,target,overrides,goalkeeperSuitability,allowUnattainable=false,secondaries=[]){
  const original={...attributes};
  const free=ATTRIBUTES.filter(a=>
   !Object.prototype.hasOwnProperty.call(overrides??{},a)&&
   // GK heading is intentionally independent of height and of GK suitability.
   (role==='GK'?a!=='heading':!keeperAttributes.includes(a)));
+ const scales=Object.fromEntries(free.map(a=>[a,suitabilityOffsetScale(a,role,secondaries,goalkeeperSuitability)]));
  // Continuous upper-tail shoulder: retain ordinary offsets through 87, then
  // compress towards 95 before rounding, while still fitting the role score.
  const clamp=x=>Math.max(1,Math.min(GENERATED_ATTRIBUTE_MAX,Math.round(x<=87?x:GENERATED_ATTRIBUTE_MAX-8*Math.exp(-(x-87)/8))));
  let best=null;
  for(let delta=-99;delta<=99;delta++){
   const trial={...original};
-  for(const a of free)trial[a]=clamp(original[a]+delta);
+  for(const a of free){
+   const factor=role!=='GK'&&delta<0?1:scales[a];
+   trial[a]=clamp(original[a]+Math.round(delta*factor));
+  }
   const result=calculatePositionSuitability(trial,role,goalkeeperSuitability);
   const error=Math.abs(result-target);
   if(!best||error<best.error-1e-9||
@@ -477,14 +495,6 @@ function conditionAttributesToPrimarySuitability(attributes,role,target,override
   if(allowUnattainable)return null;
   throw Error('Unattainable primary suitability '+target+' for '+role+
    ' with the requested manual attribute constraints');
- }
- if(role==='GK'&&goalkeeperSuitability==='70-30'){
-  // Auxiliary skills follow 30% of the keeper-level adjustment.
-  // They contribute zero to goalkeeper suitability.
-  for(const key of roleAdditional.GK.split(' ')){
-   if(!Object.prototype.hasOwnProperty.call(overrides??{},key))
-    best.attributes[key]=clamp(original[key]+Math.round(best.delta*.30));
-  }
  }
  Object.assign(attributes,best.attributes);
  return best.result;
@@ -778,7 +788,7 @@ function generateCandidate(rng,index,options,trialSeed,openingAge=null){
  const drawRelationship=options.positionRelationship==='c01'&&useSuitabilityTarget&&secondaries.length>0;
  const actualPrimarySuitability=useSuitabilityTarget?
   conditionAttributesToPrimarySuitability(attributes,position,
-   primarySuitabilityTarget,options.attributes,options.goalkeeperSuitability,drawRelationship):null;
+   primarySuitabilityTarget,options.attributes,options.goalkeeperSuitability,drawRelationship,secondaries):null;
  if(options.attributeDispersion==='marked')applyMarkedAttributeDispersion(attributes,position,
   primarySuitabilityTarget??calculatePositionSuitability(attributes,position,options.goalkeeperSuitability),
   options.attributes,options.goalkeeperSuitability);

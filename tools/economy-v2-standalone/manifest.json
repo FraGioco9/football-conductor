@@ -78,7 +78,7 @@
     },
     {
       "path": "backend/src/domain/progression",
-      "gitObject": "810c86fa592ceeba2792494b3989286c3ce891f7",
+      "gitObject": "fc38fdf7d1af510b510074bcbccb29da26821d31",
       "type": "tree"
     },
     {
@@ -88,7 +88,7 @@
     },
     {
       "path": "backend/src/domain/progression/daily-allocation.ts",
-      "gitObject": "7281a13aabbed64624057b6c34e174dde9f7b6b3",
+      "gitObject": "88777979b659915abf92bd4f26d817b64cac67b2",
       "type": "blob"
     },
     {
@@ -108,7 +108,7 @@
     },
     {
       "path": "backend/src/domain/progression/natural-development.ts",
-      "gitObject": "53089cc6d0acf0c1bdd2bab6c2f84390182b3b08",
+      "gitObject": "fee518445e2284a024690d134440a6395d0e53a8",
       "type": "blob"
     },
     {
@@ -118,7 +118,7 @@
     },
     {
       "path": "backend/src/domain/progression/numerical-rules.ts",
-      "gitObject": "e02d9203a63fdb26896c08a947b7e98db1007ab2",
+      "gitObject": "a9a10772576da3dfc1e990f411e9b1971c771bd4",
       "type": "blob"
     },
     {
@@ -143,7 +143,7 @@
     },
     {
       "path": "backend/src/domain/progression/sporting-experience.ts",
-      "gitObject": "77e235e9570a4c8901c6d5c2612fa023ef082f2c",
+      "gitObject": "2970b329b14f81679564f8992d8776939619bb06",
       "type": "blob"
     },
     {
@@ -338,7 +338,7 @@
     },
     {
       "path": "backend/src/players-generator-core.mjs",
-      "gitObject": "7e54a8fcdbe9c9553c0987647c0891363716e85d",
+      "gitObject": "ee1566df084b29c2c85ff2d08da9c0fdf9bb4963",
       "type": "blob"
     },
     {
