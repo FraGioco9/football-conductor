@@ -493,3 +493,74 @@ test('shirt sponsor remains on the torso below the crest across patterns',()=>{
   for(let i=0;i<w*h;i++) if(Math.abs(both[i*4+1]-tallCrestPrint[i*4+1])>30){ added++; assert.ok(!(base[i*4+1]-tallCrestPrint[i*4+1]>30),'tall sponsor overlaps tall crest'); }
   assert.ok(added>100,'tall sponsor stays visible beside a tall crest');
 });
+
+test('manufacturer mark is on the opposite side of the chest to the crest', () => {
+  const photo=segment(figure()), plain={pattern:'solid',primary:'#ffffff'}, base=renderKit(photo,plain);
+  const art={share:0.5,width:4,height:4,data:new Uint8ClampedArray(Array.from({length:64},(_,i)=>i%4===3?255:0))};
+  const changed=renderKit(photo,{...plain,manufacturer:art}); let count=0;
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){ const i=(y*w+x)*4; if(changed[i]!==base[i] || changed[i+1]!==base[i+1] || changed[i+2]!==base[i+2]) { assert.ok(x<w/2 && y<400); count++; } }
+  assert.ok(count>0);
+});
+
+test('sample number appears on the shorts opposite the crest', () => {
+  const photo=segment(figure()), kit={pattern:'solid',primary:'#ffffff',shorts:'#aa2233'}, base=renderKit(photo,kit);
+  const number={width:4,height:4,data:new Uint8ClampedArray(64).fill(255)};
+  const out=renderKit(photo,{...kit,number}); let count=0;
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){ const i=(y*w+x)*4; if(out[i]!==base[i] || out[i+1]!==base[i+1] || out[i+2]!==base[i+2]) { assert.ok(x>w/2 && y>=400); count++; } }
+  assert.ok(count>0);
+});
+
+test('manufacturer and commercial sponsor do not overlap each other or the crest',()=>{
+  const photo=segment(figure()),kit={pattern:'solid',primary:'#ffffff'},base=renderKit(photo,kit);
+  const image=(width,height)=>({width,height,data:new Uint8ClampedArray(width*height*4).fill(255).map((v,i)=>i%4===1?0:v)});
+  const crest=image(12,12),manufacturer={...image(12,12),share:0.5},sponsor=image(30,8);
+  const prints=[crest,manufacturer,sponsor].map((art,n)=>renderKit(photo,{...kit,...[{crest:art},{manufacturer:art},{sponsor:art}][n]}));
+  const count=[0,0,0];
+  for(let i=0;i<w*h;i++){
+    const present=prints.map((pixels,n)=>{const painted=base[i*4+1]-pixels[i*4+1]>30;if(painted)count[n]++;return painted});
+    assert.ok(present.filter(Boolean).length<=1,'artwork overlaps');
+  }
+  assert.ok(count.every(n=>n>20),'each mark is visible');
+});
+
+
+test('the number follows the opposite shorts leg as it flares outward',()=>{
+  const number={width:4,height:12,data:new Uint8ClampedArray(192).fill(255).map((v,i)=>i%4===1?0:v)};
+  const lean=(flare,crest)=>{
+    const photo=segment(figure({flare})),plain={pattern:'solid',primary:'#ffffff',shorts:'#ffffff',crest},base=renderKit(photo,plain),out=renderKit(photo,{...plain,number}),at=[];
+    for(let y=400;y<h;y++)for(let x=w/2;x<w;x++)if(base[(y*w+x)*4+1]-out[(y*w+x)*4+1]>30)at.push([x,y]);
+    assert.ok(at.length>40,'the number is visible');
+    const mean=k=>at.reduce((sum,p)=>sum+p[k],0)/at.length,mx=mean(0),my=mean(1),sum=f=>at.reduce((total,[x,y])=>total+f(x-mx,y-my),0);
+    return -Math.tan(Math.atan2(2*sum((x,y)=>x*y),sum((x,y)=>y*y-x*x))/2);
+  };
+  for(const flare of [0,0.15]) for(const crest of [null,{width:12,height:12,data:new Uint8ClampedArray(576).fill(255)}]) {
+    const slope=lean(flare,crest);assert.ok(Math.abs(slope+flare*1.7)<0.04,`flare ${flare}: slope ${slope}`);
+  }
+});
+
+test('manufacturer mirrors the club crest at a smaller size',()=>{
+  const photo=segment(figure()),kit={pattern:'solid',primary:'#ffffff'},base=renderKit(photo,kit);
+  const art={share:0.5,width:12,height:12,data:new Uint8ClampedArray(12*12*4).fill(255).map((v,i)=>i%4===1?0:v)};
+  const samples=['crest','manufacturer'].map(key=>{
+    const out=renderKit(photo,{...kit,[key]:art}),points=[];
+    for(let y=100;y<320;y++)for(let x=0;x<w;x++)if(base[(y*w+x)*4+1]-out[(y*w+x)*4+1]>30)points.push([x,y]);
+    assert.ok(points.length>30,`${key} is visible`);
+    const avg=axis=>points.reduce((sum,p)=>sum+p[axis],0)/points.length;
+    return {x:avg(0),y:avg(1),area:points.length};
+  });
+  assert.ok(Math.abs(samples[0].x+samples[1].x-(w-1))<3,JSON.stringify(samples));
+  assert.ok(Math.abs(samples[0].y-samples[1].y)<3,JSON.stringify(samples));
+  assert.ok(samples[0].area/samples[1].area>1.7&&samples[0].area/samples[1].area<2.5,JSON.stringify(samples));
+});
+
+test('every manufacturer mark prints in proportion to its canvas',()=>{
+  const photo=segment(figure()),kit={pattern:'solid',primary:'#ffffff'},base=renderKit(photo,kit);
+  const area=(width,height,share)=>{
+    const out=renderKit(photo,{...kit,manufacturer:{width,height,share,data:new Uint8ClampedArray(width*height*4).fill(255).map((v,i)=>i%4===1?0:v)}});let count=0;
+    for(let i=0;i<w*h;i++)if(base[i*4+1]-out[i*4+1]>30)count++;
+    return count;
+  };
+  const full=area(24,12,0.6);
+  assert.ok(Math.abs(area(24,12,0.3)/full-0.25)<0.06,'half the drawn size prints at half the size');
+  assert.ok(Math.abs(area(24,24,0.6)/full-2)<0.2,'the shape does not change the printed width');
+});
