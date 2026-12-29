@@ -10,13 +10,20 @@ export interface PublicPlayerFilters {
  nationalityScope?:'any';
  position?:string[];
  positionScope?:'any';
+ club?:string[];
+ clubCountry?:string[];
+ contractStatus?:'under_contract'|'free_agent';
+ expiresMin?:number;
+ expiresMax?:number;
+ salaryMin?:number;
+ salaryMax?:number;
  ageMin?:number;
  ageMax?:number;
  heightMin?:number;
  heightMax?:number;
  valueMin?:number;
  valueMax?:number;
- foot?:'left'|'right';
+ foot?:'left'|'right'|'both';
 }
 export interface PublicPlayerQuery {page:number;filters:PublicPlayerFilters}
 export function parsePublicPlayerQuery(raw?:string):PublicPlayerQuery;

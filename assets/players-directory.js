@@ -16,7 +16,7 @@
  });
 
 
- const filterKeys=['name','nationality','nationalityScope','position','positionScope','ageMin','ageMax','heightMin','heightMax','valueMin','valueMax','foot','attributes'];
+ const filterKeys=['name','nationality','nationalityScope','position','positionScope','club','clubCountry','contractStatus','expiresMin','expiresMax','salaryMin','salaryMax','ageMin','ageMax','heightMin','heightMax','valueMin','valueMax','foot','attributes'];
  const totalFilterCount=filters=>filterKeys.filter(key=>filters?.[key]&&key!=='attributes'&&!key.endsWith('Scope')).length+(filters?.attributes||'').split(',').filter(Boolean).length;
  const validName=value=>typeof value==='string'&&value.length<=80&&value.trim()===value&&value===value.normalize('NFC')&&/^[\p{L}\p{M}0-9 .'’\-]{1,80}$/u.test(value);
  const safeAttributeCodes=new Set('passing technique dribbling shooting crossing tackling marking heading vision positioning decisions composure speed strength stamina agility gk_reflexes gk_handling gk_positioning gk_aerial'.split(' '));
@@ -40,6 +40,20 @@
   const codes=(value||'').split(',').filter(Boolean);
   return codes.length&&new Set(codes).size===codes.length&&codes.every(code=>allowed.has(code))?codes.sort().join(','):'';
  };
+ const clubCountryCodes=new Set('BR DE ENG ES FR IT NL PT'.split(' '));
+ const clubCodes=new Set([...clubCountryCodes].flatMap(country=>Array.from({length:40},(_,i)=>country+'-'+(i+1))));
+ const filterClubsByCountries=(clubValue,countryValue)=>{
+  if(!clubValue||!countryValue)return clubValue||'';
+  const allowed=new Set(countryValue.split(',').filter(Boolean));
+  return clubValue.split(',').filter(code=>allowed.has(code.split('-')[0])).join(',');
+ };
+ const clubCountryNames={
+  en:{BR:'Brazil',DE:'Germany',ENG:'England',ES:'Spain',FR:'France',IT:'Italy',NL:'Netherlands',PT:'Portugal'},
+  it:{BR:'Brasile',DE:'Germania',ENG:'Inghilterra',ES:'Spagna',FR:'Francia',IT:'Italia',NL:'Paesi Bassi',PT:'Portogallo'},
+  de:{BR:'Brasilien',DE:'Deutschland',ENG:'England',ES:'Spanien',FR:'Frankreich',IT:'Italien',NL:'Niederlande',PT:'Portugal'},
+  es:{BR:'Brasil',DE:'Alemania',ENG:'Inglaterra',ES:'España',FR:'Francia',IT:'Italia',NL:'Países Bajos',PT:'Portugal'},
+  fr:{BR:'Brésil',DE:'Allemagne',ENG:'Angleterre',ES:'Espagne',FR:'France',IT:'Italie',NL:'Pays-Bas',PT:'Portugal'}
+ };
  const integerValue=(value,min,max)=>/^(?:0|[1-9][0-9]{0,2})$/.test(value||'')&&Number(value)>=min&&Number(value)<=max?value:'';
  const positions=new Set('GK RB CB LB RWB LWB DM CM AM RM LM RW LW ST'.split(' '));
  const sortableCommon=new Set(['nationality','name','positions']);
@@ -52,11 +66,11 @@
  const preferredOrder=key=>['name','nationality','positions','foot'].includes(key)?'asc':'desc';
  const ageValue=value=>/^(?:0|[1-9][0-9]{0,2})$/.test(value||'')&&Number(value)<=120?value:'';
  const filterLabels={
-  en:{name:"Name",searchName:"Search by name…",min:"Min",max:"Max",attrRange:"Enter at least a minimum or a maximum for this attribute",badName:"Enter a valid player name",attrReverse:"Minimum attribute value cannot exceed maximum",sections:["Nationality","Positions","Age","Height","Preferred foot","Attributes"],multi:"Select multiple",picked:"selected",scopeN:"Include secondary nationality",scopeP:"Include secondary positions",search:"Search…",heightRange:"Height range",heights:["Min height (cm)","Max height (cm)"],stepMinus:"Decrease",stepPlus:"Increase",button:'Filters',active:'active',description:'Select filters and press Apply to update the list.',close:'Close filters',apply:'Apply filters',ageRange:'Age range',title:'Player filters',names:['Nationality','Position','Min age','Max age','Preferred foot'],all:'All',reset:'Reset filters',noMatches:'No matching players',range:'Minimum age cannot exceed maximum age'},
-  it:{name:"Nome",searchName:"Cerca per nome…",min:"Min",max:"Max",attrRange:"Inserisci almeno un minimo o un massimo per questo attributo",badName:"Inserisci un nome valido",attrReverse:"Il minimo dell'attributo non può superare il massimo",sections:["Nazionalità","Posizioni","Età","Altezza","Piede preferito","Attributi"],multi:"Selezione multipla",picked:"selezionati",scopeN:"Includi nazionalità secondaria",scopeP:"Includi posizioni secondarie",search:"Cerca…",heightRange:"Intervallo di altezza",heights:["Altezza min. (cm)","Altezza max. (cm)"],stepMinus:"Diminuisci",stepPlus:"Aumenta",button:'Filtri',active:'attivi',description:'Seleziona i filtri e premi Applica per aggiornare l\'elenco.',close:'Chiudi filtri',apply:'Applica filtri',ageRange:'Intervallo di età',title:'Filtri giocatori',names:['Nazionalità','Posizione','Età min.','Età max.','Piede preferito'],all:'Tutti',reset:'Reimposta filtri',noMatches:'Nessun giocatore corrispondente',range:"L'età minima non può superare quella massima"},
-  de:{name:"Name",searchName:"Nach Namen suchen…",min:"Min",max:"Max",attrRange:"Mindestens einen Mindest- oder Höchstwert angeben",badName:"Gültigen Spielernamen eingeben",attrReverse:"Der Mindestwert darf nicht höher als der Höchstwert sein",sections:["Nationalität","Positionen","Alter","Größe","Starker Fuß","Attribute"],multi:"Mehrfachauswahl",picked:"ausgewählt",scopeN:"Auch zweite Nationalität",scopeP:"Auch Nebenpositionen",search:"Suchen…",heightRange:"Größenbereich",heights:["Mindestgröße (cm)","Höchstgröße (cm)"],stepMinus:"Verringern",stepPlus:"Erhöhen",button:'Filter',active:'aktiv',description:'Wähle Filter aus und klicke auf Anwenden, um die Liste zu aktualisieren.',close:'Filter schließen',apply:'Filter anwenden',ageRange:'Altersspanne',title:'Spielerfilter',names:['Nationalität','Position','Mindestalter','Höchstalter','Starker Fuß'],all:'Alle',reset:'Filter zurücksetzen',noMatches:'Keine passenden Spieler',range:'Das Mindestalter darf nicht über dem Höchstalter liegen'},
-  es:{name:"Nombre",searchName:"Buscar por nombre…",min:"Mín",max:"Máx",attrRange:"Introduce un mínimo o un máximo para este atributo",badName:"Introduce un nombre válido",attrReverse:"El mínimo del atributo no puede superar el máximo",sections:["Nacionalidad","Posiciones","Edad","Altura","Pie preferido","Atributos"],multi:"Selección múltiple",picked:"seleccionados",scopeN:"Incluir nacionalidad secundaria",scopeP:"Incluir posiciones secundarias",search:"Buscar…",heightRange:"Rango de altura",heights:["Altura mín. (cm)","Altura máx. (cm)"],stepMinus:"Reducir",stepPlus:"Aumentar",button:'Filtros',active:'activos',description:'Selecciona los filtros y pulsa Aplicar para actualizar la lista.',close:'Cerrar filtros',apply:'Aplicar filtros',ageRange:'Rango de edad',title:'Filtros de jugadores',names:['Nacionalidad','Posición','Edad mín.','Edad máx.','Pie preferido'],all:'Todos',reset:'Restablecer filtros',noMatches:'No hay jugadores que coincidan',range:'La edad mínima no puede superar la máxima'},
-  fr:{name:"Nom",searchName:"Rechercher par nom…",min:"Min",max:"Max",attrRange:"Saisissez au moins une valeur minimale ou maximale",badName:"Saisissez un nom valide",attrReverse:"Le minimum ne peut pas dépasser le maximum",sections:["Nationalité","Postes","Âge","Taille","Pied préféré","Attributs"],multi:"Sélection multiple",picked:"sélectionnés",scopeN:"Inclure la nationalité secondaire",scopeP:"Inclure les postes secondaires",search:"Rechercher…",heightRange:"Plage de taille",heights:["Taille min. (cm)","Taille max. (cm)"],stepMinus:"Diminuer",stepPlus:"Augmenter",button:'Filtres',active:'actifs',description:'Sélectionnez les filtres et appuyez sur Appliquer pour actualiser la liste.',close:'Fermer les filtres',apply:'Appliquer les filtres',ageRange:'Tranche d’âge',title:'Filtres des joueurs',names:['Nationalité','Poste','Âge min.','Âge max.','Pied préféré'],all:'Tous',reset:'Réinitialiser les filtres',noMatches:'Aucun joueur correspondant',range:'L’âge minimum ne peut pas dépasser l’âge maximum'}
+  en:{name:"Name",searchName:"Search by name…",min:"Min",max:"Max",attrRange:"Enter at least a minimum or a maximum for this attribute",badName:"Enter a valid player name",attrReverse:"Minimum attribute value cannot exceed maximum",sections:["Nationality","Positions","Age","Height","Preferred foot","Club","Contract","Attributes"],club:"Club",clubCountry:"Club country",contractStatus:"Status",underContract:"Under contract",freeAgent:"Free agent",expiresRange:"Expires (season)",salaryRange:"Salary / season",multi:"Select multiple",picked:"selected",scopeN:"Include secondary nationality",scopeP:"Include secondary positions",search:"Search…",heightRange:"Height range",heights:["Min height (cm)","Max height (cm)"],stepMinus:"Decrease",stepPlus:"Increase",button:'Filters',active:'active',description:'Select filters and press Apply to update the list.',close:'Close filters',apply:'Apply filters',ageRange:'Age range',title:'Player filters',names:['Nationality','Position','Min age','Max age','Preferred foot'],all:'All',reset:'Reset filters',noMatches:'No matching players',range:'Minimum age cannot exceed maximum age'},
+  it:{name:"Nome",searchName:"Cerca per nome…",min:"Min",max:"Max",attrRange:"Inserisci almeno un minimo o un massimo per questo attributo",badName:"Inserisci un nome valido",attrReverse:"Il minimo dell'attributo non può superare il massimo",sections:["Nazionalità","Posizioni","Età","Altezza","Piede preferito","Club","Contratto","Attributi"],club:"Club",clubCountry:"Paese del club",contractStatus:"Stato",underContract:"Sotto contratto",freeAgent:"Svincolato",expiresRange:"Scadenza (stagione)",salaryRange:"Stipendio / stag.",multi:"Selezione multipla",picked:"selezionati",scopeN:"Includi nazionalità secondaria",scopeP:"Includi posizioni secondarie",search:"Cerca…",heightRange:"Intervallo di altezza",heights:["Altezza min. (cm)","Altezza max. (cm)"],stepMinus:"Diminuisci",stepPlus:"Aumenta",button:'Filtri',active:'attivi',description:'Seleziona i filtri e premi Applica per aggiornare l\'elenco.',close:'Chiudi filtri',apply:'Applica filtri',ageRange:'Intervallo di età',title:'Filtri giocatori',names:['Nazionalità','Posizione','Età min.','Età max.','Piede preferito'],all:'Tutti',reset:'Reimposta filtri',noMatches:'Nessun giocatore corrispondente',range:"L'età minima non può superare quella massima"},
+  de:{name:"Name",searchName:"Nach Namen suchen…",min:"Min",max:"Max",attrRange:"Mindestens einen Mindest- oder Höchstwert angeben",badName:"Gültigen Spielernamen eingeben",attrReverse:"Der Mindestwert darf nicht höher als der Höchstwert sein",sections:["Nationalität","Positionen","Alter","Größe","Starker Fuß","Verein","Vertrag","Attribute"],club:"Verein",clubCountry:"Vereinsland",contractStatus:"Status",underContract:"Unter Vertrag",freeAgent:"Vereinslos",expiresRange:"Vertragsende (Saison)",salaryRange:"Gehalt / Saison",multi:"Mehrfachauswahl",picked:"ausgewählt",scopeN:"Auch zweite Nationalität",scopeP:"Auch Nebenpositionen",search:"Suchen…",heightRange:"Größenbereich",heights:["Mindestgröße (cm)","Höchstgröße (cm)"],stepMinus:"Verringern",stepPlus:"Erhöhen",button:'Filter',active:'aktiv',description:'Wähle Filter aus und klicke auf Anwenden, um die Liste zu aktualisieren.',close:'Filter schließen',apply:'Filter anwenden',ageRange:'Altersspanne',title:'Spielerfilter',names:['Nationalität','Position','Mindestalter','Höchstalter','Starker Fuß'],all:'Alle',reset:'Filter zurücksetzen',noMatches:'Keine passenden Spieler',range:'Das Mindestalter darf nicht über dem Höchstalter liegen'},
+  es:{name:"Nombre",searchName:"Buscar por nombre…",min:"Mín",max:"Máx",attrRange:"Introduce un mínimo o un máximo para este atributo",badName:"Introduce un nombre válido",attrReverse:"El mínimo del atributo no puede superar el máximo",sections:["Nacionalidad","Posiciones","Edad","Altura","Pie preferido","Club","Contrato","Atributos"],club:"Club",clubCountry:"País del club",contractStatus:"Estado",underContract:"Con contrato",freeAgent:"Agente libre",expiresRange:"Vence (temporada)",salaryRange:"Salario / temp.",multi:"Selección múltiple",picked:"seleccionados",scopeN:"Incluir nacionalidad secundaria",scopeP:"Incluir posiciones secundarias",search:"Buscar…",heightRange:"Rango de altura",heights:["Altura mín. (cm)","Altura máx. (cm)"],stepMinus:"Reducir",stepPlus:"Aumentar",button:'Filtros',active:'activos',description:'Selecciona los filtros y pulsa Aplicar para actualizar la lista.',close:'Cerrar filtros',apply:'Aplicar filtros',ageRange:'Rango de edad',title:'Filtros de jugadores',names:['Nacionalidad','Posición','Edad mín.','Edad máx.','Pie preferido'],all:'Todos',reset:'Restablecer filtros',noMatches:'No hay jugadores que coincidan',range:'La edad mínima no puede superar la máxima'},
+  fr:{name:"Nom",searchName:"Rechercher par nom…",min:"Min",max:"Max",attrRange:"Saisissez au moins une valeur minimale ou maximale",badName:"Saisissez un nom valide",attrReverse:"Le minimum ne peut pas dépasser le maximum",sections:["Nationalité","Postes","Âge","Taille","Pied préféré","Club","Contrat","Attributs"],club:"Club",clubCountry:"Pays du club",contractStatus:"Statut",underContract:"Sous contrat",freeAgent:"Sans club",expiresRange:"Expiration (saison)",salaryRange:"Salaire / saison",multi:"Sélection multiple",picked:"sélectionnés",scopeN:"Inclure la nationalité secondaire",scopeP:"Inclure les postes secondaires",search:"Rechercher…",heightRange:"Plage de taille",heights:["Taille min. (cm)","Taille max. (cm)"],stepMinus:"Diminuer",stepPlus:"Augmenter",button:'Filtres',active:'actifs',description:'Sélectionnez les filtres et appuyez sur Appliquer pour actualiser la liste.',close:'Fermer les filtres',apply:'Appliquer les filtres',ageRange:'Tranche d’âge',title:'Filtres des joueurs',names:['Nationalité','Poste','Âge min.','Âge max.','Pied préféré'],all:'Tous',reset:'Réinitialiser les filtres',noMatches:'Aucun joueur correspondant',range:'L’âge minimum ne peut pas dépasser l’âge maximum'}
  };
  const homeNames={en:['England','Scotland','Wales'],it:['Inghilterra','Scozia','Galles'],de:['England','Schottland','Wales'],es:['Inglaterra','Escocia','Gales'],fr:['Angleterre','Écosse','Pays de Galles']};
  const filterLocale=()=>filterLabels[language()]||filterLabels.en;
@@ -99,23 +113,25 @@
   const order=sort&&['asc','desc'].includes(p.get('order'))?p.get('order'):sort?preferredOrder(sort):'';
   const nationality=selectedCodes(p.get('nationality'),new Set(Object.keys(flags)));
   const position=selectedCodes(p.get('position'),positions);
+  const clubCountry=selectedCodes(p.get('clubCountry'),clubCountryCodes);
+  const club=filterClubsByCountries(selectedCodes(p.get('club'),clubCodes),clubCountry);
   const name=p.get('name')||'';
   const attributes=p.get('attributes')||'';
-  // Monetary filters always contain public CC values. Reject obsolete or
-  // ambiguous denomination markers instead of converting their amounts.
-  const versions=p.getAll('denomination');
-  const valueBound=key=>versions.length===0||(versions.length===1&&versions[0]==='cc2')?ccValue(p.get(key)):'';
   const filters={
    name:validName(name)?name:'',
    attributes:parseAttributeString(attributes).map(item=>item.key+'_'+item.min+'_'+item.max).join(','),
    nationality,nationalityScope:nationality&&p.get('nationalityScope')==='any'?'any':'',
    position,positionScope:position&&p.get('positionScope')==='any'?'any':'',
+   club,clubCountry,
+   contractStatus:['under_contract','free_agent'].includes(p.get('contractStatus'))?p.get('contractStatus'):'',
+   expiresMin:integerValue(p.get('expiresMin'),1,999),expiresMax:integerValue(p.get('expiresMax'),1,999),
+   salaryMin:ccValue(p.get('salaryMin')),salaryMax:ccValue(p.get('salaryMax')),
    ageMin:integerValue(p.get('ageMin'),0,120),ageMax:integerValue(p.get('ageMax'),0,120),
    heightMin:integerValue(p.get('heightMin'),100,250),heightMax:integerValue(p.get('heightMax'),100,250),
-   valueMin:valueBound('valueMin'),valueMax:valueBound('valueMax'),
+   valueMin:ccValue(p.get('valueMin')),valueMax:ccValue(p.get('valueMax')),
    foot:['left','right','both'].includes(p.get('foot'))?p.get('foot'):''
   };
-  for(const [lo,hi] of [['ageMin','ageMax'],['heightMin','heightMax'],['valueMin','valueMax']]){
+  for(const [lo,hi] of [['ageMin','ageMax'],['heightMin','heightMax'],['valueMin','valueMax'],['expiresMin','expiresMax'],['salaryMin','salaryMax']]){
    if(filters[lo]&&filters[hi]&&Number(filters[lo])>Number(filters[hi])){filters[lo]='';filters[hi]='';}
   }
   return {
@@ -183,14 +199,45 @@
   let loadedThrough=state.page,appendPending=false,appendError='',batchAbort=null;
   // A generated small identity catalogue replaces the full 320-club profile
   // manifest (descriptions, histories and rivalries do not belong in Players).
-  let clubCrestsPromise=null;
-  function hydrateClubCrests(){
-   if(!['overview','contracts'].includes(table.dataset.playersTableMode))return;
+  let clubCrestsPromise=null,clubFilterPopulated=false;
+  function ensureClubCatalog(){
    if(!clubCrestsPromise)clubCrestsPromise=import('/assets/match-public-context.mjs')
     .then(module=>module.publicClubIdentityCatalog())
     .then(manifest=>Array.isArray(manifest.clubs)&&manifest.clubs.length===320&&manifest.clubCrests&&typeof manifest.clubCrests==='object'?manifest:null)
     .catch(()=>null);
-   void clubCrestsPromise.then(manifest=>{
+   return clubCrestsPromise;
+  }
+  function populateClubFilterOptions(){
+   if(clubFilterPopulated)return;
+   const wrapper=dropdowns.find(item=>item.dataset.playersFilterSelect==='club');
+   if(!wrapper)return;
+   void ensureClubCatalog().then(manifest=>{
+    if(!active()||!manifest||clubFilterPopulated)return;
+    const parts=dropdownCache.get(wrapper);
+    if(!parts)return;
+    clubFilterPopulated=true;
+    const sorted=[...manifest.clubs].sort((a,b)=>a.primaryName.localeCompare(b.primaryName,'en')||a.countryId.localeCompare(b.countryId)||a.clubId-b.clubId);
+    const fragment=document.createDocumentFragment(),created=[];
+    sorted.forEach((club,index)=>{
+     const code=club.countryId+'-'+club.clubId;
+     const option=document.createElement('div');
+     option.id='players-filter-club-option-'+(index+1);
+     option.className='language-option';
+     option.setAttribute('role','option');
+     option.dataset.playersFilterOption=code;
+     option.setAttribute('aria-selected','false');
+     const tick=document.createElement('span');tick.className='app-players-filter-option-tick';tick.setAttribute('aria-hidden','true');tick.textContent='✓';
+     const label=document.createElement('span');label.dataset.playersFilterOptionLabel='';label.textContent=club.primaryName;
+     option.append(tick,label);fragment.append(option);created.push(option);
+    });
+    parts.menu.append(fragment);
+    parts.options.splice(1,parts.options.length-1,...created);
+    syncDropdown(parts.field);
+   });
+  }
+  function hydrateClubCrests(){
+   if(!['overview','contracts'].includes(table.dataset.playersTableMode))return;
+   void ensureClubCatalog().then(manifest=>{
     if(!active()||!manifest||!['overview','contracts'].includes(table.dataset.playersTableMode))return;
     const catalog=manifest.clubCrests;
     const shortNames=new Map(manifest.clubs.filter(c=>c&&Number.isSafeInteger(c.clubId)&&
@@ -232,7 +279,7 @@
   function syncUrl(mode='pushState'){
    if(!active())return;
    const url=new URL(location.href);
-   for(const name of ['view','group','page','offset','sort','order','denomination',...filterKeys])url.searchParams.delete(name);
+   for(const name of ['view','group','page','offset','sort','order',...filterKeys])url.searchParams.delete(name);
    url.searchParams.set('view',state.view);
    if(state.view==='attributes')url.searchParams.set('group',state.group);
    if(state.sort){url.searchParams.set('sort',state.sort);url.searchParams.set('order',state.order);}
@@ -314,11 +361,13 @@
     height:Number(!!draft.heightMin)+Number(!!draft.heightMax),
     value:Number(!!draft.valueMin)+Number(!!draft.valueMax),
     foot:Number(!!draft.foot),
+    club:(draft.club?draft.club.split(',').length:0)+(draft.clubCountry?draft.clubCountry.split(',').length:0),
+    contract:Number(!!draft.contractStatus)+Number(!!draft.expiresMin)+Number(!!draft.expiresMax)+Number(!!draft.salaryMin)+Number(!!draft.salaryMax),
     attributes:drawerOpen()?[...attributeMap.values()].filter(item=>item.check.checked).length:specs.split(',').filter(Boolean).length
    };
    for(const section of filterSections){
     const key=section.dataset.playersFilterSection;
-    const index=['nationality','position','age','height','foot','attributes'].indexOf(key);
+    const index=['nationality','position','age','height','foot','club','contract','attributes'].indexOf(key);
     const label=section.querySelector('[data-players-section-label]');
     if(label)label.textContent=key==='value'?(globalThis.fcMarketValue?.label(language())||'Market value')+(globalThis.fcMarketValue?.PUBLIC_CURRENCY?' ('+globalThis.fcMarketValue.PUBLIC_CURRENCY.symbol+')':''):t.sections[index];
     const count=section.querySelector('[data-players-section-count]');
@@ -332,6 +381,13 @@
    filterClose?.setAttribute('aria-label',t.close);
    filterAgeRange?.setAttribute('aria-label',t.ageRange);
    root.querySelector('[data-players-height-range]')?.setAttribute('aria-label',t.heightRange);
+   const ccSymbol=globalThis.fcMarketValue?.PUBLIC_CURRENCY?.symbol||'$CC';
+   const expiresCaption=root.querySelector('[data-players-sublabel="expires"]');
+   if(expiresCaption)expiresCaption.textContent=t.expiresRange;
+   root.querySelector('[data-players-expires-range]')?.setAttribute('aria-label',t.expiresRange);
+   const salaryCaption=root.querySelector('[data-players-sublabel="salary"]');
+   if(salaryCaption)salaryCaption.textContent=t.salaryRange+' ('+ccSymbol+')';
+   root.querySelector('[data-players-salary-range]')?.setAttribute('aria-label',t.salaryRange+' ('+ccSymbol+')');
    if(filterApply)filterApply.textContent=t.apply;
    if(filterTriggerLabel)filterTriggerLabel.textContent=t.button;
    const selectedCount=totalFilterCount(state.filters);
@@ -339,8 +395,9 @@
    filterTrigger?.setAttribute('aria-label',t.button+(selectedCount?': '+selectedCount+' '+t.active:''));
    let countries;
    try{countries=new Intl.DisplayNames([language()||'en'],{type:'region'});}catch{countries=null;}
-   const labelKeys=['name','nationality','position','ageMin','ageMax','heightMin','heightMax','foot','valueMin','valueMax'];
-   const labels=[t.name,t.sections[0],t.sections[1],t.min,t.max,t.min,t.max,t.names[4],t.min,t.max];
+   const clubCountriesLocale=clubCountryNames[language()]||clubCountryNames.en;
+   const labelKeys=['name','nationality','position','club','clubCountry','contractStatus','expiresMin','expiresMax','salaryMin','salaryMax','ageMin','ageMax','heightMin','heightMax','foot','valueMin','valueMax'];
+   const labels=[t.name,t.sections[0],t.sections[1],t.club,t.clubCountry,t.contractStatus,t.min,t.max,t.min,t.max,t.min,t.max,t.min,t.max,t.names[4],t.min,t.max];
    for(const field of filterFields){
     const key=field.dataset.playersFilter,selected=state.filters?.[key]||'';
     if(field.type==='checkbox')field.checked=selected==='any';
@@ -350,6 +407,7 @@
     if(field.tagName==='SELECT'){
      field.options[0].textContent=t.all;
      if(key==='foot'){field.options[1].textContent=main.left;field.options[2].textContent=main.right;field.options[3].textContent=main.both;}
+     if(key==='contractStatus'){field.options[1].textContent=t.underContract;field.options[2].textContent=t.freeAgent;}
     }else if(field.type==='number')field.placeholder='';
     else if(key==='name')field.placeholder=t.searchName;
    }
@@ -361,12 +419,20 @@
      const label=option.querySelector('[data-players-filter-option-label]');
      if(label)label.textContent=c?selectedCountryName(c,countries):t.all;
     }
-    if(key==='position'){
+    if(key==='clubCountry')for(const option of options){
+     const c=option.dataset.playersFilterOption;
+     const label=option.querySelector('[data-players-filter-option-label]');
+     if(label)label.textContent=c?(clubCountriesLocale[c]||c):t.all;
+    }
+    if(key==='position'||key==='club'){
      const all=options.find(option=>option.dataset.playersFilterOption==='');
      if(all?.querySelector('[data-players-filter-option-label]'))all.querySelector('[data-players-filter-option-label]').textContent=t.all;
     }
     const search=menu.querySelector('[data-players-filter-search]');
-    if(search){search.placeholder=t.search;search.setAttribute('aria-label',t.search+' '+t.sections[key==='nationality'?0:1]);}
+    if(search){
+     const searchTarget=key==='nationality'?t.sections[0]:key==='position'?t.sections[1]:t.club;
+     search.placeholder=t.search;search.setAttribute('aria-label',t.search+' '+searchTarget);
+    }
     syncDropdown(field);
    }
    for(const scope of scopeLabels)scope.textContent=scope.dataset.playersScopeLabel==='nationality'?t.scopeN:t.scopeP;
@@ -749,11 +815,25 @@
    if(openDropdown===wrapper)openDropdown=null;
    if(restoreFocus)trigger.focus({preventScroll:true});
   }
+  function syncClubOptionsVisibility(wrapper,needle=''){
+   const {options}=dropdownParts(wrapper);
+   const countryValue=filterFields.find(item=>item.dataset.playersFilter==='clubCountry')?.value||'';
+   const allowed=new Set(countryValue.split(',').filter(Boolean));
+   options.forEach(option=>{
+    const code=option.dataset.playersFilterOption,label=option.querySelector('[data-players-filter-option-label]')?.textContent||'';
+    if(!code){option.hidden=false;return;}
+    const countryOk=!allowed.size||allowed.has(code.split('-')[0]);
+    const searchOk=!needle||(label+' '+code).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().includes(needle);
+    option.hidden=!(countryOk&&searchOk);
+   });
+  }
   function openDropdownMenu(wrapper){
    if(openDropdown&&openDropdown!==wrapper)closeDropdown(openDropdown);
    const {field,trigger,menu,options}=dropdownParts(wrapper);
    const search=menu.querySelector('[data-players-filter-search]');
-   if(search){search.value='';options.forEach(option=>option.hidden=false);}
+   if(search)search.value='';
+   if(wrapper.dataset.playersFilterSelect==='club')syncClubOptionsVisibility(wrapper,'');
+   else if(search)options.forEach(option=>option.hidden=false);
    openDropdown=wrapper;
    filterDialog.append(menu);
    menu.hidden=false;
@@ -773,6 +853,15 @@
     else if(codes.has(chosen))codes.delete(chosen);
     else codes.add(chosen);
     field.value=[...codes].sort().join(',');
+    if(field.dataset.playersFilter==='clubCountry'){
+     const clubWrapper=dropdowns.find(item=>item.dataset.playersFilterSelect==='club');
+     const clubField=clubWrapper?dropdownParts(clubWrapper)?.field:filterFields.find(item=>item.dataset.playersFilter==='club');
+     if(clubField){
+      const pruned=filterClubsByCountries(clubField.value,field.value);
+      if(pruned!==clubField.value){clubField.value=pruned;syncDropdown(clubField);}
+     }
+     if(clubWrapper)syncClubOptionsVisibility(clubWrapper,'');
+    }
     syncDropdown(field);
     syncSectionCounts();
     highlightDropdown(wrapper,Math.max(0,options.filter(o=>!o.hidden).indexOf(options[index])));
@@ -806,7 +895,8 @@
    if(search){
     search.addEventListener('input',()=>{
      const needle=search.value.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
-     options.forEach(option=>{
+     if(wrapper.dataset.playersFilterSelect==='club')syncClubOptionsVisibility(wrapper,needle);
+     else options.forEach(option=>{
       const code=option.dataset.playersFilterOption,label=option.querySelector('[data-players-filter-option-label]')?.textContent||'';
       option.hidden=!!needle&&!!code&&!((label+' '+code).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().includes(needle));
      });
@@ -874,7 +964,8 @@
    fields.name=validName(name)?name:'';
    for(const [minKey,maxKey,min,max] of [
     ['ageMin','ageMax',0,120],
-    ['heightMin','heightMax',100,250]
+    ['heightMin','heightMax',100,250],
+    ['expiresMin','expiresMax',1,999]
    ]){
     fields[minKey]=canonicalNumber(fields[minKey],min,max);
     fields[maxKey]=canonicalNumber(fields[maxKey],min,max);
@@ -883,8 +974,10 @@
      fields[minKey]='';fields[maxKey]='';
     }
    }
-   fields.valueMin=ccValue(String(fields.valueMin||'').trim());fields.valueMax=ccValue(String(fields.valueMax||'').trim());
-   if(fields.valueMin&&fields.valueMax&&Number(fields.valueMin)>Number(fields.valueMax)){fields.valueMin='';fields.valueMax='';}
+   for(const [minKey,maxKey] of [['valueMin','valueMax'],['salaryMin','salaryMax']]){
+    fields[minKey]=ccValue(String(fields[minKey]||'').trim());fields[maxKey]=ccValue(String(fields[maxKey]||'').trim());
+    if(fields[minKey]&&fields[maxKey]&&Number(fields[minKey])>Number(fields[maxKey])){fields[minKey]='';fields[maxKey]='';}
+   }
    const attrs=[];
    for(const [key,{check,range,min,max}] of attributeMap){
     if(!check.checked)continue;
@@ -899,6 +992,7 @@
     attrs.push(key+'_'+(lower||'x')+'_'+(upper||'x'));
    }
    fields.attributes=attrs.sort().join(',');
+   fields.club=filterClubsByCountries(fields.club,fields.clubCountry);
    for(const key of ['nationality','position'])if(!fields[key])fields[key+'Scope']='';
    const nextFilters=Object.fromEntries(filterKeys.map(key=>[key,fields[key]||'']));
    if(filterSignature(nextFilters)===filterSignature(state.filters)){
@@ -953,6 +1047,7 @@
   }
   filterTrigger?.addEventListener('click',()=>{
    if(!filterDialog||drawerOpen())return;
+   populateClubFilterOptions();
    syncFilterControls(); // Discard any previously unsubmitted edits.
    syncDrawerTop();
    restoreTriggerFocus=true;

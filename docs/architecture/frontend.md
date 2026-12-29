@@ -50,6 +50,6 @@ Reference and candidate pages are compared on the same commit. Reference images 
 
 ## Player filters
 
-`GET /api/players` accepts: name (up to 80 characters), nationality, position, age (0–120), height (100–250 cm), foot and `attributes` such as `passing_70_x,vision_x_90` (1–99). `nationalityScope=any` and `positionScope=any` also search secondary nationalities and positions. Invalid values return 422.
+`GET /api/players` accepts: `name` (up to 80 characters), `nationality`, `position`, `club` (canonical club keys such as `IT-1`), `clubCountry` (`BR`, `DE`, `ENG`, `ES`, `FR`, `IT`, `NL`, `PT`), `contractStatus` (`under_contract` or `free_agent`), `expiresMin`/`expiresMax` (contract expiry season, 1–999), `salaryMin`/`salaryMax` (seasonal salary in public `$CC`), `ageMin`/`ageMax` (0–120), `heightMin`/`heightMax` (100–250 cm), `valueMin`/`valueMax` (market value in public `$CC`), `foot` (`left`, `right`, `both`), and `attributes` such as `passing_70_x,vision_x_90` (1–99). `nationalityScope=any` and `positionScope=any` also search secondary nationalities and positions. Invalid values return 422.
 
 Clicking a column sorts descending, then ascending, then resets. The list loads more rows with `offset`.

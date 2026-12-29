@@ -16,17 +16,18 @@ description: Work on footballer identity, names, nationalities, birthplaces, phy
 - Modifying portrait pixel segmentation, WebP generation, or Kit Editor rendering → use `fc-portraits-kits`.
 
 ## Authoritative sources
-- Current behavior guide: `docs/players-and-contracts.md`
-- Living approved decision log: GitHub issue `#390` (`PLAYERS-01`)
-- Delivery issues: `#791` (world bootstrap), `#779` (seasonal progression & retirement), `#992` (training activation), `#967` (sporting XP)
+- Approved player rules and behavior guide: `docs/players-and-contracts.md` (consolidates historical `#390`)
+- Delivery issues: `#1251` (generation & XP review), `#791` (world bootstrap), `#779` (seasonal progression & retirement), `#992` (training activation), `#967` (sporting XP)
 - Public projection allowlist: `backend/src/footballer-public-projection.ts`
 - Generation & audit scripts: `tools/players-name-pools.mjs`, `tools/players-birthplace-selection.mjs`, `tools/players-generation-audit.mjs`, `tools/players-generation-tail-audit.mjs`, `tools/players-qa-seeds.mjs`
 
 ## Procedure
-1. **Verify approved rules in `#390` and `docs/players-and-contracts.md`:**
+1. **Verify approved rules in `docs/players-and-contracts.md`:**
    - Initial generated sporting attributes are capped at `1–95`; career progression and aptitude remain `1–99`.
+   - Outfield suitability conditioning scales positive lift by role relevance (`100%` essential, `100%` support, `75%` additional, `40%` non-influential) and excludes non-influential attributes from marked dispersion compression.
+   - XP age multipliers use 4 sets driven by a private per-player growth-slowdown age (`26–29`, bell weights `20/30/30/20%`, 6-year decay).
    - Youth Academy seasonal supply follows `E3-A` (5 candidates per active club per season, 5 distinct primary roles; 0 for the 64 inactive clubs).
-   - Never expose private fields (development aptitude, generation seed, retirement age) in public projections.
+   - Never expose private fields (development aptitude, generation seed, retirement age, growth-slowdown age) in public projections.
 2. **Keep generation, training, and progression distinct:** do not conflate initial generation rules with seasonal training/XP progression or economic contract rules.
 3. **Preserve persistent identities:** never alter existing player IDs, portrait links, or club contract references during audits or code updates.
 4. **Validate with deterministic seeds, monotonicity, and audits:** run `node tools/backend-check.mjs --suite invariants` (seeded property-based checks for progression monotonicity `after >= before` in `1..99`, initial generation cap `1..95`, valid positions, and private-field exclusion; replay any failure with `--repro backend/tests/backend-invariants-property.test.ts --seed <seed>`) alongside the existing generation audit scripts. Avoid reading multi-MB dataset files (`data/players/birthplaces/evidence/`, `assets/admin-birthplace-catalog.js`) into context during discovery — inspect them via targeted grep or audit scripts instead.
@@ -40,7 +41,7 @@ node tools/players-generation-tail-audit.mjs
 ```
 
 ## Done criteria
-- Attribute distributions, caps, positional compatibility, and seed reproducibility match `#390`.
+- Attribute distributions, caps, positional compatibility, XP age sets, and seed reproducibility match `docs/players-and-contracts.md`.
 - Public projection allowlist and portrait/club references remain intact.
 - Backend typecheck and contract tests pass without touching live or remote player records.
 
