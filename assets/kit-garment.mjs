@@ -498,31 +498,34 @@ export const patterns = Object.freeze({
     const base = patterns.vertical(s, kit, soft), unit = s.half * 2.24 / kit.stripes;
     return (u, v, part, i) => {
       const x = ((u / unit % 2 + 3) % 2) - 1, edge = Math.abs(x), core = base(u, v, part, i);
-      const border = soft((0.045 - Math.abs(edge - 0.72)) * unit);
-      const fine = soft((0.025 - Math.abs(edge - 0.88)) * unit);
-      return core * (1 - border) + (1 - core) * fine;
+      const fine = Math.max(...[0.57, 0.69, 0.81, 0.93].map(at => soft((0.022 - Math.abs(edge - at)) * unit)));
+      return core * (1 - fine) + (1 - core) * fine;
     };
   },
+  // Two diagonal transitions invert the stripes and then restore their original colours.
   etched: (s, kit, soft) => {
     const base = patterns.vertical(s, kit, soft);
     return (u, v, part, i) => {
       const colour = base(u, v, part, i);
       if (part) return colour;
-      const diagonal = v / s.length + 0.65 + 0.28 * u / s.half;
-      const inBand = Math.abs(diagonal) < 0.085 || Math.abs(diagonal - 0.40) < 0.085;
-      const line = (((v + u * 0.55) / (s.unit * 3)) % 1 + 1) % 1;
-      return inBand && line < 0.24 ? 1 - colour : colour;
+      const diagonal = v / s.length + 0.68 + 0.28 * u / s.half;
+      const amount = smooth(-0.09, 0.09, diagonal) * (1 - smooth(0.31, 0.49, diagonal));
+      const line = ((diagonal * s.length / (s.unit * 3) % 1) + 1) % 1;
+      const flip = amount <= 0 ? 0 : amount >= 1 ? 1 : smooth(-0.06, 0.06, amount - line);
+      return colour + (1 - 2 * colour) * flip;
     };
   },
+  // Irregular edges and dry vertical fibres make each stripe look brushed onto the cloth.
   brush: (s, kit, soft) => {
     const base = patterns.vertical(s, kit, soft), unit = s.half * 2.24 / kit.stripes;
     return (u, v, part, i) => {
       if (part) return 0;
-      const column = Math.floor(u / (2 * unit)), phase = column * 2.71;
-      const slow = Math.sin(v / (unit * 0.53) + phase) * 0.045;
-      const rough = Math.sin(v / (s.unit * 2.7) + phase * 1.7) * Math.sin(v / (unit * 0.37) - phase) * 0.025;
-      const wobble = unit * (slow + rough);
-      return base(u + wobble, v, part, i);
+      const column = Math.floor(u / (2 * unit)), phase = column * 4.37;
+      const edge = unit * (0.08 * Math.sin(v / (unit * 0.47) + phase) + 0.035 * Math.sin(v / (s.unit * 2.3) + phase * 1.7) * Math.sin(v / (unit * 0.27) - phase));
+      const stroke = base(u + edge, v, part, i);
+      const fibre = 0.5 + 0.5 * Math.sin(u / (s.unit * 0.72) + phase + 1.1 * Math.sin(v / (unit * 0.8)));
+      const dry = smooth(0.87, 0.99, fibre) * (0.25 + 0.55 * smooth(0.2, 0.9, Math.sin(v / (unit * 0.61) + phase) * 0.5 + 0.5));
+      return stroke * (1 - dry);
     };
   },
   // The sleeves carry on the bands of the chest, down to the cuff.
@@ -537,9 +540,13 @@ export const patterns = Object.freeze({
     const unit = s.half * 2.24 / stripes;
     return (u, v, part) => {
       if (part) return 0;
-      const x = ((u / unit + 0.5) % 1 + 1) % 1 - 0.5, y = ((v / unit + 0.5) % 1 + 1) % 1 - 0.5;
-      if (v < -s.length * 0.5) return 0;
-      const radius = 0.42 * clamp(1 + v / (s.length * 0.5));
+      const x = ((u / unit + 0.5) % 1 + 1) % 1 - 0.5;
+      // Anchor the final complete row just above the shirt hem.
+      const last = -s.length * 0.07 - unit * 0.42 - s.unit;
+      const center = last + Math.round((v - last) / unit) * unit, y = (v - center) / unit;
+      if (center < -s.length * 0.5) return 0;
+      const radius = 0.42 * clamp(1 + center / (s.length * 0.5));
+      if (center + radius * unit > -s.length * 0.07) return 0;
       return soft((radius - Math.hypot(x, y)) * unit);
     };
   },
@@ -560,22 +567,23 @@ export const patterns = Object.freeze({
         const region = component === 1 ? -u : u, step = Math.max(s.unit * 3, s.half * width / 100 * 0.22), stripe = (((u / step) % 1) + 1) % 1;
         return soft(region) * soft((0.82 - stripe) * s.unit);
       }
-      const t = clamp((s.FY[i] + s.length) / s.length);
-      const center = s.half * (0.72 - 1.65 * t + 0.22 * Math.sin(Math.PI * t));
-      const reach = s.half * width / 100 * (1.1 - 0.7 * t), x = s.FX[i] - center;
+      const t = clamp((s.FY[i] + s.length) / (s.length * 0.84));
+      if (s.FY[i] > -s.length * 0.16) return 0;
+      const center = s.half * (0.85 - 1.8 * t + 0.12 * Math.sin(Math.PI * t));
+      const reach = s.half * width / 100 * (1.0 - 0.35 * t), x = s.FX[i] - center;
       const lo = component === 1 ? -reach : 0, hi = component === 1 ? 0 : reach;
       const step = Math.max(s.unit * 3, reach / 4), stripe = (((x / step) % 1) + 1) % 1;
       return soft(Math.min(x - lo, hi - x)) * soft((0.82 - stripe) * s.unit);
     };
   },
   cross2: (s, { width, component = 1 }, soft) => {
-    const reach = s.half * width / 100 * 0.62, half = component === 1 ? -1 : 1;
+    const reach = s.half * width / 100 * 0.62;
     return (u, v, part) => {
       if (part) return 0;
-      const y = v + s.length * 0.58;
-      const vertical = Math.min(reach - Math.abs(u), half * u);
-      const horizontal = Math.min(reach - Math.abs(y), half * y, Math.abs(u) - reach);
-      return soft(Math.max(vertical, horizontal));
+      const y = v + s.length * 0.56;
+      const shape = soft(Math.max(reach - Math.abs(u), reach - Math.abs(y)));
+      const a = soft(u) - 0.5, b = soft(y) - 0.5, opposite = 0.5 - 2 * a * b;
+      return shape * (component === 1 ? opposite : 1 - opposite);
     };
   },
   central: (s, { width }, soft) => (u, v, part) => part ? 0 : soft(s.half * 1.12 * width / 100 - Math.abs(u)),
@@ -608,7 +616,7 @@ export const patterns = Object.freeze({
       return 0.5 - 2 * clamp(p * k, -0.5, 0.5) * clamp(q * k, -0.5, 0.5);
     };
   },
-  cross: (s, { width }, soft) => { const reach = s.half * width / 100 * 0.62; return (u, v, part) => part ? 0 : soft(Math.max(reach - Math.abs(u), reach - Math.abs(v + s.length * 0.58))); },
+  cross: (s, { width }, soft) => { const reach = s.half * width / 100 * 0.62; return (u, v, part) => part ? 0 : soft(Math.max(reach - Math.abs(u), reach - Math.abs(v + s.length * 0.56))); },
   yoke: (s, { width }, soft) => { const line = -s.length * (0.93 - width * 0.004); return (u, v, part) => part ? 1 : soft(line - v); },
   sides: (s, { width }, soft) => {
     const cut = s.half * (1.007 - width / 100 * 0.533);

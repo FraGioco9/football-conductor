@@ -588,7 +588,9 @@ test('new patterns have distinct geometry', () => {
   const stepped = patterns.stepped(s, { stripes: 7 }, soft);
   assert.ok(stepped(0, -s.length * 0.9, 0) > stepped(0, -s.length * 0.1, 0));
   const dots = patterns.halftone(s, { stripes: 7 }, soft);
-  assert.ok(dots(0, 0, 0) > dots(s.half * 2.24 / 14, 0, 0));
+  const dotY = -s.length * 0.07 - (s.half * 2.24 / 7) * 0.42 - s.unit;
+  assert.ok(dots(0, dotY, 0) > dots(s.half * 2.24 / 14, dotY, 0));
+  assert.equal(dots(0, 0, 0), 0, 'the lower hem remains clear');
   assert.equal(dots(0, -s.length * 0.75, 0), 0);
 });
 
@@ -617,8 +619,9 @@ test('split stripes and cross expose separate adjacent colour regions', () => {
     }
   }
   const first = patterns.cross2(s, { width: 35, component: 1 }, soft), second = patterns.cross2(s, { width: 35, component: 2 }, soft);
-  assert.ok(first(-10, -116, 0) > second(-10, -116, 0));
-  assert.ok(second(10, -116, 0) > first(10, -116, 0));
+  const middle = -s.length * 0.56;
+  for (const [x, dy] of [[10,-30],[-10,30],[40,-10],[-40,10]]) assert.ok(first(x, middle + dy, 0) > second(x, middle + dy, 0), `first colour ${x}/${dy}`);
+  for (const [x, dy] of [[-10,-30],[10,30],[-40,-10],[40,10]]) assert.ok(second(x, middle + dy, 0) > first(x, middle + dy, 0), `second colour ${x}/${dy}`);
 });
 
 test('stepped gradient uses equal-height steps and halftone stays in the lower half', () => {
@@ -630,5 +633,17 @@ test('stepped gradient uses equal-height steps and halftone stays in the lower h
     if (n < 6) assert.ok(steps(0, high, 0) > steps(0, low + 0.2 * s.length / 7, 0));
   }
   for (const v of [-200, -160, -120]) for (const u of [-20, 0, 20]) assert.equal(dots(u, v, 0), 0);
-  assert.ok(dots(0, 0, 0) > 0);
+  assert.ok(dots(0, -s.length * 0.07 - (s.half * 2.24 / 7) * 0.42 - s.unit, 0) > 0);
+  assert.equal(dots(0, 0, 0), 0, 'no dots at the hem');
+});
+
+test('etched stripes invert through a diagonal transition then return', () => {
+  const s = { half: 100, length: 200, unit: 1, sleeves: [], pit: 100, hemY: 400, U: [], V: [], part: [], round: [] };
+  const soft = d => Math.max(0, Math.min(1, d / 1.5 + 0.5)), kit = { stripes: 5, width: 50 };
+  const base = patterns.vertical(s, kit, soft), etched = patterns.etched(s, kit, soft), x = s.half * 2.24 / 5;
+  const at = d => (d - 0.68 - 0.28 * x / s.half) * s.length;
+  const first = base(x, at(-0.15), 0);
+  assert.ok(Math.abs(etched(x, at(-0.15), 0) - first) < 0.05);
+  assert.ok(Math.abs(etched(x, at(0.20), 0) - (1 - first)) < 0.05);
+  assert.ok(Math.abs(etched(x, at(0.65), 0) - first) < 0.05);
 });

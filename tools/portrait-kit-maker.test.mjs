@@ -25,7 +25,7 @@ test('kits are independent and can be reset', () => {
   state.createThird(); state.change('third', 'pattern', 'sash');
   assert.equal(state.kit('third').width, 35); assert.equal(state.kit('home').pattern, 'solid');
   // Every pattern starts from its own suggested number and width, and the result can always be saved.
-  for (const [pattern, count, width] of [['checks', 7, 50], ['graded', 9, 50], ['twin', 5, 45], ['vertical', 5, 50]]) {
+  for (const [pattern, count, width] of [['outlined', 9, 50], ['checks', 7, 50], ['graded', 9, 50], ['twin', 5, 45], ['vertical', 5, 50]]) {
     state.change('third', 'pattern', pattern); assert.deepEqual([state.kit('third').stripes, state.kit('third').width], [count, width], pattern);
   }
   for (const pattern of PATTERNS) { state.change('third', 'pattern', pattern); assert.ok(validateKits(club, state.kits()), pattern); assert.ok(labelRows[countLabel(pattern)], pattern); }
