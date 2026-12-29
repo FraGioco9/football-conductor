@@ -158,6 +158,69 @@ function fill(select, values, selected, display) {
   select.replaceChildren(...values.map(v => element('option', { value: v ?? '' }, display(v)))); select.value = selected ?? ''; select.disabled = !values.length;
 }
 let fieldDropdowns = [];
+// Reuse the site's shared tooltip styling (.app-players-nationality-tooltip) instead of native title popups.
+let tooltipTarget = null, tooltipNode = null, tooltipHideTimer = null;
+function hideTooltip() {
+  if (tooltipTarget) tooltipTarget.removeAttribute('aria-describedby');
+  tooltipTarget = null;
+  if (!tooltipNode || tooltipNode.hidden) return;
+  window.clearTimeout(tooltipHideTimer);
+  tooltipNode.classList.add('is-closing');
+  tooltipHideTimer = window.setTimeout(() => {
+    if (!tooltipTarget && tooltipNode) { tooltipNode.hidden = true; tooltipNode.classList.remove('is-closing'); }
+    tooltipHideTimer = null;
+  }, 130);
+}
+function positionTooltip() {
+  if (!tooltipTarget || !tooltipNode || tooltipNode.hidden) return;
+  const rect = tooltipTarget.getBoundingClientRect(), w = tooltipNode.offsetWidth || 110, h = tooltipNode.offsetHeight || 38;
+  tooltipNode.style.left = Math.round(Math.min(window.innerWidth - w - 8, Math.max(8, rect.left + rect.width / 2 - w / 2))) + 'px';
+  const above = rect.top - h - 8, below = rect.bottom + 8;
+  const placeAbove = above >= 8, placeBelow = !placeAbove && below + h <= window.innerHeight - 8;
+  tooltipNode.dataset.placement = placeAbove ? 'above' : placeBelow ? 'below' : (rect.top > window.innerHeight - rect.bottom ? 'above' : 'below');
+  tooltipNode.style.top = Math.round(placeAbove ? above : placeBelow ? below : Math.max(8, Math.min(below, window.innerHeight - h - 8))) + 'px';
+}
+function showTooltip(node) {
+  const text = node?.dataset?.kitTooltip;
+  if (!text) return hideTooltip();
+  if (tooltipTarget && tooltipTarget !== node) tooltipTarget.removeAttribute('aria-describedby');
+  tooltipTarget = node;
+  if (!tooltipNode) {
+    tooltipNode = element('div', { id: 'kit-editor-tooltip', class: 'app-players-nationality-tooltip', role: 'tooltip' });
+    tooltipNode.hidden = true; document.body.append(tooltipNode);
+  }
+  window.clearTimeout(tooltipHideTimer); tooltipHideTimer = null;
+  tooltipNode.classList.remove('is-closing');
+  tooltipNode.textContent = text; tooltipNode.hidden = false;
+  node.setAttribute('aria-describedby', tooltipNode.id);
+  positionTooltip();
+}
+function tooltipHit(event) {
+  const direct = event.target?.closest?.('[data-kit-tooltip]');
+  if (direct) return direct;
+  // Disabled colour swatches do not fire pointer events directly; resolve them from their palette container.
+  const paletteBox = event.target?.closest?.('.kit-palette');
+  if (!paletteBox) return null;
+  const { clientX: x, clientY: y } = event;
+  for (const child of paletteBox.children) {
+    if (!child.dataset?.kitTooltip) continue;
+    const rect = child.getBoundingClientRect();
+    if (x >= rect.left && x <= rect.right && y >= rect.top && y <= rect.bottom) return child;
+  }
+  return null;
+}
+root.addEventListener('pointermove', event => {
+  if (event.pointerType === 'touch') return;
+  const hit = tooltipHit(event);
+  if (hit) { if (hit !== tooltipTarget || tooltipNode?.hidden) showTooltip(hit); }
+  else if (tooltipTarget) hideTooltip();
+});
+root.addEventListener('pointerleave', () => hideTooltip());
+root.addEventListener('focusin', event => { const node = event.target?.closest?.('[data-kit-tooltip]'); if (node) showTooltip(node); });
+root.addEventListener('focusout', event => { if (event.target === tooltipTarget) hideTooltip(); });
+document.addEventListener('keydown', event => { if (event.key === 'Escape') hideTooltip(); });
+document.addEventListener('scroll', hideTooltip, true);
+window.addEventListener('resize', hideTooltip);
 function colorLabel(value) {
   const roles = [];
   if (value === club.primaryColor.toUpperCase()) roles.push(t('clubPrimary'));
@@ -169,7 +232,8 @@ function colorLabel(value) {
 function paletteControl(key, id, labelId, value, change) {
   const root = element('div', { id, class: 'kit-palette', role: 'group', 'aria-labelledby': labelId }), values = palette(club, slot, key);
   const buttons = values.map(v => {
-    const btn = element('button', { type: 'button', class: 'kit-color-choice', 'aria-label': colorLabel(v), title: colorLabel(v), 'aria-pressed': String(v === value) });
+    const label = colorLabel(v);
+    const btn = element('button', { type: 'button', class: 'kit-color-choice', 'aria-label': label, 'data-kit-tooltip': label, 'aria-pressed': String(v === value) });
     const sample = element('span', { class: 'kit-color-sample', 'aria-hidden': 'true' }); sample.style.backgroundColor = v;
     btn.append(sample, element('span', { class: 'kit-color-tick', 'aria-hidden': 'true' }, '✓'));
     btn.addEventListener('click', () => { buttons.forEach((b, i) => b.setAttribute('aria-pressed', String(values[i] === v))); change(v); });
@@ -179,7 +243,8 @@ function paletteControl(key, id, labelId, value, change) {
   if (isPlain(slot) && key === 'primary') {
     root.check = () => buttons.forEach((btn, i) => {
       const like = state.keeperClashes(values[i]).map(t), label = colorLabel(values[i]) + (like.length ? ' — ' + t('similar') + ' ' + like.join(', ') : '');
-      btn.disabled = like.length > 0; btn.title = label; btn.setAttribute('aria-label', label);
+      btn.disabled = like.length > 0; btn.dataset.kitTooltip = label; btn.setAttribute('aria-label', label);
+      if (tooltipTarget === btn && tooltipNode && !tooltipNode.hidden) { tooltipNode.textContent = label; positionTooltip(); }
     });
     root.check();
   }
@@ -200,6 +265,7 @@ function sliderControl(id, labelledBy, [min, max, step], value, change) {
   root.show(value); root.append(slider, box); return root;
 }
 function buildFields() {
+  hideTooltip();
   for (const sync of fieldDropdowns) sync.dispose();
   fieldDropdowns = [];
   const box = $('sections'), kit = state.kit(slot); box.replaceChildren();

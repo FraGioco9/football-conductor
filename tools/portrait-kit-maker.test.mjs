@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { manufacturerLogo } from '../assets/kit-images.mjs';
 import { patterns } from '../assets/kit-garment.mjs';
 import { SPONSOR_CATALOG, sponsorById, sponsorLogo } from '../assets/sponsor-catalog.mjs';
-import { MANUFACTURERS, PATTERNS, SHORTS_PATTERNS, SIDE_STYLES, SLEEVES, SLOTS, countLabel, createState, defaultKits, reviewKits, defaultManufacturer, keeperColors, labelRows, languages, neutrals, palette, patchChoices, storedKits, toRender, translate, validateKits } from '../kit-editor/kit-model.mjs';
+import { MANUFACTURERS, PATTERNS, SHORTS_PATTERNS, SIDE_STYLES, SLEEVES, SLOTS, countLabel, createState, defaultKits, hasReviewKits, reviewKits, defaultManufacturer, keeperColors, labelRows, languages, neutrals, palette, patchChoices, storedKits, toRender, translate, validateKits } from '../kit-editor/kit-model.mjs';
 import { kitArtwork } from '../kit-editor/shell.mjs';
 
 test('kits saved before sponsor backgrounds remain readable without changing their appearance', () => {
@@ -515,13 +515,17 @@ test('stepped gradients start with eleven steps on both shirt and shorts', () =>
 
 test('review proposals can be loaded as unsaved edits and undone', () => {
   const clubs = JSON.parse(readFileSync(new URL('../data/clubs.json', import.meta.url), 'utf8'));
-  for (const club of clubs.slice(0, 10)) {
+  const reviewed = clubs.filter(hasReviewKits);
+  assert.equal(reviewed.length, 32);
+  for (const club of reviewed) {
     const proposal = reviewKits(club);
     assert.ok(validateKits(club, proposal), club.primaryName);
     const state = createState(club, defaultKits(club));
     const before = state.kits();
     state.loadProposal();
     assert.deepEqual(state.kits(), proposal);
+    assert.deepEqual(state.similar('home'), [], club.primaryName);
+    assert.deepEqual(state.similar('away'), [], club.primaryName);
     assert.equal(state.dirty(), true);
     state.undo();
     assert.deepEqual(state.kits(), before);

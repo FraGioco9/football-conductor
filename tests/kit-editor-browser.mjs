@@ -224,7 +224,7 @@ async function checkPages(browser,origin){
   });
   const chooseInk=async colour=>{
    const ticket=await kit('portrait').getAttribute('data-ticket');
-   await page.locator('#kit-field-sponsorColor button[title$="'+colour+'"]').click();
+   await page.locator('#kit-field-sponsorColor button[data-kit-tooltip$="'+colour+'"]').click();
    await page.waitForFunction(previous=>document.querySelector('[data-kit="portrait"]').dataset.ticket!==previous,ticket,{timeout:60000});
   };
   await chooseInk('#FFFFFF');const whiteNumber=await shortsPixels();
@@ -456,16 +456,20 @@ async function checkPages(browser,origin){
   // The goalkeeper has a plain shirt and none of the club's colours to choose from; those are for the edges.
   await page.locator('[data-slot="goalkeeper"]').click();
   assert.equal(await page.locator('#kit-field-pattern').count(),0);assert.equal(await page.locator('#kit-field-secondary').count(),0);
-  assert.deepEqual(await page.locator('#kit-field-primary button').evaluateAll(all=>[all.length,all.filter(b=>/Club/.test(b.title)).length,all.filter(b=>b.getAttribute('aria-pressed')==='true').length]),[14,0,1]);
-  await page.locator('#kit-field-primary button[title^="Orange"]').click();assert.equal(await page.locator('#kit-field-primary button[aria-pressed="true"]').getAttribute('title'),'Orange — #FF7A1A');await undo.click();
-  assert.deepEqual(await page.locator('#kit-field-edges button').evaluateAll(all=>[all.length,all.filter(b=>/Club/.test(b.title)).length]),[7,2]);
+  assert.deepEqual(await page.locator('#kit-field-primary button').evaluateAll(all=>[all.length,all.filter(b=>/Club/.test(b.dataset.kitTooltip)).length,all.filter(b=>b.getAttribute('aria-pressed')==='true').length,all.filter(b=>b.hasAttribute('title')).length]),[14,0,1,0]);
+  const orange=page.locator('#kit-field-primary button[data-kit-tooltip^="Orange"]');
+  await orange.hover();
+  assert.equal(await page.locator('#kit-editor-tooltip.app-players-nationality-tooltip').isVisible(),true);
+  assert.equal(await page.locator('#kit-editor-tooltip').textContent(),'Orange — #FF7A1A');
+  await orange.click();assert.equal(await page.locator('#kit-field-primary button[aria-pressed="true"]').getAttribute('data-kit-tooltip'),'Orange — #FF7A1A');await undo.click();
+  assert.deepEqual(await page.locator('#kit-field-edges button').evaluateAll(all=>[all.length,all.filter(b=>/Club/.test(b.dataset.kitTooltip)).length]),[7,2]);
   // The shirt switch controls the collar, cuffs and shirt hem independently from the shorts.
   await toggle('hem');assert.equal(await page.locator('#kit-field-edges').count(),0);await undo.click();assert.equal(await page.locator('#kit-field-edges').count(),1);
   // Its sleeves and shorts go with the shirt; only the edges and the side stripes are left to choose.
   for(const key of ['sleevesStyle','sleeves','shortsPattern','shortsColor'])assert.equal(await page.locator('#kit-field-'+key).count(),0,key);
   for(const key of ['primaryOpacity','edges','side'])assert.equal(await page.locator('#kit-field-'+key).count(),1,key);
   // Colours that look like the players' shirts cannot be picked, and a shirt faded until it does cannot be saved.
-  const banned=page.locator('#kit-field-primary button:disabled');assert.ok(await banned.count()>0);assert.match(await banned.first().getAttribute('title'),/Shirt too similar to: (Home|Away)/);
+  const banned=page.locator('#kit-field-primary button:disabled');assert.ok(await banned.count()>0);assert.match(await banned.first().getAttribute('data-kit-tooltip'),/Shirt too similar to: (Home|Away)/);
   const fade=page.locator('#kit-field-primaryOpacity-value');await fade.fill('5');await fade.press('Enter');
   assert.equal(await page.locator('[data-kit="warning"]').textContent(),'','This club has no light shirt to be mistaken for');
   await undo.click();assert.equal(await page.locator('[data-kit="warning"]').textContent(),'');
