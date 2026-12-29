@@ -2130,6 +2130,8 @@ body.app-body .app-players-tabs:not(.club-roster-tabs) .app-competition-tab{
  .app-admin-view .admin-contracts-table td.admin-contracts-player-name[data-mobile-name]::before{content:attr(data-mobile-name);font-size:14px;line-height:18px}
  .app-players-table .app-player-club-name[data-mobile-club-name]{font-size:0}
  .app-players-table .app-player-club-name[data-mobile-club-name]::before{content:attr(data-mobile-club-name);font-size:14px;line-height:18px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+ /* The short name is an inline-block, so the link underline does not reach it. */
+ .app-player-club-link:is(:hover,:focus-visible) .app-player-club-name[data-mobile-club-name]::before{text-decoration:underline;text-underline-offset:3px}
 }
 @media(max-width:420px){
 }

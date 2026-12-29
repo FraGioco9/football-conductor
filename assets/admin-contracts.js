@@ -144,8 +144,9 @@
     const short=doc.createElement('span');short.className='fc-player-short-name';short.textContent=compactPlayerName(p.name);short.setAttribute('aria-hidden','true');name.append(short);tr.append(name);
     const c=p.contract,locale=doc.documentElement.lang||'en';
     const date=c&&typeof c.signedAt==='string'&&Number.isFinite(Date.parse(c.signedAt))?new Intl.DateTimeFormat('en-GB',{day:'2-digit',month:'2-digit',year:'numeric',timeZone:'UTC'}).format(new Date(c.signedAt)):'—';
-    const values=[p.clubKey===null?l('unassigned'):(clubNames.get(p.clubKey)||p.clubKey),
-     c?win.fcMarketValue.formatCompactCc(c.annualSalaryCc,locale):'—',c?String(c.durationSeasons):'—',
+    const clubLabel=p.clubKey===null?l('unassigned'):(clubNames.get(p.clubKey)||p.clubKey),clubTd=doc.createElement('td');
+    if(p.clubKey!==null&&win.fcAdminClubLink)clubTd.append(win.fcAdminClubLink(doc,p.clubKey,clubLabel));else clubTd.textContent=clubLabel;tr.append(clubTd);
+    const values=[c?win.fcMarketValue.formatCompactCc(c.annualSalaryCc,locale):'—',c?String(c.durationSeasons):'—',
      c?sporting(c.startTick):'—',c?sporting(c.endTick-1):'—',date];
     for(const v of values){const td=doc.createElement('td');td.textContent=v;tr.append(td)}fragment.append(tr);
    }
