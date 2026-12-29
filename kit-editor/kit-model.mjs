@@ -84,6 +84,7 @@ doubleBand: ['Doppia fascia orizzontale', 'Double chest band', 'Doppelter Brustr
   keeperColor: ['Colore', 'Colour', 'Farbe', 'Couleur', 'Color'],
   keeperHint: ['I colori barrati si confondono con le maglie dei giocatori.', 'Crossed-out colours are too close to the players’ shirts.', 'Durchgestrichene Farben ähneln den Trikots der Spieler zu sehr.', 'Les couleurs barrées sont trop proches des maillots des joueurs.', 'Los colores tachados se confunden con las camisetas de los jugadores.'],
   keeperClash: ['Per salvare, cambia colore o opacità del portiere. Troppo simile a:', 'To save, change the goalkeeper’s colour or opacity. Too similar to:', 'Zum Speichern Farbe oder Deckkraft des Torwarts ändern. Zu ähnlich wie:', 'Pour enregistrer, changez la couleur ou l’opacité du gardien. Trop proche de :', 'Para guardar, cambia el color o la opacidad del portero. Demasiado parecido a:'],
+  sponsorMismatch: ['Per salvare, scegli uno sponsor comune a tutte le divise.', 'To save, choose one sponsor for all kits.', 'Wähle zum Speichern einen Sponsor für alle Trikots.', 'Pour enregistrer, choisissez un sponsor commun à toutes les tenues.', 'Para guardar, elige un patrocinador común para todas las equipaciones.'],
   undo: ['Annulla', 'Undo', 'Rückgängig', 'Annuler', 'Deshacer'], redo: ['Ripeti', 'Redo', 'Wiederholen', 'Rétablir', 'Rehacer'],
   BR: ['Brasile', 'Brazil', 'Brasilien', 'Brésil', 'Brasil'], DE: ['Germania', 'Germany', 'Deutschland', 'Allemagne', 'Alemania'], ENG: ['Inghilterra', 'England', 'England', 'Angleterre', 'Inglaterra'],
   ES: ['Spagna', 'Spain', 'Spanien', 'Espagne', 'España'], FR: ['Francia', 'France', 'Frankreich', 'France', 'Francia'], IT: ['Italia', 'Italy', 'Italien', 'Italie', 'Italia'],
@@ -259,7 +260,7 @@ const keeperClashes = kits => PLAYERS.filter(slot => kits[slot] && confusable(ki
 // What can be saved: every field within the rules, and a goalkeeper nobody can mistake for a teammate.
 export function validateKits(club, kits) {
   const clean = cleanKits(club, kits);
-  return clean && !keeperClashes(clean).length ? clean : null;
+  return clean && SLOTS.every(slot => !clean[slot] || clean[slot].sponsor === clean.home.sponsor) && !keeperClashes(clean).length ? clean : null;
 }
 
 // Goalkeepers saved under earlier rules could be patterned, wear a colour now kept for another part or look like
@@ -316,7 +317,7 @@ export function createState(club, stored = null) {
   const kits = structuredClone(withDefaultManufacturer(club, stored ?? defaultKits(club)));
   for (const slot of SLOTS) kits[slot] = complete(kits[slot]);
   const text = () => JSON.stringify(cleanKits(club, kits)), now = () => JSON.stringify(kits);
-  let clean = text(), past = [], future = [], moving = '';
+  let clean = text(), baseline = structuredClone(kits), past = [], future = [], moving = '';
   // Every edit is one step back; the many values of one slider drag count as one, until settle().
   const edit = (change, drag = '') => {
     const before = now(); change();
@@ -338,7 +339,8 @@ export function createState(club, stored = null) {
     kit: slot => kits[slot] && { ...kits[slot] },
     kits: () => structuredClone(kits),
     dirty: () => text() !== clean,
-    markSaved(value) { clean = JSON.stringify(cleanKits(club, value)); },
+    sponsorMismatch: () => SLOTS.some(slot => kits[slot] && kits[slot].sponsor !== kits.home.sponsor),
+    markSaved(value) { const saved = cleanKits(club, value); clean = JSON.stringify(saved); baseline = structuredClone(saved); },
     change(slot, key, value) {
       const kit = kits[slot];
       if (!kit || !Object.hasOwn(kit, key)) throw RangeError('Invalid field');
@@ -351,14 +353,20 @@ export function createState(club, stored = null) {
         if (key === 'shortsPattern') { const { stripes, width } = startSize(value); Object.assign(kit, { shortsStripes: stripes, shortsWidth: width }); }
         if (key === 'sideStyle') kit.sideWidth = SIDE_WIDTHS[value];
         kit[key] = value;
-        if (key === 'manufacturer') for (const other of SLOTS) if (kits[other]) kits[other].manufacturer = value;
+        if (key === 'manufacturer' || key === 'sponsor') for (const other of SLOTS) if (kits[other]) kits[other][key] = value;
         if (isPlain(slot)) Object.assign(kit, plain(kit));
       }, Object.hasOwn(RANGES, key) || Object.hasOwn(solid, key) ? slot + ' ' + key : '');
     },
     settle() { moving = ''; },
-    createThird() { edit(() => { kits.third ??= { ...kits.home, sponsor: kits.home.sponsor === 'none' ? 'football-conductor' : kits.home.sponsor, sponsorColor: kits.home.sponsor === 'none' ? initialSponsor(kits.home.primary) : kits.home.sponsorColor }; }); },
+    createThird() { edit(() => { kits.third ??= { ...kits.home }; }); },
     removeThird() { edit(() => { kits.third = null; }); },
-    reset(slot) { if (kits[slot]) edit(() => { kits[slot] = { ...initial(club, slot, kits), manufacturer: kits.home.manufacturer }; }); },
+    reset(slot) { if (kits[slot]) edit(() => {
+      kits[slot] = { ...(baseline[slot] ?? { ...initial(club, slot, kits), sponsor: baseline.home.sponsor, manufacturer: kits.home.manufacturer }) };
+      for (const other of SLOTS) if (kits[other]) {
+        kits[other].sponsor = kits[slot].sponsor;
+        kits[other].manufacturer = kits[slot].manufacturer;
+      }
+    }); },
     loadProposal() { if (hasReviewKits(club)) edit(() => Object.assign(kits, structuredClone(reviewKits(club)))); },
     canUndo: () => past.length > 0, canRedo: () => future.length > 0,
     undo: () => travel(past, future), redo: () => travel(future, past),

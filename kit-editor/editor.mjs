@@ -297,7 +297,7 @@ function refresh() {
   $('undo').disabled = working || !state.canUndo(); $('redo').disabled = working || !state.canRedo();
   // A goalkeeper who looks like a player blocks saving, so it shows whichever kit is open.
   const clashes = state.keeperClashes(), alike = state.similar(slot), notice = (key, slots) => slots.length ? [t(key) + ' ' + slots.map(t).join(', ')] : [];
-  $('warning').textContent = [...notice('keeperClash', clashes), ...notice('similar', alike)].join(' · ');
+  $('warning').textContent = [...notice('keeperClash', clashes), ...notice('similar', alike), ...(state.sponsorMismatch() ? [t('sponsorMismatch')] : [])].join(' · ');
   document.getElementById('kit-field-primary')?.check?.();
   $('save').disabled = working || !savable(); $('save').textContent = t(working ? 'saving' : 'save');
   $('sections').inert = working;
@@ -387,7 +387,7 @@ function travel(step) {
   const changed = state[step](); if (!changed) return;
   slot = changed; buildFields(); edited();
 }
-const savable = () => storable && !state.keeperClashes().length && (state.dirty() || !version);
+const savable = () => storable && !state.sponsorMismatch() && !state.keeperClashes().length && (state.dirty() || !version);
 async function save() {
   if (working || switching || !savable()) return;
   working = true; note = ''; pickerOptions(); refresh();

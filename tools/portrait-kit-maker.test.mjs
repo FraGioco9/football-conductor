@@ -216,7 +216,7 @@ test('undo and redo walk through every edit, one slider drag at a time', () => {
   state.markSaved(state.kits()); assert.ok(!state.dirty() && state.canUndo()); state.undo(); assert.ok(state.dirty());
 });
 
-test('sponsor and colour are independent per kit and older kits stay valid', () => {
+test('sponsor choice is shared, colours remain independent and older kits stay readable', () => {
   const old = Object.fromEntries(Object.entries(defaultKits(club)).map(([slot, kit]) => {
     if (!kit) return [slot, null];
     const { sponsor, sponsorColor, ...legacy } = kit;
@@ -234,10 +234,11 @@ test('sponsor and colour are independent per kit and older kits stay valid', () 
   }
   const state = createState(club, old);
   assert.equal(state.dirty(), false);
-  state.createThird(); assert.equal(state.kit('third').sponsor, 'football-conductor'); state.removeThird();
+  state.createThird(); assert.equal(state.kit('third').sponsor, 'none'); state.removeThird();
   state.change('home', 'sponsor', 'football-conductor');
   state.change('home', 'sponsorColor', '#A52332');
-  assert.equal(state.kit('away').sponsor, 'none');
+  assert.equal(state.kit('away').sponsor, 'football-conductor');
+  assert.notEqual(state.kit('away').sponsorColor, '#A52332');
   assert.equal(validateKits(club, state.kits()).home.sponsorColor, '#A52332');
   state.markSaved(state.kits());
   assert.equal(createState(club, storedKits(club, state.kits())).kit('home').sponsorColor, '#A52332');
@@ -245,6 +246,39 @@ test('sponsor and colour are independent per kit and older kits stay valid', () 
   state.change('home', 'sponsorColor', '#FFFFFF'); state.change('home', 'sponsor', 'unknown');
   assert.equal(validateKits(club, state.kits()), null);
   assert.deepEqual(palette(club, 'goalkeeper', 'sponsorColor'), palette(club, 'home'));
+});
+
+test('reset restores the saved kit and its shared sponsor while preserving other colours', () => {
+  const state = createState(club);
+  state.change('home', 'sponsor', 'valdora');
+  state.change('away', 'sponsorColor', '#000000');
+  state.change('home', 'pattern', 'vertical');
+  state.markSaved(state.kits());
+  const saved = state.kit('home');
+  state.change('home', 'pattern', 'sash');
+  state.change('away', 'manufacturer', null);
+  state.change('away', 'sponsor', 'caiuna');
+  state.change('away', 'sponsorColor', '#FFFFFF');
+  state.createThird();
+  state.reset('home');
+  assert.deepEqual(state.kit('home'), saved);
+  for (const slot of ['away', 'goalkeeper', 'third']) {
+    assert.equal(state.kit(slot).sponsor, 'valdora');
+    assert.equal(state.kit(slot).manufacturer, saved.manufacturer);
+  }
+  assert.equal(state.kit('away').sponsorColor, '#FFFFFF');
+  state.undo(); assert.equal(state.kit('away').sponsor, 'caiuna');
+  state.redo(); assert.equal(state.kit('third').sponsor, 'valdora');
+});
+
+test('existing differing sponsors remain readable but new saves require one shared sponsor', () => {
+  const previous = defaultKits(club);
+  previous.away.sponsor = 'caiuna';
+  assert.equal(storedKits(club, previous).away.sponsor, 'caiuna');
+  assert.equal(validateKits(club, previous), null);
+  const state = createState(club, previous);
+  state.change('away', 'sponsor', 'caiuna');
+  assert.ok(validateKits(club, state.kits()));
 });
 
 test('all national sponsors are selectable by any club and resolve to local artwork', () => {

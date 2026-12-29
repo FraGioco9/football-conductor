@@ -78,6 +78,22 @@ async function checkPages(browser,origin){
   await context.close();
  }
  {
+  const {context,page,api}=await open();
+  const kit=name=>page.locator(`[data-kit="${name}"]`);
+  await kitReady(page);
+  await page.locator('[data-section="sponsors"]>button').click();
+  await page.locator('#kit-field-sponsor').selectOption('valdora',{force:true});
+  await kit('save').click();
+  await page.waitForFunction(()=>document.querySelector('[data-kit="status"]')?.textContent==='Kits saved.');
+  assert.ok(['home','away','goalkeeper'].every(slot=>api.posts.at(-1).kits[slot].sponsor==='valdora'));
+  await page.locator('#kit-field-sponsor').selectOption('caiuna',{force:true});
+  await kit('reset').click();
+  assert.equal(await page.locator('#kit-field-sponsor').inputValue(),'valdora');
+  await page.locator('[data-slot="away"]').click();
+  assert.equal(await page.locator('#kit-field-sponsor').inputValue(),'valdora');
+  await context.close();
+ }
+ {
   const {context,page,api}=await open(),kit=name=>page.locator(`[data-kit="${name}"]`),save=kit('save');
   await kitReady(page);
   assert.equal(await page.locator('#admin-title').innerText(),'Kit Editor');

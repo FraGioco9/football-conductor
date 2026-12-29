@@ -122,6 +122,8 @@ it('offers the first review batch only in the editor until the owner saves it',a
  expect(draft.data).toMatchObject({version:0,kits:{home:{pattern:'split3',sponsor:'caiuna'},away:{pattern:'crestBand',sponsor:'caiuna'},goalkeeper:{sponsor:'caiuna'}}});
  const publicBefore=await visit('BR-1');
  expect(publicBefore.data.kits.home.sponsorId).toBe('football-conductor');
+ const mismatched=structuredClone(draft.data.kits); mismatched.away.sponsor='tucora';
+ expect((await call('POST','',{clubKey:'BR-1',expectedVersion:0,kits:mismatched})).status).toBe(422);
  const saved=await call('POST','',{clubKey:'BR-1',expectedVersion:0,kits:draft.data.kits});
  expect(saved.status).toBe(200);
  expect(saved.data.version).toBe(1);
@@ -184,7 +186,7 @@ it('opens goalkeepers stored in club colours as plain shirts in goalkeeper colou
 it('stores a shirt sponsor as a new version while retaining previous kits',async()=>{
  const {kits}=(await call('GET','?club=IT-5')).data;
  expect((await call('POST','',{clubKey:'IT-5',expectedVersion:0,kits})).status).toBe(200);
- const sponsored={...kits,home:{...kits.home,sponsor:'traveno',sponsorColor:kits.home.sponsorColor === '#FFFFFF' ? '#333333' : '#FFFFFF',sponsorPatch:true,sponsorPatchColor:kits.home.primary}};
+ const sponsored={...kits,home:{...kits.home,sponsor:'traveno',sponsorColor:kits.home.sponsorColor === '#FFFFFF' ? '#333333' : '#FFFFFF',sponsorPatch:true,sponsorPatchColor:kits.home.primary},away:{...kits.away,sponsor:'traveno'},goalkeeper:{...kits.goalkeeper,sponsor:'traveno'}};
  expect((await call('POST','',{clubKey:'IT-5',expectedVersion:1,kits:sponsored})).status).toBe(200);
  expect((await call('GET','?club=IT-5')).data.kits.home).toMatchObject({sponsor:'traveno',sponsorColor:sponsored.home.sponsorColor,sponsorPatch:true,sponsorPatchColor:sponsored.home.sponsorPatchColor});
  expect((await visit('IT-5')).data.kits.home.sponsorPatch).toBe(sponsored.home.sponsorPatchColor);
