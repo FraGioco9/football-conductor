@@ -358,7 +358,7 @@ const DEPTH_SALES=2;
 // clubs that have those players already. The wages already due, the wage limits and the
 // expected prizes still apply.
 const LOW_WAGE=75_000n;
-// reserveQuality (trial approved on 29 Dec 2026, off by default): a club with `rosterFloor` players
+// reserveQuality (baseline, owner decision, 29 Dec 2026): a club with `rosterFloor` players
 // or more signs a free agent as a reserve only if he reaches the lower Academy bound of the tier
 // below its own: 77 for tier 1, 70 for tier 2, 61 for tier 3; no minimum for tiers 4 and 5.
 // Players who improve the eleven, cover an empty formation role or are already at the club do
@@ -1132,10 +1132,11 @@ function newPlayerFromCanonical(raw,club,numericId,tier){
 // with the shared calculator, forced sales for clubs in debt, the C1 contract rules,
 // replacement sales, contract exits, the roster floor of 18, prizes expected in the current
 // division, payable renewals, the eleven-player rule, the Academy department choice,
-// squad planning, spread reserves, prudent wages, funded signings, cash surplus, squad depth (see BALANCE)
-// and cheap free agents (see LOW_WAGE).
-// Rule under test: reserveQuality:true (29 Dec 2026; see reserveMinimum).
-// Comparison arms: freeDepth:false (the baseline before that rule, 28 Dec 2026; turning squadDepth
+// squad planning, spread reserves, prudent wages, funded signings, cash surplus, squad depth (see BALANCE),
+// cheap free agents (see LOW_WAGE) and reserve quality (see reserveMinimum).
+// Comparison arms: reserveQuality:false (the baseline before that rule, 29 Dec 2026; turning
+// squadDepth off turns it off too, and every earlier baseline below needs it off), freeDepth:false
+// (the baseline before that rule, 28 Dec 2026; turning squadDepth
 // or fieldEleven off turns it off too), prizes:'round' with squadDepth:false (the baseline before those two, 27 Dec
 // 2026; the baselines below need 'round' unless they set another curve, and squadDepth off),
 // cashSurplus:false (the baseline before that rule; also turns squadDepth off, 27 Dec 2026; every earlier
@@ -1158,7 +1159,7 @@ function newPlayerFromCanonical(raw,club,numericId,tier){
 // transfers:false (static market, which turns all of these off) and prizes:'C1-split'
 // (former C1-shaped split of the same pools; static market, because transfer prices are
 // not measured on it).
-export async function runForward(state0,seasons,{onSeason,allowUpgrades=true,prudentUpgrades=false,prizes='tens',transfers=prizes in SLOPES,forcedSales=transfers,replacementSales=forcedSales,fixedContracts=transfers,contractExits=forcedSales&&fixedContracts,rosterFloor=fixedContracts?18:0,currentPrizes=fixedContracts,parachute=false,payableRenewals=fixedContracts,fieldEleven=rosterFloor>0,academyRoles=payableRenewals,squadPlanning=academyRoles,spreadReserves=payableRenewals,earlySales=false,prudentWages=payableRenewals&&rosterFloor>0,fundedSignings=payableRenewals,relegationRisk=PER_RANK.has(prizes),cashSurplus=prudentWages&&fundedSignings,squadDepth=cashSurplus&&squadPlanning,freeDepth=squadDepth&&fieldEleven,reserveQuality=false}={}){
+export async function runForward(state0,seasons,{onSeason,allowUpgrades=true,prudentUpgrades=false,prizes='tens',transfers=prizes in SLOPES,forcedSales=transfers,replacementSales=forcedSales,fixedContracts=transfers,contractExits=forcedSales&&fixedContracts,rosterFloor=fixedContracts?18:0,currentPrizes=fixedContracts,parachute=false,payableRenewals=fixedContracts,fieldEleven=rosterFloor>0,academyRoles=payableRenewals,squadPlanning=academyRoles,spreadReserves=payableRenewals,earlySales=false,prudentWages=payableRenewals&&rosterFloor>0,fundedSignings=payableRenewals,relegationRisk=PER_RANK.has(prizes),cashSurplus=prudentWages&&fundedSignings,squadDepth=cashSurplus&&squadPlanning,freeDepth=squadDepth&&fieldEleven,reserveQuality=squadDepth}={}){
  if(reserveQuality&&!squadDepth)throw Error('the reserve quality rule needs the squad depth rule');
  if(freeDepth&&!(squadDepth&&fieldEleven))throw Error('the cheap free agents rule needs the squad depth rule');
  if(squadDepth&&!(cashSurplus&&squadPlanning))throw Error('the squad depth rule needs the baseline market rules');

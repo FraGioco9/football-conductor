@@ -1,6 +1,6 @@
 # ECOV2 Phase B — cheap free agents for short squads
 
-Diagnostic evidence for Phase C: not certification, not parameter approval. The rule has been part of the baseline since the owner decision of 28 Dec 2026. `freeDepth:false` restores the previous baseline. The C1 `config.js` is unchanged.
+Diagnostic evidence for Phase C: not certification, not parameter approval. The rule has been part of the baseline since the owner decision of 28 Dec 2026. `freeDepth:false` restores the previous baseline. The C1 `config.js` is unchanged. The column "With the rule" below was the baseline until the reserve quality rule, adopted on 29 Dec 2026: see [`phase-b-reserve-quality.md`](phase-b-reserve-quality.md).
 
 **Result: clubs under 18 players go from 10.8 to 6.9 per season, on all four seeds, and very few stay short for long. The price is a transfer market about 15% smaller.**
 
