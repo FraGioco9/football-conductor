@@ -44,6 +44,7 @@ Attributes grow through experience: natural development, training, and sporting 
 - There are 23 training programs in fixed and custom groups; each player has one group and one individual target.
 - **XP sources:** each season's personal budget is split into natural development (40%), training (30%), and matches (30%). Natural development spreads equally over the outfield attributes (goalkeepers: the attributes of their role).
 - **XP weights by role group:** training and matches weigh each essential attribute `150`, support `100`, additional and other `40`. Attributes never decline.
+- **Cost of each point:** one curve for every attribute and role, from `610` XP at the bottom to about `8,400` for `93→94`. From there each step grows by 20% (`94→95` about `11,000`, `98→99` about `27,200`), so `98` is very rare and `99` rarer still. Each player's cost varies by up to ±30%.
 - Training is private to the people allowed to manage that club; the public page shows only published progress.
 - **XP age multipliers (4 sets):** each player has a private **growth-slowdown age** in `26–29`, drawn on a bell distribution (`26`: 20%, `27`: 30%, `28`: 30%, `29`: 20%), assigned once when the player is created. Before that age, all sets share the same youth curve; from the player's slowdown age onward, XP multipliers decay steeply over 6 seasons (reaching `0` at age `32`–`35` depending on the set).
 - Implementation lives in `backend/src/domain/progression/`; numerical economic coordination remains in [#1068](https://github.com/FraGioco9/football-conductor/issues/1068).

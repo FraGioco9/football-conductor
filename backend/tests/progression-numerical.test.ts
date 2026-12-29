@@ -9,15 +9,17 @@ it('keeps the approved global convex thresholds and explicit 30% variation',()=>
  assert.equal(r.variationBps,3000);
  assert.equal((r.referenceThresholds).length,98);
  assert.equal(r.referenceThresholds[0],610*XP_UNITS_PER_XP);
- assert.equal(r.referenceThresholds[97],92200*XP_UNITS_PER_XP);
+ assert.deepEqual([93,94,95,96,97,98].map(v=>Math.round(r.referenceThresholds[v-1]/XP_UNITS_PER_XP)),[8430,10957,13991,17630,21998,27240]);
  for(let i=1;i<98;i++){
   assert.ok(r.referenceThresholds[i]>r.referenceThresholds[i-1]);
   if(i>=2)assert.ok(r.referenceThresholds[i]-r.referenceThresholds[i-1]>=r.referenceThresholds[i-1]-r.referenceThresholds[i-2]);
+  if(i>92)continue;
   const x=i/97;
   assert.ok(Math.abs(r.referenceThresholds[i]/XP_UNITS_PER_XP-(1.22*(500+260*x+1000*x**5+8240*x**18)+80000*x**64))<.0001);
  }
  assert.equal(Math.round(referenceThresholdXP(85)),2241);
- assert.equal(Math.round(referenceThresholdXP(97)),51640);
+ const step=(v:number)=>referenceThresholdXP(v)-referenceThresholdXP(v-1);
+ for(let v=94;v<=98;v++)assert.ok(Math.abs(step(v)/step(v-1)-1.2)<1e-9);
  assert.throws(()=>referenceThresholdXP(99));
 });
 it('interpolates the personal budget and applies age only once across the 4 slowdown sets',()=>{
