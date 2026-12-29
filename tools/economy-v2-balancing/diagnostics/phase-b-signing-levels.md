@@ -1,6 +1,6 @@
 # ECOV2 Phase B — signing levels for free agents and purchases
 
-Diagnostic evidence for Phase C: not certification, not parameter approval. The rules have been part of the baseline since the owner decision of 29 Dec 2026. `signingLevels:false` restores the previous baseline. The C1 `config.js` is unchanged.
+Diagnostic evidence for Phase C: not certification, not parameter approval. The rules have been part of the baseline since the owner decision of 29 Dec 2026. `signingLevels:false` restores the previous baseline. The C1 `config.js` is unchanged. The column "With the rules" below was the baseline until the relegation clause, adopted on 29 Dec 2026: see [`phase-b-relegation-clause.md`](phase-b-relegation-clause.md).
 
 **Result: clubs in debt go from 1.9 to 0.6 and clubs under 18 players from 8.0 to 5.5 per season, on all four seeds. Squad strength, total cash and the number of transfers barely move.**
 
