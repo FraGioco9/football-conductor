@@ -38,7 +38,7 @@ if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url){
   run(process.execPath,['--test','backend/tests/import-graph.test.mjs']);
   run('python3',['-m','unittest','discover','-s','backend/tests','-p','test_*migration.py']);
  }else if(lane==='runtime'){
-  run('npm',['--prefix','backend','test','--','--exclude','tests/ongoing-world-lifecycle-runtime.test.ts']);
+  run('npm',['--prefix','backend','test','--','--exclude','tests/lineup-season56-e2e-runtime.test.ts']);
  }else if(lane==='engine'){
   run('npm',['--prefix','match-engine','test']);
  }else{

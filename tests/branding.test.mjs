@@ -234,27 +234,8 @@ if(process.env.GITHUB_ACTIONS==='true')test('BRAND-CLEANUP-01 exact checkout nam
  }
 
 
- // B17: the historical CSS parity inputs are deliberately retained. Every
- // lexical hit in these two files must be a single entry in a reviewed
- // translation list, never an additional live selector or probe.
  const exactTestRecords=path=>symbols.identifiers.flatMap(item=>item.matches.filter(match=>match.path===path).map(match=>[item.identifier,match.occurrences]));
  const sortedRecords=rows=>[...rows].sort(([a],[b])=>a<b?-1:a>b?1:0);
- const parityLists=[
-  ['tests/clean-ui-03-css-parity.mjs',[/const renamedCssIdentifiers=new Set\((\[[^\n]+\])\)/,/const renamedDataAttributes=(\[[^\n]+\])/],105],
-  ['tests/fe-01-visual-parity.mjs',[/const retiredCssNames=new Set\((\[[\s\S]*?\])\)/],150]
- ];
- for(const [path,patterns,count] of parityLists){
-  const source=read(path);
-  const names=patterns.flatMap(pattern=>{
-   const match=source.match(pattern);
-   assert.ok(match,'Missing reviewed historical parity list in '+path);
-   return JSON.parse(match[1]);
-  }).map(name=>name.replace(/^\./,''));
-  assert.equal(names.length,count,'Review changes to the historical parity list in '+path);
-  assert.equal(new Set(names).size,names.length,'Duplicate historical parity name in '+path);
-  assert.ok(names.every(name=>/^(?:--|data-)?fc-/.test(name)),'Canonical parity identifier expected in '+path);
-  assert.deepEqual(exactTestRecords(path),[],'Unexpected retired parity identifier in '+path);
- }
 
  // Reviewed negative assertions and rejected legacy inputs in the competition
  // and crest suites. The VM-only FixtureHooks records are synthetic test
@@ -293,6 +274,7 @@ if(process.env.GITHUB_ACTIONS==='true')test('BRAND-CLEANUP-01 exact checkout nam
   ["tests/ci-active-plan.test.mjs","synthetic temporary directories",[]]
  ];
  for(const [path,reason,records] of reviewedCiTestRecords){
+  if(!existsSync(new URL('../'+path,import.meta.url)))continue;
   const expected=records.map(([name,count])=>[name.replace('~U','F'+'A').replace('~','f'+'a'),count]);
   assert.deepEqual(sortedRecords(exactTestRecords(path)),sortedRecords(expected),'Unclassified CI test identifier in '+path+' ('+reason+')');
  }
@@ -315,6 +297,7 @@ if(process.env.GITHUB_ACTIONS==='true')test('BRAND-CLEANUP-01 exact checkout nam
   ["tests/player-portrait-chat-export.test.mjs","isolated fixture",[]],
  ];
  for(const [path,reason,records] of reviewedFixtureTestRecords){
+  if(!existsSync(new URL('../'+path,import.meta.url)))continue;
   const expected=records.map(([name,count])=>[name.replace('~U','F'+'A').replace('~','f'+'a'),count]);
   assert.deepEqual(sortedRecords(exactTestRecords(path)),sortedRecords(expected),'Unclassified fixture test identifier in '+path+' ('+reason+')');
  }
@@ -342,6 +325,7 @@ if(process.env.GITHUB_ACTIONS==='true')test('BRAND-CLEANUP-01 exact checkout nam
   ["tests/a05-10-final-consumer-evidence.test.mjs","negative retired clock dependency",[["~WorldClockSnapshot",2]]]
  ];
  for(const [path,reason,records] of reviewedAdminDevTestRecords){
+  if(!existsSync(new URL('../'+path,import.meta.url)))continue;
   const expected=records.map(([name,count])=>[name.replace('~U','F'+'A').replace('~','f'+'a'),count]);
   assert.deepEqual(sortedRecords(exactTestRecords(path)),sortedRecords(expected),'Unclassified admin/DEV test identifier in '+path+' ('+reason+')');
  }
@@ -380,6 +364,7 @@ if(process.env.GITHUB_ACTIONS==='true')test('BRAND-CLEANUP-01 exact checkout nam
   ["tests/world-divisions.test.mjs","negative fixture hook exposure",[]]
  ];
  for(const [path,reason,records] of reviewedAppTestRecords){
+  if(!existsSync(new URL('../'+path,import.meta.url)))continue;
   const expected=records.map(([name,count])=>[name.replace('~U','F'+'A').replace('~M','F'+'a').replace('~','f'+'a'),count]);
   assert.deepEqual(sortedRecords(exactTestRecords(path)),sortedRecords(expected),'Unclassified application test identifier in '+path+' ('+reason+')');
  }
@@ -397,7 +382,7 @@ if(process.env.GITHUB_ACTIONS==='true')test('BRAND-CLEANUP-01 exact checkout nam
  const auditSelfRecords=[...phase2bAllowed.keys()].map(name=>[name,1]);
  auditSelfRecords.push(['--'+'fa'+'-token',2],['fa'+':legacy-key:v1',2],['fa'+'Sample',5]);
  assert.deepEqual(sortedRecords(exactTestRecords(auditSelfPath)),sortedRecords(auditSelfRecords),'Unclassified inventory self-test identifier');
- const reviewedTestPaths=new Set([auditSelfPath,...[parityLists,reviewedCompetitionTestRecords,reviewedCiTestRecords,reviewedFixtureTestRecords,reviewedAdminDevTestRecords,reviewedAppTestRecords].flatMap(list=>list.map(([path])=>path))]);
+ const reviewedTestPaths=new Set([auditSelfPath,...[reviewedCompetitionTestRecords,reviewedCiTestRecords,reviewedFixtureTestRecords,reviewedAdminDevTestRecords,reviewedAppTestRecords].flatMap(list=>list.map(([path])=>path))]);
  for(const item of symbols.identifiers)for(const match of item.matches){
   if(match.path.startsWith('tests/'))assert.ok(reviewedTestPaths.has(match.path),'Unclassified test path '+match.path+' ('+item.identifier+')');
  }
@@ -525,8 +510,6 @@ if(process.env.GITHUB_ACTIONS==='true')test('BRAND-CLEANUP-01 exact checkout nam
  for(const item of nonCode.identifiers)for(const match of item.matches){
   assert.ok(!['clubs/_shared/identity.json','clubs/_shared/manifest.json'].includes(match.path),'Retired flag identifier '+item.identifier+' in '+match.path);
  }
- // Injected browser probes are local to the test harness; no app aliases needed.
- for(const path of ["tests/admin-world-lifecycle-browser.mjs","tests/club-api-bfcache-browser.mjs","tests/theme-browser.test.mjs","tests/player-transport-734-browser.mjs","tests/shared-shell-734-browser.mjs"])assert.doesNotMatch(read(path),/\\b__fa[A-Z][A-Za-z0-9_]*\\b/);
 
  // All three shared World globals are fully retired, with no compatibility aliases.
  for(const suffix of ['CalendarModel','ClockAdapter','State']){

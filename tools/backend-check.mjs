@@ -175,7 +175,7 @@ export function loadOwnershipManifest(root=ROOT){
   }
  }
  const ownership={tests};
- const scope={excludeFromGeneral:['backend/tests/ongoing-world-lifecycle-runtime.test.ts']};
+ const scope={excludeFromGeneral:['backend/tests/lineup-season56-e2e-runtime.test.ts']};
  const byOwner={};
  for(const [file,owner] of Object.entries(ownership.tests)){
   (byOwner[owner]??=[]).push(file);

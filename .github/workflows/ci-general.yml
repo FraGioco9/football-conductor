@@ -182,7 +182,9 @@ jobs:
       - run: npm --prefix backend ci --prefer-offline --no-audit --no-fund
       - run: npm --prefix match-engine ci --prefer-offline --no-audit --no-fund
       - name: Run desktop browser smoke suite
-        run: node --experimental-strip-types tools/ci-general-browser.mjs
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          node --experimental-strip-types tools/ci-general-browser.mjs
 
   result:
     name: CI Result
