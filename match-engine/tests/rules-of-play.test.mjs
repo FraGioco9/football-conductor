@@ -127,18 +127,18 @@ async function carelessEngine(t,habit){
 }
 // #963 (2026-12-29): firmer passes and settled first touches changed the course
 // of every match, so the witnesses are other games in which the same offence
-// happens by itself. The back-pass one comes at about 80 seconds: hence 6000.
+// happens by itself. The back-pass one comes after about three minutes: hence 12000.
 for(const [habit,rule,matches] of [
- ['strictTaker','second-touch',[['home',13],['away',24]]],
- ['carelessKeeper','keeper-second-handling',[['home',14],['away',15]]],
- ['carelessKeeper','keeper-handled-back-pass',[['home',1]]],
+ ['strictTaker','second-touch',[['home',0],['away',2]]],
+ ['carelessKeeper','keeper-second-handling',[['home',0],['away',20]]],
+ ['carelessKeeper','keeper-handled-back-pass',[['home',2]]],
 ])test(`a whistled ${rule} restarts the real match with an indirect free kick`,{timeout:120000},async t=>{
  const RAPIER=(await import(RAPIER_MODULE)).default;await RAPIER.init();
  const {createModernSessionFromSelection,restartPositionsLawful:lawful}=await carelessEngine(t,habit);
  for(const [side,variantIndex] of matches){
   const session=createModernSessionFromSelection(RAPIER,'full-field-native',{side,variantIndex});
   let frame=session.snapshot(),offence=null,take=null;
-  while(frame.tick<6000&&!take){
+  while(frame.tick<12000&&!take){
    const before=frame;
    frame=before.phase==='dead-ball-awaiting-native-restart'?session.placeRestart():
     before.phase==='dead-ball-placed-awaiting-native-take'?session.advanceRestart():session.step();

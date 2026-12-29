@@ -94,9 +94,11 @@ test('The taker who has played the ball never walks into it',()=>{
  }
 });
 
+// #963 (2026-12-29): firmer passes changed the course of every match; these two
+// games have goal kicks, throw-ins and a corner in their first two and a half minutes.
 test('In the 11v11 every restart is taken only from lawful positions, goal kicks by the goalkeeper',()=>{
  const seen={},again=[],lost=[];
- for(const [side,variantIndex] of [['home',0],['away',1]]){
+ for(const [side,variantIndex] of [['home',2],['away',1]]){
   const session=createModernSessionFromSelection(R,'full-field-native',{side,variantIndex});
   let state=session.snapshot(),pending=null,taken=null;
   while(state.tick<9000&&state.phase!=='full-time'){
