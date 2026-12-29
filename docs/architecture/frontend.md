@@ -18,7 +18,7 @@ Shared tokens live in `assets/landing.css`; `assets/app.css` holds the app compo
 
 ## Tables while scrolling
 
-While a table scrolls, its rows ignore the mouse: no underline, row highlight or tooltip, and an open hover tooltip closes. They react again 0.15 seconds after the scroll ends. `assets/sidebar-evolution.js` sets the state and one rule in `assets/app.css` applies it to every table, so pages need nothing of their own. Keyboard focus and touch are unchanged.
+While a table scrolls, its rows ignore the mouse: no underline, row highlight or tooltip, and an open hover tooltip closes. Links can be clicked again 0.15 seconds after the scroll ends; the hover effects return only when the mouse itself moves. `assets/sidebar-evolution.js` sets the state and `assets/app.css` hides underlines and tooltips in every table. A new row highlight must end its `:hover` selector with `:where(html:not([data-table-hover-paused]) *)`. Keyboard focus and touch are unchanged.
 
 ## Mobile
 

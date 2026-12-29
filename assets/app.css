@@ -311,12 +311,17 @@ html[data-theme="light"] .calendar-event--international{background:#EEE8F8;color
 @keyframes app-world-tooltip-in{from{opacity:0;transform:translateY(6px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
 @keyframes app-world-tooltip-out{from{opacity:1;transform:translateY(0) scale(1)}to{opacity:0;transform:translateY(4px) scale(.985)}}
 @media(prefers-reduced-motion:reduce){.app-world-form-tooltip,.app-world-form-tooltip.is-closing{animation:none!important}}
-/* Set by sidebar-evolution.js while a table scrolls. The scroll container itself
-   keeps the pointer, so the wheel still works; keyboard focus is untouched. */
+/* Set by sidebar-evolution.js: "scrolling" while a table moves, "hover-paused"
+   until the mouse itself moves again. Browsers keep a stale :hover on the old row
+   while it scrolls away, so its effects are switched off here directly.
+   The scroll container keeps the pointer (wheel); keyboard focus is untouched. */
 @media(hover:hover) and (pointer:fine){
  html[data-table-scrolling] :is(table,[role="table"])>*{pointer-events:none}
- html[data-table-scrolling] :is(.app-players-nationality-tooltip,.app-world-form-tooltip).is-closing{visibility:hidden}
 }
+html[data-table-hover-paused] :is(table,[role="table"]) :is(a,button):hover:not(:focus-visible),
+html[data-table-hover-paused] :is(table,[role="table"]) :is(a,button):hover:not(:focus-visible) *,
+html[data-table-hover-paused] :is(table,[role="table"]) :is(a,button):hover:not(:focus-visible) ::before{text-decoration-line:none!important}
+html[data-table-hover-paused]:not(:has(:is(table,[role="table"]) :focus-visible)) :is(.app-players-nationality-tooltip,.app-world-form-tooltip){visibility:hidden}
 .app-world-form-tooltip-meta{display:flex;align-items:center;justify-content:space-between;gap:4px 12px;flex-wrap:wrap;min-height:clamp(11px,3.6vw,16px);color:#b5c9c1;font-size:clamp(9px,2.5vw,11.3px);font-weight:400}
 .app-world-form-tooltip-round{display:inline-flex;gap:clamp(3px,1.3vw,6px);white-space:nowrap}
 .app-world-form-tooltip-scoreline{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:clamp(6px,2.3vw,10px);min-height:clamp(26px,9vw,40px)}

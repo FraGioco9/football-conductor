@@ -211,17 +211,31 @@ function syncHistoryNav(){
 new MutationObserver(syncHistoryNav).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
 syncHistoryNav();
 
-/* Tables ignore the pointer while they move under it, so rows passing below a
- * still mouse show no underline, highlight or tooltip (rule in app.css).
+/* Tables ignore the pointer while they move under it, and show no underline,
+ * highlight or tooltip until the mouse itself moves again (rules in app.css).
+ * A wheel scrolls in steps, so the pause must outlast the gaps between them.
  * Scrolling a list inside a table, such as an open menu, is unaffected. */
 (()=>{
- const root=document.documentElement,tables='table,[role="table"]';let timer=0;
+ const root=document.documentElement,tables='table,[role="table"]',slack=4;
+ let timer=0,x=0,y=0,fromX=0,fromY=0,touch=false;
+ const resume=()=>root.removeAttribute('data-table-hover-paused');
  document.addEventListener('scroll',event=>{
   const area=event.target;
   if(area!==document&&(area.closest?.(tables)||!area.querySelector?.(tables)))return;
   root.setAttribute('data-table-scrolling','');
+  if(!touch)root.setAttribute('data-table-hover-paused','');
+  fromX=x;fromY=y;
   clearTimeout(timer);
-  timer=setTimeout(()=>root.removeAttribute('data-table-scrolling'),150);
+  timer=setTimeout(()=>{timer=0;root.removeAttribute('data-table-scrolling');},150);
+ },{capture:true,passive:true});
+ document.addEventListener('pointermove',event=>{
+  x=event.clientX;y=event.clientY;touch=event.pointerType==='touch';
+  // Turning a wheel nudges the mouse by a pixel or two: that is not a move.
+  if(!timer&&Math.hypot(x-fromX,y-fromY)>slack)resume();
+ },{capture:true,passive:true});
+ document.addEventListener('pointerdown',event=>{
+  touch=event.pointerType==='touch';
+  if(touch||!timer)resume();
  },{capture:true,passive:true});
 })();
 

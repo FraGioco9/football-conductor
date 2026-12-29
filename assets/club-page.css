@@ -455,7 +455,7 @@ html[data-theme="light"] .club-kits .club-kits-tabs .app-competition-tab[aria-pr
 .club-history-table .club-history-season-row:has(.club-history-empty-season)>.club-history-season-value{padding-inline-start:28px}
 .club-history-table .club-history-season-row{background:var(--surface-raised)}
 .club-history-table .club-history-season-row:has([data-club-history-toggle]){cursor:pointer}
-.club-history-table .club-history-season-row:has([data-club-history-toggle]):hover{background:color-mix(in srgb,var(--muted) 9%,var(--surface-raised))}
+.club-history-table .club-history-season-row:has([data-club-history-toggle]):hover:where(html:not([data-table-hover-paused]) *){background:color-mix(in srgb,var(--muted) 9%,var(--surface-raised))}
 .club-history-expand{display:inline-flex;align-items:center;max-width:100%;gap:0;border:0;padding:2px 0;background:transparent;color:var(--text);font:inherit;font-weight:700;cursor:pointer;text-align:left;white-space:nowrap}
 .club-history-expand:focus-visible{outline:2px solid var(--focus);outline-offset:3px;border-radius:3px}
 /* Text-first: the Season label and first-paint skeleton use the same

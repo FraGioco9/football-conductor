@@ -79,7 +79,7 @@ export async function verifyTableScrollHover(browser,{base='http://app.localhost
     window.tableHoverEffect=()=>{
      const hovered=[...document.querySelectorAll(hover+':hover')];
      if(underline)return hovered.some(lined);
-     if(!tooltip)return hovered.length>0;
+     if(!tooltip)return hovered.length>0&&!document.documentElement.hasAttribute('data-table-hover-paused');
      const tip=document.querySelector(tooltip);
      return !!tip&&!tip.hidden&&getComputedStyle(tip).visibility==='visible';
     };
@@ -102,16 +102,25 @@ export async function verifyTableScrollHover(browser,{base='http://app.localhost
     };
     requestAnimationFrame(sample);
    });
+   // A smooth scroll, then a real wheel: separate notches that also nudge the mouse.
    for(let step=0;step<20;step++){await page.mouse.wheel(0,step<10?17:-17);await page.waitForTimeout(30);}
+   for(let step=0;step<6;step++){
+    await page.mouse.wheel(0,step<3?60:-60);
+    await page.mouse.move(x+step%2,y);
+    await page.waitForTimeout(260);
+   }
    const {frames,moved}=await page.evaluate(()=>{window.tableScroll.running=false;return window.tableScroll;});
    assert.ok(moved>5,label+' really scrolls: '+moved);
    assert.ok(frames.length>15,label+' samples frames: '+frames.length);
-   // The browser needs a few frames to drop the hover it already had.
-   assert.deepEqual(frames.slice(8).filter(Boolean),[],label+' shows nothing while scrolling: '+frames.map(Number).join(''));
+   assert.deepEqual(frames.filter(Boolean),[],label+' shows nothing while scrolling: '+frames.map(Number).join(''));
 
    await page.waitForFunction(()=>!document.documentElement.hasAttribute('data-table-scrolling'));
+   assert.equal(await page.evaluate(([x,y])=>!!document.elementFromPoint(x,y)?.closest('tr,[role="row"]'),[x,y]),true,
+    label+' accepts a click under a still mouse');
+   assert.equal(await effect(),false,label+' stays quiet until the mouse moves');
    const [x2,y2]=await point();
-   await page.mouse.move(x2+40,y2+90);
+   // Stay inside the short window: moves outside it are never delivered.
+   await page.mouse.move(x2+40,y2+(y2>210?-90:90));
    await page.mouse.move(x2,y2);
    await page.waitForTimeout(250);
    assert.equal(await effect(),true,label+' reacts again after the scroll');
