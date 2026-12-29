@@ -199,6 +199,17 @@ export function nativeBallRollsHomeward(player,ball,velocity,dir){
   Math.hypot(ball.x-player.x,ball.y-player.y)>BALL_AWAY.gapM;
 }
 
+// Chasing a loose ball that runs towards his own goal, he does not sprint down
+// its line, where he would only run into it from behind: he comes up alongside,
+// on the side he is already on, and gets ahead of it.
+export function nativeAlongsideBallPoint(player,ball,velocity,point,dir){
+ const speed=Math.hypot(velocity.x,velocity.y);
+ if(!nativeBallRollsHomeward(player,ball,velocity,dir))return point;
+ const nx=-velocity.y/speed,ny=velocity.x/speed,across=(player.x-ball.x)*nx+(player.y-ball.y)*ny;
+ const side=Math.abs(across)>0.08?Math.sign(across):ball.y*ny>0?-1:1;
+ return freeze({x:point.x+ny*GOAL_SIDE.behindM+side*nx*GOAL_SIDE.clearM,y:point.y-nx*GOAL_SIDE.behindM+side*ny*GOAL_SIDE.clearM});
+}
+
 // A free ball rolling at a player is met, never escorted: aiming at where it
 // is going makes him back away in front of it at its own pace.
 const MEET_BALL=freeze({reachM:1.6,rollingMps:0.35,laneM:0.5,brakeS:0.25});
@@ -382,13 +393,14 @@ export function planNativeFootballMovement(players,ball,velocity,control=null,go
   const homeward=!!shape&&owner?.id===runner.id&&nativeBallRollsHomeward(runner,ball,velocity,dir);
   const yieldTarget=homeward?nativeGoalSideBallTarget(runner,ball,velocity,dir,rival):owner?null:stepOff??(shape?nativeCheckStrideTarget(runner,ball,velocity):null)??nativeLooseBallYieldTarget(runner,rival,ball)??
    (shape?nativeGoalSideBallTarget(runner,ball,velocity,dir,rival)??nativeMeetBallTarget(runner,ball,velocity):null);
-  const meeting=gap(runner)>BALL_MEETING.nearM?meetings?.get(runner.id).point:null;
+  const path=gap(runner)>BALL_MEETING.nearM?meetings?.get(runner.id).point:null;
+  const meeting=path&&shape&&!owner?nativeAlongsideBallPoint(runner,ball,velocity,path,dir):path;
   const dx=bx-runner.x,dy=by-runner.y,d=Math.hypot(dx,dy);
   const tx=d>0.05?dx/d:dir,ty=d>0.05?dy/d:0;
   const opposition=[...players,...goalkeepers].filter(q=>q.team!==team);
   const defending=owner&&owner.team!==team;
   result[runner.id]=defending?planNativeDefense({player:runner,ball,velocity,opponents:opposition,owner,attackPolarity,contestRestingBall}):freeze({kind:owner?.id===runner.id?'carry-ball':rivalNear?'press-ball':'approach-ball',
-   target:meeting?target(meeting.x,meeting.y):yieldTarget?reach(yieldTarget.x,yieldTarget.y):reach(bx+0.25*tx,by+0.25*ty),...(bodyLimits?{bodyLimits}:{}),decisionOnly:true,officialPossession:false});
+   target:meeting?(meeting===path?target:reach)(meeting.x,meeting.y):yieldTarget?reach(yieldTarget.x,yieldTarget.y):reach(bx+0.25*tx,by+0.25*ty),...(bodyLimits?{bodyLimits}:{}),decisionOnly:true,officialPossession:false});
   if(shape){
    Object.assign(result,planShapedTeammates({others:own.filter(p=>p.id!==runner.id),runnerTarget:result[runner.id].target,places:shape.places,ball,
     attacking:shape.possessionTeam===team,opposition,dir,attackPolarity,...(onside?{onsideLimit:onside[team]}:{})}));
@@ -516,7 +528,8 @@ export function nativeDroppingBallAtGoal(keeper,ball,velocity,attackPolarity=1){
 // lying loose in his area that he reaches well before anybody else. He comes
 // at it from his own goal side, so whatever he does next plays it away.
 const KEEPER_FETCH=freeze({paceMps:5,maximumLeadS:1.6,heightM:0.5,passMaximumMps:14,looseMaximumMps:6,
- behindM:0.3,clearM:2,passReachM:26,areaDepthM:16,areaHalfWidthM:19.5});
+ behindM:0.3,clearM:2,passReachM:26,areaDepthM:16,areaHalfWidthM:19.5,
+ goalBoundMps:0.6,mouthM:4.5});
 export function nativeKeeperFetchTarget(keeper,players,ball,velocity,delivery=null,attackPolarity=1){
  const dir=attackDirection(keeper.team,attackPolarity),speed=Math.hypot(velocity.x,velocity.y),F=KEEPER_FETCH;
  const meant=delivery?.kind==='pass'&&delivery.team===keeper.team&&delivery.recipientId===keeper.id;
@@ -531,8 +544,12 @@ export function nativeKeeperFetchTarget(keeper,players,ball,velocity,delivery=nu
  if(dir*point.x<-52.2)return null;
  const own=Math.hypot(point.x-keeper.x,point.y-keeper.y);
  const nearest=team=>Math.min(Infinity,...players.filter(p=>p.id!==keeper.id&&(p.team===keeper.team)===team).map(p=>Math.hypot(p.x-point.x,p.y-point.y)));
- if(own>F.passReachM||nearest(false)<own+F.clearM)return null;
- if(!meant&&(dir*point.x>-52.5+F.areaDepthM||Math.abs(point.y)>F.areaHalfWidthM||nearest(true)<own+F.clearM))return null;
+ // Rolling into his goal it is his, whoever else is chasing it.
+ const inwards=-dir*velocity.x;
+ const goalBound=!meant&&inwards>F.goalBoundMps&&Math.abs(ball.y+velocity.y*(52.5+dir*ball.x)/inwards)<=F.mouthM;
+ const clear=goalBound?0:F.clearM;
+ if(own>F.passReachM||nearest(false)<own+clear)return null;
+ if(!meant&&(dir*point.x>-52.5+F.areaDepthM||Math.abs(point.y)>F.areaHalfWidthM||!goalBound&&nearest(true)<own+clear))return null;
  return freeze({x:bounded(point.x-dir*F.behindM,-51.99,51.99),y:bounded(point.y,-33.49,33.49)});
 }
 

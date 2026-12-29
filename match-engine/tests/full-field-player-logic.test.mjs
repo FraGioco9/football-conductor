@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {nativeGoalSideBallTarget,nativeBallRollsHomeward,nativeMeetBallTarget,nativeCheckStrideTarget,nativeKeeperCarryTarget,
- nativeBallMeeting,nativeDroppingBallAtGoal,nativeKeeperFetchTarget,resolveNativeCollectiveKeeperIntent} from '../src/native-team-movement.mjs';
+ nativeBallMeeting,nativeDroppingBallAtGoal,nativeKeeperFetchTarget,resolveNativeCollectiveKeeperIntent,nativeAlongsideBallPoint} from '../src/native-team-movement.mjs';
 import {selectUniformAutonomousContactAction,FULL_FIELD_PASS_RACE,FULL_FIELD_PLAY,fullFieldPassMargin,chooseFullFieldCloseShot,chooseFullFieldSupportPass,chooseLiveCrossRecipient,chooseNativeHeaderIntent,fullFieldHolderIsHurried,fullFieldTouchPaceMps,planFullFieldEscape,planObjectiveClearance} from '../src/player-ball-uniform-autonomous-action.mjs';
 import {FULL_FIELD_KEEPER_PLAY,planFullFieldKeeperDistribution,planKeeperReachForDroppingBall,planNativeKeeperChallenge} from '../src/small-sided-native-body-guard.mjs';
 import {keepUpWithCarriedBall} from '../src/solo-carry-phases.mjs';
@@ -345,4 +345,23 @@ test('a ball met in the instant it leaves over his own goal line is out, not a c
  };
  assert.equal(choose(-52.58)?.actorId??choose(-52.58)?.playerId,id,'still touching the line: in play');
  assert.equal(choose(-52.65),null,'wholly over the line: out');
+});
+
+test('a loose ball rolling into his own goal is run round by the chaser and taken by the keeper',()=>{
+ for(const [team,other,dir] of [['home','away',1],['away','home',-1]]){
+  // The ball slows down between a defender behind it and the keeper on his line.
+  const ball={x:-dir*47.56,y:-1.01,z:0.11},roll={x:-dir*2.73,y:1.04,z:0};
+  const chaser=man(team+'-3',-dir*46.01,-1.17,{vx:-dir*5.02,vy:1.37}),far=man(other+'-11',-dir*43.13,1.35);
+  const path=nativeBallMeeting(chaser,ball,roll).point,beside=nativeAlongsideBallPoint(chaser,ball,roll,path,dir);
+  const speed=Math.hypot(roll.x,roll.y),off=p=>Math.abs((p.x-ball.x)*roll.y-(p.y-ball.y)*roll.x)/speed;
+  assert.ok(off(path)<0.05,'the meeting point lies on the ball\'s own line');
+  assert.ok(off(beside)>0.5,'he comes up beside the ball');
+  assert.ok((path.x-beside.x)*dir>0.3,'and gets ahead of it');
+  const ahead={...chaser,x:-dir*48.4};
+  assert.equal(nativeAlongsideBallPoint(ahead,ball,roll,path,dir),path,'already on his own side he simply meets it');
+  assert.equal(nativeAlongsideBallPoint(chaser,ball,{x:dir*3,y:0,z:0},path,dir),path,'a ball running upfield is met as before');
+  const keeper=man(team+'-1',-dir*49.63,-0.59,{role:'goalkeeper'}),all=[keeper,chaser,far];
+  assert.ok(nativeKeeperFetchTarget(keeper,all,ball,roll,null),'the keeper goes to it although a team-mate is close');
+  assert.equal(nativeKeeperFetchTarget(keeper,all,ball,{x:-dir*0.2,y:1,z:0}),null,'one not going in is left to the team-mate');
+ }
 });

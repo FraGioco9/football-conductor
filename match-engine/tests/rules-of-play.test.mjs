@@ -137,8 +137,8 @@ async function carelessEngine(t,habit){
 // team needs the careless habit too; the offence and the whistle stay real.
 for(const [habit,rule,matches] of [
  ['strictTaker','second-touch',[['home',0],['away',2]]],
- ['carelessKeeper','keeper-second-handling',[['home',10],['away',5]]],
- ['carelessTeam','keeper-handled-back-pass',[['away',6]]],
+ ['carelessKeeper','keeper-second-handling',[['home',7],['away',1]]],
+ ['carelessTeam','keeper-handled-back-pass',[['away',0]]],
 ])test(`a whistled ${rule} restarts the real match with an indirect free kick`,{timeout:120000},async t=>{
  const RAPIER=(await import(RAPIER_MODULE)).default;await RAPIER.init();
  const {createModernSessionFromSelection,restartPositionsLawful:lawful}=await carelessEngine(t,habit);
