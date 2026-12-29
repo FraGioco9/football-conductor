@@ -40,7 +40,7 @@ test('editor fields become renderer options', () => {
   assert.equal(toRender({ ...kit, pattern: 'vertical' }).sleeves, 'pattern');
   for (const pattern of PATTERNS.filter(p => p !== 'solid')) {
     assert.equal(toRender({ ...kit, pattern, sleevesStyle: 'solid' }).sleeves, '#A52332', pattern);
-    assert.equal(toRender({ ...kit, pattern, sleevesStyle: 'follow' }).sleeves, ['sash', 'central', 'chevron', 'cross', 'sides', 'twin', 'graded'].includes(pattern) ? '#A52332' : 'pattern', pattern);
+    assert.equal(toRender({ ...kit, pattern, sleevesStyle: 'follow' }).sleeves, ['sash', 'central', 'chevron', 'cross', 'sides', 'twin', 'graded', 'horizontal', 'band', 'doubleBand', 'stepped', 'halftone'].includes(pattern) ? '#A52332' : 'pattern', pattern);
   }
   // One switch and one colour for every edge of the shirt; the sleeves have their own.
   const edged = hem => { const { sleeves, collar, cuffs, hem: bottom } = toRender({ ...kit, sleeves: '#000000', edges: '#FFFFFF', hem }); return [sleeves, collar, cuffs, bottom]; };
@@ -340,10 +340,11 @@ test('halves can reverse sleeves without adding a separate pattern', async () =>
 
 test('new patterns are selectable', () => {
   const state = createState(club);
-  for (const pattern of ['broken', 'doubleBand']) {
+  for (const pattern of ['doubleBand', 'stepped', 'halftone']) {
     state.change('home', 'pattern', pattern);
     assert.ok(validateKits(club, state.kits()), pattern);
   }
+  assert.ok(!PATTERNS.includes('broken'));
   assert.ok(!PATTERNS.includes('toneChecks'));
   assert.ok(!PATTERNS.includes('sideSash'));
   state.change('home', 'pattern', 'doubleBand');
@@ -355,4 +356,14 @@ test('new patterns are selectable', () => {
   assert.deepEqual(storedKits(club, state.kits()), state.kits());
   const invalid = state.kits(); invalid.home.tertiary = '#123456';
   assert.equal(validateKits(club, invalid), null);
+});
+
+
+test('horizontal patterns have solid sleeves without a sleeve-style control', async () => {
+  const { hasSleevesChoice } = await import('../kit-editor/kit-model.mjs');
+  const kit = createState(club).kit('home');
+  for (const pattern of ['horizontal', 'band', 'doubleBand', 'graded', 'stepped']) {
+    assert.equal(hasSleevesChoice(pattern), false, pattern);
+    assert.equal(toRender({ ...kit, pattern, sleevesStyle: 'follow' }).sleeves, kit.sleeves, pattern);
+  }
 });

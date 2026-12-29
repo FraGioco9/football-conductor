@@ -49,8 +49,9 @@ const rows = {
   wedge: ['Banda a cuneo', 'Wedge', 'Keil', 'Bande évasée', 'Banda en cuña'],
   sideColor: ['Colore bande', 'Stripe color', 'Streifenfarbe', 'Couleur des bandes', 'Color de las bandas'],
   solid: ['Tinta unita', 'Solid', 'Einfarbig', 'Uni', 'Liso'], vertical: ['Strisce verticali', 'Vertical stripes', 'Längsstreifen', 'Rayures verticales', 'Rayas verticales'],
-  tertiary: ['Seconda fascia', 'Second band', 'Zweites Band', 'Deuxième bande', 'Segunda franja'],
-  broken: ['Strisce interrotte', 'Broken stripes', 'Unterbrochene Streifen', 'Rayures interrompues', 'Rayas interrumpidas'], doubleBand: ['Doppia fascia orizzontale', 'Double chest band', 'Doppelter Brustring', 'Double bande horizontale', 'Doble franja horizontal'],
+  tertiary: ['Terzo colore', 'Third colour', 'Dritte Farbe', 'Troisième couleur', 'Tercer color'],
+doubleBand: ['Doppia fascia orizzontale', 'Double chest band', 'Doppelter Brustring', 'Double bande horizontale', 'Doble franja horizontal'],
+  stepped: ['Sfumatura a gradini', 'Stepped gradient', 'Stufenverlauf', 'Dégradé en paliers', 'Degradado escalonado'], halftone: ['Cerchi a mezzatinta', 'Halftone circles', 'Halbtonkreise', 'Cercles en trame', 'Círculos de semitono'],
   gradient: ['Sfumatura', 'Gradient', 'Farbverlauf', 'Dégradé', 'Degradado'], staggered: ['Strisce sfalsate', 'Staggered stripes', 'Versetzte Streifen', 'Rayures décalées', 'Rayas escalonadas'],
   horizontal: ['Strisce orizzontali', 'Horizontal stripes', 'Querstreifen', 'Rayures horizontales', 'Rayas horizontales'], halves: ['Bicolore', 'Halves', 'Hälften', 'Moitiés', 'Mitades'],
   quarters: ['Quartieri', 'Quarters', 'Viertel', 'Quartiers', 'Cuartos'], sash: ['Banda diagonale', 'Sash', 'Schärpe', 'Écharpe', 'Banda diagonal'],
@@ -104,15 +105,15 @@ const PLAYERS = SLOTS.filter(slot => slot !== 'goalkeeper');
 // `share` is how much of the chest takes the second colour (at full width, where the width can be set), measured on the
 // photos; `arms` is the same for sleeves that follow the shirt but do not look like the chest.
 const RULES = Object.freeze({
-  solid: { share: 0 }, broken: { count: 5, width: 50, sleeves: 'follow', share: 0.7 }, doubleBand: { width: 50, sleeves: 'follow', share: 0.28 }, gradient: { sleeves: 'follow', share: 0.5 }, staggered: { count: 7, width: 50, sleeves: 'follow', share: 1 },
-  vertical: { count: 5, width: 50, sleeves: 'follow', share: 1 }, horizontal: { count: 5, width: 50, sleeves: 'follow', share: 1 }, diagonal: { count: 5, width: 50, sleeves: 'follow', share: 1 },
+  solid: { share: 0 }, stepped: { count: 7, share: 0.5 }, halftone: { count: 7, share: 0.25 }, doubleBand: { width: 50, share: 0.28 }, gradient: { sleeves: 'follow', share: 0.5 }, staggered: { count: 7, width: 50, sleeves: 'follow', share: 1 },
+  vertical: { count: 5, width: 50, sleeves: 'follow', share: 1 }, horizontal: { count: 5, width: 50, share: 1 }, diagonal: { count: 5, width: 50, sleeves: 'follow', share: 1 },
   graded: { count: 9, share: 0.45 },
   checks: { count: 7, sleeves: 'follow', counts: 'columns', share: 0.5 }, diamonds: { count: 7, sleeves: 'follow', counts: 'columns', share: 0.5 },
   halves: { sleeves: 'follow', share: 0.5 }, quarters: { sleeves: 'follow', share: 0.5 },
-  sash: { width: 35, share: 0.5 }, central: { width: 35, share: 1 }, twin: { width: 45, share: 0.46 }, band: { width: 50, sleeves: 'solid', share: 0.5, arms: 0.85 }, chevron: { width: 50, share: 0.35 },
+  sash: { width: 35, share: 0.5 }, central: { width: 35, share: 1 }, twin: { width: 45, share: 0.46 }, band: { width: 50, share: 0.5 }, chevron: { width: 50, share: 0.35 },
   cross: { width: 35, share: 0.8 }, yoke: { width: 50, sleeves: 'follow', share: 0.46, arms: 1 }, sides: { width: 50, share: 0.21 }
 });
-export const PATTERNS = Object.freeze(['solid', 'vertical', 'horizontal', 'halves', 'central', 'band', 'doubleBand', 'sash', 'quarters', 'checks', 'chevron', 'cross', 'yoke', 'sides', 'twin', 'diagonal', 'broken', 'graded', 'gradient', 'diamonds', 'staggered']);
+export const PATTERNS = Object.freeze(['solid', 'vertical', 'horizontal', 'halves', 'central', 'band', 'doubleBand', 'sash', 'quarters', 'checks', 'chevron', 'cross', 'yoke', 'sides', 'twin', 'diagonal', 'graded', 'stepped', 'gradient', 'halftone', 'diamonds', 'staggered']);
 export const SHORTS_PATTERNS = Object.freeze(['solid', 'vertical', 'halves']);
 // The stripes down the sides of the shorts, each with the width it starts from.
 const SIDE_WIDTHS = Object.freeze({ single: 25, double: 35, triple: 35, wedge: 60 });
