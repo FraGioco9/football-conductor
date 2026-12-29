@@ -17,6 +17,44 @@ function rollDistance(speed,deceleration,t){
  const elapsed=Math.min(t,speed/deceleration);
  return Math.max(0,speed*elapsed-0.5*deceleration*elapsed*elapsed);
 }
+// The solver turns a body by at most a quarter of pi per 60 Hz step, so the ball
+// cannot roll faster than this: above it the grass brakes it as a skid (contact
+// friction 0.55 plus the usual rolling loss). Measured by
+// tests/weighted-ground-pass.test.mjs on the real ball.
+export const GROUND_BALL_SKID=frozen({rollingMps:Math.PI/4*60*.11,decelerationMps2:.55*9.81+.8});
+export function groundSpeedAfter(speed,deceleration,distance){
+ const {rollingMps:r,decelerationMps2:s}=GROUND_BALL_SKID;
+ const skid=speed>r?(speed*speed-r*r)/(2*s):0;
+ if(distance<=skid)return Math.sqrt(speed*speed-2*s*distance);
+ const start=Math.min(speed,r);
+ return Math.sqrt(Math.max(0,start*start-2*deceleration*(distance-skid)));
+}
+export function groundLaunchSpeed(arrival,deceleration,distance){
+ const {rollingMps:r,decelerationMps2:s}=GROUND_BALL_SKID;
+ const roll=arrival<r?(r*r-arrival*arrival)/(2*deceleration):0;
+ return distance<=roll?Math.sqrt(arrival*arrival+2*deceleration*distance):
+  Math.sqrt(Math.max(arrival,r)**2+2*s*(distance-roll));
+}
+function skidTime(speed){
+ return Math.max(0,speed-GROUND_BALL_SKID.rollingMps)/GROUND_BALL_SKID.decelerationMps2;
+}
+function groundStopTime(speed,deceleration){
+ return skidTime(speed)+Math.min(speed,GROUND_BALL_SKID.rollingMps)/deceleration;
+}
+function groundSpeedAtTime(speed,deceleration,t){
+ const skid=skidTime(speed);
+ return t<=skid?speed-GROUND_BALL_SKID.decelerationMps2*t:
+  Math.max(0,Math.min(speed,GROUND_BALL_SKID.rollingMps)-deceleration*(t-skid));
+}
+function groundDistance(speed,deceleration,t){
+ const skid=Math.min(t,skidTime(speed));
+ return speed*skid-.5*GROUND_BALL_SKID.decelerationMps2*skid*skid+
+  (t>skid?rollDistance(Math.min(speed,GROUND_BALL_SKID.rollingMps),deceleration,t-skid):0);
+}
+function groundTime(speed,deceleration,distance){
+ const {rollingMps:r,decelerationMps2:s}=GROUND_BALL_SKID,end=groundSpeedAfter(speed,deceleration,distance);
+ return end>=r?(speed-end)/s:skidTime(speed)+(Math.min(speed,r)-end)/deceleration;
+}
 function inputValid({ball,velocity,receiver,limits,deceleration,maxTimeS,reachToleranceM}){
  return xy(ball)&&xy(velocity)&&xy(receiver)&&finite(receiver.vx)&&finite(receiver.vy)&&
   limits&&[limits.dt,limits.maxSpeed,limits.acceleration,limits.braking,limits.turnRate,limits.maxX,limits.maxY,deceleration,maxTimeS,reachToleranceM].every(n=>finite(n)&&n>0)&&
@@ -80,6 +118,64 @@ export function planNativeGroundLeadPass(input={}){
  return best??fail('no-reachable-legal-meeting-point');
 }
 
+// #963: on a full pitch team-mates are spread out, so nobody else stops a pass
+// that is struck too hard. Weigh the pass for its distance: pick the
+// pace that, after skidding and rolling, still reaches the recipient at a controllable speed, and cancel the
+// ball's present motion instead of adding to it. The foot rolls the ball off
+// (planNativeRollingPassTorque), so it skids only above the rolling limit. A
+// standing recipient gets the ball to feet, a moving one where he is heading.
+export const WEIGHTED_GROUND_PASS_SOURCE='shared-weighted-ground-pass-v1';
+export const GROUND_PASS_PACE=frozen({arrivalMps:4,arrivalPerMetre:.05,maxArrivalMps:5.2,
+ minimumArrivalMps:2,maxImpulseNs:2.4*3.30});
+export function planWeightedGroundPass(input={}){
+ const {ball,velocity,receiver,limits,deceleration,maxTimeS=3,reachToleranceM=0.25,
+  ballMassKg:mass,minDistanceM=3,maxDistanceM=25,isLegalTarget}=input;
+ if(!inputValid({ball,velocity,receiver,limits,deceleration,maxTimeS,reachToleranceM})||
+    ![mass,minDistanceM,maxDistanceM].every(n=>finite(n)&&n>0)||
+    minDistanceM>maxDistanceM||typeof isLegalTarget!=='function')return fail('invalid-input');
+ const pace=Math.min(limits.maxSpeed,Math.hypot(receiver.vx,receiver.vy)),moving=pace>0.05;
+ if(!inside(ball,limits.maxX,limits.maxY))return fail('outside-model');
+ const momentum={x:mass*velocity.x,y:mass*velocity.y};
+ const pass=target=>{
+  const dx=target.x-ball.x,dy=target.y-ball.y,distance=Math.hypot(dx,dy);
+  if(distance<minDistanceM||distance>maxDistanceM||!isLegalTarget(target))return null;
+  const arrival=Math.min(GROUND_PASS_PACE.maxArrivalMps,GROUND_PASS_PACE.arrivalMps+GROUND_PASS_PACE.arrivalPerMetre*distance);
+  const unit={x:dx/distance,y:dy/distance};
+  let speed=groundLaunchSpeed(arrival,deceleration,distance);
+  let impulse={x:mass*speed*unit.x-momentum.x,y:mass*speed*unit.y-momentum.y,z:0};
+  if(Math.hypot(impulse.x,impulse.y)>GROUND_PASS_PACE.maxImpulseNs){
+   // The foot cannot turn the ball that hard: strike as hard as allowed.
+   const launch=atRollingRay(momentum,unit,GROUND_PASS_PACE.maxImpulseNs,mass);
+   if(!launch||groundSpeedAfter(launch.speed,deceleration,distance)<GROUND_PASS_PACE.minimumArrivalMps)return null;
+   speed=launch.speed;impulse=launch.impulse;
+  }
+  if(Math.hypot(impulse.x,impulse.y)<=1e-6)return null;
+  const time=groundTime(speed,deceleration,distance);
+  return {target,distance,speed,impulse,time};
+ };
+ const result=(p,error)=>frozen({status:'candidate',source:WEIGHTED_GROUND_PASS_SOURCE,
+  target:frozen({x:p.target.x,y:p.target.y}),recipientPosition:frozen({x:receiver.x,y:receiver.y}),
+  estimatedArrivalS:p.time,estimatedErrorM:error,distanceM:p.distance,estimatedRollingSpeedMps:p.speed,
+  impulseNs:frozen(p.impulse),estimatedOnly:true,officialPassCompleted:false,officialPossession:false});
+ if(moving){
+  const heading={x:receiver.vx/pace,y:receiver.vy/pace},reach=pace*maxTimeS+1;
+  const end=frozen({x:Math.max(-limits.maxX,Math.min(limits.maxX,receiver.x+heading.x*reach)),
+   y:Math.max(-limits.maxY,Math.min(limits.maxY,receiver.y+heading.y*reach))});
+  const paceLimits={...limits,maxSpeed:pace};
+  let future={...receiver},best=null;
+  for(let k=1;k<=Math.floor(maxTimeS/limits.dt);k++){
+   future=advanceFreePlayerKinematics(future,end,paceLimits);
+   const p=pass({x:future.x,y:future.y});
+   if(!p)continue;
+   const error=Math.abs(p.time-k*limits.dt)*pace;
+   if(error<=reachToleranceM&&(!best||error<best.error))best={p,error};
+  }
+  if(best)return result(best.p,best.error);
+ }
+ const feet=pass({x:receiver.x,y:receiver.y});
+ return feet?result(feet,0):fail('no-legal-weighted-pass');
+}
+
 // After the actual release, forecast from the measured rolling ball again.
 // No old lead target steers the ball; the caller must use the existing mover.
 // Search a bounded sequence of future samples, simulate free kinematics
@@ -111,6 +207,41 @@ export function planNativeGroundReceiverApproach(input={}){
 
 // Read-only delivery from the completed executor step. A stale, interrupted,
 // airborne or non-lead delivery cannot request receiver movement.
+// Meeting a weighed pass: be there a little early and let the ball come. The
+// meeting points stay fixed on the grass from tick to tick, and in the last
+// moments the receiver holds his place beside the line instead of chasing a
+// point further on.
+export const GROUND_RECEPTION=frozen({earlyS:.3,holdS:.5,besideM:.5});
+export function planWeightedGroundReception({ball,velocity,receiver,limits,deceleration,tick,maxTimeS=3,reachToleranceM=.25}={}){
+ if(!inputValid({ball,velocity,receiver,limits,deceleration,maxTimeS,reachToleranceM})||!Number.isSafeInteger(tick))return fail('invalid-input');
+ const speed=Math.hypot(velocity.x,velocity.y);
+ if(speed<=0.04)return fail('rolling-ball-stopped');
+ const heading={x:velocity.x/speed,y:velocity.y/speed};
+ const candidate=(target,t,error)=>frozen({status:'candidate',source:'shared-weighted-ground-reception-v1',
+  target:frozen(target),estimatedArrivalS:t,estimatedErrorM:error,estimatedOnly:true,officialPossession:false});
+ const along=(receiver.x-ball.x)*heading.x+(receiver.y-ball.y)*heading.y;
+ const beside=Math.abs((receiver.x-ball.x)*heading.y-(receiver.y-ball.y)*heading.x);
+ if(along>0&&beside<=GROUND_RECEPTION.besideM&&along<=groundDistance(speed,deceleration,Math.min(GROUND_RECEPTION.holdS,
+   groundStopTime(speed,deceleration))))
+  return candidate({x:ball.x+heading.x*along,y:ball.y+heading.y*along},groundTime(speed,deceleration,along),beside);
+ const stride=Math.max(1,Math.round(0.1/limits.dt)),early=Math.round(GROUND_RECEPTION.earlyS/limits.dt);
+ let onTime=null;
+ for(let k=stride-tick%stride;k<=Math.floor(maxTimeS/limits.dt);k+=stride){
+  const t=k*limits.dt;
+  if(groundSpeedAtTime(speed,deceleration,t)<=0.04)break;
+  const d=groundDistance(speed,deceleration,t),target={x:ball.x+heading.x*d,y:ball.y+heading.y*d};
+  if(!inside(target,limits.maxX,limits.maxY))break;
+  let predicted=receiver,settled=Infinity;
+  for(let n=0;n<k;n++){
+   if(n===k-early)settled=Math.hypot(predicted.x-target.x,predicted.y-target.y);
+   predicted=advanceFreePlayerKinematics(predicted,target,limits);
+  }
+  if(settled<=reachToleranceM)return candidate(target,t,settled);
+  const error=Math.hypot(predicted.x-target.x,predicted.y-target.y);
+  if(onTime===null&&error<=reachToleranceM)onTime=candidate(target,t,error);
+ }
+ return onTime??fail('no-reachable-live-rolling-point');
+}
 export function planPendingNativeGroundLeadReception({delivery,tick,ball,velocity,receiver,limits,isLegalTarget}={}){
  if(!delivery||delivery.source!=='native-executor-pending-ground-lead'||delivery.observationTick!==tick||
     !Number.isSafeInteger(tick)||!Number.isSafeInteger(delivery.tick)||delivery.tick>tick||tick-delivery.tick>=180||
@@ -120,7 +251,9 @@ export function planPendingNativeGroundLeadReception({delivery,tick,ball,velocit
     receiver?.role==='goalkeeper'||!finite(ball?.z)||!finite(velocity?.z)||
     !finite(delivery.ballRadiusM)||delivery.ballRadiusM<=0||Math.abs(ball.z-delivery.ballRadiusM)>0.02||Math.abs(velocity.z)>0.25)
   return fail('no-current-ground-lead-delivery');
- const result=planNativeGroundReceiverApproach({ball,velocity,receiver,limits,deceleration:delivery.decelerationMps2,isLegalTarget});
+ const result=delivery.leadTarget.source===WEIGHTED_GROUND_PASS_SOURCE?
+  planWeightedGroundReception({ball,velocity,receiver,limits,deceleration:delivery.decelerationMps2,tick}):
+  planNativeGroundReceiverApproach({ball,velocity,receiver,limits,deceleration:delivery.decelerationMps2,isLegalTarget});
  if(result.status!=='candidate')return result;
  return frozen({...result,deliveryTick:delivery.tick,actorId:delivery.actorId,recipientId:delivery.recipientId,observationTick:tick});
 }

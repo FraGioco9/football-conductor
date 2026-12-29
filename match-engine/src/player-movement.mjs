@@ -1,4 +1,5 @@
 import {onsideLimits,onsideX} from './offside.mjs';
+import {createTeamShape,lineUp} from './team-shape.mjs';
 import {attackDirection,validateAttackPolarity,nativeHalfFormationReady,nativeOpeningFormationReady,nativeCarryBodyMaxX} from './match-directions.mjs';
 import {planReleasedTaker,planRestartApproach,planRestartTargets,planWaitingThrower,restartTakerMayGo} from './restart-positions.mjs';
 import {openReceivingFacingPoint} from './oriented-first-touch.mjs';
@@ -1671,7 +1672,7 @@ export function createPlayerMovement(options={},sessionBinding=undefined,evidenc
  if(!options||typeof options!=='object'||Array.isArray(options)||
     Reflect.ownKeys(options).some(k=>k!=='researchRunningScenario'&&k!=='researchRunningSide'&&
      k!=='researchSmallSidedSituation'&&k!=='researchSmallSidedSide'&&
-     k!=='researchSmallSidedVariantIndex'&&k!=='researchCollectiveApproaches'&&k!=='researchShoulderStart'&&k!=='researchInterceptionStart'&&k!=='researchBlockStart'&&k!=='researchMovingGroundReceiver'&&k!=='researchTapInStart'&&k!=='researchFirstTimeShot'&&
+     k!=='researchSmallSidedVariantIndex'&&k!=='researchCollectiveApproaches'&&k!=='teamFormations'&&k!=='researchShoulderStart'&&k!=='researchInterceptionStart'&&k!=='researchBlockStart'&&k!=='researchMovingGroundReceiver'&&k!=='researchTapInStart'&&k!=='researchFirstTimeShot'&&
      k!=='researchNativeFundamentals'&&k!=='researchCarryRunwayStart'&&
      k!=='researchSoloCarryLockedPhase'&&
      k!=='researchSoloCarryPlayerAttributes'&&
@@ -1698,13 +1699,18 @@ export function createPlayerMovement(options={},sessionBinding=undefined,evidenc
  const keeperDuelRunnerId=movementSession?.keeperDuelRunnerId??null;
  const worldCapabilities=movementSession?.worldCapabilities??null;
  if(worldCapabilities?.fullField&&options.researchCollectiveApproaches!==true)throw new TypeError('Full field requires native open play movement');
+ // Only the full field has whole teams, hence formations and a shape to keep.
+ const formationShape=modernBehavior&&worldCapabilities?.fullField?createTeamShape(options.teamFormations):null;
+ if(!formationShape&&options.teamFormations!==undefined)throw new TypeError('Team formations require the full field');
+ const formationBase=id=>formationShape?.base[id]??INITIAL_PLAYERS.find(q=>q.id===id);
+ let shapePossession=null;
  if(options.researchNativeFundamentals!==undefined&&(!smallSided||!Array.isArray(options.researchNativeFundamentals)))throw new TypeError('Native movement mask requires bounded participants');
  const boundNativeFundamentals=options.researchNativeFundamentals===undefined?null:createNativeFundamentalMask(options.researchNativeFundamentals);
  const smallActive=smallSided?new Set(smallSided.activeIds):null;
  // Reduced worlds retain inactive canonical IDs only as schema slots.
  const activeObstacleIds=runningActor?new Set([runningActor]):smallActive;
  const initial=runningActor?INITIAL_PLAYERS.map(p=>p.id===runningActor?Object.freeze({...p,
-   x:p.team==='home'?-20:20,y:0,baseX:p.team==='home'?-20:20,baseY:0}):p):smallSided?smallSided.staged:
+   x:p.team==='home'?-20:20,y:0,baseX:p.team==='home'?-20:20,baseY:0}):p):smallSided?options.teamFormations===undefined?smallSided.staged:lineUp(smallSided.staged,options.teamFormations):
   INITIAL_PLAYERS;
  let tick=0;
  // D-01/solo carry/small-sided: the exact chosen 60Hz movement target for each ACTUAL
@@ -1999,7 +2005,7 @@ export function createPlayerMovement(options={},sessionBinding=undefined,evidenc
     const ordered=[...players].sort((p,q)=>p.y-q.y||p.x-q.x||p.id.localeCompare(q.id));
     nativeHalfRoutes=Object.freeze(Object.fromEntries(ordered.map((p,i)=>[p.id,Object.freeze({
      startX:p.x,laneY:(i-(ordered.length-1)/2)*2.7,
-     endX:-INITIAL_PLAYERS.find(q=>q.id===p.id).x
+     endX:-formationBase(p.id).x
     })])));
     nativeHalfFormationPhase='enter-lanes';
    }
@@ -2323,10 +2329,16 @@ export function createPlayerMovement(options={},sessionBinding=undefined,evidenc
   }
   const shoulderBalance=directedDribble?Object.fromEntries(players.map(p=>[p.id,planShoulderBalanceRecovery(p,duelTransition,tick+1)])):{};
   const perception=smallActive?observeActiveMovementParticipants(players,smallActive):null;
+  // The team last in control keeps attacking while its pass is on the way.
+  if(formationShape){
+   if(restartPlacement)shapePossession=restartPlacement.assignedTeam;
+   else if(collectiveControl?.kind==='controlled')shapePossession=players.find(p=>p.id===collectiveControl.playerId)?.team??shapePossession;
+  }
+  const shape=formationShape?Object.freeze({possessionTeam:shapePossession,places:formationShape.places({ball,possessionTeam:shapePossession,attackPolarity})}):null;
   // Until somebody else has touched it, the ball is not the taker's to play.
   const releasedTaker=modernBehavior&&restartTakerId!==null&&!restartPlacement?perception?.outfield.find(p=>p.id===restartTakerId)??null:null;
   const releasedTakerPlan=releasedTaker&&Object.freeze({kind:'support-run',decisionOnly:true,officialPossession:false,
-   target:planReleasedTaker({taker:releasedTaker,ball,velocity:realBallVelocity??{x:0,y:0},base:{x:attackPolarity*releasedTaker.baseX,y:releasedTaker.baseY}})});
+   target:planReleasedTaker({taker:releasedTaker,ball,velocity:realBallVelocity??{x:0,y:0},base:shape?.places[releasedTaker.id]??{x:attackPolarity*releasedTaker.baseX,y:releasedTaker.baseY}})});
   // A player judged offside leaves the ball alone and comes back into line.
   const onside=modernBehavior&&offsideIds!==null&&perception?onsideLimits({ball,players:[...perception.outfield,...perception.goalkeepers],attackPolarity}):null;
   const standingOff={...(releasedTaker?{[releasedTaker.id]:releasedTakerPlan}:{})};
@@ -2334,7 +2346,7 @@ export function createPlayerMovement(options={},sessionBinding=undefined,evidenc
    standingOff[p.id]=Object.freeze({kind:'support-run',decisionOnly:true,officialPossession:false,
     target:planReleasedTaker({taker:p,ball,velocity:realBallVelocity??{x:0,y:0},base:{x:onsideX(p.x,attackDirection(p.team,attackPolarity),onside[p.team]),y:p.y}})});
   const ordinaryApproaches=modernBehavior||options.researchCollectiveApproaches===true?planNativeFootballMovement(perception.outfield.some(p=>standingOff[p.id])?perception.outfield.filter(p=>!standingOff[p.id]):perception.outfield,{...ball,z:ballPosition.z},realBallVelocity??{x:0,y:0},collectiveControl,perception.goalkeepers,attackPolarity,{contestRestingBall:modernBehavior,runsBeyond:perception.outfield.filter(p=>nativePlayerObjective(playerObjectives,p.id)==='combine-and-shoot').map(p=>p.id),
-   marksOpponents:perception.outfield.filter(p=>nativePlayerObjective(playerObjectives,p.id)==='clear').map(p=>p.id),...(onside?{onside}:{})}):null;
+   marksOpponents:perception.outfield.filter(p=>nativePlayerObjective(playerObjectives,p.id)==='clear').map(p=>p.id),...(onside?{onside}:{}),...(shape?{shape}:{})}):null;
   const nativeApproaches=Object.keys(standingOff).length?Object.freeze({...ordinaryApproaches,...standingOff}):ordinaryApproaches;
   const collectiveApproaches=options.researchCollectiveApproaches===true?nativeApproaches:null;
   const firstTimeStrikers=new Set();
@@ -2537,7 +2549,11 @@ export function createPlayerMovement(options={},sessionBinding=undefined,evidenc
    if(restartShape?.placementTick!==restartPlacement.tick)restartShape={placementTick:restartPlacement.tick,mayGo:false,
     targets:planRestartTargets({kind:restartPlacement.kind,team:restartPlacement.assignedTeam,takerId:restartPlacement.takerId,
      spot:restartPlacement.spot,players,attackPolarity,
-     base:Object.fromEntries(INITIAL_PLAYERS.map(q=>[q.id,{x:attackPolarity*q.x,y:q.y}]))})};
+     base:Object.fromEntries(INITIAL_PLAYERS.map(q=>{
+      // Kick-offs start from the formation; elsewhere the block is already near the ball.
+      const place=restartPlacement.kind==='kickoff'?null:shape?.places[q.id],own=formationBase(q.id);
+      return [q.id,place??{x:attackPolarity*own.x,y:own.y}];
+     }))})};
    restartShape.mayGo=restartTakerMayGo({placement:restartPlacement,players,targets:restartShape.targets,tick,attackPolarity});
   }
   // Along the approach line; a corner taker first walks round behind the ball.
@@ -2573,7 +2589,7 @@ export function createPlayerMovement(options={},sessionBinding=undefined,evidenc
      const route=nativeHalfRoutes[p.id];
      return Object.freeze({x:nativeHalfFormationPhase==='enter-lanes'?route.startX:route.endX,y:route.laneY});
     }
-    const base=INITIAL_PLAYERS.find(q=>q.id===p.id);
+    const base=formationBase(p.id);
     const baseTarget=restartShape?.targets[p.id]??Object.freeze({x:attackPolarity*base.x,y:base.y});
     if(restartPlacement.kind==='throw-in'){
      const taker=players.find(q=>q.id===restartPlacement.takerId);

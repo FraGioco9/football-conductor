@@ -315,7 +315,9 @@ async function auditUNI02FullFieldAerial(){
   assert.equal(row.baselineProposed,expected,row.side+' preserve historical aerial proposals');
   assert.equal(row.baselineSelected,expected,row.side+' preserve historical selected targets');
   assert.equal(row.baselineFirstTick,row.side==='home'?103:76);
-  assert.equal(row.firstBallDifference,row.side==='home'?38:41,row.side+' approved contextual first-touch divergence');
+  // #963: the staged pass of the very first tick is now weighted for the grass,
+  // so the modern ball differs from it onwards (before: ticks 38 and 41).
+  assert.equal(row.firstBallDifference,1,row.side+' weighted first pass divergence');
  }
  console.log('UNI02_VARIANT26_DISPOSITION '+JSON.stringify({coverage,historicalSelected:242,
   modernCoverageRequiredIn:'UNI02_FULL_FIELD_AERIAL_MATRIX',independentWorldMatches:0}));

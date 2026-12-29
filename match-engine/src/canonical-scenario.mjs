@@ -1,5 +1,6 @@
 // SE-03A: one validated modern scenario boundary, not a new physics engine.
 // UNI-03: one admitted modern route; raw adapters remain explicit compatibility inputs.
+import {resolveFormations} from './team-shape.mjs';
 import {createControlledActionLab,resolveInlineActionLabOptions} from './action-labs.mjs';
 import {CANONICAL_PHYSICS_PROFILE} from './core.mjs';
 import {createExclusiveModernSession,assertFreshModernAdmission} from './canonical-runtime.mjs';
@@ -73,13 +74,13 @@ export function isValidatedModernScenario(descriptor){return validated.has(descr
 // initial-state lookup; later slices must remove its mechanics dependence.
 export function describeModernScenario(selection,input={}){
  if(!input||Object.getPrototypeOf(input)!==Object.prototype||
-    Reflect.ownKeys(input).some(k=>!['side','variantIndex','carryRating','matchHalfTicks'].includes(k)||
+    Reflect.ownKeys(input).some(k=>!['side','variantIndex','carryRating','matchHalfTicks','formations'].includes(k)||
      !Object.hasOwn(Object.getOwnPropertyDescriptor(input,k),'value')||
      !Object.prototype.propertyIsEnumerable.call(input,k)))
   throw new TypeError('Unknown modern scenario input');
  // matchHalfTicks asks for a real match (draw, kick-off, two halves, added
  // time); without it the full field stays a staged open-play situation.
- const {side='home',variantIndex=0,carryRating=null,matchHalfTicks=null}=input;
+ const {side='home',variantIndex=0,carryRating=null,matchHalfTicks=null,formations=null}=input;
  if(!['home','away'].includes(side)||!Number.isSafeInteger(variantIndex)||
     variantIndex<0||variantIndex>=SMALL_SIDED_VARIANT_COUNT)
   throw new RangeError('Invalid modern side or variant');
@@ -89,6 +90,9 @@ export function describeModernScenario(selection,input={}){
   if(!fullField)throw new RangeError('A match requires the full field');
   matchClockPolicy(matchHalfTicks);
  }
+ // Each team's formation; without it both teams line up in the default one.
+ if(formations!==null&&!fullField)throw new RangeError('Formations require the full field');
+ const teamFormations=formations===null?null:resolveFormations(formations);
  const [kind,fixtureId,profile=null,shotMode=null]=fullField?
   ['full-field','full-field-native']:selection.split(':');
  if(kind==='movement'&&variantIndex!==0)throw new RangeError('Ball-free movement has no variant');
@@ -101,6 +105,7 @@ export function describeModernScenario(selection,input={}){
  const descriptor=Object.freeze({
   schema:SCENARIO_DESCRIPTOR_VERSION,kind,fixtureId,side,variantIndex,
   ...(matchHalfTicks===null?{}:{matchHalfTicks}),
+  ...(teamFormations===null?{}:{formations:teamFormations}),
   intent:Object.freeze({
    carryPhase,carryMovement,
    shotProfile:fixtureId==='shot-solo'?(profile??'power'):null,
@@ -130,6 +135,7 @@ export function constructAdmittedModernAdapter(RAPIER,descriptor,modernAdmission
  if(kind==='movement')return createControlledMovementLab(RAPIER,fixtureId,{side,canonicalPhysicalProfile:CANONICAL_PHYSICS_PROFILE,modernAdmission});
  const matchHalfTicks=descriptor.matchHalfTicks??null;
  if(kind==='full-field')return createNativeFullFieldSession(RAPIER,{side,variantIndex,
+  ...(descriptor.formations?{teamFormations:descriptor.formations}:{}),
   ...(matchHalfTicks===null?{}:{researchHalfTicks:matchHalfTicks,nativeOpeningRequired:true,
    openingTeam:drawOpeningTeam(fixtureId+'|'+side+'|'+variantIndex),diagnosticPeriodAuthorityPolicy:matchClockPolicy(matchHalfTicks)}),
   canonicalPhysicalProfile:CANONICAL_PHYSICS_PROFILE,canonicalBehaviorProfile:CANONICAL_BEHAVIOR_PROFILE,modernAdmission});

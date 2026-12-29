@@ -12,7 +12,7 @@ import {createClockState,advanceClock,recordPeriodEnd,evaluateDiagnosticTerminal
 // policy. Existing B05/B06 independently observe the original ball.
 // A dead ball or half-time closes the live gate until physical restart
 // support is authenticated; this adapter never fabricates a restart.
-export function createNativeFullFieldSession(RAPIER,{side='home',variantIndex=0,researchHalfTicks=B06_HALF_TICKS,nativeOpeningRequired=false,openingTeam='home',diagnosticPeriodClockPolicy=null,diagnosticPeriodAuthorityPolicy=null,groundLeadEnabled=false,groundControlMode='legacy',canonicalPhysicalProfile=null,canonicalBehaviorProfile=null,modernAdmission=null}={}){
+export function createNativeFullFieldSession(RAPIER,{side='home',variantIndex=0,teamFormations=null,researchHalfTicks=B06_HALF_TICKS,nativeOpeningRequired=false,openingTeam='home',diagnosticPeriodClockPolicy=null,diagnosticPeriodAuthorityPolicy=null,groundLeadEnabled=false,groundControlMode='legacy',canonicalPhysicalProfile=null,canonicalBehaviorProfile=null,modernAdmission=null}={}){
  if(!RAPIER||typeof RAPIER.World!=='function'||!Number.isSafeInteger(researchHalfTicks)||
     researchHalfTicks<120||researchHalfTicks>B06_HALF_TICKS||typeof nativeOpeningRequired!=='boolean')
   throw new TypeError('Native full-field session requires Rapier and bounded physical half');
@@ -50,9 +50,9 @@ export function createNativeFullFieldSession(RAPIER,{side='home',variantIndex=0,
   diagnosticPlayerFootContactsEnabled:true,diagnosticAutonomousFixtureActionEnabled:true,
   diagnosticSmallSidedBodyGuardEnabled:true,diagnosticSmallSidedBodyFeedbackEnabled:true,
   diagnosticCollectiveActions:true,diagnosticLatestLabDynamics:true,diagnosticGroundLeadEnabled:groundLeadEnabled,diagnosticGroundControlMode:groundControlMode,diagnosticNativeHalfTicks:researchHalfTicks,
-  diagnosticNativeOpeningRequired:nativeOpeningRequired,nativeOpeningTeam:openingTeam,diagnosticPeriodAuthority:authorityRead
+  diagnosticNativeOpeningRequired:nativeOpeningRequired,nativeOpeningTeam:openingTeam,nativeTeamFormations:teamFormations,diagnosticPeriodAuthority:authorityRead
  },engine=>({researchSmallSidedSituation:id,researchSmallSidedSide:side,
-   researchSmallSidedVariantIndex:variantIndex,researchSmallSidedBodyFeedback:true,researchCollectiveApproaches:true,
+   researchSmallSidedVariantIndex:variantIndex,researchSmallSidedBodyFeedback:true,researchCollectiveApproaches:true,...(teamFormations===null?{}:{teamFormations}),
    researchNativeFundamentals:engine.nativeFundamentalsSnapshot()}),modernAdmission);
  const {engine,mover}=runtime;
  try{
