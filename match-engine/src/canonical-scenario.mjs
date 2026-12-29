@@ -1,5 +1,6 @@
 // SE-03A: one validated modern scenario boundary, not a new physics engine.
 // UNI-03: one admitted modern route; raw adapters remain explicit compatibility inputs.
+import {resolveFormations} from './team-shape.mjs';
 import {createControlledActionLab,resolveInlineActionLabOptions} from './action-labs.mjs';
 import {CANONICAL_PHYSICS_PROFILE} from './core.mjs';
 import {createExclusiveModernSession,assertFreshModernAdmission} from './canonical-runtime.mjs';
@@ -12,6 +13,7 @@ import {SOLO_CARRY_PHASES} from './solo-carry-phases.mjs';
 import {LAB_SHOT_PROFILES,LAB_SHOT_LABELS} from './lab-shot-calibration.mjs';
 import {uniformSoloCarryAttributes} from './solo-carry-attribute-calibration.mjs';
 import {SMALL_SIDED_VARIANT_COUNT} from './small-sided-lab-scenarios.mjs';
+import {drawOpeningTeam,matchClockPolicy} from './match-clock-policy.mjs';
 
 export const SCENARIO_DESCRIPTOR_VERSION='se-03a-scenario-v1';
 const freezeGroups=groups=>Object.freeze(groups.map(([name,entries])=>
@@ -72,16 +74,25 @@ export function isValidatedModernScenario(descriptor){return validated.has(descr
 // initial-state lookup; later slices must remove its mechanics dependence.
 export function describeModernScenario(selection,input={}){
  if(!input||Object.getPrototypeOf(input)!==Object.prototype||
-    Reflect.ownKeys(input).some(k=>!['side','variantIndex','carryRating'].includes(k)||
+    Reflect.ownKeys(input).some(k=>!['side','variantIndex','carryRating','matchHalfTicks','formations'].includes(k)||
      !Object.hasOwn(Object.getOwnPropertyDescriptor(input,k),'value')||
      !Object.prototype.propertyIsEnumerable.call(input,k)))
   throw new TypeError('Unknown modern scenario input');
- const {side='home',variantIndex=0,carryRating=null}=input;
+ // matchHalfTicks asks for a real match (draw, kick-off, two halves, added
+ // time); without it the full field stays a staged open-play situation.
+ const {side='home',variantIndex=0,carryRating=null,matchHalfTicks=null,formations=null}=input;
  if(!['home','away'].includes(side)||!Number.isSafeInteger(variantIndex)||
     variantIndex<0||variantIndex>=SMALL_SIDED_VARIANT_COUNT)
   throw new RangeError('Invalid modern side or variant');
  const fullField=selection==='full-field-native';
  if(!fullField&&!visible.has(selection))throw new RangeError('Unknown modern scenario selection');
+ if(matchHalfTicks!==null){
+  if(!fullField)throw new RangeError('A match requires the full field');
+  matchClockPolicy(matchHalfTicks);
+ }
+ // Each team's formation; without it both teams line up in the default one.
+ if(formations!==null&&!fullField)throw new RangeError('Formations require the full field');
+ const teamFormations=formations===null?null:resolveFormations(formations);
  const [kind,fixtureId,profile=null,shotMode=null]=fullField?
   ['full-field','full-field-native']:selection.split(':');
  if(kind==='movement'&&variantIndex!==0)throw new RangeError('Ball-free movement has no variant');
@@ -93,6 +104,8 @@ export function describeModernScenario(selection,input={}){
   fixtureId==='dribble-1v1'?(profile??'mixed'):'mixed';
  const descriptor=Object.freeze({
   schema:SCENARIO_DESCRIPTOR_VERSION,kind,fixtureId,side,variantIndex,
+  ...(matchHalfTicks===null?{}:{matchHalfTicks}),
+  ...(teamFormations===null?{}:{formations:teamFormations}),
   intent:Object.freeze({
    carryPhase,carryMovement,
    shotProfile:fixtureId==='shot-solo'?(profile??'power'):null,
@@ -120,7 +133,12 @@ export function constructAdmittedModernAdapter(RAPIER,descriptor,modernAdmission
  assertFreshModernAdmission(modernAdmission,descriptor);
  const {kind,fixtureId,side,variantIndex,intent,attributes}=descriptor;
  if(kind==='movement')return createControlledMovementLab(RAPIER,fixtureId,{side,canonicalPhysicalProfile:CANONICAL_PHYSICS_PROFILE,modernAdmission});
- if(kind==='full-field')return createNativeFullFieldSession(RAPIER,{side,variantIndex,canonicalPhysicalProfile:CANONICAL_PHYSICS_PROFILE,canonicalBehaviorProfile:CANONICAL_BEHAVIOR_PROFILE,modernAdmission});
+ const matchHalfTicks=descriptor.matchHalfTicks??null;
+ if(kind==='full-field')return createNativeFullFieldSession(RAPIER,{side,variantIndex,
+  ...(descriptor.formations?{teamFormations:descriptor.formations}:{}),
+  ...(matchHalfTicks===null?{}:{researchHalfTicks:matchHalfTicks,nativeOpeningRequired:true,
+   openingTeam:drawOpeningTeam(fixtureId+'|'+side+'|'+variantIndex),diagnosticPeriodAuthorityPolicy:matchClockPolicy(matchHalfTicks)}),
+  canonicalPhysicalProfile:CANONICAL_PHYSICS_PROFILE,canonicalBehaviorProfile:CANONICAL_BEHAVIOR_PROFILE,modernAdmission});
  return createControlledActionLab(RAPIER,fixtureId,{
   modernAdmission,
   canonicalPhysicalProfile:CANONICAL_PHYSICS_PROFILE,canonicalBehaviorProfile:CANONICAL_BEHAVIOR_PROFILE,

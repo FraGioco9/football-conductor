@@ -1,5 +1,6 @@
 // SE-04B.10: live collective movement and goalkeeper geometry.
 // Independent of fixture IDs, exercise requests and physical authority.
+import {onsideX} from './offside.mjs';
 import {attackDirection,validateAttackPolarity} from './match-directions.mjs';
 const freeze=Object.freeze;
 const bounded=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
@@ -12,9 +13,12 @@ const RUN_BEYOND=freeze({forwardWeight:1.3,forwards:freeze([2.5,5,7.5,0,-2.5])})
 // wide or deep. Each keeps clear of the ball and of the space already taken.
 const SUPPORT_ROLES=freeze({
  near:freeze({forwardWeight:0.45,forwards:freeze([0,2.5,-2.5,5]),widths:freeze([4.5,7]),idealM:6,spacingM:5}),
- far:freeze({forwardWeight:1.3,forwards:freeze([5,7.5,2.5,10]),widths:freeze([7,10,13]),idealM:11,spacingM:5})
+ far:freeze({forwardWeight:1.3,forwards:freeze([5,7.5,2.5,10]),widths:freeze([7,10,13]),idealM:11,spacingM:5}),
+ // In a full team the rest hold their places, so whoever comes to receive can
+ // stay a proper passing distance away instead of crowding the ball.
+ link:freeze({forwardWeight:0.45,forwards:freeze([0,4,-2.5,8]),widths:freeze([8,11,14]),idealM:11,spacingM:8})
 });
-export function planNativeSupport({player,ball,opponents,reserved=[],attackPolarity=1,runBeyond=false,role=null}){
+export function planNativeSupport({player,ball,opponents,reserved=[],attackPolarity=1,runBeyond=false,role=null,onsideLimit=Infinity}){
  validateAttackPolarity(attackPolarity);
  if(!player||!['home','away'].includes(player.team)||!Array.isArray(opponents)||!Array.isArray(reserved)||!reserved.every(p=>[p.x,p.y].every(Number.isFinite))||
     ![player.x,player.y,ball?.x,ball?.y].every(Number.isFinite)||
@@ -26,7 +30,7 @@ export function planNativeSupport({player,ball,opponents,reserved=[],attackPolar
  const spacing=run.spacingM??1.8,ideal=run.idealM??7;
  const candidates=[];
  const evaluate=(x,y)=>{
-  x=bounded(x,-51.99,51.99);y=bounded(y,-33.49,33.49);
+  x=onsideX(bounded(x,-51.99,51.99),dir,onsideLimit);y=bounded(y,-33.49,33.49);
   const dx=x-ball.x,dy=y-ball.y,d=Math.hypot(dx,dy),forward=dir*dx;
   if(d<3||d>25||forward< -3||reserved.some(p=>Math.hypot(p.x-x,p.y-y)<spacing))return;
   const lane=Math.min(150,...opponents.map(p=>{
@@ -46,7 +50,7 @@ export function planNativeSupport({player,ball,opponents,reserved=[],attackPolar
   evaluate(ball.x+dir*forward,ball.y+side*width);
  candidates.sort((a,b)=>Number(b.safe)-Number(a.safe)||b.score-a.score||a.travel-b.travel);
  const best=candidates[0];
- if(!best)return freeze({target:freeze({x:player.x,y:player.y}),safeLane:false,decisionOnly:true,officialPossession:false});
+ if(!best)return freeze({target:freeze({x:onsideX(player.x,dir,onsideLimit),y:player.y}),safeLane:false,decisionOnly:true,officialPossession:false});
  return freeze({target:freeze({x:best.x,y:best.y}),safeLane:best.safe,laneClearanceM:best.lane,
   opponentGapM:best.separation,decisionOnly:true,officialPossession:false});
 }
@@ -108,6 +112,50 @@ export function bodyScreensBall(holder,opponent,ball){
  return along>=0.12&&along<gap&&Math.abs(ax*dy-ay*dx)/gap<=0.35;
 }
 
+// Closer than this the ball is under the body, out of reach of either boot; a
+// step to the side, across the line to the opponent, puts it back in front.
+const UNDER_BODY_M=0.20,BOOT_CLEARANCE_M=0.36;
+export function nativeStepOffBallTarget(player,opponent,ball){
+ const px=player.x-ball.x,py=player.y-ball.y,ballGap=Math.hypot(px,py);
+ const ox=opponent.x-ball.x,oy=opponent.y-ball.y,pressureGap=Math.hypot(ox,oy);
+ if(pressureGap<0.15)return null;
+ const steppingOff=px*(player.vx??0)+py*(player.vy??0)>0;
+ if(!(ballGap<UNDER_BODY_M||ballGap<BOOT_CLEARANCE_M&&steppingOff))return null;
+ const away={x:-ox/pressureGap,y:-oy/pressureGap};
+ const side=-px*away.y+py*away.x>=0?1:-1;
+ const beside=s=>({x:ball.x-away.y*s*0.5,y:ball.y+away.x*s*0.5});
+ // By a line one side can be off the pitch: a step there would end back on
+ // the ball. Then he takes the other side or, in a corner, steps infield.
+ const inward=Math.max(0.01,Math.hypot(ball.x,ball.y));
+ const roomy=t=>Math.hypot(bounded(t.x,-51.99,51.99)-ball.x,bounded(t.y,-33.49,33.49)-ball.y)>=BOOT_CLEARANCE_M;
+ return freeze([beside(side),beside(-side)].find(roomy)??{x:ball.x*(1-0.5/inward),y:ball.y*(1-0.5/inward)});
+}
+
+// A ball resting on a line is in play but further out than a body normally goes.
+// The player going to it may stand on the line, just near enough to use a boot.
+// Beside a goal post there is no room for a body, so the usual limit stays.
+// In a corner both distances add up, so he may come closer along each line.
+const LINE_BALL_STANCE_M=0.25;
+export function nativeLineBallBodyLimits(player,ball){
+ const byPost=Math.abs(Math.abs(player.y)-3.66)<0.44,bx=Math.abs(ball.x),by=Math.abs(ball.y);
+ const diagonal=LINE_BALL_STANCE_M*Math.SQRT1_2;
+ const stance=bx-diagonal>51.99&&by-diagonal>33.49?diagonal:LINE_BALL_STANCE_M;
+ const maxX=byPost?51.99:bounded(bx-stance,51.99,52.5);
+ const maxY=bounded(by-stance,33.49,34);
+ // Even without extra ground he turns to a ball lying past his usual limit.
+ return !byPost&&bx>51.99||by>33.49?freeze({maxX,maxY}):null;
+}
+
+// Beside a line there may be no ground to run up from: kept on the pitch, that
+// target would leave him standing over the ball, or stopped short of it because
+// the way round behind it lies outside.
+const CUT_RUN_UP_M=0.2;
+export const hasRoomBesideBall=(target,ball)=>{
+ const x=bounded(target.x,-51.99,51.99),y=bounded(target.y,-33.49,33.49);
+ const outside=Math.hypot(x-target.x,y-target.y);
+ return outside===0||Math.hypot(x-ball.x,y-ball.y)>=UNDER_BODY_M&&outside<CUT_RUN_UP_M;
+};
+
 // Two opponents chest to chest with a loose ball between them cannot both
 // reach it. The one farther from the ball eases back to a containing stance,
 // leaving room for a real touch by the nearer one. Movement only. A ball in
@@ -150,7 +198,70 @@ export function planNativeMarking({markers,opponents,ball,attackPolarity=1}){
  return freeze(plans);
 }
 
-export function planNativeFootballMovement(players,ball,velocity,control=null,goalkeepers=[],attackPolarity=1,{contestRestingBall=false,runsBeyond=[],marksOpponents=[]}={}){
+// A full team keeps its shape (see team-shape.mjs). With the ball, the two whose
+// places are nearest come to receive and one runs in behind; without it, one
+// covers the presser and the others guard the zone around their own place. The
+// rules know places and distances only, never a formation or a shirt number.
+const SHAPE=freeze({receivers:2,runAheadM:16,runReachM:30,runShiftsM:freeze([0,-4,4,-8,8]),spacingM:8,coverM:6,coverSideM:2.5,
+ zoneM:9,goalSideM:1.6,leashM:7});
+function planForwardRun({player,place,ball,dir,opponents,reserved,onsideLimit}){
+ const x=onsideX(bounded(dir*(Math.max(dir*place.x,dir*ball.x+SHAPE.runAheadM)),-46,46),dir,onsideLimit);
+ const options=SHAPE.runShiftsM.map(shift=>{
+  const y=bounded(place.y+shift,-32,32),room=Math.min(12,...opponents.map(p=>Math.hypot(p.x-x,p.y-y)));
+  const crowd=Math.min(SHAPE.spacingM,...reserved.map(p=>Math.hypot(p.x-x,p.y-y)));
+  return {x,y,score:room+crowd-Math.abs(shift)*0.5-Math.abs(y-player.y)*0.3};
+ });
+ const best=options.reduce((a,b)=>b.score>a.score+1e-9?b:a);
+ return freeze({x:best.x,y:best.y});
+}
+function planShapedTeammates({others,runnerTarget,places,ball,attacking,opposition,dir,attackPolarity,onsideLimit=Infinity}){
+ const result={},give=(p,kind,x,y,extra={})=>{result[p.id]=freeze({kind,
+  target:freeze({x:bounded(x,-51.99,51.99),y:bounded(y,-33.49,33.49)}),...extra,decisionOnly:true,officialPossession:false});};
+ const reserved=runnerTarget?[runnerTarget]:[];
+ const placeGap=p=>Math.hypot(places[p.id].x-ball.x,places[p.id].y-ball.y);
+ const nearby=[...others].sort((a,b)=>placeGap(a)-placeGap(b)||places[a.id].y-places[b.id].y);
+ const placed=new Set();
+ if(attacking){
+  for(const p of nearby.slice(0,SHAPE.receivers)){
+   const support=planNativeSupport({player:p,ball,opponents:opposition,reserved,attackPolarity,role:'link',onsideLimit});
+   give(p,'support-run',support.target.x,support.target.y,{support});placed.add(p.id);reserved.push(support.target);
+  }
+  const ahead=nearby.filter(p=>!placed.has(p.id)&&placeGap(p)<=SHAPE.runReachM)
+   .sort((a,b)=>dir*(places[b.id].x-places[a.id].x)||placeGap(a)-placeGap(b))[0];
+  if(ahead){
+   const rest=others.filter(p=>p!==ahead&&!placed.has(p.id)).map(p=>places[p.id]);
+   const run=planForwardRun({player:ahead,place:places[ahead.id],ball,dir,opponents:opposition,reserved:[...reserved,...rest],onsideLimit});
+   give(ahead,'support-run',run.x,run.y);placed.add(ahead.id);
+  }
+  for(const p of others)if(!placed.has(p.id))give(p,'support-run',onsideX(places[p.id].x,dir,onsideLimit),places[p.id].y);
+  return result;
+ }
+ const goal={x:-dir*52.5,y:0},toward=(from,to)=>{const d=Math.max(0.01,Math.hypot(to.x-from.x,to.y-from.y));return{x:(to.x-from.x)/d,y:(to.y-from.y)/d};};
+ const cover=nearby[0];
+ if(cover){
+  const g=toward(ball,goal),side=Math.sign(places[cover.id].y-ball.y)||1;
+  give(cover,'cover-pass',ball.x+g.x*SHAPE.coverM,ball.y+g.y*SHAPE.coverM+side*SHAPE.coverSideM);placed.add(cover.id);
+ }
+ // Each zone takes the opponent nearest to it, one each, never far from home.
+ const zones=others.filter(p=>!placed.has(p.id)),pairs=[];
+ for(const p of zones)for(const q of opposition)if(q.role!=='goalkeeper'&&Math.hypot(q.x-ball.x,q.y-ball.y)>2.5){
+  const d=Math.hypot(places[p.id].x-q.x,places[p.id].y-q.y);if(d<=SHAPE.zoneM)pairs.push({p,q,d});
+ }
+ pairs.sort((a,b)=>a.d-b.d||a.p.y-b.p.y||a.q.y-b.q.y);
+ const marked=new Set();
+ for(const {p,q} of pairs){
+  if(placed.has(p.id)||marked.has(q.id))continue;
+  const place=places[p.id],g=toward(q,goal);
+  // The last line stays level: it shifts across to a man, not back with him.
+  const x=place.lastLine?place.x:q.x+g.x*SHAPE.goalSideM,y=q.y+g.y*SHAPE.goalSideM;
+  const dx=x-place.x,dy=y-place.y,d=Math.hypot(dx,dy),k=d>SHAPE.leashM?SHAPE.leashM/d:1;
+  give(p,'cover-pass',place.x+dx*k,place.y+dy*k,{markedOpponentId:q.id});placed.add(p.id);marked.add(q.id);
+ }
+ for(const p of zones)if(!placed.has(p.id))give(p,'cover-pass',places[p.id].x,places[p.id].y);
+ return result;
+}
+
+export function planNativeFootballMovement(players,ball,velocity,control=null,goalkeepers=[],attackPolarity=1,{contestRestingBall=false,runsBeyond=[],marksOpponents=[],onside=null,shape=null}={}){
  validateAttackPolarity(attackPolarity);
  if(!Array.isArray(players)||players.length<1||players.length>22||
     new Set(players.map(p=>p.id)).size!==players.length||
@@ -158,8 +269,11 @@ export function planNativeFootballMovement(players,ball,velocity,control=null,go
     ![ball?.x,ball?.y,velocity?.x,velocity?.y].every(Number.isFinite)||!Array.isArray(goalkeepers)||
     !goalkeepers.every(p=>['home','away'].includes(p.team)&&[p.x,p.y].every(Number.isFinite)))
   throw new TypeError('Live physical outfield participants required');
- const bx=bounded(ball.x+velocity.x*0.18,-51.75,51.75);
- const by=bounded(ball.y+velocity.y*0.18,-33.25,33.25);
+ // A ball straddling a line is still in play. Aiming short of it would turn a
+ // player who is already there back infield, with the ball out of his reach.
+ const edgeX=contestRestingBall?52.61:51.75,edgeY=contestRestingBall?34.11:33.25;
+ const bx=bounded(ball.x+velocity.x*0.18,-edgeX,edgeX);
+ const by=bounded(ball.y+velocity.y*0.18,-edgeY,edgeY);
  const target=(x,y)=>freeze({x:bounded(x,-51.99,51.99),y:bounded(y,-33.49,33.49)});
  const gap=p=>Math.hypot(p.x-bx,p.y-by);
  const result={};
@@ -170,13 +284,29 @@ export function planNativeFootballMovement(players,ball,velocity,control=null,go
   const owner=control?.kind==='controlled'?players.find(p=>p.id===control.playerId):null;
   const runner=own.find(p=>p.id===owner?.id)??own[0],dir=attackDirection(team,attackPolarity);
   const rivalNear=owner?owner.team!==team:!!rival&&gap(rival)<=1.15&&gap(rival)+0.15<gap(runner);
-  const yieldTarget=owner?null:nativeLooseBallYieldTarget(runner,rival,ball);
+  // A free ball that has stopped under the runner's body is stepped off first.
+  const restingBall=!owner&&contestRestingBall&&isRestingGroundBall(ball,velocity);
+  // Whoever already has the ball may reach it on a line too.
+  const bodyLimits=contestRestingBall&&(!owner||owner.id===runner.id)&&isRestingGroundBall(ball,velocity)?nativeLineBallBodyLimits(runner,ball):null;
+  const reach=(x,y)=>bodyLimits?freeze({x:bounded(x,-bodyLimits.maxX,bodyLimits.maxX),y:bounded(y,-bodyLimits.maxY,bodyLimits.maxY)}):target(x,y);
+  const stepOff=restingBall?
+   nativeStepOffBallTarget(runner,rival??{x:ball.x-dir,y:ball.y},ball):null;
+  // The keeper has it in his keeping: his own team opens up, nobody runs to him.
+  const keeperHolds=!!shape&&control?.kind==='controlled'&&goalkeepers.some(p=>p.id===control.playerId&&p.team===team);
+  if(keeperHolds){Object.assign(result,planShapedTeammates({others:own,runnerTarget:null,places:shape.places,ball,attacking:true,dir,attackPolarity,
+   opposition:[...players,...goalkeepers].filter(q=>q.team!==team),...(onside?{onsideLimit:onside[team]}:{})}));continue;}
+  const yieldTarget=owner?null:stepOff??nativeLooseBallYieldTarget(runner,rival,ball);
   const dx=bx-runner.x,dy=by-runner.y,d=Math.hypot(dx,dy);
   const tx=d>0.05?dx/d:dir,ty=d>0.05?dy/d:0;
   const opposition=[...players,...goalkeepers].filter(q=>q.team!==team);
   const defending=owner&&owner.team!==team;
   result[runner.id]=defending?planNativeDefense({player:runner,ball,velocity,opponents:opposition,owner,attackPolarity,contestRestingBall}):freeze({kind:owner?.id===runner.id?'carry-ball':rivalNear?'press-ball':'approach-ball',
-   target:yieldTarget?target(yieldTarget.x,yieldTarget.y):target(bx+0.25*tx,by+0.25*ty),decisionOnly:true,officialPossession:false});
+   target:yieldTarget?reach(yieldTarget.x,yieldTarget.y):reach(bx+0.25*tx,by+0.25*ty),...(bodyLimits?{bodyLimits}:{}),decisionOnly:true,officialPossession:false});
+  if(shape){
+   Object.assign(result,planShapedTeammates({others:own.filter(p=>p.id!==runner.id),runnerTarget:result[runner.id].target,places:shape.places,ball,
+    attacking:shape.possessionTeam===team,opposition,dir,attackPolarity,...(onside?{onsideLimit:onside[team]}:{})}));
+   continue;
+  }
   const reserved=[result[runner.id].target],coveredReceivers=[];
   const others=own.filter(p=>p.id!==runner.id),opposing=players.filter(p=>p.team!==team);
   // In a group of three or more the players off the ball share out the roles.
@@ -188,7 +318,7 @@ export function planNativeFootballMovement(players,ball,velocity,control=null,go
   for(const p of roles?[...others].sort((a,b)=>(roles[a.id]==='far')-(roles[b.id]==='far')):others){
    if(marking[p.id]){result[p.id]=marking[p.id];reserved.push(result[p.id].target);continue}
    if(roles){
-    const support=planNativeSupport({player:p,ball,opponents:opposition,reserved,attackPolarity,role:roles[p.id]});
+    const support=planNativeSupport({player:p,ball,opponents:opposition,reserved,attackPolarity,role:roles[p.id],...(onside?{onsideLimit:onside[team]}:{})});
     result[p.id]=freeze({kind:'support-run',target:support.target,support,decisionOnly:true,officialPossession:false});
     reserved.push(result[p.id].target);continue;
    }
@@ -201,7 +331,7 @@ export function planNativeFootballMovement(players,ball,velocity,control=null,go
    const lateral=Math.abs(p.y-by)>0.1?Math.sign(p.y-by):by>=0?-1:1;
    // Defensive cover stays separate; attacking support searches open
    // lanes against all physically active opponents, including the keeper.
-   const support=rivalNear?null:planNativeSupport({player:p,ball,opponents:opposition,reserved:own.length>2?reserved:[],attackPolarity,runBeyond:runsBeyond.includes(p.id)});
+   const support=rivalNear?null:planNativeSupport({player:p,ball,opponents:opposition,reserved:own.length>2?reserved:[],attackPolarity,runBeyond:runsBeyond.includes(p.id),...(onside?{onsideLimit:onside[team]}:{})});
    result[p.id]=freeze({kind:rivalNear?'press-ball':'support-run',
     target:support?.target??target(bx-dir*2.5,by+lateral*4.5),
     ...(support?{support}:{}),decisionOnly:true,officialPossession:false});

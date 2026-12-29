@@ -1,8 +1,10 @@
 import {createNativeCarryContactObserver} from './native-carry-contact-events.mjs';
 import {createCanonicalActionRecorder} from './canonical-action-recorder.mjs';
 import {observeNativeShotBlock} from './defensive-intervention-selection.mjs';
-import {attackDirection,nativeHalfFormationReady,nativeOpeningFormationReady} from './match-directions.mjs';
-import {createNativeRestartMask,nativeRestartAllowed,planNativeGroundRestartImpulse,nativeGroundRestartContactReady} from './native-restart-policy.mjs';
+import {attackDirection,nativeHalfFormationReady,nativeOpeningFormationReady,periodKickoffTeam} from './match-directions.mjs';
+import {createNativeRestartMask,nativeRestartAllowed,planNativeGroundRestartImpulse,planNativeAimedRestartImpulse,planNativeAimedThrowImpulse,nativeGroundRestartContactReady} from './native-restart-policy.mjs';
+import {INDIRECT_FREE_KICK} from './rules-of-play.mjs';
+import {chooseRestartDelivery,restartPositionsLawful,restartTakerBehindBall} from './restart-positions.mjs';
 import {magnusLift} from './magnus.mjs';
 import {createPrivateRapierFootContactBridge,hasExclusiveNativeShoeStart,usesNativePairedShoeBridge}
  from './rapier-foot-contact-bridge.mjs';
@@ -10,6 +12,7 @@ import {createPrivatePhysicalActionExecutor}
  from './private-physical-action-executor.mjs';
 import {CANONICAL_BEHAVIOR_PROFILE,nativeKeeperSequenceInterrupted,nativeDefensiveInterventionAllowed,nativeKeeperCloseChallengeAllowed} from './native-fundamental-mask.mjs';
 import {INITIAL_PLAYERS} from './player-movement.mjs';
+import {lineUp} from './team-shape.mjs';
 import {createBasicMatchRefereeB05,nativeRefereeKeeperEvidence} from './basic-match-referee-b05.mjs';
 import {requireDiagnosticEndReceipt} from './period-clock-a3.mjs';
 import {resolveLabFixture,resolveLabShotStart,bindLabFixtureRequest,labFixtureExclusiveSourceAllowed,resolveLabResearchAdmissionScope,resolveLabAdmissionScope,resolveLabPlayerObjectives,resolveLabPhysicalActionPolicy,resolveLabExecutorContext,resolveLabKeeperConstructionContext,resolveLabObserverConstructionContext,resolveLabBodyGuardConstructionContext,resolveLabShoeConstructionContext,resolveLabRuntimeContext,resolveLabInitialContext,labTackleProfileInvalid,resolveLabGroundDeliveryAdmission,resolveLabIsolatedExerciseAdmission,resolveLabBodyAdmission,resolveLabCollectiveAdmission,resolveLabPeriodAdmission,resolveLabShotAdmission,resolveLabCarryStagingAdmission,labLatestDynamicsInvalid,labFullFieldCollectiveInvalid,resolveLabGroundSurfaceMode,resolveLabKeeperReceiptMode,resolveLabBlockWitnessMode,resolveLabExecutorDeliveryContext,resolveLabRuntimeDeliveryEvidenceContext,resolveLabKeeperSingleShotPhase,labCurledShotFlightEnabled,labPhysicalActionAdmissionInvalid} from './small-sided-lab-scenarios.mjs';
@@ -128,6 +131,8 @@ export function createEngine(RAPIER, input = {}, {
   diagnosticCollectiveActions = false,
   diagnosticNativeHalfTicks = null,
   diagnosticNativeOpeningRequired = false,
+  nativeOpeningTeam = 'home',
+  nativeTeamFormations = null,
   diagnosticPeriodAuthority = null,
   diagnosticNativeAerialEnabled = false,
   diagnosticKeeperSingleShot = false,
@@ -224,6 +229,8 @@ export function createEngine(RAPIER, input = {}, {
      opening:diagnosticNativeOpeningRequired,authority:diagnosticPeriodAuthority});
   if(labPeriodAdmission.invalidHalf)
    throw new TypeError('Native match half requires guarded full-field physical clock');
+  if(!['home','away'].includes(nativeOpeningTeam)||nativeOpeningTeam!=='home'&&!diagnosticNativeOpeningRequired)
+   throw new TypeError('Native opening team requires the original opening kickoff');
   if(labPeriodAdmission.invalidOpening)
    throw new TypeError('Native opening requires guarded full-field period clock');
   if(labPeriodAdmission.invalidAuthority)
@@ -270,11 +277,16 @@ export function createEngine(RAPIER, input = {}, {
   }else scenario=normalizeScenario(input);
  // M13: only the same original 22-body/shoe queue, NO staged encounter
  // and NO football action authority. This is never enabled by default.
+ if(nativeTeamFormations!==null&&diagnosticSmallSidedSituation!=='full-field-native')
+  throw new TypeError('Team formations require the full field');
  const smallSided=resolveLabFixture(diagnosticSmallSidedSituation,
    diagnosticSmallSidedSide,INITIAL_PLAYERS,labFixtureRequest.options);
  // Locked carry exercises keep their experimental physical setup. Open
  // play uses the same ordinary ball and shoe physics for every fixture.
- const labInitialContext=resolveLabInitialContext(smallSided,{collective:diagnosticCollectiveActions});
+ const fixtureContext=resolveLabInitialContext(smallSided,{collective:diagnosticCollectiveActions});
+ // Whole teams open in their own formation.
+ const labInitialContext=nativeTeamFormations===null?fixtureContext:
+  Object.freeze({...fixtureContext,stagedPlayers:lineUp(fixtureContext.stagedPlayers,nativeTeamFormations)});
  const isolatedCarry=labInitialContext.isolatedCarry;
  // Current worlds allocate bodies for all physically present participants.
  // Original exercise admission still validates the raw historical options.
@@ -381,13 +393,18 @@ export function createEngine(RAPIER, input = {}, {
   // controller. Isolated one-shot fixtures retain their additional challenge
   // constraint. Each keeper has separate dive state; own penalty-area grip
   // geometry excludes simultaneous legal holds by opposing keepers.
+  // Only the private full-field native session exposes its own original
+  // referee ticket; an externally assembled boundary object is not authority.
+  const labRuntimeContext=resolveLabRuntimeContext(smallSided,{
+   collective:diagnosticCollectiveActions,keeperSingleShot:diagnosticKeeperSingleShot});
   const {nativeKeeperActors,nativeOpenPlayIds:keeperOpenPlayIds}=resolveLabKeeperConstructionContext(
    smallSided,stagedShoes,{bodyGuardEnabled:!!smallBodyGuard,collective:diagnosticCollectiveActions||canonicalBehaviorProfile===CANONICAL_BEHAVIOR_PROFILE});
   const keeperDives=nativeKeeperActors.map(p=>createNativeKeeperDive(RAPIER,world,ballCollider,p,body,
     {closeChallengeEnabled:diagnosticKeeperSingleShot,
      nativeOpenPlayIds:canonicalBehaviorProfile===CANONICAL_BEHAVIOR_PROFILE?smallSided.activeIds:keeperOpenPlayIds,
      ...(canonicalBehaviorProfile===CANONICAL_BEHAVIOR_PROFILE?
-      {nativeCloseChallengeAllowed:nativeKeeperCloseChallengeAllowed(nativeFundamentals)}:{}),
+      {nativeCloseChallengeAllowed:nativeKeeperCloseChallengeAllowed(nativeFundamentals),
+       offsideRule:labRuntimeContext.refereeEnabled}:{}),
      allowedFundamentals:nativeFundamentals,keeperSequence}));
   const keeperReceiptMode=resolveLabKeeperReceiptMode(diagnosticCollectiveActions);
   const keeperDive=keeperReceiptMode==='isolated'?(keeperDives[0]??null):null;
@@ -404,6 +421,8 @@ export function createEngine(RAPIER, input = {}, {
       ballBody:body,shoeBridge,ballRadiusM:BALL_RADIUS,latestLabDynamics:diagnosticLatestLabDynamics,allowedFundamentals:nativeFundamentals,aerialSequence,playerObjectives,
       physicalBodyGuardEnabled,canonicalBodyContacts,
       canonicalBehaviorProfile,
+      // #963: only the full pitch spreads players enough to need weighted passes.
+      weightedGroundPasses:canonicalBehaviorProfile===CANONICAL_BEHAVIOR_PROFILE&&labRuntimeContext.refereeEnabled,
       canonicalGroundLeadDecelerationMps2:canonicalBehaviorProfile===CANONICAL_BEHAVIOR_PROFILE?
        GRASS_ROLL_DECELERATION:null,
       ...resolveLabExecutorContext(smallSided,{
@@ -429,14 +448,11 @@ export function createEngine(RAPIER, input = {}, {
   let curledShotFlight=false;
   let disposed = false;
   let basicRestartTick = -1;
-  // Only the private full-field native session exposes its own original
-  // referee ticket; an externally assembled boundary object is not authority.
-  const labRuntimeContext=resolveLabRuntimeContext(smallSided,{
-   collective:diagnosticCollectiveActions,keeperSingleShot:diagnosticKeeperSingleShot});
   const blockWitnessMode=resolveLabBlockWitnessMode(diagnosticCollectiveActions);
-  const nativeMatchReferee=labRuntimeContext.refereeEnabled?createBasicMatchRefereeB05({allowedFundamentals:nativeFundamentals,diagnosticPeriodAuthority}):null;
-  const restartMask=createNativeRestartMask({fullField:!!nativeMatchReferee,boundaryEnabled:false,boundaryType:null,kickoffEnabled:false});
-  let nativeRestartPending=null,nativeRestartTake=null,nativeMatchFrame=null,nativeThrowHands=null;
+  const nativeMatchReferee=labRuntimeContext.refereeEnabled?createBasicMatchRefereeB05({allowedFundamentals:nativeFundamentals,diagnosticPeriodAuthority,
+   sharedContactEvidence:canonicalBehaviorProfile===CANONICAL_BEHAVIOR_PROFILE,offsideRule:canonicalBehaviorProfile===CANONICAL_BEHAVIOR_PROFILE}):null;
+  const restartMask=createNativeRestartMask({fullField:!!nativeMatchReferee,rulesOfPlay:!!nativeMatchReferee&&canonicalBehaviorProfile===CANONICAL_BEHAVIOR_PROFILE,boundaryEnabled:false,boundaryType:null,kickoffEnabled:false});
+  let nativeRestartPending=null,nativeRestartTake=null,nativeRestartTakerId=null,nativeMatchFrame=null,nativeThrowHands=null;
   let nativePlayedTicks=0,nativeOpeningPlacement=null,nativeOpeningTake=null,nativeHalfPlacement=null,nativeHalfTake=null,nativeAttackPolarity=1;
   let diagnosticFirstEnd=null,diagnosticFinalEnd=null;
   let b05bRestartTicket=null;
@@ -593,12 +609,13 @@ export function createEngine(RAPIER, input = {}, {
     if(actionExecutor)actionExecutor.apply(tick,playerFrame,{
       duelTransition:canonicalBehaviorProfile===CANONICAL_BEHAVIOR_PROFILE&&diagnosticCollectiveActions?null:duelTransition?.snapshot()??null,
       collectiveControl:diagnosticCollectiveActions?collectiveObserver.snapshot():null,keeperDistribution:distribution,attackPolarity:nativeAttackPolarity,
-      ...(canonicalBehaviorProfile===CANONICAL_BEHAVIOR_PROFILE?{canonicalControl:collectiveObserver.snapshot()}:{}),
+      ...(canonicalBehaviorProfile===CANONICAL_BEHAVIOR_PROFILE?{canonicalControl:collectiveObserver.snapshot(),offsideRule:nativeMatchReferee!==null}:{}),
       ...(nativeAerialEnabled?{aerialEvidence:smallBodyGuard.snapshot().aerial,
        aerialConflict:smallBodyGuard.snapshot().lowerLegBallContacts.length>0||hands.some(k=>k.contact||k.catchState?.active||k.distribution?.tick===tick||k.boundedRelease?.tick===tick)}:{}),
       priorNativeBall:preStepBall,
       ...(labRuntimeDeliveryEvidence.priorVelocity?{priorNativeBallVelocity:preStepBall.velocity}:{}),
-      suppressOriginalAction:restarting||playerFrame.smallSidedMovementDecisions?.some(d=>d.soleBrakeTrial?.dispatched===true&&
+      // The taker may not play the ball again until somebody else has.
+      suppressOriginalAction:restarting||nativeRestartTakerId!==null&&shoeBridge.snapshot().started.includes(nativeRestartTakerId)||playerFrame.smallSidedMovementDecisions?.some(d=>d.soleBrakeTrial?.dispatched===true&&
         (canonicalBehaviorProfile!==CANONICAL_BEHAVIOR_PROFILE||shoeBridge.snapshot().started.includes(d.id)))===true||
        canonicalBehaviorProfile===null&&(labKeeperSingleShotPhase==='recorded'&&
         shoeBridge.snapshot().started.includes(labRuntimeContext.keeperSingleShotActorId)),
@@ -652,32 +669,41 @@ export function createEngine(RAPIER, input = {}, {
      const otherBody=restartBody.lowerLegBallContacts.length>0||(restartBody.headBallContacts?.length??0)>0||(restartBody.aerialControlContacts?.length??0)>0||keeperSnapshots().some(k=>k.contact||k.catchState?.active||k.distribution?.tick===tick||k.boundedRelease?.tick===tick);
      const exclusive=nativeGroundRestartContactReady({mask:restartMask,kind:placement.kind,tick,takerId:id,foot,solver,exclusive:hasExclusiveNativeShoeStart(foot,id),otherBody});
      if(!nativeRestartAllowed(restartMask,placement.kind))throw new TypeError('Native restart not permitted');
+     // Nobody may play the ball while an opponent stands too close.
+     const modernRestart=canonicalBehaviorProfile===CANONICAL_BEHAVIOR_PROFILE;
+     const lawful=!modernRestart||restartPositionsLawful({kind:placement.kind,team:placement.assignedTeam,takerId:id,spot:at,
+      players:playerFrame.players,attackPolarity:nativeAttackPolarity});
+     const delivery=modernRestart&&(lawful||placement.kind==='throw-in')?chooseRestartDelivery({placement,players:playerFrame.players,attackPolarity:nativeAttackPolarity}):null;
      if(placement.kind==='throw-in'){
       // The hands are the exclusive source of a throw. Include every
       // other active native surface, not just the lower-leg subset.
       const competing=[...restartBody.lowerLegBallContacts,...(restartBody.headBallContacts??[]),...(restartBody.aerialControlContacts??[]),
-       ...keeperSnapshots().filter(k=>k.contact||k.catchState?.active||k.distribution?.tick===tick||k.boundedRelease?.tick===tick).map(k=>k.keeperId)];
-      const take=nativeThrowHands.observe(tick,foot,competing);
+       ...keeperSnapshots().filter(k=>k.contact||k.catchState?.active||k.distribution?.tick===tick||k.boundedRelease?.tick===tick).map(k=>k.keeperId),
+       ...(lawful||nativeThrowHands.snapshot()?.active?[]:['opponent-too-close'])];
+      const take=nativeThrowHands.observe(tick,foot,competing,delivery&&(release=>planNativeAimedThrowImpulse({...release,target:delivery.target})));
       if(take){
-       nativeRestartTake=Object.freeze({...take,ball:snapshot().ball});
+       nativeRestartTake=Object.freeze({...take,...(delivery?{delivery}:{}),ball:snapshot().ball});
+       if(modernRestart)nativeRestartTakerId=id;
        nativeRestartPending=null;
        nativeThrowHands.dispose();nativeThrowHands=null;
       }else if(!nativeThrowHands.snapshot().active){
        body.setTranslation(at,true);body.setLinvel({x:0,y:0,z:0},true);body.setAngvel({x:0,y:0,z:0},true);
        body.resetForces(true);body.resetTorques(true);
       }
-     }else if(exclusive&&!otherBody&&Math.hypot(p.x-at.x,p.y-at.y)<=0.65&&Math.abs(p.z-BALL_RADIUS)<=0.35&&
-       (placement.periodRestart!=='second-half'||playerFrame.nativeHalfFormationPhase==='ready'&&nativeHalfFormationReady(playerFrame.players))&&
-       (placement.periodRestart!=='opening'||nativeOpeningFormationReady(playerFrame.players))){
-      const impulse=planNativeGroundRestartImpulse({mask:restartMask,kind:placement.kind,team:placement.assignedTeam,spot:at,attackPolarity:nativeAttackPolarity});
+     }else if(lawful&&exclusive&&(!delivery||restartTakerBehindBall({taker:playerFrame.players.find(q=>q.id===id),ball:p,delivery}))&&!otherBody&&Math.hypot(p.x-at.x,p.y-at.y)<=0.65&&Math.abs(p.z-BALL_RADIUS)<=0.35&&
+       (placement.periodRestart!=='second-half'||playerFrame.nativeHalfFormationPhase==='ready'&&nativeHalfFormationReady(playerFrame.players,placement.takerId))&&
+       (placement.periodRestart!=='opening'||nativeOpeningFormationReady(playerFrame.players,placement.takerId))){
+      const impulse=(delivery?planNativeAimedRestartImpulse({delivery,spot:p,velocity:body.linvel(),massKg:body.mass(),
+       rollDecelerationMps2:GRASS_ROLL_DECELERATION}):null)??planNativeGroundRestartImpulse({mask:restartMask,kind:placement.kind,team:placement.assignedTeam,spot:at,attackPolarity:nativeAttackPolarity});
       if(!impulse)throw new TypeError('Native restart impulse not permitted');
       body.applyImpulse(impulse,true);
       nativeRestartTake=Object.freeze({tick,type:placement.kind,team:placement.assignedTeam,actorId:id,
-       sourceEventTick:placement.sourceEventTick,impulseNs:impulse,singleOriginalRapierBall:true,
+       sourceEventTick:placement.sourceEventTick,impulseNs:impulse,...(delivery?{delivery}:{}),singleOriginalRapierBall:true,
        ...(placement.periodRestart?{periodRestart:placement.periodRestart,playedTicks:nativePlayedTicks,attackPolarity:nativeAttackPolarity,formationReady:true}:{}),
        sameOriginalRapierWorld:true,physicalImpulseApplied:true,originalNativeShoeStart:true,
        currentRapierContactManifold:true,provisionalHandReleaseWithoutHandCollider:false,
        officialMatchAction:false,officialPossession:false,officialMatchResult:null,ball:snapshot().ball});
+      if(modernRestart)nativeRestartTakerId=id;
       if(placement.periodRestart==='opening')nativeOpeningTake=nativeRestartTake;
       if(placement.periodRestart==='second-half')nativeHalfTake=nativeRestartTake;
       nativeRestartPending=null;
@@ -687,6 +713,12 @@ export function createEngine(RAPIER, input = {}, {
       body.setTranslation(at,true);body.setLinvel({x:0,y:0,z:0},true);body.setAngvel({x:0,y:0,z:0},true);
       body.resetForces(true);body.resetTorques(true);
      }
+    }
+    // Any real contact by anybody else frees the taker to play on.
+    if(nativeRestartTakerId!==null&&nativeRestartTake?.tick!==tick){
+     const foot=shoeBridge.snapshot(),touched=smallBodyGuard.snapshot();
+     if([...foot.started,...foot.active,...touched.lowerLegBallContacts,...(touched.headBallContacts??[]),...(touched.aerialControlContacts??[]),
+       ...keeperSnapshots().filter(k=>k.contact||k.catchState?.active).map(k=>k.keeperId)].some(id=>id!==nativeRestartTakerId))nativeRestartTakerId=null;
     }
     const result=snapshot();
     if(nativeMatchReferee){
@@ -699,6 +731,7 @@ export function createEngine(RAPIER, input = {}, {
        aerialConflict:smallBodyGuard.snapshot().lowerLegBallContacts.length>0||keeperSnapshots().some(k=>k.contact||k.catchState?.active||k.distribution?.tick===tick||k.boundedRelease?.tick===tick)}:{})});
      if(nativeRestartTake?.tick===tick&&nativeRestartTake.type==='throw-in')
       nativeMatchReferee.recordNativeThrowIn(nativeRestartTake);
+     if(nativeRestartTake?.tick===tick&&canonicalBehaviorProfile===CANONICAL_BEHAVIOR_PROFILE)nativeMatchReferee.recordRestartTake(nativeRestartTake);
     }
     // Record once at the common completed native step, after executor,
     // carry, receiving and keeper observations. No LAB projection or ball writes.
@@ -763,7 +796,7 @@ export function createEngine(RAPIER, input = {}, {
   // Only an exact-tick referee ticket describing the ACTUAL fully-out ball
   // unlocks this explicitly DEV-only operation.
   function applyBasicRestartAtBoundary(event){
-    const native=!!nativeMatchReferee;
+    const native=!!nativeMatchReferee,offence=event?.kind==='offence';
     // Match the existing bounded native terminal live gate. An original
     // boundary ticket cannot reopen a completed diagnostic session.
     // Official final-tick precedence and added time remain ME02-A3.
@@ -776,12 +809,15 @@ export function createEngine(RAPIER, input = {}, {
         nativeMatchReferee.snapshot().restartApplied||tick<=basicRestartTick))||
        !event||event.tick!==tick||(!native&&basicRestartTick>=0)||
        event.originalRapierSource!==true||
-       event.crossing?.fullBallCrossed!==true||
-       event.crossing?.source!=='real-consecutive-rapier-centres'||
+       (offence?event.crossing!==null||event.offence?.playerId!==event.lastVerifiedTouch?.playerId||event.lastVerifiedTouch?.tick!==tick:
+        event.crossing?.fullBallCrossed!==true||
+        event.crossing?.source!=='real-consecutive-rapier-centres')||
        !event.restart?.ready||event.restart.sameBallRapierRestart!==true||
        !['home','away'].includes(event.restart.team)||
-       !['goal','goal-line','touchline'].includes(event.kind)||
-       event.crossing.edge!==event.kind||
+       !['goal','goal-line','touchline','offence'].includes(event.kind)||
+       !offence&&event.crossing.edge!==(event.disallowedGoal?'goal':event.kind)||
+       event.disallowedGoal&&event.kind!=='goal-line'||
+       offence!==(event.restart.type===INDIRECT_FREE_KICK)||
        !nativeRestartAllowed(restartMask,event.restart.type))
       throw new TypeError('B05 needs an original exact-tick verified full-ball exit and ready restart');
     const p=body.translation(),at=event.restart.spot;
@@ -793,7 +829,8 @@ export function createEngine(RAPIER, input = {}, {
        (event.kind==='touchline'&&
         (Math.abs(p.y)<34+BALL_RADIUS-1e-6||
          Math.abs(Math.abs(at.y)-(34-BALL_RADIUS))>1e-6))||
-       (event.kind!=='touchline'&&
+       (offence&&(Math.abs(at.x)>=52.5||Math.abs(at.y)>=34))||
+       (event.kind!=='touchline'&&!offence&&
         (Math.abs(p.x)<52.5+BALL_RADIUS-1e-6||
          (event.kind==='goal'&&(
           at.x!==0||at.y!==0))||
@@ -814,6 +851,7 @@ export function createEngine(RAPIER, input = {}, {
     basicRestartTick=tick;
     b05bRestartTicket=null;
     const taker=native?event.restart.type==='kickoff'?nativeMatchFrame.players.find(p=>p.id===event.restart.team+'-10'):
+     canonicalBehaviorProfile===CANONICAL_BEHAVIOR_PROFILE&&event.restart.type==='goal-kick'?nativeMatchFrame.players.find(p=>p.team===event.restart.team&&p.role==='goalkeeper'):
      nativeMatchFrame.players.filter(p=>p.team===event.restart.team&&p.role!=='goalkeeper').sort((p,q)=>
       Math.hypot(p.x-at.x,p.y-at.y)-Math.hypot(q.x-at.x,q.y-at.y)||p.id.localeCompare(q.id))[0]:null;
     const placement=Object.freeze({tick,kind:event.restart.type,
@@ -824,7 +862,7 @@ export function createEngine(RAPIER, input = {}, {
      ...(native?{sameOriginalRapierWorld:true,playerTeleports:false,deadBallPlacementOnly:true,takerId:taker.id,spot:at}: {})});
     if(native){
      nativeMatchReferee.acknowledgeRestart(event.restart);
-     nativeRestartPending=placement;nativeRestartTake=null;
+     nativeRestartPending=placement;nativeRestartTake=null;nativeRestartTakerId=null;
      if(placement.kind==='throw-in')nativeThrowHands=createNativeThrowInHands(RAPIER,world,ballCollider,body,placement,taker);
     }
     return placement;
@@ -846,12 +884,13 @@ export function createEngine(RAPIER, input = {}, {
    const at=Object.freeze({x:0,y:0,z:BALL_RADIUS});
    body.setTranslation(at,true);body.setLinvel({x:0,y:0,z:0},true);body.setAngvel({x:0,y:0,z:0},true);
    body.resetForces(true);body.resetTorques(true);
+   const team=periodKickoffTeam(nativeOpeningTeam,'opening');
    const placement=Object.freeze({tick,kind:'kickoff',periodRestart:'opening',playedTicks:0,
-    assignedTeam:'home',takerId:'home-10',spot:at,sourceEventTick:null,attackPolarity:1,
+    assignedTeam:team,takerId:team+'-10',spot:at,sourceEventTick:null,attackPolarity:1,
     originalRapierBallRepositioned:true,realShoeContact:false,officialMatchResult:null,
     sameOriginalRapierWorld:true,playerTeleports:false,deadBallPlacementOnly:true,ball:snapshot().ball});
    nativeMatchReferee.clearTouchForOpening(tick,placement.ball.position);
-   nativeRestartPending=placement;nativeRestartTake=null;nativeOpeningPlacement=placement;
+   nativeRestartPending=placement;nativeRestartTake=null;nativeRestartTakerId=null;nativeOpeningPlacement=placement;
    return placement;
   }
   // A3 shared end receipt is accepted only from the enclosing private
@@ -893,13 +932,14 @@ export function createEngine(RAPIER, input = {}, {
    const at=Object.freeze({x:0,y:0,z:BALL_RADIUS});
    body.setTranslation(at,true);body.setLinvel({x:0,y:0,z:0},true);body.setAngvel({x:0,y:0,z:0},true);
    body.resetForces(true);body.resetTorques(true);
+   const team=periodKickoffTeam(nativeOpeningTeam,'second-half');
    const placement=Object.freeze({tick,kind:'kickoff',periodRestart:'second-half',playedTicks:nativePlayedTicks,
-    assignedTeam:'away',takerId:'away-10',spot:at,sourceEventTick:null,attackPolarity:-1,
+    assignedTeam:team,takerId:team+'-10',spot:at,sourceEventTick:null,attackPolarity:-1,
     originalRapierBallRepositioned:true,realShoeContact:false,officialMatchResult:null,
     sameOriginalRapierWorld:true,playerTeleports:false,deadBallPlacementOnly:true,ball:snapshot().ball});
    nativeMatchReferee.clearTouchForPeriod(tick,-1,placement.ball.position);
    nativeAttackPolarity=-1;
-   nativeRestartPending=placement;nativeRestartTake=null;nativeHalfPlacement=placement;
+   nativeRestartPending=placement;nativeRestartTake=null;nativeRestartTakerId=null;nativeHalfPlacement=placement;
    return placement;
   }
   function dispose() {
@@ -923,7 +963,7 @@ export function createEngine(RAPIER, input = {}, {
       diagnosticNativeHalfTicks,diagnosticNativeOpeningRequired,diagnosticPeriodAuthorityEnabled:diagnosticPeriodAuthority!==null,
       nativeFundamentals,aerialSurfaces,restartMask,groundSurfaceMode,contactMaterial,
       tick,keeperSingleShotTick,curledShotFlight,basicRestartTick,sharedCollisionEventsLastTick:0,sharedForceEventsLastTick:0,
-      nativeRestartPending,nativeRestartTake,nativeMatchFrame,nativePlayedTicks,nativeOpeningPlacement,nativeOpeningTake,
+      nativeRestartPending,nativeRestartTake,nativeRestartTakerId,nativeMatchFrame,nativePlayedTicks,nativeOpeningPlacement,nativeOpeningTake,
       nativeHalfPlacement,nativeHalfTake,nativeAttackPolarity,diagnosticFirstEnd,diagnosticFinalEnd,
       b06bOpeningKickoff:null,b06bHalftimePlacement:null,b06bKickoff:null,b06bGoalPending:null,b06bGoalLastTick:-1,b06bGoalPausedTicks:0,
       b05bOutboundAction:null,b05bTake:null,b05bRestartTicket,recorderShot,
@@ -954,7 +994,7 @@ export function createEngine(RAPIER, input = {}, {
     ...(diagnosticNativeHalfTicks!==null?{placeNativeSecondHalf,
       nativePlayedTicksSnapshot:()=>nativePlayedTicks,nativeAttackPolaritySnapshot:()=>nativeAttackPolarity}:{}),
     ...(nativeMatchReferee?{applyBasicRestartAtBoundary}:{}),
-    ...(nativeMatchReferee?{nativeMatchRefereeSnapshot:()=>nativeMatchReferee.snapshot(),nativeRestartTakeSnapshot:()=>nativeRestartTake,nativeThrowHandsSnapshot:()=>nativeThrowHands?.snapshot()??null}:{}),
+    ...(nativeMatchReferee?{nativeMatchRefereeSnapshot:()=>nativeMatchReferee.snapshot(),nativeRestartTakeSnapshot:()=>nativeRestartTake,nativeRestartTakerSnapshot:()=>nativeRestartTakerId,nativeOffsideIdsSnapshot:()=>nativeMatchReferee.offsideIds(),nativeThrowHandsSnapshot:()=>nativeThrowHands?.snapshot()??null}:{}),
 
     ...(shoeBridge?{
       footContactSnapshot:()=>shoeBridge.snapshot(),

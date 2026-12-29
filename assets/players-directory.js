@@ -489,7 +489,7 @@
     const link=document.createElement('a');link.className='app-player-club-link';
     link.href='/clubs/'+country.toLowerCase()+'/'+id+'/overview';
     const name=document.createElement('span');name.className='app-player-club-name';
-    name.textContent=player.clubName;link.title=player.clubName;link.setAttribute('aria-label',player.clubName);link.append(name);
+    name.textContent=player.clubName;link.setAttribute('aria-label',player.clubName);link.append(name);
     const labelAnchor=document.createElement('span');labelAnchor.className='app-players-club-label-anchor';
     labelAnchor.append(crest,link);content.append(labelAnchor);td.append(content);
    }else{td.textContent='—';}

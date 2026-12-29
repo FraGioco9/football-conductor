@@ -1,6 +1,7 @@
 import {attackDirection,validateAttackPolarity,inNativeGroundShotRange,NATIVE_GROUND_SHOT_MAX_RANGE_M} from './match-directions.mjs';
+import {withoutOffsideMates} from './offside.mjs';
 import {nearestNativeCarryOpponent} from './solo-carry-phases.mjs';
-import {planNativeGroundLeadPass,nativeGroundPassDistanceScale} from './native-ground-lead-pass.mjs';
+import {planNativeGroundLeadPass,planWeightedGroundPass,nativeGroundPassDistanceScale} from './native-ground-lead-pass.mjs';
 import {createNativeContestRequest,createNativeCarryRequest,createNativeActionRestriction,evaluateNativeActionRestriction,createNativeFundamentalMask,nativeFundamentalAllowed,nativePhysicalActionAllowed} from './native-fundamental-mask.mjs';
 import {nativePlayerObjective,objectiveTakesOpponentOn} from './player-objectives.mjs';
 import {BALL_MASS_KG} from './core.mjs';
@@ -239,24 +240,36 @@ export function chooseRecipient(actor,ball,players,attackPolarity=1,{requiredRec
 }
 
 
+// On the full field a lofted ball is often lost: while he can still carry the
+// ball a player only plays it unhurried and to a team-mate with real room.
+const LONG_BALL=Object.freeze({recipientRoomM:7,ownRoomM:3});
+function worthTheLongBall(info,nearestOpponentM){
+ return info.profile!=='short'&&info.gapM>=LONG_BALL.recipientRoomM&&nearestOpponentM>=LONG_BALL.ownRoomM;
+}
+
 // Refine an already selected legal ground pass. No new recipient selection,
 // contact authority or movement policy; the executor still owns the sole
 // physical application. Preserve original current-recipient audit fields.
-export function refineNativeGroundPassTarget(choice,{players,ball,velocity,spin,limits,deceleration,ballMassKg,ballRadiusM,ballInertiaKgM2,attackPolarity=1}={}){
+export function refineNativeGroundPassTarget(choice,{players,ball,velocity,spin,limits,deceleration,ballMassKg,ballRadiusM,ballInertiaKgM2,attackPolarity=1,weighted=false}={}){
  if(choice?.action!=='pass'||choice.passTarget?.deliveryProfile==='lofted'||choice.impulseNs?.z!==0||!Array.isArray(players))return choice;
  const actor=players.find(p=>p.id===choice.playerId),receiver=players.find(p=>p.id===choice.passTarget?.recipientId);
  if(!actor||!receiver||actor.id===receiver.id||actor.team!==receiver.team||receiver.role==='goalkeeper'||
-    !Number.isFinite(receiver.vx)||!Number.isFinite(receiver.vy)||Math.hypot(receiver.vx,receiver.vy)<=0.05)return choice;
+    !Number.isFinite(receiver.vx)||!Number.isFinite(receiver.vy)||!weighted&&Math.hypot(receiver.vx,receiver.vy)<=0.05)return choice;
  // Never extend a contested special-case lane or change recipient ranking.
  // Both original and proposed target obey the ordinary existing pass policy.
- if(!chooseRecipient(actor,ball,players,attackPolarity,{requiredRecipientId:receiver.id}))return choice;
+ const legal=chooseRecipient(actor,ball,players,attackPolarity,{requiredRecipientId:receiver.id});
+ if(!legal&&!weighted)return choice;
  const dir=attackDirection(actor.team,attackPolarity);
- const plan=planNativeGroundLeadPass({ball,velocity,spin,receiver,limits,deceleration,ballMassKg,ballRadiusM,ballInertiaKgM2,
+ const shared={ball,velocity,spin,receiver,limits,deceleration,ballMassKg,ballRadiusM,ballInertiaKgM2,
   baseImpulseNs:ACTION_IMPULSE_NS.pass,isLegalTarget:target=>{
    const d=Math.hypot(target.x-actor.x,target.y-actor.y);
    return d>=3&&d<=25&&(target.x-actor.x)*dir>=-3&&
     lineClearance(ball,target,actor.team,players)>=PASS_LANE_MIN_CLEARANCE_M&&nearOpponent(target,actor.team,players)>=1.6;
-  }});
+  }};
+ let plan=weighted&&!legal?null:(weighted?planWeightedGroundPass:planNativeGroundLeadPass)(shared);
+ // The pass is already chosen: without a better meeting point it still goes to
+ // the recipient's feet at a weighed pace, never at full power.
+ if(weighted&&plan?.status!=='candidate')plan=planWeightedGroundPass({...shared,receiver:{...receiver,vx:0,vy:0},isLegalTarget:()=>true});
  if(plan.status!=='candidate')return choice;
  const scale=nativeGroundPassDistanceScale(plan.distanceM);
  // The usual single executor calibration applies the magnitude once.
@@ -434,8 +447,8 @@ function strikeAtSpeed(dx,dy,speedMps,rise,ballVelocity){
 export function selectUniformAutonomousContactAction({
  tick,contactStarted,contactActive,playerFrame,ballPosition,ballVelocity,
  lastActionTick=-UNIFORM_AUTONOMOUS_ACTION_COOLDOWN_TICKS,ballRadiusM,
- allowPhysicalCarry=false,activePlayerIds=null,smallSidedDecisionContext=null,
- isolatedDribbleContext=null,keeperSingleShotSide=null,duelTransition=null,interceptionContext=null,blockContext=null,collectiveControl=null,nativeActionPolicy=false,attackPolarity=1,allowedFundamentals=null,requiredLoftedProfile=null,pairedPhysicalSource=false,nativeCarryParameters=null,actionRestriction=null,restrictionAppliedActions=0,canonicalControl=null,contestRequest=null,carryRequest=null,playerObjectives=null
+ allowPhysicalCarry=false,groundFirst=false,activePlayerIds=null,smallSidedDecisionContext=null,
+ isolatedDribbleContext=null,keeperSingleShotSide=null,duelTransition=null,interceptionContext=null,blockContext=null,collectiveControl=null,nativeActionPolicy=false,attackPolarity=1,allowedFundamentals=null,requiredLoftedProfile=null,pairedPhysicalSource=false,nativeCarryParameters=null,actionRestriction=null,restrictionAppliedActions=0,canonicalControl=null,contestRequest=null,carryRequest=null,playerObjectives=null,offsideRule=false
 }){
  const baseMask=createNativeFundamentalMask(allowedFundamentals);
  const restriction=actionRestriction===null?null:createNativeActionRestriction(actionRestriction);
@@ -562,6 +575,8 @@ export function selectUniformAutonomousContactAction({
    throw new TypeError('Inactive player has no authenticated Rapier shoe');
   const player=actors.find(p=>p.id===id);
   if(!player)continue;
+  // A team-mate in an offside position is no option for a pass.
+  const receivers=offsideRule?withoutOffsideMates(player,ballPosition,actors,attackPolarity):actors;
   if(restriction!==null&&(id!==restriction.actorId||restrictionAppliedActions>=restriction.maxActions))continue;
   if(block&&!(block.phase==='flight'?player.role==='goalkeeper'&&id===block.keeperId&&eligibleLiveKeeperSave(player,ballPosition,ballVelocity):id===block.actorId))continue;
   const sharedDuel=carryScope?.directed===true&&carryScope.opponentId!==null;
@@ -584,7 +599,7 @@ export function selectUniformAutonomousContactAction({
   const ordinaryLane=permits('shot')&&shotRange?chooseLiveShotLane(ballPosition,goalX,player.team,actors):null;
   const objective=nativePlayerObjective(playerObjectives,id);
   const beating=objectiveTakesOpponentOn(objective),combining=objective==='combine-and-shoot';
-  const partners=combining?actors.filter(p=>p.team===player.team&&p.id!==id&&nativePlayerObjective(playerObjectives,p.id)===objective):[];
+  const partners=combining?receivers.filter(p=>p.team===player.team&&p.id!==id&&nativePlayerObjective(playerObjectives,p.id)===objective):[];
   const inGroup=partners.length>1;
   const buildUp=inGroup&&Math.hypot(toGoal,ballPosition.y)>GROUP_BUILD_UP.beyondM&&nearestOpponentM>GROUP_BUILD_UP.unhurriedM;
   // An opponent already beaten chases from behind the ball: near, but not in
@@ -615,7 +630,7 @@ export function selectUniformAutonomousContactAction({
    (collective||canonicalControl!==null?!opponentControl:keeperExerciseAttacker&&pairedPhysicalSource||smallSidedDecisionContext!==null&&player.team===smallSidedDecisionContext.attackingSide)&&
    player.role!=='goalkeeper'&&!defensiveAttempt&&!collectiveTouch;
   const contextualRecipient=contextualAttacker&&permits('pass')&&groundPassAllowed&&requiredLoftedProfile===null?
-   chooseRecipient(player,ballPosition,actors,attackPolarity,{requiredRecipientId}):null;
+   chooseRecipient(player,ballPosition,receivers,attackPolarity,{requiredRecipientId}):null;
   const movement=playerFrame.smallSidedMovementDecisions?.find(d=>d.id===id&&d.tick===tick);
   const carryGeometryPossible=contextualAttacker&&permits('carry')&&allowPhysicalCarry&&
    nativeCarryActionGeometry({ball:ballPosition,velocity:ballVelocity,attack,collective,liveRanking,movement,shotAllowed:permits('shot'),playerId:id,tick,
@@ -676,7 +691,7 @@ export function selectUniformAutonomousContactAction({
   if(modernLive&&recoveryCarry&&!dribbleTouch)continue;
   const options=!combining||!contextualAttacker||!permits('pass')||!groundPassAllowed||requiredLoftedProfile!==null?[]:
    !inGroup?(contextualRecipient?[contextualRecipient]:[]):
-   partners.map(p=>chooseRecipient(player,ballPosition,actors,attackPolarity,{requiredRecipientId:p.id,minimumLaneClearanceM:BETTER_PLACED_IN_GROUP.cleanLaneM}))
+   partners.map(p=>chooseRecipient(player,ballPosition,receivers,attackPolarity,{requiredRecipientId:p.id,minimumLaneClearanceM:BETTER_PLACED_IN_GROUP.cleanLaneM}))
     .filter(Boolean).sort((a,b)=>b.score-a.score);
   const betterPlaced=options.find(r=>teammateBetterPlaced(ballPosition,r,attack,actors,player.team,inGroup?BETTER_PLACED_IN_GROUP:BETTER_PLACED))??null;
   let action,recipient=null,recipientInfo=null,crossInfo=null,loftedInfo=null,dx,dy,vertical=0,objectiveNs=null,rule;
@@ -686,7 +701,7 @@ export function selectUniformAutonomousContactAction({
    rule=pairedPhysicalSource?'native-permitted-contested-shot':'isolated-block-lab-single-ground-shot';
   }else if(ic?.phase==='ready'){
    if(!permits('pass'))continue;
-   recipientInfo=pairedPhysicalSource?chooseRecipient(player,ballPosition,actors,attackPolarity,{requiredRecipientId:ic.recipientId,minimumLaneClearanceM:0}):null;
+   recipientInfo=pairedPhysicalSource?chooseRecipient(player,ballPosition,receivers,attackPolarity,{requiredRecipientId:ic.recipientId,minimumLaneClearanceM:0}):null;
    recipient=pairedPhysicalSource?recipientInfo?.player:actors.find(p=>p.id===ic.recipientId);
    if(!recipient)continue;
    action='pass';dx=recipient.x-ballPosition.x;dy=recipient.y-ballPosition.y;
@@ -748,13 +763,14 @@ export function selectUniformAutonomousContactAction({
    }
   }else if(beating&&carryPossible){
    action='carry';dx=attack*8;dy=0;rule='objective-carry-at-opponent';
-  }else if((collective||modernLive)&&permits('cross')&&(crossInfo=chooseLiveCrossRecipient(player,ballPosition,actors,attackPolarity,requiredRecipientId))){
+  }else if((collective||modernLive)&&permits('cross')&&(crossInfo=chooseLiveCrossRecipient(player,ballPosition,receivers,attackPolarity,requiredRecipientId))){
    // A genuine wide delivery opportunity takes precedence over the
    // generic ground-pass fallback; use the same existing cross profile.
    recipient=crossInfo.player;action='cross';dx=recipient.x-ballPosition.x;
    dy=recipient.y-ballPosition.y;vertical=0.42;rule='wide-live-teammate-lofted-cross';
   }else if((collective||modernLive)&&permits('pass')&&loftedPassAllowed&&contextualAttacker&&!contextualRecipient&&!chosenShotLane&&
-    (loftedInfo=chooseNativeLoftedRecipient(player,ballPosition,actors,attackPolarity,requiredLoftedProfile,requiredRecipientId))){
+    (loftedInfo=chooseNativeLoftedRecipient(player,ballPosition,receivers,attackPolarity,requiredLoftedProfile,requiredRecipientId))&&
+    (!groundFirst||!carryPossible||worthTheLongBall(loftedInfo,nearestOpponentM))){
    recipient=loftedInfo.player;action='pass';dx=recipient.x-ballPosition.x;dy=recipient.y-ballPosition.y;
    vertical=0.65;rule='live-'+loftedInfo.profile+'-teammate-lofted-pass';
   }else if(contextualChoice?.selected==='pass'){
@@ -772,8 +788,8 @@ export function selectUniformAutonomousContactAction({
    rule=chosenShotLane.target.y===0?
     'unblocked-goal-lane':'unblocked-near-post-lane';
   }else{
-   crossInfo=permits('cross')?chooseLiveCrossRecipient(player,ballPosition,actors,attackPolarity,requiredRecipientId):null;
-   recipientInfo=crossInfo||!permits('pass')||!groundPassAllowed||requiredLoftedProfile!==null?null:chooseRecipient(player,ballPosition,actors,attackPolarity,{requiredRecipientId});
+   crossInfo=permits('cross')?chooseLiveCrossRecipient(player,ballPosition,receivers,attackPolarity,requiredRecipientId):null;
+   recipientInfo=crossInfo||!permits('pass')||!groundPassAllowed||requiredLoftedProfile!==null?null:chooseRecipient(player,ballPosition,receivers,attackPolarity,{requiredRecipientId});
    if(crossInfo){
     recipient=crossInfo.player;
     action='cross';dx=recipient.x-ballPosition.x;

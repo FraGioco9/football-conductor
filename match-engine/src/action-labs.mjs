@@ -294,7 +294,8 @@ export function createControlledActionLab(RAPIER,id,{
  const keeperShotObserver=id==='keeper-1v1'?createKeeperShotObserver(shotSide):null;
  const shieldObserver=directedDribble?createDribbleShieldObserver(shotSide):null;
  const effectiveAerialSurfaces=engine.nativeAerialSurfacesSnapshot();
- const refereeObserver=createBasicMatchRefereeB05({allowedFundamentals:engine.nativeFundamentalsSnapshot()});
+ const refereeObserver=createBasicMatchRefereeB05({allowedFundamentals:engine.nativeFundamentalsSnapshot(),
+  sharedContactEvidence:canonicalBehaviorProfile===CANONICAL_BEHAVIOR_PROFILE});
  const matchTimelineObserver=createBasicMatchTimelineB06();
  const isolatedDribbleAudit=(!collectiveApproaches&&
   ['dribble-1v1','carry-solo'].includes(id))?

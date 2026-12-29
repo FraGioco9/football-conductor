@@ -7,6 +7,7 @@ import competitionModel from '../assets/competition-model.js';
 import {chromium} from "playwright";
 import {verifyFe04AccessibilityBrowser} from "./fe-04-accessibility-browser.mjs";
 import {verifyPlayersScrollBrowser} from './players-scroll-browser-532.mjs';
+import {verifyTableScrollHover} from './table-scroll-hover-browser.mjs';
 import {verifyCompetitionCompactNetwork} from './competition-compact-network-browser.mjs';
 import {runIndependentCupMatrix} from '../tools/ci-opt-06-cup-matrix.mjs';
 import {mkdirSync} from "node:fs";
@@ -132,6 +133,8 @@ try {
  checkpoint('shared-shell-navigation');
  checks+=await verifyPlayersScrollBrowser(browser);
  checkpoint('players-scroll');
+ checks+=await verifyTableScrollHover(browser);
+ checkpoint('table-scroll-hover');
  // #605 / #656 — actual browser navigation for official Standings forms.
  // Fixture data is isolated to this page and intercepted locally: never
  // publish fake results or mutate shared DEV/Preview D1.

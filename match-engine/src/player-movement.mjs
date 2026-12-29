@@ -1,8 +1,12 @@
+import {onsideLimits,onsideX} from './offside.mjs';
+import {createTeamShape,lineUp} from './team-shape.mjs';
 import {attackDirection,validateAttackPolarity,nativeHalfFormationReady,nativeOpeningFormationReady,nativeCarryBodyMaxX} from './match-directions.mjs';
+import {planReleasedTaker,planRestartApproach,planRestartTargets,planWaitingThrower,restartTakerMayGo} from './restart-positions.mjs';
 import {openReceivingFacingPoint} from './oriented-first-touch.mjs';
 import {observeNativeDeliveryMovement,planFirstTimeStrikeStance} from './native-delivery-movement.mjs';
 import {selectNativeMovementReceiptKind,resolveNativeCarryReceiptPhase} from './native-movement-receipts.mjs';
 import {planNativeFootballMovement,resolveNativeCollectiveKeeperIntent} from './native-team-movement.mjs';
+import {hasRoomBesideBall,isRestingGroundBall} from './native-team-movement.mjs';
 import {nativeShieldingWaypointWitness,resolveNativeDuelPriorityIntent,resolveNativeDuelChaseIntent,planNativeOpposedCarryMotion,resolveDuelActors,resolveNativeDuelActors,isDuelGettingUp,planShoulderBalanceRecovery,isShoulderCollecting,isSlideCollecting,routeDuelAroundOpponent,planDuelRecoveryApproach,planLooseDuelApproaches,planDuelPostContactAlignment,planDribbleContactRelease,dribbleReleaseApproach,planNativeDefensiveIntervention,isNativeRecoveryLocked} from './isolated-dribble-touches.mjs';
 import {CANONICAL_BEHAVIOR_PROFILE,createNativeFundamentalMask,nativeDefensiveInterventionAllowed,resolveNativeMovementPolicy,nativeKeeperCloseChallengeAllowed} from './native-fundamental-mask.mjs';
 import {nativePlayerObjective,objectiveTakesOpponentOn} from './player-objectives.mjs';
@@ -178,6 +182,9 @@ export function planNativeThrowInClearance(player,taker,target){
 // Dead-ball run-up uses the same canonical avoidance router, not a
 // teleport or a different collision rule. Resolve only nearby physical
 // obstructions, including the opposing keeper at a corner approach.
+const RESTART_STANDING_TICKS=60;
+// A player leaving the ball who is shut in by two bodies steps back from both.
+const BOXED_IN_TICKS=20,BOXED_IN_STEP_TICKS=45,BOXED_IN_STEP_M=1.5;
 export function planNativeRestartTakerApproach(player,target,players){
  if(!player||!target||!Array.isArray(players))throw new TypeError('Original restart actors and target required');
  const near=players.filter(q=>q.id!==player.id&&Math.hypot(q.x-player.x,q.y-player.y)<=2.2)
@@ -1599,14 +1606,15 @@ export function summarizeObservedDutyPace(timeline,history,id){
   }))
  });
 }
-export function observedPlayerVelocityVector(p,allowedMaxX=null){
+export function observedPlayerVelocityVector(p,allowedMaxX=null,allowedMaxY=null){
  if(!p||!['home','away'].includes(p.team)||
   !finite(p.x)||!finite(p.y)||!finite(p.vx)||!finite(p.vy))
   throw new TypeError('Finite current player XY/VX/VY required');
  const ordinary=PLAYER_PITCH.lengthM/2-PLAYER_RADIUS_M;
  const maxX=allowedMaxX??ordinary;
- const maxY=PLAYER_PITCH.widthM/2-PLAYER_RADIUS_M;
+ const ordinaryY=PLAYER_PITCH.widthM/2-PLAYER_RADIUS_M,maxY=allowedMaxY??ordinaryY;
  if(!finite(maxX)||maxX<ordinary-1e-8||maxX>PLAYER_PITCH.lengthM/2+1e-8||
+    !finite(maxY)||maxY<ordinaryY-1e-8||maxY>PLAYER_PITCH.widthM/2+1e-8||
     Math.abs(p.x)>maxX+1e-8||Math.abs(p.y)>maxY+1e-8)
   throw new RangeError('Player outside pitch');
  const speedMps=Math.hypot(p.vx,p.vy);
@@ -1616,7 +1624,7 @@ export function observedPlayerVelocityVector(p,allowedMaxX=null){
  if(Math.hypot(toX-p.x,toY-p.y)<1e-8)return null;
  return Object.freeze({x:p.x,y:p.y,toX,toY,speedMps});
 }
-export function summarizeObservedPlayerMotion(players,team,goalMouthLimits=null){
+export function summarizeObservedPlayerMotion(players,team,goalMouthLimits=null,touchlineLimits=null){
  if(!Array.isArray(players)||!['home','away'].includes(team))
   throw new TypeError('Valid observed team required');
  const side=players.filter(p=>p?.team===team);
@@ -1627,7 +1635,7 @@ export function summarizeObservedPlayerMotion(players,team,goalMouthLimits=null)
   if(typeof p.id!=='string'||!p.id.startsWith(team+'-')||
    (p.blockedBy!=null&&typeof p.blockedBy!=='string'))
    throw new TypeError('Valid player ID and blocker required');
-  observedPlayerVelocityVector(p,goalMouthLimits?.get(p.id)??null);
+  observedPlayerVelocityVector(p,goalMouthLimits?.get(p.id)??null,touchlineLimits?.get(p.id)??null);
   const speed=Math.hypot(p.vx,p.vy);
   if(speed>=PLAYER_OBSERVED_MOTION_THRESHOLD_MPS)moving++;
   if(p.blockedBy!=null)blocked++;
@@ -1664,7 +1672,7 @@ export function createPlayerMovement(options={},sessionBinding=undefined,evidenc
  if(!options||typeof options!=='object'||Array.isArray(options)||
     Reflect.ownKeys(options).some(k=>k!=='researchRunningScenario'&&k!=='researchRunningSide'&&
      k!=='researchSmallSidedSituation'&&k!=='researchSmallSidedSide'&&
-     k!=='researchSmallSidedVariantIndex'&&k!=='researchCollectiveApproaches'&&k!=='researchShoulderStart'&&k!=='researchInterceptionStart'&&k!=='researchBlockStart'&&k!=='researchMovingGroundReceiver'&&k!=='researchTapInStart'&&k!=='researchFirstTimeShot'&&
+     k!=='researchSmallSidedVariantIndex'&&k!=='researchCollectiveApproaches'&&k!=='teamFormations'&&k!=='researchShoulderStart'&&k!=='researchInterceptionStart'&&k!=='researchBlockStart'&&k!=='researchMovingGroundReceiver'&&k!=='researchTapInStart'&&k!=='researchFirstTimeShot'&&
      k!=='researchNativeFundamentals'&&k!=='researchCarryRunwayStart'&&
      k!=='researchSoloCarryLockedPhase'&&
      k!=='researchSoloCarryPlayerAttributes'&&
@@ -1691,13 +1699,18 @@ export function createPlayerMovement(options={},sessionBinding=undefined,evidenc
  const keeperDuelRunnerId=movementSession?.keeperDuelRunnerId??null;
  const worldCapabilities=movementSession?.worldCapabilities??null;
  if(worldCapabilities?.fullField&&options.researchCollectiveApproaches!==true)throw new TypeError('Full field requires native open play movement');
+ // Only the full field has whole teams, hence formations and a shape to keep.
+ const formationShape=modernBehavior&&worldCapabilities?.fullField?createTeamShape(options.teamFormations):null;
+ if(!formationShape&&options.teamFormations!==undefined)throw new TypeError('Team formations require the full field');
+ const formationBase=id=>formationShape?.base[id]??INITIAL_PLAYERS.find(q=>q.id===id);
+ let shapePossession=null;
  if(options.researchNativeFundamentals!==undefined&&(!smallSided||!Array.isArray(options.researchNativeFundamentals)))throw new TypeError('Native movement mask requires bounded participants');
  const boundNativeFundamentals=options.researchNativeFundamentals===undefined?null:createNativeFundamentalMask(options.researchNativeFundamentals);
  const smallActive=smallSided?new Set(smallSided.activeIds):null;
  // Reduced worlds retain inactive canonical IDs only as schema slots.
  const activeObstacleIds=runningActor?new Set([runningActor]):smallActive;
  const initial=runningActor?INITIAL_PLAYERS.map(p=>p.id===runningActor?Object.freeze({...p,
-   x:p.team==='home'?-20:20,y:0,baseX:p.team==='home'?-20:20,baseY:0}):p):smallSided?smallSided.staged:
+   x:p.team==='home'?-20:20,y:0,baseX:p.team==='home'?-20:20,baseY:0}):p):smallSided?options.teamFormations===undefined?smallSided.staged:lineUp(smallSided.staged,options.teamFormations):
   INITIAL_PLAYERS;
  let tick=0;
  // D-01/solo carry/small-sided: the exact chosen 60Hz movement target for each ACTUAL
@@ -1707,6 +1720,8 @@ export function createPlayerMovement(options={},sessionBinding=undefined,evidenc
  let duelSlide=null,duelShoulder=null,duelInterception=null,blockApproach=null,defensiveDecision=null;
  let nativeSlides=Object.freeze({}),nativeShoulders=Object.freeze({}),nativeAttackPolarity=1,nativePeriodSwitched=false;
  let nativeHalfRoutes=null,nativeHalfFormationPhase=null;
+ let restartRunUp=null,restartShape=null;
+ const boxedIn=new Map();
  const players=initial.map(p=>({...p}));
  let movingGroundPassReleased=false;
   let smallBodyFeedbackTick=0,smallBodyPrior=null;
@@ -1789,6 +1804,7 @@ export function createPlayerMovement(options={},sessionBinding=undefined,evidenc
   p.role==='defender'||p.role==='midfielder').map(p=>[p.id,
   Object.freeze({x:0,y:0})]));
  function snapshot(){
+  const observedBodyLimits=['goalMouthBodyLimitM','touchlineBodyLimitM'].map(key=>new Map(lastSmallSidedMovementDecisions.map(d=>[d.id,d[key]])));
   return Object.freeze({
    version:PLAYER_VERSION,tick,timeS:tick*PLAYER_DT,
    ball:Object.freeze({...lastBall}),
@@ -1808,8 +1824,8 @@ export function createPlayerMovement(options={},sessionBinding=undefined,evidenc
       speedMps:Math.hypot(p.vx,p.vy),blockedBy:p.blockedBy??null});
     }))}:{}),
    observedMotion:Object.freeze({
-    home:summarizeObservedPlayerMotion(players,'home',new Map(lastSmallSidedMovementDecisions.map(d=>[d.id,d.goalMouthBodyLimitM]))),
-    away:summarizeObservedPlayerMotion(players,'away',new Map(lastSmallSidedMovementDecisions.map(d=>[d.id,d.goalMouthBodyLimitM])))
+    home:summarizeObservedPlayerMotion(players,'home',...observedBodyLimits),
+    away:summarizeObservedPlayerMotion(players,'away',...observedBodyLimits)
    }),
    pressers:Object.freeze({...pressers}),
    pressSwitches:Object.freeze({...pressSwitches}),
@@ -1931,7 +1947,7 @@ export function createPlayerMovement(options={},sessionBinding=undefined,evidenc
  let directedContactRelease=null,directedStallTicks=0,directedBlockedTicks=0,directedLastBall=null,directedBallAnchor=null,directedAnchorTick=0;
  let lastCarryDirectionRequest=null,pendingCarryReversal=null;
  function step(ballPosition={x:0,y:0},priorRealPass=null,
-  priorRealTap=null,realBallVelocity=null,priorKeeperRebound=null,keeperCloseDown=false,directedDribble=false,duelTransition=null,interceptionState=null,blockState=null,collectiveControl=null,restartPlacement=null,attackPolarity=1,priorNativeAction=null,carryMovementIntent=null,priorSoleBrakeObservation=null,priorGroundLeadDelivery=null,runningDestinationIntent=null){
+  priorRealTap=null,realBallVelocity=null,priorKeeperRebound=null,keeperCloseDown=false,directedDribble=false,duelTransition=null,interceptionState=null,blockState=null,collectiveControl=null,restartPlacement=null,attackPolarity=1,priorNativeAction=null,carryMovementIntent=null,priorSoleBrakeObservation=null,priorGroundLeadDelivery=null,runningDestinationIntent=null,restartTakerId=null,offsideIds=null){
   if(runningDestinationIntent!==null&&runningActor===null)throw new TypeError('Running request requires an active ball-free actor');
   const explicitRunningIntent=runningDestinationIntent===null?null:validateRunningDestinationIntent(runningDestinationIntent,runningActor);
   if(modernBehavior&&(directedDribble||duelTransition!==null||keeperCloseDown||priorKeeperRebound!==null))
@@ -1970,17 +1986,17 @@ export function createPlayerMovement(options={},sessionBinding=undefined,evidenc
    throw new TypeError('LAB native feedback requires the prior tick acknowledgment');
   const ball=ballXY(ballPosition);
   if(restartPlacement!==null&&(!worldCapabilities?.fullField||options.researchCollectiveApproaches!==true||
-   !['kickoff','corner','goal-kick','throw-in'].includes(restartPlacement.kind)||restartPlacement.deadBallPlacementOnly!==true||
+   !['kickoff','corner','goal-kick','throw-in','indirect-free-kick'].includes(restartPlacement.kind)||restartPlacement.deadBallPlacementOnly!==true||
    !players.some(p=>p.id===restartPlacement.takerId&&p.team===restartPlacement.assignedTeam)||
    ![restartPlacement.spot?.x,restartPlacement.spot?.y].every(finite)||
    !Number.isSafeInteger(restartPlacement.tick)||restartPlacement.tick>tick))
    throw new TypeError('Original full-field restart placement required');
   if(restartPlacement?.periodRestart==='opening'&&
      (attackPolarity!==1||restartPlacement.attackPolarity!==1||restartPlacement.tick!==0||
-      restartPlacement.assignedTeam!=='home'||restartPlacement.takerId!=='home-10'))
+      !(modernBehavior?['home','away']:['home']).includes(restartPlacement.assignedTeam)||restartPlacement.takerId!==restartPlacement.assignedTeam+'-10'))
    throw new TypeError('Native opening requires original home kickoff placement');
   if(restartPlacement?.periodRestart==='second-half'&&attackPolarity===-1){
-   if(restartPlacement.attackPolarity!==-1||restartPlacement.assignedTeam!=='away'||restartPlacement.takerId!=='away-10')
+   if(restartPlacement.attackPolarity!==-1||!(modernBehavior?['home','away']:['away']).includes(restartPlacement.assignedTeam)||restartPlacement.takerId!==restartPlacement.assignedTeam+'-10')
     throw new TypeError('Native period transition requires original away kickoff placement');
    if(!nativePeriodSwitched){
     nativeSlides=Object.freeze({});nativeShoulders=Object.freeze({});nativePeriodSwitched=true;
@@ -1989,7 +2005,7 @@ export function createPlayerMovement(options={},sessionBinding=undefined,evidenc
     const ordered=[...players].sort((p,q)=>p.y-q.y||p.x-q.x||p.id.localeCompare(q.id));
     nativeHalfRoutes=Object.freeze(Object.fromEntries(ordered.map((p,i)=>[p.id,Object.freeze({
      startX:p.x,laneY:(i-(ordered.length-1)/2)*2.7,
-     endX:-INITIAL_PLAYERS.find(q=>q.id===p.id).x
+     endX:-formationBase(p.id).x
     })])));
     nativeHalfFormationPhase='enter-lanes';
    }
@@ -2313,8 +2329,25 @@ export function createPlayerMovement(options={},sessionBinding=undefined,evidenc
   }
   const shoulderBalance=directedDribble?Object.fromEntries(players.map(p=>[p.id,planShoulderBalanceRecovery(p,duelTransition,tick+1)])):{};
   const perception=smallActive?observeActiveMovementParticipants(players,smallActive):null;
-  const nativeApproaches=modernBehavior||options.researchCollectiveApproaches===true?planNativeFootballMovement(perception.outfield,{...ball,z:ballPosition.z},realBallVelocity??{x:0,y:0},collectiveControl,perception.goalkeepers,attackPolarity,{contestRestingBall:modernBehavior,runsBeyond:perception.outfield.filter(p=>nativePlayerObjective(playerObjectives,p.id)==='combine-and-shoot').map(p=>p.id),
-   marksOpponents:perception.outfield.filter(p=>nativePlayerObjective(playerObjectives,p.id)==='clear').map(p=>p.id)}):null;
+  // The team last in control keeps attacking while its pass is on the way.
+  if(formationShape){
+   if(restartPlacement)shapePossession=restartPlacement.assignedTeam;
+   else if(collectiveControl?.kind==='controlled')shapePossession=players.find(p=>p.id===collectiveControl.playerId)?.team??shapePossession;
+  }
+  const shape=formationShape?Object.freeze({possessionTeam:shapePossession,places:formationShape.places({ball,possessionTeam:shapePossession,attackPolarity})}):null;
+  // Until somebody else has touched it, the ball is not the taker's to play.
+  const releasedTaker=modernBehavior&&restartTakerId!==null&&!restartPlacement?perception?.outfield.find(p=>p.id===restartTakerId)??null:null;
+  const releasedTakerPlan=releasedTaker&&Object.freeze({kind:'support-run',decisionOnly:true,officialPossession:false,
+   target:planReleasedTaker({taker:releasedTaker,ball,velocity:realBallVelocity??{x:0,y:0},base:shape?.places[releasedTaker.id]??{x:attackPolarity*releasedTaker.baseX,y:releasedTaker.baseY}})});
+  // A player judged offside leaves the ball alone and comes back into line.
+  const onside=modernBehavior&&offsideIds!==null&&perception?onsideLimits({ball,players:[...perception.outfield,...perception.goalkeepers],attackPolarity}):null;
+  const standingOff={...(releasedTaker?{[releasedTaker.id]:releasedTakerPlan}:{})};
+  if(onside&&!restartPlacement)for(const p of perception.outfield.filter(p=>offsideIds.includes(p.id)&&!standingOff[p.id]))
+   standingOff[p.id]=Object.freeze({kind:'support-run',decisionOnly:true,officialPossession:false,
+    target:planReleasedTaker({taker:p,ball,velocity:realBallVelocity??{x:0,y:0},base:{x:onsideX(p.x,attackDirection(p.team,attackPolarity),onside[p.team]),y:p.y}})});
+  const ordinaryApproaches=modernBehavior||options.researchCollectiveApproaches===true?planNativeFootballMovement(perception.outfield.some(p=>standingOff[p.id])?perception.outfield.filter(p=>!standingOff[p.id]):perception.outfield,{...ball,z:ballPosition.z},realBallVelocity??{x:0,y:0},collectiveControl,perception.goalkeepers,attackPolarity,{contestRestingBall:modernBehavior,runsBeyond:perception.outfield.filter(p=>nativePlayerObjective(playerObjectives,p.id)==='combine-and-shoot').map(p=>p.id),
+   marksOpponents:perception.outfield.filter(p=>nativePlayerObjective(playerObjectives,p.id)==='clear').map(p=>p.id),...(onside?{onside}:{}),...(shape?{shape}:{})}):null;
+  const nativeApproaches=Object.keys(standingOff).length?Object.freeze({...ordinaryApproaches,...standingOff}):ordinaryApproaches;
   const collectiveApproaches=options.researchCollectiveApproaches===true?nativeApproaches:null;
   const firstTimeStrikers=new Set();
   const {plans:nativeDeliveryPlans,facing:groundReceivingFacing}=observeNativeDeliveryMovement({
@@ -2380,6 +2413,10 @@ export function createPlayerMovement(options={},sessionBinding=undefined,evidenc
        collectiveControl.playerId===p.id?{carryIntent:requestedCarry}:{})});
     if(opposed)opposedCarryMotion[p.id]=opposed;
    }
+   // No ground behind a resting ball by the line: go straight to it instead.
+   const planned=pacedCarry(p.id);
+   if(planned&&modernBehavior&&isRestingGroundBall(ball,realBallVelocity)&&
+      !hasRoomBesideBall(planned.cycle?.target??planned.target,ball)){delete openCarryMotion[p.id];delete opposedCarryMotion[p.id];}
   };
   if(sprintPursuitRunner&&!collectiveApproaches&&!modernBehavior){
    // Same proposal as an unopposed collective carrier. Explicit research
@@ -2481,28 +2518,69 @@ export function createPlayerMovement(options={},sessionBinding=undefined,evidenc
    if(nativeHalfFormationPhase==='cross-field'&&players.every(p=>{
     const route=nativeHalfRoutes[p.id];return aligned(p,route.endX,route.laneY);
    }))nativeHalfFormationPhase='restore-shape';
-   if(nativeHalfFormationPhase==='restore-shape'&&nativeHalfFormationReady(players))
+   if(nativeHalfFormationPhase==='restore-shape'&&nativeHalfFormationReady(players,restartPlacement.takerId))
     nativeHalfFormationPhase='ready';
   }
-  const halfReady=halfPreparation&&nativeHalfFormationPhase==='ready'&&nativeHalfFormationReady(players);
+  const halfReady=halfPreparation&&nativeHalfFormationPhase==='ready'&&nativeHalfFormationReady(players,restartPlacement.takerId);
   const openingPreparation=restartPlacement?.periodRestart==='opening';
-  const openingReady=openingPreparation&&nativeOpeningFormationReady(players);
+  const openingReady=openingPreparation&&nativeOpeningFormationReady(players,restartPlacement.takerId);
   // The canonical adapter supplies the ordinary destination/pace request.
   // Direct historical mover comparators retain the old schedule fallback.
   const runningIntent=explicitRunningIntent??(runningActor?runningLabIntent(options.researchRunningScenario,options.researchRunningSide,tick):null);
+  // A taker who has come to stand over the placed ball without a valid shoe
+  // START walks back behind it and approaches again. Only real movement:
+  // the ball, the take gates and the kick itself are untouched.
+  if(!restartPlacement||!modernBehavior||restartPlacement.kind==='throw-in')restartRunUp=null;
+  else{
+   const at=restartPlacement.spot,taker=players.find(p=>p.id===restartPlacement.takerId);
+   const approach=planRestartApproach({kind:restartPlacement.kind,team:restartPlacement.assignedTeam,spot:at,attackPolarity});
+   const gap=Math.hypot(taker.x-at.x,taker.y-at.y);
+   if(restartRunUp?.placementTick!==restartPlacement.tick)restartRunUp={placementTick:restartPlacement.tick,approach,idle:0,back:0};
+   if(restartRunUp.back>0)restartRunUp.back=gap>=approach.runUpM-.1?0:restartRunUp.back-1;
+   else{
+    restartRunUp.idle=gap<=.45?restartRunUp.idle+1:0;
+    if(restartRunUp.idle>=RESTART_STANDING_TICKS){restartRunUp.idle=0;restartRunUp.back=120;}
+   }
+  }
+  // Real restart positions: everybody clears the ball or takes up the shape
+  // first; the taker stands behind the ball until the positions are lawful.
+  if(!restartPlacement||!modernBehavior)restartShape=null;
+  else{
+   if(restartShape?.placementTick!==restartPlacement.tick)restartShape={placementTick:restartPlacement.tick,mayGo:false,
+    targets:planRestartTargets({kind:restartPlacement.kind,team:restartPlacement.assignedTeam,takerId:restartPlacement.takerId,
+     spot:restartPlacement.spot,players,attackPolarity,
+     base:Object.fromEntries(INITIAL_PLAYERS.map(q=>{
+      // Kick-offs start from the formation; elsewhere the block is already near the ball.
+      const place=restartPlacement.kind==='kickoff'?null:shape?.places[q.id],own=formationBase(q.id);
+      return [q.id,place??{x:attackPolarity*own.x,y:own.y}];
+     }))})};
+   restartShape.mayGo=restartTakerMayGo({placement:restartPlacement,players,targets:restartShape.targets,tick,attackPolarity});
+  }
+  // Along the approach line; a corner taker first walks round behind the ball.
+  const restartTakerSpot=(p,at,distance)=>{
+   const {direction}=restartRunUp.approach,corner=restartPlacement.kind==='corner';
+   const maxX=corner?PLAYER_PITCH.lengthM/2:PLAYER_KINEMATIC_LIMITS.maxX,maxY=corner?PLAYER_PITCH.widthM/2:PLAYER_KINEMATIC_LIMITS.maxY;
+   const behind=corner?(at.x-p.x)*direction.x+(at.y-p.y)*direction.y:1;
+   const goal=behind<.2?{x:at.x+Math.sign(direction.x)*.9,y:at.y-direction.y*.55}:{x:at.x+direction.x*distance,y:at.y+direction.y*distance};
+   return Object.freeze({x:clamp(goal.x,-maxX,maxX),y:clamp(goal.y,-maxY,maxY)});
+  };
   const targets=players.map(p=>{
    if(runningIntent)return p.id===runningActor?runningIntent.target:Object.freeze({x:p.x,y:p.y});
    if(restartPlacement){
     const at=restartPlacement.spot,dir=attackDirection(restartPlacement.assignedTeam,attackPolarity);
-    if(p.id===restartPlacement.takerId&&restartPlacement.kind==='throw-in')return Object.freeze({x:clamp(at.x,-PLAYER_KINEMATIC_LIMITS.maxX,PLAYER_KINEMATIC_LIMITS.maxX),y:at.y-Math.sign(at.y)*0.85});
+    if(p.id===restartPlacement.takerId&&restartPlacement.kind==='throw-in'){
+     if(restartShape?.mayGo===false)return planWaitingThrower({placement:restartPlacement,players,tick});
+     return Object.freeze({x:clamp(at.x,-PLAYER_KINEMATIC_LIMITS.maxX,PLAYER_KINEMATIC_LIMITS.maxX),y:at.y-Math.sign(at.y)*0.85});
+    }
     if(p.id===restartPlacement.takerId&&(!halfPreparation||halfReady)&&(!openingPreparation||openingReady)){
-     const destination=Object.freeze({x:clamp(at.x+dir*0.10,-PLAYER_KINEMATIC_LIMITS.maxX,PLAYER_KINEMATIC_LIMITS.maxX),y:clamp(at.y,-PLAYER_KINEMATIC_LIMITS.maxY,PLAYER_KINEMATIC_LIMITS.maxY)});
+     if(restartRunUp?.back>0||restartShape?.mayGo===false)return restartTakerSpot(p,at,-restartRunUp.approach.runUpM);
+     const destination=restartRunUp?restartTakerSpot(p,at,.1):Object.freeze({x:clamp(at.x+dir*0.10,-PLAYER_KINEMATIC_LIMITS.maxX,PLAYER_KINEMATIC_LIMITS.maxX),y:clamp(at.y,-PLAYER_KINEMATIC_LIMITS.maxY,PLAYER_KINEMATIC_LIMITS.maxY)});
      // A staged opening taker returning from the opposing half can be
      // trapped behind an actor already at its own base. Reuse the same
      // collision-safe restart router while still remote from the ball.
      // Preserve the established final shoe approach and all take gates.
      const remoteOpeningReturn=openingPreparation&&p.x*dir>1&&Math.hypot(p.x-at.x,p.y-at.y)>2.2;
-     return remoteOpeningReturn||['corner','goal-kick'].includes(restartPlacement.kind)?
+     return remoteOpeningReturn||['corner','goal-kick','indirect-free-kick'].includes(restartPlacement.kind)?
       planNativeRestartTakerApproach(p,destination,players):destination;
     }
     // First align laterally at the original X, then traverse in separate
@@ -2511,8 +2589,8 @@ export function createPlayerMovement(options={},sessionBinding=undefined,evidenc
      const route=nativeHalfRoutes[p.id];
      return Object.freeze({x:nativeHalfFormationPhase==='enter-lanes'?route.startX:route.endX,y:route.laneY});
     }
-    const base=INITIAL_PLAYERS.find(q=>q.id===p.id);
-    const baseTarget=Object.freeze({x:attackPolarity*base.x,y:base.y});
+    const base=formationBase(p.id);
+    const baseTarget=restartShape?.targets[p.id]??Object.freeze({x:attackPolarity*base.x,y:base.y});
     if(restartPlacement.kind==='throw-in'){
      const taker=players.find(q=>q.id===restartPlacement.takerId);
      return planNativeThrowInClearance(p,taker,baseTarget);
@@ -2558,6 +2636,7 @@ export function createPlayerMovement(options={},sessionBinding=undefined,evidenc
       slide:nativeSlides[p.id],shoulder:nativeShoulders[p.id]}));
      if(collectivePriority!==null)return collectivePriority;
     }
+    if(standingOff[p.id]){selectedOrdinaryApproach.set(p.id,standingOff[p.id]);return standingOff[p.id].target;}
     const liveDestination=selectLiveMovementDestination({delivery:nativeDeliveryPlans[p.id],openCarry:openCarryMotion[p.id],
      opposedCarry:opposedCarryMotion[p.id],looseRecovery:explicitLooseRecovery[p.id]??looseBallFollow[p.id],collective:collectiveApproaches?.[p.id]});
     if(liveDestination!==null){
@@ -2685,11 +2764,20 @@ export function createPlayerMovement(options={},sessionBinding=undefined,evidenc
    })]));
   // Per-actor actual body limits are recorded with the same-tick movement
   // decision, so native feedback and observation validate the same bounds.
-  const goalMouthLimits=new Map();
+  const goalMouthLimits=new Map(),touchlineLimits=new Map();
   const ordinaryRunningIntensities=new Map();
   const selectedShieldingWaypoints=new Map();
   for(let i=0;i<players.length;i++){
-   const p=players[i],target=targets[i];
+   const p=players[i],shut=boxedIn.get(p.id);
+   const leavingBall=modernBehavior&&!restartPlacement&&!freeOutfielderIds.has(p.id)&&
+    !!selectedOrdinaryApproach.get(p.id)&&selectedOrdinaryApproach.get(p.id).kind!=='press-ball';
+   if(!leavingBall)boxedIn.delete(p.id);
+   else if(shut?.back>0){
+    shut.back--;
+    targets[i]=Object.freeze({x:clamp(p.x+shut.x*BOXED_IN_STEP_M,-PLAYER_KINEMATIC_LIMITS.maxX,PLAYER_KINEMATIC_LIMITS.maxX),
+     y:clamp(p.y+shut.y*BOXED_IN_STEP_M,-PLAYER_KINEMATIC_LIMITS.maxY,PLAYER_KINEMATIC_LIMITS.maxY)});
+   }
+   const target=targets[i];
     if(runningActor&&p.id!==runningActor||smallActive&&!smallActive.has(p.id))continue;
    const {recoveringDribbleBall,isolatedCarry,isolatedDuel,interceptionChase}=
     movementSession?.kinematicDuty(p,{collective:collectiveApproaches,duelActors,ball})??
@@ -2730,11 +2818,19 @@ export function createPlayerMovement(options={},sessionBinding=undefined,evidenc
     const baseLimits=resolveRunningKinematicLimits({baseLimits:PLAYER_KINEMATIC_LIMITS,selectedLimits:limits,
       runningIntensity:runningIntent?.intensity??null,restart:!!restartPlacement,ordinaryIntensity,
       receivingApproach:movementSession?.receivingApproach(p.id,movingGroundPassReleased)??false});
-    const maxX=smallSided&&smallActive.has(p.id)?
+    // On his way to a ball resting on a line a player may stand on that line,
+    // and he walks back from there without a forced snap.
+    const lineLimits=!modernBehavior?null:!restartPlacement?selectedOrdinaryApproach.get(p.id)?.bodyLimits:
+     restartPlacement.kind==='corner'&&p.id===restartPlacement.takerId?{maxX:PLAYER_PITCH.lengthM/2,maxY:PLAYER_PITCH.widthM/2}:null;
+    const retained=(value,ordinary,line)=>Math.max(ordinary,modernBehavior?Math.min(line,Math.abs(value)):0);
+    const maxY=Math.max(lineLimits?.maxY??0,retained(p.y,baseLimits.maxY,PLAYER_PITCH.widthM/2));
+    if(maxY>PLAYER_KINEMATIC_LIMITS.maxY+1e-8)touchlineLimits.set(p.id,maxY);
+    const carryMaxX=smallSided&&smallActive.has(p.id)?
      nativeCarryBodyMaxX({player:p,ball,target,polarity:attackPolarity,
       carryActive:!restartPlacement&&!!pacedCarry(p.id)?.cycle}):baseLimits.maxX;
+    const maxX=Math.max(carryMaxX,lineLimits?.maxX??0,retained(p.x,baseLimits.maxX,PLAYER_PITCH.lengthM/2));
     if(maxX>PLAYER_KINEMATIC_LIMITS.maxX+1e-8)goalMouthLimits.set(p.id,maxX);
-    const free=advanceFreePlayerKinematics(p,target,maxX>baseLimits.maxX+1e-8?{...baseLimits,maxX}:baseLimits);
+    const free=advanceFreePlayerKinematics(p,target,maxX>baseLimits.maxX+1e-8||maxY>baseLimits.maxY+1e-8?{...baseLimits,maxX,maxY}:baseLimits);
     const shielding=nativeShieldingWaypointWitness(target);
     if(shielding?.actorId===p.id&&!restartPlacement&&!gettingUp&&!balance&&!sliding&&!shoulderCollection&&!loosePursuit&&!recoveringEffective)
      selectedShieldingWaypoints.set(p.id,shielding);
@@ -2749,16 +2845,31 @@ export function createPlayerMovement(options={},sessionBinding=undefined,evidenc
    if(shoe&&candidate.clippedM>1e-10)shoePositionClamps++;
    // Common physical separation for every active participant set.
     const findBlocker=(step=candidate)=>findActivePlayerBlocker(p,step,players,activeObstacleIds,PLAYER_MIN_SEPARATION_M);
-    // Opponents in contact slide past each other. Teammates keep their own
-    // detour routing, which already resolves this case. The ball-free
-    // tactical reference has no bodies in contact and keeps its full stop.
-    // The walk back to a kickoff has no detour routing, so there teammates
-    // slide past each other too instead of blocking the restart for good.
+    // Bodies in contact slide past each other. Only a teammate with its own
+    // detour routing keeps the full stop, because the detour resolves it.
+    // Everywhere else two teammates would block each other for good, also
+    // next to a free ball. The ball-free tactical reference has no bodies in
+    // contact and keeps its full stop, except on the walk back to a kickoff.
     const contactSlide=blocker=>{
-     if(!blocker||restartPlacement?.kind!=='kickoff'&&(!movementSession||blocker.team===p.team))return null;
-     const slid=slideAlongPlayerContact(p,candidate,blocker,{dt:PLAYER_DT,maxX:Math.max(baseLimits.maxX,maxX),maxY:baseLimits.maxY});
-     const step=slid&&shoe?projectNativeShoeBodyStep(p,shoe,slid,{dt:PLAYER_DT,maxSpeed:Math.max(PLAYER_KINEMATIC_LIMITS.maxSpeed,baseLimits.maxSpeed,Math.hypot(p.vx,p.vy))}):slid;
-     return step&&!findBlocker(step)?step:null;
+     if(!blocker||restartPlacement?.kind!=='kickoff'&&(!movementSession||blocker.team===p.team&&(!modernBehavior||freeOutfielderIds.has(p.id))))return null;
+     const slideAlong=(motion,body)=>{
+      const slid=slideAlongPlayerContact(p,motion,body,{dt:PLAYER_DT,maxX:Math.max(baseLimits.maxX,maxX),maxY});
+      return slid&&shoe?projectNativeShoeBodyStep(p,shoe,slid,{dt:PLAYER_DT,maxSpeed:Math.max(PLAYER_KINEMATIC_LIMITS.maxSpeed,baseLimits.maxSpeed,Math.hypot(p.vx,p.vy))}):slid;
+     };
+     const step=slideAlong(candidate,blocker),second=step&&findBlocker(step);
+     if(!second)return step;
+     // Two bodies at once: only the way past the second one can remain.
+     if(!modernBehavior||second===blocker)return null;
+     const past=slideAlong(candidate,second);
+     if(past&&!findBlocker(past))return past;
+     // No way past either body: step back from both and make room.
+     if(leavingBall&&!(shut?.back>0)){
+      const ticks=(shut?.tick===tick-1?shut.ticks:0)+1;
+      const x=2*p.x-blocker.x-second.x,y=2*p.y-blocker.y-second.y,length=Math.hypot(x,y);
+      boxedIn.set(p.id,{tick,ticks,x:length>1e-6?x/length:0,y:length>1e-6?y/length:0,
+       back:ticks>=BOXED_IN_TICKS&&length>1e-6?BOXED_IN_STEP_TICKS:0});
+     }
+     return null;
     };
     const commitMovement=blocker=>{
    // Genuine selected actors still reject same-world physical overlaps.
@@ -2785,6 +2896,7 @@ export function createPlayerMovement(options={},sessionBinding=undefined,evidenc
        pacedCarry(p.id)?.cycle?.faceBall===true||
        opposedCarryMotion[p.id]?.faceBall===true||
        pacedCarry(p.id)?.cycle?.turnContactHandoff===true)&&duelBallGap>.12||
+       !!lineLimits&&duelBallGap>.12||
        faceIncomingGroundBall||turnAway||faceDuelBall)?'ball':firstTimeStrikers.has(p.id)?'hold':'velocity';
     const wantedFacing=advanceContextPlayerOrientation(p,faceIncomingGroundBall&&receivingFacing.direction?
      openReceivingFacingPoint({receiver:p,ball,direction:receivingFacing.direction}):
@@ -2926,6 +3038,7 @@ export function createPlayerMovement(options={},sessionBinding=undefined,evidenc
      ...(p.id===explicitCarryActorId&&soleBrakeEntry!==null?{soleBrakeEntry}:{}),
      ...(p.id===priorSoleBrakeObservation?.actorId&&soleBrakeTrial!==null?{soleBrakeTrial}:{}),
      ...(goalMouthLimits.has(p.id)?{goalMouthBodyLimitM:goalMouthLimits.get(p.id)}:{}),
+     ...(touchlineLimits.has(p.id)?{touchlineBodyLimitM:touchlineLimits.get(p.id)}:{}),
      ...(ordinaryRunningIntensities.has(p.id)?{runningIntensity:ordinaryRunningIntensities.get(p.id)}:{}),
      target:Object.freeze({x:target.x,y:target.y}),
      speedMps:Math.hypot(p.vx,p.vy),
@@ -3002,10 +3115,12 @@ export function createPlayerMovement(options={},sessionBinding=undefined,evidenc
    const p=players[i],n=candidate[i],old=smallBodyPrior.players[i];
    if(p.id!==old.id||p.team!==old.team)
     throw new TypeError('Original mover history identity mismatch');
-   const bound=lastSmallSidedMovementDecisions.find(d=>d.id===p.id&&d.tick===tick)?.goalMouthBodyLimitM??PLAYER_KINEMATIC_LIMITS.maxX;
+   const decision=lastSmallSidedMovementDecisions.find(d=>d.id===p.id&&d.tick===tick);
+   const bound=decision?.goalMouthBodyLimitM??PLAYER_KINEMATIC_LIMITS.maxX;
+   const sideBound=decision?.touchlineBodyLimitM??PLAYER_KINEMATIC_LIMITS.maxY;
    const motionCeiling=Math.max(PLAYER_KINEMATIC_LIMITS.maxSpeed,Math.hypot(p.vx,p.vy));
    if(Math.abs(n.x)>bound+1e-8||
-      Math.abs(n.y)>PLAYER_KINEMATIC_LIMITS.maxY+1e-8||
+      Math.abs(n.y)>sideBound+1e-8||
       Math.hypot(n.x-old.x,n.y-old.y)>
        motionCeiling*PLAYER_DT+1e-7)
     return reject('original-speed-or-pitch');

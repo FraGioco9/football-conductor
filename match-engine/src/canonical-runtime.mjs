@@ -48,7 +48,7 @@ const reads=Object.freeze([
  'uniformAutonomousActionSnapshot','groundLeadDeliverySnapshot','physicalRejectionAuditSnapshot',
  'latestLabReceptionSnapshot','nativeCarryContactEventsSnapshot','duelTransitionSnapshot',
  'nativeKeeperSnapshots','keeperDiveSnapshot','nativeFundamentalsSnapshot','nativeAerialSurfacesSnapshot',
- 'nativeMatchRefereeSnapshot','nativeRestartTakeSnapshot','nativePlayedTicksSnapshot',
+ 'nativeMatchRefereeSnapshot','nativeRestartTakeSnapshot','nativeRestartTakerSnapshot','nativePlayedTicksSnapshot',
  'nativeAttackPolaritySnapshot','nativeRestartMaskSnapshot','nativeThrowHandsSnapshot'
 ]);
 function readEvidence(runtime,readAdapterState,readMovementState){

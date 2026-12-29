@@ -1,3 +1,4 @@
+import {withoutOffsideMates} from './offside.mjs';
 import {attackDirection,validateAttackPolarity} from './match-directions.mjs';
 // #628 LAB-VAR-02B — isolated native physical lower-leg/body collisions.
 // SAME original Rapier world and step. Only selected small-sided actors have
@@ -583,14 +584,14 @@ export function nativeKeeperHoldReleaseDue({tick,confirmedTick,distributionEnabl
  const canDistribute=distributionEnabled&&(nativeFundamentalAllowed(mask,'pass')||nativeFundamentalAllowed(mask,'clearance'));
  return tick-confirmedTick>=(canDistribute?NATIVE_KEEPER_MAX_HOLD_TICKS:NATIVE_KEEPER_DISTRIBUTION_DELAY_TICKS);
 }
-export function planNativeKeeperDistribution(keeper,position,players,attackPolarity=1,allowedFundamentals=null){
+export function planNativeKeeperDistribution(keeper,position,players,attackPolarity=1,allowedFundamentals=null,offsideRule=false){
  const mask=createNativeFundamentalMask(allowedFundamentals);
  validateAttackPolarity(attackPolarity);
  if(!keeper||keeper.role!=='goalkeeper'||!['home','away'].includes(keeper.team)||
     ![keeper.x,keeper.y,position?.x,position?.y,position?.z].every(finite)||!Array.isArray(players))return null;
  const dir=attackDirection(keeper.team,attackPolarity);
  if(-dir*position.x<36||-dir*position.x>=52.39||Math.abs(position.y)>20.16||position.z<0.09||position.z>2.2)return null;
- const recipient=nativeFundamentalAllowed(mask,'pass')?chooseRecipient(keeper,position,players.filter(p=>p.role!=='goalkeeper'||p.id===keeper.id),attackPolarity):null;
+ const recipient=nativeFundamentalAllowed(mask,'pass')?chooseRecipient(keeper,position,(offsideRule?withoutOffsideMates(keeper,position,players,attackPolarity):players).filter(p=>p.role!=='goalkeeper'||p.id===keeper.id),attackPolarity):null;
  if(!recipient&&!nativeFundamentalAllowed(mask,'clearance'))return null;
  const dx=recipient?recipient.player.x-position.x:dir*15,dy=recipient?recipient.player.y-position.y:-position.y*0.15;
  const length=Math.hypot(dx,dy);
@@ -599,7 +600,7 @@ export function planNativeKeeperDistribution(keeper,position,players,attackPolar
  return freeze({kind:recipient?'pass':'clearance',recipientId:recipient?.player.id??null,
   desiredVelocity:freeze({x:dx/length*speed,y:dy/length*speed,z:-0.5}),decisionOnly:true,officialPossession:false});
 }
-export function createNativeKeeperGrip(R,world,hand,ballBody,team,allowedFundamentals=null){
+export function createNativeKeeperGrip(R,world,hand,ballBody,team,allowedFundamentals=null,offsideRule=false){
  const mask=createNativeFundamentalMask(allowedFundamentals);
  let joint=null,anchor=null,heldSince=null,confirmedTick=null,latest=null,lastObservedTick=null,gripPolarity=1;
  function release(){
@@ -648,7 +649,7 @@ export function createNativeKeeperGrip(R,world,hand,ballBody,team,allowedFundame
  }
  function distribute(tick,keeper,players){
   if(!joint||confirmedTick===null||lastObservedTick!==tick||tick-confirmedTick<NATIVE_KEEPER_DISTRIBUTION_DELAY_TICKS||keeper?.team!==team)return null;
-  const plan=planNativeKeeperDistribution(keeper,ballBody.translation(),players,gripPolarity,mask);
+  const plan=planNativeKeeperDistribution(keeper,ballBody.translation(),players,gripPolarity,mask,offsideRule);
   if(!plan)return null;
   const before=freeze({...ballBody.linvel()}),origin=freeze({...ballBody.translation()}),mass=ballBody.mass();
   if(!finite(mass)||mass<=0)return null;
@@ -698,7 +699,7 @@ export function nativeKeeperCompetingContact(outfieldContact,samples,index){
 export function nativeKeeperExclusiveGripStart(hit,priorHit,conflict){
  return hit===true&&priorHit===false&&conflict===false;
 }
-export function createNativeKeeperDive(R,world,ballCollider,keeper,ballBody=null,{closeChallengeEnabled=false,nativeOpenPlayIds=null,allowedFundamentals=null,keeperSequence=null,nativeCloseChallengeAllowed=null}={}){
+export function createNativeKeeperDive(R,world,ballCollider,keeper,ballBody=null,{closeChallengeEnabled=false,nativeOpenPlayIds=null,allowedFundamentals=null,keeperSequence=null,nativeCloseChallengeAllowed=null,offsideRule=false}={}){
  const mask=createNativeFundamentalMask(allowedFundamentals),canSave=nativeFundamentalAllowed(mask,'save');
  if(nativeOpenPlayIds!==null&&(!Array.isArray(nativeOpenPlayIds)||!nativeOpenPlayIds.includes(keeper.id)||new Set(nativeOpenPlayIds).size!==nativeOpenPlayIds.length))throw new TypeError('Native keeper requires explicit physical participants');
  const nativeOpenPlay=nativeOpenPlayIds!==null;
@@ -714,7 +715,7 @@ export function createNativeKeeperDive(R,world,ballCollider,keeper,ballBody=null
   .setTranslation(origin.x,origin.y,origin.z).setCcdEnabled(true));
  const glove=world.createCollider(R.ColliderDesc.ball(DIVE_GLOVE_RADIUS_M)
   .setFriction(0.35).setRestitution(0.05).setCollisionGroups(0),body);
- const grip=ballBody?createNativeKeeperGrip(R,world,body,ballBody,keeper.team,mask):null;
+ const grip=ballBody?createNativeKeeperGrip(R,world,body,ballBody,keeper.team,mask,offsideRule):null;
  let plan=null,shotTick=null,usedShot=null,crossTick=null,usedCross=null,startTick=null,active=false,priorHit=false,lastChallengeTick=-60;
  let highGripSettling=null;
  let latest=freeze({version:KEEPER_DIVE_VERSION,tick:0,keeperId:keeper.id,
@@ -925,7 +926,7 @@ export function createNativeThrowInHands(R,world,ballCollider,ballBody,placement
   carrier.setNextKinematicTranslation({x:now.x+dx*scale,y:now.y+dy*scale,z:now.z+dz*scale});
   prepared={tick,near};
  }
- function observe(tick,foot,otherContacts){
+ function observe(tick,foot,otherContacts,planImpulse=null){
   if(prepared?.tick!==tick)throw new TypeError('Native throw-in requires current solver step');
   const contact=hands.map(hand=>{let hit=false;world.contactPair(ballCollider,hand,m=>{
    if(m.numContacts()>0&&m.numSolverContacts()>0)hit=true;
@@ -946,7 +947,7 @@ export function createNativeThrowInHands(R,world,ballCollider,ballBody,placement
    if(confirmedTicks>=6&&tick-gripTick>=30&&p.z>=1.65&&p.z<=2.2&&Math.abs(p.y-at.y)<=0.35&&exclusive){
     const before=freeze({...v}),origin=freeze({...p});
     world.removeImpulseJoint(joint,true);joint=null;disable();done=true;
-    const impulseNs=freeze({x:0,y:-side*1.8,z:0.55});
+    const impulseNs=planImpulse?.({origin,velocity:before,massKg:ballBody.mass()})??freeze({x:0,y:-side*1.8,z:0.55});
     ballBody.applyImpulse(impulseNs,true);
     take=freeze({tick,type:'throw-in',team:actor.team,actorId:actor.id,sourceEventTick:placement.sourceEventTick,
      impulseNs,origin,before,after:freeze({...ballBody.linvel()}),singleOriginalRapierBall:true,sameOriginalRapierWorld:true,

@@ -639,6 +639,12 @@ try{
    assert.ok(after.widths.every((w,i)=>Math.abs(w-before.widths[i])<1));
    const signed=page.locator('[data-contracts-player="1"]');
    assert.match(await signed.innerText(),/Test Italian Club/);
+   const contractClub=signed.locator('a.app-world-standing-club-link');
+   assert.equal(await contractClub.getAttribute('href'),'/clubs/it/1/overview');
+   assert.equal(await contractClub.getAttribute('title'),null);
+   await contractClub.hover();
+   assert.equal(await contractClub.evaluate(node=>getComputedStyle(node).textDecorationLine),'underline');
+   assert.equal(await page.locator('[data-contracts-player="2"] a').count(),0,'Free agents stay plain text');
    assert.match(await signed.innerText(),/125K \$CC/);
    assert.match(await signed.innerText(),/S2 · D56/);
    assert.match(await page.locator('[data-contracts-player="2"]').innerText(),/Free Agent/);
