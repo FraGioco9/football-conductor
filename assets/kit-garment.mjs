@@ -495,37 +495,45 @@ export const patterns = Object.freeze({
   split2: splitStripes(2),
   split3: splitStripes(3),
   outlined: (s, kit, soft) => {
-    const base = patterns.vertical(s, kit, soft), unit = s.half * 2.24 / kit.stripes;
+    const base = patterns.vertical(s, kit, soft), unit = s.half * 2.24 / kit.stripes, share = kit.width / 100;
     return (u, v, part, i) => {
       const x = ((u / unit % 2 + 3) % 2) - 1, edge = Math.abs(x), core = base(u, v, part, i);
-      const fine = Math.max(...[0.57, 0.69, 0.81, 0.93].map(at => soft((0.022 - Math.abs(edge - at)) * unit)));
+      const boundary = 1 - share, span = Math.min(share, 1 - share) * 0.9;
+      let fine = 0;
+      for (let k = 0; k < 4; k++) {
+        const at = boundary + span * (k + 0.5) / 4, reach = span * (0.10 - k * 0.02);
+        fine = Math.max(fine, soft((reach - Math.abs(edge - at)) * unit));
+      }
       return core * (1 - fine) + (1 - core) * fine;
     };
   },
-  // Two diagonal transitions invert the stripes and then restore their original colours.
+  // Evenly spaced diagonal lines progressively exchange the two stripe colours, then restore them.
   etched: (s, kit, soft) => {
-    const base = patterns.vertical(s, kit, soft);
+    const base = patterns.vertical(s, kit, soft), transition = 0.18, lineWidth = transition / 8;
     return (u, v, part, i) => {
       const colour = base(u, v, part, i);
       if (part) return colour;
       const diagonal = v / s.length + 0.68 + 0.28 * u / s.half;
-      const amount = smooth(-0.09, 0.09, diagonal) * (1 - smooth(0.31, 0.49, diagonal));
-      const line = ((diagonal * s.length / (s.unit * 3) % 1) + 1) % 1;
-      const flip = amount <= 0 ? 0 : amount >= 1 ? 1 : smooth(-0.06, 0.06, amount - line);
+      const amount = clamp((diagonal + 0.09) / transition) * clamp((0.49 - diagonal) / transition);
+      const line = ((((diagonal + 0.09) / lineWidth) % 1) + 1) % 1;
+      const flip = amount <= 0 ? 0 : amount >= 1 ? 1 : soft((amount - line) * lineWidth * s.length);
       return colour + (1 - 2 * colour) * flip;
     };
   },
-  // Irregular edges and dry vertical fibres make each stripe look brushed onto the cloth.
+  // Individual bristles start and finish at different heights, leaving irregular dry-brush streaks.
   brush: (s, kit, soft) => {
-    const base = patterns.vertical(s, kit, soft), unit = s.half * 2.24 / kit.stripes;
-    return (u, v, part, i) => {
+    const unit = s.half * 2.24 / kit.stripes, reach = unit * kit.width / 100;
+    const random = (a, b) => { const n = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return n - Math.floor(n); };
+    return (u, v, part) => {
       if (part) return 0;
-      const column = Math.floor(u / (2 * unit)), phase = column * 4.37;
-      const edge = unit * (0.08 * Math.sin(v / (unit * 0.47) + phase) + 0.035 * Math.sin(v / (s.unit * 2.3) + phase * 1.7) * Math.sin(v / (unit * 0.27) - phase));
-      const stroke = base(u + edge, v, part, i);
-      const fibre = 0.5 + 0.5 * Math.sin(u / (s.unit * 0.72) + phase + 1.1 * Math.sin(v / (unit * 0.8)));
-      const dry = smooth(0.87, 0.99, fibre) * (0.25 + 0.55 * smooth(0.2, 0.9, Math.sin(v / (unit * 0.61) + phase) * 0.5 + 0.5));
-      return stroke * (1 - dry);
+      const column = Math.round(u / (2 * unit)), center = column * 2 * unit;
+      const strand = Math.floor((u - center) / (s.unit * 1.15)), seed = random(strand, column), seed2 = random(strand + 19, column - 7);
+      const edge = unit * (0.045 * Math.sin(v / (unit * 0.6) + column * 2.4) + 0.018 * Math.sin(v / (s.unit * 3.1) + column));
+      const shape = soft(reach - Math.abs(u - center + edge));
+      const start = -s.length * (0.98 - 0.10 * seed), end = -s.length * (0.02 + 0.16 * seed2 * seed2);
+      const length = soft(Math.min(v - start, end - v));
+      const dry = 0.64 + 0.36 * seed;
+      return shape * length * dry;
     };
   },
   // The sleeves carry on the bands of the chest, down to the cuff.
@@ -542,12 +550,31 @@ export const patterns = Object.freeze({
       if (part) return 0;
       const x = ((u / unit + 0.5) % 1 + 1) % 1 - 0.5;
       // Anchor the final complete row just above the shirt hem.
-      const last = -s.length * 0.07 - unit * 0.42 - s.unit;
+      const last = -0.88 * unit / Math.max(0.2, 1 - 0.84 * unit / s.length);
       const center = last + Math.round((v - last) / unit) * unit, y = (v - center) / unit;
-      if (center < -s.length * 0.5) return 0;
+      if (center < -s.length * 0.5 || center > last + s.unit * 0.5) return 0;
       const radius = 0.42 * clamp(1 + center / (s.length * 0.5));
-      if (center + radius * unit > -s.length * 0.07) return 0;
       return soft((radius - Math.hypot(x, y)) * unit);
+    };
+  },
+  // Shallow V restricted to the chest.
+  chestChevron: (s, { width }, soft) => (u, v, part) => {
+    if (part) return 0;
+    const reach = s.length * width * 0.0012, line = v + s.length * 0.70 + Math.abs(u) * 0.16;
+    return soft(reach - Math.abs(line));
+  },
+  // Hexagonal cells grow down the lower half and fade into the shirt colour.
+  hive: (s, { stripes }, soft) => {
+    const unit = s.half * 2.24 / stripes, last = -0.88 * unit / Math.max(0.2, 1 - 0.84 * unit / s.length);
+    return (u, v, part) => {
+      if (part) return 0;
+      const row = Math.round((v - last) / unit), center = last + row * unit;
+      if (center < -s.length * 0.5 || row > 0) return 0;
+      const shift = ((row % 2 + 2) % 2) * 0.5;
+      const x = ((u / unit - shift + 0.5) % 1 + 1) % 1 - 0.5, y = (v - center) / unit;
+      const radius = 0.42 * clamp(1 + center / (s.length * 0.5));
+      const distance = Math.max(Math.abs(x) * 0.866 + Math.abs(y) * 0.5, Math.abs(y));
+      return soft((radius - distance) * unit);
     };
   },
   halves: (s, { reverseSleeves }, soft) => (u, v, part) => part ? (part > 0 ? +!reverseSleeves : +!!reverseSleeves) : soft(u),
@@ -567,9 +594,8 @@ export const patterns = Object.freeze({
         const region = component === 1 ? -u : u, step = Math.max(s.unit * 3, s.half * width / 100 * 0.22), stripe = (((u / step) % 1) + 1) % 1;
         return soft(region) * soft((0.82 - stripe) * s.unit);
       }
-      const t = clamp((s.FY[i] + s.length) / (s.length * 0.84));
-      if (s.FY[i] > -s.length * 0.16) return 0;
-      const center = s.half * (0.85 - 1.8 * t + 0.12 * Math.sin(Math.PI * t));
+      const t = clamp((s.FY[i] + s.length) / s.length);
+      const center = s.half * (1.45 - 2.40 * t + 0.10 * Math.sin(Math.PI * t));
       const reach = s.half * width / 100 * (1.0 - 0.35 * t), x = s.FX[i] - center;
       const lo = component === 1 ? -reach : 0, hi = component === 1 ? 0 : reach;
       const step = Math.max(s.unit * 3, reach / 4), stripe = (((x / step) % 1) + 1) % 1;
