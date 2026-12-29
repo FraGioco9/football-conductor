@@ -168,9 +168,9 @@ test('GEN-03 opening generation to canonical progression, all roles, ages and di
   }
  }
  assert.equal(sourceCount,19200);
- assert.deepEqual(sourceHistogram.slice(90),[744,531,410,243,152,86,0,0,0,0]);
+ assert.deepEqual(sourceHistogram.slice(90),[285,213,178,132,104,87,0,0,0,0]);
  assert.ok(maxTargetError<=.500001);
- assert.equal(strata.size,3*2*14*4);assert.equal(edge.length,73);
+ assert.equal(strata.size,3*2*14*4);assert.equal(edge.length,74);
  const primary=[...strata.values()].sort((a,b)=>a.key.localeCompare(b.key));
  const selected=new Map(primary.map(e=>[e.key,e]));
  for(const e of edge)selected.set(e.key,e);

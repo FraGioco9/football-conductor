@@ -20,19 +20,21 @@ An administrator creates players from `/admin/players`:
 A preview expires, and stops being valid if the options or the world change. Each player gets a permanent number that is never reused.
 
 - **Attribute caps:** newly generated sporting attributes are capped at `1–95`; career progression and development aptitude remain `1–99`.
-- **Role-weighted generation offsets:** when conditioning outfield attributes upward toward a target primary suitability, attribute groups scale by role relevance — **essential `100%`**, **support `100%`**, **additional `75%`**, and **non-influential (`other`) `40%`** (using the highest applicable tier across primary and secondary positions). Non-influential attributes are excluded from high-suitability dispersion compression so elite players keep realistic contrast. For goalkeepers (`70/30`), auxiliary and non-influential outfield skills scale at `30%`, while `heading` remains independent.
-- **Attribute variety:** outfield attributes of the same role group are spread around the group's own average, so players of equal ability have recognisable strengths and weaknesses. The target spread (standard deviation) is `5` for essential, `6` for support, `7` for additional and `8` for non-influential attributes. It is applied after the dispersion compression above and narrows only near the `95` cap. Group averages do not change, so primary suitability is unaffected. Contrary attributes, values set by an administrator and goalkeepers are left out.
-- **Contrary attributes:** skills that clash with the primary role are always low (typical value `28`, always `15–42`, rising only slightly in elite players), instead of following the offsets above. They are outside the role's suitability formula, so primary suitability is unaffected. If a secondary position uses the attribute (essential, support or additional), it is not lowered; values set by an administrator are kept.
+- **Generation at 16:** a level (primary suitability) is drawn first, then every attribute is drawn around it according to how much it matters for the primary role. Attributes never decline afterwards; older players grow from these values.
 
-  | Primary role | Always low |
-  |---|---|
-  | ST | tackling, marking |
-  | LW, RW, AM | tackling, marking, heading |
-  | LM, RM | marking, heading |
-  | CM | heading |
-  | DM | shooting, crossing |
-  | CB | shooting, crossing, dribbling |
-  | LB, RB, LWB, RWB | shooting |
+  | Group | Share of the level | Typical distance from the level | Spread |
+  |---|---|---|---|
+  | Essential | `65%` | `+3` | `5.5` |
+  | Support | `25%` | `−3` | `6.8` |
+  | Additional | `10%` | `−18` | `8.5` |
+  | Other | none | `−18` | `8.5` |
+
+  Every attribute rises with the level, whatever its group, and stays within `2.2` spreads of its typical value. The group averages are then adjusted so the primary role matches the drawn level. The essential spread narrows for very strong players, near the `95` cap.
+- **Linked attributes:** speed–agility, tackling–marking and passing–vision tend to be high or low together, without being equal.
+- **Secondary positions:** the attributes a secondary position needs are lifted. About `7%` of secondary positions are better than the primary role (by at least 3 points), `20–25%` are equivalent and the rest are weaker; the level always refers to the primary role.
+- **Height:** taller players tend to be better at heading and slightly stronger; tall goalkeepers are better in the air.
+- **Goalkeepers:** `70%` essential and `30%` support attributes. Their other attributes follow the level loosely; outfield players have goalkeeping attributes between `1` and `15`.
+- **Manual values:** attributes set by an administrator are kept and the others adapt to the requested level.
 - **Record order:** stored players use one field order: ID, names, origin, formation club, career status, ages, body and foot, positions, development aptitude, attributes. Growth-slowdown and retirement ages are added only when the player is saved, never in previews.
 
 ## Progression and training

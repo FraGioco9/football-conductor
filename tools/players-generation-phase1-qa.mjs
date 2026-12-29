@@ -78,7 +78,6 @@ function validate(p,allowedPairs,manual=false){
  assert.ok(Math.abs(actual-target)<=.500001,'Actual primary suitability drifted from target');
  assert.ok(!Object.keys(p).some(k=>k.startsWith('trial_')),'QA-only attributes leaked into enumerable JSON');
  const out=JSON.parse(JSON.stringify(p));
- assert.equal(out.trial_role_profile,undefined);
  assert.equal(out.trial_primary_suitability_target,undefined);
  if(p.secondary_nationality){
   assert.notEqual(p.secondary_nationality,p.nationality);

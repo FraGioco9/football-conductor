@@ -29,8 +29,6 @@ export function calculatePositionSuitability(attributes:Readonly<Record<string,n
 export function getPositionAttributeProfile(position:string):{essential:string[];support:string[];additional:string[]};
 
 export function seededRandom(seed:string):()=>number;
-export const CONTRARY_ATTRIBUTE_RANGE:readonly [number,number];
-export function getContraryAttributes(position:string,secondaries?:readonly string[]):string[];
-export function drawContraryAttributes(position:string,secondaries:readonly string[],suitability:number,seed:string):Record<string,number>;
-export const ATTRIBUTE_VARIETY:Readonly<{essential:number;support:number;additional:number;other:number}>;
-export function applyAttributeVariety(attributes:Readonly<Record<string,number>>,position:string,secondaries:readonly string[],seed:string,overrides?:Readonly<Record<string,unknown>>):Record<string,number>;
+export const ATTRIBUTE_GROUP_RULES:Readonly<Record<'essential'|'support'|'additional'|'other',Readonly<{offset:number;spread:number}>>>;
+export const LINKED_ATTRIBUTES:readonly (readonly [string,string,number])[];
+export function drawRoleAttributes(request:{position:string;secondaries?:readonly string[];height:number;level:number;seed:string;overrides?:Readonly<Record<string,unknown>>;goalkeeperSuitability?:'70-30'}):Record<string,number>;

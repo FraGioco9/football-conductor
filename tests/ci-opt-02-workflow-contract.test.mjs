@@ -276,7 +276,7 @@ test('C03c separates private runner paths from retained evidence protocols',()=>
   assert.ok(source.split(canonical).length-1>=floor,path+' retained canonical diagnostic directory');
   assert.equal(source.split(canonical).length-1,floor,path+' exact UNI-04 diagnostic directory inventory');
  }
- assert.equal(read('.github/workflows/ci-diagnostics.yml').split(legacy+'official-trial-01').length-1,8,'retained deterministic trial seed');
+ assert.equal(read('.github/workflows/ci-diagnostics.yml').split(legacy+'official-trial-01').length-1,3,'retained deterministic trial seed');
  assert.ok(read('tools/ci-run.mjs').includes('process.env.FC_CI_REPORT_DIR||'));
  // Live instrumentation markers were renamed to the canonical prefix by f6e2362 (#1036);
  // the contract is that the marker exists and the retired prefix is gone.
