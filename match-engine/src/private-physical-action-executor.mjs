@@ -1,6 +1,6 @@
 import {validateAttackPolarity} from './match-directions.mjs';
 import {PLAYER_KINEMATIC_LIMITS} from './player-movement.mjs';
-import {nativeGroundPassDistanceScale} from './native-ground-lead-pass.mjs';
+import {nativeGroundPassDistanceScale,WEIGHTED_GROUND_PASS_SOURCE} from './native-ground-lead-pass.mjs';
 import {planNativeAerialCushion,NATIVE_AERIAL_CONTROL_VERSION,exclusiveNativeAerialStart} from './small-sided-native-body-guard.mjs';
 // Extracted #481 A4.2b.1 physical impulse boundary.
 // A private, opt-in adapter for the SAME Rapier ball body and canonical
@@ -51,6 +51,23 @@ export function planNativeCarryRollingTorque({impulseNs,position,velocity,angula
   preTorqueForwardSlipMps:slip,effectiveLeverArmM:magnitude/j});
 }
 
+// The moment of the same single pass strike: the foot rolls through the ball, so
+// it leaves rolling instead of skidding. Bounded by the largest contact lever
+// already used for a braking touch; it never sets the spin directly.
+export function planNativeRollingPassTorque({impulseNs,velocity,angularVelocity,principalInertia,ballRadiusM}={}){
+ if(![impulseNs?.x,impulseNs?.y,velocity?.x,velocity?.y,angularVelocity?.x,angularVelocity?.y,
+  principalInertia?.x,principalInertia?.y,ballRadiusM].every(Number.isFinite)||ballRadiusM<=0)return null;
+ const x=(-velocity.y/ballRadiusM-angularVelocity.x)*principalInertia.x,
+  y=(velocity.x/ballRadiusM-angularVelocity.y)*principalInertia.y;
+ const wanted=Math.hypot(x,y),limit=.75*ballRadiusM*Math.hypot(impulseNs.x,impulseNs.y);
+ if(wanted<=1e-9||limit<=1e-9)return null;
+ const scale=Math.min(1,limit/wanted);
+ return Object.freeze({source:'shared-native-pass-rolling-contact',
+  torqueImpulseNms:Object.freeze({x:x*scale,y:y*scale,z:0}),fullRoll:scale===1});
+}
+
+// A ball still hopping over the grass can be passed along the ground too.
+const WEIGHTED_PASS_BOUNCE=Object.freeze({heightM:.45,verticalMps:2.5});
 // Ballistic initial impulse only. No steering, teleport or arrival guarantee.
 // Range, height and maximum impulse are bounded provisional physics values.
 export function calculateNativeLoftedPassImpulse({origin,velocity,target,massKg}={}){
@@ -191,8 +208,10 @@ export function createPrivatePhysicalActionExecutor({
  smallSidedDecisionContext=null,isolatedDribbleContext=null,isolatedPassSide=null,interceptionPassSide=null,isolatedCrossSide=null,isolatedShotSide=null,isolatedShotProfile='power',firstTimeShot=false,
  physicalBodyGuardEnabled=false,canonicalBodyContacts=false,keeperSingleShotSide=null,blockShotSide=null,
  latestLabDynamics=false,nativeActionPolicy=false,allowedFundamentals=null,aerialSequence=null,
- groundLeadDecelerationMps2=null,groundControlMode='legacy',canonicalBehaviorProfile=null,canonicalGroundLeadDecelerationMps2=null,playerObjectives=null
+ groundLeadDecelerationMps2=null,groundControlMode='legacy',canonicalBehaviorProfile=null,canonicalGroundLeadDecelerationMps2=null,playerObjectives=null,
+ weightedGroundPasses=false
 }={}){
+ if(typeof weightedGroundPasses!=='boolean')throw new TypeError('Weighted ground passes must be boolean');
  const fundamentalMask=createNativeFundamentalMask(allowedFundamentals);
  const permits=kind=>nativeFundamentalAllowed(fundamentalMask,kind);
  if(typeof canonicalBodyContacts!=='boolean'||canonicalBodyContacts&&
@@ -456,6 +475,7 @@ export function createPrivatePhysicalActionExecutor({
     smallSidedDecisionContext:canonicalBehaviorProfile===CANONICAL_BEHAVIOR_PROFILE?null:smallSidedDecisionContext,
     isolatedDribbleContext:modernBehavior?null:isolatedDribbleContext,
     keeperSingleShotSide:modernBehavior?null:keeperSingleShotSide,duelTransition,collectiveControl,nativeActionPolicy,attackPolarity,
+    ...(weightedGroundPasses?{groundFirst:true}:{}),
     ...(modernBehavior?{canonicalControl,offsideRule,carryRequest:carryScope,playerObjectives,
      contestRequest:contestScope===null?null:createNativeContestRequest({...contestScope,
       phase:contestScope.kind==='shot'?(blockShotTaken?'flight':'ready'):interceptionPhase})}:{}),
@@ -464,11 +484,13 @@ export function createPrivatePhysicalActionExecutor({
      ...(modernBehavior&&restriction!==null&&!restrictedDeliveryApplied?
       {actionRestriction:restriction,restrictionAppliedActions:0}:{})});
   const originalChoice=effectiveGroundLeadDecelerationMps2!==null&&selectedChoice?.action==='pass'&&selectedChoice.passTarget?.deliveryProfile!=='lofted'&&
-   !(canonicalBehaviorProfile===CANONICAL_BEHAVIOR_PROFILE&&selectedChoice.decisionContext?.rule==='native-permitted-contested-pass')&&
-   contact.nativePairedFeet!==undefined&&Math.abs(input.ballPosition.z-ballRadiusM)<=0.02&&Math.abs(input.ballVelocity.z)<=0.25?
+   !(!weightedGroundPasses&&canonicalBehaviorProfile===CANONICAL_BEHAVIOR_PROFILE&&selectedChoice.decisionContext?.rule==='native-permitted-contested-pass')&&
+   contact.nativePairedFeet!==undefined&&(weightedGroundPasses?input.ballPosition.z<=WEIGHTED_PASS_BOUNCE.heightM&&Math.abs(input.ballVelocity.z)<=WEIGHTED_PASS_BOUNCE.verticalMps:
+    Math.abs(input.ballPosition.z-ballRadiusM)<=0.02&&Math.abs(input.ballVelocity.z)<=0.25)?
    refineNativeGroundPassTarget(selectedChoice,{players:playerFrame.players.filter(p=>activePlayerIds.includes(p.id)),
     ball:input.ballPosition,velocity:input.ballVelocity,spin:ballBody.angvel(),limits:PLAYER_KINEMATIC_LIMITS,
-    deceleration:effectiveGroundLeadDecelerationMps2,ballMassKg:ballBody.mass(),ballRadiusM,ballInertiaKgM2:ballBody.principalInertia().x,attackPolarity}):selectedChoice;
+    deceleration:effectiveGroundLeadDecelerationMps2,ballMassKg:ballBody.mass(),ballRadiusM,ballInertiaKgM2:ballBody.principalInertia().x,attackPolarity,
+    ...(weightedGroundPasses?{weighted:true}:{})}):selectedChoice;
   let orientedCandidate=null,orientedDelivery=null,groundReceivingOrientation=null,groundReceivingOrientationRejected=false;
   if(pendingDelivery&&!nativePendingDeliveryValid(pendingDelivery,nextTick,{shoeStarts:contact.started,shoeActive:contact.active,conflict:suppressPhysicalBodyContact||suppressOriginalAction}))pendingDelivery=null;
   if(sharedDynamics&&pendingDelivery&&nextTick>pendingDelivery.tick){
@@ -659,6 +681,12 @@ export function createPrivatePhysicalActionExecutor({
       carrySpin=Object.freeze({...plan,realPreAngularVelocity:before,realPostAngularVelocity:Object.freeze({...ballBody.angvel()}),nativeContactOnly:true});
      }
     }
+    let passSpin=null;
+    if(weightedGroundPasses&&chosen.action==='pass'&&chosen.passTarget?.leadTarget?.source===WEIGHTED_GROUND_PASS_SOURCE){
+     passSpin=planNativeRollingPassTorque({impulseNs:impulse,velocity:ballBody.linvel(),angularVelocity:ballBody.angvel(),
+      principalInertia:ballBody.principalInertia(),ballRadiusM});
+     if(passSpin)ballBody.applyTorqueImpulse(passSpin.torqueImpulseNms,true);
+    }
     let shotSpin=null;
    if(shotCalibration?.targetAngularVelocity){
     const before=ballBody.angvel(),inertia=ballBody.principalInertia(),target=shotCalibration.targetAngularVelocity;
@@ -677,6 +705,7 @@ export function createPrivatePhysicalActionExecutor({
     ...(crossCalibration?{isolatedCrossCalibration:crossCalibration}:{}),
     ...(shotCalibration?{labShotCalibration:shotCalibration,labShotSpin:shotSpin}:{}),
      ...(carrySpin?{nativeCarrySpin:carrySpin}:{}),
+     ...(passSpin?{nativePassSpin:passSpin}:{}),
      ...(firstTimeShot&&shotCalibration?{firstTimeShotEvidence:Object.freeze({
       source:'first-time-native-shoe-v1',priorNativeBallVelocity:Object.freeze({...priorNativeBallVelocity}),
       postSolverVelocity:shotCalibration.preImpulseVelocity,
