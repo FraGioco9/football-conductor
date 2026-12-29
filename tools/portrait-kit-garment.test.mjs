@@ -698,3 +698,38 @@ test('outlined stripe edges use the same positions on the sides and sleeves', ()
     }
   }
 });
+
+test('etched side stripes keep their shape at every stripe count', () => {
+  const s = { half: 100, length: 250, unit: 1, sleeves: [{ half: 30 }, { half: 40 }], pit: 100, hemY: 400, U: [], V: [], part: [], round: [] };
+  const soft = d => Math.max(0, Math.min(1, d / 1.5 + 0.5)), edge = s.half * 1.12 - 2;
+  for (let stripes = 5; stripes <= 21; stripes += 2) for (const width of [25, 50, 75]) {
+    const etched = patterns.etched(s, { stripes, width }, soft);
+    for (const sign of [-1, 1]) for (let v = -220; v < 0; v += 5) {
+      assert.equal(etched(sign * 1000, v, 0), etched(sign * edge, v, 0), `count ${stripes}, width ${width}, side ${sign}, row ${v}`);
+    }
+  }
+});
+
+test('hexagons disappear two thirds up and crest checks fit the visible shirt', () => {
+  const s = { half: 100, length: 240, unit: 1, hemBand: 6, U: [52], V: [-210], round: [1], part: [0] };
+  const soft = d => Math.max(0, Math.min(1, d / 1.5 + 0.5));
+  for (const stripes of [5, 9, 21]) {
+    const hive = patterns.hive(s, { stripes }, soft), unit = s.half * 2.24 / stripes;
+    for (let x = -100; x <= 100; x += 2) {
+      assert.equal(hive(x, -s.length * 2 / 3, 0), 0);
+      assert.equal(hive(x, -s.length * 0.8, 0), 0);
+    }
+    assert.ok(hive(unit / 2, 0, 0) > 0.9);
+  }
+  for (const width of [15, 30, 60]) for (const hem of [null, '#000000']) {
+    const bottom = hem ? -s.hemBand : 0, desired = s.half * width / 100, count = Math.round((bottom + 210) / desired), size = (bottom + 210) / count;
+    const checks = patterns.crestChecks(s, { width, hem }, soft);
+    for (let row = 0; row < count; row++) {
+      const middle = bottom - (row + 0.5) * size;
+      assert.equal(checks(52 - size / 2, middle, 0), (row % 2 === 0) ? 1 : 0);
+      assert.equal(checks(52 + size / 2, middle, 0), (row % 2 === 1) ? 1 : 0);
+    }
+    assert.equal(checks(52 - size / 2, bottom - size * 0.01, 0), checks(52 - size / 2, bottom - size * 0.99, 0));
+    assert.equal(checks(52 - size / 2, -210 + size * 0.01, 0), checks(52 - size / 2, -210 + size * 0.99, 0));
+  }
+});

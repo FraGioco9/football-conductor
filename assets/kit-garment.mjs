@@ -490,7 +490,7 @@ const verticalCoordinates = (s, { stripes, width }) => {
     const top = last + Math.max(0, Math.floor((wide - span / 2) / unit)) * unit;
     return (u, v, part) => {
       const size = part ? arm[part < 0 ? 0 : 1] : unit, end = v < high ? top : last;
-      return { x: (part ? u : clamp(u, -end, end)) / size + (part ? shift : 0), size };
+      return { x: (part ? u : clamp(u, -end, end)) / size + (part ? shift : 0), size, torsoU: clamp(u, -end, end) };
     };
 };
 export const patterns = Object.freeze({
@@ -517,11 +517,11 @@ export const patterns = Object.freeze({
   },
   // Evenly spaced diagonal lines progressively exchange the two stripe colours, then restore them.
   etched: (s, kit, soft) => {
-    const base = patterns.vertical(s, kit, soft), transition = 0.18, lineWidth = transition / 16;
+    const base = patterns.vertical(s, kit, soft), coords = verticalCoordinates(s, kit), transition = 0.18, lineWidth = transition / 16;
     return (u, v, part, i) => {
       const colour = base(u, v, part, i);
       if (part) return colour;
-      const diagonal = v / s.length + 0.68 + 0.28 * u / s.half;
+      const diagonal = v / s.length + 0.68 + 0.28 * coords(u, v, part).torsoU / s.half;
       const amount = clamp((diagonal + 0.09) / transition) * clamp((0.49 - diagonal) / transition);
       const line = ((((diagonal + 0.09) / lineWidth) % 1) + 1) % 1;
       const flip = amount <= 0 ? 0 : amount >= 1 ? 1 : soft((amount - line) * lineWidth * s.length);
@@ -568,17 +568,28 @@ export const patterns = Object.freeze({
         const edge = Math.max(Math.abs(x), Math.abs(x) * 0.5 + Math.abs(y) * Math.sqrt(3) / 2);
         distance = Math.min(distance, Math.abs(edge - unit / 2));
       }
-      return soft(Math.max(s.unit * 0.8, unit * 0.025) - distance) * clamp(1 + v / s.length);
+      return soft(Math.max(s.unit * 1.1, unit * 0.04) - distance) * clamp(1 + v / (s.length * 2 / 3));
     };
   },
   // The vertical stripe is centred on the club crest.
   crestBand: (s, { width }, soft) => (u, v, part) => part ? 0 : soft(s.half * width / 100 - Math.abs(u - s.half * 0.52)),
-  crestChecks: (s, { width }, soft) => {
-    const reach = s.half * width / 100, center = s.half * 0.52;
+  crestChecks: (s, { width, hem }, soft) => {
+    const desired = s.half * width / 100, center = s.half * 0.52;
+    // Fit a whole number of squares between the visible hem and shoulder above the crest.
+    let top = -s.length;
+    if (s.U && s.V && s.round && s.part) {
+      let found = Infinity;
+      for (let i = 0; i < s.U.length; i++) {
+        if (!s.part[i] && s.round[i] > 0 && Math.abs(s.U[i] - center) < desired * 0.15) found = Math.min(found, s.V[i]);
+      }
+      if (Number.isFinite(found)) top = found;
+    }
+    const bottom = -(hem ? s.hemBand ?? 0 : 0), height = Math.max(s.unit, bottom - top);
+    const count = Math.max(1, Math.round(height / desired)), size = height / count;
     return (u, v, part) => {
       if (part) return 0;
-      const x = u - center, row = Math.floor((v + s.length) / reach), side = x >= 0 ? 1 : 0;
-      return soft(reach - Math.abs(x)) * ((row + side) % 2 === 0 ? 1 : 0);
+      const x = u - center, row = Math.min(count - 1, Math.max(0, Math.floor((bottom - v) / size))), side = x >= 0 ? 1 : 0;
+      return soft(size - Math.abs(x)) * ((row + side) % 2 === 0 ? 1 : 0);
     };
   },
   halves: (s, { reverseSleeves }, soft) => (u, v, part) => part ? (part > 0 ? +!reverseSleeves : +!!reverseSleeves) : soft(u),
