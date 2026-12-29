@@ -1801,6 +1801,8 @@ html[data-theme="light"] .app-players-header>.app-page-title{color:var(--text)}
 .app-players-club-crest{position:absolute;inset:0;display:block;width:24px;height:24px;object-fit:contain}
 .app-players-table .app-player-club-link{flex:0 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .app-players-table .app-player-club-name{display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* Both boxes clip long names, and 18px leaves the underline no spare pixel: extend the clip area without moving the text. */
+.app-players-table .app-player-club-link,.app-players-table .app-player-club-link .app-player-club-name,.app-players-table .app-player-club-link .app-player-club-name::before{box-sizing:content-box;padding-bottom:4px;margin-bottom:-4px}
 /* Positions contains position codes and is left-aligned like Player, including the static Overview header. */
 .app-players-table:not([data-players-table-mode="attributes"]) :is(th,td):nth-child(4){text-align:left}
 /* Foot is a descriptive value (Left / Right), so align its heading and values with other text columns. */
