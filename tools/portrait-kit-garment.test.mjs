@@ -105,13 +105,13 @@ test('the crest on the shorts leans with the leg',()=>{
 });
 test('every pattern can go on over both sleeves or leave them plain',()=>{
   // Skip the few pixels next to the shoulder seam, where sleeve and chest are blended on purpose.
-  const crossing=['chevron','sash'],oneTone=['gradient','halves','quarters','central','yoke','cross','cross2','sides','twin','graded','stepped','halftone','hive','chestChevron','crestBand','crestChecks'];
+  const crossing=['chevron','sash','sash2','sashLines'],oneTone=['gradient','halves','quarters','central','yoke','cross','cross2','sides','twin','graded','stepped','halftone','hive','chestChevron','crestBand','crestChecks'];
   const photo=segment(figure()),{ part,seam }=photo.surface,sleeve=i=>part[i]&&photo.shirt[i]>.99&&seam.every(at=>Math.abs(i%w-at(Math.floor(i/w)))>3);
   for(const pattern of Object.keys(patterns).filter(p=>p!=='solid')){
     const tones=sleeves=>{ const out=renderKit(photo,{ ...kit,primary:'#ffffff',secondary:'#000000',pattern,width:crossing.includes(pattern)?85:35,sleeves }),found={ '-1':new Set(),1:new Set() };for(let i=0;i<w*h;i++)if(sleeve(i))found[part[i]].add(out[i*4]>128);return found; };
     const follow=tones('pattern'),plain=tones('#ffffff');
     for(const arm of [-1,1]){ if(crossing.includes(pattern))continue;assert.deepEqual([...plain[arm]],[true],pattern);assert.equal(follow[arm].size,oneTone.includes(pattern)?1:2,pattern); }
-    if(['chevron','sash'].includes(pattern))assert.ok(plain[-1].size+plain[1].size>2,`${pattern} runs on over a shoulder`);
+    if(['chevron','sash','sash2','sashLines'].includes(pattern))assert.ok(plain[-1].size+plain[1].size>2,`${pattern} runs on over a shoulder`);
   }
 });
 test('a sash is one straight band from the shoulder to the opposite hip',()=>{
@@ -732,4 +732,32 @@ test('hexagons disappear two thirds up and crest checks fit the visible shirt', 
     assert.equal(checks(52 - size / 2, bottom - size * 0.01, 0), checks(52 - size / 2, bottom - size * 0.99, 0));
     assert.equal(checks(52 - size / 2, -210 + size * 0.01, 0), checks(52 - size / 2, -210 + size * 0.99, 0));
   }
+});
+
+test('sash variants split colours and keep fine lines apart across the shoulder', () => {
+  const s = { half: 100, length: 200, unit: 0.1, FX: [], FY: [] }, soft = d => Math.max(0, Math.min(1, d / (1.5 * s.unit) + 0.5));
+  const scale = Math.hypot(s.length, s.half * 2.35) / s.length;
+  const at = d => { const i = s.FX.length; s.FX.push(d * scale); s.FY.push(-s.length / 2); return i; };
+  const kit = { width: 60 }, first = patterns.sash2(s, kit, soft), second = patterns.sash2(s, { ...kit, component: 2 }, soft), lines = patterns.sashLines(s, kit, soft);
+  for (const part of [0, -1, 1]) {
+    for (const d of [-22.5, -7.5, 7.5, 22.5]) {
+      const i = at(d);
+      assert.equal(first(0, 0, part, i), Number(d < 0));
+      assert.equal(second(0, 0, part, i), Number(d > 0));
+    }
+    for (const d of [-30, -15, 0, 15, 30]) assert.ok(lines(0, 0, part, at(d)) > 0.9);
+    for (const d of [-22.5, -7.5, 7.5, 22.5, 45]) assert.equal(lines(0, 0, part, at(d)), 0);
+  }
+});
+
+test('two-colour sash renders both chosen colours on the garment', () => {
+  const photo = segment(figure()), out = renderKit(photo, { ...kit, pattern: 'sash2', width: 60, primary: '#ffffff', secondary: '#ff0000', tertiary: '#0000ff', sleeves: '#ffffff' });
+  const found = [0, 0];
+  for (let i = 0; i < w * h; i++) {
+    if (photo.shirt[i] < 0.99) continue;
+    const r = out[i * 4], b = out[i * 4 + 2];
+    if (r > b + 60) found[0]++;
+    if (b > r + 60) found[1]++;
+  }
+  assert.ok(found.every(n => n > 20), `two visible colours: ${found}`);
 });

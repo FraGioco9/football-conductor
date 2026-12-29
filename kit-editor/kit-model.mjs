@@ -58,6 +58,7 @@ doubleBand: ['Doppia fascia orizzontale', 'Double chest band', 'Doppelter Brustr
   stepped: ['Sfumatura a gradini', 'Stepped gradient', 'Stufenverlauf', 'Dégradé en paliers', 'Degradado escalonado'], halftone: ['Cerchi a mezzatinta', 'Halftone circles', 'Halbtonkreise', 'Cercles en trame', 'Círculos de semitono'],
   gradient: ['Sfumatura', 'Gradient', 'Farbverlauf', 'Dégradé', 'Degradado'],
   horizontal: ['Strisce orizzontali', 'Horizontal stripes', 'Querstreifen', 'Rayures horizontales', 'Rayas horizontales'], halves: ['Bicolore', 'Halves', 'Hälften', 'Moitiés', 'Mitades'],
+  sash2: ['Banda diagonale bicolore', 'Two-colour sash', 'Zweifarbige Schärpe', 'Bande diagonale bicolore', 'Banda diagonal bicolor'], sashLines: ['Banda diagonale a linee', 'Pinstripe sash', 'Nadelstreifen-Schärpe', 'Bande diagonale à fines lignes', 'Banda diagonal de líneas finas'],
   quarters: ['Quartieri', 'Quarters', 'Viertel', 'Quartiers', 'Cuartos'], sash: ['Banda diagonale', 'Sash', 'Schärpe', 'Écharpe', 'Banda diagonal'],
   central: ['Banda centrale', 'Central band', 'Mittelstreifen', 'Bande centrale', 'Banda central'], band: ['Fascia orizzontale', 'Chest band', 'Brustring', 'Bande horizontale', 'Franja horizontal'],
   chevron: ['Chevron', 'Chevron', 'Chevron', 'Chevron', 'Chevron'],
@@ -114,10 +115,10 @@ const RULES = Object.freeze({
   graded: { count: 9, share: 0.45 },
   checks: { count: 7, sleeves: 'follow', counts: 'columns', share: 0.5 }, diamonds: { count: 7, sleeves: 'follow', counts: 'columns', share: 0.5 },
   halves: { sleeves: 'follow', share: 0.5 }, quarters: { sleeves: 'follow', share: 0.5 },
-  sash: { width: 35, share: 0.5 }, central: { width: 35, share: 1 }, twin: { width: 45, share: 0.46 }, band: { width: 50, share: 0.5 }, chevron: { width: 50, share: 0.35 },
+  sash: { width: 35, share: 0.5 }, sash2: { width: 35, share: 0.5 }, sashLines: { width: 35, share: 0.13 }, central: { width: 35, share: 1 }, twin: { width: 45, share: 0.46 }, band: { width: 50, share: 0.5 }, chevron: { width: 50, share: 0.35 },
   cross: { width: 35, share: 0.8 }, yoke: { width: 50, sleeves: 'follow', share: 0.46, arms: 1 }, sides: { width: 50, share: 0.21 }
 });
-export const PATTERNS = Object.freeze(['solid', 'vertical', 'split2', 'split3', 'outlined', 'horizontal', 'halves', 'central', 'crestBand', 'crestChecks', 'band', 'doubleBand', 'sash', 'quarters', 'checks', 'chevron', 'chestChevron', 'cross', 'cross2', 'yoke', 'sides', 'twin', 'diagonal', 'graded', 'stepped', 'gradient', 'halftone', 'hive', 'diamonds', 'fanSash', 'etched']);
+export const PATTERNS = Object.freeze(['solid', 'vertical', 'split2', 'split3', 'outlined', 'horizontal', 'halves', 'central', 'crestBand', 'crestChecks', 'band', 'doubleBand', 'sash', 'sash2', 'sashLines', 'quarters', 'checks', 'chevron', 'chestChevron', 'cross', 'cross2', 'yoke', 'sides', 'twin', 'diagonal', 'graded', 'stepped', 'gradient', 'halftone', 'hive', 'diamonds', 'fanSash', 'etched']);
 export const SHORTS_PATTERNS = Object.freeze(['solid', 'vertical', 'halves']);
 // The stripes down the sides of the shorts, each with the width it starts from.
 const SIDE_WIDTHS = Object.freeze({ single: 25, double: 35, triple: 35, wedge: 60 });
@@ -235,7 +236,7 @@ const over = (hex, opacity, below) => [1, 3, 5].map((at, c) => below[c] + (parse
 const look = kit => {
   const { share, arms, width } = RULES[kit.pattern], white = [255, 255, 255], second = share * (width ? kit.width / 100 : 1);
   const one = over(kit.primary, kit.primaryOpacity, white), two = over(kit.secondary, kit.secondaryOpacity, one);
-  const third = ['doubleBand', 'split2', 'split3', 'cross2', 'fanSash'].includes(kit.pattern) ? over(kit.tertiary, kit.tertiaryOpacity, one) : two;
+  const third = ['doubleBand', 'split2', 'split3', 'cross2', 'fanSash', 'sash2'].includes(kit.pattern) ? over(kit.tertiary, kit.tertiaryOpacity, one) : two;
   const fourth = kit.pattern === 'split3' ? over(kit.quaternary, kit.quaternaryOpacity, one) : third;
   const split = (weight) => kit.pattern === 'split3' ? [[two, weight / 3], [third, weight / 3], [fourth, weight / 3]] : [[two, weight / 2], [third, weight / 2]];
   const sleeves = sleevesStyle(kit) !== 'solid' ? [[one, 1 - (arms ?? second)], ...split(arms ?? second)] : [[over(kit.sleeves, kit.sleevesOpacity, white), 1]];

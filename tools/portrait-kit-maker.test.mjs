@@ -40,7 +40,7 @@ test('editor fields become renderer options', () => {
   assert.equal(toRender({ ...kit, pattern: 'vertical' }).sleeves, 'pattern');
   for (const pattern of PATTERNS.filter(p => p !== 'solid')) {
     assert.equal(toRender({ ...kit, pattern, sleevesStyle: 'solid' }).sleeves, '#A52332', pattern);
-    assert.equal(toRender({ ...kit, pattern, sleevesStyle: 'follow' }).sleeves, ['sash', 'central', 'chevron', 'cross', 'cross2', 'sides', 'twin', 'graded', 'horizontal', 'band', 'doubleBand', 'halftone', 'hive', 'chestChevron', 'crestBand', 'crestChecks'].includes(pattern) ? '#A52332' : 'pattern', pattern);
+    assert.equal(toRender({ ...kit, pattern, sleevesStyle: 'follow' }).sleeves, ['sash', 'sash2', 'sashLines', 'central', 'chevron', 'cross', 'cross2', 'sides', 'twin', 'graded', 'horizontal', 'band', 'doubleBand', 'halftone', 'hive', 'chestChevron', 'crestBand', 'crestChecks'].includes(pattern) ? '#A52332' : 'pattern', pattern);
   }
   // One switch and one colour for every edge of the shirt; the sleeves have their own.
   const edged = hem => { const { sleeves, collar, cuffs, hem: bottom } = toRender({ ...kit, sleeves: '#000000', edges: '#FFFFFF', hem }); return [sleeves, collar, cuffs, bottom]; };
@@ -339,7 +339,7 @@ test('halves can reverse sleeves without adding a separate pattern', async () =>
 
 test('new patterns are selectable', () => {
   const state = createState(club);
-  for (const pattern of ['doubleBand', 'stepped', 'halftone']) {
+  for (const pattern of ['doubleBand', 'stepped', 'halftone', 'sash2', 'sashLines']) {
     state.change('home', 'pattern', pattern);
     assert.ok(validateKits(club, state.kits()), pattern);
   }
@@ -370,7 +370,7 @@ test('horizontal patterns have solid sleeves without a sleeve-style control', as
 
 test('split stripes and cross expose and preserve all needed colours', () => {
   const state = createState(club);
-  for (const [pattern, width] of [['split2', 67], ['split3', 75], ['cross2', 35]]) {
+  for (const [pattern, width] of [['split2', 67], ['split3', 75], ['cross2', 35], ['sash2', 35]]) {
     state.change('home', 'pattern', pattern);
     assert.equal(state.kit('home').width, width);
     state.change('home', 'tertiary', '#000000');

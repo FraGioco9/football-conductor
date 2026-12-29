@@ -603,6 +603,23 @@ export const patterns = Object.freeze({
     const line = slant(s, 2.35), reach = s.half * width / 200;
     return (u, v, part, i) => soft(reach - Math.abs(line(i)));
   },
+  // Two adjacent colours split the same shoulder-to-hip sash lengthwise.
+  sash2: (s, { width, component = 1 }, soft) => {
+    const line = slant(s, 2.35), reach = s.half * width / 200;
+    return (u, v, part, i) => {
+      const d = line(i), edge = soft(reach - Math.abs(d));
+      return edge * soft(component === 1 ? -d : d);
+    };
+  },
+  // Five fine parallel lines make up the sash, with the shirt visible between them.
+  sashLines: (s, { width }, soft) => {
+    const line = slant(s, 2.35), reach = s.half * width / 200, step = reach / 2;
+    const thickness = Math.min(step * 0.18, Math.max(s.unit * 0.8, reach * 0.035));
+    return (u, v, part, i) => {
+      const d = line(i), k = Math.round(d / step);
+      return Math.abs(k) > 2 ? 0 : soft(thickness - Math.abs(d - k * step));
+    };
+  },
   fanSash: (s, { width, component = 1 }, soft) => {
     return (u, v, part, i) => {
       if (part) {
@@ -950,12 +967,12 @@ export function renderKit(photo, kit) {
   const arms = kit.sleeves === 'pattern' ? null : tint(kit.sleeves, 'sleeves', white), collar = optional(kit.collar), cuffs = optional(kit.cuffs), hem = optional(kit.hem), pantsHem = optional(kit.shortsHem);
   const pants = tint(kit.shorts, 'shorts', white), pants2 = pants && kit.shortsPattern !== 'solid' && tint(kit.shortsSecondary ?? kit.shorts, 'shortsSecondary', pants), { crest, patch, sponsor, manufacturer, number } = kit;
   const { w, h, data, rgb, surface: s } = photo, { cloth, pants: legsAt, body, relief, legs, side, sideBend, seam, hips, paint } = prepare(photo);
-  const out = new Uint8ClampedArray(data), soft = d => clamp(d / (1.5 * s.unit) + 0.5), draw = patterns[kit.pattern](s, kit, soft), bandRow = kit.pattern === 'doubleBand' ? rows(s) : null, multi = ['split2', 'split3', 'cross2', 'fanSash'].includes(kit.pattern), draw3 = multi ? patterns[kit.pattern](s, { ...kit, component: 2 }, soft) : null, draw4 = kit.pattern === 'split3' ? patterns.split3(s, { ...kit, component: 3 }, soft) : null;
+  const out = new Uint8ClampedArray(data), soft = d => clamp(d / (1.5 * s.unit) + 0.5), draw = patterns[kit.pattern](s, kit, soft), bandRow = kit.pattern === 'doubleBand' ? rows(s) : null, multi = ['split2', 'split3', 'cross2', 'fanSash', 'sash2'].includes(kit.pattern), draw3 = multi ? patterns[kit.pattern](s, { ...kit, component: 2 }, soft) : null, draw4 = kit.pattern === 'split3' ? patterns.split3(s, { ...kit, component: 3 }, soft) : null;
   const lay = (i, colour, share) => {
     if (!(share > 0)) return;
     i *= 3; paint[i] += (colour[0] - paint[i]) * share; paint[i + 1] += (colour[1] - paint[i + 1]) * share; paint[i + 2] += (colour[2] - paint[i + 2]) * share;
   };
-  const over = ['chevron', 'sash'].includes(kit.pattern); // drawn on top of the plain sleeves, so they cross the seam unbroken
+  const over = ['chevron', 'sash', 'sash2', 'sashLines'].includes(kit.pattern); // drawn on top of the plain sleeves, so they cross the seam unbroken
   for (const i of cloth) {
     const part = s.part[i];
     if (part && arms && !over) { lay(i, arms, 1); continue; }
