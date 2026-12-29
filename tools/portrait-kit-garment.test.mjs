@@ -152,6 +152,24 @@ test('the sleeves carry on the rows and the column count of the chest',()=>{
   const changes=stripes=>{ const out=render('checks',stripes);let n=0;for(let i=1;i<w*h;i++)if(part[i]&&part[i]===part[i-1]&&photo.shirt[i]===1&&photo.shirt[i-1]===1&&out[i*4]>128!==out[i*4-4]>128)n++;return n; };
   const found=[3,7,11,21].map(changes);assert.ok(found.every((n,i)=>!i||n>found[i-1]),found.join());
 });
+test('diagonal stripe spacing follows the selected count on both sleeves', () => {
+  const photo = segment(figure()), s = photo.surface;
+  const soft = d => Math.max(0, Math.min(1, d + 0.5));
+  for (const stripes of [3, 5, 9, 15, 21]) {
+    const draw = patterns.diagonal(s, { stripes, width: 50 }, soft);
+    const unit = s.half * 2 / stripes * 0.92, dx = s.half * 1.72, dy = s.length, size = Math.hypot(dx, dy);
+    const samples = [0, 0];
+    for (let i = 0; i < w * h; i += 17) {
+      const part = s.part[i]; if (!part || photo.shirt[i] < 0.99) continue;
+      const line = (s.FX[i] * dy - (s.FY[i] + s.length * 0.5) * dx) / size;
+      const phase = ((line / unit % 2) + 2) % 2;
+      const expected = soft((0.5 - Math.abs(phase - 1)) * unit);
+      assert.equal(draw(s.U[i], s.V[i], part, i), expected);
+      samples[part < 0 ? 0 : 1]++;
+    }
+    assert.ok(samples.every(n => n > 10), `both sleeves: ${samples}`);
+  }
+});
 test('narrow vertical stripes go on up to the shoulder seam',()=>{
   const photo=segment(figure()),{ U,V,part,round,half,pit,hemY }=photo.surface,out=renderKit(photo,{ ...kit,pattern:'vertical',stripes:21,width:50,primary:'#ffffff',secondary:'#000000',sleeves:'#ffffff' });
   // Beyond the width of the chest, above the armpits: both colours, not one plain block.
@@ -699,6 +717,26 @@ test('outlined stripe edges use the same positions on the sides and sleeves', ()
   }
 });
 
+test('all vertical stripe variants use the matching sleeve phase at every count', () => {
+  const s = { half: 100, length: 200, unit: 1, sleeves: [{ half: 30 }, { half: 40 }], pit: 100, hemY: 400, U: [], V: [], part: [], round: [] };
+  const soft = d => Number(d > 0);
+  for (let stripes = 3; stripes <= 21; stripes += 2) for (const width of [25, 50, 75]) for (const side of [-1, 1]) {
+    const unit = s.half * 2.24 / stripes, full = s.sleeves[side < 0 ? 0 : 1].half * 2.33;
+    const arm = full / Math.max(3, Math.round((full / unit - 1) / 2) * 2 + 1);
+    const shift = ((stripes - 1) / 2) % 2 ? 0 : 1;
+    for (const name of ['vertical', 'outlined', 'etched', 'split2', 'split3']) for (const component of (name === 'split3' ? [1, 2, 3] : [1, 2])) {
+      const draw = patterns[name](s, { stripes, width, component }, soft);
+      for (const x of [-0.4, 0, 0.4]) {
+        const u = x * arm, torso = (x + shift) * unit;
+        // Etched adds artwork only on the torso; compare its plain sleeve to vertical.
+        const reference = name === 'etched' ? patterns.vertical(s, { stripes, width }, soft) : draw;
+        const a = draw(u, -100, side), b = reference(torso, -100, 0);
+        assert.ok(Math.abs(a - b) < 1e-8, `${name}: count ${stripes}, width ${width}, sleeve ${side}`);
+      }
+    }
+  }
+});
+
 test('etched side stripes keep their shape at every stripe count', () => {
   const s = { half: 100, length: 250, unit: 1, sleeves: [{ half: 30 }, { half: 40 }], pit: 100, hemY: 400, U: [], V: [], part: [], round: [] };
   const soft = d => Math.max(0, Math.min(1, d / 1.5 + 0.5)), edge = s.half * 1.12 - 2;
@@ -777,6 +815,15 @@ test('opaque sponsor background hides the shirt pattern and leaves the rest unto
     }
   }
   assert.ok(covered > 100, 'opaque backing covers the stripes');
+  for (const sign of [-1, 1]) {
+    let edge = 0;
+    for (let i = 0; i < w * h; i++) {
+      const s = photo.surface;
+      if (s.part[i] || photo.shirt[i] < 0.99 || sign * s.U[i] < s.half * 0.72 || Math.abs(s.V[i] + s.length * 0.56) > s.length * 0.025) continue;
+      if (backed[4 * i + 1] > bare[4 * i + 1] + 60) edge++;
+    }
+    assert.ok(edge > 10, `continuous band reaches torso edge ${sign}`);
+  }
   const noSponsor = renderKit(photo, { ...options, sponsor: null, sponsorPatch: '#ffffff' });
   const noSponsorBare = renderKit(photo, { ...options, sponsor: null });
   assert.deepEqual(noSponsor, noSponsorBare, 'no sponsor means no background');
@@ -827,6 +874,7 @@ test('sponsor background has equal padding around off-centre artwork', () => {
   }
   assert.ok(white.length > 2 && black.length > 2, 'artwork and background are visible');
   const above = black[0] - white[0], below = white.at(-1) - black.at(-1);
+  assert.ok(above >= 3 && below >= 3, `visible padding: top ${above}, bottom ${below}`);
   assert.ok(Math.abs(above - below) <= 2, `top ${above}, bottom ${below}`);
 });
 
