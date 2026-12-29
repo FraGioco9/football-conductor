@@ -102,7 +102,7 @@ test('indirect free kicks exist only in matches played by the current rules',()=
 // Nobody breaks these rules often enough to wait for it in a normal match, so
 // copies of the engine get one careless habit each. Whistle, ledger, ball
 // placement, distances and the free kick stay the real ones.
-const RAPIER_MODULE='@dimforge/rapier3d-deterministic-compat',GUARD='small-sided-native-body-guard.mjs';
+const RAPIER_MODULE='@dimforge/rapier3d-deterministic-compat',GUARD='small-sided-native-body-guard.mjs',PLAY='player-ball-uniform-autonomous-action.mjs';
 const HABITS={
  // Every later touch by the last taker is called an offence.
  strictTaker:[['rules-of-play.mjs','if(!phase||touchingIds.some(id=>id!==phase.takerId))return null;','if(!phase)return null;']],
@@ -112,6 +112,12 @@ const HABITS={
   [GUARD,'highCandidate??challenge;','highCandidate??challenge);'],
   [GUARD,'const magnitude=Math.hypot(delta.x,delta.y,delta.z)','delta.x*=.12;delta.y*=.12;delta.z=0;const magnitude=Math.hypot(delta.x,delta.y,delta.z)']],
 };
+// Team-mates look for that keeper first, from further away and with an opponent nearer.
+HABITS.carelessTeam=[...HABITS.carelessKeeper,
+ [PLAY,'recipientInfo=chooseFullFieldSupportPass(player,ballPosition,receivers,attackPolarity,hurried)??',
+  "recipientInfo=chooseFullFieldSupportPass(player,ballPosition,receivers.filter(p=>p.team!==player.team||p.role==='goalkeeper'),attackPolarity,hurried)??chooseFullFieldSupportPass(player,ballPosition,receivers,attackPolarity,hurried)??"],
+ [PLAY,'p.distanceM<=R.supportMaxM&&p.lane',"p.distanceM<=(p.player.role==='goalkeeper'?45:R.supportMaxM)&&p.lane"],
+ [PLAY,'(p.nearestOpponentM<10||p.laneClearanceM<2.5)','p.nearestOpponentM<4']];
 async function carelessEngine(t,habit){
  const engine=fileURLToPath(new URL('..',import.meta.url)),copy=await mkdtemp(join(tmpdir(),'fc-rules-'));
  t.after(()=>rm(copy,{recursive:true,force:true}));
@@ -127,11 +133,12 @@ async function carelessEngine(t,habit){
 }
 // #963 (2026-12-29): firmer passes and settled first touches changed the course
 // of every match, so the witnesses are other games in which the same offence
-// happens by itself. The back-pass one comes after about three minutes: hence 12000.
+// happens by itself. Passes back to the keeper are now rare enough that the
+// team needs the careless habit too; the offence and the whistle stay real.
 for(const [habit,rule,matches] of [
  ['strictTaker','second-touch',[['home',0],['away',2]]],
- ['carelessKeeper','keeper-second-handling',[['home',0],['away',20]]],
- ['carelessKeeper','keeper-handled-back-pass',[['home',2]]],
+ ['carelessKeeper','keeper-second-handling',[['home',10],['away',5]]],
+ ['carelessTeam','keeper-handled-back-pass',[['away',6]]],
 ])test(`a whistled ${rule} restarts the real match with an indirect free kick`,{timeout:120000},async t=>{
  const RAPIER=(await import(RAPIER_MODULE)).default;await RAPIER.init();
  const {createModernSessionFromSelection,restartPositionsLawful:lawful}=await carelessEngine(t,habit);

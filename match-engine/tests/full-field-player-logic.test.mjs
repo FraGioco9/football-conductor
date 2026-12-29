@@ -2,13 +2,14 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {nativeGoalSideBallTarget,nativeBallRollsHomeward,nativeMeetBallTarget,nativeCheckStrideTarget,nativeKeeperCarryTarget,
  nativeBallMeeting,nativeDroppingBallAtGoal,nativeKeeperFetchTarget,resolveNativeCollectiveKeeperIntent} from '../src/native-team-movement.mjs';
-import {FULL_FIELD_PASS_RACE,FULL_FIELD_PLAY,fullFieldPassMargin,chooseFullFieldCloseShot,chooseFullFieldSupportPass,chooseLiveCrossRecipient,chooseNativeHeaderIntent,fullFieldHolderIsHurried,fullFieldTouchPaceMps,planFullFieldEscape,planObjectiveClearance} from '../src/player-ball-uniform-autonomous-action.mjs';
+import {selectUniformAutonomousContactAction,FULL_FIELD_PASS_RACE,FULL_FIELD_PLAY,fullFieldPassMargin,chooseFullFieldCloseShot,chooseFullFieldSupportPass,chooseLiveCrossRecipient,chooseNativeHeaderIntent,fullFieldHolderIsHurried,fullFieldTouchPaceMps,planFullFieldEscape,planObjectiveClearance} from '../src/player-ball-uniform-autonomous-action.mjs';
 import {FULL_FIELD_KEEPER_PLAY,planFullFieldKeeperDistribution,planKeeperReachForDroppingBall,planNativeKeeperChallenge} from '../src/small-sided-native-body-guard.mjs';
 import {keepUpWithCarriedBall} from '../src/solo-carry-phases.mjs';
 import {planOpenCarryShoeTargets} from '../src/native-open-carry-cycle.mjs';
 import {ballSpellContinues,groundPassClearsShoes,passClearsBodies} from '../src/private-physical-action-executor.mjs';
 import {GROUND_PASS_PACE} from '../src/native-ground-lead-pass.mjs';
 import {chooseRestartDelivery} from '../src/restart-positions.mjs';
+import {INITIAL_PLAYERS,PLAYER_VERSION} from '../src/player-movement.mjs';
 import {FORMATION_LAYOUTS,planBlock} from '../src/team-shape.mjs';
 
 // Everything is checked for the home team attacking right and, mirrored, for
@@ -332,4 +333,16 @@ test('a pass is only played when it clears the bodies standing right there',()=>
  assert.equal(passClearsBodies({...from,velocity:high,players:[{x:.9,y:0,...still}]}),false);
  assert.equal(passClearsBodies({...from,velocity:flat,players:[{x:.9,y:1.2,...still},{x:-.5,y:0,...still}]}),true);
  assert.equal(passClearsBodies({...from,velocity:high,players:[{x:-.5,y:0,...still}]}),true);
+});
+
+test('a ball met in the instant it leaves over his own goal line is out, not a choice to make',()=>{
+ const id='home-6',choose=x=>{
+  const placed={[id]:[x+.35,20],'home-9':[-40,22],'away-4':[-47,20]};
+  return selectUniformAutonomousContactAction({tick:1,contactStarted:[id],contactActive:[id],activePlayerIds:Object.keys(placed),
+   allowPhysicalCarry:true,nativeActionPolicy:true,collectiveControl:Object.freeze({tick:0,officialPossession:false,kind:'loose'}),
+   playerFrame:Object.freeze({version:PLAYER_VERSION,tick:1,players:Object.freeze(INITIAL_PLAYERS.map(p=>placed[p.id]?{...p,x:placed[p.id][0],y:placed[p.id][1],vx:0,vy:0}:{...p}))}),
+   ballPosition:{x,y:20,z:.11},ballVelocity:{x:-3.9,y:0,z:0},ballRadiusM:.11});
+ };
+ assert.equal(choose(-52.58)?.actorId??choose(-52.58)?.playerId,id,'still touching the line: in play');
+ assert.equal(choose(-52.65),null,'wholly over the line: out');
 });

@@ -12,7 +12,7 @@ import {BALL_MASS_KG} from './core.mjs';
 import {INITIAL_PLAYERS,PLAYER_PITCH,PLAYER_VERSION} from './player-movement.mjs';
 import {chooseBasicDefensiveAttempt}
  from './basic-defensive-physical-actions-b03.mjs';
-import {chooseSmallSidedContextAction,chooseNativeFootballAction}
+import {chooseSmallSidedContextAction,chooseNativeFootballAction,MAX_GOAL_DISTANCE_M}
  from './small-sided-context-choice.mjs';
 
 
@@ -678,6 +678,9 @@ export function selectUniformAutonomousContactAction({
   const attack=attackDirection(player.team,attackPolarity);
   const goalX=attack*PLAYER_PITCH.lengthM/2;
   const toGoal=goalX-ballPosition.x;
+  // Wholly over his own goal line the ball is out: a shoe can still meet it in
+  // that instant, but there is nothing left for an attacker to choose.
+  const behindOwnGoalLine=Math.abs(toGoal)>MAX_GOAL_DISTANCE_M;
   const nearestOpponentM=nearOpponent(player,player.team,actors);
   const goalTarget=Object.freeze({x:goalX,y:0});
   const shotRange=inNativeGroundShotRange(ballPosition,player.team,attackPolarity);
@@ -740,6 +743,7 @@ export function selectUniformAutonomousContactAction({
    carryIntent:currentCarryIntent});
   const contextualCarryProposal=carryGeometryPossible&&liveRanking?nativeCarryProposal():null;
   const carryPossible=carryGeometryPossible&&(!liveRanking||nativeCarryImpulseAvailable(contextualCarryProposal));
+  if(contextualAttacker&&behindOwnGoalLine)continue;
   const contextualChoice=contextualAttacker?
    (liveRanking?chooseNativeFootballAction:chooseSmallSidedContextAction)({
     ...(!liveRanking?{situationId:smallSidedDecisionContext.situationId,variantIndex:smallSidedDecisionContext.variantIndex,tick,actorId:id,team:player.team,attackingSide:smallSidedDecisionContext.attackingSide}:{}),
