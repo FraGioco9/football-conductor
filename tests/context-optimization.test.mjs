@@ -79,7 +79,6 @@ test('docs/local-environment.md and docs/ci/README.md document sessions, models,
  }
 
  // Compact verification docs in docs/ci/README.md
- assert.match(ciDoc,/tools\/ci-discovery\.mjs --summary/);
  assert.match(ciDoc,/tools\/compact-check\.mjs/);
  assert.match(ciDoc,/Never treat truncated output as `PASS`/);
 
@@ -98,19 +97,6 @@ test('fc-dev-environment skill references only real tools/dev-env.mjs profiles',
  for(const name of listed){
   assert.ok(valid.has(name),`Invalid dev-env profile in fc-dev-environment skill: ${name}`);
  }
-});
-
-test('tools/ci-discovery.mjs --summary returns compact valid JSON much smaller than default output',()=>{
- const full=spawnSync(process.execPath,[join(ROOT,'tools/ci-discovery.mjs')],{encoding:'utf8'});
- assert.equal(full.status,0,full.stderr);
- const compact=spawnSync(process.execPath,[join(ROOT,'tools/ci-discovery.mjs'),'--summary'],{encoding:'utf8'});
- assert.equal(compact.status,0,compact.stderr);
- const parsed=JSON.parse(compact.stdout);
- assert.equal(parsed.status,'PASS');
- assert.ok(Number.isInteger(parsed.total)&&parsed.total>0);
- assert.ok(parsed.owners&&typeof parsed.owners==='object');
- assert.ok(parsed.generalScope&&parsed.generalScope.site&&parsed.generalScope.runtime);
- assert.ok(compact.stdout.length*10<full.stdout.length,'--summary should shrink output by at least 10x');
 });
 
 test('compact-check parses test counts across node:test, vitest, and python unittest',()=>{

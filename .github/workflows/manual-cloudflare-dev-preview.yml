@@ -43,10 +43,8 @@ jobs:
           function verifyExactHead(api, sha, repository, repositoryId, report = console.log) {
             // The sole active main-push gate; legacy evidence never substitutes for General.
             const workflows = ['ci-general.yml'];
-            const generalJobs = ['Detect changes', 'General source and site (1/4)', 'General source and site (2/4)',
-              'General source and site (3/4)', 'General source and site (4/4)',
-              'General backend contracts and migrations',
-              'General local Worker and data integrity', 'General match engine', 'General desktop browser', 'CI Result'];
+            const generalJobs = ['Detect changes', 'Site checks', 'Backend checks',
+              'Worker runtime', 'Match engine', 'Browser smoke', 'CI Result'];
             const positive = n => Number.isSafeInteger(n) && n > 0;
             const list = response => {
               if (!Array.isArray(response?.workflow_runs)) throw Error('Invalid workflow run listing');
