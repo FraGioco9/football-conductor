@@ -1010,9 +1010,9 @@ export function renderKit(photo, kit) {
   if (sponsor) {
     const v = -s.length * 0.56, crestBottom = Math.max(crest ? crestV + crestSize * crest.height / crest.width / 2 : -s.length, manufacturer ? crestV + manufacturerSize * manufacturer.height / manufacturer.width / 2 : -s.length);
     const height = Math.min(s.length * 0.18, Math.max(s.length * 0.04, 2 * (v - crestBottom - s.length * 0.02)));
-    const margin = kit.sponsorPatch ? s.length * 0.025 : 0;
-    const size = Math.min(s.half * 1.5, Math.max(s.unit, height - 2 * margin) * sponsor.width / sponsor.height);
+    const size = Math.min(s.half * 1.5, Math.max(s.unit, height) * sponsor.width / sponsor.height);
     if (kit.sponsorPatch) {
+      const margin = s.length * 0.025;
       const colour = parse(kit.sponsorPatch), tall = size * sponsor.height / sponsor.width;
       const u0 = -size / 2, v0 = v - tall / 2, level = upright(s, cloth, 0, u0, v0, size, tall);
       let left = sponsor.width, right = -1, top = sponsor.height, bottom = -1;

@@ -933,6 +933,32 @@ test('sponsor background has equal padding around off-centre artwork', () => {
   assert.ok(Math.abs(above - below) <= 2, `top ${above}, bottom ${below}`);
 });
 
+test('toggling sponsor background does not resize the sponsor artwork', () => {
+  const photo = segment(figure()), art = { width: 24, height: 14, data: new Uint8ClampedArray(24 * 14 * 4) };
+  for (let y = 1; y < 13; y++) for (let x = 2; x < 22; x++) {
+    const o = (y * 24 + x) * 4;
+    art.data[o] = 0; art.data[o + 1] = 0; art.data[o + 2] = 0; art.data[o + 3] = 255;
+  }
+  const base = { ...kit, pattern: 'solid', primary: '#ffffff', sponsor: art };
+  const bare = renderKit(photo, base), backed = renderKit(photo, { ...base, sponsorPatch: '#ffffff' });
+  const inkBox = img => {
+    let minX = w, maxX = -1, minY = h, maxY = -1;
+    for (let y = photo.surface.top; y < photo.surface.hemY; y++) {
+      for (let x = 0; x < w; x++) {
+        const o = (y * w + x) * 4;
+        if (img[o] < 60 && img[o + 1] < 60 && img[o + 2] < 60) {
+          minX = Math.min(minX, x); maxX = Math.max(maxX, x);
+          minY = Math.min(minY, y); maxY = Math.max(maxY, y);
+        }
+      }
+    }
+    return { minX, maxX, minY, maxY };
+  };
+  const a = inkBox(bare), b = inkBox(backed);
+  assert.ok(a.maxX > a.minX && a.maxY > a.minY, 'sponsor ink is rendered');
+  assert.deepEqual(b, a, 'sponsor ink keeps the exact same position and size with a background');
+});
+
 test('halftone circles reach the lower two thirds and never the upper third', () => {
   const s = { half: 100, length: 300, unit: 1 }, soft = d => Math.max(0, Math.min(1, d / 1.5 + 0.5));
   const stripes = 11, unit = s.half * 2.24 / stripes;
