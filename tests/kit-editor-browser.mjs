@@ -121,7 +121,7 @@ async function checkPages(browser,origin){
   assert.equal(await page.locator('[data-section="shirt"]>button').getAttribute('aria-expanded'),'false');
   assert.equal(await page.locator('[data-section="sponsors"]>button').getAttribute('aria-expanded'),'true');
   const grouped=page.locator('[data-section="sponsors"]');
-  assert.deepEqual(await grouped.locator('.kit-fields > .kit-field').evaluateAll(rows=>rows.map(row=>row.querySelector('select,[role="group"]')?.id)),['kit-field-manufacturer','kit-field-sponsor','kit-field-sponsorColor']);
+  assert.deepEqual(await grouped.locator('.kit-fields > .kit-field').evaluateAll(rows=>rows.map(row=>row.querySelector('select,[role="group"],input')?.id)),['kit-field-manufacturer','kit-field-sponsor','kit-field-sponsorColor','kit-field-sponsorPatch']);
   assert.equal(await grouped.locator('.kit-field-note').count(),0);
   const startingManufacturer=defaultManufacturer(clubs.find(c=>c.clubKey==='IT-1'));
   assert.equal(await grouped.locator('#kit-field-manufacturer').inputValue(),startingManufacturer);
@@ -353,8 +353,17 @@ async function checkPages(browser,origin){
  {
   const {context,page,api}=await open();await kitReady(page);
   const menu=page.locator('#kit-field-pattern + .admin-licenses-dropdown'),choose=(field,value)=>page.evaluate(([field,value])=>{const select=document.querySelector('#kit-field-'+field);select.value=value;select.dispatchEvent(new Event('change',{bubbles:true}));},[field,value]),choosePattern=value=>choose('pattern',value);
+  const ordered=await page.locator('#kit-field-pattern option').evaluateAll(options=>options.map(o=>({value:o.value,label:o.textContent})));
+  assert.deepEqual(ordered.slice(0,4).map(o=>o.value),['solid','vertical','split2','split3']);
+  assert.ok(!ordered.some(o=>o.value==='staggered'));
+  await choosePattern('halves');
+  assert.ok(await page.locator('#kit-field-sleevesStyle option[value="reversed"]').count());
+  await choose('sleevesStyle','reversed');
+  assert.equal(await page.locator('#kit-field-sleevesStyle').inputValue(),'reversed');
+  await choosePattern('vertical');
+  assert.equal(await page.locator('#kit-field-sleevesStyle option[value="reversed"]').count(),0);
   // The menu opens on the chosen option, wherever it is in the list.
-  for(const value of ['sides','waves','solid']){
+  for(const value of ['sides','split2','solid']){
    await choosePattern(value);await menu.locator('button').first().click();
    const seen=await menu.evaluate(root=>{const list=root.querySelector('.language-menu'),a=list.getBoundingClientRect(),b=root.querySelector('[role="option"][aria-selected="true"]').getBoundingClientRect();return {hidden:list.hidden,inside:b.top>=a.top-1&&b.bottom<=a.bottom+1,scrolls:list.scrollHeight>list.clientHeight}});
    assert.deepEqual(seen,{hidden:false,inside:true,scrolls:true},'Menu opens on '+value);
@@ -396,7 +405,7 @@ async function checkPages(browser,origin){
   assert.ok(Math.max(...folds.seen)<=Math.max(folds.from,folds.to)+1,'Two sections are never fully open together');
   assert.ok(folds.seen.some(n=>Math.abs(n-folds.from)>1&&Math.abs(n-folds.to)>1),'The change is animated');
   // The shorts have their own pattern; choosing it keeps the section open and its menu fully reachable.
-  await choose('shortsPattern','checks');assert.equal(await page.locator('#kit-field-shortsStripes').isVisible(),true);assert.equal(await page.locator('#kit-field-pattern').inputValue()==='checks',false);
+  await choose('shortsPattern','vertical');assert.equal(await page.locator('#kit-field-shortsStripes').isVisible(),true);assert.equal(await page.locator('#kit-field-pattern').inputValue()==='vertical',false);
   assert.equal(await page.locator('[data-section="shorts"]>button').getAttribute('aria-expanded'),'true');
   await undo.click();assert.equal(await page.locator('#kit-field-shortsStripes').count(),0);
   // The side stripes and shorts hem have controls independent from the shirt.
@@ -432,7 +441,7 @@ async function checkPages(browser,origin){
   await page.locator('[data-slot="home"]').click();
   // Fabric colours have opacity, while edges and sponsor artwork stay opaque.
   assert.equal(await page.locator('.kit-opacity').count(),await page.locator('.kit-palette-field').count()-3);assert.equal(await page.locator('#kit-field-edgesOpacity').count(),0);assert.equal(await page.locator('#kit-field-sponsorColorOpacity').count(),0);
-  await page.evaluate(()=>{const select=document.querySelector('#kit-field-sleevesStyle');select.value='solid';select.dispatchEvent(new Event('change',{bubbles:true}));});
+  assert.equal(await page.locator('#kit-field-sleevesStyle').count(),0,'Horizontal stripes have solid sleeves without a style selector');
   await page.locator('#kit-field-primaryOpacity-value').fill('60');await page.locator('#kit-field-primaryOpacity-value').press('Enter');
   assert.equal(await page.locator('#kit-field-sleevesOpacity').inputValue(),'60');
   await kitReady(page);await page.locator('[data-kit="save"]').click();await page.waitForFunction(()=>document.querySelector('[data-kit="status"]').textContent==='Kits saved.');

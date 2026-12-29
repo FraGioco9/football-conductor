@@ -159,9 +159,10 @@ it('opens goalkeepers stored in club colours as plain shirts in goalkeeper colou
 it('stores a shirt sponsor as a new version while retaining previous kits',async()=>{
  const {kits}=(await call('GET','?club=IT-5')).data;
  expect((await call('POST','',{clubKey:'IT-5',expectedVersion:0,kits})).status).toBe(200);
- const sponsored={...kits,home:{...kits.home,sponsor:'traveno',sponsorColor:kits.home.sponsorColor === '#FFFFFF' ? '#333333' : '#FFFFFF'}};
+ const sponsored={...kits,home:{...kits.home,sponsor:'traveno',sponsorColor:kits.home.sponsorColor === '#FFFFFF' ? '#333333' : '#FFFFFF',sponsorPatch:true,sponsorPatchColor:kits.home.primary}};
  expect((await call('POST','',{clubKey:'IT-5',expectedVersion:1,kits:sponsored})).status).toBe(200);
- expect((await call('GET','?club=IT-5')).data.kits.home).toMatchObject({sponsor:'traveno',sponsorColor:sponsored.home.sponsorColor});
+ expect((await call('GET','?club=IT-5')).data.kits.home).toMatchObject({sponsor:'traveno',sponsorColor:sponsored.home.sponsorColor,sponsorPatch:true,sponsorPatchColor:sponsored.home.sponsorPatchColor});
+ expect((await visit('IT-5')).data.kits.home.sponsorPatch).toBe(sponsored.home.sponsorPatchColor);
  const versions=await db.prepare("SELECT kits_json FROM club_kit_versions WHERE club_key='IT-5' ORDER BY version").all();
  expect(versions.results).toHaveLength(2);
  expect(JSON.parse((versions.results[0] as any).kits_json).home.sponsorColor).toBe(kits.home.sponsorColor);
@@ -173,13 +174,18 @@ it('stores a manufacturer, shared sponsor ink and independent shorts hem without
  const {kits}=(await call('GET','?club=IT-6')).data;
  expect((await call('POST','',{clubKey:'IT-6',expectedVersion:0,kits})).status).toBe(200);
  const changed=Object.fromEntries(Object.entries(kits).map(([slot,kit]:[string,any])=>[slot,kit&&{...kit,manufacturer:'veltra'}]));
- changed.home={...changed.home,sponsor:'football-conductor',sponsorColor:'#000000',edges:'#000000',shortsEdge:true,shortsEdgeColor:'#FFFFFF'};
+ changed.home={...changed.home,sponsor:'football-conductor',sponsorColor:'#000000',edges:'#000000',shortsEdge:true,shortsEdgeColor:'#FFFFFF',pattern:'doubleBand',tertiary:'#000000',tertiaryOpacity:45};
  expect((await call('POST','',{clubKey:'IT-6',expectedVersion:1,kits:changed})).status).toBe(200);
- expect((await call('GET','?club=IT-6')).data.kits.home).toMatchObject({manufacturer:'veltra',sponsorColor:'#000000',edges:'#000000',shortsEdgeColor:'#FFFFFF'});
- expect((await visit('IT-6')).data.kits.home).toMatchObject({manufacturer:'veltra',sponsorColor:'#000000',hem:'#000000',shortsHem:'#FFFFFF'});
+ expect((await call('GET','?club=IT-6')).data.kits.home).toMatchObject({manufacturer:'veltra',sponsorColor:'#000000',edges:'#000000',shortsEdgeColor:'#FFFFFF',pattern:'doubleBand',tertiary:'#000000',tertiaryOpacity:45});
+ expect((await visit('IT-6')).data.kits.home).toMatchObject({manufacturer:'veltra',sponsorColor:'#000000',hem:'#000000',shortsHem:'#FFFFFF',pattern:'doubleBand',tertiary:'#000000',opacity:{tertiary:45}});
  const versions=await db.prepare("SELECT kits_json FROM club_kit_versions WHERE club_key='IT-6' ORDER BY version").all();
  expect(JSON.parse((versions.results[0] as any).kits_json).home.manufacturer).toBe(kits.home.manufacturer);
  expect(JSON.parse((versions.results[1] as any).kits_json).home.manufacturer).toBe('veltra');
+ const multicolour={...changed,home:{...changed.home,pattern:'split3',width:75,quaternary:'#808080',quaternaryOpacity:35,shortsPattern:'hive',shortsStripes:7}};
+ expect((await call('POST','',{clubKey:'IT-6',expectedVersion:2,kits:multicolour})).status).toBe(200);
+ expect((await call('GET','?club=IT-6')).data.kits.home).toMatchObject({pattern:'split3',quaternary:'#808080',quaternaryOpacity:35,shortsPattern:'hive',shortsStripes:7});
+ expect((await visit('IT-6')).data.kits.home).toMatchObject({pattern:'split3',quaternary:'#808080',shortsPattern:'hive',shortsStripes:7,opacity:{quaternary:35}});
+ expect((await call('POST','',{clubKey:'IT-6',expectedVersion:3,kits:{...multicolour,home:{...multicolour.home,shortsPattern:'halftone'}}})).status).toBe(422);
 });
 
 
