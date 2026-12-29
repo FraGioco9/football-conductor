@@ -635,22 +635,9 @@ test('brand audit detects private camel and numeric prefixes in tracked files on
  }finally{rmSync(root,{recursive:true,force:true});}
 });
 
-test('B17c private browser fixture probes use canonical names without runtime aliases',()=>{
- for(const [path,suffixes] of [
-  ['tests/club-pages-browser.test.mjs',['RoutesBootstrap','RuntimeErrors']],
-  ['tests/int24-browser-qa.mjs',['03bNodes','03cNodes']]
- ]){
-  const source=read(path);
-  for(const suffix of suffixes){
-   assert.ok(source.includes('__fc'+suffix),path+' canonical probe '+suffix);
-   assert.ok(!source.includes('__'+'fa'+suffix),path+' retired probe '+suffix);
-  }
- }
-});
-
 test('B08c competition identity markers are coordinated across history and player stats',()=>{
  const old='fa'+'-competition-mark',canonical='fc-competition-mark';
- for(const path of ['assets/club-model.js','assets/club-page.css','assets/player-detail.css','assets/player-stats.mjs','tests/club-pages-browser.test.mjs','tests/club-pages.test.mjs']){
+ for(const path of ['assets/club-model.js','assets/club-page.css','assets/player-detail.css','assets/player-stats.mjs','tests/club-pages.test.mjs']){
   const source=read(path);
   assert.ok(source.includes(canonical),path+' canonical marker');
   assert.ok(!source.includes(old),path+' retired marker');

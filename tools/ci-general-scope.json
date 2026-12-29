@@ -1,7 +1,0 @@
-{
-  "version": 1,
-  "site": [],
-  "runtime": [
-    "backend/tests/lineup-season56-e2e-runtime.test.ts"
-  ]
-}

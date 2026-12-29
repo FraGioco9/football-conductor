@@ -1,3 +1,0 @@
-# Historical workflow source fixtures
-
-These five .txt files are byte-for-byte copies of the retired workflow sources at main `cbac36fc67bda28c3e86459f154be2d47cd8a27f`. They are intentionally outside `.github/workflows` and are not executable GitHub Actions workflows. Retained for historical receipt, selector, and shell-command compatibility tests only; they do not prove current coverage. Active topology, exhaustive coverage and release safety are tested against `ci-general.yml`, `ci-periodic-full.yml`, and the actual Preview workflow. No automatic legacy trigger or required context is restored.
