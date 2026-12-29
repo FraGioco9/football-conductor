@@ -42,6 +42,8 @@ A preview expires, and stops being valid if the options or the world change. Eac
 Attributes grow through experience: natural development, training, and sporting XP from matches.
 
 - There are 23 training programs in fixed and custom groups; each player has one group and one individual target.
+- **XP sources:** each season's personal budget is split into natural development (40%), training (30%), and matches (30%). Natural development spreads equally over the outfield attributes (goalkeepers: the attributes of their role).
+- **XP weights by role group:** training and matches weigh each essential attribute `150`, support `100`, additional and other `40`. Attributes never decline.
 - Training is private to the people allowed to manage that club; the public page shows only published progress.
 - **XP age multipliers (4 sets):** each player has a private **growth-slowdown age** in `26–29`, drawn on a bell distribution (`26`: 20%, `27`: 30%, `28`: 30%, `29`: 20%), assigned once when the player is created. Before that age, all sets share the same youth curve; from the player's slowdown age onward, XP multipliers decay steeply over 6 seasons (reaching `0` at age `32`–`35` depending on the set).
 - Implementation lives in `backend/src/domain/progression/`; numerical economic coordination remains in [#1068](https://github.com/FraGioco9/football-conductor/issues/1068).

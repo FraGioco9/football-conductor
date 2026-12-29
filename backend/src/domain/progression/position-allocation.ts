@@ -17,7 +17,7 @@ export function validateProgressionAttributes(attributes:Attributes){
  check(Object.keys(attributes).length===PROGRESSION_ATTRIBUTES.length&&PROGRESSION_ATTRIBUTES.every(a=>own(attributes,a)&&safe(attributes[a],1,99)),'invalid canonical progression attributes');
 }
 function validateWeights(w:PositionWeights){
- check([w.essential,w.support,w.additional,w.other,w.outfieldKeeper].every(n=>safe(n,1,1_000_000))&&w.essential>w.support&&w.support>w.additional&&w.additional>w.other&&w.other>w.outfieldKeeper,'invalid positional weight hierarchy');
+ check([w.essential,w.support,w.additional,w.other,w.outfieldKeeper].every(n=>safe(n,1,1_000_000))&&w.essential>w.support&&w.support>w.additional&&w.additional>=w.other&&w.other>w.outfieldKeeper,'invalid positional weight hierarchy');
 }
 export function createNaturalAllocationRules(weights:PositionWeights,secondaryShareBps:readonly number[]):NaturalAllocationRules{
  validateWeights(weights);

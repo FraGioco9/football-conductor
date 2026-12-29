@@ -26,6 +26,7 @@ description: Work on footballer identity, names, nationalities, birthplaces, phy
    - Initial generated sporting attributes are capped at `1–95`; career progression and aptitude remain `1–99`.
    - Attributes are drawn at 16 around the primary level by role group (`ATTRIBUTE_GROUP_RULES`: essential `+3`, support `−3`, additional and other `−18`); all of them rise with the level. Outfield weights are `65/25/10`, goalkeepers `70/30`.
    - `LINKED_ATTRIBUTES` keeps speed–agility, tackling–marking and passing–vision partly linked; secondary positions lift the attributes they need while the level stays on the primary role.
+   - Training and match XP weigh each attribute by role group (`PROGRESSION_ROLE_WEIGHTS`: essential `150`, support `100`, additional and other `40`).
    - XP age multipliers use 4 sets driven by a private per-player growth-slowdown age (`26–29`, bell weights `20/30/30/20%`, 6-year decay).
    - Youth Academy seasonal supply follows `E3-A` (5 candidates per active club per season, 5 distinct primary roles; 0 for the 64 inactive clubs).
    - Never expose private fields (development aptitude, generation seed, retirement age, growth-slowdown age) in public projections.

@@ -9,7 +9,7 @@ export const THRESHOLD_VARIATION_BPS=3000;
 // Owner-approved compensation for narrower Natural support. Applied to all
 // three nominal XP sources once, according to the primary natural role.
 export const PROGRESSION_BUDGET_FACTORS=Object.freeze({outfield:.94,goalkeeper:.90});
-export const PROGRESSION_ROLE_WEIGHTS=Object.freeze({essential:150,support:100,additional:65,other:30,outfieldKeeper:3});
+export const PROGRESSION_ROLE_WEIGHTS=Object.freeze({essential:150,support:100,additional:40,other:40,outfieldKeeper:3});
 export const PROGRESSION_SECONDARY_SHARE_BPS=Object.freeze([0,1500,2500,3200,3600,3800]);
 const suitabilityKnots=[1,25,45,55,65,75,85] as const;
 const aptitudeKnots=[1,25,47,75,99] as const;

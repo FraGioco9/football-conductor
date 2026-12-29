@@ -118,12 +118,12 @@
     },
     {
       "path": "backend/src/domain/progression/numerical-rules.ts",
-      "gitObject": "a9a10772576da3dfc1e990f411e9b1971c771bd4",
+      "gitObject": "9c1b3a4e6952782ecba779c5e2f8ccadbf3ecb82",
       "type": "blob"
     },
     {
       "path": "backend/src/domain/progression/position-allocation.ts",
-      "gitObject": "74548c45a5322d724e60f19b8ecd8c82e73daab8",
+      "gitObject": "912909d433e4760d153c45359f05479eca85c8ae",
       "type": "blob"
     },
     {

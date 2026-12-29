@@ -12,7 +12,7 @@ import {isTrainingDay,prepareJointDailyDevelopment} from '../src/domain/progress
 const attrs=(n=60)=>Object.fromEntries(PROGRESSION_ATTRIBUTES.map(a=>[a,n]));
 const rosterPlayer=(id:number,role='ST',episode='entry-'+id):TrainingRosterPlayer=>({playerId:id,affiliationEpisode:episode,primaryPosition:role,secondaryPositions:role==='ST'?['RW']:[],attributes:attrs()});
 const roster=[rosterPlayer(1,'GK'),rosterPlayer(2,'CB'),rosterPlayer(3,'CM'),rosterPlayer(4)];
-const allocation=createNaturalAllocationRules({essential:150,support:100,additional:65,other:30,outfieldKeeper:3},[0,1500,2500,3200,3600,3800]);
+const allocation=createNaturalAllocationRules({essential:150,support:100,additional:40,other:40,outfieldKeeper:3},[0,1500,2500,3200,3600,3800]);
 const n=createNaturalNumericalRules({version:'isolated-natural',mode:'isolated-test-only',baseDailyUnits:100000,allocation,aptitudeScale:40,youthDecay:.025,collapseRate:.55});
 const t={version:'isolated-training',mode:'isolated-test-only' as const,baseDailyUnits:100001};
 const boundary={generation:'00000000-0000-4000-8000-000000000001',season:1,day:8};
