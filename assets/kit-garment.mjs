@@ -668,8 +668,12 @@ export const patterns = Object.freeze({
     const bottom = -(hem ? s.hemBand ?? 0 : 0), height = Math.max(s.unit, bottom - top), count = Math.max(3, Math.round(height / unit)), tall = height / count;
     const level = v => (v - bottom) / tall + 0.5;
     const cuffs = [-1, 1].map(part => lastBand(level(row.cuff(part)), 0.5, tall, sliver(s, tall)));
-    return (u, v, part) => {
-      const a = part ? unit * 0.9 : unit, p = clamp(alternate(u / a + 1, 0.5) * a / edge, -0.5, 0.5), q = clamp(alternate(part ? Math.min(level(row(v, part)), cuffs[part < 0 ? 0 : 1]) : clamp(level(v), 0.5 - count + 1e-6, 0.5 - 1e-6), 0.5) * tall / edge, -0.5, 0.5);
+    // Continue the torso's columns over each seam rather than restarting them on the arms.
+    const arm = s.sleeves.length ? [0, 1].map(side => beyond(s, side, u => u, Infinity)) : [];
+    return (u, v, part, i) => {
+      const column = part ? arm[part < 0 ? 0 : 1](i % s.w, Math.floor(i / s.w)) : u;
+      const p = clamp(alternate(column / unit + 1, 0.5) * unit / edge, -0.5, 0.5);
+      const q = clamp(alternate(part ? Math.min(level(row(v, part)), cuffs[part < 0 ? 0 : 1]) : clamp(level(v), 0.5 - count + 1e-6, 0.5 - 1e-6), 0.5) * tall / edge, -0.5, 0.5);
       return 0.5 - 2 * p * q;
     };
   },

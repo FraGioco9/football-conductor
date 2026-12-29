@@ -839,3 +839,19 @@ test('halftone circles reach the lower two thirds and never the upper third', ()
   assert.ok(dots(0, nearTop, 0) > 0.5, 'circles extend above the halfway point');
   for (const v of [-201, -230, -299]) for (const u of [-15, 0, 15]) assert.equal(dots(u, v, 0), 0);
 });
+
+test('checkered columns and rows continue across both shoulder seams', () => {
+  const photo = segment(figure()), s = photo.surface, soft = d => Math.max(0, Math.min(1, d / (1.5 * s.unit) + 0.5));
+  for (const stripes of [3, 5, 7, 11, 21]) {
+    const draw = patterns.checks(s, { stripes }, soft), compared = [0, 0], same = [0, 0];
+    for (let y = s.top + 32; y < s.pit - 10; y++) for (const side of [0, 1]) {
+      const x = Math.round(s.seam[side](y)), dir = side === 0 ? 1 : -1;
+      const inside = y * w + x + dir, outside = y * w + x - dir;
+      if (photo.shirt[inside] < 0.99 || photo.shirt[outside] < 0.99 || s.part[inside] || !s.part[outside]) continue;
+      const a = draw(s.U[inside], s.V[inside], 0, inside), b = draw(s.U[outside], s.V[outside], s.part[outside], outside);
+      if (Math.abs(a - 0.5) < 0.2 || Math.abs(b - 0.5) < 0.2) continue;
+      compared[side]++; if ((a > 0.5) === (b > 0.5)) same[side]++;
+    }
+    for (const side of [0, 1]) assert.ok(compared[side] > 25 && same[side] / compared[side] > 0.75, `${stripes} columns, side ${side}: ${same[side]}/${compared[side]}`);
+  }
+});

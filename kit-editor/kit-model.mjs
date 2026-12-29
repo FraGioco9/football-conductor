@@ -120,7 +120,7 @@ const RULES = Object.freeze({
   cross: { width: 35, share: 0.8 }, yoke: { width: 50, sleeves: 'follow', share: 0.46, arms: 1 }, sides: { width: 50, share: 0.21 }
 });
 export const PATTERNS = Object.freeze(['solid', 'vertical', 'split2', 'split3', 'outlined', 'horizontal', 'halves', 'central', 'crestBand', 'crestChecks', 'band', 'doubleBand', 'sash', 'sash2', 'sashLines', 'quarters', 'checks', 'chevron', 'chestChevron', 'cross', 'cross2', 'yoke', 'sides', 'twin', 'diagonal', 'graded', 'stepped', 'gradient', 'halftone', 'hive', 'diamonds', 'fanSash', 'etched']);
-export const SHORTS_PATTERNS = Object.freeze(['solid', 'vertical', 'halves', 'gradient', 'stepped', 'halftone', 'hive']);
+export const SHORTS_PATTERNS = Object.freeze(['solid', 'vertical', 'halves', 'gradient', 'stepped', 'hive']);
 // The stripes down the sides of the shorts, each with the width it starts from.
 const SIDE_WIDTHS = Object.freeze({ single: 25, double: 35, triple: 35, wedge: 60 });
 export const SIDE_STYLES = Object.freeze(Object.keys(SIDE_WIDTHS));

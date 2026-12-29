@@ -307,7 +307,7 @@ test('each canonical club gets a stable manufacturer without overwriting saved c
 });
 
 test('only approved patterns are accepted', () => {
-  assert.deepEqual(SHORTS_PATTERNS, ['solid', 'vertical', 'halves', 'gradient', 'stepped', 'halftone', 'hive']);
+  assert.deepEqual(SHORTS_PATTERNS, ['solid', 'vertical', 'halves', 'gradient', 'stepped', 'hive']);
   assert.deepEqual(PATTERNS.slice(0, 4), ['solid', 'vertical', 'split2', 'split3']);
   assert.ok(!PATTERNS.includes('staggered'));
   assert.ok(!PATTERNS.includes('triangles'));
@@ -319,6 +319,8 @@ test('only approved patterns are accepted', () => {
   }
   for (const name of ['diamonds', 'diagonal', 'twin', 'gradient', 'outlined']) assert.ok(PATTERNS.includes(name));
   const kits = defaultKits(club); kits.home.shortsPattern = 'checks';
+  assert.equal(validateKits(club, kits), null); assert.equal(storedKits(club, kits), null);
+  kits.home.shortsPattern = 'halftone';
   assert.equal(validateKits(club, kits), null); assert.equal(storedKits(club, kits), null);
 });
 
@@ -403,12 +405,12 @@ test('sash defaults and opaque sponsor background are saved independently', () =
   assert.equal(validateKits(club, invalid), null);
 });
 
-test('fan sash has no sleeve style choice and all four shorts patterns can be saved', async () => {
+test('fan sash has no sleeve style choice and the new shorts patterns can be saved', async () => {
   const { hasSleevesChoice } = await import('../kit-editor/kit-model.mjs'), state = createState(club);
   assert.equal(hasSleevesChoice('fanSash'), false);
   state.change('home', 'pattern', 'fanSash');
   assert.equal(toRender(state.kit('home')).sleeves, state.kit('home').sleeves);
-  for (const pattern of ['gradient', 'hive', 'stepped', 'halftone']) {
+  for (const pattern of ['gradient', 'hive', 'stepped']) {
     state.change('home', 'shortsPattern', pattern);
     assert.ok(validateKits(club, state.kits()), pattern);
     assert.equal(storedKits(club, state.kits()).home.shortsPattern, pattern);
