@@ -2418,7 +2418,8 @@ export function createPlayerMovement(options={},sessionBinding=undefined,evidenc
    if(planned&&modernBehavior&&isRestingGroundBall(ball,realBallVelocity)&&
       !hasRoomBesideBall(planned.cycle?.target??planned.target,ball)){delete openCarryMotion[p.id];delete opposedCarryMotion[p.id];}
    if(formationShape)for(const motions of [openCarryMotion,opposedCarryMotion])
-    if(motions[p.id])motions[p.id]=keepUpWithCarriedBall(motions[p.id],{player:p,ball,velocity:realBallVelocity});
+    if(motions[p.id])motions[p.id]=keepUpWithCarriedBall(motions[p.id],{player:p,ball,velocity:realBallVelocity,
+     tick,previousCycle,witnessTick:collectiveControl?.playerId===p.id?collectiveControl.sourceTick:null});
   };
   if(sprintPursuitRunner&&!collectiveApproaches&&!modernBehavior){
    // Same proposal as an unopposed collective carrier. Explicit research

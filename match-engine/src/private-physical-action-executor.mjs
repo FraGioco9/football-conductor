@@ -237,13 +237,23 @@ export function nativeExplicitCarryDirectionAllowed({choice,contact,ballPosition
 // Preserve original research imports; one generic restriction owner.
 export {createNativeActionRestriction,evaluateNativeActionRestriction} from './native-fundamental-mask.mjs';
 // Other options a player in a full match considers on one contact.
-const PASS_SECOND_LOOKS=4;
+const PASS_SECOND_LOOKS=8;
 const OWN_SHOE_CLEARANCE_M=.01;
 // The lower leg and torso the ball really meets, and how soon it matters.
 const PASS_BODY_SPHERES=Object.freeze([Object.freeze({centreZM:.43,radiusM:.28}),Object.freeze({centreZM:.8,radiusM:.51})]);
 const PASS_BODY_TICKS=6,PASS_BODY_NEAR_M=2;
 // Longest time between two touches that still belong to one spell on the ball.
 const BALL_SPELL_GAP_TICKS=270;
+// It is still the same spell for this long when nobody else has touched it.
+const BALL_SPELL_ALONE_TICKS=600;
+// After this long on the ball he no longer cushions it as if it were new.
+const LOOSE_TOUCH_FRESH_TICKS=60;
+// True while the ball still belongs to the spell of the one who touched it last.
+export function ballSpellContinues(spells,id,tick){
+ const spell=spells?.[id];if(!spell)return false;
+ const gap=tick-spell.lastTick,alone=!Object.entries(spells).some(([other,item])=>other!==id&&item.lastTick>spell.lastTick);
+ return gap<=(alone?BALL_SPELL_ALONE_TICKS:BALL_SPELL_GAP_TICKS);
+}
 export function createPrivatePhysicalActionExecutor({
  ballBody,shoeBridge,ballRadiusM,allowPhysicalCarry=false,
  activePlayerIds=null,
@@ -501,7 +511,7 @@ export function createPrivatePhysicalActionExecutor({
   // does not give him his time back; losing it for long enough does.
   if(modernBehavior&&activePlayerIds?.length===22&&contact.started.length===1){
    const actorId=contact.started[0],spell=ballSpells?.[actorId];
-   const sinceTick=spell&&nextTick-spell.lastTick<=BALL_SPELL_GAP_TICKS?spell.sinceTick:nextTick;
+   const sinceTick=ballSpellContinues(ballSpells,actorId,nextTick)?spell.sinceTick:nextTick;
    ballSpells={...ballSpells,[actorId]:{sinceTick,lastTick:nextTick}};
    input.ballHeldTicks=nextTick-sinceTick;
   }
@@ -562,7 +572,8 @@ export function createPrivatePhysicalActionExecutor({
   // physical gate below still judges the final choice.
   if(modernBehavior&&activePlayerIds?.length===22&&originalChoice?.action==='pass'){
    const shoe=contact.nativePairedFeet?.[originalChoice.playerId]?.exclusiveFootPosition,ball=ballBody.translation();
-   const unplayable={lofted:false,recipientIds:[],away:shoe?{x:ball.x-shoe.x,y:ball.y-shoe.y}:null};
+   const unplayable={lofted:false,recipientIds:[],away:shoe?{x:ball.x-shoe.x,y:ball.y-shoe.y}:null,
+    toward:{x:originalChoice.impulseNs.x,y:originalChoice.impulseNs.y}};
    for(let look=0;look<PASS_SECOND_LOOKS&&originalChoice?.action==='pass'&&!passLeavesShoe(originalChoice,contact,playerFrame.players);look++){
     if(originalChoice.passTarget?.deliveryProfile==='lofted')unplayable.lofted=true;
     else unplayable.recipientIds.push(originalChoice.recipientId);
@@ -620,7 +631,7 @@ export function createPrivatePhysicalActionExecutor({
      contact.started.length===1&&contact.active.length===1&&contact.started[0]===contact.active[0]&&selectedChoice?.action!=='shot'){
    const p=playerFrame.players.find(x=>x.id===contact.started[0]),held=canonicalControl??collectiveControl,pos=ballBody.translation();
    const opponents=playerFrame.players.filter(x=>x.team!==p?.team&&activePlayerIds.includes(x.id));
-   if(p&&p.role!=='goalkeeper'&&activePlayerIds.includes(p.id)&&!(held?.kind==='controlled'&&held.playerId===p.id)&&!held?.keeperHold&&
+   if(p&&p.role!=='goalkeeper'&&activePlayerIds.includes(p.id)&&!(held?.kind==='controlled'&&held.playerId===p.id)&&!held?.keeperHold&&!(input.ballHeldTicks>LOOSE_TOUCH_FRESH_TICKS)&&
       opponents.every(q=>Math.hypot(q.x-pos.x,q.y-pos.y)>LOOSE_TOUCH_ROOM_M)&&inspectGroundReceivingOrientation(p,pos)?.allowed===true){
     orientedCandidate=calculateNativeDeliveryFirstTouch({ballVelocity:ballBody.linvel(),playerVelocity:{x:p.vx,y:p.vy},ballCentreZ:pos.z,
      ballRadiusM,ballMassKg:ballBody.mass(),realBallPlayerGapM:Math.hypot(pos.x-p.x,pos.y-p.y),ballPosition:pos,receiverPosition:p,

@@ -2,10 +2,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {nativeGoalSideBallTarget,nativeBallRollsHomeward,nativeMeetBallTarget,nativeCheckStrideTarget,nativeKeeperCarryTarget,
  nativeBallMeeting,nativeDroppingBallAtGoal,nativeKeeperFetchTarget,resolveNativeCollectiveKeeperIntent} from '../src/native-team-movement.mjs';
-import {FULL_FIELD_PASS_RACE,FULL_FIELD_PLAY,fullFieldPassMargin,chooseFullFieldCloseShot,chooseFullFieldSupportPass,chooseLiveCrossRecipient,chooseNativeHeaderIntent,fullFieldHolderIsHurried,planObjectiveClearance} from '../src/player-ball-uniform-autonomous-action.mjs';
+import {FULL_FIELD_PASS_RACE,FULL_FIELD_PLAY,fullFieldPassMargin,chooseFullFieldCloseShot,chooseFullFieldSupportPass,chooseLiveCrossRecipient,chooseNativeHeaderIntent,fullFieldHolderIsHurried,planFullFieldEscape,planObjectiveClearance} from '../src/player-ball-uniform-autonomous-action.mjs';
 import {FULL_FIELD_KEEPER_PLAY,planFullFieldKeeperDistribution,planKeeperReachForDroppingBall,planNativeKeeperChallenge} from '../src/small-sided-native-body-guard.mjs';
 import {keepUpWithCarriedBall} from '../src/solo-carry-phases.mjs';
-import {groundPassClearsShoes,passClearsBodies} from '../src/private-physical-action-executor.mjs';
+import {ballSpellContinues,groundPassClearsShoes,passClearsBodies} from '../src/private-physical-action-executor.mjs';
 import {GROUND_PASS_PACE} from '../src/native-ground-lead-pass.mjs';
 import {chooseRestartDelivery} from '../src/restart-positions.mjs';
 import {FORMATION_LAYOUTS,planBlock} from '../src/team-shape.mjs';
@@ -130,7 +130,51 @@ test('a support pass finds a free team-mate and never crosses his own goal mouth
 test('a holder is hurried by time and pressure together',()=>{
  const {patienceTicks:p,maximumHoldTicks:m}=FULL_FIELD_PLAY;
  assert.equal(fullFieldHolderIsHurried(p-1,1),false);assert.equal(fullFieldHolderIsHurried(p,1),true);
- assert.equal(fullFieldHolderIsHurried(p,6),false);assert.equal(fullFieldHolderIsHurried(m,6),true);assert.equal(fullFieldHolderIsHurried(m,20),false);
+ assert.equal(fullFieldHolderIsHurried(p,6),false);assert.equal(fullFieldHolderIsHurried(m,6),true);
+ // Nobody keeps the ball for ever: the longest hold ends even with no opponent near.
+ assert.equal(fullFieldHolderIsHurried(m,20),true);assert.equal(fullFieldHolderIsHurried(m-1,20),false);
+});
+
+test('when nothing else is left a narrow pass is tried, but never through an opponent',()=>{
+ for(const {team,other,dir} of sides){
+  const actor=man(team+'-6',0,0),free=man(team+'-8',dir*10,0),pass=(opponent,last)=>chooseFullFieldSupportPass(actor,ground(0,0),[actor,free,opponent],1,true,last)?.player.id??null;
+  const beside=man(other+'-6',dir*5,.6),between=man(other+'-6',dir*5,.1);
+  assert.equal(pass(beside,false),null);assert.equal(pass(beside,true),free.id);
+  assert.equal(pass(between,true),null,'the line is closed');
+ }
+});
+
+test('a touch that prepares a pass turns towards the team-mate he wants to find',()=>{
+ for(const {team,other,dir} of sides){
+  const player=man(team+'-6',0,0),players=[player,man(other+'-6',dir*8,8)];
+  assert.ok(planFullFieldEscape(player,ground(0,0),players,dir).dx*dir>0,'forward by default');
+  const back=planFullFieldEscape(player,ground(0,0),players,dir,null,{x:-dir*3,y:0});
+  assert.ok(back.dx*dir<0,'round to the free man behind him');
+ }
+});
+
+test('time on the ball goes on until somebody else has it or it is really gone',()=>{
+ const spell={sinceTick:0,lastTick:100};
+ assert.equal(ballSpellContinues(null,'home-6',100),false);assert.equal(ballSpellContinues({},'home-6',100),false);
+ assert.equal(ballSpellContinues({'home-6':spell},'home-6',600),true,'nobody else touched it');
+ assert.equal(ballSpellContinues({'home-6':spell},'home-6',701),false);
+ const shared={'home-6':spell,'away-6':{sinceTick:150,lastTick:150}};
+ assert.equal(ballSpellContinues(shared,'home-6',370),true,'a brush by an opponent is not enough');
+ assert.equal(ballSpellContinues(shared,'home-6',371),false);
+});
+
+test('a carrier goes to touch a rolling ball again, and lets it get ahead when he is level with it',()=>{
+ for(const {team,dir} of sides){
+  const player=man(team+'-9',0,0,{vx:dir*2.5}),configuration={maxSpeedMps:3,accelerationMps2:2.5,brakingMps2:3.5},velocity={x:dir*2.5,y:0};
+  const motion=Object.freeze({phase:'control',target:{x:dir*.9,y:0},configuration,cycle:{stage:'strike'}});
+  const at=(gap,tick)=>keepUpWithCarriedBall(motion,{player,ball:ground(dir*gap,0),velocity,tick,witnessTick:100,previousCycle:{phase:'control',stage:'strike',witnessTick:100}});
+  assert.equal(at(.5,110).configuration.maxSpeedMps,3,'right after a touch he keeps his pace');
+  const again=at(.5,140);
+  assert.ok(again.configuration.maxSpeedMps>3&&again.target.x*dir>.5,'then he quickens to reach it');
+  const level=at(.2,170);
+  assert.ok(level.target.x*dir<at(.2,140).target.x*dir,'level with it for a while, he eases off');
+  assert.ok(level.target.x*dir>0,'still going the same way');
+ }
 });
 
 test('crosses reach the goal line and marked team-mates only in the full match',()=>{

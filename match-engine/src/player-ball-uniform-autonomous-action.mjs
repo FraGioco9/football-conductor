@@ -437,7 +437,8 @@ const STILL_TO_BEAT_M=8;
 export const FULL_FIELD_PLAY=Object.freeze({closeShotM:18,closeShotClearanceM:0.55,minimumAngle:0.4,shotMps:23,shotRise:0.12,
  clearanceBeyondOwnGoalM:32,clearancePressureM:3,supportMinM:4,supportMaxM:28,supportLaneM:1.2,supportGapM:2.2,
  supportBaseMps:6.5,supportPerMetre:0.3,supportMaximumMps:14,ownGoalMouthM:14,escapeM:6,
- escapeMps:3.8,patienceTicks:90,patiencePressureM:4,maximumHoldTicks:210,hurriedMinM:3,hurriedLaneM:0.8,hurriedGapM:1.5,hurriedShotM:25,hurriedEscapeMps:5});
+ escapeMps:3.8,patienceTicks:200,patiencePressureM:4,maximumHoldTicks:220,hurriedMinM:3,hurriedLaneM:0.8,hurriedGapM:1.5,hurriedShotM:25,hurriedEscapeMps:5,
+ lastResortLaneM:0.45,lastResortGapM:0.9,lastResortMarginS:-1.2,turnWeight:4});
 export function chooseFullFieldCloseShot(ball,team,players,attackPolarity=1){
  const goalX=attackDirection(team,attackPolarity)*PLAYER_PITCH.lengthM/2,depth=Math.abs(goalX-ball.x),distance=Math.hypot(depth,ball.y);
  if(distance>FULL_FIELD_PLAY.closeShotM||depth<FULL_FIELD_PLAY.minimumAngle*Math.abs(ball.y))return null;
@@ -448,8 +449,9 @@ export function chooseFullFieldCloseShot(ball,team,players,attackPolarity=1){
 }
 // Someone who has had the ball for a while with an opponent on him stops
 // nudging it: an ordinary pass is enough, or he takes it past the opponent.
+// After the longest hold he plays on even with nobody near.
 export function fullFieldHolderIsHurried(heldTicks,nearestOpponentM){
- return heldTicks>=FULL_FIELD_PLAY.maximumHoldTicks&&nearestOpponentM<2*FULL_FIELD_PLAY.patiencePressureM||
+ return heldTicks>=FULL_FIELD_PLAY.maximumHoldTicks||
   heldTicks>=FULL_FIELD_PLAY.patienceTicks&&nearestOpponentM<FULL_FIELD_PLAY.patiencePressureM;
 }
 // How long before the first opponent the ball gets past every point of the way
@@ -469,12 +471,12 @@ export function fullFieldPassMargin(ball,recipient,team,players){
  }
  return margin;
 }
-export function chooseFullFieldSupportPass(actor,ball,players,attackPolarity=1,hurried=false){
- const R=hurried?{...FULL_FIELD_PLAY,supportMinM:FULL_FIELD_PLAY.hurriedMinM,supportLaneM:FULL_FIELD_PLAY.hurriedLaneM,supportGapM:FULL_FIELD_PLAY.hurriedGapM}:FULL_FIELD_PLAY,attack=attackDirection(actor.team,attackPolarity),pressure=nearOpponent(actor,actor.team,players);
+export function chooseFullFieldSupportPass(actor,ball,players,attackPolarity=1,hurried=false,lastResort=false){
+ const R=lastResort?{...FULL_FIELD_PLAY,supportMinM:FULL_FIELD_PLAY.hurriedMinM,supportLaneM:FULL_FIELD_PLAY.lastResortLaneM,supportGapM:FULL_FIELD_PLAY.lastResortGapM}:hurried?{...FULL_FIELD_PLAY,supportMinM:FULL_FIELD_PLAY.hurriedMinM,supportLaneM:FULL_FIELD_PLAY.hurriedLaneM,supportGapM:FULL_FIELD_PLAY.hurriedGapM}:FULL_FIELD_PLAY,attack=attackDirection(actor.team,attackPolarity),pressure=nearOpponent(actor,actor.team,players);
  return players.filter(p=>p.team===actor.team&&p.id!==actor.id).map(p=>{
   const distanceM=Math.hypot(p.x-ball.x,p.y-ball.y),forward=attack*(p.x-ball.x);
   return {player:p,distanceM,forward,laneClearanceM:lineClearance(ball,p,actor.team,players),nearestOpponentM:nearOpponent(p,actor.team,players),marginS:fullFieldPassMargin(ball,p,actor.team,players)};
- }).filter(p=>p.distanceM>=R.supportMinM&&p.marginS>=(hurried?FULL_FIELD_PASS_RACE.hurriedMarginS:FULL_FIELD_PASS_RACE.marginS)&&p.distanceM<=R.supportMaxM&&p.laneClearanceM>=R.supportLaneM&&
+ }).filter(p=>p.distanceM>=R.supportMinM&&p.marginS>=(lastResort?FULL_FIELD_PLAY.lastResortMarginS:hurried?FULL_FIELD_PASS_RACE.hurriedMarginS:FULL_FIELD_PASS_RACE.marginS)&&p.distanceM<=R.supportMaxM&&p.laneClearanceM>=R.supportLaneM&&
   p.nearestOpponentM>=(hurried?R.supportGapM:Math.max(R.supportGapM,Math.min(4,pressure)))&&
   // Never across his own goal mouth, and the goalkeeper only as a last resort.
   !(attack*p.player.x<-52.5+R.ownGoalMouthM&&Math.abs(p.player.y)<11&&p.player.role!=='goalkeeper')&&
@@ -485,12 +487,15 @@ export function chooseFullFieldSupportPass(actor,ball,players,attackPolarity=1,h
 // No team-mate free: the ball goes a few metres into the emptiest space beside
 // or ahead of him, and he goes after it.
 // With `away`, the ball can only leave on the open side of the touching shoe.
-function planFullFieldEscape(player,ball,players,attack,away=null){
- return [0,0.6,-0.6,1.2,-1.2,1.75,-1.75].map(angle=>{
+// With `toward`, he turns the ball the way of the pass his foot could not send.
+export function planFullFieldEscape(player,ball,players,attack,away=null,toward=null){
+ const wanted=toward?Math.hypot(toward.x,toward.y):0;
+ return [0,0.6,-0.6,1.2,-1.2,1.75,-1.75,...(wanted?[2.4,-2.4,3.1]:[])].map(angle=>{
   const dx=attack*Math.cos(angle)*FULL_FIELD_PLAY.escapeM,dy=Math.sin(angle)*FULL_FIELD_PLAY.escapeM,target={x:ball.x+dx,y:ball.y+dy};
   const inside=Math.abs(target.y)<PLAYER_PITCH.widthM/2-1.5&&Math.abs(target.x)<PLAYER_PITCH.lengthM/2-1.5;
   const open=!away||dx*away.x+dy*away.y>0;
-  return {dx,dy,score:(inside?0:-10)+(open?0:-10)+Math.min(nearOpponent(target,player.team,players),6)+Math.min(lineClearance(ball,target,player.team,players),2)*1.5+Math.cos(angle)};
+  return {dx,dy,score:(inside?0:-10)+(open?0:-10)+Math.min(nearOpponent(target,player.team,players),6)+Math.min(lineClearance(ball,target,player.team,players),2)*1.5+
+   (wanted?FULL_FIELD_PLAY.turnWeight*(dx*toward.x+dy*toward.y)/(FULL_FIELD_PLAY.escapeM*wanted):Math.cos(angle))};
  }).sort((a,b)=>b.score-a.score)[0];
 }
 function opponentStillToBeat(player,ball,attack,actors){
@@ -905,19 +910,22 @@ export function selectUniformAutonomousContactAction({
     action='carry';dx=attack*8;dy=-ballPosition.y*0.12;
     rule=nearestOpponentM<IMMEDIATE_PRESSURE_M?
      'pressured-short-ground-touch':'open-lane-short-ground-touch';
-   }else if(fullField&&(attack*ballPosition.x>-PLAYER_PITCH.lengthM/2+FULL_FIELD_PLAY.clearanceBeyondOwnGoalM||nearestOpponentM>FULL_FIELD_PLAY.clearancePressureM)){
-    recipientInfo=chooseFullFieldSupportPass(player,ballPosition,receivers,attackPolarity,hurried);
+   }else if(fullField&&(attack*ballPosition.x>-PLAYER_PITCH.lengthM/2+FULL_FIELD_PLAY.clearanceBeyondOwnGoalM||nearestOpponentM>FULL_FIELD_PLAY.clearancePressureM||
+     // A ball under his own body cannot be hit away: he gets it out of his feet.
+     gap<OBJECTIVE_CLEARANCE.underBodyM)){
+    recipientInfo=chooseFullFieldSupportPass(player,ballPosition,receivers,attackPolarity,hurried)??
+     // On the ball for long with nobody free: a tighter pass, never a sure loss.
+     (ballHeldTicks>=FULL_FIELD_PLAY.patienceTicks?chooseFullFieldSupportPass(player,ballPosition,receivers,attackPolarity,true,true):null);
     if(recipientInfo){
      recipient=recipientInfo.player;action='pass';rule='full-field-support-pass';
      const pace=Math.min(FULL_FIELD_PLAY.supportMaximumMps,FULL_FIELD_PLAY.supportBaseMps+recipientInfo.distanceM*FULL_FIELD_PLAY.supportPerMetre);
      ({dx,dy,vertical,magnitudeNs:objectiveNs}=strikeAtSpeed(recipient.x-ballPosition.x,recipient.y-ballPosition.y,pace,0,ballVelocity));
     }else{
-     const escape=planFullFieldEscape(player,ballPosition,actors,attack,unplayable?.away??null);
+     const escape=planFullFieldEscape(player,ballPosition,actors,attack,unplayable?.away??null,unplayable?.toward??null);
      action='carry';rule='full-field-touch-into-space';fullFieldTouch=true;
      ({dx,dy,vertical,magnitudeNs:objectiveNs}=strikeAtSpeed(escape.dx,escape.dy,hurried?FULL_FIELD_PLAY.hurriedEscapeMps:FULL_FIELD_PLAY.escapeMps,0,ballVelocity));
     }
    }else if(fullField){
-    if(gap<OBJECTIVE_CLEARANCE.underBodyM)continue;
     ({dx,dy,vertical,magnitudeNs:objectiveNs}=planObjectiveClearance(ballPosition,ballVelocity,attack,player,actors,{outsideOnly:true}));
     action='clearance';rule='full-field-defensive-clearance';
    }else{
