@@ -440,9 +440,10 @@ export const FULL_FIELD_PLAY=Object.freeze({closeShotM:18,closeShotClearanceM:0.
  escapeMps:3.8,patienceTicks:200,patiencePressureM:4,maximumHoldTicks:220,knockTicks:260,knockMps:9,hurriedMinM:3,hurriedLaneM:0.8,hurriedGapM:1.5,hurriedShotM:25,hurriedEscapeMps:5,
  lastResortLaneM:0.45,lastResortGapM:0.9,lastResortMarginS:-1.2,turnWeight:4});
 // How firmly he pushes the ball into space. Long on it with nobody to pass to,
-// he knocks it decisively past the crowd and goes after it.
-export function fullFieldTouchPaceMps(ballHeldTicks,hurried){
- return ballHeldTicks>=FULL_FIELD_PLAY.knockTicks?FULL_FIELD_PLAY.knockMps:hurried?FULL_FIELD_PLAY.hurriedEscapeMps:FULL_FIELD_PLAY.escapeMps;
+// he knocks it decisively past the crowd and goes after it. With the ball on
+// the side of his own goal the shoe can only send it that way: never firmly.
+export function fullFieldTouchPaceMps(ballHeldTicks,hurried,homeward=false){
+ return ballHeldTicks>=FULL_FIELD_PLAY.knockTicks&&!homeward?FULL_FIELD_PLAY.knockMps:hurried?FULL_FIELD_PLAY.hurriedEscapeMps:FULL_FIELD_PLAY.escapeMps;
 }
 export function chooseFullFieldCloseShot(ball,team,players,attackPolarity=1){
  const goalX=attackDirection(team,attackPolarity)*PLAYER_PITCH.lengthM/2,depth=Math.abs(goalX-ball.x),distance=Math.hypot(depth,ball.y);
@@ -930,7 +931,7 @@ export function selectUniformAutonomousContactAction({
      const toward=ballHeldTicks>=FULL_FIELD_PLAY.knockTicks?null:unplayable?.toward??null;
      const escape=planFullFieldEscape(player,ballPosition,actors,attack,unplayable?.away??null,toward);
      action='carry';rule='full-field-touch-into-space';fullFieldTouch=true;
-     ({dx,dy,vertical,magnitudeNs:objectiveNs}=strikeAtSpeed(escape.dx,escape.dy,fullFieldTouchPaceMps(ballHeldTicks,hurried),0,ballVelocity));
+     ({dx,dy,vertical,magnitudeNs:objectiveNs}=strikeAtSpeed(escape.dx,escape.dy,fullFieldTouchPaceMps(ballHeldTicks,hurried,attack*(ballPosition.x-player.x)<0),0,ballVelocity));
     }
    }else if(fullField){
     ({dx,dy,vertical,magnitudeNs:objectiveNs}=planObjectiveClearance(ballPosition,ballVelocity,attack,player,actors,{outsideOnly:true}));

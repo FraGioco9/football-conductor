@@ -281,6 +281,9 @@ export function planOpenCarryShoeTargets({player,ball,stance,profile,radiusM,for
     return at(f,clamp(ahead-1.15*profile.halfLengthM-Math.cos(angle)*edge-forwardOffsetM,-.09,.28),
      clamp(lateral-pushSide*(profile.halfWidthM+Math.sin(angle)*edge),-.36,.36));
    }
+   // The ball rolls on during the step the boot takes: meet it where it will be.
+   const roll=cycle.rollMps;
+   if(roll)return at(f,clamp(ahead+(roll.x*c+roll.y*s)/60-reach+.015,-.09,.24),clamp(lateral+(roll.y*c-roll.x*s)/60,-.16,.16));
    return at(f,clamp(ahead-reach+.015,-.09,.16),clamp(lateral,-.16,.16));
   }
   if(!near&&!withdrawing)return f;

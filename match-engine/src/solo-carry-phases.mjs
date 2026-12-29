@@ -830,7 +830,7 @@ export function keepUpWithCarriedBall(motion,{player,ball,velocity,tick=null,pre
   const level=untouched>=NEXT_TOUCH.levelTicks&&dx*unit.x+dy*unit.y<NEXT_TOUCH.levelGapM;
   const eased=Math.max(0,roll-NEXT_TOUCH.easeMps),stride=eased*eased/(2*configuration.brakingMps2);
   const across=Math.abs(beside)>NEXT_TOUCH.besideM?beside:0;
-  return Object.freeze({...motion,configuration,cycle,target:onPitch(level?
+  return Object.freeze({...motion,configuration,cycle:untouched>=NEXT_TOUCH.levelTicks?Object.freeze({...cycle,rollMps:velocity}):cycle,target:onPitch(level?
    {x:player.x+unit.x*stride-unit.y*across,y:player.y+unit.y*stride+unit.x*across}:cycle.target)});
  }
  const quick=referenceRunningCapacity('sprint'),pace=motion.configuration;

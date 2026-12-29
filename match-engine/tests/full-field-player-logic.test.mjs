@@ -5,6 +5,7 @@ import {nativeGoalSideBallTarget,nativeBallRollsHomeward,nativeMeetBallTarget,na
 import {FULL_FIELD_PASS_RACE,FULL_FIELD_PLAY,fullFieldPassMargin,chooseFullFieldCloseShot,chooseFullFieldSupportPass,chooseLiveCrossRecipient,chooseNativeHeaderIntent,fullFieldHolderIsHurried,fullFieldTouchPaceMps,planFullFieldEscape,planObjectiveClearance} from '../src/player-ball-uniform-autonomous-action.mjs';
 import {FULL_FIELD_KEEPER_PLAY,planFullFieldKeeperDistribution,planKeeperReachForDroppingBall,planNativeKeeperChallenge} from '../src/small-sided-native-body-guard.mjs';
 import {keepUpWithCarriedBall} from '../src/solo-carry-phases.mjs';
+import {planOpenCarryShoeTargets} from '../src/native-open-carry-cycle.mjs';
 import {ballSpellContinues,groundPassClearsShoes,passClearsBodies} from '../src/private-physical-action-executor.mjs';
 import {GROUND_PASS_PACE} from '../src/native-ground-lead-pass.mjs';
 import {chooseRestartDelivery} from '../src/restart-positions.mjs';
@@ -171,6 +172,9 @@ test('a carrier goes to touch a rolling ball again, and lets it get ahead when h
   assert.equal(at(.5,110).configuration.maxSpeedMps,3,'right after a touch he keeps his pace');
   const again=at(.5,135);
   assert.ok(again.configuration.maxSpeedMps>3&&again.target.x*dir>.5,'then he quickens to reach it');
+  assert.equal(at(.5,110).cycle,motion.cycle);
+  assert.equal(at(.5,135).cycle.rollMps,undefined);
+  assert.deepEqual(at(.5,150).cycle.rollMps,velocity,'and his boot allows for the roll');
   const level=at(.2,170);
   assert.ok(level.target.x*dir<at(.2,135).target.x*dir,'level with it for a while, he eases off');
   assert.ok(level.target.x*dir>0,'still going the same way');
@@ -183,10 +187,30 @@ test('a carrier goes to touch a rolling ball again, and lets it get ahead when h
  }
 });
 
+test('the boot meets a rolling ball where it will be, never further than a boot can swing',()=>{
+ for(const facingRad of [0,Math.PI,Math.PI/2,-Math.PI/2]){
+  const c=Math.cos(facingRad),s=Math.sin(facingRad),player={x:3,y:2,facingRad};
+  const at=(f,l)=>({x:player.x+f*c-l*s,y:player.y+f*s+l*c,facingRad});
+  const stance={left:at(-.04,.10),right:at(.04,-.10)};
+  const boot=(rollMps,ahead=.4)=>{
+   const {left}=planOpenCarryShoeTargets({player,ball:at(ahead,.04),stance,actualFeet:stance,profile:{halfLengthM:.105,halfWidthM:.052,roundingM:.02},
+    radiusM:.11,forwardOffsetM:.22,foot:'left',cycle:{stage:'strike',strikeReady:true,...(rollMps?{rollMps}:{})}});
+   return {ahead:(left.x-player.x)*c+(left.y-player.y)*s,side:-(left.x-player.x)*s+(left.y-player.y)*c};
+  };
+  const still=boot(null),rolling=boot({x:3*c,y:3*s}),across=boot({x:-1.2*s,y:1.2*c});
+  assert.deepEqual(boot({x:0,y:0}),still,'a still ball changes nothing');
+  assert.ok(Math.abs(rolling.ahead-still.ahead-3/60)<1e-9,'one step of roll further on');
+  assert.ok(Math.abs(rolling.side-still.side)<1e-9);
+  assert.ok(Math.abs(across.side-still.side-1.2/60)<1e-9,'and across when it rolls across');
+  assert.ok(boot({x:9*c,y:9*s},.6).ahead<=.24+1e-9);
+ }
+});
+
 test('long on the ball with nobody to pass to, he knocks it well into space',()=>{
  assert.equal(fullFieldTouchPaceMps(0,false),FULL_FIELD_PLAY.escapeMps);
  assert.equal(fullFieldTouchPaceMps(FULL_FIELD_PLAY.maximumHoldTicks,true),FULL_FIELD_PLAY.hurriedEscapeMps);
  for(const hurried of [true,false])assert.ok(fullFieldTouchPaceMps(FULL_FIELD_PLAY.knockTicks,hurried)>FULL_FIELD_PLAY.hurriedEscapeMps+2);
+ for(const hurried of [true,false])assert.ok(fullFieldTouchPaceMps(FULL_FIELD_PLAY.knockTicks,hurried,true)<=FULL_FIELD_PLAY.hurriedEscapeMps,'never firmly towards his own goal');
 });
 
 test('crosses reach the goal line and marked team-mates only in the full match',()=>{
