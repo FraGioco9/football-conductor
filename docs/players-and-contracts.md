@@ -1,8 +1,15 @@
 # Players and contracts
 
-Approved identity and attribute decisions live in [issue #390](https://github.com/FraGioco9/football-conductor/issues/390) (`PLAYERS-01`); economic balance decisions live in [issue #1068](https://github.com/FraGioco9/football-conductor/issues/1068).
+This page is the single reference for approved footballer identity, generation, progression, retirement, and contract rules (consolidating the historical `#390` decision log). Economic balance decisions live in [issue #1068](https://github.com/FraGioco9/football-conductor/issues/1068); contracts and transfers delivery lives in [issue #587](https://github.com/FraGioco9/football-conductor/issues/587).
 
-## Creating players
+## Identity and positions
+
+- Every footballer has permanent identity fields: names, primary (and optional secondary) nationality, birthplace, date of birth, age, height, preferred foot, and natural positions.
+- Positions, in display order: `GK, RB, RWB, CB, LWB, LB, DM, RM, CM, LM, RW, AM, LW, ST`.
+- Primary and secondary positions follow compatibility rules; outfield players receive low auto-generated goalkeeper attributes (`1–15`).
+- **Never public:** development aptitude, generation seed, retirement age, and growth-slowdown age. Public data is limited by an explicit allowlist in `backend/src/footballer-public-projection.ts`; new fields must be added there on purpose.
+
+## Creating players and attribute rules
 
 An administrator creates players from `/admin/players`:
 
@@ -12,9 +19,21 @@ An administrator creates players from `/admin/players`:
 
 A preview expires, and stops being valid if the options or the world change. Each player gets a permanent number that is never reused.
 
-Positions, in display order: GK, RB, RWB, CB, LWB, LB, DM, RM, CM, LM, RW, AM, LW, ST.
+- **Attribute caps:** newly generated sporting attributes are capped at `1–95`; career progression and development aptitude remain `1–99`.
+- **Role-weighted generation offsets:** when conditioning outfield attributes upward toward a target primary suitability, attribute groups scale by role relevance — **essential `100%`**, **support `100%`**, **additional `75%`**, and **non-influential (`other`) `40%`** (using the highest applicable tier across primary and secondary positions). Non-influential attributes are excluded from high-suitability dispersion compression so elite players keep realistic contrast. For goalkeepers (`70/30`), auxiliary and non-influential outfield skills scale at `30%`, while `heading` remains independent.
 
-**Never public:** development aptitude, generation seed and retirement age. Public data is limited by an explicit list in `backend/src/footballer-public-projection.ts`; new fields must be added there on purpose.
+## Progression and training
+
+Attributes grow through experience: natural development, training, and sporting XP from matches.
+
+- There are 23 training programs in fixed and custom groups; each player has one group and one individual target.
+- Training is private to the people allowed to manage that club; the public page shows only published progress.
+- **XP age multipliers (4 sets):** each player has a private **growth-slowdown age** in `26–29`, drawn on a bell distribution (`26`: 20%, `27`: 30%, `28`: 30%, `29`: 20%). Before that age, all sets share the same youth curve; from the player's slowdown age onward, XP multipliers decay steeply over 6 seasons (reaching `0` at age `32`–`35` depending on the set).
+- Implementation lives in `backend/src/domain/progression/`; numerical economic coordination remains in [#1068](https://github.com/FraGioco9/football-conductor/issues/1068).
+
+## Youth Academy supply
+
+Approved seasonal supply (`E3-A`): **5 candidates per active club per season** (256 active clubs = 1,280 candidates; `0` for the 64 inactive clubs), with 5 distinct primary roles and tier-based recipes.
 
 ## Contracts
 
@@ -41,10 +60,6 @@ Market value is only informative: it is not a price or a salary. It is calculate
 ```bash
 node --experimental-strip-types tools/refresh-player-market-values.mts --state "<folder>" --confirm-local-refresh
 ```
-
-## Progression and training
-
-Attributes grow through experience: natural development plus training. There are 23 training programs in fixed and custom groups; each player has one group and one individual target. Training is private to the people allowed to manage that club; the public page shows only published progress. The code is in `backend/src/domain/progression/`, and the numerical balance is still being decided in [#1068](https://github.com/FraGioco9/football-conductor/issues/1068).
 
 ## Opening world
 

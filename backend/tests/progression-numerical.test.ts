@@ -1,7 +1,7 @@
 import {it} from 'node:test';
 import assert from 'node:assert/strict';
 import {XP_UNITS_PER_XP} from '../src/domain/progression/attribute-xp.ts';
-import {createNumericalProgressionRuleset,personalAnnualXP,progressionAgeFactor,seasonProgressionBudgets,sportingReferenceFactors,referenceThresholdXP,PROGRESSION_RULESET_VERSION} from '../src/domain/progression/numerical-rules.ts';
+import {createNumericalProgressionRuleset,personalAnnualXP,progressionAgeFactor,seasonProgressionBudgets,sportingReferenceFactors,referenceThresholdXP,PROGRESSION_RULESET_VERSION,GROWTH_SLOWDOWN_AGES,PROGRESSION_AGE_MULTIPLIER_SETS,selectGrowthSlowdownAge} from '../src/domain/progression/numerical-rules.ts';
 
 it('keeps the approved global convex thresholds and explicit 30% variation',()=>{
  const r=createNumericalProgressionRuleset();
@@ -20,7 +20,7 @@ it('keeps the approved global convex thresholds and explicit 30% variation',()=>
  assert.equal(Math.round(referenceThresholdXP(97)),51640);
  assert.throws(()=>referenceThresholdXP(99));
 });
-it('interpolates the personal budget and applies age only once',()=>{
+it('interpolates the personal budget and applies age only once across the 4 slowdown sets',()=>{
  for(const [role,factor] of [['ST',.94],['GK',.90]] as const){
   assert.ok(Math.abs(personalAnnualXP(65,47,role)-9340.11*factor)<1e-8);
   assert.ok(Math.abs(personalAnnualXP(85,99,role)-136041*factor)<1e-8);
@@ -28,20 +28,50 @@ it('interpolates the personal budget and applies age only once',()=>{
   assert.ok(Math.abs(personalAnnualXP(70,47,role)-(7983+9021)/2*1.1275*factor)<1e-8);
  }
  assert.throws(()=>personalAnnualXP(65,47,'unknown'));
+ assert.deepEqual(GROWTH_SLOWDOWN_AGES,[26,27,28,29]);
+ assert.equal(selectGrowthSlowdownAge(0),26);
+ assert.equal(selectGrowthSlowdownAge(.199),26);
+ assert.equal(selectGrowthSlowdownAge(.20),27);
+ assert.equal(selectGrowthSlowdownAge(.499),27);
+ assert.equal(selectGrowthSlowdownAge(.50),28);
+ assert.equal(selectGrowthSlowdownAge(.799),28);
+ assert.equal(selectGrowthSlowdownAge(.80),29);
+ assert.equal(selectGrowthSlowdownAge(.999),29);
+ assert.throws(()=>selectGrowthSlowdownAge(-0.01));
+ assert.throws(()=>selectGrowthSlowdownAge(1));
  assert.equal(progressionAgeFactor(16),1.12);
  assert.ok((progressionAgeFactor(32))>(0));
  assert.equal(progressionAgeFactor(35),0);
  assert.equal(progressionAgeFactor(40),0);
- for(const role of ['ST','GK'])for(let age=16;age<=40;age++){
-  const b=seasonProgressionBudgets(85,99,age,role);
+ // Before 26 all 4 sets match; from 27 onward later slowdown ages keep higher XP multipliers.
+ for(let age=16;age<=26;age++){
+  const base=progressionAgeFactor(age,26);
+  for(const onset of GROWTH_SLOWDOWN_AGES)assert.equal(progressionAgeFactor(age,onset),base);
+ }
+ assert.equal(progressionAgeFactor(28,29),progressionAgeFactor(28,28));
+ assert.ok(progressionAgeFactor(28,28)>progressionAgeFactor(28,27));
+ assert.ok(progressionAgeFactor(28,27)>progressionAgeFactor(28,26));
+ for(const age of [29,30,31]){
+  assert.ok(progressionAgeFactor(age,29)>progressionAgeFactor(age,28));
+  assert.ok(progressionAgeFactor(age,28)>progressionAgeFactor(age,27));
+  assert.ok(progressionAgeFactor(age,27)>progressionAgeFactor(age,26));
+ }
+ for(const onset of GROWTH_SLOWDOWN_AGES){
+  assert.equal(PROGRESSION_AGE_MULTIPLIER_SETS[onset].length,25);
+  assert.ok(progressionAgeFactor(onset+5,onset)>0);
+  assert.equal(progressionAgeFactor(onset+6,onset),0);
+ }
+ for(const role of ['ST','GK'])for(const onset of GROWTH_SLOWDOWN_AGES)for(let age=16;age<=40;age++){
+  const b=seasonProgressionBudgets(85,99,age,role,onset);
   assert.equal(b.natural+b.training+b.sporting,b.total);
   assert.equal(b.natural,Math.round(b.total*.4));
   assert.equal(b.training,Math.round(b.total*.3));
   assert.equal(Number.isSafeInteger(b.total),true);
-  if(age>16)assert.ok(b.total<=seasonProgressionBudgets(85,99,age-1,role).total);
+  if(age>16)assert.ok(b.total<=seasonProgressionBudgets(85,99,age-1,role,onset).total);
  }
  for(const role of ['ST','GK'])assert.deepEqual(seasonProgressionBudgets(65,47,35,role),{total:0,natural:0,training:0,sporting:0});
  assert.throws(()=>personalAnnualXP(65,47.5,'ST'));
+ assert.throws(()=>progressionAgeFactor(25,25 as never));
 });
 it('preserves the neutral sporting split and separates bench attendance from play',()=>{
  const neutral=sportingReferenceFactors(65,65,6,88);

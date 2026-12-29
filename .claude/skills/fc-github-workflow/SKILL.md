@@ -21,7 +21,7 @@ description: "Manage Football Conductor GitHub issues, branches, commits, Draft 
 - Platform quota/lifecycle limits and resume helper guide: `docs/local-environment.md`
 - Optional read-only resume helper: `tools/agent-resume.mjs`
 - Unique priority roadmap: GitHub issue `#681`
-- Living decision logs: `#390` (players), `#452` (Match Engine), `#1068` (Economy V2)
+- Living decision logs: `docs/players-and-contracts.md` (players), `#452` (Match Engine), `#1068` (Economy V2)
 
 ## Procedure
 1. **Sync and retrieve context progressively:** verify `main` is current (`git fetch origin main`), read the assigned issue and acceptance criteria, check open PRs for overlap, and select a matching context depth (`LIGHT`/`STANDARD`/`DEEP` per `AGENTS.md`).
