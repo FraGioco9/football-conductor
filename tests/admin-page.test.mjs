@@ -571,3 +571,17 @@ test('Support export enforces exact UTF-8 byte budget and rejects oversized mult
  assert.equal(validateSupportExportPage({...data,items:[item,item]},c,498),true);
  assert.equal(validateSupportExportPage({...data,items:[item,item],scopeLimitReached:true},c,498),true);
 });
+
+test('Admin tables link canonical club names and keep other keys as plain text',()=>{
+ const read=path=>readFileSync(new URL('../'+path,import.meta.url),'utf8');
+ const licenses=read('assets/admin-licenses.js'),contracts=read('assets/admin-contracts.js');
+ const source=licenses.match(/ function clubLink\(doc,clubKey,name\)\{[\s\S]*?\n \}/)[0];
+ const clubLink=new Function(source+';return clubLink')();
+ const doc={createElement:tag=>({tag})};
+ assert.deepEqual(clubLink(doc,'ENG-40','Club A'),
+  {tag:'a',textContent:'Club A',className:'app-world-standing-club-link',href:'/clubs/eng/40/overview'});
+ for(const key of ['IT-0','IT-41','XX-1','IT-1/x',null])assert.deepEqual(clubLink(doc,key,'Club B'),{tag:'span',textContent:'Club B'});
+ assert.equal((licenses.match(/append\(clubLink\(doc,/g)||[]).length,2);
+ assert.ok(licenses.includes('root.fcAdminClubLink=api.clubLink'));
+ assert.ok(contracts.includes('win.fcAdminClubLink(doc,p.clubKey,clubLabel)'));
+});

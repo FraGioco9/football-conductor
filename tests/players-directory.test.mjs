@@ -1362,3 +1362,13 @@ test('Players Back ignores older entries and writes only the current return key'
  context.historyReturn=false;
  assert.equal(restore(),null);
 });
+
+test('Club column links have no tooltip and keep the underline on the mobile short name',()=>{
+ const read=path=>readFileSync(new URL('../'+path,import.meta.url),'utf8');
+ const directory=read('assets/players-directory.js'),history=read('assets/player-history.mjs'),css=read('assets/app.css');
+ assert.match(directory,/link\.className='app-player-club-link'/);
+ assert.doesNotMatch(directory,/link\.title=/);
+ assert.doesNotMatch(history,/link\.title=/);
+ assert.match(css,/\.app-player-club-link:is\(:hover,:focus-visible\) \.app-player-club-name\[data-mobile-club-name\]::before\{text-decoration:underline;text-underline-offset:3px\}/);
+ assert.match(css,/\.app-players-table \.app-player-club-link,\.app-players-table \.app-player-club-link \.app-player-club-name,\.app-players-table \.app-player-club-link \.app-player-club-name::before\{box-sizing:content-box;padding-bottom:4px;margin-bottom:-4px\}/,'clipped boxes leave room for the underline');
+});

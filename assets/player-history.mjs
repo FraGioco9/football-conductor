@@ -103,7 +103,6 @@ export function createPlayerHistoryView({host,id,locale,clubName,clubCrest,fetch
   const match=clubPattern.exec(key);
   if(!match)return el('span',key);
   const link=el('a',clubName?.(key)||key,'app-player-history-link');
-  link.title=link.textContent;
   link.href='/clubs/'+match[1].toLowerCase()+'/'+Number(match[2])+'/overview';
   return link;
  }
