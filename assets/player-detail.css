@@ -259,7 +259,7 @@ html:not([data-player-detail-view="stats"]) .app-player-detail-stats{display:non
  min-height:24px;line-height:1.5;
 }
 .app-player-stats-season-row:has([data-stats-toggle]){cursor:pointer}
-.app-player-stats-season-row:has([data-stats-toggle]):hover{background:color-mix(in srgb,var(--muted) 9%,var(--surface-raised))}
+.app-player-stats-season-row:has([data-stats-toggle]):hover:where(html:not([data-table-hover-paused]) *){background:color-mix(in srgb,var(--muted) 9%,var(--surface-raised))}
 .app-player-stats-toggle{
  display:inline-flex;align-items:center;max-width:100%;gap:0;
  padding:2px 0;border:0;background:transparent;color:var(--text);
@@ -536,7 +536,7 @@ html:not([data-player-detail-view="stats"]) .app-player-detail-stats{display:non
 .app-player-matches-row[data-player-match-href]{cursor:pointer;transition:background-color .15s ease}
 .app-player-matches-row[data-player-match-href]:is(:focus-visible,:has(:focus-visible)){background:color-mix(in srgb,var(--fc-shell-accent) 11%,var(--surface))}
 @media(hover:hover) and (pointer:fine){
- .app-player-matches-row[data-player-match-href]:hover{background:color-mix(in srgb,var(--fc-shell-accent) 11%,var(--surface))}
+ .app-player-matches-row[data-player-match-href]:hover:where(html:not([data-table-hover-paused]) *){background:color-mix(in srgb,var(--fc-shell-accent) 11%,var(--surface))}
 }
 .app-player-matches-row[data-player-match-href]:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
 .app-player-matches-venue-icon{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;vertical-align:middle;cursor:help}

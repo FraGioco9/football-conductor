@@ -638,12 +638,12 @@
     context.append(perspective,stadium);
     tooltip.append(meta,scoreline,context);
     document.body.append(tooltip);
-    let verified=new Map(),active=null,touchWasOpen=false;
+    let verified=new Map(),active=null,hovered=false,touchWasOpen=false;
     const reducedMotion=window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches??false;
     const hide=()=>{tooltip.hidden=true;tooltip.className="app-world-form-tooltip";};
     const close=(immediate=false)=>{
       active?.removeAttribute("aria-describedby");
-      active=null;
+      active=null;hovered=false;
       tooltip.setAttribute("aria-hidden","true");
       if(immediate||reducedMotion||tooltip.hidden){hide();return;}
       // Keep the tooltip rendered until the 130ms CSS exit animation ends.
@@ -667,6 +667,8 @@
       tooltip.style.left=Math.round(Math.max(8,Math.min(rect.left+rect.width/2-w/2,width-w-8)))+"px";
       tooltip.style.top=Math.round(Math.max(minTop,Math.min(top,maxBottom-h)))+"px";
     };
+    // A hover tooltip must not follow its row; a keyboard or touch one does.
+    const scrolled=()=>{if(hovered)close();else place();};
     const target=event=>{
       const node=event.target?.closest?.("[data-published-form]");
       return node&&host.contains(node)?node:null;
@@ -674,7 +676,7 @@
     const open=node=>{
       const record=verified.get(node.dataset.publishedForm);
       if(!record)return;
-      if(active!==node)active?.removeAttribute("aria-describedby");
+      if(active!==node){active?.removeAttribute("aria-describedby");hovered=false;}
       active=node;
       home.textContent=record.home.primaryName||record.home.abbr;
       away.textContent=record.away.primaryName||record.away.abbr;
@@ -698,7 +700,7 @@
       window.fcAppRenderLanguage?.();
       place();
     };
-    on(host,"pointerover",event=>{const node=target(event);if(node&&["mouse","pen"].includes(event.pointerType))open(node)});
+    on(host,"pointerover",event=>{const node=target(event);if(node&&["mouse","pen"].includes(event.pointerType)){open(node);hovered=active===node;}});
     on(host,"pointerout",event=>{const node=target(event);if(node&&active===node&&!node.contains(event.relatedTarget)&&["mouse","pen"].includes(event.pointerType))close()});
     // A captured pointerleave also dismisses a focused mark when pointerout
     // was lost during DOM replacement or a Safari history restoration.
@@ -727,9 +729,9 @@
     on(document,"pointerdown",event=>{if(active&&!active.contains(event.target))close()});
     on(document,"keydown",event=>{if(event.key==="Escape"&&active)close()});
     on(window,"resize",place);
-    on(window,"scroll",place,{passive:true});
-    on(document.querySelector(".fc-shell-content-scroll"),"scroll",place,{passive:true});
-    on(document.querySelector(".app-world-standing-scroll"),"scroll",place,{passive:true});
+    on(window,"scroll",scrolled,{passive:true});
+    on(document.querySelector(".fc-shell-content-scroll"),"scroll",scrolled,{passive:true});
+    on(document.querySelector(".app-world-standing-scroll"),"scroll",scrolled,{passive:true});
     return {
       clear(){verified=new Map();close(true)},
       sync(records,rows,definition,rules){
@@ -1099,7 +1101,7 @@
     document.body.appendChild(tooltip);
     const opponents = [...clubs.values()];
     const reduceMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches ?? false;
-    let active = null, wasOpenOnPress = false;
+    let active = null, hovered = false, wasOpenOnPress = false;
     on(tooltip,"animationend",event => {
       if (event.target === tooltip && event.animationName === "app-world-tooltip-out" && !active) {
         tooltip.hidden = true;
@@ -1109,6 +1111,7 @@
     function close() {
       if (active) active.removeAttribute("aria-describedby");
       active = null;
+      hovered = false;
       tooltip.setAttribute("aria-hidden","true");
       if (tooltip.hidden || reduceMotion) {
         tooltip.hidden = true;
@@ -1144,8 +1147,14 @@
       tooltip.style.left = Math.round(left)+"px";
       tooltip.style.top = Math.round(Math.max(topLimit,Math.min(top,bottomLimit-h)))+"px";
     }
+    // A hover tooltip must not follow its row; a keyboard or touch one does.
+    function scrolled() {
+      if (hovered) close();
+      else place();
+    }
     function open(entry) {
       if (active && active !== entry.button) active.removeAttribute("aria-describedby");
+      if (active !== entry.button) hovered = false;
       const others = opponents.filter(c => c.clubId !== entry.club.clubId);
       const opponent = others[(entry.club.clubId + entry.round*3) % others.length];
       const isHome = (entry.club.clubId + entry.round) % 2 === 0;
@@ -1168,7 +1177,10 @@
     for (const entry of demoFormTriggers) {
       const button = entry.button;
       on(button,"pointerenter",event => {
-        if (event.pointerType === "mouse" || event.pointerType === "pen") open(entry);
+        if (event.pointerType === "mouse" || event.pointerType === "pen") {
+          open(entry);
+          hovered = true;
+        }
       });
       on(button,"pointerleave",event => {
         if ((event.pointerType === "mouse" || event.pointerType === "pen") &&
@@ -1195,9 +1207,9 @@
       }
     });
     on(window,"resize",place);
-    on(window,"scroll",place,{passive:true});
-    on(document.querySelector(".fc-shell-content-scroll"),"scroll",place,{passive:true});
-    on(document.querySelector(".app-world-standing-scroll"),"scroll",place,{passive:true});
+    on(window,"scroll",scrolled,{passive:true});
+    on(document.querySelector(".fc-shell-content-scroll"),"scroll",scrolled,{passive:true});
+    on(document.querySelector(".app-world-standing-scroll"),"scroll",scrolled,{passive:true});
   }
   function loadScript(url,asModule=false) {
     if(!pageActive())return Promise.resolve();

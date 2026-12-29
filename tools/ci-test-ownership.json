@@ -489,6 +489,7 @@
     "tests/static-provider.test.mjs": "site-node",
     "tests/subpage-routes.test.mjs": "site-node",
     "tests/surnames-01-catalog.test.mjs": "site-node",
+    "tests/table-scroll-hover-browser.mjs": "support",
     "tests/temporary-lineup-v1.test.mjs": "site-node",
     "tests/theme-browser.test.mjs": "site-node",
     "tests/theme.test.mjs": "site-node",

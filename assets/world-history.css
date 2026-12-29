@@ -26,7 +26,7 @@
 .fc-world-history-list{list-style:none;padding:0;margin:0}
 .fc-world-history-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:12px;box-sizing:border-box;height:var(--fc-world-history-row-height);padding:10px 20px;transition:background-color 120ms ease}
 .fc-world-history-row+li{border-top:1px solid var(--line)}
-.fc-world-history-row:hover{background:var(--surface-raised)}
+.fc-world-history-row:hover:where(html:not([data-table-hover-paused]) *){background:var(--surface-raised)}
 .fc-world-history-row a{color:var(--text);text-decoration:none;font-weight:650;font-size:14px;line-height:1.35;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
 .fc-world-history-row a:hover{text-decoration:underline;text-underline-offset:3px}
 .fc-world-history-row a:focus-visible,.fc-world-history-retry:focus-visible{outline:2px solid var(--focus);outline-offset:3px}
