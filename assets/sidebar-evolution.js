@@ -211,6 +211,20 @@ function syncHistoryNav(){
 new MutationObserver(syncHistoryNav).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
 syncHistoryNav();
 
+/* Tables ignore the pointer while they move under it, so rows passing below a
+ * still mouse show no underline, highlight or tooltip (rule in app.css).
+ * Scrolling a list inside a table, such as an open menu, is unaffected. */
+(()=>{
+ const root=document.documentElement,tables='table,[role="table"]';let timer=0;
+ document.addEventListener('scroll',event=>{
+  const area=event.target;
+  if(area!==document&&(area.closest?.(tables)||!area.querySelector?.(tables)))return;
+  root.setAttribute('data-table-scrolling','');
+  clearTimeout(timer);
+  timer=setTimeout(()=>root.removeAttribute('data-table-scrolling'),150);
+ },{capture:true,passive:true});
+})();
+
 /* FE-02: viewport-only geometry of already-open app dropdowns. Never changes
  * role, selection, ARIA, focus, Escape or translation (FE-04 owns those). */
 (()=>{

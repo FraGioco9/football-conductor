@@ -16,6 +16,10 @@ Shared tokens live in `assets/landing.css`; `assets/app.css` holds the app compo
 - Changing a colour or a size needs the owner's design approval.
 - Dark and light themes must both work.
 
+## Tables while scrolling
+
+While a table scrolls, its rows ignore the mouse: no underline, row highlight or tooltip, and an open hover tooltip closes. They react again 0.15 seconds after the scroll ends. `assets/sidebar-evolution.js` sets the state and one rule in `assets/app.css` applies it to every table, so pages need nothing of their own. Keyboard focus and touch are unchanged.
+
 ## Mobile
 
 The mobile layout starts at 620 px. Touch targets are at least 44 px (the Fixtures arrows are 40 px at 360 px and below). Wide tables scroll inside their own container, never the whole page.
