@@ -117,6 +117,18 @@ it('reads clubs, deterministic defaults and the player who can wear the shirt',a
  finally{await bindings.PORTRAITS.delete(archived)}
 });
 
+it('offers the first review batch only in the editor until the owner saves it',async()=>{
+ const draft=await call('GET','?club=BR-1');
+ expect(draft.data).toMatchObject({version:0,kits:{home:{pattern:'vertical',sponsor:'caiuna'},away:{sponsor:'caiuna'},goalkeeper:{sponsor:'caiuna'}}});
+ const publicBefore=await visit('BR-1');
+ expect(publicBefore.data.kits.home.sponsorId).toBe('football-conductor');
+ const saved=await call('POST','',{clubKey:'BR-1',expectedVersion:0,kits:draft.data.kits});
+ expect(saved.status).toBe(200);
+ expect(saved.data.version).toBe(1);
+ expect((await call('GET','?club=BR-1')).data.kits).toEqual(saved.data.kits);
+ expect((await visit('BR-1')).data.kits.home.sponsorId).toBe('caiuna');
+});
+
 it('gives every visitor the starting kits of a club and the players who may wear them, its own first',async()=>{
  const {status,data}=await visit('IT-1');
  expect(status).toBe(200);

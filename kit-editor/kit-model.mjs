@@ -176,6 +176,24 @@ export const defaultKits = club => {
   return { home: { ...initial(club, 'home'), manufacturer }, away: { ...initial(club, 'away'), manufacturer }, third: null, goalkeeper: { ...initial(club, 'goalkeeper'), manufacturer } };
 };
 
+// First review batch. These proposals are shown only in the editor until saved.
+const REVIEW_BATCH = Object.freeze({
+  'BR-1': ['vertical', 'caiuna'], 'BR-2': ['solid', 'tucora'],
+  'BR-3': ['halves', 'veromar'], 'BR-4': ['horizontal', 'caiuna'],
+  'BR-5': ['central', 'tucora'], 'BR-6': ['solid', 'veromar'],
+  'BR-7': ['diagonal', 'caiuna'], 'BR-8': ['quarters', 'kernix'],
+  'BR-9': ['sash', 'krauft'], 'BR-10': ['yoke', 'football-conductor']
+});
+export const reviewKits = club => {
+  const kits = defaultKits(club);
+  const proposal = REVIEW_BATCH[club.clubKey ?? `${club.countryId}-${club.clubId}`];
+  if (proposal) {
+    kits.home.pattern = proposal[0];
+    for (const slot of ['home', 'away', 'goalkeeper']) kits[slot].sponsor = proposal[1];
+  }
+  return kits;
+};
+
 const sameKeys = (value, keys) => value !== null && typeof value === 'object' && !Array.isArray(value) && Object.keys(value).length === keys.length && keys.every(k => Object.hasOwn(value, k));
 const step = (value, [min, max, by]) => Number.isInteger(value) && value >= min && value <= max && (value - min) % by === 0;
 // Older versions have no manufacturer field; a deliberate null or an existing choice is retained.
