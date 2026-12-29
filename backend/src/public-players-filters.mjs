@@ -1,5 +1,7 @@
 /** Canonical read-only Players filter allowlist. Shared by Worker and DEV bridge. */
 const COUNTRIES=new Set('ALG ARG AUS AUT BEL BRA CAN CHI CIV CMR COD COL CRO DEN ECU EGY ENG ESP FRA GER GRE HUN IRN ITA JPN KOR MAR MEX MLI NED NGA NOR PAN PAR POL POR RSA RUS SCO SEN SRB SUI SVK SWE TUR UKR URU USA VEN WAL'.split(' '));
+const CLUB_COUNTRIES=new Set('BR DE ENG ES FR IT NL PT'.split(' '));
+const CLUBS=new Set([...CLUB_COUNTRIES].flatMap(country=>Array.from({length:40},(_,i)=>country+'-'+(i+1))));
 const POSITIONS=new Set('GK RB CB LB RWB LWB DM CM AM RM LM RW LW ST'.split(' '));
 const ATTRIBUTES=new Set('passing technique dribbling shooting crossing tackling marking heading vision positioning decisions composure speed strength stamina agility gk_reflexes gk_handling gk_positioning gk_aerial'.split(' '));
 const CONTRACT_SORTS=new Set(['expiresSeason','currentSeasonalSalaryCc']);
@@ -42,6 +44,13 @@ const validators=Object.freeze({
  nationalityScope:value=>value==='any',
  position:value=>selected(value,POSITIONS),
  positionScope:value=>value==='any',
+ club:value=>selected(value,CLUBS),
+ clubCountry:value=>selected(value,CLUB_COUNTRIES),
+ contractStatus:value=>value==='under_contract'||value==='free_agent',
+ expiresMin:value=>integer(value,1,999),
+ expiresMax:value=>integer(value,1,999),
+ salaryMin:cc,
+ salaryMax:cc,
  ageMin:value=>integer(value,0,120),
  ageMax:value=>integer(value,0,120),
  heightMin:value=>integer(value,100,250),
@@ -62,7 +71,7 @@ export function parsePublicPlayerQuery(raw=''){
   const [key,rawValue]=pair.split('=');
   if(!Object.hasOwn(validators,key)||seen.has(key))throw new TypeError('invalid_public_request');
   const value=key==='name'?rawValue:rawValue.replaceAll('%2C',',');
-  if((key!=='name'&&!/^[A-Za-z0-9_,]+$/.test(value))||!validators[key](key==='attributes'?rawValue:value))
+  if((key!=='name'&&!/^[A-Za-z0-9_,-]+$/.test(value))||!validators[key](key==='attributes'?rawValue:value))
    throw new TypeError('invalid_public_request');
   seen.add(key);values[key]=value;
  }
@@ -75,8 +84,13 @@ export function parsePublicPlayerQuery(raw=''){
  const heightMax=values.heightMax===undefined?undefined:Number(values.heightMax);
  const valueMin=values.valueMin===undefined?undefined:Number(values.valueMin);
  const valueMax=values.valueMax===undefined?undefined:Number(values.valueMax);
- if((valueMin!==undefined&&valueMax!==undefined&&valueMin>valueMax)|| (ageMin!==undefined&&ageMax!==undefined&&ageMin>ageMax)||
-    (heightMin!==undefined&&heightMax!==undefined&&heightMin>heightMax))
+ const expiresMin=values.expiresMin===undefined?undefined:Number(values.expiresMin);
+ const expiresMax=values.expiresMax===undefined?undefined:Number(values.expiresMax);
+ const salaryMin=values.salaryMin===undefined?undefined:Number(values.salaryMin);
+ const salaryMax=values.salaryMax===undefined?undefined:Number(values.salaryMax);
+ if((valueMin!==undefined&&valueMax!==undefined&&valueMin>valueMax)||(ageMin!==undefined&&ageMax!==undefined&&ageMin>ageMax)||
+    (heightMin!==undefined&&heightMax!==undefined&&heightMin>heightMax)||(expiresMin!==undefined&&expiresMax!==undefined&&expiresMin>expiresMax)||
+    (salaryMin!==undefined&&salaryMax!==undefined&&salaryMin>salaryMax))
   throw new TypeError('invalid_public_request');
  const filters={};
  if(values.contractSummary==='1')filters.contractSummary=true;
@@ -87,6 +101,13 @@ export function parsePublicPlayerQuery(raw=''){
  if(values.nationalityScope!==undefined)filters.nationalityScope='any';
  if(values.position!==undefined)filters.position=values.position.split(',');
  if(values.positionScope!==undefined)filters.positionScope='any';
+ if(values.club!==undefined)filters.club=values.club.split(',');
+ if(values.clubCountry!==undefined)filters.clubCountry=values.clubCountry.split(',');
+ if(values.contractStatus!==undefined)filters.contractStatus=values.contractStatus;
+ if(expiresMin!==undefined)filters.expiresMin=expiresMin;
+ if(expiresMax!==undefined)filters.expiresMax=expiresMax;
+ if(salaryMin!==undefined)filters.salaryMin=salaryMin;
+ if(salaryMax!==undefined)filters.salaryMax=salaryMax;
  if(ageMin!==undefined)filters.ageMin=ageMin;
  if(ageMax!==undefined)filters.ageMax=ageMax;
  if(heightMin!==undefined)filters.heightMin=heightMin;

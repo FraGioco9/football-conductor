@@ -23,9 +23,9 @@ test('kits are independent and can be reset', () => {
   state.change('home', 'primary', '#FFFFFF');
   assert.equal(state.kit('home').sleeves, '#FFFFFF'); assert.equal(state.kit('away').primary, '#D5AA46');
   state.createThird(); state.change('third', 'pattern', 'sash');
-  assert.equal(state.kit('third').width, 35); assert.equal(state.kit('home').pattern, 'solid');
+  assert.equal(state.kit('third').width, 50); assert.equal(state.kit('home').pattern, 'solid');
   // Every pattern starts from its own suggested number and width, and the result can always be saved.
-  for (const [pattern, count, width] of [['checks', 7, 50], ['graded', 9, 50], ['twin', 5, 45], ['vertical', 5, 50]]) {
+  for (const [pattern, count, width] of [['outlined', 9, 50], ['checks', 7, 50], ['graded', 9, 50], ['twin', 5, 45], ['vertical', 5, 50]]) {
     state.change('third', 'pattern', pattern); assert.deepEqual([state.kit('third').stripes, state.kit('third').width], [count, width], pattern);
   }
   for (const pattern of PATTERNS) { state.change('third', 'pattern', pattern); assert.ok(validateKits(club, state.kits()), pattern); assert.ok(labelRows[countLabel(pattern)], pattern); }
@@ -40,7 +40,7 @@ test('editor fields become renderer options', () => {
   assert.equal(toRender({ ...kit, pattern: 'vertical' }).sleeves, 'pattern');
   for (const pattern of PATTERNS.filter(p => p !== 'solid')) {
     assert.equal(toRender({ ...kit, pattern, sleevesStyle: 'solid' }).sleeves, '#A52332', pattern);
-    assert.equal(toRender({ ...kit, pattern, sleevesStyle: 'follow' }).sleeves, ['sash', 'central', 'chevron', 'cross', 'saltire', 'sides', 'twin', 'zigzag', 'waves', 'graded'].includes(pattern) ? '#A52332' : 'pattern', pattern);
+    assert.equal(toRender({ ...kit, pattern, sleevesStyle: 'follow' }).sleeves, ['sash', 'sash2', 'sashLines', 'fanSash', 'central', 'chevron', 'cross', 'cross2', 'sides', 'twin', 'graded', 'horizontal', 'band', 'doubleBand', 'halftone', 'hive', 'chestChevron', 'crestBand', 'crestChecks'].includes(pattern) ? '#A52332' : 'pattern', pattern);
   }
   // One switch and one colour for every edge of the shirt; the sleeves have their own.
   const edged = hem => { const { sleeves, collar, cuffs, hem: bottom } = toRender({ ...kit, sleeves: '#000000', edges: '#FFFFFF', hem }); return [sleeves, collar, cuffs, bottom]; };
@@ -129,7 +129,7 @@ test('goalkeepers wear a plain shirt in their own colours, with the club colours
   const { sleeves, sleevesOpacity, shortsColor, shortsColorOpacity, shortsPattern } = state.kit('goalkeeper');
   assert.deepEqual([sleeves, sleevesOpacity, shortsColor, shortsColorOpacity, shortsPattern], ['#4DB4EA', 90, '#4DB4EA', 90, 'solid']);
   // Kits saved under the old rules still open; only what is no longer allowed changes.
-  assert.deepEqual(storedKits(club, keeper({ pattern: 'sash', primary: '#A52332', sleeves: '#C0C0C0', shortsPattern: 'checks', shortsColor: '#000000', edges: '#FFFFFF' })), keeper({ edges: '#FFFFFF' }));
+  assert.deepEqual(storedKits(club, keeper({ pattern: 'sash', primary: '#A52332', sleeves: '#C0C0C0', shortsPattern: 'vertical', shortsColor: '#000000', edges: '#FFFFFF' })), keeper({ edges: '#FFFFFF' }));
   assert.deepEqual(storedKits(club, keeper({ edges: '#EC3F8C', sideColor: '#4DB4EA' })), kits);
   for (const fields of [{ primary: '#123456' }, { pattern: 'dots' }, { shortsPattern: 'dots' }, { primaryOpacity: 4 }, { extra: 1 }]) assert.equal(storedKits(club, keeper(fields)), null);
   assert.equal(storedKits(club, null), null); assert.equal(storedKits(club, { ...kits, goalkeeper: null }), null);
@@ -189,7 +189,7 @@ test('undo and redo walk through every edit, one slider drag at a time', () => {
   const end = state.kits();
   assert.equal(state.undo(), 'third'); assert.equal(state.kit('third'), null);
   assert.equal(state.undo(), 'away'); assert.equal(state.kit('away').width, 60);
-  assert.equal(state.undo(), 'away'); assert.equal(state.kit('away').width, 35);
+  assert.equal(state.undo(), 'away'); assert.equal(state.kit('away').width, 50);
   assert.equal(state.undo(), 'away'); assert.deepEqual(state.kits(), start); assert.ok(!state.canUndo() && !state.dirty());
   while (state.canRedo()) state.redo(); assert.deepEqual(state.kits(), end);
   state.undo(); state.reset('away'); assert.ok(!state.canRedo(), 'a new edit replaces what was undone');
@@ -304,4 +304,125 @@ test('each canonical club gets a stable manufacturer without overwriting saved c
   assert.equal(storedKits(club,explicit).home.manufacturer,null,'an explicit choice is preserved');
   const selected=Object.fromEntries(Object.entries(kits).map(([slot,kit])=>[slot,kit&&{...kit,manufacturer:'veltra'}]));
   assert.equal(storedKits(club,selected).home.manufacturer,'veltra');
+});
+
+test('only approved patterns are accepted', () => {
+  assert.deepEqual(SHORTS_PATTERNS, ['solid', 'vertical', 'halves', 'gradient', 'stepped', 'hive']);
+  assert.deepEqual(PATTERNS.slice(0, 4), ['solid', 'vertical', 'split2', 'split3']);
+  assert.ok(!PATTERNS.includes('staggered'));
+  assert.ok(!PATTERNS.includes('triangles'));
+  assert.ok(!PATTERNS.includes('geometric'));
+  for (const name of ['waves', 'zigzag', 'saltire', 'diagonalHalves']) {
+    assert.ok(!PATTERNS.includes(name));
+    const kits = defaultKits(club); kits.home.pattern = name;
+    assert.equal(validateKits(club, kits), null); assert.equal(storedKits(club, kits), null);
+  }
+  for (const name of ['diamonds', 'diagonal', 'twin', 'gradient', 'outlined']) assert.ok(PATTERNS.includes(name));
+  const kits = defaultKits(club); kits.home.shortsPattern = 'checks';
+  assert.equal(validateKits(club, kits), null); assert.equal(storedKits(club, kits), null);
+  kits.home.shortsPattern = 'halftone';
+  assert.equal(validateKits(club, kits), null); assert.equal(storedKits(club, kits), null);
+});
+
+
+test('halves can reverse sleeves without adding a separate pattern', async () => {
+  const { sleeveChoices } = await import('../kit-editor/kit-model.mjs');
+  const state = createState(club); state.change('home', 'pattern', 'halves');
+  assert.ok(sleeveChoices('halves').includes('reversed'));
+  assert.ok(!sleeveChoices('vertical').includes('reversed'));
+  state.change('home', 'sleevesStyle', 'reversed');
+  assert.equal(toRender(state.kit('home')).reverseSleeves, true);
+  assert.ok(validateKits(club, state.kits()));
+  state.change('home', 'pattern', 'vertical');
+  assert.equal(state.kit('home').sleevesStyle, null);
+  assert.ok(validateKits(club, state.kits()));
+});
+
+
+test('new patterns are selectable', () => {
+  const state = createState(club);
+  for (const pattern of ['doubleBand', 'stepped', 'halftone', 'sash2', 'sashLines']) {
+    state.change('home', 'pattern', pattern);
+    assert.ok(validateKits(club, state.kits()), pattern);
+  }
+  assert.ok(!PATTERNS.includes('broken'));
+  for (const [pattern, width] of [['split2', 67], ['split3', 75]]) { state.change('home', 'pattern', pattern); assert.equal(state.kit('home').width, width); }
+  assert.ok(!PATTERNS.includes('toneChecks'));
+  assert.ok(!PATTERNS.includes('sideSash'));
+  state.change('home', 'pattern', 'doubleBand');
+  state.change('home', 'tertiary', '#000000');
+  state.change('home', 'tertiaryOpacity', 35);
+  assert.equal(toRender(state.kit('home')).tertiary, '#000000');
+  assert.equal(toRender(state.kit('home')).opacity.tertiary, 35);
+  assert.ok(validateKits(club, state.kits()));
+  assert.deepEqual(storedKits(club, state.kits()), state.kits());
+  const invalid = state.kits(); invalid.home.tertiary = '#123456';
+  assert.equal(validateKits(club, invalid), null);
+});
+
+
+test('horizontal patterns have solid sleeves without a sleeve-style control', async () => {
+  const { hasSleevesChoice } = await import('../kit-editor/kit-model.mjs');
+  const kit = createState(club).kit('home');
+  for (const pattern of ['horizontal', 'band', 'doubleBand', 'graded']) {
+    assert.equal(hasSleevesChoice(pattern), false, pattern);
+    assert.equal(toRender({ ...kit, pattern, sleevesStyle: 'follow' }).sleeves, kit.sleeves, pattern);
+  }
+});
+
+test('split stripes and cross expose and preserve all needed colours', () => {
+  const state = createState(club);
+  for (const [pattern, width] of [['split2', 67], ['split3', 75], ['cross2', 35], ['sash2', 50]]) {
+    state.change('home', 'pattern', pattern);
+    assert.equal(state.kit('home').width, width);
+    state.change('home', 'tertiary', '#000000');
+    if (pattern === 'split3') { state.change('home', 'quaternary', '#808080'); state.change('home', 'quaternaryOpacity', 35); }
+    assert.ok(validateKits(club, state.kits()), pattern);
+    assert.deepEqual(storedKits(club, state.kits()), state.kits());
+  }
+  state.change('home', 'pattern', 'split3'); state.change('home', 'quaternary', '#123456');
+  assert.equal(validateKits(club, state.kits()), null);
+});
+
+
+test('sash defaults and opaque sponsor background are saved independently', () => {
+  const state = createState(club);
+  for (const pattern of ['sash', 'sash2', 'sashLines', 'fanSash']) {
+    state.change('home', 'pattern', pattern);
+    assert.equal(state.kit('home').width, 50, pattern);
+  }
+  assert.equal(toRender(state.kit('home')).sponsorPatch, null);
+  state.change('home', 'sponsorPatch', true);
+  state.change('home', 'sponsorPatchColor', '#000000');
+  const kits = state.kits();
+  assert.ok(validateKits(club, kits));
+  assert.deepEqual(storedKits(club, kits), kits);
+  assert.equal(toRender(kits.home).sponsorPatch, '#000000');
+  assert.equal(toRender(kits.away).sponsorPatch, null);
+  const invalid = structuredClone(kits); invalid.home.sponsorPatchColor = '#123456';
+  assert.equal(validateKits(club, invalid), null);
+  invalid.home.sponsorPatchColor = '#000000'; invalid.home.sponsorPatch = 1;
+  assert.equal(validateKits(club, invalid), null);
+});
+
+test('fan sash has no sleeve style choice and the new shorts patterns can be saved', async () => {
+  const { hasSleevesChoice } = await import('../kit-editor/kit-model.mjs'), state = createState(club);
+  assert.equal(hasSleevesChoice('fanSash'), false);
+  state.change('home', 'pattern', 'fanSash');
+  assert.equal(toRender(state.kit('home')).sleeves, state.kit('home').sleeves);
+  for (const pattern of ['gradient', 'hive', 'stepped']) {
+    state.change('home', 'shortsPattern', pattern);
+    assert.ok(validateKits(club, state.kits()), pattern);
+    assert.equal(storedKits(club, state.kits()).home.shortsPattern, pattern);
+  }
+});
+
+
+test('stepped gradients start with eleven steps on both shirt and shorts', () => {
+  const state = createState(club);
+  state.change('home', 'pattern', 'stepped');
+  assert.equal(state.kit('home').stripes, 11);
+  state.change('home', 'shortsPattern', 'stepped');
+  assert.equal(state.kit('home').shortsStripes, 11);
+  assert.ok(validateKits(club, state.kits()));
 });
