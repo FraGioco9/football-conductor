@@ -407,11 +407,14 @@ export function inspectPhysicalActionRejection({
 // the kicker's own when he is not clearly behind the ball), then on the narrowest free
 // line, in an emergency almost sideways into touch. The strike also absorbs
 // the ball's own roll, so the ball leaves along the chosen line.
-const OBJECTIVE_CLEARANCE=Object.freeze({speedMps:28,elevationRad:.68,opponentLineM:.7,ownBodyLineM:.55,ownBehindM:.12,underBodyM:.32,nearM:4,
+// With `outsideOnly` (the whole pitch) a wide angle always goes to the nearer
+// touchline: a sideways ball never crosses in front of his own goal.
+const OBJECTIVE_CLEARANCE=Object.freeze({speedMps:28,elevationRad:.68,opponentLineM:.7,ownBodyLineM:.55,ownBehindM:.12,underBodyM:.32,nearM:4,wideRad:.7,
  anglesRad:Object.freeze([0,.35,-.35,.7,-.7,1.05,-1.05,1.4,-1.4])});
-function planObjectiveClearance(ball,velocity,attack,player,actors){
+export function planObjectiveClearance(ball,velocity,attack,player,actors,{outsideOnly=false}={}){
  let best=null;
  for(const angle of OBJECTIVE_CLEARANCE.anglesRad){
+  if(outsideOnly&&Math.abs(angle)>=OBJECTIVE_CLEARANCE.wideRad&&angle*ball.y<0)continue;
   const ux=attack*Math.cos(angle),uy=Math.sin(angle),dx=ux*OBJECTIVE_CLEARANCE.nearM,dy=uy*OBJECTIVE_CLEARANCE.nearM;
   const ox=player.x-ball.x,oy=player.y-ball.y,own=ox*ux+oy*uy>-OBJECTIVE_CLEARANCE.ownBehindM?Math.abs(ox*uy-oy*ux):Infinity;
   const room=Math.min(lineClearance(ball,{x:ball.x+dx,y:ball.y+dy},player.team,actors)-OBJECTIVE_CLEARANCE.opponentLineM,
@@ -898,7 +901,7 @@ export function selectUniformAutonomousContactAction({
     }
    }else if(fullField){
     if(gap<OBJECTIVE_CLEARANCE.underBodyM)continue;
-    ({dx,dy,vertical,magnitudeNs:objectiveNs}=planObjectiveClearance(ballPosition,ballVelocity,attack,player,actors));
+    ({dx,dy,vertical,magnitudeNs:objectiveNs}=planObjectiveClearance(ballPosition,ballVelocity,attack,player,actors,{outsideOnly:true}));
     action='clearance';rule='full-field-defensive-clearance';
    }else{
     // A runner trying to beat his opponent never gives the ball away.

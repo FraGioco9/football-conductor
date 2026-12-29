@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {nativeGoalSideBallTarget,nativeBallRollsHomeward,nativeMeetBallTarget,nativeCheckStrideTarget,nativeKeeperCarryTarget,
  nativeDroppingBallAtGoal,nativeKeeperFetchTarget,resolveNativeCollectiveKeeperIntent} from '../src/native-team-movement.mjs';
-import {FULL_FIELD_PLAY,chooseFullFieldCloseShot,chooseFullFieldSupportPass,chooseLiveCrossRecipient,chooseNativeHeaderIntent,fullFieldHolderIsHurried} from '../src/player-ball-uniform-autonomous-action.mjs';
+import {FULL_FIELD_PLAY,chooseFullFieldCloseShot,chooseFullFieldSupportPass,chooseLiveCrossRecipient,chooseNativeHeaderIntent,fullFieldHolderIsHurried,planObjectiveClearance} from '../src/player-ball-uniform-autonomous-action.mjs';
 import {FULL_FIELD_KEEPER_PLAY,planFullFieldKeeperDistribution,planKeeperReachForDroppingBall,planNativeKeeperChallenge} from '../src/small-sided-native-body-guard.mjs';
 import {chooseRestartDelivery} from '../src/restart-positions.mjs';
 import {FORMATION_LAYOUTS,planBlock} from '../src/team-shape.mjs';
@@ -175,5 +175,16 @@ test('a keeper reaches for a dropping ball only when it is time to go',()=>{
   const reach=eta=>planKeeperReachForDroppingBall(keeper,falling(eta),1);
   const seen=[.2,.3,.4,.5,.6,.7,.8].map(eta=>Boolean(reach(eta)));
   assert.ok(seen.includes(true)&&!seen.at(-1),JSON.stringify(seen));
+ }
+});
+
+test('a sideways clearance goes to the nearer touchline, never across his own goal',()=>{
+ for(const {team,other,dir} of sides)for(const wing of [1,-1]){
+  // He runs back towards his goal with the ball just ahead: only sideways is open.
+  const ball=ground(-dir*29.9,wing*22.4),velocity={x:-dir*2.6,y:0,z:0};
+  const player=man(team+'-2',-dir*29.4,wing*22.4),actors=[player,man(other+'-10',-dir*28.4,wing*22.1)];
+  const kick=planObjectiveClearance(ball,velocity,dir,player,actors,{outsideOnly:true});
+  assert.ok((kick.dy+velocity.y)*wing>15,'towards the touchline on his side');
+  assert.ok((kick.dx+velocity.x)*dir>0,'and never towards his own goal');
  }
 });
