@@ -814,21 +814,24 @@ export function slowDownWithBall({configuration,player,ball,velocity,unit}){
 const KEEP_UP=Object.freeze({gapM:.5,farM:.85,settleM:.4,ballMaximumMps:9});
 // A ball that keeps rolling just ahead of him, untouched for a while, is played
 // again: he quickens his stride to reach it. Level with it there is no room for
-// the boot, so he eases off until the ball is in front of his foot.
-const NEXT_TOUCH=Object.freeze({afterTicks:30,minimumRollMps:1,reachM:1.2,levelTicks:60,levelGapM:.42,easeMps:1});
+// the boot, so he eases off until the ball is in front of his foot, stepping in
+// behind it when it rolls along beside him.
+const NEXT_TOUCH=Object.freeze({afterTicks:30,minimumRollMps:1,reachM:1.2,strandedTicks:60,levelTicks:40,levelGapM:.42,easeMps:1,besideM:.25});
 const onPitch=({x,y})=>Object.freeze({x:Math.min(51.99,Math.max(-51.99,x)),y:Math.min(33.49,Math.max(-33.49,y))});
 export function keepUpWithCarriedBall(motion,{player,ball,velocity,tick=null,previousCycle=null,witnessTick=null}={}){
  if(!motion?.configuration||!motion.target||!player||!ball||!velocity)return motion;
  const roll=Math.hypot(velocity.x,velocity.y),lastTouch=witnessTick??previousCycle?.witnessTick??null;
- if(motion.cycle&&tick!==null&&roll>NEXT_TOUCH.minimumRollMps&&Math.hypot(ball.x-player.x,ball.y-player.y)<NEXT_TOUCH.reachM&&
-    (lastTouch===null||tick-lastTouch>=NEXT_TOUCH.afterTicks)){
+ const untouched=lastTouch===null||tick===null?null:tick-lastTouch;
+ if((motion.cycle||untouched>=NEXT_TOUCH.strandedTicks)&&tick!==null&&roll>NEXT_TOUCH.minimumRollMps&&
+    Math.hypot(ball.x-player.x,ball.y-player.y)<NEXT_TOUCH.reachM&&(untouched===null||untouched>=NEXT_TOUCH.afterTicks)){
   const unit={x:velocity.x/roll,y:velocity.y/roll},configuration=Object.freeze({...motion.configuration,...referenceRunningCapacity('sprint')});
   const cycle=planOpenCarryCycle({phase:motion.phase,configuration,player,ball,velocity,unit,previous:previousCycle,witnessTick,opposed:true,tick});
-  const level=lastTouch!==null&&tick-lastTouch>=NEXT_TOUCH.levelTicks&&cycle.stage==='strike'&&
-   (ball.x-player.x)*unit.x+(ball.y-player.y)*unit.y<NEXT_TOUCH.levelGapM;
+  const dx=ball.x-player.x,dy=ball.y-player.y,beside=dy*unit.x-dx*unit.y;
+  const level=untouched>=NEXT_TOUCH.levelTicks&&dx*unit.x+dy*unit.y<NEXT_TOUCH.levelGapM;
   const eased=Math.max(0,roll-NEXT_TOUCH.easeMps),stride=eased*eased/(2*configuration.brakingMps2);
-  return Object.freeze({...motion,configuration,cycle,
-   target:onPitch(level?{x:player.x+unit.x*stride,y:player.y+unit.y*stride}:cycle.target)});
+  const across=Math.abs(beside)>NEXT_TOUCH.besideM?beside:0;
+  return Object.freeze({...motion,configuration,cycle,target:onPitch(level?
+   {x:player.x+unit.x*stride-unit.y*across,y:player.y+unit.y*stride+unit.x*across}:cycle.target)});
  }
  const quick=referenceRunningCapacity('sprint'),pace=motion.configuration;
  const configuration={...pace,accelerationMps2:Math.max(pace.accelerationMps2,quick.accelerationMps2),

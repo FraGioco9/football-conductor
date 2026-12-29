@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {nativeGoalSideBallTarget,nativeBallRollsHomeward,nativeMeetBallTarget,nativeCheckStrideTarget,nativeKeeperCarryTarget,
  nativeBallMeeting,nativeDroppingBallAtGoal,nativeKeeperFetchTarget,resolveNativeCollectiveKeeperIntent} from '../src/native-team-movement.mjs';
-import {FULL_FIELD_PASS_RACE,FULL_FIELD_PLAY,fullFieldPassMargin,chooseFullFieldCloseShot,chooseFullFieldSupportPass,chooseLiveCrossRecipient,chooseNativeHeaderIntent,fullFieldHolderIsHurried,planFullFieldEscape,planObjectiveClearance} from '../src/player-ball-uniform-autonomous-action.mjs';
+import {FULL_FIELD_PASS_RACE,FULL_FIELD_PLAY,fullFieldPassMargin,chooseFullFieldCloseShot,chooseFullFieldSupportPass,chooseLiveCrossRecipient,chooseNativeHeaderIntent,fullFieldHolderIsHurried,fullFieldTouchPaceMps,planFullFieldEscape,planObjectiveClearance} from '../src/player-ball-uniform-autonomous-action.mjs';
 import {FULL_FIELD_KEEPER_PLAY,planFullFieldKeeperDistribution,planKeeperReachForDroppingBall,planNativeKeeperChallenge} from '../src/small-sided-native-body-guard.mjs';
 import {keepUpWithCarriedBall} from '../src/solo-carry-phases.mjs';
 import {ballSpellContinues,groundPassClearsShoes,passClearsBodies} from '../src/private-physical-action-executor.mjs';
@@ -169,12 +169,24 @@ test('a carrier goes to touch a rolling ball again, and lets it get ahead when h
   const motion=Object.freeze({phase:'control',target:{x:dir*.9,y:0},configuration,cycle:{stage:'strike'}});
   const at=(gap,tick)=>keepUpWithCarriedBall(motion,{player,ball:ground(dir*gap,0),velocity,tick,witnessTick:100,previousCycle:{phase:'control',stage:'strike',witnessTick:100}});
   assert.equal(at(.5,110).configuration.maxSpeedMps,3,'right after a touch he keeps his pace');
-  const again=at(.5,140);
+  const again=at(.5,135);
   assert.ok(again.configuration.maxSpeedMps>3&&again.target.x*dir>.5,'then he quickens to reach it');
   const level=at(.2,170);
-  assert.ok(level.target.x*dir<at(.2,140).target.x*dir,'level with it for a while, he eases off');
+  assert.ok(level.target.x*dir<at(.2,135).target.x*dir,'level with it for a while, he eases off');
   assert.ok(level.target.x*dir>0,'still going the same way');
+  // The ball rolls along beside him, out of the way of either boot.
+  for(const side of [-.35,.35])for(const cycle of [{stage:'acquire'},undefined]){
+   const beside=keepUpWithCarriedBall({...motion,cycle},{player,ball:ground(dir*.1,side),velocity,tick:170,witnessTick:100});
+   assert.ok(beside.target.y*side>.05,'he steps in behind it');
+   assert.ok(beside.target.x*dir>0&&beside.target.x*dir<.9,'easing off, not stopping');
+  }
  }
+});
+
+test('long on the ball with nobody to pass to, he knocks it well into space',()=>{
+ assert.equal(fullFieldTouchPaceMps(0,false),FULL_FIELD_PLAY.escapeMps);
+ assert.equal(fullFieldTouchPaceMps(FULL_FIELD_PLAY.maximumHoldTicks,true),FULL_FIELD_PLAY.hurriedEscapeMps);
+ for(const hurried of [true,false])assert.ok(fullFieldTouchPaceMps(FULL_FIELD_PLAY.knockTicks,hurried)>FULL_FIELD_PLAY.hurriedEscapeMps+2);
 });
 
 test('crosses reach the goal line and marked team-mates only in the full match',()=>{

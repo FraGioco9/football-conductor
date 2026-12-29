@@ -437,8 +437,13 @@ const STILL_TO_BEAT_M=8;
 export const FULL_FIELD_PLAY=Object.freeze({closeShotM:18,closeShotClearanceM:0.55,minimumAngle:0.4,shotMps:23,shotRise:0.12,
  clearanceBeyondOwnGoalM:32,clearancePressureM:3,supportMinM:4,supportMaxM:28,supportLaneM:1.2,supportGapM:2.2,
  supportBaseMps:6.5,supportPerMetre:0.3,supportMaximumMps:14,ownGoalMouthM:14,escapeM:6,
- escapeMps:3.8,patienceTicks:200,patiencePressureM:4,maximumHoldTicks:220,hurriedMinM:3,hurriedLaneM:0.8,hurriedGapM:1.5,hurriedShotM:25,hurriedEscapeMps:5,
+ escapeMps:3.8,patienceTicks:200,patiencePressureM:4,maximumHoldTicks:220,knockTicks:260,knockMps:9,hurriedMinM:3,hurriedLaneM:0.8,hurriedGapM:1.5,hurriedShotM:25,hurriedEscapeMps:5,
  lastResortLaneM:0.45,lastResortGapM:0.9,lastResortMarginS:-1.2,turnWeight:4});
+// How firmly he pushes the ball into space. Long on it with nobody to pass to,
+// he knocks it decisively past the crowd and goes after it.
+export function fullFieldTouchPaceMps(ballHeldTicks,hurried){
+ return ballHeldTicks>=FULL_FIELD_PLAY.knockTicks?FULL_FIELD_PLAY.knockMps:hurried?FULL_FIELD_PLAY.hurriedEscapeMps:FULL_FIELD_PLAY.escapeMps;
+}
 export function chooseFullFieldCloseShot(ball,team,players,attackPolarity=1){
  const goalX=attackDirection(team,attackPolarity)*PLAYER_PITCH.lengthM/2,depth=Math.abs(goalX-ball.x),distance=Math.hypot(depth,ball.y);
  if(distance>FULL_FIELD_PLAY.closeShotM||depth<FULL_FIELD_PLAY.minimumAngle*Math.abs(ball.y))return null;
@@ -921,9 +926,11 @@ export function selectUniformAutonomousContactAction({
      const pace=Math.min(FULL_FIELD_PLAY.supportMaximumMps,FULL_FIELD_PLAY.supportBaseMps+recipientInfo.distanceM*FULL_FIELD_PLAY.supportPerMetre);
      ({dx,dy,vertical,magnitudeNs:objectiveNs}=strikeAtSpeed(recipient.x-ballPosition.x,recipient.y-ballPosition.y,pace,0,ballVelocity));
     }else{
-     const escape=planFullFieldEscape(player,ballPosition,actors,attack,unplayable?.away??null,unplayable?.toward??null);
+     // A long knock goes where there is room, not towards a mate he cannot reach.
+     const toward=ballHeldTicks>=FULL_FIELD_PLAY.knockTicks?null:unplayable?.toward??null;
+     const escape=planFullFieldEscape(player,ballPosition,actors,attack,unplayable?.away??null,toward);
      action='carry';rule='full-field-touch-into-space';fullFieldTouch=true;
-     ({dx,dy,vertical,magnitudeNs:objectiveNs}=strikeAtSpeed(escape.dx,escape.dy,hurried?FULL_FIELD_PLAY.hurriedEscapeMps:FULL_FIELD_PLAY.escapeMps,0,ballVelocity));
+     ({dx,dy,vertical,magnitudeNs:objectiveNs}=strikeAtSpeed(escape.dx,escape.dy,fullFieldTouchPaceMps(ballHeldTicks,hurried),0,ballVelocity));
     }
    }else if(fullField){
     ({dx,dy,vertical,magnitudeNs:objectiveNs}=planObjectiveClearance(ballPosition,ballVelocity,attack,player,actors,{outsideOnly:true}));
