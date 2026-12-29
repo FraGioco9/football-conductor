@@ -121,7 +121,7 @@ async function checkPages(browser,origin){
   assert.equal(await page.locator('[data-section="shirt"]>button').getAttribute('aria-expanded'),'false');
   assert.equal(await page.locator('[data-section="sponsors"]>button').getAttribute('aria-expanded'),'true');
   const grouped=page.locator('[data-section="sponsors"]');
-  assert.deepEqual(await grouped.locator('.kit-fields > .kit-field').evaluateAll(rows=>rows.map(row=>row.querySelector('select,[role="group"]')?.id)),['kit-field-manufacturer','kit-field-sponsor','kit-field-sponsorColor']);
+  assert.deepEqual(await grouped.locator('.kit-fields > .kit-field').evaluateAll(rows=>rows.map(row=>row.querySelector('select,[role="group"],input')?.id)),['kit-field-manufacturer','kit-field-sponsor','kit-field-sponsorColor','kit-field-sponsorPatch']);
   assert.equal(await grouped.locator('.kit-field-note').count(),0);
   const startingManufacturer=defaultManufacturer(clubs.find(c=>c.clubKey==='IT-1'));
   assert.equal(await grouped.locator('#kit-field-manufacturer').inputValue(),startingManufacturer);
