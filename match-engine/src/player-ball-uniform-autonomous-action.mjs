@@ -437,7 +437,7 @@ const STILL_TO_BEAT_M=8;
 export const FULL_FIELD_PLAY=Object.freeze({closeShotM:18,closeShotClearanceM:0.55,minimumAngle:0.4,shotMps:23,shotRise:0.12,
  clearanceBeyondOwnGoalM:32,clearancePressureM:3,supportMinM:4,supportMaxM:28,supportLaneM:1.2,supportGapM:2.2,
  supportBaseMps:6.5,supportPerMetre:0.3,supportMaximumMps:14,ownGoalMouthM:14,escapeM:6,
- escapeMps:5,patienceTicks:90,patiencePressureM:4,maximumHoldTicks:210,hurriedMinM:3,hurriedLaneM:0.8,hurriedGapM:1.5,hurriedShotM:25,hurriedEscapeMps:7});
+ escapeMps:3.8,patienceTicks:90,patiencePressureM:4,maximumHoldTicks:210,hurriedMinM:3,hurriedLaneM:0.8,hurriedGapM:1.5,hurriedShotM:25,hurriedEscapeMps:5});
 export function chooseFullFieldCloseShot(ball,team,players,attackPolarity=1){
  const goalX=attackDirection(team,attackPolarity)*PLAYER_PITCH.lengthM/2,depth=Math.abs(goalX-ball.x),distance=Math.hypot(depth,ball.y);
  if(distance>FULL_FIELD_PLAY.closeShotM||depth<FULL_FIELD_PLAY.minimumAngle*Math.abs(ball.y))return null;
@@ -452,12 +452,29 @@ export function fullFieldHolderIsHurried(heldTicks,nearestOpponentM){
  return heldTicks>=FULL_FIELD_PLAY.maximumHoldTicks&&nearestOpponentM<2*FULL_FIELD_PLAY.patiencePressureM||
   heldTicks>=FULL_FIELD_PLAY.patienceTicks&&nearestOpponentM<FULL_FIELD_PLAY.patiencePressureM;
 }
+// How long before the first opponent the ball gets past every point of the way
+// to a team-mate. The final metres belong to the duel with his marker, so they
+// are judged by the recipient's own room instead.
+export const FULL_FIELD_PASS_RACE=Object.freeze({ballMps:12,reactionS:0.2,opponentMps:6,reachM:0.7,duelM:2.5,stepM:1,marginS:-0.2,hurriedMarginS:-0.5});
+export function fullFieldPassMargin(ball,recipient,team,players){
+ const R=FULL_FIELD_PASS_RACE,distance=Math.hypot(recipient.x-ball.x,recipient.y-ball.y),until=distance-R.duelM;
+ const unit={x:(recipient.x-ball.x)/distance,y:(recipient.y-ball.y)/distance};
+ let margin=Infinity;
+ for(const p of players){
+  if(p.team===team)continue;
+  // Where he is already heading by the time he reacts.
+  const from={x:p.x+(p.vx??0)*R.reactionS,y:p.y+(p.vy??0)*R.reactionS};
+  for(let m=R.stepM;m<=until;m+=R.stepM)
+   margin=Math.min(margin,R.reactionS+Math.max(0,Math.hypot(ball.x+unit.x*m-from.x,ball.y+unit.y*m-from.y)-R.reachM)/R.opponentMps-m/R.ballMps);
+ }
+ return margin;
+}
 export function chooseFullFieldSupportPass(actor,ball,players,attackPolarity=1,hurried=false){
  const R=hurried?{...FULL_FIELD_PLAY,supportMinM:FULL_FIELD_PLAY.hurriedMinM,supportLaneM:FULL_FIELD_PLAY.hurriedLaneM,supportGapM:FULL_FIELD_PLAY.hurriedGapM}:FULL_FIELD_PLAY,attack=attackDirection(actor.team,attackPolarity),pressure=nearOpponent(actor,actor.team,players);
  return players.filter(p=>p.team===actor.team&&p.id!==actor.id).map(p=>{
   const distanceM=Math.hypot(p.x-ball.x,p.y-ball.y),forward=attack*(p.x-ball.x);
-  return {player:p,distanceM,forward,laneClearanceM:lineClearance(ball,p,actor.team,players),nearestOpponentM:nearOpponent(p,actor.team,players)};
- }).filter(p=>p.distanceM>=R.supportMinM&&p.distanceM<=R.supportMaxM&&p.laneClearanceM>=R.supportLaneM&&
+  return {player:p,distanceM,forward,laneClearanceM:lineClearance(ball,p,actor.team,players),nearestOpponentM:nearOpponent(p,actor.team,players),marginS:fullFieldPassMargin(ball,p,actor.team,players)};
+ }).filter(p=>p.distanceM>=R.supportMinM&&p.marginS>=(hurried?FULL_FIELD_PASS_RACE.hurriedMarginS:FULL_FIELD_PASS_RACE.marginS)&&p.distanceM<=R.supportMaxM&&p.laneClearanceM>=R.supportLaneM&&
   p.nearestOpponentM>=(hurried?R.supportGapM:Math.max(R.supportGapM,Math.min(4,pressure)))&&
   // Never across his own goal mouth, and the goalkeeper only as a last resort.
   !(attack*p.player.x<-52.5+R.ownGoalMouthM&&Math.abs(p.player.y)<11&&p.player.role!=='goalkeeper')&&

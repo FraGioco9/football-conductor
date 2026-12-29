@@ -125,7 +125,7 @@ export function planNativeGroundLeadPass(input={}){
 // (planNativeRollingPassTorque), so it skids only above the rolling limit. A
 // standing recipient gets the ball to feet, a moving one where he is heading.
 export const WEIGHTED_GROUND_PASS_SOURCE='shared-weighted-ground-pass-v1';
-export const GROUND_PASS_PACE=frozen({arrivalMps:4,arrivalPerMetre:.05,maxArrivalMps:5.2,
+export const GROUND_PASS_PACE=frozen({arrivalMps:6.5,arrivalPerMetre:.08,maxArrivalMps:8.5,
  minimumArrivalMps:2,maxImpulseNs:2.4*3.30});
 export function planWeightedGroundPass(input={}){
  const {ball,velocity,receiver,limits,deceleration,maxTimeS=3,reachToleranceM=0.25,

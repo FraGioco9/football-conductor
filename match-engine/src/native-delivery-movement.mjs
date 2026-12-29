@@ -1,7 +1,7 @@
 // SE-04B.7: live delivery movement proposals, shared by every native
 // roster. No LAB identity or physical authority enters this function.
 import {planAerialDropFollow,planOpenAerialStance,chooseReceivingDirection,planOpenReceivingStance} from './oriented-first-touch.mjs';
-import {observePendingNativeGroundReception} from './native-ground-lead-pass.mjs';
+import {observePendingNativeGroundReception,WEIGHTED_GROUND_PASS_SOURCE} from './native-ground-lead-pass.mjs';
 import {planNativeDefensiveIntervention,isNativeRecoveryLocked} from './isolated-dribble-touches.mjs';
 import {isNativeAfterControl,hasNativeOpenCarrySpace,nearestNativeCarryOpponent} from './solo-carry-phases.mjs';
 import {NATIVE_AERIAL_APPROACH_HEIGHTS,selectNativeCrossProfile,nativeCrossTargetHeight} from './native-fundamental-mask.mjs';
@@ -23,14 +23,17 @@ export function observeNativeDeliveryMovement({perception,collective=false,share
    const receiver=observed?perception.active.find(p=>p.id===observed.receiverId):null;
    const direction=receiver&&sharedControl?chooseReceivingDirection({receiver,
     opponents:perception.active.filter(p=>p.team!==receiver.team),attackPolarity}):null;
+   const onLine=priorGroundLeadDelivery?.leadTarget?.source===WEIGHTED_GROUND_PASS_SOURCE;
    if(observed?.plan){
     // Wait half-turned, ready to let the ball run where the receiver wants
     // to go. The meeting point itself stays the live prediction.
-    const stance=direction?planOpenReceivingStance({receiver,meeting:observed.plan.plan.target,ballVelocity:realBallVelocity,direction}):null;
+    // A weighed pass comes in firmly: standing beside its line would let it
+    // run past the shoe, so its receiver stands on the line itself.
+    const stance=direction&&!onLine?planOpenReceivingStance({receiver,meeting:observed.plan.plan.target,ballVelocity:realBallVelocity,direction}):null;
     nativeDeliveryPlans[observed.receiverId]=stance?Object.freeze({...observed.plan,plan:Object.freeze({...observed.plan.plan,
      meetingPoint:observed.plan.plan.target,target:stance.target,ballSide:stance.ballSide})}):observed.plan;
    }
-   if(observed?.facing)groundReceivingFacing.set(observed.receiverId,direction?Object.freeze({...observed.facing,direction}):observed.facing);
+   if(observed?.facing)groundReceivingFacing.set(observed.receiverId,direction&&!onLine?Object.freeze({...observed.facing,direction}):observed.facing);
   }
   if((collective||sharedControl)&&collectiveControl?.kind==='loose'&&delivery&&Number.isSafeInteger(delivery.tick)&&tick>=delivery.tick&&tick-delivery.tick<180){
    const attacker=perception.find(delivery.playerId,delivery.team);

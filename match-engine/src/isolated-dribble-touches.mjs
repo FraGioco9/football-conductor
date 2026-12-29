@@ -111,12 +111,15 @@ export function createNativeBallControlObserver(activeIds,outfieldIds,allowedFun
      reception?.tick===tick&&reception.actorId===starts[0]&&
      reception.nativeExclusiveShoeStart===true&&reception.originalRapierBallBody===true&&
      reception.actualPhysicsImpulseApplied===true&&reception.officialPossession===false&&
-     reception.deliveryKind==='pass'&&reception.groundReceivingQuality?.quality>0&&
+     reception.groundReceivingQuality?.quality>0&&
      ['motion','cushion','oriented'].includes(reception.groundControlMode)&&
+     // In a full match a loose ball can be settled the same way.
+     (reception.deliveryKind==='loose'?activeIds.length===22&&outfieldIds.includes(reception.actorId):
+     reception.deliveryKind==='pass'&&
      latest.delivery?.kind==='pass'&&!latest.delivery.lofted&&
      latest.delivery.tick===reception.originalPassTick&&
      latest.delivery.playerId===reception.originalPassActorId&&
-     latest.delivery.recipientId===reception.actorId&&latest.delivery.team===reception.team){
+     latest.delivery.recipientId===reception.actorId&&latest.delivery.team===reception.team)){
    const actor=participants.find(p=>p.id===reception.actorId&&p.team===reception.team);
    const b=ball?.position,v=ball?.velocity,post=reception.realPostBallVelocity;
    if(actor&&[actor.x,actor.y,actor.vx,actor.vy,b?.x,b?.y,b?.z,v?.x,v?.y,v?.z,

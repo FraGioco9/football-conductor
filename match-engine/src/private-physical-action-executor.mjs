@@ -67,6 +67,8 @@ export function planNativeRollingPassTorque({impulseNs,velocity,angularVelocity,
 }
 
 // A ball still hopping over the grass can be passed along the ground too.
+// Nearest opponent to the ball that still leaves time to settle it first.
+const LOOSE_TOUCH_ROOM_M=1.8;
 const WEIGHTED_PASS_BOUNCE=Object.freeze({heightM:.45,verticalMps:2.5});
 // Ballistic initial impulse only. No steering, teleport or arrival guarantee.
 // Range, height and maximum impulse are bounded provisional physics values.
@@ -569,6 +571,23 @@ export function createPrivatePhysicalActionExecutor({
     pendingDelivery=nativeDeliveryFlight(d,{position:pos,velocity:v},ballRadiusM);
    }
   }
+  // Full match: whoever meets a ball he does not have yet, with room around
+  // him, softens the touch and keeps it near. Same real shoe START, same
+  // measured first touch as a received pass; under pressure he may still play.
+  if(sharedDynamics&&activePlayerIds?.length===22&&!orientedCandidate&&!groundReceivingOrientationRejected&&pairedSourceValid&&
+     permits('reception')&&permits('carry')&&!suppressOriginalAction&&!suppressPhysicalBodyContact&&
+     contact.started.length===1&&contact.active.length===1&&contact.started[0]===contact.active[0]&&selectedChoice?.action!=='shot'){
+   const p=playerFrame.players.find(x=>x.id===contact.started[0]),held=canonicalControl??collectiveControl,pos=ballBody.translation();
+   const opponents=playerFrame.players.filter(x=>x.team!==p?.team&&activePlayerIds.includes(x.id));
+   if(p&&p.role!=='goalkeeper'&&activePlayerIds.includes(p.id)&&!(held?.kind==='controlled'&&held.playerId===p.id)&&!held?.keeperHold&&
+      opponents.every(q=>Math.hypot(q.x-pos.x,q.y-pos.y)>LOOSE_TOUCH_ROOM_M)&&inspectGroundReceivingOrientation(p,pos)?.allowed===true){
+    orientedCandidate=calculateNativeDeliveryFirstTouch({ballVelocity:ballBody.linvel(),playerVelocity:{x:p.vx,y:p.vy},ballCentreZ:pos.z,
+     ballRadiusM,ballMassKg:ballBody.mass(),realBallPlayerGapM:Math.hypot(pos.x-p.x,pos.y-p.y),ballPosition:pos,receiverPosition:p,
+     shoePosition:contact.nativePairedFeet?.[p.id]?.exclusiveFootPosition??footProxyTransform(p),attackingSide:p.team,deliveryKind:'pass',opponents},
+     {groundPass:true,mode:'contextual',wantedDirection:chooseReceivingDirection({receiver:p,opponents,attackPolarity})});
+    if(orientedCandidate)orientedDelivery={kind:'loose',recipientId:p.id,team:p.team};
+   }
+  }
   // M27 is triggered ONLY on an existing genuine second shoe START with
   // an existing original clearance selected by the unchanged policy.
   // It changes whether to APPLY that impulse; never manufactures one.
@@ -771,7 +790,7 @@ export function createPrivatePhysicalActionExecutor({
    if(spinCushion)ballBody.applyTorqueImpulse(spinCushion.torqueImpulseNms,true);
    latestCushion=Object.freeze({...orientedCandidate,
     version:CURRENT_LAB_DYNAMICS_VERSION,tick:nextTick,actorId:d.recipientId,team:d.team,
-    ...(d.kind==='pass'?{originalPassTick:d.tick,originalPassActorId:d.actorId}:
+    ...(d.kind==='loose'?{deliveryKind:'loose'}:d.kind==='pass'?{originalPassTick:d.tick,originalPassActorId:d.actorId}:
      {originalCrossTick:d.tick,originalCrossActorId:d.actorId}),
     spinCushion,realPreAngularVelocity:preSpin,realPostAngularVelocity:Object.freeze({...ballBody.angvel()}),
     nativeExclusiveShoeStart:true,originalRapierBallBody:true,

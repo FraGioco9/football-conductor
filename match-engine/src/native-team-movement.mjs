@@ -319,6 +319,27 @@ function planShapedTeammates({others,runnerTarget,places,ball,attacking,oppositi
  return result;
 }
 
+// Full match: run to where a loose ball will be, not to where it is now. The
+// first point of its roll that this player can reach in time, from his present
+// speed and the shared running capacity. A forecast for his legs only.
+const BALL_MEETING=freeze({rollDecelerationMps2:.8,accelerationMps2:3.9,maxSpeedMps:7.4,stepS:.1,horizonS:4.5,nearM:1.4,slowMps:.8});
+export function nativeBallMeeting(player,ball,velocity){
+ const {rollDecelerationMps2:drag,accelerationMps2:pull,maxSpeedMps:top}=BALL_MEETING;
+ const speed=Math.hypot(velocity.x,velocity.y),ux=speed>1e-6?velocity.x/speed:0,uy=speed>1e-6?velocity.y/speed:0;
+ let point=null;
+ for(let k=0;k<=Math.round(BALL_MEETING.horizonS/BALL_MEETING.stepS);k++){
+  const t=k*BALL_MEETING.stepS,roll=Math.min(t,speed/drag),d=speed*roll-drag*roll*roll/2;
+  const next={x:ball.x+ux*d,y:ball.y+uy*d};
+  if(Math.abs(next.x)>52.5||Math.abs(next.y)>34)break;
+  point=next;
+  const dx=point.x-player.x,dy=point.y-player.y,gap=Math.max(0,Math.hypot(dx,dy)-.45);
+  const start=gap>0?bounded(((player.vx??0)*dx+(player.vy??0)*dy)/Math.hypot(dx,dy),-top,top):0;
+  const rise=(top-start)/pull,risen=start*rise+pull*rise*rise/2;
+  const need=gap===0?0:gap<=risen?(Math.sqrt(start*start+2*pull*gap)-start)/pull:rise+(gap-risen)/top;
+  if(need<=t)return freeze({point:freeze(point),seconds:t,reachable:true});
+ }
+ return freeze({point:freeze(point??{x:ball.x,y:ball.y}),seconds:BALL_MEETING.horizonS+Math.hypot((point??ball).x-player.x,(point??ball).y-player.y)/top,reachable:false});
+}
 export function planNativeFootballMovement(players,ball,velocity,control=null,goalkeepers=[],attackPolarity=1,{contestRestingBall=false,runsBeyond=[],marksOpponents=[],onside=null,shape=null}={}){
  validateAttackPolarity(attackPolarity);
  if(!Array.isArray(players)||players.length<1||players.length>22||
@@ -336,7 +357,9 @@ export function planNativeFootballMovement(players,ball,velocity,control=null,go
  const gap=p=>Math.hypot(p.x-bx,p.y-by);
  const result={};
  for(const team of ['home','away']){
-  const own=players.filter(p=>p.team===team).sort((p,q)=>gap(p)-gap(q)||p.y-q.y||attackPolarity*(p.x-q.x));
+  const meetings=shape&&control?.kind!=='controlled'&&Math.hypot(velocity.x,velocity.y)>BALL_MEETING.slowMps?
+   new Map(players.filter(p=>p.team===team).map(p=>[p.id,nativeBallMeeting(p,ball,velocity)])):null;
+  const own=players.filter(p=>p.team===team).sort((p,q)=>(meetings?meetings.get(p.id).seconds-meetings.get(q.id).seconds:0)||gap(p)-gap(q)||p.y-q.y||attackPolarity*(p.x-q.x));
   if(!own.length)continue;
   const rival=players.filter(p=>p.team!==team).sort((p,q)=>gap(p)-gap(q))[0];
   const owner=control?.kind==='controlled'?players.find(p=>p.id===control.playerId):null;
@@ -359,12 +382,13 @@ export function planNativeFootballMovement(players,ball,velocity,control=null,go
   const homeward=!!shape&&owner?.id===runner.id&&nativeBallRollsHomeward(runner,ball,velocity,dir);
   const yieldTarget=homeward?nativeGoalSideBallTarget(runner,ball,velocity,dir,rival):owner?null:stepOff??(shape?nativeCheckStrideTarget(runner,ball,velocity):null)??nativeLooseBallYieldTarget(runner,rival,ball)??
    (shape?nativeGoalSideBallTarget(runner,ball,velocity,dir,rival)??nativeMeetBallTarget(runner,ball,velocity):null);
+  const meeting=gap(runner)>BALL_MEETING.nearM?meetings?.get(runner.id).point:null;
   const dx=bx-runner.x,dy=by-runner.y,d=Math.hypot(dx,dy);
   const tx=d>0.05?dx/d:dir,ty=d>0.05?dy/d:0;
   const opposition=[...players,...goalkeepers].filter(q=>q.team!==team);
   const defending=owner&&owner.team!==team;
   result[runner.id]=defending?planNativeDefense({player:runner,ball,velocity,opponents:opposition,owner,attackPolarity,contestRestingBall}):freeze({kind:owner?.id===runner.id?'carry-ball':rivalNear?'press-ball':'approach-ball',
-   target:yieldTarget?reach(yieldTarget.x,yieldTarget.y):reach(bx+0.25*tx,by+0.25*ty),...(bodyLimits?{bodyLimits}:{}),decisionOnly:true,officialPossession:false});
+   target:meeting?target(meeting.x,meeting.y):yieldTarget?reach(yieldTarget.x,yieldTarget.y):reach(bx+0.25*tx,by+0.25*ty),...(bodyLimits?{bodyLimits}:{}),decisionOnly:true,officialPossession:false});
   if(shape){
    Object.assign(result,planShapedTeammates({others:own.filter(p=>p.id!==runner.id),runnerTarget:result[runner.id].target,places:shape.places,ball,
     attacking:shape.possessionTeam===team,opposition,dir,attackPolarity,...(onside?{onsideLimit:onside[team]}:{})}));

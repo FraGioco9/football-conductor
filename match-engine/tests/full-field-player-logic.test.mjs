@@ -1,9 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {nativeGoalSideBallTarget,nativeBallRollsHomeward,nativeMeetBallTarget,nativeCheckStrideTarget,nativeKeeperCarryTarget,
- nativeDroppingBallAtGoal,nativeKeeperFetchTarget,resolveNativeCollectiveKeeperIntent} from '../src/native-team-movement.mjs';
-import {FULL_FIELD_PLAY,chooseFullFieldCloseShot,chooseFullFieldSupportPass,chooseLiveCrossRecipient,chooseNativeHeaderIntent,fullFieldHolderIsHurried,planObjectiveClearance} from '../src/player-ball-uniform-autonomous-action.mjs';
+ nativeBallMeeting,nativeDroppingBallAtGoal,nativeKeeperFetchTarget,resolveNativeCollectiveKeeperIntent} from '../src/native-team-movement.mjs';
+import {FULL_FIELD_PASS_RACE,FULL_FIELD_PLAY,fullFieldPassMargin,chooseFullFieldCloseShot,chooseFullFieldSupportPass,chooseLiveCrossRecipient,chooseNativeHeaderIntent,fullFieldHolderIsHurried,planObjectiveClearance} from '../src/player-ball-uniform-autonomous-action.mjs';
 import {FULL_FIELD_KEEPER_PLAY,planFullFieldKeeperDistribution,planKeeperReachForDroppingBall,planNativeKeeperChallenge} from '../src/small-sided-native-body-guard.mjs';
+import {keepUpWithCarriedBall} from '../src/solo-carry-phases.mjs';
+import {GROUND_PASS_PACE} from '../src/native-ground-lead-pass.mjs';
 import {chooseRestartDelivery} from '../src/restart-positions.mjs';
 import {FORMATION_LAYOUTS,planBlock} from '../src/team-shape.mjs';
 
@@ -187,4 +189,47 @@ test('a sideways clearance goes to the nearer touchline, never across his own go
   assert.ok((kick.dy+velocity.y)*wing>15,'towards the touchline on his side');
   assert.ok((kick.dx+velocity.x)*dir>0,'and never towards his own goal');
  }
+});
+
+test('a loose ball is met where it will be, by whoever can get there first',()=>{
+ for(const {team,dir} of sides){
+  const rolling={x:dir*8,y:0},ball=ground(-dir*20,0),chaser=man(team+'-6',-dir*22,0),ahead=man(team+'-8',0,4);
+  const met=nativeBallMeeting(ahead,ball,rolling);
+  assert.equal(met.reachable,true);assert.ok(met.point.x*dir>-15,'runs to a point further along the roll');
+  assert.ok(met.seconds<nativeBallMeeting(chaser,ball,rolling).seconds,'the man in front gets there before the one behind it');
+  const near=nativeBallMeeting(man(team+'-6',-dir*19.9,.2),ball,rolling);
+  assert.equal(near.seconds,0);assert.deepEqual({...near.point},{x:ball.x,y:ball.y});
+  const out=nativeBallMeeting(man(team+'-6',-dir*30,0),ground(dir*50,0),{x:dir*12,y:0});
+  assert.ok(Math.abs(out.point.x)<=52.5,'never beyond the pitch');
+ }
+});
+
+test('a pass is not played where an opponent gets to the lane before the ball',()=>{
+ for(const {team,other,dir} of sides){
+  const actor=man(team+'-6',0,0),free=man(team+'-8',dir*16,0),far=man(other+'-6',dir*8,12),beside=man(other+'-6',dir*12,2.4);
+  const margin=(...others)=>fullFieldPassMargin(ground(0,0),free,team,[actor,free,...others]);
+  assert.equal(margin(),Infinity);assert.ok(margin(far)>0,'too far away to matter');
+  assert.ok(margin(beside)<FULL_FIELD_PASS_RACE.marginS,'close to the end of the lane he is there first');
+  assert.ok(margin({...far,vy:-6})<margin(far),'one already running at the lane counts for more');
+  assert.equal(chooseFullFieldSupportPass(actor,ground(0,0),[actor,free,beside],1),null);
+  assert.equal(chooseFullFieldSupportPass(actor,ground(0,0),[actor,free,far],1)?.player.id,free.id);
+ }
+});
+
+test('the carrier runs with a ball that gets away from him, without touching it',()=>{
+ for(const {team,dir} of sides){
+  const player=man(team+'-9',0,0,{vx:dir*3}),configuration={maxSpeedMps:3,accelerationMps2:2.5,brakingMps2:3.5};
+  const motion=Object.freeze({target:{x:dir*1.2857,y:0},configuration}),speedOf=m=>Math.min(m.configuration.maxSpeedMps,Math.sqrt(2*m.configuration.brakingMps2*Math.abs(m.target.x-player.x)));
+  const near=keepUpWithCarriedBall(motion,{player,ball:ground(dir*.4,0),velocity:{x:dir*3,y:0}});
+  assert.ok(Math.abs(speedOf(near)-speedOf(motion))<1e-9,'same requested pace while the ball is at his feet');
+  const away=keepUpWithCarriedBall(motion,{player,ball:ground(dir*1.5,0),velocity:{x:dir*5,y:0}});
+  assert.ok(speedOf(away)>5,'faster than the ball that rolls away');
+  const struck=keepUpWithCarriedBall(motion,{player,ball:ground(dir*1.5,0),velocity:{x:dir*15,y:0}});
+  assert.ok(Math.abs(speedOf(struck)-speedOf(motion))<1e-9,'a ball struck away is not chased as a carry');
+ }
+});
+
+test('full-match ground passes arrive firmly and still below the limit of a clean touch',()=>{
+ assert.ok(GROUND_PASS_PACE.arrivalMps>=6);
+ assert.ok(GROUND_PASS_PACE.maxArrivalMps<=9);
 });
