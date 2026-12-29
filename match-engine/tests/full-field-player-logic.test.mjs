@@ -5,6 +5,7 @@ import {nativeGoalSideBallTarget,nativeBallRollsHomeward,nativeMeetBallTarget,na
 import {FULL_FIELD_PASS_RACE,FULL_FIELD_PLAY,fullFieldPassMargin,chooseFullFieldCloseShot,chooseFullFieldSupportPass,chooseLiveCrossRecipient,chooseNativeHeaderIntent,fullFieldHolderIsHurried,planObjectiveClearance} from '../src/player-ball-uniform-autonomous-action.mjs';
 import {FULL_FIELD_KEEPER_PLAY,planFullFieldKeeperDistribution,planKeeperReachForDroppingBall,planNativeKeeperChallenge} from '../src/small-sided-native-body-guard.mjs';
 import {keepUpWithCarriedBall} from '../src/solo-carry-phases.mjs';
+import {groundPassClearsShoes,passClearsBodies} from '../src/private-physical-action-executor.mjs';
 import {GROUND_PASS_PACE} from '../src/native-ground-lead-pass.mjs';
 import {chooseRestartDelivery} from '../src/restart-positions.mjs';
 import {FORMATION_LAYOUTS,planBlock} from '../src/team-shape.mjs';
@@ -232,4 +233,23 @@ test('the carrier runs with a ball that gets away from him, without touching it'
 test('full-match ground passes arrive firmly and still below the limit of a clean touch',()=>{
  assert.ok(GROUND_PASS_PACE.arrivalMps>=6);
  assert.ok(GROUND_PASS_PACE.maxArrivalMps<=9);
+});
+
+test('a pass is only played when the ball gets past the kicker\'s own feet',()=>{
+ const shoe={halfLengthM:.105,halfWidthM:.052,roundingM:.02},ballPosition={x:0,y:0,z:.11},R=.11;
+ const clears=(impulse,...shoes)=>groundPassClearsShoes({choice:{action:'pass',impulseNs:impulse},shoes,shoe,ballPosition,ballRadiusM:R});
+ const kicking={x:-.24,y:0,yaw:0};
+ assert.equal(clears({x:5,y:0},kicking,{x:-.3,y:.25,yaw:0}),true,'away from both feet');
+ assert.equal(clears({x:5,y:0},kicking,{x:.4,y:0,yaw:0}),false,'the other foot stands in the way');
+ assert.equal(clears({x:-5,y:0},kicking),false,'never through the kicking foot');
+ assert.equal(clears({x:5,y:0},kicking,{x:.4,y:.4,yaw:0}),true,'a foot beside the path is fine');
+});
+
+test('a pass is only played when it clears the bodies standing right there',()=>{
+ const still={vx:0,vy:0},from={ballPosition:{x:0,y:0,z:.11},ballRadiusM:.11};
+ const flat={x:15,y:0,z:0},high={x:11,y:0,z:8};
+ assert.equal(passClearsBodies({...from,velocity:flat,players:[{x:.9,y:0,...still}]}),false);
+ assert.equal(passClearsBodies({...from,velocity:high,players:[{x:.9,y:0,...still}]}),false);
+ assert.equal(passClearsBodies({...from,velocity:flat,players:[{x:.9,y:1.2,...still},{x:-.5,y:0,...still}]}),true);
+ assert.equal(passClearsBodies({...from,velocity:high,players:[{x:-.5,y:0,...still}]}),true);
 });

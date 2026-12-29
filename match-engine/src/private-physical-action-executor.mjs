@@ -128,6 +128,38 @@ export function nativeGroundPassContactDirectionAllowed({choice,contact,ballPosi
  const cross=Math.abs(x*dy-y*dx)/length;
  return ahead<=0||cross>=ballRadiusM;
 }
+// A ground pass must also get past the kicker's own feet: neither the shoe he
+// kicks with nor the standing one may be in the way of the ball's first metre.
+// The real shoe shapes are used; a shoe the ball only moves away from is fine.
+export function groundPassClearsShoes({choice,shoes,shoe,ballPosition,ballRadiusM}={}){
+ if(choice?.action!=='pass'||choice.passTarget?.deliveryProfile==='lofted'||!shoes?.length)return true;
+ const length=Math.hypot(choice.impulseNs?.x,choice.impulseNs?.y);
+ if(!(length>1e-8))return true;
+ const direction={x:choice.impulseNs.x/length,y:choice.impulseNs.y/length};
+ const halfLength=shoe.halfLengthM+shoe.roundingM,halfWidth=shoe.halfWidthM+shoe.roundingM;
+ return shoes.every(({x,y,yaw})=>{
+  const gap=along=>{
+   const dx=ballPosition.x+direction.x*along-x,dy=ballPosition.y+direction.y*along-y;
+   const lengthwise=Math.abs(dx*Math.cos(yaw)+dy*Math.sin(yaw)),sideways=Math.abs(dy*Math.cos(yaw)-dx*Math.sin(yaw));
+   return Math.hypot(Math.max(0,lengthwise-halfLength),Math.max(0,sideways-halfWidth));
+  };
+  const allowed=Math.min(ballRadiusM,gap(0))-OWN_SHOE_CLEARANCE_M;
+  for(let along=.02;along<=1;along+=.02)if(gap(along)<allowed)return false;
+  return true;
+ });
+}
+// Every pass must also get past the bodies standing right there: the kicker's
+// own, and anyone else within his reach. Bodies keep running meanwhile.
+export function passClearsBodies({velocity,players,ballPosition,ballRadiusM}={}){
+ if(![velocity?.x,velocity?.y,velocity?.z].every(Number.isFinite))return true;
+ return players.every(player=>PASS_BODY_SPHERES.every(({centreZM,radiusM})=>{
+  const gap=time=>Math.hypot(ballPosition.x+(velocity.x-player.vx)*time-player.x,
+   ballPosition.y+(velocity.y-player.vy)*time-player.y,ballPosition.z+velocity.z*time-centreZM)-radiusM;
+  const allowed=Math.min(ballRadiusM,gap(0))-OWN_SHOE_CLEARANCE_M;
+  for(let tick=1;tick<=PASS_BODY_TICKS;tick++)if(gap(tick/60)<allowed||gap((tick-.5)/60)<allowed)return false;
+  return true;
+ }));
+}
 // #900: an upward launch can still press into the side of its contacting
 // shoe. Evaluate the calibrated outgoing 3D velocity against the current
 // real solver manifold, oriented toward the shoe by measured geometry.
@@ -206,6 +238,10 @@ export function nativeExplicitCarryDirectionAllowed({choice,contact,ballPosition
 export {createNativeActionRestriction,evaluateNativeActionRestriction} from './native-fundamental-mask.mjs';
 // Other options a player in a full match considers on one contact.
 const PASS_SECOND_LOOKS=4;
+const OWN_SHOE_CLEARANCE_M=.01;
+// The lower leg and torso the ball really meets, and how soon it matters.
+const PASS_BODY_SPHERES=Object.freeze([Object.freeze({centreZM:.43,radiusM:.28}),Object.freeze({centreZM:.8,radiusM:.51})]);
+const PASS_BODY_TICKS=6,PASS_BODY_NEAR_M=2;
 // Longest time between two touches that still belong to one spell on the ball.
 const BALL_SPELL_GAP_TICKS=270;
 export function createPrivatePhysicalActionExecutor({
@@ -223,9 +259,14 @@ export function createPrivatePhysicalActionExecutor({
  const calibrateLofted=choice=>choice?.action==='pass'&&choice.passTarget?.deliveryProfile==='lofted'?
   calculateNativeLoftedPassImpulse({origin:ballBody.translation(),velocity:ballBody.linvel(),target:choice.passTarget,massKg:ballBody.mass()}):null;
  // Whether the touching shoe can really send this pass on its way.
- const passLeavesShoe=(choice,contact)=>{
-  const calibration=calibrateLofted(choice);
+ const passLeavesShoe=(choice,contact,players)=>{
+  const calibration=calibrateLofted(choice),ball=ballBody.translation(),moving=ballBody.linvel();
+  const impulse=calibration?.impulseNs??choice.impulseNs;
   return nativeGroundPassContactDirectionAllowed({choice,contact,ballPosition:ballBody.translation(),ballRadiusM})&&
+   groundPassClearsShoes({choice,shoes:shoeBridge.shoePoses?.(choice.playerId),shoe:shoeBridge.contactMaterialProfile,
+    ballPosition:ball,ballRadiusM})&&
+   passClearsBodies({velocity:impulse&&{x:moving.x+impulse.x/ballBody.mass(),y:moving.y+impulse.y/ballBody.mass(),z:moving.z+(impulse.z??0)/ballBody.mass()},
+    players:players.filter(p=>Math.hypot(p.x-ball.x,p.y-ball.y)<=PASS_BODY_NEAR_M),ballPosition:ball,ballRadiusM})&&
    nativeLoftedPassContactDirectionAllowed({choice,contact,solver:calibration?shoeBridge.solver?.():null,
     ballPosition:ballBody.translation(),ballVelocity:ballBody.linvel(),ballMassKg:ballBody.mass(),calibration});
  };
@@ -522,7 +563,7 @@ export function createPrivatePhysicalActionExecutor({
   if(modernBehavior&&activePlayerIds?.length===22&&originalChoice?.action==='pass'){
    const shoe=contact.nativePairedFeet?.[originalChoice.playerId]?.exclusiveFootPosition,ball=ballBody.translation();
    const unplayable={lofted:false,recipientIds:[],away:shoe?{x:ball.x-shoe.x,y:ball.y-shoe.y}:null};
-   for(let look=0;look<PASS_SECOND_LOOKS&&originalChoice?.action==='pass'&&!passLeavesShoe(originalChoice,contact);look++){
+   for(let look=0;look<PASS_SECOND_LOOKS&&originalChoice?.action==='pass'&&!passLeavesShoe(originalChoice,contact,playerFrame.players);look++){
     if(originalChoice.passTarget?.deliveryProfile==='lofted')unplayable.lofted=true;
     else unplayable.recipientIds.push(originalChoice.recipientId);
     selectedChoice=selectChoice(unplayable);

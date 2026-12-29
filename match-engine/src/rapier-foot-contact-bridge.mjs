@@ -1093,6 +1093,15 @@ export function createPrivateRapierFootContactBridge(R,world,ballCollider,
   contactMaterialProfile:shoeProfile,
   physicalColliderIds:Object.freeze(initialPlayers.filter(p=>
    physicalIds===null||physicalIds.has(p.id)).map(p=>p.id)),
+  // Read-only: where both of a player's real shoes are right now.
+  shoePoses(id){
+   live();
+   const index=initialPlayers.findIndex(p=>p.id===id),pair=nativePairs.get(id);
+   return Object.freeze([bodies[index],pair?.body].filter(Boolean).map(body=>{
+    const at=body.translation(),q=body.rotation();
+    return Object.freeze({x:at.x,y:at.y,yaw:Math.atan2(2*(q.w*q.z+q.x*q.y),1-2*(q.y*q.y+q.z*q.z))});
+   }));
+  },
   physicalShoeColliderCount:colliders.filter(Boolean).length+
    (0)+nativePairs.size,
   snapshot:()=>{live();return current;},

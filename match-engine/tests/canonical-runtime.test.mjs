@@ -550,20 +550,25 @@ async function auditIndependentLargeContexts(seeds,receiptPrefix,{certifiedBasel
   assert.equal(matches.ground,0,'preserve certified independent ground matches');
   // ME01-F step 4 (#1112) re-measured the motion matches (3364 before): struck
   // balls no longer keep their arrival spin.
-  assert.equal(matches.motion,3411,'preserve certified independent motion matches');
+  // Cushioned loose balls (#963) re-measured them again (3411 before): the
+  // 11v11 players now settle a free ball, so these worlds take their own course;
+  // 2v2 and 3v3 rows are identical.
+  assert.equal(matches.motion,1412,'preserve certified independent motion matches');
  }
  if(certifiedExtended){
   // Basic player logic (#963) re-measured them (motion matches 13019, motion
   // 146191, negative 143 before): only the 11v11 worlds changed, 2v2 and 3v3 rows
   // are identical.
-  assert.equal(matches.motion,12523,'preserve certified B.10 independent motion matches');
+  // Cushioned loose balls (#963) re-measured them again (motion matches 12523,
+  // motion 152465, negative 150 before), once more in the 11v11 worlds only.
+  assert.equal(matches.motion,3422,'preserve certified B.10 independent motion matches');
   assert.equal(matches.ground,0);assert.equal(matches.namedAerial,0);assert.equal(matches.freeAerial,0);
   // ME01-F step 2 (#1112) re-measured these totals (motion matches 8337,
   // motion 115312 and negative 486 before): players in a duel keep moving.
   // Step 4 re-measured the motion total (145828 before), step 5 again
   // (146557 before): goalkeepers now parry shots. The oriented first touch
   // re-measured it (146356 before, negative 147): receivers move the ball on sooner.
-  assert.equal(totals.motion,152465);assert.equal(totals.negative,150);
+  assert.equal(totals.motion,178888);assert.equal(totals.negative,212);
  }
  if(fullVariants){
   assert.deepEqual(observedReplay,{ground:totals.ground,namedAerial:totals.namedAerial,freeAerial:totals.freeAerial});
@@ -684,8 +689,11 @@ test('SE-04B.13 cross-batch independent delivery matching and native policy boun
  // move the ball on sooner, so fewer deliveries are observed.
  // Basic player logic (#963) re-measured the free aerials (396 before): seven
  // more in the 11v11 worlds, none in 2v2 and 3v3.
- assert.deepEqual(byKind,{ground:1012,namedAerial:634,freeAerial:403});
- assert.equal(crossBatchDeliveryWitnesses.length,2049);
+ // Cushioned loose balls (#963) re-measured them (1012/634/403 before): 11v11
+ // players settle a free ball instead of hitting it on at once. 2v2 and 3v3
+ // rows are identical.
+ assert.deepEqual(byKind,{ground:415,namedAerial:757,freeAerial:655});
+ assert.equal(crossBatchDeliveryWitnesses.length,1827);
  const read=name=>readFileSync(new URL('../src/'+name,import.meta.url),'utf8');
  const mover=read('player-movement.mjs'),mask=read('native-fundamental-mask.mjs');
  assert.ok(!mover.includes('resolveLabMovementPolicy'));
@@ -748,10 +756,10 @@ test('SE-04B.14 observed native actor projection distinguishes stable and change
    else{counts.unreduced++;assert.ok(row.equal);}
   }
  }
- assert.equal(totals.observations,2049);
+ assert.equal(totals.observations,1827);
  assert.equal(totals.reduced+totals.unreduced,totals.observations);
  assert.equal(totals.stable+totals.changed,totals.reduced);
- assert.deepEqual(Object.fromEntries(Object.entries(byKind).map(([k,v])=>[k,v.observations])),{ground:1012,namedAerial:634,freeAerial:403});
+ assert.deepEqual(Object.fromEntries(Object.entries(byKind).map(([k,v])=>[k,v.observations])),{ground:415,namedAerial:757,freeAerial:655});
  console.log('SE_04B14_OBSERVED_ACTOR_PROJECTION '+JSON.stringify({...totals,byKind,byFamily,independentWorldMatches:0,status:'PASS'}));
 });
 
