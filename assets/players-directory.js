@@ -42,6 +42,11 @@
  };
  const clubCountryCodes=new Set('BR DE ENG ES FR IT NL PT'.split(' '));
  const clubCodes=new Set([...clubCountryCodes].flatMap(country=>Array.from({length:40},(_,i)=>country+'-'+(i+1))));
+ const filterClubsByCountries=(clubValue,countryValue)=>{
+  if(!clubValue||!countryValue)return clubValue||'';
+  const allowed=new Set(countryValue.split(',').filter(Boolean));
+  return clubValue.split(',').filter(code=>allowed.has(code.split('-')[0])).join(',');
+ };
  const clubCountryNames={
   en:{BR:'Brazil',DE:'Germany',ENG:'England',ES:'Spain',FR:'France',IT:'Italy',NL:'Netherlands',PT:'Portugal'},
   it:{BR:'Brasile',DE:'Germania',ENG:'Inghilterra',ES:'Spagna',FR:'Francia',IT:'Italia',NL:'Paesi Bassi',PT:'Portogallo'},
@@ -108,8 +113,8 @@
   const order=sort&&['asc','desc'].includes(p.get('order'))?p.get('order'):sort?preferredOrder(sort):'';
   const nationality=selectedCodes(p.get('nationality'),new Set(Object.keys(flags)));
   const position=selectedCodes(p.get('position'),positions);
-  const club=selectedCodes(p.get('club'),clubCodes);
   const clubCountry=selectedCodes(p.get('clubCountry'),clubCountryCodes);
+  const club=filterClubsByCountries(selectedCodes(p.get('club'),clubCodes),clubCountry);
   const name=p.get('name')||'';
   const attributes=p.get('attributes')||'';
   const filters={
@@ -810,11 +815,25 @@
    if(openDropdown===wrapper)openDropdown=null;
    if(restoreFocus)trigger.focus({preventScroll:true});
   }
+  function syncClubOptionsVisibility(wrapper,needle=''){
+   const {options}=dropdownParts(wrapper);
+   const countryValue=filterFields.find(item=>item.dataset.playersFilter==='clubCountry')?.value||'';
+   const allowed=new Set(countryValue.split(',').filter(Boolean));
+   options.forEach(option=>{
+    const code=option.dataset.playersFilterOption,label=option.querySelector('[data-players-filter-option-label]')?.textContent||'';
+    if(!code){option.hidden=false;return;}
+    const countryOk=!allowed.size||allowed.has(code.split('-')[0]);
+    const searchOk=!needle||(label+' '+code).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().includes(needle);
+    option.hidden=!(countryOk&&searchOk);
+   });
+  }
   function openDropdownMenu(wrapper){
    if(openDropdown&&openDropdown!==wrapper)closeDropdown(openDropdown);
    const {field,trigger,menu,options}=dropdownParts(wrapper);
    const search=menu.querySelector('[data-players-filter-search]');
-   if(search){search.value='';options.forEach(option=>option.hidden=false);}
+   if(search)search.value='';
+   if(wrapper.dataset.playersFilterSelect==='club')syncClubOptionsVisibility(wrapper,'');
+   else if(search)options.forEach(option=>option.hidden=false);
    openDropdown=wrapper;
    filterDialog.append(menu);
    menu.hidden=false;
@@ -834,6 +853,15 @@
     else if(codes.has(chosen))codes.delete(chosen);
     else codes.add(chosen);
     field.value=[...codes].sort().join(',');
+    if(field.dataset.playersFilter==='clubCountry'){
+     const clubWrapper=dropdowns.find(item=>item.dataset.playersFilterSelect==='club');
+     const clubField=clubWrapper?dropdownParts(clubWrapper)?.field:filterFields.find(item=>item.dataset.playersFilter==='club');
+     if(clubField){
+      const pruned=filterClubsByCountries(clubField.value,field.value);
+      if(pruned!==clubField.value){clubField.value=pruned;syncDropdown(clubField);}
+     }
+     if(clubWrapper)syncClubOptionsVisibility(clubWrapper,'');
+    }
     syncDropdown(field);
     syncSectionCounts();
     highlightDropdown(wrapper,Math.max(0,options.filter(o=>!o.hidden).indexOf(options[index])));
@@ -867,7 +895,8 @@
    if(search){
     search.addEventListener('input',()=>{
      const needle=search.value.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
-     options.forEach(option=>{
+     if(wrapper.dataset.playersFilterSelect==='club')syncClubOptionsVisibility(wrapper,needle);
+     else options.forEach(option=>{
       const code=option.dataset.playersFilterOption,label=option.querySelector('[data-players-filter-option-label]')?.textContent||'';
       option.hidden=!!needle&&!!code&&!((label+' '+code).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().includes(needle));
      });
@@ -963,6 +992,7 @@
     attrs.push(key+'_'+(lower||'x')+'_'+(upper||'x'));
    }
    fields.attributes=attrs.sort().join(',');
+   fields.club=filterClubsByCountries(fields.club,fields.clubCountry);
    for(const key of ['nationality','position'])if(!fields[key])fields[key+'Scope']='';
    const nextFilters=Object.fromEntries(filterKeys.map(key=>[key,fields[key]||'']));
    if(filterSignature(nextFilters)===filterSignature(state.filters)){

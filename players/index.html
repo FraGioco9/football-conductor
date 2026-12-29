@@ -508,6 +508,7 @@ new MutationObserver(paint).observe(document.documentElement,{attributes:true,at
            };
            if(!filters.nationality)filters.nationalityScope='';
            if(!filters.position)filters.positionScope='';
+           if(filters.club&&filters.clubCountry){const allowed=new Set(filters.clubCountry.split(','));filters.club=filters.club.split(',').filter(code=>allowed.has(code.split('-')[0])).join(',');}
            if(filters.ageMin&&filters.ageMax&&Number(filters.ageMin)>Number(filters.ageMax)){filters.ageMin='';filters.ageMax='';}
            if(filters.heightMin&&filters.heightMax&&Number(filters.heightMin)>Number(filters.heightMax)){filters.heightMin='';filters.heightMax='';}
            if(filters.valueMin&&filters.valueMax&&Number(filters.valueMin)>Number(filters.valueMax)){filters.valueMin='';filters.valueMax='';}

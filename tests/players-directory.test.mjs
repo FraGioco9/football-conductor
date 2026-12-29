@@ -605,7 +605,7 @@ test('Players Apply ignores blank ranges, unchecks empty attributes, and never r
  assert.ok(from>0&&to>from,'Apply function exists');
  const source=js.slice(from,to);
  assert.doesNotMatch(source,/reportValidity|setCustomValidity|throw new Error/,'no browser validation messages');
- const keys=['name','nationality','nationalityScope','position','positionScope','ageMin','ageMax','heightMin','heightMax','valueMin','valueMax','foot','attributes'];
+ const keys=['name','nationality','nationalityScope','position','positionScope','club','clubCountry','contractStatus','expiresMin','expiresMax','salaryMin','salaryMax','ageMin','ageMax','heightMin','heightMax','valueMin','valueMax','foot','attributes'];
  const fields=keys.filter(k=>k!=='attributes').map(key=>({dataset:{playersFilter:key},value:'',type:key.endsWith('Scope')?'checkbox':'number',checked:false}));
  const get=key=>fields.find(f=>f.dataset.playersFilter===key);
  let loads=0,closes=0,urlSync=0;
@@ -613,10 +613,15 @@ test('Players Apply ignores blank ranges, unchecks empty attributes, and never r
  const attrs=new Map([['passing',{check,range,min,max}]]);
  const signature=filters=>keys.map(k=>filters[k]||'').join('|');
  const state={page:1,filters:Object.fromEntries(keys.map(k=>[k,'']))};
+ const filterClubsByCountries=(clubValue,countryValue)=>{
+  if(!clubValue||!countryValue)return clubValue||'';
+  const allowed=new Set(countryValue.split(',').filter(Boolean));
+  return clubValue.split(',').filter(code=>allowed.has(code.split('-')[0])).join(',');
+ };
  const apply=new Function('filterFields','attributeMap','state','filterKeys','filterSignature',
-  'validName','ccValue','syncFilterControls','syncUrl','syncControls','closeFilterDialog','load',
+  'validName','ccValue','filterClubsByCountries','syncFilterControls','syncUrl','syncControls','closeFilterDialog','load',
   source+';return applyFilters;')(fields,attrs,state,keys,signature,
-  value=>value.length<=80,value=>/^(?:0|[1-9][0-9]{0,15})$/.test(value)&&Number.isSafeInteger(Number(value))?value:'',()=>{},()=>{urlSync++},()=>{},()=>{closes++},()=>{loads++});
+  value=>value.length<=80,value=>/^(?:0|[1-9][0-9]{0,15})$/.test(value)&&Number.isSafeInteger(Number(value))?value:'',filterClubsByCountries,()=>{},()=>{urlSync++},()=>{},()=>{closes++},()=>{loads++});
  apply();
  assert.equal(check.checked,false,'empty selected attribute unchecked');
  assert.equal(range.hidden,true,'empty attribute bounds collapse');
@@ -644,6 +649,10 @@ test('Players Apply ignores blank ranges, unchecks empty attributes, and never r
  assert.equal(loads,3,'one-sided height works');
  get('valueMin').value='0';get('valueMax').value='12000';apply();
  assert.equal(state.filters.valueMin,'0');assert.equal(state.filters.valueMax,'12000');assert.equal(loads,4);
+ get('club').value='IT-1,ENG-5';get('clubCountry').value='IT';apply();
+ assert.equal(state.filters.club,'IT-1','clubs outside selected clubCountry are deselected');
+ assert.equal(state.filters.clubCountry,'IT');
+ assert.equal(loads,5);
 });
 
 
