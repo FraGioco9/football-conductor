@@ -434,7 +434,8 @@ export function createEngine(RAPIER, input = {}, {
   const labRuntimeContext=resolveLabRuntimeContext(smallSided,{
    collective:diagnosticCollectiveActions,keeperSingleShot:diagnosticKeeperSingleShot});
   const blockWitnessMode=resolveLabBlockWitnessMode(diagnosticCollectiveActions);
-  const nativeMatchReferee=labRuntimeContext.refereeEnabled?createBasicMatchRefereeB05({allowedFundamentals:nativeFundamentals,diagnosticPeriodAuthority}):null;
+  const nativeMatchReferee=labRuntimeContext.refereeEnabled?createBasicMatchRefereeB05({allowedFundamentals:nativeFundamentals,diagnosticPeriodAuthority,
+   sharedContactEvidence:canonicalBehaviorProfile===CANONICAL_BEHAVIOR_PROFILE}):null;
   const restartMask=createNativeRestartMask({fullField:!!nativeMatchReferee,boundaryEnabled:false,boundaryType:null,kickoffEnabled:false});
   let nativeRestartPending=null,nativeRestartTake=null,nativeMatchFrame=null,nativeThrowHands=null;
   let nativePlayedTicks=0,nativeOpeningPlacement=null,nativeOpeningTake=null,nativeHalfPlacement=null,nativeHalfTake=null,nativeAttackPolarity=1;

@@ -1,7 +1,7 @@
 import {attackDirection,validateAttackPolarity,goalwardCarryUnit,nativeOpenCarryUnit,nativeCarryPursuitTarget} from './match-directions.mjs';
 import {validateCarryMovementIntent,directionalCarryContactBearing,selectNativeOpenCarryPhase,planNativeCarryPhaseImpulse,hasNativeOpenCarrySpace,nativeReferenceCarryKinematics} from './solo-carry-phases.mjs';
 import {planOpenCarryCycle} from './native-open-carry-cycle.mjs';
-import {isRestingGroundBall,bodyScreensBall,nativeLooseBallYieldTarget} from './native-team-movement.mjs';
+import {isRestingGroundBall,bodyScreensBall,nativeStepOffBallTarget,nativeLooseBallYieldTarget} from './native-team-movement.mjs';
 // #628 research: proposal only; actual ball impulse needs authentic Rapier START.
 import {selectDefensiveIntervention,planNativeShotBlock,observeNativeShotBlock,selectPermittedDefensiveTouch} from './defensive-intervention-selection.mjs';
 import {createNativeFundamentalMask,createNativeDuelFundamentalMask,nativeDefensiveInterventionAllowed,nativePhysicalActionAllowed,nativeObservedActionAllowed,nativeKeeperDistributionAllowed} from './native-fundamental-mask.mjs';
@@ -418,22 +418,16 @@ export function directedDribbleApproachTarget(attacker,b,v,attackingSide,defende
 
 // Ball-to-opponent distance that leaves room for the holder's body.
 const SHIELD_ROOM_M=1.3;
-// Closer than this the ball is under the body, out of reach of either boot; a
-// step to this distance puts it back in front of them.
-const UNDER_BODY_M=0.20,BOOT_CLEARANCE_M=0.36;
 // Waiting beside a resting ball protects nothing. Already between it and the
 // opponent, play it away from him; with no room to get in between, the nearer
 // player goes for the ball and the farther one eases back. Movement only.
 function planRestingBallTarget({player,opponent,ball}){
+ const stepOff=nativeStepOffBallTarget(player,opponent,ball);
  const px=player.x-ball.x,py=player.y-ball.y,ballGap=Math.hypot(px,py);
  const ox=opponent.x-ball.x,oy=opponent.y-ball.y,pressureGap=Math.hypot(ox,oy);
  if(ballGap>0.9||pressureGap<0.15)return null;
  const away={x:-ox/pressureGap,y:-oy/pressureGap};
- const steppingOff=px*(player.vx??0)+py*(player.vy??0)>0;
- if(ballGap<UNDER_BODY_M||ballGap<BOOT_CLEARANCE_M&&steppingOff){
-  const side=-px*away.y+py*away.x>=0?1:-1;
-  return {x:ball.x-away.y*side*0.5,y:ball.y+away.x*side*0.5};
- }
+ if(stepOff)return stepOff;
  if(bodyScreensBall(player,opponent,ball))return {x:ball.x+away.x*0.25,y:ball.y+away.y*0.25};
  if(pressureGap>=SHIELD_ROOM_M)return null;
  return nativeLooseBallYieldTarget(player,opponent,ball)??

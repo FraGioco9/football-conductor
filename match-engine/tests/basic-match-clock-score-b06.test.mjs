@@ -9,7 +9,7 @@ import {FOOT_SOLVER_EVIDENCE_VERSION} from '../src/player-foot-contact-solver.mj
 import {createPlayerMovement} from '../src/player-movement.mjs';
 import {createBasicMatchRefereeB05,resolveB05BoundaryRestart,detectFirstFullyOutBallB05,B05_REFEREE_VERSION} from '../src/basic-match-referee-b05.mjs';
 import {attackDirection,teamAttackingEnd} from '../src/match-directions.mjs';
-import {createBasicMatchTimelineB06,basicMatchClockB06,B06_HALF_TICKS,B06_FULL_TICKS} from '../src/basic-match-clock-score-b06.mjs';
+import {createBasicMatchTimelineB06,basicMatchClockB06,B06_HALF_TICKS,B06_FULL_TICKS,B06_MAX_RESTART_WAIT_TICKS} from '../src/basic-match-clock-score-b06.mjs';
 
 test('B06 clock counts only exact original 60Hz ticks; 45/90-minute boundaries are projections, not completed play',()=>{
  assert.equal(FIXED_DT,1/60);
@@ -129,6 +129,27 @@ function a1Take(event,tick){
 function a1Ledger(){
  return createBasicMatchTimelineB06({b06bRealHalftimePause:true,nativeHalfTicks:120});
 }
+test('ME05 ledger: waiting for restarts does not use up the length of the match, but a restart nobody takes fails',()=>{
+ const ledger=a1Ledger(),before=a1Point(52.4,7),outside=a1Point(52.8,7);
+ ledger.observe(a1Observation(0,before));
+ let tick=0,position=before;
+ // The physical allowance used to end at 331200 whatever the ball was doing.
+ while(tick<=B06_FULL_TICKS+7200){
+  const event=a1Event(++tick,position,outside,'away');
+  ledger.observe(a1Observation(tick,outside,event));
+  ledger.recordRestart({physicsTick:tick,physicalRestart:a1Placement(event),
+   refereeEvidence:a1Observation(tick,outside,event,undefined,1,true).refereeEvidence});
+  position=event.restart.spot;
+  for(let i=0;i<B06_MAX_RESTART_WAIT_TICKS;i++)ledger.observe(a1Observation(++tick,position,event,undefined,1,true));
+  if(tick>B06_FULL_TICKS+7200){
+   const waiting=ledger.snapshot();
+   assert.throws(()=>ledger.observe(a1Observation(tick+1,position,event,undefined,1,true)),/never taken/);
+   assert.deepEqual(ledger.snapshot(),waiting);
+  }
+  ledger.recordSetPiece({physicsTick:tick,take:a1Take(event,tick)});
+ }
+ assert.equal(ledger.snapshot().nativeRestartAwaitingTake,false);
+});
 test('ME02-A1 ledger contract: consecutive boundary tickets require distinct authenticated takes; invalid input is non-consuming',()=>{
  for(const end of [1,-1]){
   const ledger=a1Ledger(),attacker=teamAttackingEnd(end,1);
@@ -262,4 +283,19 @@ test('ME02-A2 opening ledger requires distinct zero-played-tick placement and au
  assert.deepEqual(ledger.snapshot(),taken);
  ledger.observe(a1Observation(2,centre));
  assert.equal(ledger.snapshot().openingKickoffVerified,true);
+});
+
+test('Ledger accepts a line exit whose last team comes from a verified shared contact, and rejects a relabelled one',()=>{
+ for(const [edge,before,outside] of [['goal-line',a1Point(52.4,7),a1Point(52.8,7)],['touchline',a1Point(3,33.8),a1Point(3,34.4)]])for(const team of ['home','away']){
+  const rival=team==='home'?'away':'home';
+  const receipt=Object.freeze({tick:0,team,basis:'single-team-new-contact',
+   touchingIds:Object.freeze(['away-2','home-10']),startedIds:Object.freeze([team==='home'?'home-10':'away-2'])});
+  const event=Object.freeze({...a1Event(1,before,outside,team),lastVerifiedTouch:null,sharedContact:receipt});
+  assert.equal(event.kind,edge);assert.equal(event.restart.ready,true);
+  const open=()=>{const ledger=a1Ledger();ledger.observe(a1Observation(0,before));return ledger;};
+  const accepted=open();accepted.observe(a1Observation(1,outside,event));
+  assert.equal(accepted.snapshot().outstandingDeadBall,true);
+  for(const sharedContact of [undefined,{...receipt,team:rival},{...receipt,startedIds:['away-2','home-10']},{...receipt,tick:2}])
+   assert.throws(()=>open().observe(a1Observation(1,outside,{...event,sharedContact})),Error,JSON.stringify(sharedContact));
+ }
 });
