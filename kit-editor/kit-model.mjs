@@ -13,6 +13,7 @@ const rows = {
   saved: ['Divise salvate.', 'Kits saved.', 'Trikots gespeichert.', 'Tenues enregistrées.', 'Equipaciones guardadas.'],
   unsaved: ['Modifiche non salvate.', 'Unsaved changes.', 'Nicht gespeicherte Änderungen.', 'Modifications non enregistrées.', 'Cambios sin guardar.'],
   defaults: ['Divise iniziali: non ancora salvate per questo club.', 'Starting kits: nothing saved for this club yet.', 'Standardtrikots: für diesen Verein noch nichts gespeichert.', 'Tenues de départ : rien d’enregistré pour ce club.', 'Equipaciones iniciales: aún no hay nada guardado para este club.'],
+  loadProposal: ['Carica proposta', 'Load proposal', 'Vorschlag laden', 'Charger la proposition', 'Cargar propuesta'],
   leave: ['Le modifiche non salvate andranno perse. Continuare?', 'Unsaved changes will be lost. Continue?', 'Nicht gespeicherte Änderungen gehen verloren. Fortfahren?', 'Les modifications non enregistrées seront perdues. Continuer ?', 'Se perderán los cambios sin guardar. ¿Continuar?'],
   conflict: ['Un altro admin ha appena salvato queste divise: ora vedi la versione più recente.', 'Another admin just saved these kits: you now see the latest version.', 'Ein anderer Admin hat diese Trikots gerade gespeichert: Du siehst jetzt die neueste Version.', 'Un autre admin vient d’enregistrer ces tenues : la version la plus récente est affichée.', 'Otro administrador acaba de guardar estas equipaciones: ahora ves la versión más reciente.'],
   saveDenied: ['Il tuo account può vedere le divise ma non salvarle.', 'Your account can view kits but cannot save them.', 'Dein Konto kann Trikots ansehen, aber nicht speichern.', 'Votre compte peut voir les maillots mais pas les enregistrer.', 'Tu cuenta puede ver las equipaciones, pero no guardarlas.'],
@@ -188,17 +189,18 @@ export const defaultKits = club => {
 
 // First review batch. These proposals are shown only in the editor until saved.
 const REVIEW_BATCH = Object.freeze({
-  'BR-1': ['vertical', 'caiuna'], 'BR-2': ['solid', 'tucora'],
-  'BR-3': ['halves', 'veromar'], 'BR-4': ['horizontal', 'caiuna'],
-  'BR-5': ['central', 'tucora'], 'BR-6': ['solid', 'veromar'],
-  'BR-7': ['diagonal', 'caiuna'], 'BR-8': ['quarters', 'kernix'],
-  'BR-9': ['sash', 'krauft'], 'BR-10': ['yoke', 'football-conductor']
+  'BR-1': ['crestBand', 'caiuna'], 'BR-2': ['etched', 'tucora'],
+  'BR-3': ['split2', 'veromar'], 'BR-4': ['doubleBand', 'caiuna'],
+  'BR-5': ['crestChecks', 'tucora'], 'BR-6': ['gradient', 'veromar'],
+  'BR-7': ['stepped', 'caiuna'], 'BR-8': ['hive', 'kernix'],
+  'BR-9': ['sashLines', 'krauft'], 'BR-10': ['chestChevron', 'football-conductor']
 });
+export const hasReviewKits = club => Object.hasOwn(REVIEW_BATCH, club.clubKey ?? `${club.countryId}-${club.clubId}`);
 export const reviewKits = club => {
   const kits = defaultKits(club);
   const proposal = REVIEW_BATCH[club.clubKey ?? `${club.countryId}-${club.clubId}`];
   if (proposal) {
-    kits.home.pattern = proposal[0];
+    Object.assign(kits.home, { pattern: proposal[0], ...startSize(proposal[0]) });
     for (const slot of ['home', 'away', 'goalkeeper']) kits[slot].sponsor = proposal[1];
   }
   return kits;
@@ -333,6 +335,7 @@ export function createState(club, stored = null) {
     createThird() { edit(() => { kits.third ??= { ...kits.home, sponsor: kits.home.sponsor === 'none' ? 'football-conductor' : kits.home.sponsor, sponsorColor: kits.home.sponsor === 'none' ? initialSponsor(kits.home.primary) : kits.home.sponsorColor }; }); },
     removeThird() { edit(() => { kits.third = null; }); },
     reset(slot) { if (kits[slot]) edit(() => { kits[slot] = { ...initial(club, slot, kits), manufacturer: kits.home.manufacturer }; }); },
+    loadProposal() { if (hasReviewKits(club)) edit(() => Object.assign(kits, structuredClone(reviewKits(club)))); },
     canUndo: () => past.length > 0, canRedo: () => future.length > 0,
     undo: () => travel(past, future), redo: () => travel(future, past),
     // The other players' kits whose shirt could be mistaken for this one: allowed, but worth a warning.

@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { manufacturerLogo } from '../assets/kit-images.mjs';
 import { patterns } from '../assets/kit-garment.mjs';
 import { SPONSOR_CATALOG, sponsorById, sponsorLogo } from '../assets/sponsor-catalog.mjs';
-import { MANUFACTURERS, PATTERNS, SHORTS_PATTERNS, SIDE_STYLES, SLEEVES, SLOTS, countLabel, createState, defaultKits, defaultManufacturer, keeperColors, labelRows, languages, neutrals, palette, patchChoices, storedKits, toRender, translate, validateKits } from '../kit-editor/kit-model.mjs';
+import { MANUFACTURERS, PATTERNS, SHORTS_PATTERNS, SIDE_STYLES, SLEEVES, SLOTS, countLabel, createState, defaultKits, reviewKits, defaultManufacturer, keeperColors, labelRows, languages, neutrals, palette, patchChoices, storedKits, toRender, translate, validateKits } from '../kit-editor/kit-model.mjs';
 import { kitArtwork } from '../kit-editor/shell.mjs';
 
 const club = { countryId: 'IT', clubId: 1, primaryName: 'Example', primaryColor: '#a52332', secondaryColor: '#d5aa46' };
@@ -425,4 +425,21 @@ test('stepped gradients start with eleven steps on both shirt and shorts', () =>
   state.change('home', 'shortsPattern', 'stepped');
   assert.equal(state.kit('home').shortsStripes, 11);
   assert.ok(validateKits(club, state.kits()));
+});
+
+
+test('review proposals can be loaded as unsaved edits and undone', () => {
+  const clubs = JSON.parse(readFileSync(new URL('../data/clubs.json', import.meta.url), 'utf8'));
+  for (const club of clubs.slice(0, 10)) {
+    const proposal = reviewKits(club);
+    assert.ok(validateKits(club, proposal), club.primaryName);
+    const state = createState(club, defaultKits(club));
+    const before = state.kits();
+    state.loadProposal();
+    assert.deepEqual(state.kits(), proposal);
+    assert.equal(state.dirty(), true);
+    state.undo();
+    assert.deepEqual(state.kits(), before);
+    assert.equal(state.dirty(), false);
+  }
 });

@@ -119,7 +119,7 @@ it('reads clubs, deterministic defaults and the player who can wear the shirt',a
 
 it('offers the first review batch only in the editor until the owner saves it',async()=>{
  const draft=await call('GET','?club=BR-1');
- expect(draft.data).toMatchObject({version:0,kits:{home:{pattern:'vertical',sponsor:'caiuna'},away:{sponsor:'caiuna'},goalkeeper:{sponsor:'caiuna'}}});
+ expect(draft.data).toMatchObject({version:0,kits:{home:{pattern:'crestBand',sponsor:'caiuna'},away:{sponsor:'caiuna'},goalkeeper:{sponsor:'caiuna'}}});
  const publicBefore=await visit('BR-1');
  expect(publicBefore.data.kits.home.sponsorId).toBe('football-conductor');
  const saved=await call('POST','',{clubKey:'BR-1',expectedVersion:0,kits:draft.data.kits});
