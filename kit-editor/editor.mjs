@@ -241,7 +241,8 @@ function buildFields() {
       const colour = field(box, 'primary', 'color');
       if (isPlain(slot)) colour.append(element('p', { class: 'kit-hint' }, t('keeperHint')));
       if (kit.pattern !== 'solid') field(box, 'secondary', 'color');
-      if (kit.pattern === 'doubleBand') field(box, 'tertiary', 'color');
+      if (['doubleBand', 'split2', 'split3', 'cross2', 'fanSash'].includes(kit.pattern)) field(box, 'tertiary', 'color');
+      if (kit.pattern === 'split3') field(box, 'quaternary', 'color');
       if (hasCount(kit.pattern)) field(box, 'stripes', 'range');
       if (hasWidth(kit.pattern)) field(box, 'width', 'range');
       // The crest is always on the shirt; only a club that has no crest yet gets a note.

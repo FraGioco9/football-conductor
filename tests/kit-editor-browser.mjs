@@ -354,8 +354,8 @@ async function checkPages(browser,origin){
   const {context,page,api}=await open();await kitReady(page);
   const menu=page.locator('#kit-field-pattern + .admin-licenses-dropdown'),choose=(field,value)=>page.evaluate(([field,value])=>{const select=document.querySelector('#kit-field-'+field);select.value=value;select.dispatchEvent(new Event('change',{bubbles:true}));},[field,value]),choosePattern=value=>choose('pattern',value);
   const ordered=await page.locator('#kit-field-pattern option').evaluateAll(options=>options.map(o=>({value:o.value,label:o.textContent})));
-  assert.deepEqual(ordered.slice(0,4).map(o=>o.value),['solid','vertical','horizontal','halves']);
-  assert.equal(ordered.at(-1).value,'staggered');
+  assert.deepEqual(ordered.slice(0,4).map(o=>o.value),['solid','vertical','split2','split3']);
+  assert.ok(!ordered.some(o=>o.value==='staggered'));
   await choosePattern('halves');
   assert.ok(await page.locator('#kit-field-sleevesStyle option[value="reversed"]').count());
   await choose('sleevesStyle','reversed');
@@ -363,7 +363,7 @@ async function checkPages(browser,origin){
   await choosePattern('vertical');
   assert.equal(await page.locator('#kit-field-sleevesStyle option[value="reversed"]').count(),0);
   // The menu opens on the chosen option, wherever it is in the list.
-  for(const value of ['sides','staggered','solid']){
+  for(const value of ['sides','split2','solid']){
    await choosePattern(value);await menu.locator('button').first().click();
    const seen=await menu.evaluate(root=>{const list=root.querySelector('.language-menu'),a=list.getBoundingClientRect(),b=root.querySelector('[role="option"][aria-selected="true"]').getBoundingClientRect();return {hidden:list.hidden,inside:b.top>=a.top-1&&b.bottom<=a.bottom+1,scrolls:list.scrollHeight>list.clientHeight}});
    assert.deepEqual(seen,{hidden:false,inside:true,scrolls:true},'Menu opens on '+value);
@@ -441,7 +441,7 @@ async function checkPages(browser,origin){
   await page.locator('[data-slot="home"]').click();
   // Fabric colours have opacity, while edges and sponsor artwork stay opaque.
   assert.equal(await page.locator('.kit-opacity').count(),await page.locator('.kit-palette-field').count()-3);assert.equal(await page.locator('#kit-field-edgesOpacity').count(),0);assert.equal(await page.locator('#kit-field-sponsorColorOpacity').count(),0);
-  await page.evaluate(()=>{const select=document.querySelector('#kit-field-sleevesStyle');select.value='solid';select.dispatchEvent(new Event('change',{bubbles:true}));});
+  assert.equal(await page.locator('#kit-field-sleevesStyle').count(),0,'Horizontal stripes have solid sleeves without a style selector');
   await page.locator('#kit-field-primaryOpacity-value').fill('60');await page.locator('#kit-field-primaryOpacity-value').press('Enter');
   assert.equal(await page.locator('#kit-field-sleevesOpacity').inputValue(),'60');
   await kitReady(page);await page.locator('[data-kit="save"]').click();await page.waitForFunction(()=>document.querySelector('[data-kit="status"]').textContent==='Kits saved.');

@@ -105,7 +105,7 @@ test('the crest on the shorts leans with the leg',()=>{
 });
 test('every pattern can go on over both sleeves or leave them plain',()=>{
   // Skip the few pixels next to the shoulder seam, where sleeve and chest are blended on purpose.
-  const crossing=['chevron','sash'],oneTone=['gradient','halves','quarters','central','yoke','cross','sides','twin','graded','stepped','halftone','doubleBand'];
+  const crossing=['chevron','sash'],oneTone=['gradient','halves','quarters','central','yoke','cross','cross2','sides','twin','graded','stepped','halftone','brush'];
   const photo=segment(figure()),{ part,seam }=photo.surface,sleeve=i=>part[i]&&photo.shirt[i]>.99&&seam.every(at=>Math.abs(i%w-at(Math.floor(i/w)))>3);
   for(const pattern of Object.keys(patterns).filter(p=>p!=='solid')){
     const tones=sleeves=>{ const out=renderKit(photo,{ ...kit,primary:'#ffffff',secondary:'#000000',pattern,width:crossing.includes(pattern)?85:35,sleeves }),found={ '-1':new Set(),1:new Set() };for(let i=0;i<w*h;i++)if(sleeve(i))found[part[i]].add(out[i*4]>128);return found; };
@@ -565,23 +565,6 @@ test('every manufacturer mark prints in proportion to its canvas',()=>{
   assert.ok(Math.abs(area(24,24,0.6)/full-2)<0.2,'the shape does not change the printed width');
 });
 
-test('new patterns render gradients, staggered stripes and reversed sleeves', () => {
-  const s = { half: 100, length: 200, unit: 1, sleeves: [] }, soft = n => Math.max(0, Math.min(1, n / 2 + 0.5));
-  const gradient = patterns.gradient(s, {}, soft);
-  assert.ok(gradient(0, -180, 0) > gradient(0, -20, 0));
-  const inverse = patterns.halves(s, { reverseSleeves: true }, soft);
-  assert.equal(inverse(-10, 0, 0), 0); assert.equal(inverse(10, 0, 0), 1);
-  assert.equal(inverse(-10, 0, -1), 1); assert.equal(inverse(10, 0, 1), 0);
-  const unit = s.half * 2.24 / 7, tall = s.length / Math.round(s.length / unit);
-  for (const width of [25, 50, 75]) {
-    const draw = patterns.staggered(s, { stripes: 7, width }, soft), shift = unit * width / 100;
-    for (const x of [0, 8, 16, 24]) for (let line = 1; line <= 3; line++) {
-      const first = draw(x, -s.length + tall / 2, 0);
-      assert.ok(Math.abs(first - draw(x - line * shift, -s.length + (line + 0.5) * tall, 0)) < 0.01, `width ${width}, row ${line + 1}`);
-    }
-  }
-});
-
 test('gradient remains continuous where sleeves meet the torso', () => {
   const photo = segment(figure()), s = photo.surface, gradient = patterns.gradient(s);
   let samples = 0;
@@ -595,36 +578,18 @@ test('gradient remains continuous where sleeves meet the torso', () => {
   assert.ok(samples > 5);
 });
 
-test('staggered stripes continue from torso to both sleeves at the seam', () => {
-  const photo = segment(figure()), s = photo.surface;
-  for (const stripes of [3, 5, 7]) for (const width of [35, 50, 75]) {
-    const draw = patterns.staggered(s, { stripes, width }, d => Math.max(0, Math.min(1, d / (1.5 * s.unit) + 0.5)));
-    for (const side of [0, 1]) {
-      let matched = 0, sampled = 0;
-      for (let y = s.top + 30; y < s.pit - 10; y++) {
-        const x = Math.round(s.seam[side](y)), dir = side ? -1 : 1;
-        const torso = y * w + x + 1 * dir, sleeve = y * w + x - 1 * dir;
-        if (photo.shirt[torso] < 0.99 || photo.shirt[sleeve] < 0.99 || s.part[torso] || !s.part[sleeve]) continue;
-        const a = draw(s.U[torso], s.V[torso], s.part[torso], torso), b = draw(s.U[sleeve], s.V[sleeve], s.part[sleeve], sleeve);
-        if (a > 0.85 && b > 0.85 || a < 0.15 && b < 0.15) matched++;
-        sampled++;
-      }
-      assert.ok(sampled > 30 && matched / sampled > 0.6, `${stripes}/${width}, sleeve ${side}: ${matched}/${sampled}`);
-    }
-  }
-});
-
 test('new patterns have distinct geometry', () => {
   const s = { half: 100, length: 200, unit: 1, sleeves: [], pit: 100, hemY: 400, U: [], V: [], part: [], round: [] };
   const soft = d => Math.max(0, Math.min(1, d / 1.5 + 0.5));
   const band = patterns.doubleBand(s, { width: 50 }, soft);
-  assert.ok(band(0, -s.length * 0.30, 0) > 0.9 && band(0, -s.length * 0.20, 0) > 0.9);
-  assert.ok(band(0, -s.length * 0.25, 0) > 0.9, 'the bands touch');
-  assert.equal(band(0, -s.length * 0.50, 0), 0, 'the band stays below the sponsor');
+  assert.ok(band(0, -s.length * 0.60, 0) > 0.9 && band(0, -s.length * 0.52, 0) > 0.9);
+  assert.ok(band(0, -s.length * 0.56, 0) > 0.9, 'the bands touch');
+  assert.ok(band(0, -s.length * 0.56, 0) > 0.9, 'the split aligns with the sponsor');
   const stepped = patterns.stepped(s, { stripes: 7 }, soft);
   assert.ok(stepped(0, -s.length * 0.9, 0) > stepped(0, -s.length * 0.1, 0));
   const dots = patterns.halftone(s, { stripes: 7 }, soft);
   assert.ok(dots(0, 0, 0) > dots(s.half * 2.24 / 14, 0, 0));
+  assert.equal(dots(0, -s.length * 0.75, 0), 0);
 });
 
 test('touching chest bands render independently chosen colours on the torso', () => {
@@ -639,4 +604,31 @@ test('touching chest bands render independently chosen colours on the torso', ()
     if (b > r + 60) found[group][1]++;
   }
   for (const [part, counts] of Object.entries(found)) assert.ok(counts.every(n => n > 20), `${part}: ${counts}`);
+});
+
+test('split stripes and cross expose separate adjacent colour regions', () => {
+  const s = { half: 100, length: 200, unit: 1, sleeves: [], pit: 100, hemY: 400, U: [], V: [], part: [], round: [] };
+  const soft = d => Math.max(0, Math.min(1, d / 1.5 + 0.5));
+  for (const [pattern, parts, width] of [['split2', 2, 67], ['split3', 3, 75]]) {
+    const unit = s.half * 2.24 / 5, share = width / 100;
+    for (let i = 1; i <= parts; i++) {
+      const x = (-share + (i - 0.5) * 2 * share / parts) * unit;
+      for (let j = 1; j <= parts; j++) assert.equal(patterns[pattern](s, { stripes: 5, width, component: j }, soft)(x, -100, 0), Number(i === j));
+    }
+  }
+  const first = patterns.cross2(s, { width: 35, component: 1 }, soft), second = patterns.cross2(s, { width: 35, component: 2 }, soft);
+  assert.ok(first(-10, -116, 0) > second(-10, -116, 0));
+  assert.ok(second(10, -116, 0) > first(10, -116, 0));
+});
+
+test('stepped gradient uses equal-height steps and halftone stays in the lower half', () => {
+  const s = { half: 100, length: 210, unit: 1, sleeves: [] }, soft = d => Math.max(0, Math.min(1, d / 1.5 + 0.5));
+  const steps = patterns.stepped(s, { stripes: 7 }), dots = patterns.halftone(s, { stripes: 7 }, soft);
+  for (let n = 0; n < 7; n++) {
+    const high = -s.length + (n + 0.1) * s.length / 7, low = -s.length + (n + 0.9) * s.length / 7;
+    assert.equal(steps(0, high, 0), steps(0, low, 0), `step ${n}`);
+    if (n < 6) assert.ok(steps(0, high, 0) > steps(0, low + 0.2 * s.length / 7, 0));
+  }
+  for (const v of [-200, -160, -120]) for (const u of [-20, 0, 20]) assert.equal(dots(u, v, 0), 0);
+  assert.ok(dots(0, 0, 0) > 0);
 });

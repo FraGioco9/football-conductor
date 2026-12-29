@@ -180,6 +180,10 @@ it('stores a manufacturer, shared sponsor ink and independent shorts hem without
  const versions=await db.prepare("SELECT kits_json FROM club_kit_versions WHERE club_key='IT-6' ORDER BY version").all();
  expect(JSON.parse((versions.results[0] as any).kits_json).home.manufacturer).toBe(kits.home.manufacturer);
  expect(JSON.parse((versions.results[1] as any).kits_json).home.manufacturer).toBe('veltra');
+ const multicolour={...changed,home:{...changed.home,pattern:'split3',width:75,quaternary:'#808080',quaternaryOpacity:35}};
+ expect((await call('POST','',{clubKey:'IT-6',expectedVersion:2,kits:multicolour})).status).toBe(200);
+ expect((await call('GET','?club=IT-6')).data.kits.home).toMatchObject({pattern:'split3',quaternary:'#808080',quaternaryOpacity:35});
+ expect((await visit('IT-6')).data.kits.home).toMatchObject({pattern:'split3',quaternary:'#808080',opacity:{quaternary:35}});
 });
 
 
