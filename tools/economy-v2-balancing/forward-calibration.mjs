@@ -702,6 +702,19 @@ const TRANSFER_TERM=3;
 // First C1 preference (runtime.mjs preferredContractTerms) by age.
 const preferredTerm=age=>preferredContractTerms(age)[0];
 const signed=(annual,term,season)=>({annual,term,startSeason:season,endSeason:season+term-1});
+// relegationClause (rule under test, off by default; trial approved by the owner, 29 Dec 2026): every
+// contract signed by a club in division 1 carries a clause. While that club plays in
+// division 2 the salary is RELEGATION_CUT% lower; back in division 1 it is the full one
+// again. The contract keeps the full salary (`full`), so the cut never compounds and the
+// return is exact; `annual` is always the salary in force.
+//  - The division is that of the club in the contract's first season: signed after a
+//    relegation already decided means no clause. Opening contracts of division 1 clubs have it.
+//  - Renewals and transfers are new contracts: they start from the salary in force in the new
+//    season (also when the old contract has just expired) and follow the signing club's division.
+//  - A release penalty is a share of the salary in force. Unpaid wages of past seasons stay whole.
+//  - The cut is a percentage: exact to the CC, not on the rounding scale.
+export const RELEGATION_CUT=30n;
+export const clauseSalary=(full,division)=>division===1?full:(full*(100n-RELEGATION_CUT)+50n)/100n;
 export const MARKET_SLOPE=Object.freeze({
  1:{from:-12,step:3,m:[1.01,2.03,3.45,6.76,11.57,22.65,27.34,26.51]},
  2:{from:-21,step:3,m:[.14,.20,.32,.91,1.89,2.85,4.37,6.42]},
@@ -1218,10 +1231,12 @@ function newPlayerFromCanonical(raw,club,numericId,tier){
 // fixedContracts:false with replacementSales:false (the baseline before the contract
 // rules; also turns contract exits and the ten later rules off), parachute:true (rule
 // under test, see parachutes), earlySales:true (rule under test, see transferMarket),
+// relegationClause:true (rule under test, see RELEGATION_CUT),
 // transfers:false (static market, which turns all of these off) and prizes:'C1-split'
 // (former C1-shaped split of the same pools; static market, because transfer prices are
 // not measured on it).
-export async function runForward(state0,seasons,{onSeason,allowUpgrades=true,prudentUpgrades=false,prizes='tens',transfers=prizes in SLOPES,forcedSales=transfers,replacementSales=forcedSales,fixedContracts=transfers,contractExits=forcedSales&&fixedContracts,rosterFloor=fixedContracts?18:0,currentPrizes=fixedContracts,parachute=false,payableRenewals=fixedContracts,fieldEleven=rosterFloor>0,academyRoles=payableRenewals,squadPlanning=academyRoles,spreadReserves=payableRenewals,earlySales=false,prudentWages=payableRenewals&&rosterFloor>0,fundedSignings=payableRenewals,relegationRisk=PER_RANK.has(prizes),cashSurplus=prudentWages&&fundedSignings,squadDepth=cashSurplus&&squadPlanning,freeDepth=squadDepth&&fieldEleven,reserveQuality=squadDepth,signingLevels=freeDepth&&fieldEleven}={}){
+export async function runForward(state0,seasons,{onSeason,allowUpgrades=true,prudentUpgrades=false,prizes='tens',transfers=prizes in SLOPES,forcedSales=transfers,replacementSales=forcedSales,fixedContracts=transfers,contractExits=forcedSales&&fixedContracts,rosterFloor=fixedContracts?18:0,currentPrizes=fixedContracts,parachute=false,payableRenewals=fixedContracts,fieldEleven=rosterFloor>0,academyRoles=payableRenewals,squadPlanning=academyRoles,spreadReserves=payableRenewals,earlySales=false,prudentWages=payableRenewals&&rosterFloor>0,fundedSignings=payableRenewals,relegationRisk=PER_RANK.has(prizes),cashSurplus=prudentWages&&fundedSignings,squadDepth=cashSurplus&&squadPlanning,freeDepth=squadDepth&&fieldEleven,reserveQuality=squadDepth,signingLevels=freeDepth&&fieldEleven,relegationClause=false}={}){
+ if(relegationClause&&!fixedContracts)throw Error('the relegation clause needs the contract rules');
  if(signingLevels&&!(freeDepth&&fieldEleven))throw Error('the signing levels rule needs the cheap free agents and eleven-player rules');
  if(reserveQuality&&!squadDepth)throw Error('the reserve quality rule needs the squad depth rule');
  if(freeDepth&&!(squadDepth&&fieldEleven))throw Error('the cheap free agents rule needs the squad depth rule');
@@ -1280,12 +1295,17 @@ export async function runForward(state0,seasons,{onSeason,allowUpgrades=true,pru
   if(emergency){intake+=emergency.academy.length;academySpend+=emergency.spend;market.signings.push(...emergency.signings);}
   // 4) wages: the signed salary with fixedContracts; otherwise the former baseline's yearly
   // recompute (R2 growth feeds salary; renewal ratchets upward)
-  let wageSink=0n;const wageByClub=new Map();
+  let wageSink=0n;const wageByClub=new Map(),clause={contracts:0,reduced:0,saved:0n};
+  const clubNow=relegationClause?new Map(state.clubs.map(c=>[c.id,c])):null;
   for(const p of state.players){
    if(!p.contract)continue;
    const factor=p.salaryFactor??await seasonalFactor(seed,p.id,season);p.salaryFactor=factor;
    const annual=fixedContracts?BigInt(p.contract.annual):C.salaryRequest({suitability:String(suit(p).toFixed(3)),factor:String(factor),term:p.contract.term??3,kind:'renewal',previous:BigInt(p.contract.annual??0)});
    p.contract.annual=annual;wageSink+=annual;
+   if(relegationClause){ // new contracts of this season; in season 1 the opening ones too
+    if((season===1||p.contract.startSeason===season)&&clubNow.get(p.sportingClub).division===1)p.contract.full=annual;
+    if(p.contract.full!==undefined){clause.contracts++;if(annual<p.contract.full){clause.reduced++;clause.saved+=p.contract.full-annual;}}
+   }
    wageByClub.set(p.sportingClub,(wageByClub.get(p.sportingClub)||0n)+annual);
   }
   // 5) play the season, then credit its rewards (rights) to cash
@@ -1343,6 +1363,7 @@ export async function runForward(state0,seasons,{onSeason,allowUpgrades=true,pru
    ...(signingLevels&&{levels:{signedBelow:market.signings.filter(x=>x.suitability<market.levels.get(x.club).min).length,signedAbove:market.signings.filter(x=>x.suitability>market.levels.get(x.club).max).length,
     boughtBelow:market.moves.filter(x=>x.suitability<market.levels.get(x.buyer).min).length,boughtAbove:market.moves.filter(x=>x.suitability>market.levels.get(x.buyer).max).length,
     cashYoungsters:emergency.beyondLevel.youngsters,last:emergency.beyondLevel.last,lastWages:String(emergency.beyondLevel.lastWages)}}),
+   ...(relegationClause&&{clause:{contracts:clause.contracts,reduced:clause.reduced,saved:String(clause.saved)}}),
    ...(contractExits&&{exits:market.exits.length,penaltySink:String(penaltySink)}),
    ...(aid&&{parachutes:aid.size,parachutePaid:String([...aid.values()].reduce((a,b)=>a+b,0n)),locked:String(state.clubs.reduce((t,c)=>t+(c.locked??0n),0n))}),
    ...(emergency&&{emergencyFree:emergency.signings.length,emergencyAcademy:emergency.academy.length,emergencyLowerTier:emergency.academy.filter(x=>x.tier>x.own).length,
@@ -1351,6 +1372,7 @@ export async function runForward(state0,seasons,{onSeason,allowUpgrades=true,pru
   const detail={close,moves:market?.moves??[],exits:market?.exits??[],signings:market?.signings??[],clubs:state.clubs.map(c=>({id:c.id,division:c.division,status:c.status,strength:strengths.get(c.id),wages:wageByClub.get(c.id)||0n,size:(rosters.get(c.id)??[]).length,coverage:roleCoverage(rosters.get(c.id)??[]),cash:c.cash,debt:c.debt,prize:(dom.get(c.id)||0n)+(cup.get(c.id)||0n),...(aid&&{parachute:aid.get(c.id)??0n,locked:c.locked??0n})}))};
   const statuses=nextStatuses(close,coefficients);
   for(const c of state.clubs){c.division=next.division.get(c.id);c.status=statuses.get(c.id);}
+  if(relegationClause){const at=new Map(state.clubs.map(c=>[c.id,c.division]));for(const p of state.players)if(p.contract?.full!==undefined)p.contract.annual=clauseSalary(p.contract.full,at.get(p.sportingClub));}
   if(currentPrizes)setOutlooks(state.clubs,earned);
   cups=next.cups;
   if(onSeason)onSeason(metrics[metrics.length-1],detail);
