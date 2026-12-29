@@ -614,7 +614,7 @@ export const patterns = Object.freeze({
   // Five fine parallel lines make up the sash, with the shirt visible between them.
   sashLines: (s, { width }, soft) => {
     const line = slant(s, 2.35), reach = s.half * width / 200, step = reach / 2;
-    const thickness = Math.min(step * 0.18, Math.max(s.unit * 0.8, reach * 0.035));
+    const thickness = Math.min(step * 0.18, Math.max(s.unit * 1.15, reach * 0.06));
     return (u, v, part, i) => {
       const d = line(i), k = Math.round(d / step);
       return Math.abs(k) > 2 ? 0 : soft(thickness - Math.abs(d - k * step));
@@ -948,7 +948,7 @@ function badge(s, cloth, lay, part, art, u, v, size, wrap = upright) {
 // How opaque each colour is, in per cent: the shirt, solid sleeves and shorts lie on white cloth, the rest on what is below.
 // The collar, the cuffs and the two hems are always solid.
 export const opaque = Object.freeze({ primary: 100, secondary: 100, tertiary: 100, quaternary: 100, sleeves: 100, shorts: 100, shortsSecondary: 100, shortsSide: 100 });
-export const defaults = Object.freeze({ pattern: 'solid', stripes: 5, width: 50, sleeves: 'pattern', collar: null, cuffs: null, hem: null, shorts: null, shortsPattern: 'solid', shortsSecondary: null, shortsStripes: 5, shortsWidth: 50, shortsSide: null, shortsSideStyle: 'single', shortsSideWidth: 25, shortsHem: null, crest: null, patch: null, sponsor: null });
+export const defaults = Object.freeze({ pattern: 'solid', stripes: 5, width: 50, sleeves: 'pattern', collar: null, cuffs: null, hem: null, shorts: null, shortsPattern: 'solid', shortsSecondary: null, shortsStripes: 5, shortsWidth: 50, shortsSide: null, shortsSideStyle: 'single', shortsSideWidth: 25, shortsHem: null, crest: null, patch: null, sponsor: null, sponsorPatch: null });
 // kit.crest is an image { data, width, height } (RGBA) printed on the wearer's left chest and, smaller, on the right leg of the shorts;
 // kit.patch is the competition badge, the same kind of image, on the wearer's right sleeve.
 export function renderKit(photo, kit) {
@@ -1001,7 +1001,18 @@ export function renderKit(photo, kit) {
   if (sponsor) {
     const v = -s.length * 0.56, crestBottom = Math.max(crest ? crestV + crestSize * crest.height / crest.width / 2 : -s.length, manufacturer ? crestV + manufacturerSize * manufacturer.height / manufacturer.width / 2 : -s.length);
     const height = Math.min(s.length * 0.18, Math.max(s.length * 0.04, 2 * (v - crestBottom - s.length * 0.02)));
-    badge(s, cloth, lay, 0, sponsor, 0, v, Math.min(s.half * 1.5, height * sponsor.width / sponsor.height));
+    const size = Math.min(s.half * 1.5, height * sponsor.width / sponsor.height);
+    if (kit.sponsorPatch) {
+      const colour = parse(kit.sponsorPatch), margin = s.length * 0.012;
+      const boxWidth = Math.min(s.half * 1.65, size + margin * 2), boxHeight = Math.min(height + margin, size * sponsor.height / sponsor.width + margin * 2);
+      const u0 = -boxWidth / 2, v0 = v - boxHeight / 2, level = upright(s, cloth, 0, u0, v0, boxWidth, boxHeight);
+      for (const i of cloth) {
+        if (s.part[i]) continue;
+        const at = level(i), distance = Math.min(boxWidth / 2 - Math.abs(at.u), boxHeight / 2 - Math.abs(at.v - v));
+        lay(i, colour, soft(distance));
+      }
+    }
+    badge(s, cloth, lay, 0, sponsor, 0, v, size);
   }
   if ((crest || number) && pants) {
     const u = hips.half * 0.72, crestWidth = crest ? crestSize * 0.6 : hips.half * 0.55;

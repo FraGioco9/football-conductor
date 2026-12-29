@@ -35,6 +35,7 @@ const rows = {
   sponsors: ['Sponsor', 'Sponsors', 'Sponsoren', 'Sponsors', 'Patrocinadores'],
   sponsor: ['Sponsor commerciale', 'Shirt sponsor', 'Trikotsponsor', 'Sponsor du maillot', 'Patrocinador de la camiseta'],
   noSponsor: ['Nessuno', 'None', 'Keiner', 'Aucun', 'Ninguno'],
+  sponsorPatch: ['Sfondo sponsor', 'Sponsor background', 'Sponsorhintergrund', 'Fond du sponsor', 'Fondo del patrocinador'], sponsorPatchColor: ['Colore sfondo sponsor', 'Sponsor background colour', 'Farbe des Sponsorhintergrunds', 'Couleur du fond du sponsor', 'Color de fondo del patrocinador'],
   sponsorColor: ['Colore sponsor e numero', 'Sponsor and number colour', 'Farbe für Sponsoren und Nummer', 'Couleur des sponsors et du numéro', 'Color de patrocinadores y número'],
   manufacturer: ['Sponsor tecnico', 'Kit manufacturer', 'Ausrüster', 'Équipementier', 'Fabricante'], noManufacturer: ['Nessuno', 'None', 'Keiner', 'Aucun', 'Ninguno'],
   crest: ['Stemma', 'Club crest', 'Vereinswappen', 'Écusson', 'Escudo'], noCrest: ['Stemma non disponibile', 'Crest not available', 'Wappen nicht verfügbar', 'Écusson indisponible', 'Escudo no disponible'],
@@ -115,7 +116,7 @@ const RULES = Object.freeze({
   graded: { count: 9, share: 0.45 },
   checks: { count: 7, sleeves: 'follow', counts: 'columns', share: 0.5 }, diamonds: { count: 7, sleeves: 'follow', counts: 'columns', share: 0.5 },
   halves: { sleeves: 'follow', share: 0.5 }, quarters: { sleeves: 'follow', share: 0.5 },
-  sash: { width: 35, share: 0.5 }, sash2: { width: 35, share: 0.5 }, sashLines: { width: 35, share: 0.13 }, central: { width: 35, share: 1 }, twin: { width: 45, share: 0.46 }, band: { width: 50, share: 0.5 }, chevron: { width: 50, share: 0.35 },
+  sash: { width: 50, share: 0.5 }, sash2: { width: 50, share: 0.5 }, sashLines: { width: 50, share: 0.13 }, central: { width: 35, share: 1 }, twin: { width: 45, share: 0.46 }, band: { width: 50, share: 0.5 }, chevron: { width: 50, share: 0.35 },
   cross: { width: 35, share: 0.8 }, yoke: { width: 50, sleeves: 'follow', share: 0.46, arms: 1 }, sides: { width: 50, share: 0.21 }
 });
 export const PATTERNS = Object.freeze(['solid', 'vertical', 'split2', 'split3', 'outlined', 'horizontal', 'halves', 'central', 'crestBand', 'crestChecks', 'band', 'doubleBand', 'sash', 'sash2', 'sashLines', 'quarters', 'checks', 'chevron', 'chestChevron', 'cross', 'cross2', 'yoke', 'sides', 'twin', 'diagonal', 'graded', 'stepped', 'gradient', 'halftone', 'hive', 'diamonds', 'fanSash', 'etched']);
@@ -135,7 +136,7 @@ export const hasCount = pattern => Boolean(RULES[pattern].count);
 export const hasWidth = pattern => Boolean(RULES[pattern].width);
 export const countLabel = pattern => RULES[pattern].counts ?? 'stripes';
 // A goalkeeper's edges and side stripes take the club's colours, like everything the players wear.
-const TRIMS = ['edges', 'shortsEdgeColor', 'sideColor', 'sponsorColor'];
+const TRIMS = ['edges', 'shortsEdgeColor', 'sideColor', 'sponsorColor', 'sponsorPatchColor'];
 export const palette = (club, slot, field = 'primary') => [...new Set([...slot === 'goalkeeper' && !TRIMS.includes(field) ? Object.keys(keeperColors) : [club.primaryColor.toUpperCase(), club.secondaryColor.toUpperCase()], ...Object.keys(neutrals)])];
 // A goalkeeper wears one plain colour from the shoulders to the shorts: only the edges and the side stripes can differ.
 export const isPlain = slot => slot === 'goalkeeper';
@@ -143,7 +144,7 @@ const plain = kit => ({ ...kit, pattern: 'solid', sleeves: kit.primary, sleevesO
 
 const COLORS = ['primary', 'secondary', 'tertiary', 'quaternary', 'sleeves', 'edges', 'shortsEdgeColor', 'shortsColor', 'shortsSecondary', 'sideColor'];
 // The collar, the cuffs and the two hems are always solid.
-export const hasOpacity = color => !['edges', 'shortsEdgeColor', 'sponsorColor'].includes(color);
+export const hasOpacity = color => !['edges', 'shortsEdgeColor', 'sponsorColor', 'sponsorPatchColor'].includes(color);
 const SHEER = COLORS.filter(hasOpacity);
 // The sizes the editor offers and the Worker accepts: smallest, largest, step.
 const COUNT = [3, 21, 2], SHARE = [5, 95, 1];
@@ -166,7 +167,7 @@ const initialSponsor = colour => {
   const rgb = [1, 3, 5].map(at => parseInt(colour.slice(at, at + 2), 16) / 255).map(v => v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
   return 0.2126 * rgb[0] + 0.7152 * rgb[1] + 0.0722 * rgb[2] > 0.18 ? '#333333' : '#FFFFFF';
 };
-const make = (a, b) => ({ manufacturer: null, sponsor: 'football-conductor', sponsorColor: initialSponsor(a), pattern: 'solid', primary: a, secondary: b, tertiary: '#FFFFFF', quaternary: '#333333', stripes: 5, width: 50, sleevesStyle: null, sleeves: a, edges: b, hem: true, shortsEdge: true, shortsEdgeColor: b, shortsColor: a, ...plainShorts(b), side: false, sideColor: b, ...solid });
+const make = (a, b) => ({ manufacturer: null, sponsor: 'football-conductor', sponsorColor: initialSponsor(a), sponsorPatch: false, sponsorPatchColor: a, pattern: 'solid', primary: a, secondary: b, tertiary: '#FFFFFF', quaternary: '#333333', stripes: 5, width: 50, sleevesStyle: null, sleeves: a, edges: b, hem: true, shortsEdge: true, shortsEdgeColor: b, shortsColor: a, ...plainShorts(b), side: false, sideColor: b, ...solid });
 const KIT_KEYS = Object.keys(make('', ''));
 const initial = (club, slot, kits = null) => {
   const [p, s] = [club.primaryColor.toUpperCase(), club.secondaryColor.toUpperCase()];
@@ -174,7 +175,7 @@ const initial = (club, slot, kits = null) => {
   // The goalkeeper starts with edges and side stripes in the club's primary colour, on one of the colours hardest to
   // mistake for the players' shirts. Which one follows from the club's own colours, so that it is always the same for a
   // club and not every club gets the same.
-  const others = kits ? PLAYERS.map(k => kits[k]).filter(Boolean) : [make(p, s), make(s, p)], all = Object.keys(keeperColors).map(colour => ({ ...make(colour, '#000000'), edges: p, shortsEdgeColor: p, sideColor: p }));
+  const others = kits ? PLAYERS.map(k => kits[k]).filter(Boolean) : [make(p, s), make(s, p)], all = Object.keys(keeperColors).map(colour => ({ ...make(colour, '#000000'), edges: p, shortsEdgeColor: p, sideColor: p, sponsorPatchColor: p }));
   const apart = all.filter(kit => !others.some(other => confusable(kit, other))), options = apart.length ? apart : all;
   const distance = kit => Math.min(...others.map(other => difference(kit, other)));
   const best = Math.max(...options.map(distance)), clear = options.filter(kit => distance(kit) >= best * 0.85);
@@ -196,9 +197,9 @@ const withDefaultManufacturer = (club, kits) => {
     return [slot, kit && typeof kit === 'object' && !Array.isArray(kit) && !Object.hasOwn(kit, 'manufacturer') ? { ...kit, manufacturer: choice } : kit];
   }));
 };
-const validKit = (club, kit, slot) => sameKeys(kit, KIT_KEYS) && SPONSORS.includes(kit.sponsor) && palette(club, slot, 'sponsorColor').includes(kit.sponsorColor) && PATTERNS.includes(kit.pattern) && (!isPlain(slot) || Object.entries(plain(kit)).every(([k, v]) => kit[k] === v)) && SHORTS_PATTERNS.includes(kit.shortsPattern) && COLORS.every(k => palette(club, slot, k).includes(kit[k]))
+const validKit = (club, kit, slot) => sameKeys(kit, KIT_KEYS) && SPONSORS.includes(kit.sponsor) && palette(club, slot, 'sponsorColor').includes(kit.sponsorColor) && palette(club, slot, 'sponsorPatchColor').includes(kit.sponsorPatchColor) && PATTERNS.includes(kit.pattern) && (!isPlain(slot) || Object.entries(plain(kit)).every(([k, v]) => kit[k] === v)) && SHORTS_PATTERNS.includes(kit.shortsPattern) && COLORS.every(k => palette(club, slot, k).includes(kit[k]))
   && ['stripes', 'width', 'shortsStripes', 'shortsWidth', 'sideWidth'].every(k => step(kit[k], RANGES[k])) && SHEER.every(k => step(kit[opacityOf(k)], RANGES.opacity)) && (kit.sleevesStyle === null || sleeveChoices(kit.pattern).includes(kit.sleevesStyle))
-  && (kit.manufacturer === null || Object.hasOwn(MANUFACTURERS, kit.manufacturer)) && SIDE_STYLES.includes(kit.sideStyle) && ['hem', 'shortsEdge', 'side'].every(k => typeof kit[k] === 'boolean');
+  && (kit.manufacturer === null || Object.hasOwn(MANUFACTURERS, kit.manufacturer)) && SIDE_STYLES.includes(kit.sideStyle) && ['hem', 'shortsEdge', 'side', 'sponsorPatch'].every(k => typeof kit[k] === 'boolean');
 // Returns a clean copy with a fixed key order, or null when a field is outside the editor's rules.
 function cleanKits(club, kits) {
   if (!sameKeys(kits, SLOTS)) return null;
@@ -327,7 +328,7 @@ export const patchChoices = (club, competitions) => [...competitions.filter(c =>
 // Editor fields -> the options understood by renderKit (the crest and patch images are added by the page).
 // Shirt and shorts edges are controlled independently.
 export const toRender = kit => ({
-  manufacturer: kit.manufacturer, sponsorId: kit.sponsor, sponsorColor: kit.sponsorColor,
+  manufacturer: kit.manufacturer, sponsorId: kit.sponsor, sponsorColor: kit.sponsorColor, sponsorPatch: kit.sponsorPatch ? kit.sponsorPatchColor : null,
   pattern: kit.pattern, primary: kit.primary, secondary: kit.secondary, tertiary: kit.tertiary, quaternary: kit.quaternary, stripes: kit.stripes, width: kit.width,
   sleeves: sleevesStyle(kit) !== 'solid' ? 'pattern' : kit.sleeves, reverseSleeves: sleevesStyle(kit) === 'reversed', ...Object.fromEntries(['collar', 'cuffs', 'hem'].map(k => [k, kit.hem ? kit.edges : null])), shortsHem: kit.shortsEdge ? kit.shortsEdgeColor : null,
   shorts: kit.shortsColor,

@@ -219,7 +219,7 @@ function buildFields() {
     row.append(element(native ? 'label' : 'span', native ? { id: labelId, for: id } : { id: labelId, class: 'admin-licenses-caption' }, t(key === 'primary' && isPlain(slot) ? 'keeperColor' : key === 'stripes' ? countLabel(kit.pattern) : key === 'shortsStripes' ? countLabel(kit.shortsPattern) : key)));
     const change = v => {
       state.change(slot, key, v); edited();
-      if (['pattern', 'hem', 'shortsPattern', 'side', 'sideStyle', 'sleevesStyle', 'primary', 'sponsor', 'manufacturer', 'shortsEdge'].includes(key)) { const at = document.activeElement?.getAttribute('aria-label'); buildFields(); const node = document.getElementById(id); (type === 'color' ? [...node.children].find(b => b.getAttribute('aria-label') === at) : node?.trigger ?? node)?.focus({ preventScroll: true }); }
+      if (['pattern', 'hem', 'shortsPattern', 'side', 'sideStyle', 'sleevesStyle', 'primary', 'sponsor', 'sponsorPatch', 'manufacturer', 'shortsEdge'].includes(key)) { const at = document.activeElement?.getAttribute('aria-label'); buildFields(); const node = document.getElementById(id); (type === 'color' ? [...node.children].find(b => b.getAttribute('aria-label') === at) : node?.trigger ?? node)?.focus({ preventScroll: true }); }
     };
     if (type === 'select' || type === 'sleeves' || type === 'manufacturer') {
       const select = element('select', { id, 'aria-labelledby': labelId });
@@ -267,6 +267,7 @@ function buildFields() {
       field(box, 'manufacturer', 'manufacturer');
       field(box, 'sponsor', 'select');
       if (kit.sponsor !== 'none' || kit.manufacturer) field(box, 'sponsorColor', 'color');
+      if (kit.sponsor !== 'none') { field(box, 'sponsorPatch', 'boolean'); if (kit.sponsorPatch) field(box, 'sponsorPatchColor', 'color'); }
     }
   };
   for (const [name, build] of Object.entries(sections)) {

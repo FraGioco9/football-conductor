@@ -23,7 +23,7 @@ test('kits are independent and can be reset', () => {
   state.change('home', 'primary', '#FFFFFF');
   assert.equal(state.kit('home').sleeves, '#FFFFFF'); assert.equal(state.kit('away').primary, '#D5AA46');
   state.createThird(); state.change('third', 'pattern', 'sash');
-  assert.equal(state.kit('third').width, 35); assert.equal(state.kit('home').pattern, 'solid');
+  assert.equal(state.kit('third').width, 50); assert.equal(state.kit('home').pattern, 'solid');
   // Every pattern starts from its own suggested number and width, and the result can always be saved.
   for (const [pattern, count, width] of [['outlined', 9, 50], ['checks', 7, 50], ['graded', 9, 50], ['twin', 5, 45], ['vertical', 5, 50]]) {
     state.change('third', 'pattern', pattern); assert.deepEqual([state.kit('third').stripes, state.kit('third').width], [count, width], pattern);
@@ -189,7 +189,7 @@ test('undo and redo walk through every edit, one slider drag at a time', () => {
   const end = state.kits();
   assert.equal(state.undo(), 'third'); assert.equal(state.kit('third'), null);
   assert.equal(state.undo(), 'away'); assert.equal(state.kit('away').width, 60);
-  assert.equal(state.undo(), 'away'); assert.equal(state.kit('away').width, 35);
+  assert.equal(state.undo(), 'away'); assert.equal(state.kit('away').width, 50);
   assert.equal(state.undo(), 'away'); assert.deepEqual(state.kits(), start); assert.ok(!state.canUndo() && !state.dirty());
   while (state.canRedo()) state.redo(); assert.deepEqual(state.kits(), end);
   state.undo(); state.reset('away'); assert.ok(!state.canRedo(), 'a new edit replaces what was undone');
@@ -370,7 +370,7 @@ test('horizontal patterns have solid sleeves without a sleeve-style control', as
 
 test('split stripes and cross expose and preserve all needed colours', () => {
   const state = createState(club);
-  for (const [pattern, width] of [['split2', 67], ['split3', 75], ['cross2', 35], ['sash2', 35]]) {
+  for (const [pattern, width] of [['split2', 67], ['split3', 75], ['cross2', 35], ['sash2', 50]]) {
     state.change('home', 'pattern', pattern);
     assert.equal(state.kit('home').width, width);
     state.change('home', 'tertiary', '#000000');
@@ -380,4 +380,25 @@ test('split stripes and cross expose and preserve all needed colours', () => {
   }
   state.change('home', 'pattern', 'split3'); state.change('home', 'quaternary', '#123456');
   assert.equal(validateKits(club, state.kits()), null);
+});
+
+
+test('sash defaults and opaque sponsor background are saved independently', () => {
+  const state = createState(club);
+  for (const pattern of ['sash', 'sash2', 'sashLines', 'fanSash']) {
+    state.change('home', 'pattern', pattern);
+    assert.equal(state.kit('home').width, 50, pattern);
+  }
+  assert.equal(toRender(state.kit('home')).sponsorPatch, null);
+  state.change('home', 'sponsorPatch', true);
+  state.change('home', 'sponsorPatchColor', '#000000');
+  const kits = state.kits();
+  assert.ok(validateKits(club, kits));
+  assert.deepEqual(storedKits(club, kits), kits);
+  assert.equal(toRender(kits.home).sponsorPatch, '#000000');
+  assert.equal(toRender(kits.away).sponsorPatch, null);
+  const invalid = structuredClone(kits); invalid.home.sponsorPatchColor = '#123456';
+  assert.equal(validateKits(club, invalid), null);
+  invalid.home.sponsorPatchColor = '#000000'; invalid.home.sponsorPatch = 1;
+  assert.equal(validateKits(club, invalid), null);
 });

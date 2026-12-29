@@ -761,3 +761,22 @@ test('two-colour sash renders both chosen colours on the garment', () => {
   }
   assert.ok(found.every(n => n > 20), `two visible colours: ${found}`);
 });
+
+
+test('opaque sponsor background hides the shirt pattern and leaves the rest untouched', () => {
+  const photo = segment(figure()), art = { width: 40, height: 10, data: new Uint8ClampedArray(40 * 10 * 4) };
+  const options = { ...kit, pattern: 'vertical', primary: '#ff0000', secondary: '#0000ff', sponsor: art };
+  const bare = renderKit(photo, options), backed = renderKit(photo, { ...options, sponsorPatch: '#ffffff' });
+  let covered = 0;
+  for (let i = 0; i < w * h; i++) {
+    if (backed[4 * i + 1] > bare[4 * i + 1] + 80) {
+      covered++;
+      assert.equal(photo.surface.part[i], 0, 'background stays on the torso');
+      assert.ok(photo.surface.V[i] > -photo.surface.length * 0.7 && photo.surface.V[i] < -photo.surface.length * 0.4, 'background stays near the sponsor');
+    }
+  }
+  assert.ok(covered > 100, 'opaque backing covers the stripes');
+  const noSponsor = renderKit(photo, { ...options, sponsor: null, sponsorPatch: '#ffffff' });
+  const noSponsorBare = renderKit(photo, { ...options, sponsor: null });
+  assert.deepEqual(noSponsor, noSponsorBare, 'no sponsor means no background');
+});
