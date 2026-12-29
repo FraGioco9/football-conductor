@@ -213,6 +213,10 @@ it('stores a manufacturer, shared sponsor ink and independent shorts hem without
  expect((await call('GET','?club=IT-6')).data.kits.home).toMatchObject({pattern:'split3',quaternary:'#808080',quaternaryOpacity:35,shortsPattern:'hive',shortsStripes:7});
  expect((await visit('IT-6')).data.kits.home).toMatchObject({pattern:'split3',quaternary:'#808080',shortsPattern:'hive',shortsStripes:7,opacity:{quaternary:35}});
  expect((await call('POST','',{clubKey:'IT-6',expectedVersion:3,kits:{...multicolour,home:{...multicolour.home,shortsPattern:'halftone'}}})).status).toBe(422);
+ const quarters={...multicolour,home:{...multicolour.home,pattern:'quarters',sleevesStyle:'reversed'}};
+ expect((await call('POST','',{clubKey:'IT-6',expectedVersion:3,kits:quarters})).status).toBe(200);
+ expect((await call('GET','?club=IT-6')).data.kits.home).toMatchObject({pattern:'quarters',sleevesStyle:'reversed'});
+ expect((await visit('IT-6')).data.kits.home).toMatchObject({pattern:'quarters',reverseSleeves:true});
 });
 
 

@@ -381,9 +381,15 @@ test('halves can reverse sleeves without adding a separate pattern', async () =>
   const { sleeveChoices } = await import('../kit-editor/kit-model.mjs');
   const state = createState(club); state.change('home', 'pattern', 'halves');
   assert.ok(sleeveChoices('halves').includes('reversed'));
+  assert.ok(sleeveChoices('quarters').includes('reversed'));
   assert.ok(!sleeveChoices('vertical').includes('reversed'));
   state.change('home', 'sleevesStyle', 'reversed');
   assert.equal(toRender(state.kit('home')).reverseSleeves, true);
+  assert.ok(validateKits(club, state.kits()));
+  state.change('home', 'pattern', 'quarters');
+  assert.equal(state.kit('home').sleevesStyle, 'reversed');
+  assert.equal(toRender(state.kit('home')).reverseSleeves, true);
+  assert.equal(storedKits(club, state.kits()).home.sleevesStyle, 'reversed');
   assert.ok(validateKits(club, state.kits()));
   state.change('home', 'pattern', 'vertical');
   assert.equal(state.kit('home').sleevesStyle, null);

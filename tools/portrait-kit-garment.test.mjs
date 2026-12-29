@@ -596,6 +596,20 @@ test('gradient remains continuous where sleeves meet the torso', () => {
   assert.ok(samples > 5);
 });
 
+test('reversed quarters swap both sleeves without changing the torso', () => {
+  const s = { length: 200 }, soft = d => Math.max(0, Math.min(1, d + 0.5));
+  const original = patterns.quarters(s, {}, soft);
+  const normal = patterns.quarters(s, { reverseSleeves: false }, soft);
+  const reversed = patterns.quarters(s, { reverseSleeves: true }, soft);
+  for (const part of [-1, 1]) {
+    assert.equal(original(20, -50, part), normal(20, -50, part));
+    assert.equal(reversed(20, -50, part), 1 - normal(20, -50, part));
+  }
+  for (const u of [-20, 20]) for (const v of [-150, -50]) {
+    assert.equal(reversed(u, v, 0), normal(u, v, 0));
+  }
+});
+
 test('new patterns have distinct geometry', () => {
   const s = { half: 100, length: 200, unit: 1, sleeves: [], pit: 100, hemY: 400, U: [], V: [], part: [], round: [] };
   const soft = d => Math.max(0, Math.min(1, d / 1.5 + 0.5));

@@ -387,6 +387,9 @@ async function checkPages(browser,origin){
   assert.ok(await page.locator('#kit-field-sleevesStyle option[value="reversed"]').count());
   await choose('sleevesStyle','reversed');
   assert.equal(await page.locator('#kit-field-sleevesStyle').inputValue(),'reversed');
+  await choosePattern('quarters');
+  assert.ok(await page.locator('#kit-field-sleevesStyle option[value="reversed"]').count());
+  assert.equal(await page.locator('#kit-field-sleevesStyle').inputValue(),'reversed');
   await choosePattern('vertical');
   assert.equal(await page.locator('#kit-field-sleevesStyle option[value="reversed"]').count(),0);
   // The menu opens on the chosen option, wherever it is in the list.

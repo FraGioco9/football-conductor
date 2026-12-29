@@ -131,7 +131,7 @@ export const neutrals = Object.freeze({ '#FFFFFF': 'white', '#C0C0C0': 'silver',
 // The usual colours of goalkeepers, who wear none of the club's on the shirt and shorts.
 export const keeperColors = Object.freeze({ '#E3F01E': 'fluoYellow', '#5FDC3A': 'fluoGreen', '#FF7A1A': 'keeperOrange', '#EC3F8C': 'keeperPink', '#4DB4EA': 'keeperSky', '#14B8A6': 'keeperTurquoise', '#6D3FA8': 'keeperPurple', '#0B8A4B': 'keeperGreen', '#D3262F': 'keeperRed' });
 export const SLEEVES = Object.freeze(['solid', 'follow', 'reversed']);
-export const sleeveChoices = pattern => pattern === 'halves' ? SLEEVES : SLEEVES.filter(style => style !== 'reversed');
+export const sleeveChoices = pattern => ['halves', 'quarters'].includes(pattern) ? SLEEVES : SLEEVES.filter(style => style !== 'reversed');
 export const hasSleevesChoice = pattern => Boolean(RULES[pattern].sleeves);
 export const sleevesStyle = kit => !hasSleevesChoice(kit.pattern) ? 'solid' : kit.sleevesStyle ?? RULES[kit.pattern].sleeves;
 export const hasCount = pattern => Boolean(RULES[pattern].count);
@@ -349,7 +349,7 @@ export function createState(club, stored = null) {
         const alike = kit.sleeves === kit.primary && kit.sleevesOpacity === kit.primaryOpacity;
         if (key === 'primary' && kit.sleeves === kit.primary) kit.sleeves = value;
         if (key === 'primaryOpacity' && alike) kit.sleevesOpacity = value;
-        if (key === 'pattern') { Object.assign(kit, startSize(value)); if (kit.sleevesStyle === 'reversed' && value !== 'halves') kit.sleevesStyle = null; }
+        if (key === 'pattern') { Object.assign(kit, startSize(value)); if (kit.sleevesStyle === 'reversed' && !sleeveChoices(value).includes('reversed')) kit.sleevesStyle = null; }
         if (key === 'shortsPattern') { const { stripes, width } = startSize(value); Object.assign(kit, { shortsStripes: stripes, shortsWidth: width }); }
         if (key === 'sideStyle') kit.sideWidth = SIDE_WIDTHS[value];
         kit[key] = value;

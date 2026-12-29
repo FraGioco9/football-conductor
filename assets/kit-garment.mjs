@@ -593,8 +593,8 @@ export const patterns = Object.freeze({
     };
   },
   halves: (s, { reverseSleeves }, soft) => (u, v, part) => part ? (part > 0 ? +!reverseSleeves : +!!reverseSleeves) : soft(u),
-  quarters: (s, kit, soft) => (u, v, part) => {
-    if (part) return part < 0 ? 1 : 0;
+  quarters: (s, { reverseSleeves }, soft) => (u, v, part) => {
+    if (part) return part < 0 ? +!reverseSleeves : +!!reverseSleeves;
     const right = soft(u), low = soft(v + s.length * 0.47);
     return right * low + (1 - right) * (1 - low);
   },
