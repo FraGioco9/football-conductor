@@ -65,7 +65,7 @@ export function carryRunwayFinished(frame){
 // Observed attempts and touches that are listed but never counted as actions.
 const touchLabels=Object.freeze({left:'Foot',right:'Foot',unspecified:'Foot','lower-leg':'Leg',head:'Head',chest:'Chest',
  foot:'Raised foot','aerial-control':'Body',trunk:'Body'});
-const restartLabels=Object.freeze({kickoff:'Kick-off','throw-in':'Throw-in',corner:'Corner','goal-kick':'Goal kick'});
+const restartLabels=Object.freeze({kickoff:'Kick-off','throw-in':'Throw-in',corner:'Corner','goal-kick':'Goal kick','indirect-free-kick':'Indirect free kick'});
 function evidenceRow(r){
  switch(r.source){
   case 'native-sole-brake':return ['brake','Brake · Sole contact'];

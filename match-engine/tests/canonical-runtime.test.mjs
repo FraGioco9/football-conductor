@@ -76,7 +76,8 @@ function previousRuntime(R,side,variantIndex,canonicalPhysicalProfile=null,canon
   return {engine,mover,fixture,step(){
    const prior=engine.snapshot(),control=engine.collectiveControlSnapshot();
    const frame=mover.step(prior.ball.position,null,null,prior.ball.velocity,null,false,false,null,null,null,
-    control,null,engine.nativeAttackPolaritySnapshot(),null,null,null,engine.groundLeadDeliverySnapshot());
+    control,null,engine.nativeAttackPolaritySnapshot(),null,null,null,engine.groundLeadDeliverySnapshot(),
+    null,null,engine.nativeOffsideIdsSnapshot());
    engine.step(frame);
    mover.reconcileSmallSidedNativeBodyResponse(engine.smallSidedBodyGuardSnapshot());
    engine.acknowledgeSmallSidedBodyFeedback(mover.snapshot());

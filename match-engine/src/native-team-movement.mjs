@@ -1,5 +1,6 @@
 // SE-04B.10: live collective movement and goalkeeper geometry.
 // Independent of fixture IDs, exercise requests and physical authority.
+import {onsideX} from './offside.mjs';
 import {attackDirection,validateAttackPolarity} from './match-directions.mjs';
 const freeze=Object.freeze;
 const bounded=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
@@ -14,7 +15,7 @@ const SUPPORT_ROLES=freeze({
  near:freeze({forwardWeight:0.45,forwards:freeze([0,2.5,-2.5,5]),widths:freeze([4.5,7]),idealM:6,spacingM:5}),
  far:freeze({forwardWeight:1.3,forwards:freeze([5,7.5,2.5,10]),widths:freeze([7,10,13]),idealM:11,spacingM:5})
 });
-export function planNativeSupport({player,ball,opponents,reserved=[],attackPolarity=1,runBeyond=false,role=null}){
+export function planNativeSupport({player,ball,opponents,reserved=[],attackPolarity=1,runBeyond=false,role=null,onsideLimit=Infinity}){
  validateAttackPolarity(attackPolarity);
  if(!player||!['home','away'].includes(player.team)||!Array.isArray(opponents)||!Array.isArray(reserved)||!reserved.every(p=>[p.x,p.y].every(Number.isFinite))||
     ![player.x,player.y,ball?.x,ball?.y].every(Number.isFinite)||
@@ -26,7 +27,7 @@ export function planNativeSupport({player,ball,opponents,reserved=[],attackPolar
  const spacing=run.spacingM??1.8,ideal=run.idealM??7;
  const candidates=[];
  const evaluate=(x,y)=>{
-  x=bounded(x,-51.99,51.99);y=bounded(y,-33.49,33.49);
+  x=onsideX(bounded(x,-51.99,51.99),dir,onsideLimit);y=bounded(y,-33.49,33.49);
   const dx=x-ball.x,dy=y-ball.y,d=Math.hypot(dx,dy),forward=dir*dx;
   if(d<3||d>25||forward< -3||reserved.some(p=>Math.hypot(p.x-x,p.y-y)<spacing))return;
   const lane=Math.min(150,...opponents.map(p=>{
@@ -46,7 +47,7 @@ export function planNativeSupport({player,ball,opponents,reserved=[],attackPolar
   evaluate(ball.x+dir*forward,ball.y+side*width);
  candidates.sort((a,b)=>Number(b.safe)-Number(a.safe)||b.score-a.score||a.travel-b.travel);
  const best=candidates[0];
- if(!best)return freeze({target:freeze({x:player.x,y:player.y}),safeLane:false,decisionOnly:true,officialPossession:false});
+ if(!best)return freeze({target:freeze({x:onsideX(player.x,dir,onsideLimit),y:player.y}),safeLane:false,decisionOnly:true,officialPossession:false});
  return freeze({target:freeze({x:best.x,y:best.y}),safeLane:best.safe,laneClearanceM:best.lane,
   opponentGapM:best.separation,decisionOnly:true,officialPossession:false});
 }
@@ -194,7 +195,7 @@ export function planNativeMarking({markers,opponents,ball,attackPolarity=1}){
  return freeze(plans);
 }
 
-export function planNativeFootballMovement(players,ball,velocity,control=null,goalkeepers=[],attackPolarity=1,{contestRestingBall=false,runsBeyond=[],marksOpponents=[]}={}){
+export function planNativeFootballMovement(players,ball,velocity,control=null,goalkeepers=[],attackPolarity=1,{contestRestingBall=false,runsBeyond=[],marksOpponents=[],onside=null}={}){
  validateAttackPolarity(attackPolarity);
  if(!Array.isArray(players)||players.length<1||players.length>22||
     new Set(players.map(p=>p.id)).size!==players.length||
@@ -242,7 +243,7 @@ export function planNativeFootballMovement(players,ball,velocity,control=null,go
   for(const p of roles?[...others].sort((a,b)=>(roles[a.id]==='far')-(roles[b.id]==='far')):others){
    if(marking[p.id]){result[p.id]=marking[p.id];reserved.push(result[p.id].target);continue}
    if(roles){
-    const support=planNativeSupport({player:p,ball,opponents:opposition,reserved,attackPolarity,role:roles[p.id]});
+    const support=planNativeSupport({player:p,ball,opponents:opposition,reserved,attackPolarity,role:roles[p.id],...(onside?{onsideLimit:onside[team]}:{})});
     result[p.id]=freeze({kind:'support-run',target:support.target,support,decisionOnly:true,officialPossession:false});
     reserved.push(result[p.id].target);continue;
    }
@@ -255,7 +256,7 @@ export function planNativeFootballMovement(players,ball,velocity,control=null,go
    const lateral=Math.abs(p.y-by)>0.1?Math.sign(p.y-by):by>=0?-1:1;
    // Defensive cover stays separate; attacking support searches open
    // lanes against all physically active opponents, including the keeper.
-   const support=rivalNear?null:planNativeSupport({player:p,ball,opponents:opposition,reserved:own.length>2?reserved:[],attackPolarity,runBeyond:runsBeyond.includes(p.id)});
+   const support=rivalNear?null:planNativeSupport({player:p,ball,opponents:opposition,reserved:own.length>2?reserved:[],attackPolarity,runBeyond:runsBeyond.includes(p.id),...(onside?{onsideLimit:onside[team]}:{})});
    result[p.id]=freeze({kind:rivalNear?'press-ball':'support-run',
     target:support?.target??target(bx-dir*2.5,by+lateral*4.5),
     ...(support?{support}:{}),decisionOnly:true,officialPossession:false});
