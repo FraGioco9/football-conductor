@@ -461,3 +461,13 @@ test('review proposals can be loaded as unsaved edits and undone', () => {
     assert.equal(state.dirty(), false);
   }
 });
+
+test('Estrela Carioca has a distinct light away proposal', () => {
+  const clubs = JSON.parse(readFileSync(new URL('../data/clubs.json', import.meta.url), 'utf8'));
+  const club = clubs.find(c => c.countryId === 'BR' && c.clubId === 2);
+  const kits = reviewKits(club);
+  assert.equal(kits.away.primary, '#FFFFFF');
+  assert.equal(kits.away.pattern, 'sashLines');
+  assert.equal(kits.away.sponsor, 'tucora');
+  assert.ok(validateKits(club, kits));
+});

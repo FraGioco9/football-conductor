@@ -63,9 +63,20 @@ async function checkPages(browser,origin){
   await page.route('**/assets/players/portraits/*.webp',route=>route.fulfill({status:200,contentType:'image/webp',body:samplePhoto}));
   if(options?.unavailable)await page.route('**/assets/players/portraits/'+options.unavailable+'.webp',route=>route.fulfill({status:404,body:''}));
   if(options?.incompatible)await page.route('**/assets/players/portraits/'+options.incompatible+'.webp',route=>route.fulfill({status:200,contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="320" height="362"><rect width="320" height="362" fill="white"/></svg>'}));
-  await page.goto(origin+'/dev/kit-editor');
+  await page.goto(origin+(options?.path??'/dev/kit-editor'));
   return {context,page,api};
  };
+ {
+  const {context,page}=await open({path:'/dev/kit-editor/br/2'});
+  await kitReady(page);
+  assert.equal(await page.locator('[data-kit="club"]').inputValue(),'BR-2');
+  assert.equal(new URL(page.url()).pathname,'/dev/kit-editor/br/2');
+  await chooseKitOption(page,'club','BR-3');
+  await page.waitForFunction(()=>location.pathname==='/dev/kit-editor/br/3');
+  await page.reload(); await kitReady(page);
+  assert.equal(await page.locator('[data-kit="club"]').inputValue(),'BR-3');
+  await context.close();
+ }
  {
   const {context,page,api}=await open(),kit=name=>page.locator(`[data-kit="${name}"]`),save=kit('save');
   await kitReady(page);
@@ -106,7 +117,7 @@ async function checkPages(browser,origin){
   assert.deepEqual(ui.preview,ui.expectedPanel);
   assert.deepEqual(ui.controls,ui.expectedPanel);
   assert.equal(ui.dropdowns.length,4);
-  assert.equal(ui.actions.length,3);
+  assert.equal(ui.actions.length,4);
   assert.ok(ui.swatches.length>0);
   assert.ok([...ui.dropdowns,...ui.actions,...ui.swatches].every(value=>value===ui.regular),'Regular control geometry: '+JSON.stringify(ui));
   const selected=()=>page.evaluate(()=>document.querySelector('[data-kit="club"]').value);

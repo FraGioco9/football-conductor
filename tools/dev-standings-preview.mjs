@@ -389,7 +389,10 @@ export function createPreviewServer({ root = ROOT, subdomains = false, devPrevie
       // Reserved development routes resolve only through explicit canonical mappings.
       // Unknown namespaces and unlisted paths must never reach document fallback.
       if(/^\/__[a-z][a-z0-9]*_(?:dev|match_engine|kit_editor|photo_review)__(?:\/|$)/.test(raw)&&!Object.hasOwn(VIRTUAL,raw)&&!Object.hasOwn(LOCAL_TOOLS,raw))return reject(res,404);
-      const labFile = Object.hasOwn(LOCAL_TOOLS,raw)?LOCAL_TOOLS[raw]:undefined, adminTool = Object.hasOwn(KIT_EDITOR,raw)||Object.hasOwn(PHOTO_REVIEW,raw);
+      const kitLink = /^\/dev\/kit-editor\/(br|de|eng|es|fr|it|nl|pt)\/([1-9]|[1-3][0-9]|40)$/.test(raw);
+      if (raw.startsWith('/dev/kit-editor/') && !kitLink) return reject(res,404);
+      const toolRoute = kitLink ? '/dev/kit-editor' : raw;
+      const labFile = Object.hasOwn(LOCAL_TOOLS,toolRoute)?LOCAL_TOOLS[toolRoute]:undefined, adminTool = Object.hasOwn(KIT_EDITOR,toolRoute)||Object.hasOwn(PHOTO_REVIEW,toolRoute);
       if (labFile) {
         // Kit Editor and Photo Review also support the loopback shared Preview bridge. Match Engine needs the local Worker.
         if (!(adminTool ? kitPreview : devPreview) ||
@@ -402,8 +405,8 @@ export function createPreviewServer({ root = ROOT, subdomains = false, devPrevie
           // LAN serves site and app from one address, so its links stay relative.
           bytes = Buffer.from(renderMatchEngineLab(lab, canonicalDashboard.toString('utf8'), subdomains ? undefined : '').replace('</head>','<script src="/__fc_dev__/navigation-preview.js"></script></head>'), 'utf8');
         }
-        if (Object.hasOwn(ADMIN_TOOL_PAGES,raw))
-          bytes = Buffer.from(rewriteLocalAppShellLinks(Buffer.from(ADMIN_TOOL_PAGES[raw](bytes.toString('utf8'),devPreview)), subdomains)
+        if (Object.hasOwn(ADMIN_TOOL_PAGES,toolRoute))
+          bytes = Buffer.from(rewriteLocalAppShellLinks(Buffer.from(ADMIN_TOOL_PAGES[toolRoute](bytes.toString('utf8'),devPreview)), subdomains)
             .toString('utf8').replace('</head>',devPreview?'<script src="/__fc_dev__/navigation-preview.js"></script></head>':'</head>'), 'utf8');
         if (raw === '/__fc_match_engine__/sidebar-first-paint.js')
           bytes = Buffer.from(labFirstPaintBootstrap(bytes.toString('utf8')), 'utf8');

@@ -351,6 +351,7 @@ async function openClub(next, keepNote = false) {
     const eligible = await compatiblePlayers(result, requestTicket);
     if (!eligible || requestTicket !== opening) return false;
     club = next; state = createState(club, result.kits); version = result.version; storable = result.savable; players = eligible.players; signed = eligible.signed; patch = club.league;
+    history.replaceState(history.state, '', '/dev/kit-editor/' + club.countryId.toLowerCase() + '/' + club.clubId + location.search + location.hash);
     if (!players.some(p => p.id === player)) player = players[0]?.id ?? null;
     if (!keepNote) note = '';
     lockClubSwitch(false); announce(true); gate(null); pickerOptions(); buildFields(); refresh(); return true;
@@ -368,7 +369,9 @@ async function start() {
     const result = await request('/api/dev/club-kits');
     if (ticket !== opening) return;
     clubs = result.clubs.map(c => ({ ...c, countryId: c.clubKey.split('-')[0], clubId: Number(c.clubKey.split('-')[1]), primaryName: c.name }));
-    await openClub(clubs.find(c => c.clubKey === club?.clubKey) ?? clubs.find(c => c.countryId === 'IT' && crestOf(c)) ?? clubs[0]);
+    const route = location.pathname.match(/^\/dev\/kit-editor\/(br|de|eng|es|fr|it|nl|pt)\/([1-9]|[1-3][0-9]|40)$/);
+    const linked = route && route[1].toUpperCase() + '-' + route[2];
+    await openClub(clubs.find(c => c.clubKey === club?.clubKey) ?? clubs.find(c => c.clubKey === linked) ?? clubs.find(c => c.countryId === 'IT' && crestOf(c)) ?? clubs[0]);
   } catch (error) { if (ticket === opening) refused(error); }
 }
 const mayLeave = () => !state?.dirty() || confirm(t('leave'));

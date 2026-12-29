@@ -205,6 +205,10 @@ export const reviewKits = club => {
       kits.away = { ...make('#FFFFFF', club.primaryColor.toUpperCase()), manufacturer: kits.home.manufacturer };
       Object.assign(kits.away, { pattern: 'crestBand', ...startSize('crestBand') });
     }
+    if ((club.clubKey ?? `${club.countryId}-${club.clubId}`) === 'BR-2') {
+      kits.away = { ...make('#FFFFFF', club.primaryColor.toUpperCase()), manufacturer: kits.home.manufacturer };
+      Object.assign(kits.away, { pattern: 'sashLines', ...startSize('sashLines') });
+    }
     for (const slot of ['home', 'away', 'goalkeeper']) kits[slot].sponsor = proposal[1];
   }
   return kits;
