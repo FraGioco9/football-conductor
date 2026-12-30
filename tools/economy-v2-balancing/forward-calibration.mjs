@@ -278,7 +278,44 @@ function clubCoverage(club,wageForecast,prizes){
 // while the club stays COVERED and can fund the intro cost from currentSpendable.
 const MAX_PAID=4;
 // C1 conservative salary plan: one salary at the tier ceiling and top factor.
-const ceilingSalary=tier=>C.salaryRequest({suitability:String(ECON.tierBounds[tier-1][1]),factor:'1.15',term:3,kind:'academy',age:16});
+// recalibratedSalaries (rule under test, off by default): requested salaries follow a lower
+// curve, C1's base times (8 + x^8)/9 with x = max(0, suitability - 50)/49. After
+// rounding a one-season request is 20,000 CC at 50 and 25,000,000 at 99, the two fixed
+// points; 45 and below ask 17,750. Season factor, term,
+// renewal and Academy multipliers, the rounding scale and "never below the old salary" are C1's.
+// The opening contracts are signed on the same curve, and each club's opening cash follows them
+// by C1's own rule (wages - guaranteed prize + budget), so its free budget does not change.
+let recalibrated=false; // set by runForward; runs with different settings cannot overlap
+export function recalibratedBase(suitability){
+ const s=C.decimal(String(suitability)),b=C.salaryBase(String(suitability)),over=s.n-50n*s.d;
+ const x=(over>0n?over:0n)**8n,one=(49n*s.d)**8n;
+ return {n:b.n*(8n*one+x),d:b.d*9n*one};
+}
+// C1's salaryRequest on a given base (parity with C1 is tested in salary-curve.test.mjs).
+export function requestOn(base,{suitability,factor,term,kind,previous}){
+ const b=base(suitability),f=C.decimal(factor);
+ let n=b.n*f.n,d=b.d*f.d;
+ if(kind==='academy')return C.roundCc({n:n*2n,d:d*3n});
+ n*=[100n,105n,110n,120n,130n][term-1];d*=100n;
+ if(kind==='renewal'){n*=9n;d*=10n;}
+ const q=C.roundCc({n,d});
+ return (kind==='renewal'||kind==='transfer')&&BigInt(previous)>q?BigInt(previous):q;
+}
+const salaryRequest=request=>{
+ const c1=C.salaryRequest(request); // also validates the request
+ return recalibrated?requestOn(recalibratedBase,request):c1;
+};
+function recalibrateOpening(state){
+ const clubs=new Map(state.clubs.map(c=>[c.id,c]));
+ for(const p of state.players){
+  const old=BigInt(p.contract.annual),request={suitability:String(suit(p)),factor:p.salaryFactor,term:p.contract.term,kind:'genesis'};
+  if(C.salaryRequest(request)!==old)throw Error('opening salary is not the C1 request: '+p.id);
+  const annual=salaryRequest(request),club=clubs.get(p.owner);
+  p.contract.annual=annual;club.cash-=old-annual;
+ }
+ for(const c of state.clubs)if(c.cash<0n)throw Error('negative opening cash: '+c.id);
+}
+const ceilingSalary=tier=>salaryRequest({suitability:String(ECON.tierBounds[tier-1][1]),factor:'1.15',term:3,kind:'academy',age:16});
 // Release penalties falling due this season (contractExits; part of the baseline).
 const penaltiesDue=(club,season)=>(club.penalties??[]).reduce((t,x)=>x.season===season?t+x.amount:t,0n);
 // academyRoles (part of the baseline since the 50-season department-choice trial, owner
@@ -432,7 +469,7 @@ async function academyYoungster(state,club,tier,seed,numericId,slot,squad,leavin
  p.growthSlowdownAge=selectGrowthSlowdownAge(await C.uniform(seed,'growth-slowdown-age',[numericId],0));
  p.privateProgression=await initializeSynthetic(p,{originGeneration:'academy:'+state.season,playerId:numericId},seed);
  const factor=await seasonalFactor(seed,p.id,state.season);p.salaryFactor=factor;
- const annual=C.salaryRequest({suitability:String(suit(p).toFixed(3)),factor:String(factor),term:3,kind:'academy'});
+ const annual=salaryRequest({suitability:String(suit(p).toFixed(3)),factor:String(factor),term:3,kind:'academy'});
  p.contract=signed(annual,3,state.season);p.academy={firstSignSeason:state.season};
  return p;
 }
@@ -499,7 +536,7 @@ async function emergencyIntake(state,rosters,floor,seed,prizes,paid,fieldEleven,
  const turn=new Map(),lender=tier=>{const x=lenders.get(tier);return x?.[(turn.get(tier)??0)%x.length].club;};
  const free=state.players.filter(p=>!p.contract).map(p=>{
   const term=p.age<=18?3:preferredTerm(p.age);
-  return {p,term,q:suit(p),price:0n,annual:C.salaryRequest({suitability:String(suit(p).toFixed(3)),factor:String(p.salaryFactor),term,kind:'free',age:p.age})};
+  return {p,term,q:suit(p),price:0n,annual:salaryRequest({suitability:String(suit(p).toFixed(3)),factor:String(p.salaryFactor),term,kind:'free',age:p.age})};
  });
  const youngster=async(b,{from,tier,price},leaving)=>{
   const own=from===b.club,numericId=state.nextNumericId++;
@@ -816,7 +853,7 @@ async function transferMarket(state,rosters,target,seed,prizes,{forcedSales=fals
   const out=b.leaving=new Set();if(b.expected===null||!payableRenewals)return out;
   const due=b.roster.filter(p=>p.contract&&lastSeason(p)===state.season&&p.age<39).map(p=>{
    const old=BigInt(p.contract.annual),term=contractExits&&pressed(b)?1:preferredTerm(p.age+1);
-   const annual=C.salaryRequest({suitability:String((q.get(p)??suit(p)).toFixed(3)),factor:'1',term,kind:'renewal',previous:old});
+   const annual=salaryRequest({suitability:String((q.get(p)??suit(p)).toFixed(3)),factor:'1',term,kind:'renewal',previous:old});
    return {p,term,annual,old,net:Number(annual)-lossOf(b,p)/TRANSFER_TERM};
   }).sort((x,y)=>y.net-x.net||x.p.numericId-y.p.numericId);
   let wages=due.reduce((t,x)=>t+x.annual-x.old,b.wages);
@@ -839,7 +876,7 @@ async function transferMarket(state,rosters,target,seed,prizes,{forcedSales=fals
    const due=new Map();
    for(const p of b.roster)if(lastSeason(p)<state.season){
     const old=BigInt(p.contract.annual),term=contractExits&&pressed(b)?1:preferredTerm(p.age);
-    const annual=C.salaryRequest({suitability:String(q.get(p).toFixed(3)),factor:String(p.salaryFactor),term,kind:'renewal',previous:old});
+    const annual=salaryRequest({suitability:String(q.get(p).toFixed(3)),factor:String(p.salaryFactor),term,kind:'renewal',previous:old});
     due.set(p,{annual,term,old});
    }
    for(const x of due.values())b.wages+=x.annual-x.old;
@@ -878,7 +915,7 @@ async function transferMarket(state,rosters,target,seed,prizes,{forcedSales=fals
  for(const p of state.players){
   if(!p.contract&&!fixedContracts)continue;
   const factor=p.salaryFactor??await seasonalFactor(seed,p.id,state.season),old=BigInt(p.contract?.annual??0),term=fixedContracts?preferredTerm(p.age):TRANSFER_TERM;
-  const annual=C.salaryRequest({suitability:String(q.get(p).toFixed(3)),factor:String(factor),term,kind:'transfer',previous:old});
+  const annual=salaryRequest({suitability:String(q.get(p).toFixed(3)),factor:String(factor),term,kind:'transfer',previous:old});
   const input=priceInput(p),later=PRICE.expectedLater(input,TRANSFER_TERM);
   const resale=later?PRICE.playerPrice(later).value*(1-Number(C.sellerFee(1_000_000n,false))/1e6)*(1-expectedRetired(p.age)):0;
   const start=p.academy?.firstSignSeason,early=Number.isSafeInteger(start)&&state.season<start+3;
@@ -913,7 +950,7 @@ async function transferMarket(state,rosters,target,seed,prizes,{forcedSales=fals
   const free=state.players.filter(p=>!p.contract).sort(best);
   const request=new Map(free.map(p=>{
    const term=p.age<=18?3:quotes.get(p).term;
-   return [p,{term,annual:C.salaryRequest({suitability:String(q.get(p).toFixed(3)),factor:String(p.salaryFactor),term,kind:'free',age:p.age})}];
+   return [p,{term,annual:salaryRequest({suitability:String(q.get(p).toFixed(3)),factor:String(p.salaryFactor),term,kind:'free',age:p.age})}];
   }));
   const starters=new Set(),forced=new Set();
   const affordable=(b,strict=false)=>{ // strict: only players in level
@@ -1210,6 +1247,7 @@ function newPlayerFromCanonical(raw,club,numericId,tier){
 // squad planning, spread reserves, prudent wages, funded signings, cash surplus, squad depth (see BALANCE),
 // cheap free agents (see LOW_WAGE), reserve quality (see reserveMinimum), signing levels (see
 // levelRange) and the relegation clause (see RELEGATION_CUT).
+// Rule under test, off by default: recalibratedSalaries:true (see recalibratedBase).
 // Comparison arms: relegationClause:false (the baseline before that rule, 29 Dec 2026; turning
 // signingLevels off turns it off too, and every earlier baseline below needs it off),
 // signingLevels:false (the baseline before that rule, 29 Dec 2026; turning
@@ -1239,7 +1277,7 @@ function newPlayerFromCanonical(raw,club,numericId,tier){
 // transfers:false (static market, which turns all of these off) and prizes:'C1-split'
 // (former C1-shaped split of the same pools; static market, because transfer prices are
 // not measured on it).
-export async function runForward(state0,seasons,{onSeason,allowUpgrades=true,prudentUpgrades=false,prizes='tens',transfers=prizes in SLOPES,forcedSales=transfers,replacementSales=forcedSales,fixedContracts=transfers,contractExits=forcedSales&&fixedContracts,rosterFloor=fixedContracts?18:0,currentPrizes=fixedContracts,parachute=false,payableRenewals=fixedContracts,fieldEleven=rosterFloor>0,academyRoles=payableRenewals,squadPlanning=academyRoles,spreadReserves=payableRenewals,earlySales=false,prudentWages=payableRenewals&&rosterFloor>0,fundedSignings=payableRenewals,relegationRisk=PER_RANK.has(prizes),cashSurplus=prudentWages&&fundedSignings,squadDepth=cashSurplus&&squadPlanning,freeDepth=squadDepth&&fieldEleven,reserveQuality=squadDepth,signingLevels=freeDepth&&fieldEleven,relegationClause=signingLevels}={}){
+export async function runForward(state0,seasons,{onSeason,allowUpgrades=true,prudentUpgrades=false,prizes='tens',transfers=prizes in SLOPES,forcedSales=transfers,replacementSales=forcedSales,fixedContracts=transfers,contractExits=forcedSales&&fixedContracts,rosterFloor=fixedContracts?18:0,currentPrizes=fixedContracts,parachute=false,payableRenewals=fixedContracts,fieldEleven=rosterFloor>0,academyRoles=payableRenewals,squadPlanning=academyRoles,spreadReserves=payableRenewals,earlySales=false,prudentWages=payableRenewals&&rosterFloor>0,fundedSignings=payableRenewals,relegationRisk=PER_RANK.has(prizes),cashSurplus=prudentWages&&fundedSignings,squadDepth=cashSurplus&&squadPlanning,freeDepth=squadDepth&&fieldEleven,reserveQuality=squadDepth,signingLevels=freeDepth&&fieldEleven,relegationClause=signingLevels,recalibratedSalaries=false}={}){
  if(relegationClause&&!fixedContracts)throw Error('the relegation clause needs the contract rules');
  if(signingLevels&&!(freeDepth&&fieldEleven))throw Error('the signing levels rule needs the cheap free agents and eleven-player rules');
  if(reserveQuality&&!squadDepth)throw Error('the reserve quality rule needs the squad depth rule');
@@ -1263,8 +1301,10 @@ export async function runForward(state0,seasons,{onSeason,allowUpgrades=true,pru
  const seed=Number(state0.seed);
  // working copy
  const state={seed,season:1,clubs:state0.clubs.map(c=>({...c,cash:BigInt(c.cash),debt:BigInt(c.debt),held:0n,claims:[]})).filter(c=>c.active),
-  players:state0.players.filter(p=>p.active).map(p=>({...p,attributes:{...p.attributes},privateProgression:structuredClone(p.privateProgression)})),
+  players:state0.players.filter(p=>p.active).map(p=>({...p,attributes:{...p.attributes},privateProgression:structuredClone(p.privateProgression),...(p.contract&&{contract:{...p.contract}})})),
   nextNumericId:Math.max(...state0.players.map(p=>p.numericId))+1};
+ recalibrated=recalibratedSalaries;
+ if(recalibratedSalaries)recalibrateOpening(state);
  // assign retirement ages conditioned on current age
  for(const p of state.players)p.retirementAge=await drawRetirementAge(seed,p.numericId,p.age);
  // per-club steady-state roster target = S0 active roster size
@@ -1304,7 +1344,7 @@ export async function runForward(state0,seasons,{onSeason,allowUpgrades=true,pru
   for(const p of state.players){
    if(!p.contract)continue;
    const factor=p.salaryFactor??await seasonalFactor(seed,p.id,season);p.salaryFactor=factor;
-   const annual=fixedContracts?BigInt(p.contract.annual):C.salaryRequest({suitability:String(suit(p).toFixed(3)),factor:String(factor),term:p.contract.term??3,kind:'renewal',previous:BigInt(p.contract.annual??0)});
+   const annual=fixedContracts?BigInt(p.contract.annual):salaryRequest({suitability:String(suit(p).toFixed(3)),factor:String(factor),term:p.contract.term??3,kind:'renewal',previous:BigInt(p.contract.annual??0)});
    p.contract.annual=annual;wageSink+=annual;
    if(relegationClause){ // new contracts of this season; in season 1 the opening ones too
     if((season===1||p.contract.startSeason===season)&&clubNow.get(p.sportingClub).division===1)p.contract.full=annual;
@@ -1348,6 +1388,7 @@ export async function runForward(state0,seasons,{onSeason,allowUpgrades=true,pru
   const contracted=state.players.filter(p=>p.contract),suits=contracted.map(suit);
   const cashes=state.clubs.map(c=>c.cash);
   const unpaid=state.clubs.reduce((a,c)=>a+c.claims.reduce((t,x)=>t+x.amount,0n),0n);
+  if(recalibrated!==recalibratedSalaries)throw Error('runs with different salary curves overlap in one process');
   metrics.push(seasonMetrics({season,players:contracted.length,retirements,intake,upgrades,academySpend,
    issuance,wageSink,wagesPaid:paidTotal,unpaidWages:unpaid,meanSuit:suits.reduce((a,b)=>a+b,0)/suits.length,
    totalCash:state.clubs.reduce((a,c)=>a+c.cash,0n),totalDebt:state.clubs.reduce((a,c)=>a+c.debt,0n),
