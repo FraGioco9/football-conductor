@@ -548,9 +548,11 @@ test('Admin Players encodes all stable generator controls without PowerShell int
  assert.equal(runtime.sample[0].nationality,'ITA');
  assert.equal(runtime.sample[0].secondary_nationality,null);
  assert.equal(runtime.sample[0].initial_age,18);
+ assert.equal(playerForm.makeOptions({age:'25'}).age,25);
+ assert.deepEqual(playerForm.makeOptions({age:'16:39'}).age,[16,39]);
  const invalid=[
   {count:'0',seed:'ok'},{count:'1001',seed:'ok'},{count:'3',seed:'bad\nseed'},
-  {count:'3',seed:'ok',age:'20'},
+  {count:'3',seed:'ok',age:'40'},
   {count:'3',seed:'ok',primaryNationality:'NOT'},
   {count:'3',seed:'ok',primaryNationality:'ITA',secondaryMode:'exact',secondaryCountry:'ITA'},
   {count:'3',seed:'ok',secondaryMode:'allowed',secondaryAllowed:'ITA,ITA'},
