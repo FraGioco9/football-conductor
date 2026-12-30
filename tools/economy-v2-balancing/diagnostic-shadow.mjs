@@ -119,7 +119,7 @@ export async function materializeDiagnosticShadow(expected){
  const root=await mkdtemp(join(toolsDir,'.ecov2-diagnostic-'));
  try{
   await cp(canonical,root,{recursive:true});
-  const manifest={...evidence.manifest,version:VERSION,candidate:MODE,status:'DIAGNOSTIC_ONLY/HOLD'};
+  const manifest={...evidence.manifest,generationVersion:evidence.manifest.version,version:VERSION,candidate:MODE,status:'DIAGNOSTIC_ONLY/HOLD'};
   const json=JSON.stringify(manifest,null,2)+'\n';
   const patches={'manifest.json':json,'config.js':'globalThis.ECOV2_CONFIG_JSON = '+JSON.stringify(json)+';\n'};
   for(const [name,fn] of Object.entries({'core.js':patchCore,'domain.js':patchDomain,'runtime.mjs':patchRuntime,'lifecycle.js':patchLifecycle,'knockout-adapter.mjs':patchKnockout})){
@@ -131,6 +131,6 @@ export async function materializeDiagnosticShadow(expected){
    sources[name]=sha(value);
   }
   const load=name=>import(pathToFileURL(join(root,name)).href);
-  return {load,manifest,revision:expected,tree:evidence.tree,baseRevision,diagnosticSourceSha256,patchedSourceSha256:sources,cleanup:()=>rm(root,{recursive:true,force:true})};
+  return {load,manifest,revision:expected,tree:evidence.tree,baseRevision:expected,diagnosticSourceSha256,patchedSourceSha256:sources,cleanup:()=>rm(root,{recursive:true,force:true})};
  }catch(e){await rm(root,{recursive:true,force:true});throw e;}
 }

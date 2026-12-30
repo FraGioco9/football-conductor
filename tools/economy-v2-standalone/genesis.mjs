@@ -229,7 +229,7 @@ export async function prepareGenesis(seed,inventory,registration){
   maturedAboveAge16GeneratorTarget:observations.filter(row=>row.age>16&&row.target>maximumPrimaryTarget).length,
   digest:await digest(observations),assignmentDigest:await digest([...references].map(([id,row])=>[id,row.observation.id])),
   strata:[...strata].map(([key,rows])=>({key,count:rows.length}))};
- const generation=cfg.version+':'+seed,players=[],slots=[],maxId=Math.max(0,...retained.map(p=>p.numericId));let nextId=maxId;
+ const generation=(cfg.generationVersion??cfg.version)+':'+seed,players=[],slots=[],maxId=Math.max(0,...retained.map(p=>p.numericId));let nextId=maxId;
  for(const slot of match.slots){
   let p;
   if(slot.source==='retained'){
@@ -302,7 +302,7 @@ export async function verifyPopulationBindings(seed,planned,observations,invento
 export async function verifyGenesisAuthority(body){
  const {seed}=body;
  need(body.scope===scope&&body.version===cfg.version&&
-  body.generation===`${cfg.version}:${seed}`,'S0 scope or generation');
+  body.generation===`${cfg.generationVersion??cfg.version}:${seed}`,'S0 scope or generation');
  const ledgerOnly=body.fixtureKind==='ledger-only';
  need(!ledgerOnly||body.cohortObservations===undefined&&body.retainedInventory===undefined,'ledger-only fixture scope');
  need(ledgerOnly||body.fixtureKind===undefined&&body.cohortEvidence?.observations===5888&&body.cohortEvidence.maximumAge16GeneratorTarget===85&&body.missingPortraitAuthority?.length===0,'S0 generated population authority');

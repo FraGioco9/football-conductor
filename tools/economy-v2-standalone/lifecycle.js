@@ -687,7 +687,7 @@ function setManagement(s,e,fx){
 function applyCommand(s,e,prepared){
  const fx=effects(),p=e.player===undefined?null:player(s,e.player);
  const voluntary=!["ADVANCE_DAY","OPEN_SEASON","SETTLE_ANNUAL","SETTLE_DEADLINE","CREDIT_RIGHT","CLOSE_AUCTION","RECORD_RESULT","SET_MANAGEMENT","BEGIN_MANAGEMENT_REVIEW","COMPLETE_MANAGEMENT_REVIEW","COMPLETE_BILATERAL_REVIEW","EXPIRE_NONBINDING"].includes(e.kind);
- if(s.generation?.startsWith(cfg.version+":")&&s.season===1&&s.day===1&&
+ if(s.generation?.startsWith((cfg.generationVersion??cfg.version)+":")&&s.season===1&&s.day===1&&
    (voluntary||["BEGIN_MANAGEMENT_REVIEW","COMPLETE_MANAGEMENT_REVIEW","COMPLETE_BILATERAL_REVIEW","ADVANCE_DAY"].includes(e.kind)))
   need(!s.rights.some(r=>r.season===1&&r.kind==="participation"&&r.irrevocable&&!r.credited),"opening participation before discretionary activity");
  if(voluntary){
