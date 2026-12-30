@@ -359,22 +359,40 @@
     label.textContent = item.label;
     const flagCode = opts.quick ? "" : flagCodeFor(item);
     if (!opts.quick && item.kind === "player" && !opts.recent) {
-      const {head,club} = playerMetaParts(item);
-      if (head || club || flagCode) {
+      const club = item.clubKey ? (clubNamesByKey.get(item.clubKey) || "") : "";
+      const pieces = [];
+      if (item.position) {
+        const pos = document.createElement("span");
+        pos.textContent = item.position;
+        pieces.push(pos);
+      }
+      if (Number.isSafeInteger(item.age)) {
+        const age = document.createElement("span");
+        age.textContent = String(item.age);
+        pieces.push(age);
+      }
+      if (flagCode) pieces.push(buildFlag(flagCode));
+      if (pieces.length || club) {
         const kind = document.createElement("span");
         kind.className = "app-search-kind";
-        if (head) {
-          const headSpan = document.createElement("span");
-          headSpan.textContent = head;
-          kind.append(headSpan);
-        }
+        const makeSep = extraClass => {
+          const sep = document.createElement("span");
+          sep.className = extraClass ? "app-search-sep " + extraClass : "app-search-sep";
+          sep.setAttribute("aria-hidden","true");
+          sep.textContent = "·";
+          return sep;
+        };
+        pieces.forEach((node,idx) => {
+          if (idx > 0) kind.append(makeSep(""));
+          kind.append(node);
+        });
         if (club) {
+          if (pieces.length) kind.append(makeSep("app-search-meta-club"));
           const clubSpan = document.createElement("span");
           clubSpan.className = "app-search-meta-club";
-          clubSpan.textContent = head ? "· " + club : club;
+          clubSpan.textContent = club;
           kind.append(clubSpan);
         }
-        if (flagCode) kind.append(buildFlag(flagCode));
         link.append(media,label,kind);
       } else {
         link.append(media,label);
@@ -399,6 +417,7 @@
   }
 
   function render() {
+    clearInputButton.hidden = !input.value;
     const query = fold(input.value);
     const strings = words();
     const focused = links().find(link=>link===document.activeElement)?.href;
@@ -506,6 +525,19 @@
     status.textContent = [count + " " + noun,loading ? strings.loading : partial ? strings.partial : ""].filter(Boolean).join(" · ");
   }
 
+  const clearInputButton = document.createElement("button");
+  clearInputButton.type = "button";
+  clearInputButton.className = "app-search-clear-input";
+  clearInputButton.hidden = true;
+  if (closeButton.parentNode && typeof closeButton.parentNode.insertBefore === "function") {
+    closeButton.parentNode.insertBefore(clearInputButton,closeButton);
+  }
+  clearInputButton.addEventListener("click",() => {
+    input.value = "";
+    render();
+    input.focus({preventScroll:true});
+  });
+
   function translate() {
     const strings = words();
     trigger.setAttribute("aria-label",strings.trigger);
@@ -516,6 +548,8 @@
     heading.textContent = strings.trigger;
     input.setAttribute("aria-label",strings.trigger);
     input.placeholder = strings.placeholder;
+    clearInputButton.textContent = strings.clear;
+    clearInputButton.setAttribute("aria-label",strings.clear);
     closeButton.setAttribute("aria-label",strings.close);
     scope.textContent = strings.groups.join(", ");
     empty.textContent = strings.empty;
@@ -531,6 +565,7 @@
     trigger.classList.remove("app-search-escape-return");
     list.classList.remove("is-scrolling");
     input.value = "";
+    clearInputButton.hidden = true;
     translate();
     render();
     dialog.showModal();
