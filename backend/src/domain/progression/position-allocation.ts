@@ -94,6 +94,15 @@ function recover(grossUnits:number,weights:ExactWeights,attributes:Attributes):S
 export function allocateNaturalExperience(grossUnits:number,attributes:Attributes,primary:string,secondaries:readonly string[],rules:NaturalAllocationRules):SaturationAllocation{
  return recover(grossUnits,mixture(primary,secondaries,rules),attributes);
 }
+/** Natural Development: the role mix, limited to the attributes that develop
+ * naturally. Outfield players never gain goalkeeper skills; goalkeepers gain
+ * only the attributes of their role. Recovery stays inside the same support. */
+export function allocateNaturalDevelopment(grossUnits:number,attributes:Attributes,primary:string,secondaries:readonly string[],rules:NaturalAllocationRules):SaturationAllocation{
+ const mix=mixture(primary,secondaries,rules),p=getPositionAttributeProfile(primary);
+ const keeper=[...p.essential,...p.support,...p.additional];
+ const develops=(a:string)=>primary==='GK'?keeper.includes(a):!a.startsWith('gk_');
+ return recover(grossUnits,Object.fromEntries(PROGRESSION_ATTRIBUTES.map(a=>[a,develops(a)?mix[a]:0n])),attributes);
+}
 export function allocatePositionExperience(grossUnits:number,attributes:Attributes,position:string,w:PositionWeights):SaturationAllocation{
  return recover(grossUnits,Object.fromEntries(Object.entries(roleAllocationWeights(position,w)).map(([a,n])=>[a,BigInt(n)])),attributes);
 }

@@ -101,8 +101,8 @@ test('D07/D02E admits a mature profile above both age-16 generation limits',asyn
  const reference=await matureReference(seed,slot,256,85);
  const starter=await prepareNewPlayer(seed,{...slot,age:16},256,'fixture-starter',initial);
  const player=await prepareNewPlayer(seed,slot,256,'fixture-mature',reference);
- assert.equal(reference.target,98);
- assert.equal(Math.round(player.initialSuitability),98);
+ assert.equal(reference.target,99);
+ assert.equal(Math.round(player.initialSuitability),99);
  assert.ok(Object.values(player.attributes).some(value=>value>95));
  assert.ok(Object.entries(player.attributes).every(([key,value])=>value>=starter.attributes[key]&&value<=99));
  assert.deepEqual(player.privateProgression.identity,{originGeneration:'fixture-mature',playerId:256});

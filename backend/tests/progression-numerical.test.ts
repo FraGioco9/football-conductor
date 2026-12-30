@@ -92,7 +92,7 @@ it('preserves the neutral sporting split and separates bench attendance from pla
 import {PROGRESSION_ATTRIBUTES,initializeProgression,applyAttributeXP} from '../src/domain/progression/attribute-xp.ts';
 import {planDailyProgressionAllocations,prepareCalibratedJointDailyDevelopment} from '../src/domain/progression/daily-allocation.ts';
 import {TRAINING_PROGRAMS,GENERAL_TRAINING,provisionalDrillWeights} from '../src/domain/progression/training-catalog.ts';
-import {allocateSpecificExperience,allocateNaturalExperience,allocatePositionExperience,createNaturalAllocationRules,type SaturationAllocation} from '../src/domain/progression/position-allocation.ts';
+import {allocateSpecificExperience,allocateNaturalExperience,allocatePositionExperience,createNaturalAllocationRules,roleAllocationWeights,type SaturationAllocation} from '../src/domain/progression/position-allocation.ts';
 import {PROGRESSION_ROLE_WEIGHTS,PROGRESSION_SECONDARY_SHARE_BPS} from '../src/domain/progression/numerical-rules.ts';
 import {createPrivateProgressionContext,requirePrivateProgressionContext} from '../src/domain/progression/private-progression-context.ts';
 import type {StoredProgression} from '../src/domain/progression/private-progression-repository.ts';
@@ -114,7 +114,7 @@ function reconciles(a:SaturationAllocation){
 const keeperNatural='gk_reflexes gk_handling gk_positioning gk_aerial agility positioning decisions composure passing technique vision stamina'.split(' ');
 const naturalSupport=(role:string)=>role==='GK'?keeperNatural:PROGRESSION_ATTRIBUTES.filter(a=>!a.startsWith('gk_'));
 
-it('allocates Natural uniformly over the approved 16 outfield or 12 goalkeeper attributes, including recovery',()=>{
+it('allocates Natural by role weights over the approved 16 outfield or 12 goalkeeper attributes, including recovery',()=>{
  for(const role of roles){
   const support=naturalSupport(role);
   const excluded=PROGRESSION_ATTRIBUTES.filter(a=>!support.includes(a));
@@ -123,7 +123,8 @@ it('allocates Natural uniformly over the approved 16 outfield or 12 goalkeeper a
   assert.equal(Object.keys(a.allocated).length,20);
   assert.equal(values.length,role==='GK'?12:16);
   assert.ok(values.every(n=>n>0));
-  assert.ok(Math.max(...values)-Math.min(...values)<=1);
+  const weights=roleAllocationWeights(role,PROGRESSION_ROLE_WEIGHTS),weight=support.reduce((t,k)=>t+weights[k],0);
+  for(const k of support)assert.ok(Math.abs(a.allocated[k]-a.grossUnits*weights[k]/weight)<=1,role+' '+k);
   assert.ok(excluded.every(k=>a.allocated[k]===0));
   assert.equal(p.components.length,1);
   reconciles(a);

@@ -78,7 +78,7 @@
     },
     {
       "path": "backend/src/domain/progression",
-      "gitObject": "08178c4c676ece39a99963baeb236a73d3de0f94",
+      "gitObject": "7b5d036ca40baa0636e466270c9033382fc6e07e",
       "type": "tree"
     },
     {
@@ -88,7 +88,7 @@
     },
     {
       "path": "backend/src/domain/progression/daily-allocation.ts",
-      "gitObject": "88777979b659915abf92bd4f26d817b64cac67b2",
+      "gitObject": "c1672cb917dbd8b9e43b896a2924c600999ac1d7",
       "type": "blob"
     },
     {
@@ -123,7 +123,7 @@
     },
     {
       "path": "backend/src/domain/progression/position-allocation.ts",
-      "gitObject": "912909d433e4760d153c45359f05479eca85c8ae",
+      "gitObject": "851afe9d9db621a102f38623774c3c5cdda86159",
       "type": "blob"
     },
     {
