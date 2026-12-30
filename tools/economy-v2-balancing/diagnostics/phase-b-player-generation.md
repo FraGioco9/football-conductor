@@ -24,7 +24,7 @@ Opening states, four seeds: mean suitability 72.2 → 72.9; players from 85 up 4
 
 50 seasons, 4/4 seeds completed, with the engine of `646994a6` plus these changes. The left-hand column is the campaign in [`phase-b-relegation-clause.md`](phase-b-relegation-clause.md), column "With the clause".
 
-- The adopted engine reproduces the first three seasons of this campaign byte for byte on seeds 52841542, 3943702941 and 1268400334: PASS. The fourth seed and the four opening states rebuilt with `calibration-s0.mjs`: PENDING.
+- The adopted engine reproduces the first three seasons of this campaign on all four seeds, and the script `calibration-s0.mjs` the four opening states, byte for byte: PASS.
 - A separate 50-season run with #1254 alone gave almost the same results as the previous baseline: the differences come from #1256.
 - Issuance is exactly 4.880bn in every season; no club falls below 11 players, lacks a goalkeeper or has negative cash.
 
