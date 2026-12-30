@@ -246,6 +246,29 @@
     return {index,score:buckets.findLastIndex(bucket=>bucket.length),items:buckets.reverse().flat().slice(0,6)};
   }
 
+  function countryIdFor(item) {
+    if ((item.kind === "club" || item.kind === "division") && typeof item.mediaKey === "string") {
+      const match = /^(BR|DE|ENG|ES|FR|IT|NL|PT)-/.exec(item.mediaKey);
+      if (match) return match[1];
+    }
+    return "";
+  }
+
+  function buildFlag(countryId) {
+    const code = countryId === "ENG" ? "gb-eng" : countryId.toLowerCase();
+    const frame = document.createElement("span");
+    frame.className = "app-world-flag-frame app-search-flag";
+    frame.setAttribute("aria-hidden","true");
+    const img = document.createElement("img");
+    img.className = "app-world-flag";
+    img.alt = "";
+    img.loading = "lazy";
+    img.decoding = "async";
+    img.src = "/assets/flags/" + code + ".svg";
+    frame.append(img);
+    return frame;
+  }
+
   function trailText(item,strings,isRecent=false) {
     if (item.kind === "club") return item.meta || (isRecent ? strings.club : "");
     if (item.kind === "division") return item.meta || strings.division;
@@ -310,10 +333,16 @@
     label.className = "app-search-name";
     label.textContent = item.label;
     const trailing = opts.quick ? "" : trailText(item,strings,opts.recent);
-    if (trailing) {
+    const flagCountry = opts.quick ? "" : countryIdFor(item);
+    if (trailing || flagCountry) {
       const kind = document.createElement("span");
       kind.className = "app-search-kind";
-      kind.textContent = trailing;
+      if (trailing) {
+        const text = document.createElement("span");
+        text.textContent = trailing;
+        kind.append(text);
+      }
+      if (flagCountry) kind.append(buildFlag(flagCountry));
       link.append(media,label,kind);
     } else {
       link.append(media,label);
@@ -425,8 +454,7 @@
     const partial = sources.some(source=>source.failed);
     empty.hidden = !!(count || loading || partial);
     const noun = count === 1 ? strings.resultSingular : strings.results;
-    if (loading || partial) status.classList.add("is-notice");
-    else status.classList.remove("is-notice");
+    status.classList.remove("is-notice");
     status.textContent = [count + " " + noun,loading ? strings.loading : partial ? strings.partial : ""].filter(Boolean).join(" · ");
   }
 
@@ -453,6 +481,7 @@
     if (dialog.open || closingTimer !== null) return;
     suppressReturnFocusHighlight = false;
     trigger.classList.remove("app-search-escape-return");
+    list.classList.remove("is-scrolling");
     input.value = "";
     translate();
     render();
@@ -466,6 +495,7 @@
     closingTimer = null;
     resetBackdropPointer();
     dialog.classList.remove("is-closing");
+    list.classList.remove("is-scrolling");
     if (dialog.open) dialog.close();
   }
   function close(fromEscape = false) {
@@ -554,6 +584,8 @@
       found[0].click();
     }
   });
+  list.addEventListener("scroll",() => list.classList.add("is-scrolling"),{passive:true});
+  list.addEventListener("pointermove",() => list.classList.remove("is-scrolling"),{passive:true});
   list.addEventListener("keydown",event => {
     if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
     const found = links();
@@ -631,7 +663,7 @@
         if (!/^(BR|DE|ENG|ES|FR|IT|NL|PT)$/.test(countryId) ||
             !Number.isInteger(clubId) || clubId<1 || clubId>40) throw Error("Invalid club");
         const tier = typeof divisionId === "string" && /-(1|2)$/.test(divisionId) ? "D" + divisionId.slice(-1) : "";
-        const meta = [city,countryId,tier].filter(Boolean).join(" · ");
+        const meta = [city,tier].filter(Boolean).join(" · ");
         return entry("club",primaryName,"/clubs/"+countryId.toLowerCase()+"/"+clubId+"/overview",
           [compactName,fullName,abbr],city,meta,countryId + "-" + clubId,abbr || countryId);
       });
