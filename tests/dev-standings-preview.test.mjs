@@ -8,13 +8,13 @@ import { readFileSync, mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createHash } from "node:crypto";
-import { request } from "node:http";
+import { createServer, request } from "node:http";
 import { once } from "node:events";
 import { runInNewContext } from "node:vm";
 const runWithModel=(source,context={})=>{context.debugEnabled??=()=>true;context.sharedPath??=false;return runInNewContext(source,Object.assign(context,{competitionModel,DEBUG_MAX_MATCHDAY:33,DEBUG_CONTROL_LIMITS}))};
 import { fileURLToPath } from "node:url";
 import { createPreviewStandings, createPreviewClubHistory, createPreviewPostseason, PREVIEW_SCHEMA_VERSION } from "../tools/dev-standings-preview-data.mjs";
-import { createPreviewServer, allowsNavigationPreview } from "../tools/dev-standings-preview.mjs";
+import { createPreviewServer, allowsNavigationPreview,allowsLocalTools } from "../tools/dev-standings-preview.mjs";
 import { createTrainingDebugTransport, normalizeTrainingDebugSettings } from "../tools/dev-training-preview.mjs";
 import { resolveDebugWidgetPosition } from "../tools/dev-debug-widget.mjs";
 import { isAllowlistedPublicPath, planPublicFiles, stagePublicArtifact,
@@ -128,7 +128,7 @@ test("DEBUG-RESET-RACE: a delayed season refresh cannot disable the reset previe
 test("DEV fictional result seed schema v2 is canonical and replayable",()=>{
  assert.equal(PREVIEW_SCHEMA_VERSION,3);
  const source=read("tools/dev-standings-preview-data.mjs").toString();
- assert.ok(source.includes("FC-DEBUG-MATCH-DATASET-v1"));
+ assert.ok(source.includes("FC-DEBUG-MATCH-DATASET-v2"));
  assert.doesNotMatch(source,/Math\.floor\(random\(\)\s*\*\s*[45]\)|DEV-COEF-SHOOTOUT|DEV-COEF-MATCH/);
  const division=manifest.divisions[0];
  assert.deepEqual(createPreviewStandings(division,30,1),createPreviewStandings(division,30,1));
@@ -425,7 +425,7 @@ test("DEV-GATE-01/03: only DEV responses inject private scripts; static source s
       assert.equal((await get("/competitions/" +
         division.id.toLowerCase() + "/standings")).status,200);
     }
-  });
+  },{fixtureDatasetForTests:true});
 });
 
 test("DEV-L10N + interactions: 5 languages, 80 results and widget", () => {
@@ -692,8 +692,76 @@ test("DEV-LAN: LAN access is opt-in and limited to private IPv4 clients and host
  assert.ok(serverSource.includes('const HOST = LAN_ENABLED ? "0.0.0.0" : LOOPBACK'));
  assert.ok(serverSource.includes("function isPrivateIPv4(value)"));
  assert.ok(serverSource.includes("if (!isLoopback(remote) && !(!subdomains && LAN_ENABLED && isPrivateIPv4(remote)))"));
- assert.ok(serverSource.includes("if (!allowedHost(req.headers.host, subdomains))"));
+ assert.ok(serverSource.includes("if (!allowedHost(req.headers.host, subdomains, lanHost))"));
  assert.ok(serverSource.includes('"LAN opt-in"'));
+});
+
+test("DEV-LAN-PIN: pinned lanHost accepts only the selected RFC1918 host and proxies LAN login to loopback Worker",async()=>{
+ const previousLan=process.env.FC_DEV_LAN,previousTarget=process.env.FC_ADMIN_API_TARGET,previousPool=process.env.FC_ADMIN_API_POOL;
+ const seen=[];
+ const upstream=createServer(async(req,res)=>{
+  let body='';for await(const chunk of req)body+=chunk;
+  if(req.url==='/api/admin/session'){
+   assert.equal(req.headers.host,'192.168.1.90:2000');
+   const status=Number(/status=(\d+)/.exec(req.headers.cookie??'')?.[1]??401);
+   res.writeHead(status,{'Content-Type':'application/json'});return res.end('{}');
+  }
+  seen.push({url:req.url,method:req.method,host:req.headers.host,origin:req.headers.origin,body});
+  res.writeHead(200,{'Content-Type':'application/json','Set-Cookie':['fc_player_local=synthetic; HttpOnly; SameSite=Strict; Path=/']});
+  res.end('{"authenticated":true}');
+ });
+ upstream.listen(0,'127.0.0.1');await once(upstream,'listening');
+ let server;
+ try{
+  process.env.FC_DEV_LAN='1';
+  process.env.FC_ADMIN_API_TARGET='http://127.0.0.1:'+upstream.address().port;
+  process.env.FC_ADMIN_API_POOL='';
+  const {createPreviewServer:lanFactory}=await import('../tools/dev-standings-preview.mjs?lan-pin-test');
+  server=lanFactory({subdomains:false,lanHost:'192.168.1.90',readInitialWorld:async()=>null});
+  server.listen(0,'127.0.0.1');await once(server,'listening');
+  const send=(path,host,method='GET',extraHeaders={},body='')=>new Promise((resolve,reject)=>{
+   const r=request({hostname:'127.0.0.1',port:server.address().port,path,method,headers:{host,...extraHeaders}},res=>{
+    let data='';res.on('data',c=>data+=c);res.on('end',()=>resolve({status:res.statusCode,headers:res.headers,body:data}));
+   });r.on('error',reject);if(body)r.end(body);else r.end();
+  });
+  assert.equal((await send('/account/login','192.168.1.90:2000')).status,200);
+  assert.equal((await send('/account/login','192.168.1.91:2000')).status,403);
+  assert.equal((await send('/account/login','8.8.8.8:2000')).status,403);
+  for(const path of ['/dev/kit-editor','/dev/photo-review','/__fc_kit_editor__/editor.mjs','/__fc_photo_review__/photo-review/review.mjs','/__fc_match_engine__/lab.mjs']){
+   assert.equal((await send(path,'192.168.1.90:2000')).status,200,path);
+   assert.equal((await send(path,'192.168.1.91:2000')).status,403,path);
+  }
+  const page=(await send('/dashboard','192.168.1.90:2000')).body;
+  for(const link of ['data-me-dev-link','data-kit-dev-link','data-photo-dev-link'])assert.ok(page.includes(link),link);
+  // Match Engine requires the same Admin session as the other tools, asked with the caller's own cookie.
+  for(const [cookie,status,gate] of [['',401,'signIn'],['status=401',401,'signIn'],['status=403',403,'denied'],['status=500',503,'unavailable'],['status=200',200,null]]){
+   const lab=await send('/dev/match-engine','192.168.1.90:2000','GET',cookie?{cookie}:{});
+   assert.equal(lab.status,status,cookie);
+   assert.equal(lab.body.includes('/__fc_match_engine__/lab.mjs'),gate===null,cookie);
+   assert.equal(lab.body.includes('data-me-gate="'+gate+'"'),gate!==null,cookie);
+   assert.doesNotMatch(lab.body,/https?:\/\/(?:app\.)?localhost/,'LAN pages must not link to localhost');
+  }
+  const login=await send('/api/account/login','192.168.1.90:2000','POST',{origin:'http://192.168.1.90:2000','content-type':'application/json'},'{"email":"lan@example.invalid","password":"pw"}');
+  assert.equal(login.status,200);
+  assert.match(login.headers['set-cookie'][0],/^fc_player_local=synthetic; HttpOnly; SameSite=Strict; Path=\/$/);
+  assert.equal((await send('/api/dev/inbox','192.168.1.90:2000')).status,403);
+  assert.deepEqual(seen,[{url:'/api/account/login',method:'POST',host:'192.168.1.90:2000',origin:'http://192.168.1.90:2000',body:'{"email":"lan@example.invalid","password":"pw"}'}]);
+ }finally{
+  if(server){server.closeAllConnections();await new Promise(r=>server.close(r));}
+  upstream.closeAllConnections();await new Promise(r=>upstream.close(r));
+  if(previousLan===undefined)delete process.env.FC_DEV_LAN;else process.env.FC_DEV_LAN=previousLan;
+  if(previousTarget===undefined)delete process.env.FC_ADMIN_API_TARGET;else process.env.FC_ADMIN_API_TARGET=previousTarget;
+  if(previousPool===undefined)delete process.env.FC_ADMIN_API_POOL;else process.env.FC_ADMIN_API_POOL=previousPool;
+ }
+});
+
+test("DEV-LAN-TOOLS: local tools need the loopback app host or the selected LAN address",()=>{
+ const loop={subdomains:true,remote:'127.0.0.1',host:'app.localhost:2000',lanEnabled:false};
+ const lan={subdomains:false,remote:'192.168.1.25',host:'192.168.1.10:2000',lanHost:'192.168.1.10',lanEnabled:true};
+ for(const allow of [loop,lan,{...lan,lanHost:null}])assert.equal(allowsLocalTools(allow),true,JSON.stringify(allow));
+ for(const deny of [{...loop,host:'localhost:2000'},{...loop,remote:'192.168.1.25'},{...lan,lanEnabled:false},{...lan,remote:'8.8.8.8'},
+  {...lan,host:'192.168.1.11:2000'},{...lan,host:'192.168.1.10:3000'},{...lan,host:'attacker.example:2000'},{...lan,host:'localhost:2000'},{...lan,lanHost:null,host:'8.8.8.8:2000'},{...lan,host:undefined}])
+  assert.equal(allowsLocalTools(deny),false,JSON.stringify(deny));
 });
 
 test("DEV-NAV-LAN: preview fixtures are available without login only in explicitly enabled local DEV",async()=>{
@@ -714,7 +782,7 @@ test("DEV-NAV-LAN: preview fixtures are available without login only in explicit
    const response=await get(path,{host});
    assert.equal(response.status,path==='/unknown'?404:200,path);
    assert.ok(response.body.includes('src="'+script+'"'),path);
-   assert.doesNotMatch(response.body,/data-me-dev-link/,'LAN must not expose Match Engine');
+   assert.match(response.body,/data-me-dev-link/,'LAN shows the same tools as localhost');
   }
   const fixture=await get(script,{host});
   assert.equal(fixture.status,200);assert.match(fixture.body,/window\.fcDevNavigationCatalogue=/);
@@ -722,7 +790,7 @@ test("DEV-NAV-LAN: preview fixtures are available without login only in explicit
   assert.equal(catalogue.find(club=>club.id==='IT-3')?.compactName,'Subalpina');
   for(const name of ['navigation-preview','navigation-country','navigation-team','navigation-distinct-coach'])
    assert.ok(fixture.body.includes(name),name);
-  assert.equal((await get('/dev/match-engine',{host})).status,404);
+  assert.equal((await get('/dev/match-engine',{host:'attacker.example:2000'})).status,403);
   assert.equal((await get(script,{host:'attacker.example:2000'})).status,403);
  },{serverFactory:lanServer,subdomains:false,readInitialWorld:async()=>null});
  await withServer(async get=>{
@@ -828,7 +896,7 @@ test("STANDINGS-UX-01C: localized recent-form controls remain accessible and DEV
  assert.ok(css.includes("@media(prefers-reduced-motion:reduce)"));
  assert.ok(client.includes('const FLAG = "football-conductor:standings-dev-preview"'));
  assert.ok(client.includes("function isPreviewEnabled()"));
- assert.ok(read(".github/workflows/ci-periodic-full.yml").toString().includes("node tools/ci-opt-01-node-runner.mjs"));
+ assert.ok(read(".github/workflows/ci-general.yml").toString().includes("node tools/ci-general.mjs site"));
 });
 
 
@@ -1012,12 +1080,16 @@ test("CLUB-HISTORY-09: protected DEV History uses real preview match totals for 
  const live=createPreviewClubHistory(division,id,{season:2,matchdays:9});
  assert.equal(live.currentSeason,2);
  assert.deepEqual(live.seasons.map(row=>row.season),[1,2]);
- assert.equal(live.seasons[0].memberships[0].stats.played,30);
+ const completedLeague=createPreviewStandings(division,30,1);
+ const completedPosition=completedLeague.rows.findIndex(row=>row.club.clubId===id)+1;
+ // A tier-1 club in positions 13–14 completes both playout legs in addition to the league.
+ assert.equal(live.seasons[0].memberships[0].stats.played,30+([13,14].includes(completedPosition)?2:0));
  assert.equal(live.seasons[1].memberships[0].stats.played,9);
  assert.equal(live.seasons[1].ongoing,true);
  for(const entry of live.seasons){
   const m=entry.memberships[0],s=m.stats;
-  const league=createPreviewStandings(division,entry.season===2?9:30,entry.season);
+  const membership=manifest.divisions.find(d=>d.id===m.competitionId);
+  const league=createPreviewStandings(membership,entry.season===2?9:30,entry.season);
   const position=league.rows.findIndex(row=>row.club.clubId===id)+1;
   assert.equal(m.position,position);
   assert.equal(m.points,league.rows[position-1].pts);
@@ -1321,8 +1393,13 @@ test('D12 local Debug always has useful defaults without guessing a real player 
 test("Training Debug fixture stays local; settings and Save replay never require a backend",async()=>{
  assert.deepEqual(normalizeTrainingDebugSettings({count:41,mode:'bad',session:'bad'}),{count:25,mode:'editable',session:'available'});
  const path='/api/clubs/IT-1/training';
- const fixture=createTrainingDebugTransport('IT-1',{count:25,mode:'editable',session:'frozen'});
+ const attrs='passing technique dribbling shooting crossing tackling marking heading vision positioning decisions composure speed strength stamina agility gk_reflexes gk_handling gk_positioning gk_aerial'.split(' ');
+ const databaseFixture=Array.from({length:25},(_,i)=>({id:i+1,display_name:'Database fixture '+(i+1),nationality:'ITA',age:21,primary_position:i===0?'GK':'CM',secondary_positions:[],attributes:Object.fromEntries(attrs.map(k=>[k,61]))}));
+ const transport=(settings)=>createTrainingDebugTransport('IT-1',settings,databaseFixture);
+ const fixture=transport({count:25,mode:'editable',session:'frozen'});
  const response=await fixture(path);const p=await response.json();
+ assert.deepEqual(p.roster.map(x=>[x.id,x.displayName]),databaseFixture.map(x=>[x.id,x.display_name]));
+ assert.equal((await createTrainingDebugTransport('IT-1',{})(path)).status,503);
  assert.equal(p.roster.length,25);assert.equal(new Set(p.roster.map(x=>x.id)).size,25);assert.equal(p.catalog.programs.length,23);assert.equal(p.configuration.assignments.length,25);assert.equal(p.session.status,'frozen');
  const config=structuredClone(p.configuration);config.groups.push({id:'custom-passing',name:'Extra',program:'Passing'});
  const body=JSON.stringify({expectedVersion:p.version.token,configuration:config});
@@ -1336,11 +1413,11 @@ test("Training Debug fixture stays local; settings and Save replay never require
  assert.equal((await fixture('/api/admin/world',init)).status,403);
  assert.equal((await fixture(path,{...init,headers:{...init.headers,'Idempotency-Key':'invalid'},body:'null'})).status,409);
  assert.equal((await fixture(path,{...init,headers:{...init.headers,'X-CSRF-Token':'real-or-invalid-token'}})).status,400);
- assert.equal((await createTrainingDebugTransport('IT-1',{mode:'read-only'})(path,init)).status,403);
- assert.equal((await (await createTrainingDebugTransport('IT-1',{count:0})(path)).json()).roster.length,0);
- assert.equal((await (await createTrainingDebugTransport('IT-1',{mode:'reconciliation'})(path)).json()).configuration.status,'reconciliation_required');
- assert.equal((await createTrainingDebugTransport('IT-1',{mode:'denied'})(path)).status,403);
- assert.equal((await createTrainingDebugTransport('IT-1',{mode:'unavailable'})(path)).status,503);
+ assert.equal((await transport({mode:'read-only'})(path,init)).status,403);
+ assert.equal((await (await transport({count:0})(path)).json()).roster.length,0);
+ assert.equal((await (await transport({mode:'reconciliation'})(path)).json()).configuration.status,'reconciliation_required');
+ assert.equal((await transport({mode:'denied'})(path)).status,403);
+ assert.equal((await transport({mode:'unavailable'})(path)).status,503);
  assert.throws(()=>createTrainingDebugTransport('IT-41'));
 });
 test("Training Debug entrypoint is restricted to local app DEV and absent from publication",async()=>{
@@ -1368,4 +1445,67 @@ test("Training Debug widget avoids Save without changing ordinary widget placeme
  assert.deepEqual(resolveDebugWidgetPosition(400,900,390,844,null),{x:334,y:788});
  const desktop={left:500,right:900,top:600,bottom:700,width:400,height:100};
  assert.deepEqual(resolveDebugWidgetPosition(1380,740,1440,800,desktop),{x:1380,y:740});
+});
+
+ // DEV-only cup History uses the static record shell, never fabricated archive data.
+test('DEV cup History settles only after an accepted current fictional source',async()=>{
+ const start=client.indexOf('const cupPath='),end=client.indexOf('\nconst localProgressionDebug=',start);
+ assert.ok(start>=0&&end>start);
+ for(const id of ['int-1','int-2']){
+  let enabled=true,day=7,season=1,view='history',accepted=true,fetches=0;
+  const readiness=[],events={},pending=[];
+  const context={definition:{id},selectedSeason:1,revision:1,seasonData:null};
+  const window={fcCompetitionContext:context,fcCompetitionRoute:{get:()=>({view})},fcHistorySetReady:value=>readiness.push(value),addEventListener:(name,fn)=>events[name]=fn,fcCompetitionContextApi:{setDebugSeason(){},replaceSeasonData(data,revision){assert.equal(revision,context.revision);if(!accepted)return false;context.seasonData=data;return true}}};
+  const node=()=>({dataset:{},children:[],append(...children){this.children.push(...children)},remove(){}});
+  const empty={hidden:true},panel={...node(),querySelector:selector=>selector==='[data-history-empty]'?empty:null};
+  runInNewContext(client.slice(start,end),{location:{pathname:'/competitions/'+id+'/history'},window,
+   document:{getElementById:name=>name==='competition-panel-history'?panel:null},historyNode:node,historyLabel:node,clearHistoryPreview:()=>{},
+   devWorldClock:{read:()=>({season,day})},debugEnabled:()=>enabled,fetch:async()=>{fetches++;return {ok:true,json:async()=>({})}},createPreviewCupSeasonData:()=>({provenance:{kind:'fictional'},participants:[],results:[]}),queueMicrotask:fn=>pending.push(fn),console});
+  pending.shift()();await new Promise(resolve=>setImmediate(resolve));
+  assert.deepEqual(readiness,[false,true]);assert.equal(fetches,1);assert.equal(empty.hidden,false);
+  readiness.length=0;events['fc:competition-route-change']();pending.shift()();await new Promise(resolve=>setImmediate(resolve));assert.deepEqual(readiness,[true]);assert.equal(fetches,1);
+  readiness.length=0;day++;accepted=false;events['fc:dev-world-day-change']();pending.shift()();await new Promise(resolve=>setImmediate(resolve));assert.deepEqual(readiness,[false]);
+  readiness.length=0;enabled=false;events['fc:source-change']();pending.shift()();await new Promise(resolve=>setImmediate(resolve));assert.deepEqual(readiness,[]);
+ }
+});
+
+test("DEV server keeps answering while the Debug match dataset is first built",async()=>{
+  // A fresh module instance guarantees a cold cache whatever ran before.
+  const {embedCanonicalDebugDatasetAsync}=await import("../tools/dev-match-dataset-build.mjs?cold");
+  const source=read("tools/dev-standings-preview-data.mjs");
+  let settled=false;
+  const builds=Promise.all([1,2].map(()=>embedCanonicalDebugDatasetAsync(source,ROOT_PATH))).finally(()=>{settled=true;});
+  await new Promise(resolve=>setImmediate(resolve));
+  assert.equal(settled,false,"the build must not block the event loop");
+  const [first,second]=await builds;
+  assert.ok(first.equals(second));
+  assert.ok(first.includes('"version":"debug-match-dataset-v4"'));
+  assert.ok(serverSource.includes("await embedDatabaseDebugDatasetAsync(body,ROOT,await readDebugSimulationRoster())"));
+  assert.ok(!/\bembedCanonicalDebugDataset\(/.test(serverSource),"the server must never use the blocking build");
+});
+
+test("standalone DEV cannot silently serve synthetic simulation without a database",async()=>{
+ await withServer(async get=>{assert.equal((await get(dataName)).status,404);});
+});
+
+test('DEBUG-WIDGET-COVERAGE-01: all protected sporting and shared-clock routes initialize common Debug Settings',()=>{
+ const selectors=client.split('\n');
+ const declarations=[selectors.find(l=>l.startsWith('const DETAIL =')), ...selectors.slice(selectors.findIndex(l=>l.startsWith('const validPath =')),selectors.findIndex(l=>l.startsWith('let activePreview='))), ...selectors.slice(selectors.findIndex(l=>l.startsWith('const sharedPath=')),selectors.findIndex(l=>l.startsWith('if(validPath||indexPath||clubPath||sharedPath)')))].join('\n');
+ for(const pathname of ['/dashboard','/settings','/calendar','/history','/clubs','/players','/matches','/matches/42','/players/42','/competitions','/transfers','/inbox','/account','/profile/TestUser','/admin',...['calendar','players','contracts','licenses','rewards','economy','reset','monitoring','matches','audit','players/preview'].map(view=>'/admin/'+view),...['overview','roster','fixtures','records','history'].map(view=>'/clubs/it/17/'+view),...['standings','postseason','fixtures','stats','history','rules','awards','rewards'].flatMap(view=>['/competitions/it-1/'+view,'/competitions/int-1/'+view])]){
+  assert.equal(runInNewContext(declarations+';Boolean(validPath||indexPath||clubPath||sharedPath)',{location:{pathname}}),true,pathname);
+ }
+ for(const pathname of ['/','/account/login','/account/register','/clubs/it/17/training','/admin/players/preview/player'])assert.equal(runInNewContext(declarations+';Boolean(validPath||indexPath||clubPath||sharedPath)',{location:{pathname}}),false,pathname);
+});
+
+test("DEBUG-WIDGET-COVERAGE-02: shared clock shells load settings only in DEV",async()=>{
+ const paths=['/transfers','/inbox','/account','/profile/TestUser','/admin','/admin/calendar','/admin/players/preview'];
+ for(const devPreview of [true,false]){
+  await withServer(async get=>{
+   for(const path of paths){
+    const page=await get(path,{host:'app.localhost:2000'});
+    assert.equal(page.status,200,path);
+    assert.equal(page.body.includes('src="/__fc_dev__/debug-settings.mjs"'),devPreview,path);
+   }
+  },{subdomains:true,devPreview});
+ }
 });

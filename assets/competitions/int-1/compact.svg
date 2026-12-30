@@ -1,48 +1,51 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100">
   <title>Sovereign Cup — Compact Light</title>
   <desc>Football Conductor competition logo variant. Symbol only.</desc>
   <metadata>{
-    "schemaVersion": 1,
-    "project": "Football Conductor",
-    "competitionId": "int-1",
-    "competitionName": "Sovereign Cup",
-    "assetType": "competition-logo",
-    "assetRole": "variant",
-    "variant": "compact",
-    "theme": "light",
-    "viewBox": [0, 0, 1024, 1024],
-    "palette": {
-      "light": {"primary": "#805A15", "secondary": "#243039"},
-      "dark": {"primary": "#E5B94F", "secondary": "#F5F1E8"}
+  "schemaVersion": 1,
+  "project": "Football Conductor",
+  "competitionId": "int-1",
+  "competitionName": "Sovereign Cup",
+  "assetType": "competition-logo",
+  "assetRole": "variant",
+  "variant": "compact",
+  "theme": "light",
+  "viewBox": [
+    0,
+    0,
+    100,
+    100
+  ],
+  "palette": {
+    "light": {
+      "primary": "#805A15",
+      "secondary": "#243039"
     },
-    "typography": {
-      "family": "Cinzel",
-      "primaryWeight": 900,
-      "secondaryWeight": 800,
-      "outlined": true,
-      "provenanceStatus": "verified",
-      "fontVersion": "Version 2.000",
-      "fontSource": "User-supplied Cinzel variable TTF",
-      "fontLicense": "SIL Open Font License 1.1",
-      "fontSha256": "3192c4e40421bf2824f40f5b0eba1047eacfa7b08d6e8ba6941b803e701a29bf"
-    },
-    "provenance": {
-      "sourceType": "user-supplied-svg",
-      "sourceSha256": "22af0b637fa3e404c0a3932f53c200d5093a821db0399b3c642b4c84c06944dd",
-      "artworkAuthor": null,
-      "artworkLicense": null
+    "dark": {
+      "primary": "#E5B94F",
+      "secondary": "#F5F1E8"
     }
-  }</metadata>
-  <g id="Symbol">
-    <g>
-      <path fill="#805A15" d="M 512 120 C 476 230 404 340 353 431 L 445 373 C 478 447 498 532 512 620 C 526 532 546 447 579 373 L 671 431 C 620 340 548 230 512 120 Z"/>
-      <path fill="#805A15" d="M 51 410 C 121 457 200 491 284 547 C 196 536 130 552 85 604 Z"/>
-      <path fill="#805A15" d="M 973 410 C 903 457 824 491 740 547 C 828 536 894 552 939 604 Z"/>
-      <path fill="#805A15" d="M 182 850 Q 512 722 842 850 L 836 904 Q 512 845 188 904 Z"/>
-    </g>
-    <g>
-      <path fill="#243039" d="M 106 655 Q 146 616 189 602 C 183 655 208 681 241 697 C 315 645 366 578 350 491 L 422 450 C 450 555 423 640 353 680 Q 512 660 671 680 C 601 640 574 555 602 450 L 674 491 C 658 578 709 645 783 697 C 816 681 841 655 835 602 Q 878 616 918 655 C 873 696 858 742 845 799 Q 512 670 179 799 C 166 742 151 696 106 655 Z"/>
-    </g>
-  </g>
+  },
+  "typography": {
+    "family": "Cinzel",
+    "primaryWeight": 900,
+    "secondaryWeight": 800,
+    "outlined": true,
+    "provenanceStatus": "verified",
+    "fontVersion": "Version 2.000",
+    "fontSource": "User-supplied Cinzel variable TTF",
+    "fontLicense": "SIL Open Font License 1.1",
+    "fontSha256": "3192c4e40421bf2824f40f5b0eba1047eacfa7b08d6e8ba6941b803e701a29bf"
+  },
+  "provenance": {
+    "sourceType": "approved-redesign-with-reused-wordmark",
+    "sourceSha256": "22af0b637fa3e404c0a3932f53c200d5093a821db0399b3c642b4c84c06944dd",
+    "artworkAuthor": null,
+    "artworkLicense": null,
+    "designRevision": "C1",
+    "issue": 1113
+  }
+}</metadata>
+  <g id="Symbol"><g><path fill-rule="evenodd" fill="#805A15" d="M46 92H23L40 78Q12 60 11 9H28Q25 48 46 57ZM46 48Q33 34 35 9H46Z" /><g transform="translate(100) scale(-1 1)"><path fill-rule="evenodd" fill="#243039" d="M46 92H23L40 78Q12 60 11 9H28Q25 48 46 57ZM46 48Q33 34 35 9H46Z" /></g></g></g>
 </svg>

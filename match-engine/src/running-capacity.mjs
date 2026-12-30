@@ -54,6 +54,16 @@ export function runningLabIntent(id,side,tick){
  return Object.freeze({intensity,target:Object.freeze({x:dir*x,y})});
 }
 
+// A destination is a request, never a velocity, contact or displacement.
+export function validateRunningDestinationIntent(intent,actorId){
+ if(!intent||Object.getPrototypeOf(intent)!==Object.prototype||
+    Reflect.ownKeys(intent).some(k=>!['actorId','intensity','target'].includes(k))||
+    typeof actorId!=='string'||intent.actorId!==actorId||!RUNNING_INTENSITIES.includes(intent.intensity)||
+    !Number.isFinite(intent.target?.x)||!Number.isFinite(intent.target?.y))
+  throw new TypeError('Current active running actor, intensity and finite destination required');
+ return Object.freeze({intensity:intent.intensity,target:Object.freeze({x:intent.target.x,y:intent.target.y})});
+}
+
 // LOC-03: provisional pace selection from an EXISTING ordinary off-ball duty.
 // No target selection, action authorization or new tactical policy here.
 // A short destination uses Jog; routine support/cover uses Run; an urgent
@@ -67,4 +77,46 @@ export function ordinaryOffBallRunningIntensity(kind,distanceM){
  // Integrate v/a(v) from zero to maximum, then add stopping distance.
  const shortDistance=jog.maxSpeedMps**2/jog.accelerationMps2*(-Math.log1p(-k)-k)/k**2+jog.maxSpeedMps**2/(2*jog.brakingMps2);
  return distanceM<=shortDistance?'slow':kind==='press-ball'?'sprint':'moderate';
+}
+
+
+// SE-04A: common capacity dispatch, retaining approved priority and values.
+export function resolveRunningKinematicLimits({baseLimits,selectedLimits,
+ runningIntensity=null,restart=false,ordinaryIntensity=null,receivingApproach=false}){
+ if(runningIntensity!==null)return referenceRunningLimits(runningIntensity,baseLimits);
+ if(restart)return baseLimits;
+ if(ordinaryIntensity!==null)return referenceRunningLimits(ordinaryIntensity,selectedLimits);
+ if(receivingApproach)return referenceRunningLimits('slow',selectedLimits);
+ return selectedLimits;
+}
+
+// SE-04A: common physical-duty capacity owner. The historic base envelope
+// remains the existing unclassified/contact-approach and restart default;
+// it is NOT the approved ordinary Sprint reference. Actual recovery,
+// slide, balance and Carry retain their separately accepted bounds.
+// Target/intent production stays outside this resolver.
+export function createPlayerDutyKinematicResolver(baseLimits,slideLimits){
+ const close=Object.freeze({...baseLimits,maxSpeed:4,acceleration:6,braking:9});
+ const chase=Object.freeze({...close,maxSpeed:6,acceleration:9,braking:12});
+ const slide=Object.freeze({...close,maxSpeed:slideLimits.maxSpeed,
+  acceleration:slideLimits.acceleration,braking:slideLimits.braking});
+ const recovery=Object.freeze({...chase,maxSpeed:6.5,acceleration:15,braking:15});
+ return function resolveDuty({gettingUp=false,balance=null,collecting=false,sliding=false,
+  recovering=false,chasing=false,carry=null,looseBallChase=false,closeControl=false}={}){
+  if(gettingUp)return {...close,braking:15};
+  if(balance)return {...close,maxSpeed:balance.maxSpeed,acceleration:12,braking:32};
+  if(collecting)return recovery;
+  if(sliding)return slide;
+  if(recovering)return recovery;
+  if(chasing)return chase;
+  if(carry){
+   const phase=carry.configuration;
+   return Object.freeze({...close,maxSpeed:phase.maxSpeedMps,
+    acceleration:phase.accelerationMps2,braking:phase.brakingMps2,
+    ...(carry.runningPhysics?REFERENCE_RUNNING_PHYSICS:{})});
+  }
+  if(looseBallChase)return chase;
+  if(closeControl)return close;
+  return baseLimits;
+ };
 }

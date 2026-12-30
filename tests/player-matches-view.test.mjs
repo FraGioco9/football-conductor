@@ -286,3 +286,13 @@ test('S0-33: collapse only a verified unfiltered empty career without filter opt
  assert.ok(ui.includes("tbody.replaceChildren();note.textContent=w.empty;note.hidden=false;return;"));
  assert.ok(css.includes('[data-player-matches-empty="true"] :is(.app-player-matches-toolbar,.app-player-matches-scroll){display:none}'));
 });
+
+ test('DEBUG-SEASON-02: player matches clear on a Debug source change and never use official appearances in Debug',()=>{
+ const ui=read('assets/player-matches.mjs'),detail=read('assets/player-detail.js');
+ const request=ui.slice(ui.indexOf('async function requestPage'),ui.indexOf('async function load'));
+ assert.ok(request.indexOf('if(debugSource()&&!debugPlayerSource())')>=0);
+ assert.ok(request.indexOf('if(debugSource()&&!debugPlayerSource())')<request.indexOf('fetchMatches(id,'));
+ assert.ok(ui.includes('ticket++;reading=null;items=[]'));
+ assert.ok(detail.includes('matchesController?.invalidate()'));
+ assert.ok(detail.includes('Debug individual match evidence unavailable'));
+ });

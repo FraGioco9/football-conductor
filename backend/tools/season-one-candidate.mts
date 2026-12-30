@@ -15,7 +15,7 @@ const root=fileURLToPath(new URL('../../',import.meta.url));
 // Production season-1 approval and frozen participants/rules hashes remain unchanged.
 // The reconstructed full rules and approval hashes remain those of that review; no new approval is granted.
 const sourceChecksums:Readonly<Record<string,string>>={
- "data/clubs.json": "5a396e64e9fac33ea273fd7026bb2b02761901be46a609801af93deea961a392",
+ "data/clubs.json": "562520bb8285680a9344147fdd9a31bd8fccdc39313f0052df40bcb86a1c2543",
  "data/divisions.json": "f8000fcb80c474ad8564af1651539fca1d706bca94c7d77fe2af61a3d96001b7",
  "data/international-competitions.json": "7d24da2a8ea2544f2d855ef90d352c811eefcf919d2fc5d4ce73a6f4d8dac710",
  "backend/catalogues/season-1.participants.json": "f09cda2533f4cb8b77eac1fe5c5d96c992238530786ff49c7999715fc3770d93",

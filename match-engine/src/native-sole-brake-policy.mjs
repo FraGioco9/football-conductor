@@ -269,9 +269,22 @@ export function nativeSoleBrakeGroundReturn({stage,shoeForwardM,bodyForwardM,bal
  const forwardSpeedMps=Math.max(-2.2,Math.min(0,(bodyForwardM-.03-shoeForwardM)/dt));
  return Object.freeze({eligible:true,canDescend:ballForwardM-shoeForwardM>=withdrawalClearanceM,forwardSpeedMps});
 }
+const SOLE_REACH_MARGIN_M=.01;
+// The bridge's .32m sideways boot bound plus about half a sole width.
+const SOLE_LANE_REACH_M=.37;
+export const SOLE_BRAKE_RETRY_SPACING_TICKS=18;
 export function advanceNativeSoleBrakeTrial({previous=null,entry=null,sample,player,intent,configuration,tick}={}){
- const fail=reason=>Object.freeze({status:'fallback',reason,dispatched:false});
- if(previous?.status==='fallback')return intent?.stop?previous:null;
+ const fail=reason=>Object.freeze({status:'fallback',reason,failedTick:tick,dispatched:false});
+ // A failed attempt has already grounded its boot. While the player still
+ // asks to stop, a fresh valid entry may lift it again after one ordinary
+ // spacing between physical actions. Nothing is carried over from the
+ // failed attempt: contact and arrest must be witnessed anew.
+ if(previous?.status==='fallback'){
+  if(!intent?.stop)return null;
+  if(!entry?.proposalAvailable||!Number.isSafeInteger(previous.failedTick)||
+     tick-previous.failedTick<SOLE_BRAKE_RETRY_SPACING_TICKS)return previous;
+  previous=null;
+ }
  if(!previous&&!entry?.proposalAvailable)return null;
  const u=previous?.heading??intent?.heading;
  const selectedFoot=previous?.selectedFoot??entry.selectedFoot;
@@ -315,6 +328,9 @@ export function advanceNativeSoleBrakeTrial({previous=null,entry=null,sample,pla
   reach>SOLE_BRAKE_TRIAL_FORWARD_REACH_M+1e-4||reach<-.38?'reach-envelope':
   ballAhead<.10?'ball-behind-runner':
   forward(v)<-.12?'ball-reversal':
+  // A lifted boot cannot cover a ball that rolled across the heading;
+  // hovering beside it only delays the ordinary recovery.
+  (previous?.stage??'lift')==='lift'&&Math.abs(lateral(ball)-lateral(player))>SOLE_LANE_REACH_M?'ball-out-of-lane':
   arrestExpired?'trial-time-limit':
   withdrawalExpired?'withdrawal-time-limit':null;
  const jointRest=bodySpeed<=.12&&ballSpeed<=.12&&Math.hypot(ball.x-player.x,ball.y-player.y)<=.85;
@@ -380,7 +396,12 @@ export function advanceNativeSoleBrakeTrial({previous=null,entry=null,sample,pla
  const verticalLimit=fasterGround?1.5:shoe.verticalLimit;
  const targetZ=groundReturn.canDescend?ground:shoe.targetZ;
  const dz=clampTrial(targetZ-position.z,-verticalLimit/60,verticalLimit/60);
- const forwardStep=(groundReturn.eligible?groundReturn.forwardSpeedMps:shoe.shoeSpeedMps)/60;
+ // A lifted boot waits inside its reach while the body catches a faster
+ // ball. Reach is measured in the requested heading's frame, as below.
+ const reachStep=Math.max(0,forward(player)+forward({x:player.vx,y:player.vy})/60+
+  SOLE_BRAKE_TRIAL_FORWARD_REACH_M-SOLE_REACH_MARGIN_M-worldForward);
+ const forwardStep=groundReturn.eligible?groundReturn.forwardSpeedMps/60:
+  shoe.stage==='lift'?Math.min(shoe.shoeSpeedMps/60,reachStep):shoe.shoeSpeedMps/60;
  const lateralStep=clampTrial(targetLateral-worldLateral,-1.6/60,1.6/60);
  const budget=Math.sqrt(Math.max(0,(7/60-1e-6)**2-dz*dz));
  const ratio=Math.min(1,budget/Math.max(1e-9,Math.hypot(forwardStep,lateralStep)));

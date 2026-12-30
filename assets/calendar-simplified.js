@@ -197,6 +197,30 @@
   }
   tooltip.hidden=true;
  }
+ let debugDayRevision=0,shownDay=null;
+ function renderDebugDayMatches(n,body){
+  const revision=++debugDayRevision,season=selectedSeason;
+  body.querySelector('[data-calendar-debug-matches]')?.remove();
+  if(!debugMode()||window.fcDevPreviewMode!==true||typeof window.fcDevMatchLoader!=='function')return;
+  void window.fcDevMatchLoader().then(source=>{
+   if(!active()||!dialog.open||revision!==debugDayRevision||season!==selectedSeason||!debugMode())return;
+   const progress=source.readDebugMatchProgress(sessionStorage);
+   const fixtures=source.readDebugMatchDay(season,n,progress);
+   if(!fixtures.length)return;
+   const row=document.createElement('div');row.className='calendar-event-summary';row.dataset.calendarDebugMatches='true';
+   const link=document.createElement('a');link.className='app-link';
+   const label={en:'Matches',it:'Partite',de:'Spiele',es:'Partidos',fr:'Matchs'}[document.documentElement.lang]||'Matches';
+   link.textContent=label+' · '+fixtures.filter(f=>f.status==='completed').length+'/'+fixtures.length;
+   link.href='/matches?season='+season+'&day='+n;
+   row.append(link);body.append(row);
+  }).catch(()=>{});
+ }
+ function refreshDebugDayMatches(){
+  if(!dialog.open||shownDay===null)return;
+  renderDebugDayMatches(shownDay,dialog.querySelector('#calendar-event-dialog-details'));
+ }
+ for(const event of ['fc:source-change','fc:dev-progress-change','fc:dev-world-day-change','fc:calendar-selection-change'])
+  window.addEventListener(event,refreshDebugDayMatches,{signal});
  function showDay(day,focus){
   if(!active())return;
   const n=Number(day.dataset.calendarDay),data=dayModel[n-1];if(!data)return;
@@ -213,6 +237,7 @@
    row.append(code,description);body.append(row);
   }
   if(!dialog.open&&closingTimer===null){dialog.showModal();if(keyboardOpen)closeButton.focus({preventScroll:true});else {dialog.tabIndex=-1;dialog.focus({preventScroll:true})}}
+  shownDay=n;renderDebugDayMatches(n,body);
  }
  window.fcCalendarShowDay=day=>showDay(day,day);
  observe(()=>{updateSeason();window.fcCalendarSyncWeek?.();refreshMarkerLabels()},['lang']);

@@ -33,6 +33,7 @@ function fakeDB(days:unknown[],count:number,ties:unknown[]=[]){
   prepare(sql:string){
    const stmt={sql,values:[] as unknown[],bind(...args:unknown[]){this.values=args;return this},
     async first(){
+     if(sql.includes('FROM deterministic_generation_domains')){expect(this.values).toEqual([generation]);return {match_slot_version:1,progression_version:1};}
      if(sql.startsWith('SELECT COUNT(*) AS n FROM match_lineup_result_receipts'))
       return {n:count};
      throw new Error('Unexpected first: '+sql);
@@ -110,7 +111,7 @@ describe('#613 single-V2 result replay and historical match proofs',()=>{
    league_home:fixture.homeClubId,league_away:fixture.awayClubId,
    league_source_hash:sourceHash,
    knockout_slot_id:null} as any;
-  const args=[fixture,{mode:'regulation'} as const,null,world(fixture.day),published.slotId] as const;
+  const args=[fixture,{mode:'regulation'} as const,null,world(fixture.day),published.slotId,1] as const;
   const frozen=await verifyFrozenLineupMatchV1(row,...args);
   const history={frozenMatches:new Map([[frozen.fixtureId,frozen]])} as any;
   const projected=frozenLineupMatchDetailV1(history,57);
@@ -120,6 +121,14 @@ describe('#613 single-V2 result replay and historical match proofs',()=>{
   expect(projected?.players.home.starters).toHaveLength(0);
   expect(projected?.provenance.receiptHash).toBe(row.receipt_hash);
   expect(frozenLineupMatchDetailV1(history,58)).toBeNull();
+  const v2=(await assignLeagueMatchSlots(schedule.fixtures.filter(f=>f.competitionId==='IT-1'),generation,1,2)).find(s=>s.sourceFixtureId===fixture.id)!;
+  expect(v2.slotId).toBe(published.slotId);
+  expect(v2.matchId).not.toBe(published.matchId);
+  const v2row={...row,slot_match_id:v2.matchId,published_slot_id:v2.matchId,league_slot_id:v2.matchId};
+  const v2args=[fixture,{mode:'regulation'} as const,null,world(fixture.day),v2.slotId,2] as const;
+  expect(await verifyFrozenLineupMatchV1(v2row,...v2args)).toEqual(frozen);
+  await expect(verifyFrozenLineupMatchV1(v2row,...args)).rejects.toMatchObject({status:422});
+  await expect(verifyFrozenLineupMatchV1(row,...v2args)).rejects.toMatchObject({status:422});
   expect(frozen.matchId).toBe(57);
   expect(frozen.score.algorithmVersion).toBe('temporary-lineup-v1');
   expect(frozen.score.homeGoals).toBe(result.homeGoals);

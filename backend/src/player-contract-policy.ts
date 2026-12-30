@@ -11,7 +11,6 @@ function requireInt(n:number,min:number,max:number):void {
  if(!integer(n,min,max))throw new RangeError('invalid_contract_integer');
 }
 export type Division=1|2;
-export type Representation='human'|'ai';
 export type SalaryBounds={minimum:number;reference:number;maximum:number;aiDemand:number};
 /** rawReference must come from a versioned server-side player/destination forecast, not a request. */
 export function salaryBounds(division:Division,rawReference:number):SalaryBounds {
@@ -22,9 +21,8 @@ export function salaryBounds(division:Division,rawReference:number):SalaryBounds
  return {minimum,reference,maximum:reference*CONTRACT_POLICY.ceilingMultiple,
   aiDemand:Math.ceil(reference*CONTRACT_POLICY.aiNumerator/CONTRACT_POLICY.aiDenominator)};
 }
-export function validAnnualSalary(wage:number,bounds:SalaryBounds,agent:Representation):boolean {
- return (agent==='human'||agent==='ai')&&integer(wage,bounds.minimum,bounds.maximum)
-  &&(agent!=='ai'||wage===bounds.aiDemand);
+export function validAnnualSalary(wage:number,bounds:SalaryBounds):boolean {
+ return integer(wage,bounds.minimum,bounds.maximum)&&wage===bounds.aiDemand;
 }
 export type SportingDate={season:number;day:number};
 /** The adapter must establish that start is the next unplayed sporting day. No transition-day accrual. */
@@ -57,14 +55,13 @@ export function canAffordNextPayday(input:Affordability):boolean {
  for(const v of [uncommittedCash,uncreditedGuaranteedParticipation,committedUncoveredWages,arrears,newDue])requireInt(v,0,LIMIT);
  return arrears===0&&uncommittedCash+uncreditedGuaranteedParticipation>=committedUncoveredWages+newDue;
 }
+export type ManagerKind='human'|'ai';
 export type RecruitmentKind='opening'|'renewal'|'free-agent'|'transfer'|'own-academy';
 /** Restriction only, not authorization; academy/opening fulfilment is separately gated. */
-export function clubMayRecruit(kind:RecruitmentKind,manager:Representation):boolean {
+export function clubMayRecruit(kind:RecruitmentKind,manager:ManagerKind):boolean {
  if(!['opening','renewal','free-agent','transfer','own-academy'].includes(kind))return false;
  return manager==='human'||(manager==='ai'&&['opening','renewal','own-academy'].includes(kind));
 }
-/** AI player representatives do not participate in counteroffer threads. */
-export function canCounterOffer(agent:Representation):boolean {return agent==='human'}
 export function offerExpiresAt(createdAt:number):number {
  requireInt(createdAt,1,Number.MAX_SAFE_INTEGER-CONTRACT_POLICY.offerLifetimeMs);
  return createdAt+CONTRACT_POLICY.offerLifetimeMs;

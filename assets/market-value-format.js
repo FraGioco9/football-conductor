@@ -47,11 +47,11 @@
  }
 
  const words={
-  en:['Market value','Estimated remaining agent commissions (DRAFT benchmark)'],
-  it:['Valore di mercato','Commissioni future stimate dell’agente (modello provvisorio)'],
-  de:['Marktwert','Geschätzte verbleibende Vermittlerprovisionen (Entwurf)'],
-  es:['Valor de mercado','Comisiones futuras estimadas del agente (modelo provisional)'],
-  fr:['Valeur marchande','Commissions restantes estimées de l’agent (modèle provisoire)']
+  en:['Market value','Provisional market value estimate'],
+  it:['Valore di mercato','Stima provvisoria del valore di mercato'],
+  de:['Marktwert','Vorläufige Marktwertschätzung'],
+  es:['Valor de mercado','Estimación provisional del valor de mercado'],
+  fr:['Valeur marchande','Estimation provisoire de la valeur marchande']
  };
  const copy=lang=>words[lang]||words.en;
  return Object.freeze({PUBLIC_CURRENCY,label:lang=>copy(lang)[0],help:lang=>copy(lang)[1],formatExactCc,formatCompactCc,

@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs';
 import {request} from 'node:http';
 import {once} from 'node:events';
 import {runInNewContext} from 'node:vm';
-import {createPreviewStandings,createPreviewWorldHistory} from '../tools/dev-standings-preview-data.mjs';
+import {createPreviewStandings,createPreviewWorldHistory,createPreviewCupSeasonData,createPreviewPostseason,readDebugMembership} from '../tools/dev-standings-preview-data.mjs';
 import {createPreviewServer} from '../tools/dev-standings-preview.mjs';
 import {matchPublicContext} from '../assets/match-public-context.mjs';
 import {competitionLogoUrl} from '../assets/public-image-urls.mjs';
@@ -33,9 +33,6 @@ test('#581: World History has canonical public route, assets and generated first
  assert.doesNotMatch(html,/data-history-dev-archive/);
 });
 test('#581: hosting and source never expose an active season as closed history',()=>{
- const hosting=JSON.parse(read('vercel.json'));
- assert.ok(hosting.redirects.some(r=>r.source==='/history/'&&r.destination==='/history'));
- assert.ok(hosting.rewrites.some(r=>r.source==='/history'&&r.destination==='/history/index.html'));
  const backend=read('backend/src/public-world-history.ts');
  assert.match(backend,/readClosedSeasonHistory\(db,season\)/);
  assert.match(backend,/before\.phase==='closed'/);
@@ -108,20 +105,40 @@ test('#581 Debug: league champions come from exactly the same deterministic stan
   {progress:{season:2,matchdays:0},years:[1]},
   {progress:{season:2,matchdays:30},years:[1]},
   {progress:{season:2,matchdays:33},years:[2,1]},
-  {progress:{season:4,matchdays:0},years:[3,2,1]}
+  {progress:{season:4,matchdays:0},years:[3,2,1]},
+  {progress:{season:5,matchdays:0},years:[4,3,2,1]},
+  {progress:{season:6,matchdays:33},years:[6,5,4,3,2,1]}
  ];
  for(const {progress,years} of cases){
   const projection=createPreviewWorldHistory(manifest,progress);
   assert.equal(projection.providerId,'dev-world-history');
   assert.deepEqual(projection.provenance,{kind:'fictional',sourceRef:'dev-fictional-preview',approved:false});
-  assert.equal(projection.coverage,'domestic-only');
+  assert.equal(projection.coverage,'all-competitions');
   assert.deepEqual(projection.seasons.map(s=>s.seasonNumber),years);
   assert.equal(projection.status,years.length?'available':'empty');
   for(const season of projection.seasons){
-   assert.equal(season.champions.length,16);
-   assert.equal(new Set(season.champions.map(c=>c.competitionId)).size,16);
+   assert.equal(season.champions.length,18);
+   assert.equal(new Set(season.champions.map(c=>c.competitionId)).size,18);
+   assert.equal(season.movements.length,8);
+   for(const movement of season.movements){
+    const top=manifest.divisions.find(d=>d.id===movement.countryId+'-1');
+    const second=manifest.divisions.find(d=>d.id===movement.countryId+'-2');
+    const a=createPreviewStandings(top,30,season.seasonNumber),b=createPreviewStandings(second,30,season.seasonNumber);
+    const stay=createPreviewPostseason(top,33,season.seasonNumber).winnerId,up=createPreviewPostseason(second,33,season.seasonNumber).winnerId;
+    const key=c=>movement.countryId+'-'+c.clubId;
+    assert.deepEqual([...movement.promoted].sort(),[...b.rows.slice(0,2).map(r=>key(r.club)),movement.countryId+'-'+up].sort());
+    assert.deepEqual([...movement.relegated].sort(),[...a.rows.slice(14).map(r=>key(r.club)),...a.rows.slice(12,14).filter(r=>r.club.clubId!==stay).map(r=>key(r.club))].sort());
+    if(season.seasonNumber<6&&season.seasonNumber<progress.season){
+     const next=readDebugMembership(season.seasonNumber+1,progress);
+     for(const id of movement.promoted)assert.equal(next[id],top.id);
+     for(const id of movement.relegated)assert.equal(next[id],second.id);
+    }
+   }
    for(const {competitionId,championClubId} of season.champions){
-    assert.doesNotMatch(competitionId,/^int-/,'international cups have no DEV winner evidence');
+    if(competitionId.startsWith('int-')){
+     assert.equal(championClubId,createPreviewCupSeasonData(manifest,competitionId,season.seasonNumber,56).results.find(t=>t.id==='final').winnerId);
+     continue;
+    }
     const division=manifest.divisions.find(x=>x.id===competitionId);
     assert.ok(division);
     const winner=createPreviewStandings(division,30,season.seasonNumber).rows[0].club;
@@ -129,7 +146,7 @@ test('#581 Debug: league champions come from exactly the same deterministic stan
    }
   }
  }
- assert.throws(()=>createPreviewWorldHistory(manifest,{season:5,matchdays:0}),/Invalid DEV/);
+ assert.throws(()=>createPreviewWorldHistory(manifest,{season:7,matchdays:0}),/Invalid DEV/);
  assert.throws(()=>createPreviewWorldHistory(manifest,{season:2,matchdays:34}),/Invalid DEV/);
  assert.throws(()=>createPreviewWorldHistory({...manifest,divisions:[]},{season:2,matchdays:0}),/Invalid DEV|Missing DEV/);
 });
@@ -174,7 +191,8 @@ test('#581 Debug: History switches sources, retains filters, and excludes DEV wi
  assert.match(publicRuntime,/event\.detail/);
  assert.match(publicRuntime,/window\.addEventListener\('fc:dev-world-history'/);
  assert.match(publicRuntime,/if\(debugActive\(\)\)/);
- assert.match(publicRuntime,/competitionIds\.slice\(0,16\)/);
+ assert.match(publicRuntime,/p\.coverage==='all-competitions'/);
+ assert.match(publicRuntime,/choose\(filterControls\[2\],competitionIds\.map/);
  assert.doesNotMatch(publicRuntime,/debugIntro|world-history-intro/,'subtitle is absent in public and Debug modes');
  assert.match(publicRuntime,/fetch\('\/api\/world\/history'/);
  assert.match(devClient,/historyPath\|\|/);
@@ -267,7 +285,7 @@ test('#581: seasons default newest open; each header independently toggles and s
  const archive=element('div'),status=element('p'),filterGroup=element('div');
  const expandedSeasons=new Map();
  const env={
-  active:()=>true,locale:()=>({season:'Season',competition:'Competition',empty:'No completed seasons are available yet.',filtered:'No champions match these filters.',error:'Verified history is unavailable.',debugUnstarted:'Debug is at Season 0. No completed seasons.'}),loading:false,error:false,payload:{
+  active:()=>true,locale:()=>({season:'Season',competition:'Competition',unstarted:'The world has not started. No seasons have been completed.',empty:'No completed seasons are available yet.',filtered:'No champions match these filters.',error:'Verified history is unavailable.'}),loading:false,error:false,payload:{
    seasons:entries,world:{seasonNumber:4}
   },debugActive:()=>false,status,archive,filterGroup,expandedSeasons,
   seasons:{value:''},countries:{value:''},comps:{value:''},
@@ -281,11 +299,11 @@ test('#581: seasons default newest open; each header independently toggles and s
  for(const seasonNumber of [0,1]){
   env.payload={status:'empty',seasons:[],world:{seasonNumber}};render();
   assert.equal(filterGroup.hidden,true);assert.equal(archive.children.length,0);
-  assert.equal(status.textContent,'No completed seasons are available yet.');
+  assert.equal(status.textContent,seasonNumber===0?'The world has not started. No seasons have been completed.':'No completed seasons are available yet.');
  }
  env.error=true;render();assert.equal(filterGroup.hidden,false);
  env.error=false;env.debugActive=()=>true;env.payload.world.seasonNumber=0;
- render();assert.equal(filterGroup.hidden,false);assert.equal(status.textContent,'Debug is at Season 0. No completed seasons.');
+ render();assert.equal(filterGroup.hidden,false);assert.equal(status.textContent,'The world has not started. No seasons have been completed.');
  env.debugActive=()=>false;env.payload=populated;
  status.textContent='Old Loading…';status.hidden=false;env.loading=true;render();
  assert.equal(status.textContent,'','no Loading copy visible over the skeleton');
@@ -444,3 +462,53 @@ test('#581: club crest shield reuses the shared site primitive at the final 29px
  assert.match(shared,/\.app-world-club-crest-placeholder\[data-club-crest-pending="true"\]::before/);
  assert.match(shared,/\.app-world-club-crest-placeholder\[data-club-crest-loaded="true"\]>.app-club-crest-image/);
 });
+
+test('World History never renders promoted or relegated rows, even in Debug mode',()=>{
+ const runtime=read('assets/world-history.js');
+ const css=read('assets/world-history.css');
+ assert.doesNotMatch(runtime,/fc-world-history-movement|Promoted|Relegated|Promosse|Retrocesse/);
+ assert.doesNotMatch(css,/fc-world-history-movement/);
+ const start=runtime.indexOf(' function render(){');
+ const end=runtime.indexOf('\n let competitionRequest=',start);
+ assert.ok(start>=0&&end>start,'extract History render function');
+ const source=runtime.slice(start,end);
+ function element(tag,className='',value=''){
+  const e={
+   tag,className,textContent:value,children:[],attributes:new Map(),listeners:new Map(),hidden:false,
+   states:new Map(),dataset:{},parent:null,
+   append(...nodes){for(const node of nodes){node.parent=this;this.children.push(node)}},
+   replaceChildren(...nodes){this.children=[...nodes];for(const node of nodes)node.parent=this},
+   setAttribute(k,v){this.attributes.set(k,String(v))},
+   getAttribute(k){return this.attributes.get(k)||null},
+   addEventListener(k,listener){this.listeners.set(k,listener)},
+  };
+  e.classList={toggle(k,on){e.states.set(k,on)}};
+  return e;
+ }
+ const archive=element('div'),status=element('p'),filterGroup=element('div');
+ const env={
+  active:()=>true,
+  locale:()=>({season:'Season',competition:'Competition',unstarted:'Unstarted',empty:'Empty',filtered:'Filtered',error:'Error'}),
+  loading:false,error:false,debugActive:()=>true,status,archive,filterGroup,expandedSeasons:new Map(),
+  seasons:{value:''},countries:{value:''},comps:{value:''},
+  clubCrests:new Map(),clubNames:new Map(),
+  payload:{
+   status:'available',
+   world:{seasonNumber:2},
+   seasons:[{
+    seasonNumber:1,
+    champions:[{competitionId:'IT-1',championClubId:'IT-1'},{competitionId:'IT-2',championClubId:'IT-17'}],
+    movements:[{countryId:'IT',promoted:['IT-17','IT-18','IT-19'],relegated:['IT-14','IT-15','IT-16']}]
+   }]
+  },
+  document:{documentElement:{lang:'en'},createElementNS:(_ns,tag)=>element(tag),createTextNode:text=>({textContent:text})},
+  make:element,compLabel:id=>id,competitionMark:id=>element('span','fc-world-history-logo',id),
+ };
+ const render=runInNewContext(source+'\nrender',env);
+ render();
+ assert.equal(archive.children.length,1);
+ const rows=archive.children[0].children[1].children;
+ assert.equal(rows.length,2,'only champion rows are rendered');
+ assert.equal(rows.some(row=>row.className.includes('movement')),false);
+});
+

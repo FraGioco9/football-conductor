@@ -2,10 +2,10 @@
  * No simulation, legacy reconstruction, current roster lookup or future leakage.
  * Returning a new allowlisted object avoids publishing internal receipt details.
  */
-import {validateRecordedMatchTimelineV1,VERIFIED_EVENT_MODEL_VERSION} from './match-event-validation-v1.mjs';
+import {validateRecordedMatchTimelineV1,isRecordedMatchEventVersion} from './match-event-validation-v1.mjs';
 
 export function projectPublishedMatchEventsV1(result){
- if(result?.eventModelVersion!==VERIFIED_EVENT_MODEL_VERSION)
+ if(!isRecordedMatchEventVersion(result?.eventModelVersion))
   return {kind:'not_recorded',eventModelVersion:null,events:null};
  // The verified season replay has already checked the receipt digest and
  // sporting chain. Revalidate the event actors and score independently.
@@ -34,5 +34,5 @@ export function projectPublishedMatchEventsV1(result){
   }
  });
  // Recorded with zero events is different from a legacy unrecorded timeline.
- return {kind:'recorded',eventModelVersion:VERIFIED_EVENT_MODEL_VERSION,events};
+ return {kind:'recorded',eventModelVersion:result.eventModelVersion,events};
 }

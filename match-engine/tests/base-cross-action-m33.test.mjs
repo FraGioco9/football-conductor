@@ -6,13 +6,11 @@ import {INITIAL_PLAYERS,PLAYER_VERSION,PLAYER_MIN_SEPARATION_M}
  from '../src/player-movement.mjs';
 import {selectUniformAutonomousContactAction}
  from '../src/player-ball-uniform-autonomous-action.mjs';
-import {initialResearchShotLineup}
- from '../src/research-shot-initial-lineup.mjs';
-import {CROSS_LAB_STARTS,ACTION_LAB_SCENARIOS}
- from '../src/action-lab-scenarios.mjs';
+import {STAGED_BALLS,stageWideCross} from './fixtures/staged-lineups.mjs';
 import {initializeRapier,createEngine,normalizeScenario} from '../src/core.mjs';
-import {LAB_SHOT_PROFILES,calculateCurrentLabShotCalibration,selectLabShotTarget} from '../src/lab-shot-calibration.mjs';
+import {LAB_SHOT_PROFILES,selectLabShotTarget} from '../src/lab-shot-calibration.mjs';
 import {createControlledActionLab} from '../src/action-labs.mjs';
+import {FIRST_TIME_STRIKE_REACH_M,planFirstTimeStrikeStance} from '../src/native-delivery-movement.mjs';
 import {calculateLowCrossReceivingCushion,M25_CROSS_CUSHION_MAX_IMPULSE_NS,
  calculateLowCrossSpinCushion,M25_CROSS_MAX_ANGULAR_IMPULSE_NMS,
  calculateOrientedReceivingCushion,CURRENT_LAB_DYNAMICS_VERSION}
@@ -29,8 +27,8 @@ const choose=(side,players,ball)=>selectUniformAutonomousContactAction({
 });
 test('ACTIONS-B01 original uniform policy selects a genuine wide CROSS candidate for both teams',()=>{
  for(const side of ['home','away']){
-  const start=CROSS_LAB_STARTS[side];
-  const staged=initialResearchShotLineup(INITIAL_PLAYERS,side,start,{wideCross:true});
+  const start=STAGED_BALLS.cross[side];
+  const staged=stageWideCross(side,start);
   assert.deepEqual(staged.map(x=>x.id),INITIAL_PLAYERS.map(x=>x.id));
   for(let i=0;i<staged.length;i++)for(let j=i+1;j<staged.length;j++)
    assert.ok(Math.hypot(staged[i].x-staged[j].x,
@@ -60,8 +58,8 @@ test('ACTIONS-B01 original uniform policy selects a genuine wide CROSS candidate
  }
 });
 test('ACTIONS-B01 no live teammate or no exclusive shoe START means no cross',()=>{
- const side='home',start=CROSS_LAB_STARTS.home;
- const staged=initialResearchShotLineup(INITIAL_PLAYERS,side,start,{wideCross:true});
+ const side='home',start=STAGED_BALLS.cross.home;
+ const staged=stageWideCross(side,start);
  const noTarget=staged.map(p=>p.id==='home-9'?
   Object.freeze({...p,x:-5,y:-18}):p);
  const nonCross=choose(side,noTarget,start);
@@ -75,59 +73,7 @@ test('ACTIONS-B01 no live teammate or no exclusive shoe START means no cross',()
  }),null);
  const center=choose('home',staged,{x:30,y:0});
  assert.notEqual(center?.action,'cross');
- assert.throws(()=>initialResearchShotLineup(INITIAL_PLAYERS,'home',start,{
-  blockedLane:true,wideCross:true}),TypeError);
- assert.equal(ACTION_LAB_SCENARIOS.filter(s=>s.id==='cross').length,1);
 });
-test('ACTIONS-B01 real HOME/AWAY canonical Rapier shoe START, lofted CROSS impulse and 3D ball flight',
- {timeout:120000},async()=>{
- const R=await initializeRapier(rapier);
- for(const side of ['home','away']){
-  const a=createControlledActionLab(R,'cross',{shotSide:side,historicalEvidenceBaseline:true});
-  const b=createControlledActionLab(R,'cross',{shotSide:side,historicalEvidenceBaseline:true});
-  try{
-   const zero=a.snapshot();
-   assert.equal(zero.physicsTick,0);
-   assert.equal(zero.action,null);
-   assert.equal(zero.starts.length,0);
-   assert.equal(zero.players.length,22);
-   let first=null,flight=false;
-   for(let t=1;t<=100;t++){
-    const x=a.step(),y=b.step();
-    assert.deepEqual(x,y,'HOME/AWAY physical replay must be deterministic');
-    assert.equal(x.officialMatchPossession,false);
-    assert.equal(x.officialMatchResult,null);
-    assert.equal(x.evidence.officialGoal,false);
-    assert.equal(x.evidence.passCompleted,null);
-    if(x.action?.action==='cross'&&!first){
-     first=x.action;
-     assert.deepEqual(x.starts,[side+'-10']);
-     assert.equal(x.evidence.verifiedShoeImpulse,true);
-     assert.equal(x.action.appliedByRapier,true);
-     assert.equal(x.action.actualPhysicsImpulseApplied,true);
-     assert.equal(x.action.crossTarget.physicalCrossAttemptOnly,true);
-     assert.equal(x.action.crossTarget.crossCompleted,false);
-     assert.equal(x.action.officialMatchAction,false);
-     assert.ok(x.action.impulseNs.z>0);
-    }
-    if(x.shotFlight?.actionType==='cross'&&
-       x.shotFlight.observed3DFlight){
-     flight=true;
-     assert.ok(x.shotFlight.maxCenterZM>x.shotFlight.origin.z+0.02);
-     assert.ok(x.shotFlight.path3DM>0);
-    }
-   }
-   assert.ok(first,'CROSS requires a true native Rapier shoe START on '+side);
-   assert.ok(flight,'cross must produce actual measured ball flight on '+side);
-   process.stdout.write('ME_628_ACTION_CROSS_'+side.toUpperCase()+' '+
-    JSON.stringify({actionTick:first.tick,
-     actor:first.playerId,recipient:first.crossTarget.recipientId,
-     trueRapierImpulse:first.impulseNs,observed3DFlight:flight,
-     officialPossession:false,crossCompleted:false})+'\\n');
-  }finally{a.dispose();b.dispose();}
- }
-});
-
 
 test('CROSS-01 isolated native lofted cross measures first low arrival for both sides',
  {timeout:120000},async()=>{
@@ -283,10 +229,10 @@ test('current LAB oriented control shares the same policy for grounded and lofte
 });
 test('every current gameplay Action LAB defaults to the same dynamics version',async()=>{
  const R=await initializeRapier(rapier);
- for(const spec of [...ACTION_LAB_SCENARIOS,...(await import('../src/small-sided-lab-scenarios.mjs')).SMALL_SIDED_LAB_SCENARIOS]){
+ for(const spec of (await import('../src/small-sided-lab-scenarios.mjs')).SMALL_SIDED_LAB_SCENARIOS){
   const lab=createControlledActionLab(R,spec.id);
   try{
-   assert.equal(lab.snapshot().labDynamicsVersion,spec.mode==='referee'?null:CURRENT_LAB_DYNAMICS_VERSION,spec.id);
+   assert.equal(lab.snapshot().labDynamicsVersion,CURRENT_LAB_DYNAMICS_VERSION,spec.id);
    for(let i=0;i<100;i++){
     const frame=lab.step();
     if(frame.action?.action==='pass')assert.ok(frame.action.isolatedGroundPassCalibration,spec.id);
@@ -358,7 +304,12 @@ test('SHOT-02 distinct native shot profiles on mirrored empty-goal starts',{time
      assert.deepEqual(frame.starts,[side+'-10']);
      assert.equal(frame.action.labShotCalibration.profile,profile);
      assert.ok(Math.hypot(...Object.values(frame.action.impulseNs))<=13+1e-8);
-     assert.equal(Boolean(frame.action.labShotSpin),['low','curled','tap-in'].includes(profile));
+     // ME01-F step 4 (#1112): every strike now governs the spin of the ball.
+     // Only a ground shot rolls and only a curled shot turns sideways.
+     const spin=frame.action.labShotCalibration.targetAngularVelocity;
+     assert.equal(frame.action.labShotSpin?.nativeContactOnly,true);
+     if(['power','placed','chip'].includes(profile))assert.deepEqual(spin,{x:0,y:0,z:0});
+     else assert.ok(Math.hypot(spin.x,spin.y,spin.z)>1);
     }
     if(frame.shotSoloAudit.crossing)break;
    }
@@ -494,11 +445,28 @@ test('SHOT-04 safe goal-mouth ranking: nearest tap-in, varied corners, live defe
  }
 });
 
+test('SHOT-05 first-time stance is one short step read from the live ball line',()=>{
+ const player={x:0,y:0,facingRad:0};
+ for(const sign of [1,-1]){
+  // The ball crosses 0.52 m ahead: step forward until the shoe reaches it.
+  const near=planFirstTimeStrikeStance(player,{x:0.52,y:-sign},{x:0,y:4*sign});
+  assert.ok(Math.abs(near.x-(0.52-FIRST_TIME_STRIKE_REACH_M))<1e-9);
+  assert.ok(Math.abs(near.y)<1e-9);
+ }
+ const stays=(ball,velocity)=>assert.deepEqual(planFirstTimeStrikeStance(player,ball,velocity),{x:0,y:0});
+ stays({x:0.52,y:-1},{x:0,y:-4}); // rolling away
+ stays({x:0.52,y:-1},{x:0,y:0.2}); // practically still
+ stays({x:3,y:0.05},{x:-4,y:0}); // straight along the heading
+ stays({x:1.5,y:-1},{x:0,y:4}); // farther than one short step
+ stays({x:-0.5,y:-1},{x:0,y:4}); // behind the player
+ stays({x:0.52,y:-9},{x:0,y:4}); // still too far away in time
+ assert.throws(()=>planFirstTimeStrikeStance(player,{x:NaN,y:0},{x:0,y:4}),TypeError);
+});
+
 test('SHOT-05 first-time ground deliveries use real incoming momentum and one native strike',{timeout:120000},async()=>{
  const R=await initializeRapier(rapier),rows=[];
  for(const profile of LAB_SHOT_PROFILES)for(const side of ['home','away']){
-  const variants=profile==='tap-in'?Array.from({length:30},(_,i)=>i):[0,7,14,21,28,29];
-  for(const variantIndex of variants){
+  for(let variantIndex=0;variantIndex<30;variantIndex++){
    const lab=createControlledActionLab(R,'shot-solo',{shotSide:side,variantIndex,shotProfile:profile,firstTimeShot:true});
    try{
     let frame=lab.snapshot(),count=0,firstContactTick=null,prior=frame.ball;
@@ -560,11 +528,13 @@ test('SHOT-05 first-time ground deliveries use real incoming momentum and one na
   }
  }
  // No fake goal guarantee: bounded impulse may miss on a difficult arrival.
- // Nevertheless each profile must physically score from most easy empty-goal
- // samples. All actual misses remain observable in the reported matrix.
+ // Nevertheless each profile must physically score from at least 57 of the 60
+ // empty-goal starts (ME01-F step 4, #1112). All actual misses remain
+ // observable in the reported matrix.
  for(const profile of LAB_SHOT_PROFILES){
   const subset=rows.filter(row=>row.profile===profile);
-  assert.ok(subset.filter(row=>row.crossing?.goal).length>=Math.ceil(subset.length*0.75),profile+' '+JSON.stringify(subset));
+  assert.equal(subset.length,60);
+  assert.ok(subset.filter(row=>row.crossing?.goal).length>=57,profile+' '+JSON.stringify(subset));
  }
  assert.throws(()=>createControlledActionLab(R,'pass-pair',{firstTimeShot:true}),TypeError);
  assert.throws(()=>createControlledActionLab(R,'shot-solo',{firstTimeShot:'yes'}),TypeError);

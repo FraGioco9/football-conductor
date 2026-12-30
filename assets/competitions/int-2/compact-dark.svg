@@ -1,47 +1,51 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100">
   <title>Federation Cup — Compact Dark</title>
   <desc>Football Conductor competition logo variant. Symbol only.</desc>
   <metadata>{
-    "schemaVersion": 1,
-    "project": "Football Conductor",
-    "competitionId": "int-2",
-    "competitionName": "Federation Cup",
-    "assetType": "competition-logo",
-    "assetRole": "variant",
-    "variant": "compact",
-    "theme": "dark",
-    "viewBox": [0, 0, 1024, 1024],
-    "palette": {
-      "light": {"primary": "#235D83", "secondary": "#243039"},
-      "dark": {"primary": "#78C1E8", "secondary": "#F5F1E8"}
+  "schemaVersion": 1,
+  "project": "Football Conductor",
+  "competitionId": "int-2",
+  "competitionName": "Federation Cup",
+  "assetType": "competition-logo",
+  "assetRole": "variant",
+  "variant": "compact",
+  "theme": "dark",
+  "viewBox": [
+    0,
+    0,
+    100,
+    100
+  ],
+  "palette": {
+    "light": {
+      "primary": "#235D83",
+      "secondary": "#243039"
     },
-    "typography": {
-      "family": "Cinzel",
-      "primaryWeight": 900,
-      "secondaryWeight": 800,
-      "outlined": true,
-      "provenanceStatus": "verified",
-      "fontVersion": "Version 2.000",
-      "fontSource": "User-supplied Cinzel variable TTF",
-      "fontLicense": "SIL Open Font License 1.1",
-      "fontSha256": "3192c4e40421bf2824f40f5b0eba1047eacfa7b08d6e8ba6941b803e701a29bf"
-    },
-    "provenance": {
-      "sourceType": "user-supplied-svg",
-      "sourceSha256": "fca02fd87d564ae5eade1ec6ebb3f790f5c02b07032cb6cbb8b9f8e816ab9722",
-      "artworkAuthor": null,
-      "artworkLicense": null
+    "dark": {
+      "primary": "#78C1E8",
+      "secondary": "#F5F1E8"
     }
-  }</metadata>
-  <g id="Symbol" transform="translate(512 512)">
-    <path transform="rotate(0)" fill="#78C1E8" d="M 0 -460.8 C 34 -418 75 -380 129 -348 L 62 -188 L -62 -188 L -129 -348 C -75 -380 -34 -418 0 -460.8 Z"/>
-    <path transform="rotate(45)" fill="#F5F1E8" d="M 0 -460.8 C 34 -418 75 -380 129 -348 L 62 -188 L -62 -188 L -129 -348 C -75 -380 -34 -418 0 -460.8 Z"/>
-    <path transform="rotate(90)" fill="#78C1E8" d="M 0 -460.8 C 34 -418 75 -380 129 -348 L 62 -188 L -62 -188 L -129 -348 C -75 -380 -34 -418 0 -460.8 Z"/>
-    <path transform="rotate(135)" fill="#F5F1E8" d="M 0 -460.8 C 34 -418 75 -380 129 -348 L 62 -188 L -62 -188 L -129 -348 C -75 -380 -34 -418 0 -460.8 Z"/>
-    <path transform="rotate(180)" fill="#78C1E8" d="M 0 -460.8 C 34 -418 75 -380 129 -348 L 62 -188 L -62 -188 L -129 -348 C -75 -380 -34 -418 0 -460.8 Z"/>
-    <path transform="rotate(225)" fill="#F5F1E8" d="M 0 -460.8 C 34 -418 75 -380 129 -348 L 62 -188 L -62 -188 L -129 -348 C -75 -380 -34 -418 0 -460.8 Z"/>
-    <path transform="rotate(270)" fill="#78C1E8" d="M 0 -460.8 C 34 -418 75 -380 129 -348 L 62 -188 L -62 -188 L -129 -348 C -75 -380 -34 -418 0 -460.8 Z"/>
-    <path transform="rotate(315)" fill="#F5F1E8" d="M 0 -460.8 C 34 -418 75 -380 129 -348 L 62 -188 L -62 -188 L -129 -348 C -75 -380 -34 -418 0 -460.8 Z"/>
-  </g>
+  },
+  "typography": {
+    "family": "Cinzel",
+    "primaryWeight": 900,
+    "secondaryWeight": 800,
+    "outlined": true,
+    "provenanceStatus": "verified",
+    "fontVersion": "Version 2.000",
+    "fontSource": "User-supplied Cinzel variable TTF",
+    "fontLicense": "SIL Open Font License 1.1",
+    "fontSha256": "3192c4e40421bf2824f40f5b0eba1047eacfa7b08d6e8ba6941b803e701a29bf"
+  },
+  "provenance": {
+    "sourceType": "approved-redesign-with-reused-wordmark",
+    "sourceSha256": "fca02fd87d564ae5eade1ec6ebb3f790f5c02b07032cb6cbb8b9f8e816ab9722",
+    "artworkAuthor": null,
+    "artworkLicense": null,
+    "designRevision": "C1",
+    "issue": 1113
+  }
+}</metadata>
+  <g id="Symbol"><g><path fill-rule="evenodd" fill="#78C1E8" d="M46 92H19L38 74 8 22 27 30 46 69ZM46 56L26 8H46Z" /><g transform="translate(100) scale(-1 1)"><path fill-rule="evenodd" fill="#F5F1E8" d="M46 92H19L38 74 8 22 27 30 46 69ZM46 56L26 8H46Z" /></g></g></g>
 </svg>

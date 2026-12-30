@@ -305,7 +305,7 @@ test("APP-HOST-URL-01: production app subdomain and local static preview routes"
   ["localhost","/settings/?next=/guide/#section/","/settings?next=/guide/#section/"],
   ["football.example","/settings/?next=/guide/#section/","https://app.football.example/settings?next=/guide/#section/"],
   ["192.168.1.90","/calendar","/calendar"],
-  ["example-project.vercel.app","/calendar","/calendar"]
+  ["example-project.workers.dev","/calendar","/calendar"]
  ]) assert.equal(resolve(host,path),expected,host);
 });
 

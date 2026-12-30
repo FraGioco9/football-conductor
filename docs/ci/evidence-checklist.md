@@ -29,12 +29,12 @@ UNKNOWN.
 - A green result at an **earlier** HEAD of the same branch, however small the later diff.
 - A skipped, cancelled or still-running run.
 - Static reasoning that a change is equivalent to something already certified.
-- A FAST or TARGETED run reported, or implied, as FULL.
+- A Level 1 (draft targeted) or Level 2 (pre-merge gate) run reported, or implied, as FULL Regression.
 - A successful run of a *different* workflow than the one whose gate is claimed.
 
 ## Scope honesty
 
-`FAST / TARGETED / FULL` are not interchangeable. State the scope next to each check and state
+`Level 1 (draft targeted)`, `Level 2 (pre-merge gate)`, and `FULL Regression` are not interchangeable. State the scope next to each check and state
 plainly what the evidence does **not** cover. Do not manually re-dispatch or duplicate a run that
 CI already performs.
 
@@ -45,4 +45,4 @@ CI already performs.
 3. Anything not covered is listed as not covered.
 4. The issue checklist is updated only after the evidence exists, with commit or PR links.
 
-If any of that is missing, stop, document the blocker and leave a safe Draft/HOLD state.
+If any of that is missing, stop, document the blocker and leave the PR in Draft.

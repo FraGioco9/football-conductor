@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {test} from 'vitest';
 import {measureApiResponse} from './fixtures/api-response-evidence.ts';
-import {readPublicClubRoster,readPublicClubRosterContracts} from '../src/public-club-roster-read.ts';
+import {readPublicClubRoster,readPublicClubRosterContracts,readDevMatchPlayerSlots} from '../src/public-club-roster-read.ts';
 import worker from '../src/index.ts';
 import {PUBLIC_FOOTBALLER_ATTRIBUTE_KEYS} from '../src/footballer-public-projection.ts';
 import type {Database} from '../src/database.ts';
@@ -19,7 +19,7 @@ function fixture(count:number,clubKey='IT-1'){
  const queries:{sql:string;args:unknown[]}[]=[];
  let worldGeneration=generation,advanceDuringRead=false;
  const rows=Array.from({length:count},(_,i)=>({
-  id:i+1,club_key:clubKey,payload_json:JSON.stringify(footballer(i+1)),start_tick:0,end_tick:112,effective_salary_cc:125,mandate_id:null as number|null,agent_username:null as string|null
+  id:i+1,club_key:clubKey,payload_json:JSON.stringify(footballer(i+1)),start_tick:0,end_tick:112,effective_salary_cc:125
  }));
  const db={
   prepare(sql:string){
@@ -27,6 +27,7 @@ function fixture(count:number,clubKey='IT-1'){
     bind(...values:unknown[]){return statement(values)},
     async first(){
      queries.push({sql,args});
+     if(sql.includes('FROM account_environment_pool'))return {pool:'dev-preview'};
      if(sql.includes('FROM world_state'))
       return {schema_version:1,generation:worldGeneration,revision:0,season_number:0,day:0,phase:'unstarted'};
      if(sql.includes('FROM sqlite_schema')&&args[0]==='opening_world_staging')return null;
@@ -36,7 +37,7 @@ function fixture(count:number,clubKey='IT-1'){
      queries.push({sql,args});
      if(!sql.includes('FROM player_signed_contracts'))throw Error('unexpected roster query');
      if(advanceDuringRead)worldGeneration='3e5f71a2-229e-49dd-8fb5-021ba741f6d9';
-     return {results:rows.filter(row=>row.club_key===args[0]).sort((a,b)=>a.id-b.id),
+     return {results:rows.filter(row=>args.length===0||row.club_key===args[0]).sort((a,b)=>a.id-b.id),
       meta:{changes:0}};
     },
     async run(){throw Error('Public GET attempted a write')}
@@ -142,22 +143,27 @@ test('Stats defaults to the canonical season, retains every current member and d
  assert.equal((await get('?season=2&season=1')).status,422);
 });
 
+test('#1159 Contracts roster keeps provisional salaries distinct from base units',async()=>{
+ const {db,rows}=fixture(2);
+ Object.assign(rows[1],{policy_version:'C1-genesis-provisional',effective_salary_cc:20500});
+ const result=await readPublicClubRosterContracts(db,'IT-1');
+ assert.deepEqual(result.players.map(player=>player.contract),[
+  {expiresSeason:2,currentSeasonalSalaryBaseCc:125},{expiresSeason:2,currentSeasonalSalaryProvisionalCc:20500}]);
+});
+
 test('public Contracts roster adds only actual seasonal wage and expiry to canonical rows',async()=>{
  const {db,queries,rows}=fixture(3);
  rows[1].end_tick=56;rows[1].effective_salary_cc=300;
- rows[1].mandate_id=12;rows[1].agent_username='Agent01';
- rows[2].mandate_id=13;rows[2].agent_username=null;
  const result=await readPublicClubRosterContracts(db,'IT-1');
  assert.equal(result.count,3);
  assert.deepEqual(result.players.map(p=>p.contract),[
-  {expiresSeason:2,currentSeasonalSalaryBaseCc:125,representation:{kind:'ai',username:null}},
-  {expiresSeason:1,currentSeasonalSalaryBaseCc:300,representation:{kind:'human',username:'Agent01'}},
-  {expiresSeason:2,currentSeasonalSalaryBaseCc:125,representation:{kind:'human',username:null}}
+  {expiresSeason:2,currentSeasonalSalaryBaseCc:125},
+  {expiresSeason:1,currentSeasonalSalaryBaseCc:300},
+  {expiresSeason:2,currentSeasonalSalaryBaseCc:125}
  ]);
  const sql=queries.find(q=>q.sql.includes('FROM player_signed_contracts'))!.sql;
  assert.match(sql,/c.id=a.contract_id/);assert.match(sql,/player_contract_promotion_salary/);
- assert.match(sql,/player_agent_mandates/);assert.match(sql,/m.world_generation=w.generation/);
- assert.doesNotMatch(sql,/player_club_affiliations|payroll_claim/);
+ assert.doesNotMatch(sql,/player_club_affiliations|payroll_claim|player_agent_mandates/);
  assert.doesNotMatch(JSON.stringify(result),/effective_salary_cc|start_tick|end_tick|private-seed|mandate_id|account_id|agent_username/);
  rows[0].effective_salary_cc=0;
  await assert.rejects(readPublicClubRosterContracts(db,'IT-1'),/roster_unavailable/);
@@ -182,16 +188,53 @@ test('Contracts route is anonymous read-only, strict and fails closed on stale w
  mutateWorld();assert.equal((await call(path)).status,409);
 });
 
-test('#931 roster Info exposes the same public representation as Contracts with a single bounded read',async()=>{
- const {db,rows,queries}=fixture(3);
- rows[1].mandate_id=12;rows[1].agent_username='Agent01';
- rows[2].mandate_id=13;rows[2].agent_username=null;
+test('#931 roster Info and Contracts expose no representation and use a single bounded read each',async()=>{
+ const {db,queries}=fixture(3);
  const info=await readPublicClubRoster(db,'IT-1');
  const contracts=await readPublicClubRosterContracts(db,'IT-1');
- assert.deepEqual(info.players.map(p=>p.representation),contracts.players.map(p=>p.contract.representation));
- assert.deepEqual(info.players.map(p=>p.representation),[{kind:'ai',username:null},{kind:'human',username:'Agent01'},{kind:'human',username:null}]);
+ assert.deepEqual(info.players.map(p=>p.id),contracts.players.map(p=>p.id));
+ assert.doesNotMatch(JSON.stringify([info,contracts]),/representation/);
  assert.doesNotMatch(JSON.stringify(info),/mandate_id|account_id|agent_username|effective_salary_cc|start_tick|end_tick/);
  const sql=queries.filter(q=>q.sql.includes('FROM player_signed_contracts'))[0].sql;
- assert.match(sql,/player_agent_mandates/);assert.match(sql,/m.world_generation=w.generation/);
+ assert.doesNotMatch(sql,/player_agent_mandates/);
  assert.equal(queries.filter(q=>q.sql.includes('FROM player_signed_contracts')).length,2);
+});
+
+test('DEV XI snapshot uses actual signed player IDs, no private fields, rejects production and writes nothing',async()=>{
+ const {db,queries,mutateWorld}=fixture(25);
+ const env={DB:db,PLAYER_MODE:'local',PLAYER_ORIGIN:'http://app.localhost:2000'} as Env;
+ const path='/api/dev/match-players';
+ const call=(query='',method='GET',overrides:Partial<Env>={})=>worker.fetch(new Request('http://app.localhost:2000'+path+query,{method}),{...env,...overrides});
+ const response=await call();
+ assert.equal(response.status,200);
+ const snapshot=await response.json() as {source:string;slots:Record<string,{id:number;name:string}[]>};
+ assert.equal(snapshot.source,'dev-database');
+ assert.equal(snapshot.slots['IT-1'].length,11);
+ assert.equal(new Set(snapshot.slots['IT-1'].map(p=>p.id)).size,11);
+ assert.ok(snapshot.slots['IT-1'].every(p=>p.id>=1&&p.id<=25&&p.name==='First'+p.id+' Last'+p.id));
+ assert.doesNotMatch(JSON.stringify(snapshot),/attributes|private-seed|development_aptitude|contract_id|batch_id/);
+ assert.equal(queries.filter(q=>q.sql.includes('FROM player_signed_contracts')).length,1);
+ assert.ok(queries.every(q=>!/^s*(INSERT|UPDATE|DELETE|REPLACE)/i.test(q.sql)));
+ assert.equal((await call('?x=1')).status,422);
+ assert.equal((await call('','POST')).status,405);
+ assert.equal((await call('','GET',{PLAYER_MODE:'production'})).status,503);
+ assert.equal((await call('','GET',{PLAYER_ORIGIN:'https://example.invalid'})).status,503);
+ mutateWorld();await assert.rejects(readDevMatchPlayerSlots(db),/stale_world/);
+});
+
+test('DEV simulation snapshot is explicit, local-worker-only and retains real XI attributes',async()=>{
+ const {db}=fixture(25);
+ const env={DB:db,PLAYER_MODE:'local',PLAYER_ORIGIN:'http://app.localhost:2000'} as Env;
+ const path='http://app.localhost:2000/api/dev/match-players';
+ const request=(headers:Record<string,string>,overrides:Partial<Env>={})=>worker.fetch(new Request(path,{headers}),{...env,...overrides});
+ const response=await request({'X-FC-DEV-Simulation-Roster':'1'});
+ assert.equal(response.status,200);
+ const snapshot=await response.json() as {simulationRosterVersion:number;slots:Record<string,Array<{id:number;attributes:Record<string,number>;primary_position:string}>>};
+ assert.equal(snapshot.simulationRosterVersion,1);
+ assert.equal(snapshot.slots['IT-1'].length,11);
+ assert.ok(snapshot.slots['IT-1'].every(p=>p.id>=1&&p.id<=25&&Object.keys(p.attributes).length===20&&p.attributes.speed===1&&p.primary_position==='CM'));
+ assert.doesNotMatch(JSON.stringify(snapshot),/private-seed|development_aptitude|contract_id|batch_id/);
+ assert.equal((await request({'X-FC-DEV-Simulation-Roster':'invalid'})).status,403);
+ assert.equal((await request({'X-FC-DEV-Simulation-Roster':'1',Origin:'http://app.localhost:2000'})).status,403);
+ assert.equal((await request({'X-FC-DEV-Simulation-Roster':'1'},{PLAYER_MODE:'production'})).status,503);
 });

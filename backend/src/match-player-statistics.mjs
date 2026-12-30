@@ -32,7 +32,7 @@ function verifiedStartingFormation(result,team){
 
 export function frozenMatchPlayerStatistics(result){
  const identities=new Map((result.playerIdentityVersion==='player-identity-v1'?result.playerIdentities:[]).map(p=>[p.playerId,p]));
- const duration=result.extraTime?120:90,hasEvents=result.eventModelVersion==='lineup-events-v1';
+ const duration=result.extraTime?120:90,hasEvents=(result.eventModelVersion==='lineup-events-v1'||result.eventModelVersion==='lineup-events-v2');
  // A booking is counted from its verified frozen yellow event. In particular
  // a second-yellow dismissal contributes TWO yellows plus ONE red.
  // Legacy receipts did not record yellows and must continue to return null.

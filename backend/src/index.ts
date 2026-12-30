@@ -3,10 +3,11 @@ import {readSportingCoefficients} from './coefficient-read.ts';
 import {projectCcPlayers,projectCcDetail,projectCcRosterContracts,CC_DETAIL_HEADERS} from './cc-read-projection.mjs';
 import {readMatchDirectory} from './public-match-directory.ts';
 import {readPublicMatchContextV1} from './public-match-context.ts';
-import {httpJson,routeMethod} from './http-contract.ts';
+import {httpJson,httpError,routeMethod,readSessionCookie} from './http-contract.ts';
 import {assertEnvironmentPool,resolveAccountConfiguration} from './environment-pool.ts';
 import {handleAdmin,type AdminEnv} from './http-admin.ts';
 import {handlePlayer,type PlayerEnv} from './http-player.ts';
+import {authorizeUnifiedAdmin} from './unified-admin-authorization.ts';
 import {trainingRoute} from './api-route-inventory.mjs';
 import {cloudflareEmailDeliveries,type CloudflareDeliveryEnv} from './cloudflare-email-delivery.ts';
 import {localInboxDeliveries,handleLocalInbox,type LocalInboxEnv} from './local-dev-inbox.ts';
@@ -15,17 +16,19 @@ import {requireDatabase} from './database.ts';
 import {readPublicRosterStats,readPublicSportingSeasonLineupV1 as readPublicSportingSeason,readPublicCalendarDayLineupV1 as readPublicCalendarDay,readPublicClubHistoryLineupV1 as readPublicClubHistory,readPublicClubFixturesLineupV1 as readPublicClubFixtures} from './public-sporting-read-lineup-v1.ts';
 import { projectWorld } from './public-projections.ts';
 import {readPublicWorldHistory} from './public-world-history.ts';
-import {readPublicPlayers,readPublicPlayer} from './public-players-read.ts';
+import {readPublicPlayerNames,readPublicPlayers,readPublicPlayer} from './public-players-read.ts';
 import {readPublicUserProfile} from './public-user-profile.ts';
 import {readPublicPlayerContractHistory} from './public-player-contract-read.ts';
 import {parsePublicProgressionQuery} from './public-progression-contract.ts';
 import {readProgressionSnapshot} from './public-progression-snapshot.ts';
 import {projectPublicProgression} from './public-progression-projection.ts';
 import {readPublicPlayerStatsLineupV1,readPublicPlayerMatchesLineupV1} from './public-sporting-read-lineup-v1.ts';
-import {readPublicClubRoster,readPublicClubRosterContracts} from './public-club-roster-read.ts';
+import {readPublicClubRoster,readPublicClubRosterContracts,readDevMatchPlayerSlots} from './public-club-roster-read.ts';
 import {readPublicMatchLineupV1 as readPublicMatch,readPublicMatchStatisticsV1,readPublicMatchEventsV1,readPublishedCompetitionMatchesLineupV1 as readPublishedCompetitionMatches,readPublishedClubFixturesBeforeCalendarLineupV1 as readPublishedClubFixturesBeforeCalendar} from './public-match-read-lineup-v1.ts';
 import {parsePublicPlayerQuery} from './public-players-filters.mjs';
 import {parseMatchDirectoryQuery,parseMatchContextQuery,parsePlayerMatchesQuery} from './public-match-query.mjs';
+import {readPublicPortrait} from './player-portrait-archive.ts';
+import {readPublicClubKits} from './club-kits.ts';
 import { readWorld, type WorldDatabase } from './world-repository.ts';
 
 export interface Env extends AdminEnv, PlayerEnv, CloudflareDeliveryEnv, LocalInboxEnv {
@@ -46,6 +49,7 @@ export default {
     let unexpectedPool=false;
     request.headers.forEach((_,name)=>{if(/^x-[a-z0-9]+-expected-pool$/i.test(name)&&name.toLowerCase()!=='x-fc-expected-pool')unexpectedPool=true;});
     if(unexpectedPool||(expected!==null&&(expected!=='dev-preview'||env.PLAYER_MODE!=='preview')))return json(503,{error:{code:'environment_unavailable'}});
+    if(url.pathname==='/api/dev/club-kits'||url.pathname==='/api/dev/player-photo')return handleAdmin(request,env);
     if(url.pathname==='/api/dev/inbox')return handleLocalInbox(request,env);
     if(url.pathname==='/api/dev/environment'){
       const denied=routeMethod(request,'GET','public',false);if(denied)return denied;
@@ -54,6 +58,30 @@ export default {
         const c=await resolveAccountConfiguration(request,env,'environment_unavailable');
         return json(200,{schemaVersion:1,pool:'dev-preview',origin:c.origin,sharedWorld:true,separateSignIn:true});
       }catch{return json(503,{error:{code:'environment_unavailable'}})}
+    }
+    if(url.pathname==='/api/dev/match-players'){
+      const previewMode=env.PLAYER_MODE==='preview';
+      const denied=routeMethod(request,'GET',previewMode?'account':'public',false);if(denied)return denied;
+      if(url.search)return json(422,{error:{code:'invalid_public_request'}});
+      try{
+        if(!['local','preview'].includes(env.PLAYER_MODE??''))throw new ApiError(503,'environment_unavailable');
+        const c=await resolveAccountConfiguration(request,env,'environment_unavailable');
+        if(request.headers.get('Origin')&&request.headers.get('Origin')!==c.origin)return json(403,{error:{code:'forbidden'}});
+        const simulation=request.headers.get('X-FC-DEV-Simulation-Roster');
+        if(simulation!==null&&(simulation!=='1'||env.PLAYER_MODE!=='local'||c.origin!=='http://app.localhost:2000'||request.headers.has('Origin')))
+          return json(403,{error:{code:'forbidden'}});
+        const db=requireDatabase(env.DB);
+        if(previewMode){
+          await authorizeUnifiedAdmin(db,readSessionCookie(request,c.cookie),Math.floor(Date.now()/1000),'admin.world.read');
+          return httpJson('account',200,await readDevMatchPlayerSlots(db,false),{Vary:'Cookie'});
+        }
+        return json(200,await readDevMatchPlayerSlots(db,simulation==='1'));
+      }catch(error){
+        if(previewMode&&error instanceof ApiError&&(error.status===401||error.status===403))
+          return httpError('account',error,'roster_unavailable');
+        if(error instanceof ApiError&&error.code==='stale_world')return json(409,{error:{code:'stale_world'}});
+        return json(503,{error:{code:'roster_unavailable'}});
+      }
     }
     // D13 is a club resource, but it is private; dispatch before public reads.
     if(trainingRoute(url.pathname))return handlePlayer(request,env);
@@ -227,6 +255,15 @@ export default {
       return handlePublicCoefficients(request, url.searchParams, mode =>
         readSportingCoefficients(requireDatabase(env.DB), { mode }));
     }
+    if(url.pathname==='/api/player-names'){
+      const denied=routeMethod(request,'GET','public',false);if(denied)return denied;
+      if(url.search)return json(422,{error:{code:'invalid_public_request'}});
+      try{return json(200,await readPublicPlayerNames(requireDatabase(env.DB)))}
+      catch(error){
+        if(error instanceof ApiError&&error.code==='stale_world')return json(409,{error:{code:'stale_world'}});
+        return json(503,{error:{code:'players_unavailable'}});
+      }
+    }
     if(url.pathname==='/api/players'){
       const denied=routeMethod(request,'GET','public',false);if(denied)return denied;
       let query;
@@ -237,6 +274,19 @@ export default {
         if(error instanceof ApiError&&error.code==='stale_world')return json(409,{error:{code:'stale_world'}});
         return json(503,{error:{code:'players_unavailable'}});
       }
+    }
+    const portrait=url.pathname.match(/^\/api\/players\/([1-9][0-9]{0,8})\/portrait\.webp$/);
+    if(portrait){
+      const denied=routeMethod(request,'GET','public',false);if(denied)return denied;
+      if(url.search)return json(422,{error:{code:'invalid_public_request'}});
+      try{return await readPublicPortrait(requireDatabase(env.DB),env,Number(portrait[1]),request)}
+      catch{return json(503,{error:{code:'portrait_unavailable'}})}
+    }
+    const clubKits=url.pathname.match(/^\/api\/clubs\/((?:IT|ENG|ES|DE|FR|PT|NL|BR)-(?:[1-9]|[1-3][0-9]|40))\/kits$/);
+    if(clubKits){
+     const denied=routeMethod(request,'GET','public',false);if(denied)return denied;
+     if(url.search)return json(422,{error:{code:'invalid_public_request'}});
+     try{return json(200,await readPublicClubKits(requireDatabase(env.DB),clubKits[1]))}catch{return json(503,{error:{code:'club_kits_unavailable'}})}
     }
     const rosterStats=url.pathname.match(/^\/api\/clubs\/((?:IT|ENG|ES|DE|FR|PT|NL|BR)-(?:[1-9]|[1-3][0-9]|40))\/roster\/stats$/);
     if(rosterStats){

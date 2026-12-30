@@ -450,7 +450,7 @@ it('executes authenticated financial exits in a genuinely funded opening world',
   manyIds.push(invitation);
  }
  const bounded=await prepareAccountRoleDeletion(db,many.actor.id,roleNow);
- expect(bounded.guards.length+bounded.effects.length).toBe(8);
+ expect(bounded.guards.length+bounded.effects.length).toBe(7);
  const deleteHttp=(pwd:string,csrf=many.csrfToken)=>handlePlayer(new Request(origin+'/api/account/delete',{method:'POST',
   headers:{Cookie:fixtureCookie(many.token),Origin:origin,'Content-Type':'application/json','X-CSRF-Token':csrf},
   body:JSON.stringify({password:pwd,confirmation:'DELETE MY ACCOUNT'})}),httpEnv);

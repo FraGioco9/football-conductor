@@ -6,18 +6,10 @@ import assert from 'node:assert/strict';
 import * as rapier from '@dimforge/rapier3d-deterministic-compat';
 import {initializeRapier,createEngine,BALL_RADIUS}
  from '../src/core.mjs';
-import {PLAYER_PITCH,PLAYER_MAX_SPEED_MPS,INITIAL_PLAYERS,
- createPlayerMovement} from '../src/player-movement.mjs';
-import {createControlledActionLab} from '../src/action-labs.mjs';
-import {ACTION_LAB_SCENARIOS,B05_LAB_STARTS}
- from '../src/action-lab-scenarios.mjs';
-import {B05_REFEREE_VERSION,detectFirstFullyOutBallB05,
- createBasicMatchRefereeB05,nativeRefereeKeeperEvidence,resolveNativeRefereeTouch} from '../src/basic-match-referee-b05.mjs';
+import {PLAYER_PITCH} from '../src/player-movement.mjs';
+import {detectFirstFullyOutBallB05,createBasicMatchRefereeB05,nativeRefereeKeeperEvidence,resolveNativeRefereeTouch} from '../src/basic-match-referee-b05.mjs';
 
 test('B05 exact full-ball goal plane, posts, bar, corners and boundary ordering (pure geometry)',()=>{
- assert.deepEqual(ACTION_LAB_SCENARIOS.filter(s=>
-  ['goal','touchline','goal-line-out'].includes(s.id)).map(s=>s.id),
-  ['goal','touchline','goal-line-out']);
  assert.equal(BALL_RADIUS,0.11);
  const x=PLAYER_PITCH.lengthM/2+BALL_RADIUS;
  const y=PLAYER_PITCH.widthM/2+BALL_RADIUS;
@@ -61,98 +53,6 @@ test('B05 isolated original core denies external restart authority and source-fr
  const source=createBasicMatchRefereeB05();
  assert.throws(()=>source.acknowledgeRestart({ready:true}),TypeError);
  assert.throws(()=>source.observe({physics:{tick:1}}),TypeError);
-});
-test('B05 HOME/AWAY original physics verified full-ball exits and native same-world GOAL→KICKOFF',
- {timeout:120000},async()=>{
- const R=await initializeRapier(rapier);
- for(const id of ['goal','touchline','goal-line-out'])
-  for(const side of ['home','away']){
-   const a=createControlledActionLab(R,id,{shotSide:side});
-   const b=createControlledActionLab(R,id,{shotSide:side});
-   try{
-    const zero=a.snapshot();
-    assert.equal(zero.physicsTick,0);
-    assert.equal(zero.players.length,22);
-    assert.equal(zero.refereeEvidence.version,B05_REFEREE_VERSION);
-    assert.equal(zero.refereeEvidence.lastEvent,null);
-    assert.equal(zero.physicalRestart,null);
-    assert.equal(new Set(zero.players.map(p=>p.id)).size,22);
-    let first=null,afterRestart=null,physicsFrames=0;
-    for(let tick=1;tick<=60;tick++){
-     const x=a.step(),y=b.step();
-     assert.equal(x.physicsTick,tick);
-     assert.deepEqual(x.ball,y.ball,'same original real Rapier replay');
-     assert.deepEqual(x.refereeEvidence,y.refereeEvidence);
-     assert.deepEqual(x.physicalRestart,y.physicalRestart);
-     assert.deepEqual(x.starts,y.starts);
-     assert.equal(x.officialMatchResult,null);
-     assert.equal(x.officialMatchPossession,false);
-     assert.equal(x.scoreChanged,false);
-     assert.equal(x.refereeEvidence.officialMatchResult,null);
-     assert.equal(x.refereeEvidence.officialPossession,false);
-     assert.equal(x.refereeEvidence.original22Source,true);
-     for(const p of x.observedMovementPlayers)
-      assert.ok(Math.hypot(p.vx,p.vy)<=PLAYER_MAX_SPEED_MPS+1e-8);
-     physicsFrames++;
-     const e=x.refereeEvidence.lastEvent;
-     if(e&&!first){
-      first=e;
-      assert.equal(e.tick,tick);
-      assert.equal(e.crossing.fullBallCrossed,true);
-      assert.equal(e.crossing.source,'real-consecutive-rapier-centres');
-      assert.equal(e.originalRapierSource,true);
-      assert.ok(e.gameClockS>0);
-      assert.equal(e.officialResult,false);
-      if(id==='goal'){
-       assert.equal(e.kind,'goal');
-       assert.equal(e.scoringTeam,side);
-       assert.equal(e.restart.type,'kickoff');
-       assert.equal(e.restart.team,side==='home'?'away':'home');
-       assert.equal(e.provisionalGoalScored,true);
-       assert.ok(x.physicalRestart?.originalRapierBallRepositioned,
-        'real dead-ball same-world kickoff required');
-       assert.equal(x.physicalRestart.sourceEventTick,e.tick);
-       assert.equal(x.physicalRestart.realShoeContact,false);
-       assert.equal(x.refereeEvidence.restartApplied,true);
-       assert.equal(x.refereeEvidence.provisionalGoals[side],1);
-      }else{
-       assert.equal(e.kind,id==='touchline'?'touchline':'goal-line');
-       assert.equal(e.scoringTeam,null);
-       assert.equal(e.provisionalGoalScored,false);
-       assert.equal(x.refereeEvidence.provisionalGoals.home,0);
-       assert.equal(x.refereeEvidence.provisionalGoals.away,0);
-       if(e.lastVerifiedTouch===null){
-        assert.equal(e.restart.ready,false);
-        assert.equal(x.physicalRestart,null,
-         'never forge a dead-ball restart owner when no native shoe START');
-       }else{
-        assert.equal(e.lastVerifiedTouch.nativeExclusiveShoeStart,true);
-        assert.equal(e.restart.ready,true);
-        assert.equal(x.physicalRestart?.originalRapierBallRepositioned,true);
-       }
-      }
-     }
-     if(first&&tick===first.tick+1&&id==='goal'){
-      afterRestart=x.ball.position;
-      assert.ok(Math.abs(afterRestart.x)<0.2&&
-       Math.abs(afterRestart.y)<0.2,
-       'actual next fixed Rapier step must originate at the midfield restart');
-     }
-    }
-    assert.ok(first,'actual physical full-ball exit required: '+id+' '+side);
-    assert.ok(physicsFrames>=60);
-    assert.equal(a.snapshot().eventCount,1,
-     'one genuine goal/out event, never multiple from an already-out ball');
-    if(id==='goal')assert.ok(afterRestart);
-    process.stdout.write('ME_628_B05_'+id.toUpperCase()+'_'+side.toUpperCase()+' '+
-     JSON.stringify({eventTick:first.tick,kind:first.kind,
-      scoringTeam:first.scoringTeam,restart:first.restart.type,
-      team:first.restart.team,verifiedLastShoe:first.lastVerifiedTouch?.playerId??null,
-      physicalRestart:a.snapshot().physicalRestart?.originalRapierBallRepositioned??false,
-      provisionalGoals:a.snapshot().refereeEvidence.provisionalGoals,
-      officialMatchResult:null})+'\\n');
-   }finally{a.dispose();b.dispose();}
-  }
 });
 
 test('ME-01-QA U-02d2: common keeper last-touch source does not resolve ambiguous starts',()=>{
@@ -218,7 +118,6 @@ test('ME-01-QA U-02d7: authorized keeper release has common provenance and is no
   assert.equal(resolveNativeRefereeTouch({tick,foot,keeperDive:passive}),undefined);
  }
 });
-
 
 test('ME02-A1 P5: mirrored same-actor native surfaces attribute touch without exclusive action evidence',()=>{
  for(const team of ['home','away']){

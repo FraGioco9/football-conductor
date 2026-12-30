@@ -8,6 +8,7 @@ import type {Fixture} from './initial-schedule.ts';
 import {ApiError} from './errors.ts';
 import {canonicalHash} from './catalogue-snapshot.ts';
 import {matchIdForSlot,assignLeagueMatchSlots} from './domain/calendar/match-slot-identity.ts';
+import {readDeterministicGenerationDomains,type DeterministicDomainVersion} from './deterministic-generation-domains.mjs';
 import {
  createProgression,processSportingDayWithResolver,tieKey,
  type KnockoutTie,type SportingFixtureSource
@@ -82,7 +83,7 @@ export interface FrozenLineupMatchV1 {
 /** Independently bind a read-only result to the canonical fixture and public slot. */
 export async function verifyFrozenLineupMatchV1(
  row:MatchRow,fixture:Fixture,context:LineupSportingScoreV1['context'],
- source:SportingFixtureSource|null,world:WorldV1,trustedLeagueSlotId?:string
+ source:SportingFixtureSource|null,world:WorldV1,trustedLeagueSlotId:string|undefined,matchSlotVersion:DeterministicDomainVersion
 ):Promise<FrozenLineupMatchV1>{
  if(!row||row.generation!==world.generation||row.season_number!==world.seasonNumber||
   row.published_generation!==world.generation||row.published_season!==world.seasonNumber||
@@ -100,7 +101,7 @@ export async function verifyFrozenLineupMatchV1(
  const expectedSlot=await matchIdForSlot({
   generation:world.generation,season:world.seasonNumber,
   competitionId:fixture.competitionId,phaseId,slotId
- });
+ },matchSlotVersion);
  if(expectedSlot!==row.slot_match_id)return fail();
  if(source){
   if(row.league_slot_id!==null||row.knockout_slot_id!==expectedSlot||
@@ -174,8 +175,9 @@ export async function replayLineupSeasonV1(
   'SELECT COUNT(*) AS n FROM match_lineup_result_receipts WHERE generation=? AND season_number=?'
  ).bind(world.generation,world.seasonNumber).first<CountRow>();
  if(!expectedTotal||!Number.isSafeInteger(expectedTotal.n)||expectedTotal.n<0)return fail();
+ const matchSlotVersion=await readDeterministicGenerationDomains(db,world.generation).then(p=>p.matchSlotVersion,()=>fail());
  const leagueSlots=new Map((await assignLeagueMatchSlots(evidence.schedule.fixtures,
-  world.generation,world.seasonNumber)).map(s=>[s.sourceFixtureId,s.slotId]));
+  world.generation,world.seasonNumber,matchSlotVersion)).map(s=>[s.sourceFixtureId,s.slotId]));
  const state=createProgression<LineupSportingScoreV1>(evidence.snapshot,evidence.schedule);
  const days:LineupDailyEvidenceV2[]=[];
  const frozenMatches=new Map<string,FrozenLineupMatchV1>();
@@ -200,7 +202,7 @@ export async function replayLineupSeasonV1(
     const match=byFixture.get(f.id);
     if(!match)return fail();
     const frozen=await verifyFrozenLineupMatchV1(match,f,context,source,world,
-     source?undefined:leagueSlots.get(f.id));
+     source?undefined:leagueSlots.get(f.id),matchSlotVersion);
     if(frozenMatches.has(f.id)||seenPublicMatchIds.has(frozen.matchId))return fail();
     frozenMatches.set(f.id,frozen);
     seenPublicMatchIds.add(frozen.matchId);

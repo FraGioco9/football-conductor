@@ -142,7 +142,7 @@ it('distinct effective Coach alone can save; President reads and an Agent cannot
   await db.prepare('INSERT INTO player_sessions(token_digest,account_id,credential_version,csrf_digest,created_at,last_seen_at,expires_at) VALUES(?,?,1,?,?,?,?)').bind(digest,id,csrfDigest,now-100,now-10,now+3600).run();
   return {actor:{id},digest,csrfDigest};
  }
- const coach=await account('f3-coach','d'),agent=await account('f3-agent','e');
+ const coach=await account('f3-coach','d'),outsider=await account('f3-outsider','e');
  const invitation=crypto.randomUUID(),id=crypto.randomUUID();
  await db.batch([
   db.prepare(`INSERT INTO club_coach_invitations(id,club_key,inviter_id,candidate_id,license_version,generation,kind,initial_seasons,annual_salary_base,auto_renew,created_at,expires_at)
@@ -150,16 +150,15 @@ it('distinct effective Coach alone can save; President reads and an Agent cannot
   db.prepare("UPDATE club_coach_invitations SET status='accepted',resolved_at=? WHERE id=?").bind(now,invitation),
   db.prepare(`INSERT INTO club_coach_contracts(id,club_key,coach_id,invitation_id,generation,signed_at,start_season,start_day,first_payday_tick,initial_seasons,end_season,annual_salary_base,auto_renew)
   VALUES(?,?,?,?,?,?,1,8,28,1,1,0,0)`).bind(id,f.club,coach.actor.id,invitation,f.boundary.generation,now),
-  db.prepare('INSERT INTO account_game_activity(account_id,last_access_at) VALUES(?,?)').bind(coach.actor.id,now),
-  db.prepare("INSERT INTO player_agent_mandates(player_id,world_generation,account_id,start_tick,acquired_at_ms,acquisition_key) VALUES(?,?,?,0,?,?)").bind(f.freeId,f.boundary.generation,agent.actor.id,now*1000,'f3-agent-mandate-'+f.freeId)
+  db.prepare('INSERT INTO account_game_activity(account_id,last_access_at) VALUES(?,?)').bind(coach.actor.id,now)
  ]);
  expect((await readClubTrainingConfiguration(db,f.session,f.club,now)).configuration).toEqual(initial.configuration);
  expect((await readPrivateTraining(db,f.session,f.club,now)).authority).toEqual({canRead:true,canEdit:false,role:'president_read_only'});
  expect((await readPrivateTraining(db,coach,f.club,now)).authority).toEqual({canRead:true,canEdit:true,role:'effective_coach'});
- await expect(readPrivateTraining(db,agent,f.club,now)).rejects.toMatchObject({status:403});
+ await expect(readPrivateTraining(db,outsider,f.club,now)).rejects.toMatchObject({status:403});
  await expect(saveClubTrainingConfiguration(db,f.session,f.club,now,initial,initial.configuration)).rejects.toThrow();
- await expect(readClubTrainingConfiguration(db,agent,f.club,now)).rejects.toThrow();
- await expect(saveClubTrainingConfiguration(db,agent,f.club,now,initial,initial.configuration)).rejects.toThrow();
+ await expect(readClubTrainingConfiguration(db,outsider,f.club,now)).rejects.toThrow();
+ await expect(saveClubTrainingConfiguration(db,outsider,f.club,now,initial,initial.configuration)).rejects.toThrow();
  expect((await saveClubTrainingConfiguration(db,coach,f.club,now,initial,initial.configuration)).configuration.revision).toBe(initial.configuration.revision);
  expect(await count('club_training_revisions',f)).toBe(1);
 });

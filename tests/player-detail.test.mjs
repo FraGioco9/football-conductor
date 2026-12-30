@@ -1,7 +1,7 @@
 import test from 'node:test';
 import {runInNewContext} from 'node:vm';
 import assert from 'node:assert/strict';
-import {readFileSync,readdirSync} from 'node:fs';
+import {existsSync,readFileSync} from 'node:fs';
 import {parseRoute,buildRoute} from '../assets/routes-registry.mjs';
 import {publicRequestFile,isAllowlistedPublicPath,planPublicFiles} from '../tools/publication-guard.mjs';
 import {renderPlayerDetailPage} from '../tools/render-player-detail.mjs';
@@ -272,7 +272,8 @@ test('#555 default player Overview is a clean URL across initial load, tabs, leg
   const preview=current.pathname==='/admin/players/preview/player';
   const requested=new URLSearchParams(current.search).get('view');
   const view=requested==='info'?'info':(!preview&&requested==='stats'?'stats':'overview');
-  const context={preview,view,URL,URLSearchParams,location,history,views:[],render:()=>{},active:()=>true,signal:undefined,
+  const reservedDebugId=Number(current.pathname.split('/').pop())>=1000000000000;
+  const context={preview,view,reservedDebugId,URL,URLSearchParams,location,history,views:[],render:()=>{},active:()=>true,signal:undefined,
    window:{addEventListener:(name,fn)=>{listeners[name]=fn;}}};
   const api=runInNewContext(script.slice(begin,end)+'\n({setView,normalizeViewUrl,currentView:()=>view})',context);
   return {api,actions,listeners,path:()=>current.pathname+current.search+current.hash,
@@ -311,6 +312,11 @@ test('#555 default player Overview is a clean URL across initial load, tabs, leg
  assert.equal(normal.api.currentView(),'stats','Back/Forward restores public Stats');
  normal.api.setView('overview');
  assert.equal(normal.path(),'/players/33');
+ const protectedPlayer=setup('/players/1000000000001?view=stats');
+ protectedPlayer.api.setView('overview');assert.equal(protectedPlayer.api.currentView(),'stats');
+ protectedPlayer.api.setView('matches');assert.equal(protectedPlayer.path(),'/players/1000000000001?view=matches');
+ protectedPlayer.navigate('/players/1000000000001?view=info');protectedPlayer.listeners.popstate();
+ assert.equal(protectedPlayer.path(),'/players/1000000000001?view=stats');
  const legacy=setup('/players/33?view=overview&group=technical#positions');
  legacy.api.normalizeViewUrl();
  assert.equal(legacy.path(),'/players/33?group=technical#positions');
@@ -613,17 +619,13 @@ test('#535 Info panel constrained to 680px on desktop, fluid on smaller screens'
 
 test('#623 public player portrait and fallback: staged/approved IDs only, stable geometry, protected preview isolation',()=>{
  const js=read('assets/player-detail.js'),css=read('assets/player-detail.css'),renderer=read('tools/render-player-detail.mjs');
- const paths=readdirSync(new URL('../assets/players/portraits/',import.meta.url))
-  .filter(name=>/^[1-9][0-9]*\.webp$/.test(name)).map(name=>'assets/players/portraits/'+name);
- assert.ok(paths.length>0,'portrait asset directory cannot be empty');
- // A committed V4.2 QA image is not a target-specific release approval.
- for(const path of paths)assert.equal(isAllowlistedPublicPath(path),false,'Unpinned portrait must not be published: '+path);
+ assert.equal(existsSync(new URL('../assets/players/portraits/',import.meta.url)),false,'photos live in the private archive');
  assert.ok(js.includes('player.portraitApproved===true'),
   'only approved V4.2 records can trigger the ID-derived image URL');
  assert.ok(js.includes("'/assets/players/portraits/'+id+'.webp'"));
  assert.ok(js.includes("portraitImage.src=source;"),'approved portrait key is the only displayed image source');
  assert.doesNotMatch(js,/const portraitSources=/,'no per-player JS portrait map');
- for(const path of ['assets/players/portraits/1.png','assets/players/portraits/01.webp','assets/players/portraits/does-not-exist.webp','assets/players/portraits/1.jpg','assets/players/portraits/1.svg'])
+ for(const path of ['assets/players/portraits/44.webp','assets/players/portraits/1.png','assets/players/portraits/01.webp','assets/players/portraits/does-not-exist.webp','assets/players/portraits/1.jpg','assets/players/portraits/1.svg'])
   assert.equal(isAllowlistedPublicPath(path),false,path);
  assert.match(js,/!preview&&state==='ready'&&player/);
  assert.match(js,/portraitImage\.onerror=\(\)=>\{/);
@@ -638,36 +640,6 @@ test('#623 public player portrait and fallback: staged/approved IDs only, stable
   assert.match(html,/data-detail-portrait/);
   assert.match(html,/data-detail-portrait-placeholder/);
   assert.match(html,/data-detail-portrait-photo[^>]*hidden/);
- }
-});
-
-test('committed portrait WebPs are structurally valid but not automatically public',()=>{
- const published=new Set(planPublicFiles());
- const root=new URL('../assets/players/portraits/',import.meta.url);
- const names=readdirSync(root).filter(name=>/^[1-9][0-9]*\.webp$/.test(name));
- assert.ok(names.length>0,'portrait asset directory is not empty');
- for(const name of names){
-  const path='assets/players/portraits/'+name;
-  const data=readFileSync(new URL(name,root));
-  assert.equal(data.toString('ascii',0,4),'RIFF',path);
-  assert.equal(data.toString('ascii',8,12),'WEBP',path);
-  const kind=data.toString('ascii',12,16);
-  let width,height,hasAlpha;
-  if(kind==='VP8L'){
-   assert.equal(data[20],0x2f,'WebP lossless signature '+path);
-   width=1+((data[21]|(data[22]<<8))&0x3fff);
-   height=1+(((data[22]>>6)|(data[23]<<2)|(data[24]<<10))&0x3fff);
-   hasAlpha=(data[24]&0x10)!==0;
-  }else if(kind==='VP8X'){
-   width=data.readUIntLE(24,3)+1;
-   height=data.readUIntLE(27,3)+1;
-   hasAlpha=(data[20]&0x10)!==0;
-  }else assert.fail('Unexpected WebP chunk '+kind+' for '+path);
-  assert.equal(width,320,path+' width');
-  assert.equal(height,362,path+' height');
-  assert.equal(hasAlpha,true,path+' transparency');
-  assert.ok(data.length>0&&data.length<150_000,path+' size budget');
-  assert.equal(published.has(path),false,'Unpinned portrait must not publish: '+path);
  }
 });
 
@@ -736,14 +708,15 @@ test('#623 portrait reserve stays blank at first paint, until missing image is c
 });
 
 
-test('#623 approved portraits use adjustable top-anchored 150% crop in wider, height-stable image slot',()=>{
+test('#623 approved portraits use adjustable top-anchored shared crop in wider, height-stable image slot',()=>{
  const css=read('assets/player-detail.css');
  const photoRule=css.match(/^\.app-player-detail-photo\{([^}]*)\}/m)?.[1];
  const frameRule=css.split('.app-player-detail-portrait{')[1]?.split('}')[0];
  assert.ok(photoRule,'photo rule must exist');
  assert.ok(photoRule.includes('object-fit:cover;object-position:center top'),'photo must remain top aligned');
  assert.ok(photoRule.includes('transform-origin:50% 0'),'scale from the top so the head is not cropped');
- assert.ok(photoRule.includes('scale(var(--app-player-photo-scale,1.50))'),'all approved portraits default to 150% zoom');
+ assert.ok(photoRule.includes('scale(var(--app-player-photo-scale,var(--fc-portrait-profile-scale)))'),'all approved portraits use the shared profile crop');
+ assert.match(read('assets/app.css'),/:root\{--fc-portrait-profile-scale:1\.25;--fc-portrait-face-width:265%\}/,'#1211 wide-bust profile and shared round crop');
  assert.ok(photoRule.includes('var(--app-player-photo-offset-x,0px)'),'future horizontal alignment can be tuned per player');
  assert.ok(photoRule.includes('var(--app-player-photo-offset-y,0px)'),'future vertical alignment can be tuned per player');
  assert.ok(frameRule.includes('width:190px;height:181px'),'desktop portrait expands horizontally while retaining height');
@@ -921,15 +894,15 @@ test('#822 Contract has reserved public-only layout and canonical first-paint ro
  assert.match(html,/data-detail-view="contract"[^>]*aria-controls="player-detail-contract-panel"/);
  assert.match(html,/data-detail-panel="contract"[^>]*aria-busy="true"/);
  assert.doesNotMatch(preview,/data-detail-view="contract"|data-detail-panel="contract"/);
- for(const key of ["status","club","signed","start","expiry","duration","remaining","currentSalary","paid","agent"])assert.match(html,new RegExp('data-contract-value="'+key+'"><span class="app-skeleton-bar"'));
+ for(const key of ["status","club","signed","start","expiry","duration","remaining","currentSalary","paid"])assert.match(html,new RegExp('data-contract-value="'+key+'"><span class="app-skeleton-bar"'));
  assert.doesNotMatch(html.slice(html.indexOf('data-detail-panel="contract"'),html.indexOf('data-detail-panel="stats"')),/Promotion adjustment|Outstanding arrears/);
- assert.doesNotMatch(html,/data-contract-(?:label|value)="(?:signedSalary|earned)"/);
+ assert.doesNotMatch(html,/data-contract-(?:label|value)="(?:signedSalary|earned|agent)"|app-player-contract-representation/);
  assert.match(html,/data-contract-label="currentSalary">Salary per season<\/dt>/);
  assert.match(html,/data-contract-label="paid">Paid this season<\/dt>/);
  assert.equal(renderPlayerDetailPage(read('players/index.html'),'public'),html);
 });
 
-test('#822 signing timestamp includes local time and Representation has a balanced divider',()=>{
+test('#822 signing timestamp includes local time without a representation divider',()=>{
  const js=read('assets/player-detail.js'),css=read('assets/player-detail.css');
  const begin=js.indexOf(' function contractSignedDate('),end=js.indexOf(' function renderContract(){',begin);
  assert.ok(begin>=0&&end>begin);
@@ -942,7 +915,7 @@ test('#822 signing timestamp includes local time and Representation has a balanc
   assert.equal(mobile.textContent,'04/03/2026');
   assert.equal(mobile.dataset.contractTime,new Intl.DateTimeFormat(locale,{timeStyle:'short'}).format(new Date(stamp)));
  }
- assert.match(css,/\.app-player-contract-grid>\.app-panel>\.app-player-contract-representation\{margin:12px 0 0;padding-top:12px;border-top:3px solid var\(--line\)\}/);
+ assert.doesNotMatch(css,/\.app-player-contract-grid>\.app-panel>\.app-player-contract-representation\{margin:12px 0 0;padding-top:12px;border-top:3px solid var\(--line\)\}/);
  assert.match(css,/\[data-contract-value="signed"\] \.app-skeleton-bar\{width:170px\}/);
  assert.match(css,/\.app-player-contract-grid>\.app-panel,\.app-player-detail-info-view\{min-width:0;padding:24px 24px 12px\}/);
  assert.doesNotMatch(css,/\.app-player-contract-grid>\.app-panel>dl:last-child>\.app-player-detail-info-line:last-child\{/,'no asymmetric final-row exception');
@@ -1074,11 +1047,12 @@ test('#822 Contract salary shows effective and actually paid amounts in all loca
  const labels={en:['Salary per season','Paid this season'],it:['Ingaggio per stagione','Pagato in stagione'],de:['Gehalt pro Saison','Diese Saison gezahlt'],es:['Salario por temporada','Pagado esta temporada'],fr:['Salaire par saison','Payé cette saison']};
  for(const [locale,expected] of Object.entries(labels)){
   const words=contractCopies[locale].split('|');
-  assert.equal(words.length,25);
-  assert.equal(words[contractKeys.indexOf('currentSalary')+3],expected[0]);
-  assert.equal(words[contractKeys.indexOf('paid')+3],expected[1]);
+  assert.equal(words.length,21);
+  assert.equal(words[contractKeys.indexOf('currentSalary')+2],expected[0]);
+  assert.equal(words[contractKeys.indexOf('paid')+2],expected[1]);
   assert.equal(contractKeys.includes('signedSalary'),false);
   assert.equal(contractKeys.includes('earned'),false);
+  assert.equal(contractKeys.includes('agent'),false);
  }
  const salaryLines=js.split('\n').filter(line=>line.includes('values.currentSalary=')||line.includes('values.paid=')).join('\n');
  const values=runInNewContext(salaryLines+'\nvalues',{values:{},c:{salaryPerSeasonCc:40,paidThisSeasonCc:15},money:n=>n});
@@ -1093,8 +1067,8 @@ test('#822 signed pending contracts use a concise localized start status',()=>{
  const start=js.indexOf(' const contractCopies='),end=js.indexOf(' const contractInteger=',start);
  const {contractCopies}=runInNewContext(js.slice(start,end)+'\n({contractCopies})');
  const expected={"en":"Pending start","it":"In attesa di decorrenza","de":"Beginn ausstehend","es":"Pendiente de inicio","fr":"En attente de début"};
- for(const [locale,label] of Object.entries(expected))assert.equal(contractCopies[locale].split('|')[14],label);
- assert.match(js,/signed_pending:w\[14\]/);
+ for(const [locale,label] of Object.entries(expected))assert.equal(contractCopies[locale].split('|')[12],label);
+ assert.match(js,/signed_pending:w\[12\]/);
 });
 
 
@@ -1108,13 +1082,14 @@ test('#839 profile response hydrates Contract without a separate request',()=>{
 });
 
 
-test('#839 validates flat public contract and independent representation',()=>{
+test('#839 validates flat public contract and tolerates a legacy representation field',()=>{
  const js=read('assets/player-detail.js');
  const start=js.indexOf(' const contractInteger='),end=js.indexOf(' // The same fixed mobile',start);
  const valid=runInNewContext(js.slice(start,end)+'\nvalidContract',{id:42});
- const base={player:{id:42},representation:{kind:'human',username:'Agent_42'}};
+ const base={player:{id:42}};
  assert.equal(valid({...base,contract:{status:'free_agent'}}),true);
- assert.equal(valid({...base,contract:{status:'unavailable'},representation:null}),true);
+ assert.equal(valid({...base,contract:{status:'unavailable'}}),true);
+ assert.equal(valid({...base,contract:{status:'free_agent'},representation:{kind:'human',username:'Agent_42'}}),true);
  const contract={status:'under_contract',clubKey:'IT-1',signedAt:'2026-11-28T15:30:00Z',startTick:0,endTick:112,durationSeasons:2,remainingDays:84,salaryPerSeasonCc:40,paidThisSeasonCc:20};
  assert.equal(valid({...base,contract}),true);
  assert.equal(valid({...base,contract:{...contract,salaryPerSeasonCc:-1}}),false);
@@ -1187,7 +1162,7 @@ test('NAV-PERSIST-01 Player Detail owns its public request and refuses stale cro
  assert.equal(doc.documentElement.dataset.playerDetailView,undefined);
  const next=makeRoot(),disposeNext=window.fcMountPlayerDetail(next);
  assert.equal(requests.length,2);assert.equal(requests[1].url,'/api/players/43');
- const reply=id=>({ok:true,headers:new Headers({'x-fc-cc-denomination':'cc-denomination-v2'}),json:async()=>({player:{id,display_name:'Player '+id,clubKey:null},contract:{status:'free_agent'},representation:null})});
+ const reply=id=>({ok:true,headers:new Headers({'x-fc-cc-denomination':'cc-denomination-v2'}),json:async()=>({player:{id,display_name:'Player '+id,clubKey:null},contract:{status:'free_agent'}})});
  requests[1].resolve(reply(43));await new Promise(resolve=>setImmediate(resolve));
  assert.equal(doc.title,'Player 43 — Football Conductor');
  requests[0].resolve(reply(42));await new Promise(resolve=>setImmediate(resolve));

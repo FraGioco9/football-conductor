@@ -20,6 +20,7 @@ export const ADMIN_ROUTE_METHODS=Object.freeze({
   "/api/admin/players/preview": "POST",
   "/api/admin/players/draft": "POST",
   "/api/admin/players/commit": "POST",
+  "/api/admin/players/photo": "POST",
   "/api/admin/contracts": "GET",
   "/api/admin/contracts/preview": "POST",
   "/api/admin/contracts/sign": "POST",
@@ -60,7 +61,10 @@ export const ACCOUNT_ROUTE_METHODS=Object.freeze({
   "/api/account/logout": "POST",
   "/api/account/session": "GET",
   "/api/account/sessions": "GET",
-  "/api/account/permissions": "GET"
+  "/api/account/permissions": "GET",
+  "/api/account/recent-searches": "GET",
+  "/api/account/recent-searches/record": "POST",
+  "/api/account/recent-searches/remove": "POST"
 });
 export function staticRouteMethod(routes,path){return Object.hasOwn(routes,path)?routes[path]:undefined}
 export function trainingRoute(path){return /^\/api\/clubs\/([^/]+)\/training$/.exec(path)}
@@ -130,6 +134,13 @@ export const API_ROUTE_INVENTORY=Object.freeze([
     "query": "season, competition (required)"
   },
   {
+    "path": "/api/player-names",
+    "example": "/api/player-names",
+    "method": "GET",
+    "access": "public",
+    "query": "none"
+  },
+  {
     "path": "/api/players",
     "example": "/api/players?offset=0&contractSummary=1",
     "method": "GET",
@@ -158,6 +169,13 @@ export const API_ROUTE_INVENTORY=Object.freeze([
     "query": "none"
   },
   {
+    "path": "/api/players/:id/portrait.webp",
+    "example": "/api/players/42/portrait.webp",
+    "method": "GET",
+    "access": "public",
+    "query": "none"
+  },
+  {
     "path": "/api/players/:id/progression",
     "example": "/api/players/42/progression?view=chart&period=season&season=1",
     "method": "GET",
@@ -181,6 +199,13 @@ export const API_ROUTE_INVENTORY=Object.freeze([
   {
     "path": "/api/clubs/:clubId/roster/contracts",
     "example": "/api/clubs/IT-1/roster/contracts",
+    "method": "GET",
+    "access": "public",
+    "query": "none"
+  },
+  {
+    "path": "/api/clubs/:clubId/kits",
+    "example": "/api/clubs/IT-1/kits",
     "method": "GET",
     "access": "public",
     "query": "none"
@@ -286,6 +311,27 @@ export const API_ROUTE_INVENTORY=Object.freeze([
   {
     "path": "/api/account/profile",
     "example": "/api/account/profile",
+    "method": "POST",
+    "access": "account",
+    "query": "none"
+  },
+  {
+    "path": "/api/account/recent-searches",
+    "example": "/api/account/recent-searches",
+    "method": "GET",
+    "access": "account",
+    "query": "none"
+  },
+  {
+    "path": "/api/account/recent-searches/record",
+    "example": "/api/account/recent-searches/record",
+    "method": "POST",
+    "access": "account",
+    "query": "none"
+  },
+  {
+    "path": "/api/account/recent-searches/remove",
+    "example": "/api/account/recent-searches/remove",
     "method": "POST",
     "access": "account",
     "query": "none"
@@ -536,6 +582,13 @@ export const API_ROUTE_INVENTORY=Object.freeze([
     "query": "none"
   },
   {
+    "path": "/api/admin/players/photo",
+    "example": "/api/admin/players/photo",
+    "method": "POST",
+    "access": "admin",
+    "query": "none"
+  },
+  {
     "path": "/api/admin/players/preview",
     "example": "/api/admin/players/preview",
     "method": "POST",
@@ -727,6 +780,16 @@ export const API_ROUTE_INVENTORY=Object.freeze([
 ].map(Object.freeze));
 export const DEV_ROUTE_EXCEPTIONS=Object.freeze([
   {
+    "path": "/api/dev/club-kits",
+    "method": "GET|POST",
+    "policy": "local (loopback or opted-in LAN) or hosted DEV Preview; Admin permissions and write CSRF required; never Production"
+  },
+  {
+    "path": "/api/dev/player-photo",
+    "method": "GET|POST",
+    "policy": "local (loopback or opted-in LAN) or hosted DEV Preview; Admin permissions and write CSRF required; never Production"
+  },
+  {
     "path": "/api/dev/environment",
     "method": "GET",
     "policy": "upstream Preview handshake only"
@@ -735,6 +798,11 @@ export const DEV_ROUTE_EXCEPTIONS=Object.freeze([
     "path": "/api/dev/inbox",
     "method": "GET",
     "policy": "explicit local mode only; not a shared Preview browser route"
+  },
+  {
+    "path": "/api/dev/match-players",
+    "method": "GET",
+    "policy": "read-only player XI identity snapshot; local (loopback or opted-in LAN) or Admin-authenticated DEV Preview only; never Production"
   },
   {
     "path": "/api/dev/operator",

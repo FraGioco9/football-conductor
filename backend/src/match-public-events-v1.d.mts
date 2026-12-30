@@ -13,7 +13,7 @@ export interface PublishedMatchEventV1 {
 }
 export type PublishedMatchTimelineV1 =
  | {kind:'not_recorded';eventModelVersion:null;events:null}
- | {kind:'recorded';eventModelVersion:'lineup-events-v1';events:PublishedMatchEventV1[]};
+ | {kind:'recorded';eventModelVersion:'lineup-events-v1'|'lineup-events-v2';events:PublishedMatchEventV1[]};
 
 // Frozen replay retains a structural JSON object; the independent validator
 // checks any V2 payload before exposing a whitelisted event projection.

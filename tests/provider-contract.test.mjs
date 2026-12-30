@@ -52,6 +52,11 @@ test('leases reject stale successes/errors, ABA progress and dead owners without
  const state={...request(),providerId:'dev-fictional',owner:'document-1',slot:'fixtures',generation:1,enabled:true,progressGeneration:1,debugSeason:1,matchdays:15};
  const lease=api.captureLease(state);assert.equal(api.isCurrentLease(lease,state),true);
  for(const change of [{owner:'document-2'},{requestId:'b'},{contextRevision:2},{selectedSeason:2},{enabled:false},{progressGeneration:3},{debugSeason:0},{matchdays:16},{disposed:true}])assert.equal(api.isCurrentLease(lease,{...state,...change}),false);
+ for(const debugSeason of [5,6]){
+  const late={...state,debugSeason,selectedSeason:debugSeason};
+  assert.equal(api.isCurrentLease(api.captureLease(late),late),true);
+ }
+ assert.throws(()=>api.captureLease({...state,debugSeason:7}),/Invalid DEV lease/);
  const stats={...state,slot:'stats',requestId:'stats-1'};const statsLease=api.captureLease(stats);
  assert.equal(api.isCurrentLease(lease,state),true);assert.equal(api.isCurrentLease(statsLease,stats),true);
  assert.equal(api.isCurrentLease(statsLease,{...stats,contextRevision:2}),false);

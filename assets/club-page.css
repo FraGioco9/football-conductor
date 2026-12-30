@@ -87,6 +87,18 @@ html[data-theme="light"] .club-coefficient-table thead tr>:last-child{background
 .club-rivalries-list .app-link{min-height:0;padding:0;display:inline;width:auto;border:0;background:transparent;text-align:left;text-decoration:none}.club-rivalries-list .app-link:hover,.club-rivalries-list .app-link:focus-visible{text-decoration:underline;text-underline-offset:3px}
 .club-rivalries-list li span{color:var(--muted);font-size:.85rem}
 .club-kits{min-height:220px}.club-kits p{color:var(--muted)}
+/* Current kits: one figure with the compact selector used by the Roster and Standings views. */
+.club-kits .club-kits-tabs{display:flex;align-items:center;gap:4px;min-width:0;min-height:32px;overflow:visible;margin:0 0 12px;padding:0;border:0;-webkit-mask-image:none;mask-image:none}
+.club-kits .club-kits-tabs .app-competition-tab{box-sizing:border-box;flex:1 1 0;width:auto;min-width:0;max-width:none;height:32px;min-height:32px;padding:5px 2px;border-radius:6px;font-size:11px;line-height:1.2}
+.club-kits .club-kits-tabs .app-competition-tab[aria-pressed="true"]{color:var(--text);background:#21483d}
+html[data-theme="light"] .club-kits .club-kits-tabs .app-competition-tab[aria-pressed="true"]{background:#D9EEE1;color:#174C37}
+.club-kits .club-kits-tabs .app-competition-tab:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
+.club-kits .club-kits-tabs .app-competition-tab:disabled{opacity:.45;color:var(--muted);background:transparent;cursor:default}
+.club-kits-stage{position:relative;display:grid;place-items:center;width:100%;max-width:320px;aspect-ratio:3/4;margin:0 auto;border-radius:10px}
+.club-kits-stage.is-empty{background:var(--fc-crest-skeleton-fill)}
+.club-kits-figure{display:block;width:100%;height:auto}
+.club-kits .club-kits-message{position:absolute;inset:auto 12px;margin:0;text-align:center;font-size:.85rem}
+.club-kits .club-kits-message:empty{display:none}
 @media(max-width:760px){.club-overview-layout{grid-template-columns:minmax(0,1fr)}}
 
 /* Country flag SVGs already contain the canonical rounded mask. Avoid a second CSS clip. */
@@ -443,7 +455,7 @@ html[data-theme="light"] .club-coefficient-table thead tr>:last-child{background
 .club-history-table .club-history-season-row:has(.club-history-empty-season)>.club-history-season-value{padding-inline-start:28px}
 .club-history-table .club-history-season-row{background:var(--surface-raised)}
 .club-history-table .club-history-season-row:has([data-club-history-toggle]){cursor:pointer}
-.club-history-table .club-history-season-row:has([data-club-history-toggle]):hover{background:color-mix(in srgb,var(--muted) 9%,var(--surface-raised))}
+.club-history-table .club-history-season-row:has([data-club-history-toggle]):hover:where(html:not([data-table-hover-paused]) *){background:color-mix(in srgb,var(--muted) 9%,var(--surface-raised))}
 .club-history-expand{display:inline-flex;align-items:center;max-width:100%;gap:0;border:0;padding:2px 0;background:transparent;color:var(--text);font:inherit;font-weight:700;cursor:pointer;text-align:left;white-space:nowrap}
 .club-history-expand:focus-visible{outline:2px solid var(--focus);outline-offset:3px;border-radius:3px}
 /* Text-first: the Season label and first-paint skeleton use the same
@@ -908,29 +920,25 @@ html[data-theme="light"] .app-players-table.club-roster-table[data-players-table
 /* #823: mirror Info's identity tracks, Age track and responsive minimum.
  * Age stays fixed; the three contract fields absorb surplus equally. */
 .app-players-table.club-roster-table[data-players-table-mode="contracts"]{
- --app-players-age-width:78px;--club-contract-expiry-width:104px;--club-contract-salary-width:132px;--club-contract-agent-width:146px;
- --club-contract-min-width:calc(var(--app-players-flag-width) + var(--app-players-name-width) + var(--app-players-positions-width) + var(--app-players-age-width) + var(--club-contract-expiry-width) + var(--club-contract-salary-width) + var(--club-contract-agent-width));
- --club-contract-extra:calc((100% - var(--club-contract-min-width)) / 3);
+ --app-players-age-width:78px;--club-contract-expiry-width:104px;--club-contract-salary-width:132px;
+ --club-contract-min-width:calc(var(--app-players-flag-width) + var(--app-players-name-width) + var(--app-players-positions-width) + var(--app-players-age-width) + var(--club-contract-expiry-width) + var(--club-contract-salary-width));
+ --club-contract-extra:calc((100% - var(--club-contract-min-width)) / 2);
  min-width:var(--club-contract-min-width)
 }
-@media(max-width:720px){.app-players-table.club-roster-table[data-players-table-mode="contracts"]{--app-players-age-width:62px;--club-contract-expiry-width:90px;--club-contract-salary-width:108px;--club-contract-agent-width:124px}}
-@media(max-width:420px){.app-players-table.club-roster-table[data-players-table-mode="contracts"]{--app-players-age-width:60px;--club-contract-expiry-width:86px;--club-contract-salary-width:104px;--club-contract-agent-width:124px}}
+@media(max-width:720px){.app-players-table.club-roster-table[data-players-table-mode="contracts"]{--app-players-age-width:62px;--club-contract-expiry-width:90px;--club-contract-salary-width:108px}}
+@media(max-width:420px){.app-players-table.club-roster-table[data-players-table-mode="contracts"]{--app-players-age-width:60px;--club-contract-expiry-width:86px;--club-contract-salary-width:104px}}
 .app-players-table.club-roster-table[data-players-table-mode="contracts"] th:nth-child(4){width:var(--app-players-age-width)}
 .app-players-table.club-roster-table[data-players-table-mode="contracts"] th:nth-child(5){width:calc(var(--club-contract-expiry-width) + var(--club-contract-extra))}
 .app-players-table.club-roster-table[data-players-table-mode="contracts"] th:nth-child(6){width:calc(var(--club-contract-salary-width) + var(--club-contract-extra))}
-.app-players-table.club-roster-table[data-players-table-mode="contracts"] th:nth-child(7){width:calc(var(--club-contract-agent-width) + var(--club-contract-extra))}
 .app-players-table.club-roster-table[data-players-table-mode="contracts"] :is(th,td):nth-child(n+4){text-align:center;white-space:nowrap}
 .app-players-table.club-roster-table[data-players-table-mode="contracts"] th:nth-child(n+4) .app-players-sort-button{justify-content:center}
-.app-players-table.club-roster-table[data-players-table-mode="contracts"] :is(td:nth-child(6),.club-roster-agent-cell){overflow:hidden;text-overflow:ellipsis}
+.app-players-table.club-roster-table[data-players-table-mode="contracts"] td:nth-child(6){overflow:hidden;text-overflow:ellipsis}
 
 /* #823: only the seasonal salary links to Contract; use ordinary text-link hover/focus. */
 .app-players-table .club-roster-salary-link{color:inherit;font:inherit;line-height:inherit;text-decoration:none;white-space:nowrap}
 .app-players-table .club-roster-salary-link:is(:hover,:focus-visible){text-decoration-line:underline;text-underline-offset:3px;text-decoration-thickness:1px;text-decoration-skip-ink:auto}
 .app-players-table .club-roster-salary-link:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:2px}
 
-.app-players-table .club-roster-agent-link{color:inherit;font:inherit;text-decoration:none;white-space:nowrap}
-.app-players-table .club-roster-agent-link:is(:hover,:focus-visible){text-decoration:underline;text-underline-offset:3px}
-.app-players-table .club-roster-agent-link:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:2px}
 
 /* S0-23: confirmed inaugural entrants retain a full-width identity row. */
 .club-competition-list .club-competition-entry[data-club-inaugural-entry="true"]{grid-template-columns:minmax(0,1fr);grid-template-rows:auto;row-gap:0}

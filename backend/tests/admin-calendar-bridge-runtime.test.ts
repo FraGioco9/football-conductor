@@ -21,6 +21,8 @@ import {handleAdmin} from '../src/http-admin.ts';
 import {seedUnifiedAdminHttp} from './fixtures/unified-admin-http.ts';
 import {rescheduleSeasonEvent} from '../src/admin-calendar-command.ts';
 import {readWorld} from '../src/world-repository.ts';
+import {readDeterministicGenerationDomains} from '../src/deterministic-generation-domains.mjs';
+import {readMatchDirectory} from '../src/public-match-directory.ts';
 import {resetWorld} from '../src/reset-world-command.ts';
 import {loadApprovedSnapshot} from '../src/approved-season-one.ts';
 import {canonicalHash} from '../src/catalogue-snapshot.ts';
@@ -236,6 +238,7 @@ it('resets a staged V2 draw and republishes both scopes with new-generation matc
  world=(await resetWorld(db,session,staleRequest,'bridge-recreate-reset-00001',now)).world;
  expect(world).toMatchObject({phase:'unstarted',seasonNumber:0,day:0,revision:0});
  expect(world.generation).not.toBe(priorGeneration);
+ expect((await readDeterministicGenerationDomains(db,world.generation)).matchSlotVersion).toBe(2);
  for(const table of ['seasons','season_domestic_stages','season_draws','season_calendars',
    'season_match_slots','season_knockout_match_slots','season_lineup_day_outcomes','season_knockout_ties']){
   expect((await db.prepare('SELECT count(*) n FROM '+table).first())!.n).toBe(0);
@@ -261,6 +264,11 @@ it('resets a staged V2 draw and republishes both scopes with new-generation matc
  expect(newKnockout!.match_id).not.toBe(priorKnockout!.match_id);
  expect(await readPublicMatch(db,newLeague!.match_id)).toMatchObject({status:'scheduled',provenance:{kind:'authoritative',receiptHash:null}});
  expect(await readPublicMatch(db,newKnockout!.match_id)).toMatchObject({status:'awaiting_participants',result:null});
+ const domestic=await readPublishedCompetitionMatches(db,1,'IT-1');
+ expect(domestic.fixtures).toHaveLength(242);
+ const first=domestic.fixtures.find(f=>f.phaseId==='league')!;
+ const directory=await readMatchDirectory(db,1,first.day);
+ expect(directory.fixtures).toContainEqual(expect.objectContaining({matchId:first.matchId,competitionId:'IT-1',result:null,status:'scheduled'}));
  await expect(readPublishedCompetitionMatches(db,1,'int-1')).rejects.toMatchObject({status:404});
 
  world=(await advanceAdministrativeClock(db,session,'advance',meta(),'bridge-recreate-day3-00001',now)).world;
@@ -276,6 +284,15 @@ it('resets a staged V2 draw and republishes both scopes with new-generation matc
  expect(distinct!.n).toBe(4082);
  const cup=await readPublishedCompetitionMatches(db,1,'int-1');
  expect(cup.fixtures).toHaveLength(93);
+ const otherCup=await readPublishedCompetitionMatches(db,1,'int-2');
+ expect(otherCup.fixtures).toHaveLength(93);
+ for(const scope of [cup,otherCup]){
+  const league=scope.fixtures.find(f=>f.phaseId==='league')!,reserved=scope.fixtures.find(f=>f.phaseId==='final')!;
+  expect(await readPublicMatch(db,league.matchId)).toMatchObject({status:'scheduled',result:null});
+  expect(await readPublicMatch(db,reserved.matchId)).toMatchObject({status:'awaiting_participants',result:null});
+  const directory=await readMatchDirectory(db,1,reserved.day);
+  expect(directory.fixtures).toContainEqual(expect.objectContaining({matchId:reserved.matchId,competitionId:scope.competitionId,status:'awaiting_participants',result:null}));
+ }
  const final=cup.fixtures.find(f=>f.phaseId==='final');
  expect(final).toBeDefined();
  expect(await readPublicMatch(db,final!.matchId)).toMatchObject({status:'awaiting_participants',result:null});

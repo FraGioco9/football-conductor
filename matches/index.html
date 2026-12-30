@@ -138,6 +138,7 @@ new MutationObserver(paint).observe(document.documentElement,{attributes:true,at
           <button id="app-search-trigger" class="app-search-trigger" type="button" aria-label="Search the app" aria-haspopup="dialog" aria-controls="app-search-dialog">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16.2 16.2 4.2 4.2"/></svg>
             <span aria-hidden="true">Search the app</span>
+            <kbd class="app-search-kbd" aria-hidden="true">Ctrl K</kbd>
           </button>
         </div>
         <a id="app-nav-calendar" href="/calendar" class="fc-shell-time" aria-label="Career date and phase" data-app-aria="timeLabel">
@@ -390,8 +391,14 @@ new MutationObserver(paint).observe(document.documentElement,{attributes:true,at
           </div>
         </section>
         <section id="app-divisions" class="app-view matches-directory" aria-labelledby="md-title">
- <h1 class="app-page-title" id="md-title">Matches</h1>
- <div class="md-controls">
+ <header class="app-players-header md-header">
+  <h1 class="app-page-title" id="md-title">Matches</h1>
+  <div class="md-header-actions">
+   <button type="button" id="md-current-compact" class="app-players-filter-trigger" data-word="current" disabled>Current day</button>
+   <button type="button" id="md-filter-toggle" class="app-players-filter-trigger" aria-expanded="false" aria-controls="md-filters" aria-label="Filters"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16l-6.5 7.5V19l-3 1.5v-8L4 5Z"/></svg><span data-word="filters">Filters</span><span id="md-filter-count" class="app-players-filter-active" hidden></span></button>
+  </div>
+ </header>
+ <div class="md-controls md-day-bar">
   <div class="md-field"><span data-word="season" id="md-season-label">Season</span>
    <div class="language-control"><button id="md-season" class="language-trigger" type="button" role="combobox" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="md-season-label md-season-value" aria-controls="md-season-menu" disabled><span id="md-season-value"></span><svg class="language-chevron" width="16" height="16" viewBox="0 0 20 20" aria-hidden="true"><path d="m5 7 5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
    <div class="language-menu" id="md-season-menu" role="listbox" aria-labelledby="md-season-label" hidden></div></div></div>
@@ -404,7 +411,7 @@ new MutationObserver(paint).observe(document.documentElement,{attributes:true,at
   </div>
   <button id="md-current" class="language-trigger" disabled>Current day</button>
  </div>
- <div class="md-controls md-filters">
+ <div class="md-controls md-filters" id="md-filters">
   <div class="md-field"><span data-word="country" id="md-country-label">Country</span>
    <div class="language-control"><button id="md-country" class="language-trigger" type="button" role="combobox" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="md-country-label md-country-value" aria-controls="md-country-menu" disabled><span id="md-country-value">All</span><svg class="language-chevron" width="16" height="16" viewBox="0 0 20 20" aria-hidden="true"><path d="m5 7 5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
    <div class="language-menu" id="md-country-menu" role="listbox" aria-labelledby="md-country-label" hidden></div></div></div>
@@ -414,6 +421,7 @@ new MutationObserver(paint).observe(document.documentElement,{attributes:true,at
   <div class="md-field md-search"><span id="md-search-label" data-word="search">Search team</span><input type="search" id="md-q" aria-labelledby="md-search-label" maxlength="100"></div>
  </div>
  <p id="md-status" role="status"></p>
+ <button type="button" id="md-fold-all" class="md-fold-all" aria-controls="md-list" hidden><span>Collapse all</span><svg class="language-chevron" viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="m5 7 5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
  <div id="md-list" aria-busy="true"></div>
 </section>
       </main>
@@ -426,15 +434,16 @@ new MutationObserver(paint).observe(document.documentElement,{attributes:true,at
       <h2 id="app-search-heading" class="sr-only">Search the app</h2>
       <div class="app-search-input-row">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16.2 16.2 4.2 4.2"/></svg>
-        <input id="app-search-input" type="search" maxlength="100" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Search the app" placeholder="Find a page or setting…">
+        <input id="app-search-input" type="search" maxlength="100" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Search the app" placeholder="Search pages, clubs, players and competitions…">
         <button id="app-search-close" class="app-search-close" type="button" aria-label="Close search">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
         </button>
       </div>
-      <p id="app-search-scope" class="sr-only">Search available app pages and sections only.</p>
+      <p id="app-search-scope" class="sr-only">Pages and sections, Clubs, Players, Competitions</p>
       <p id="app-search-status" class="app-search-status" role="status" aria-live="polite"></p>
       <ul id="app-search-results" class="app-search-results" aria-label="Search the app"></ul>
-      <p id="app-search-empty" class="app-search-empty" hidden>No matching pages or sections.</p>
+      <p id="app-search-empty" class="app-search-empty" hidden>No results.</p>
+      <footer id="app-search-footer" class="app-search-footer" aria-hidden="true">↑↓ Navigate · ↵ Open · Esc Close</footer>
     </section>
   </dialog>
 

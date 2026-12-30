@@ -13,7 +13,7 @@ export type ResetScope=typeof resetScopes[number];
 const sportingTables=['seasons','season_calendars','season_draws','season_day_outcomes','season_knockout_ties','season_admin_events','season_domestic_stages','season_archives','season_archive_summaries','season_match_slots','season_knockout_match_slots','season_lineup_day_outcomes','season_zero_approvals','season_two_approvals','match_lineup_result_receipts','public_match_numbers'] as const;
 const playerTables=['generated_players','player_portrait_profiles','player_market_values','player_generation_drafts'] as const;
 const economyTables=['economic_accounts','economic_control','economic_transactions','economic_entries','economic_holds','economic_hold_releases'] as const;
-const contractTables=['player_signed_contracts','player_agent_mandates'] as const;
+const contractTables=['player_signed_contracts'] as const;
 export function parseResetScopes(value:unknown):ResetScope[]{
  if(!value||typeof value!=='object'||Array.isArray(value)||Object.keys(value).join(',')!=='scopes')throw new ApiError(422,'invalid_reset_scope');
  const scopes=(value as {scopes:unknown}).scopes;
@@ -32,7 +32,7 @@ function assertAccess(access:readonly Statement[]){
 /** Preview-only. Optional 0040 tables are inspected, not assumed deployed. */
 export async function previewAdminReset(db:Database,access:readonly Statement[],scopes:readonly ResetScope[]){
  assertAccess(access);
- const schema=await db.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name IN ('player_signed_contracts','player_agent_mandates')").all<{name:string}>();
+ const schema=await db.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name='player_signed_contracts'").all<{name:string}>();
  const present=contractTables.filter(t=>schema.results.some(r=>r.name===t));
  const tables=[...sportingTables,...playerTables,...economyTables,...present];
  const results=await db.batch([...access,db.prepare(worldSql),...tables.map(t=>db.prepare(count(t))),db.prepare("SELECT COUNT(*) AS n FROM player_generation_drafts WHERE status='preview'"),db.prepare("SELECT COUNT(*) AS n FROM world_reset_permits")]);
@@ -44,8 +44,7 @@ export async function previewAdminReset(db:Database,access:readonly Statement[],
  if(scopes.includes('sporting')){
   if(counts.economic_control||counts.economic_transactions)blockers.push('economic_generation_guard');
   if(await db.prepare("SELECT 1 FROM sqlite_schema WHERE type='view' AND name='opening_world_staging'").first()&&await db.prepare('SELECT 1 FROM opening_world_staging LIMIT 1').first())blockers.push('opening_world_staged');
-  if(present.length!==0&&present.length!==2)blockers.push('contract_schema_incomplete');
-  if(counts.player_signed_contracts||counts.player_agent_mandates)blockers.push('contract_generation_guard');
+  if(counts.player_signed_contracts)blockers.push('contract_generation_guard');
   if(counts.season_archives||counts.season_archive_summaries)blockers.push('sporting_history_protected');
   if(world.seasonNumber===0&&!counts.season_zero_approvals)blockers.push('reset_prerequisites');
   if(integer(rows[rows.length-1].results[0]?.n)>0)blockers.push('reset_in_progress');
@@ -54,7 +53,7 @@ export async function previewAdminReset(db:Database,access:readonly Statement[],
  if(scopes.includes('contracts'))blockers.push('contract_history_protected');
  if(scopes.includes('economy'))blockers.push('economic_history_protected');
  return {world,scopes,counts,abandonedPreviewDrafts:scopes.includes('sporting')?integer(rows[rows.length-2].results[0]?.n):0,
-  contractSchema:present.length===2?'present':present.length===0?'not_implemented':'incomplete',
+  contractSchema:present.length?'present':'not_implemented',
   blockers,executable:false as const,protected:['accounts','permissions','licenses','audit','ledger','signed_history','source_assets'],confirmation:null};
 }
 const amount=(v:unknown)=>v===null?null:String(integer(v));

@@ -9,11 +9,11 @@
  const mountedPath=location.pathname;
  const active=()=>!signal.aborted&&location.pathname===mountedPath;
  const copies={
-  en:{match:'Match',tbd:'To be determined',round:'Round',leagueRank:'League place',tieWinner:'Winner of tie',winnerCode:'WIN',afterExtraTime:'After extra time',penaltyShootout:'Penalties',home:'Home',away:'Away',position:'Position',form:'Form',listView:'List',pitchView:'Pitch',lineup:'Lineup',player:'Player',rating:'Test rating',formW:'W',formD:'D',formL:'L',outcomeW:'Win',outcomeD:'Draw',outcomeL:'Loss',overview:'Overview',competition:'Competition',season:'Season',date:'Date',stadium:'Stadium',status:'Status',mvp:'Player of the match',mvpNone:'No award',mvpUnknown:'Not recorded',statusNames:{awaiting_participants:'Awaiting teams',scheduled:'Scheduled',in_progress:'In progress',completed:'Completed',postponed:'Postponed',cancelled:'Cancelled'},pitch:'Empty football pitch; match visualization is not yet available',notFound:'Match not found or not published.',error:'Match information is temporarily unavailable.'},
-  it:{match:'Partita',tbd:'Da determinare',round:'Giornata',leagueRank:'Posizione in campionato',tieWinner:'Vincente incontro',winnerCode:'VIN',afterExtraTime:'Dopo i supplementari',penaltyShootout:'Rigori',home:'Casa',away:'Trasferta',position:'Posizione',form:'Forma',listView:'Elenco',pitchView:'Campo',lineup:'Formazione',player:'Giocatore',rating:'Voto di prova',formW:'V',formD:'N',formL:'P',outcomeW:'Vittoria',outcomeD:'Pareggio',outcomeL:'Sconfitta',overview:'Panoramica',competition:'Competizione',season:'Stagione',date:'Data',stadium:'Stadio',status:'Stato',mvp:'Migliore in campo',mvpNone:'Nessun premio',mvpUnknown:'Non registrato',statusNames:{awaiting_participants:'In attesa delle squadre',scheduled:'Programmata',in_progress:'In corso',completed:'Conclusa',postponed:'Rinviata',cancelled:'Annullata'},pitch:'Campo vuoto; visualizzazione della partita non ancora disponibile',notFound:'Partita inesistente o non pubblicata.',error:'Informazioni sulla partita temporaneamente non disponibili.'},
-  de:{match:'Spiel',tbd:'Noch offen',round:'Spieltag',leagueRank:'Ligaplatz',tieWinner:'Sieger des Duells',winnerCode:'SIE',afterExtraTime:'Nach Verlängerung',penaltyShootout:'Elfmeterschießen',home:'Heim',away:'Gast',position:'Platz',form:'Form',listView:'Liste',pitchView:'Feld',lineup:'Aufstellung',player:'Spieler',rating:'Testnote',formW:'S',formD:'U',formL:'N',outcomeW:'Sieg',outcomeD:'Remis',outcomeL:'Niederlage',overview:'Übersicht',competition:'Wettbewerb',season:'Saison',date:'Datum',stadium:'Stadion',status:'Status',mvp:'Spieler des Spiels',mvpNone:'Keine Auszeichnung',mvpUnknown:'Nicht erfasst',statusNames:{awaiting_participants:'Teilnehmer offen',scheduled:'Geplant',in_progress:'Läuft',completed:'Beendet',postponed:'Verschoben',cancelled:'Abgesagt'},pitch:'Leeres Spielfeld; Spielvisualisierung noch nicht verfügbar',notFound:'Spiel nicht gefunden oder nicht veröffentlicht.',error:'Spielinformationen derzeit nicht verfügbar.'},
-  es:{match:'Partido',tbd:'Por determinar',round:'Jornada',leagueRank:'Puesto en liga',tieWinner:'Ganador de eliminatoria',winnerCode:'GAN',afterExtraTime:'Tras la prórroga',penaltyShootout:'Penaltis',home:'Local',away:'Visitante',position:'Posición',form:'Forma',listView:'Lista',pitchView:'Campo',lineup:'Alineación',player:'Jugador',rating:'Nota de prueba',formW:'G',formD:'E',formL:'P',outcomeW:'Victoria',outcomeD:'Empate',outcomeL:'Derrota',overview:'Resumen',competition:'Competición',season:'Temporada',date:'Fecha',stadium:'Estadio',status:'Estado',mvp:'Jugador del partido',mvpNone:'Sin premio',mvpUnknown:'No registrado',statusNames:{awaiting_participants:'Equipos pendientes',scheduled:'Programado',in_progress:'En curso',completed:'Finalizado',postponed:'Aplazado',cancelled:'Cancelado'},pitch:'Campo vacío; visualización del partido todavía no disponible',notFound:'Partido no encontrado o no publicado.',error:'Información del partido temporalmente no disponible.'},
-  fr:{match:'Match',tbd:'À déterminer',round:'Journée',leagueRank:'Place en championnat',tieWinner:'Vainqueur du duel',winnerCode:'VAI',afterExtraTime:'Après prolongation',penaltyShootout:'Tirs au but',home:'Domicile',away:'Extérieur',position:'Position',form:'Forme',listView:'Liste',pitchView:'Terrain',lineup:'Composition',player:'Joueur',rating:'Note de test',formW:'V',formD:'N',formL:'D',outcomeW:'Victoire',outcomeD:'Nul',outcomeL:'Défaite',overview:'Aperçu',competition:'Compétition',season:'Saison',date:'Date',stadium:'Stade',status:'Statut',mvp:'Joueur du match',mvpNone:'Aucune distinction',mvpUnknown:'Non enregistré',statusNames:{awaiting_participants:'Équipes à déterminer',scheduled:'Programmé',in_progress:'En cours',completed:'Terminé',postponed:'Reporté',cancelled:'Annulé'},pitch:'Terrain vide; visualisation du match pas encore disponible',notFound:'Match introuvable ou non publié.',error:'Informations temporairement indisponibles.'}
+  en:{match:'Match',neutralVenue:'Neutral venue',tbd:'To be determined',round:'Round',leagueRank:'League place',tieWinner:'Winner of tie',winnerCode:'WIN',afterExtraTime:'After extra time',penaltyShootout:'Penalties',home:'Home',away:'Away',position:'Position',form:'Form',listView:'List',pitchView:'Pitch',lineup:'Lineup',player:'Player',rating:'Test rating',formW:'W',formD:'D',formL:'L',outcomeW:'Win',outcomeD:'Draw',outcomeL:'Loss',overview:'Overview',competition:'Competition',season:'Season',date:'Date',stadium:'Stadium',status:'Status',mvp:'Player of the match',mvpNone:'No award',mvpUnknown:'Not recorded',statusNames:{awaiting_participants:'Awaiting teams',scheduled:'Scheduled',in_progress:'In progress',completed:'Completed',postponed:'Postponed',cancelled:'Cancelled'},pitch:'Empty football pitch; match visualization is not yet available',notFound:'Match not found or not published.',error:'Match information is temporarily unavailable.'},
+  it:{match:'Partita',neutralVenue:'Campo neutro',tbd:'Da determinare',round:'Giornata',leagueRank:'Posizione in campionato',tieWinner:'Vincente incontro',winnerCode:'VIN',afterExtraTime:'Dopo i supplementari',penaltyShootout:'Rigori',home:'Casa',away:'Trasferta',position:'Posizione',form:'Forma',listView:'Elenco',pitchView:'Campo',lineup:'Formazione',player:'Giocatore',rating:'Voto di prova',formW:'V',formD:'N',formL:'P',outcomeW:'Vittoria',outcomeD:'Pareggio',outcomeL:'Sconfitta',overview:'Panoramica',competition:'Competizione',season:'Stagione',date:'Data',stadium:'Stadio',status:'Stato',mvp:'Migliore in campo',mvpNone:'Nessun premio',mvpUnknown:'Non registrato',statusNames:{awaiting_participants:'In attesa delle squadre',scheduled:'Programmata',in_progress:'In corso',completed:'Conclusa',postponed:'Rinviata',cancelled:'Annullata'},pitch:'Campo vuoto; visualizzazione della partita non ancora disponibile',notFound:'Partita inesistente o non pubblicata.',error:'Informazioni sulla partita temporaneamente non disponibili.'},
+  de:{match:'Spiel',neutralVenue:'Neutraler Spielort',tbd:'Noch offen',round:'Spieltag',leagueRank:'Ligaplatz',tieWinner:'Sieger des Duells',winnerCode:'SIE',afterExtraTime:'Nach Verlängerung',penaltyShootout:'Elfmeterschießen',home:'Heim',away:'Gast',position:'Platz',form:'Form',listView:'Liste',pitchView:'Feld',lineup:'Aufstellung',player:'Spieler',rating:'Testnote',formW:'S',formD:'U',formL:'N',outcomeW:'Sieg',outcomeD:'Remis',outcomeL:'Niederlage',overview:'Übersicht',competition:'Wettbewerb',season:'Saison',date:'Datum',stadium:'Stadion',status:'Status',mvp:'Spieler des Spiels',mvpNone:'Keine Auszeichnung',mvpUnknown:'Nicht erfasst',statusNames:{awaiting_participants:'Teilnehmer offen',scheduled:'Geplant',in_progress:'Läuft',completed:'Beendet',postponed:'Verschoben',cancelled:'Abgesagt'},pitch:'Leeres Spielfeld; Spielvisualisierung noch nicht verfügbar',notFound:'Spiel nicht gefunden oder nicht veröffentlicht.',error:'Spielinformationen derzeit nicht verfügbar.'},
+  es:{match:'Partido',neutralVenue:'Sede neutral',tbd:'Por determinar',round:'Jornada',leagueRank:'Puesto en liga',tieWinner:'Ganador de eliminatoria',winnerCode:'GAN',afterExtraTime:'Tras la prórroga',penaltyShootout:'Penaltis',home:'Local',away:'Visitante',position:'Posición',form:'Forma',listView:'Lista',pitchView:'Campo',lineup:'Alineación',player:'Jugador',rating:'Nota de prueba',formW:'G',formD:'E',formL:'P',outcomeW:'Victoria',outcomeD:'Empate',outcomeL:'Derrota',overview:'Resumen',competition:'Competición',season:'Temporada',date:'Fecha',stadium:'Estadio',status:'Estado',mvp:'Jugador del partido',mvpNone:'Sin premio',mvpUnknown:'No registrado',statusNames:{awaiting_participants:'Equipos pendientes',scheduled:'Programado',in_progress:'En curso',completed:'Finalizado',postponed:'Aplazado',cancelled:'Cancelado'},pitch:'Campo vacío; visualización del partido todavía no disponible',notFound:'Partido no encontrado o no publicado.',error:'Información del partido temporalmente no disponible.'},
+  fr:{match:'Match',neutralVenue:'Terrain neutre',tbd:'À déterminer',round:'Journée',leagueRank:'Place en championnat',tieWinner:'Vainqueur du duel',winnerCode:'VAI',afterExtraTime:'Après prolongation',penaltyShootout:'Tirs au but',home:'Domicile',away:'Extérieur',position:'Position',form:'Forme',listView:'Liste',pitchView:'Terrain',lineup:'Composition',player:'Joueur',rating:'Note de test',formW:'V',formD:'N',formL:'D',outcomeW:'Victoire',outcomeD:'Nul',outcomeL:'Défaite',overview:'Aperçu',competition:'Compétition',season:'Saison',date:'Date',stadium:'Stade',status:'Statut',mvp:'Joueur du match',mvpNone:'Aucune distinction',mvpUnknown:'Non enregistré',statusNames:{awaiting_participants:'Équipes à déterminer',scheduled:'Programmé',in_progress:'En cours',completed:'Terminé',postponed:'Reporté',cancelled:'Annulé'},pitch:'Terrain vide; visualisation du match pas encore disponible',notFound:'Match introuvable ou non publié.',error:'Informations temporairement indisponibles.'}
  };
  // Timeline labels are independent of score, club and match metadata.
  const numeric=x=>typeof x==='string'&&/^[1-9][0-9]*$/.test(x)&&Number.isSafeInteger(Number(x));
@@ -315,10 +315,10 @@
   const homeClub=homeKey&&clubs?.clubs?.find(c=>c.countryId+'-'+c.clubId===homeKey);
   const isNeutral=data?.neutral===true;
   const homeStadium=!isNeutral?publishedStadium(homeClub?.stadiumName):'';
-  write('[data-match-overview="stadium"]',data?(publishedStadium(data.venue)||homeStadium):'');
+  write('[data-match-overview="stadium"]',data?(publishedStadium(data.venue)||homeStadium||(isNeutral?tr.neutralVenue:'')):'');
   const resolution=data?verifiedResolution(data,tr):'';
   write('[data-match-overview="status"]',data?(tr.statusNames[data.status]||'')+
-   (resolution?' · '+resolution:'')+(debugAtMount?' · Debug':''):'');
+   (resolution?' · '+resolution:''):'');
   const awardSlot=find('[data-match-overview="mvp"]');
   if(awardSlot){
    awardSlot.replaceChildren();
@@ -427,8 +427,9 @@
   for(const side of ['home','away']){
    const list=find('[data-match-lineup="'+side+'"] .app-match-lineup-rows');
    if(!list)return;
-   const source=data?.status==='completed'&&data?.provenance?.receiptHash
-    ?matchStatistics?.statistics?.[side]:null;
+   const officialProof=data?.status==='completed'&&data?.provenance?.receiptHash;
+   const protectedProof=data?.status==='completed'&&debugAtMount&&validDebugMatch(data);
+   const source=(officialProof||protectedProof)?matchStatistics?.statistics?.[side]:null;
    // Frozen V2 statistics include substitute appearances as well as starters.
    // Preserve the eleven-row XI without replacing starters with substitutes.
    const appearances=source?.kind==='real_xi'&&Array.isArray(source.players)?source.players:null;
@@ -472,6 +473,7 @@
     player.textContent=typeof starter.name==='string'&&starter.name.trim()?starter.name:tr.player+' #'+starter.playerId;
     if(starter.nationality)player.title=starter.nationality;
     player.href=href('/players/'+starter.playerId);
+    if(debugAtMount)player.href=href('/players/'+starter.playerId+'?view=stats');
     player.target='_blank';player.rel='noopener noreferrer';
     nameBox.append(player);
     const vote=document.createElement('span');vote.className='app-match-lineup-rating';
@@ -494,7 +496,7 @@
   if(status){
    status.textContent=errorKind?'UNAVAILABLE':data?state.status:'';
    const description=data?(tr.statusNames[data.status]||'')+(verifiedResolution(data,tr)?' · '+verifiedResolution(data,tr):''):errorKind?tr.error:'';
-   if(description)status.setAttribute('aria-label',description+(debugAtMount?' · Debug':''));
+   if(description)status.setAttribute('aria-label',description);
    else status.removeAttribute('aria-label');
   }
   const score=find('[data-v7-score]');
@@ -533,7 +535,7 @@
   if(errorKind){
    root.dataset.matchLoad=errorKind==='missing'?'missing':'unavailable';
    const feedback=find('[data-match-feedback]');if(feedback){feedback.hidden=false;feedback.textContent=errorKind==='missing'?tr.notFound:errorKind==='debug-not-yet'?
-    ({it:'Partita non ancora disponibile nella stagione Debug selezionata.',en:'Match not yet available in the selected Debug season.',de:'Spiel in der gewählten Debug-Saison noch nicht verfügbar.',es:'Partido aún no disponible en la temporada Debug seleccionada.',fr:'Match pas encore disponible dans la saison Debug sélectionnée.'}[lang()]):tr.error}
+    ({it:'Partita non ancora disponibile nella stagione selezionata.',en:'Match not yet available in the selected season.',de:'Spiel in der gewählten Saison noch nicht verfügbar.',es:'Partido aún no disponible en la temporada seleccionada.',fr:'Match pas encore disponible dans la saison sélectionnée.'}[lang()]):tr.error}
    renderBroadcastContext(tr);document.title=tr.match+' — Football Conductor';return;
   }
   const pitch=find('[data-match-pitch]');if(pitch)pitch.setAttribute('aria-label',tr.pitch);
@@ -730,7 +732,7 @@
    if(!validContext(context,item))throw Error('Invalid Debug context');
    clubs={clubs:context.clubs};competitions={competitions:context.competitions};
    themeResolver=theme.resolveBroadcastEliteTheme;broadcastState=theme.broadcastEliteState;
-   broadcastDismissals=theme.broadcastEliteDismissals;data=item;errorKind=null;
+   broadcastDismissals=theme.broadcastEliteDismissals;data=item;matchStatistics=item.playerStatistics?{statistics:item.playerStatistics,provenance:{kind:'fictional'}}:null;errorKind=null;
    const feedback=find('[data-match-feedback]');if(feedback)feedback.hidden=true;
    render();
   }catch{if(active()&&debugMode()&&ticket===debugEpoch){data=null;clearDebugPresentation();errorKind='error';render();}}

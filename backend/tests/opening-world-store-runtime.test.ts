@@ -10,6 +10,8 @@ import {handleAdmin} from '../src/http-admin.ts';
 import {openingDigest,readOpeningObservation,beginLocalOpeningRun,commitLocalOpeningBatch,readLocalOpeningJournal} from '../src/opening-world-store.ts';
 import {readLocalOpeningInventory} from '../src/opening-world-inventory.ts';
 import {fundOpeningFixture} from './fixtures/opening-funding.ts';
+import {buildV44PortraitSnapshotForPlayer,V44_PROMPT_VERSION,V44_SCHEMA_VERSION} from '../src/player-portrait-v44.mjs';
+import {resolveCatalogueNameOrigins} from '../src/player-portrait-name-origins.mjs';
 import {readPublicPlayers} from '../src/public-players-read.ts';
 import {readPublicClubRoster} from '../src/public-club-roster-read.ts';
 import {signStagedOpeningContract} from '../src/player-club-contracts.ts';
@@ -86,8 +88,17 @@ it('local opening journal preserves existing player, atomically rolls back and r
  }
  expect((await readOpeningObservation(db)).rows).toEqual(after.rows);
  expect(after.idHighWater).toBe(initial.idHighWater+24);
+ // Opening players get the current V4.4 appearance, built from their own record.
+ for(const row of after.rawRows.slice(1)){
+  const player=JSON.parse(row.payload_json);
+  expect([row.schema_version,row.prompt_version]).toEqual([V44_SCHEMA_VERSION,V44_PROMPT_VERSION]);
+  expect(JSON.parse(row.snapshot_json)).toEqual(await buildV44PortraitSnapshotForPlayer({...player,name_origins:resolveCatalogueNameOrigins(player)}));
+ }
  const adults=after.rawRows.slice(1).map(r=>JSON.parse(r.payload_json));
  expect(adults.every(p=>p.age===39&&p.retirement_age===40)).toBe(true);
+ expect(adults.every(p=>[26,27,28,29].includes(p.growth_slowdown_age))).toBe(true);
+ expect(new Set(adults.map(p=>p.growth_slowdown_age)).size).toBeGreaterThan(1);
+ expect(Object.keys(adults[0]).slice(0,2)).toEqual(['id','first_name']);
  // GEN-03: persist the actual new generator vectors without rewriting the retained row.
  const catalog=loadRuntimePlayerCatalog();
  for(let i=0;i<adults.length;i++){
@@ -108,7 +119,7 @@ it('local opening journal preserves existing player, atomically rolls back and r
  expect((await readLocalOpeningJournal(db,root.runKey)).receipts).toEqual([result.receipt]);
  await expect(db.prepare('DELETE FROM opening_world_runs').run()).rejects.toThrow();
  const privateDraft=await db.prepare("SELECT id,options_json,candidates_json,status,seed FROM player_generation_drafts WHERE seed='opening-0'").first<{id:string;options_json:string;candidates_json:string;status:string;seed:string}>();
- expect(JSON.parse(privateDraft!.candidates_json).every((p:any)=>!Object.hasOwn(p,'retirement_age'))).toBe(true);
+ expect(JSON.parse(privateDraft!.candidates_json).every((p:any)=>!Object.hasOwn(p,'retirement_age')&&!Object.hasOwn(p,'growth_slowdown_age'))).toBe(true);
  expect(privateDraft!.status).toBe('committed');
  const origin='http://app.localhost:2000';
  const response=await handleAdmin(new Request(origin+'/api/admin/players/draft',{method:'POST',headers:{Origin:origin,Cookie:'fc_player_local='+token,'X-CSRF-Token':csrf,'Content-Type':'application/json','X-FC-Player-Replay-Version':'1'},body:JSON.stringify({draftId:privateDraft!.id})}),{DB:db,PLAYER_MODE:'local',PLAYER_ORIGIN:origin});

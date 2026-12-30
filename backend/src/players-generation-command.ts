@@ -10,9 +10,10 @@ import {readWorld} from './world-repository.ts';
 import {sessionGuard} from './command-guards.ts';
 import {expiredPlayerPreviewDelete} from './player-preview-retention.ts';
 import {abortUnless} from './atomic-guard.ts';
-import {COUNTRIES,ATTRIBUTES,GENERATED_ATTRIBUTE_MAX,generateTrialWithCatalog,summarize} from './players-generator-core.mjs';
+import {COUNTRIES,ATTRIBUTES,GENERATED_ATTRIBUTE_MAX,MAX_GENERATION_AGE,generateTrialWithCatalog,summarize} from './players-generator-core.mjs';
+import {applyGenerationProgression} from './player-generation-progression.ts';
 import {loadRuntimePlayerCatalog} from './players-catalog.mjs';
-import {buildFamilyV42PortraitSnapshotForPlayer} from './player-portrait-family-v42.mjs';
+import {buildV44PortraitSnapshotForPlayer} from './player-portrait-v44.mjs';
 import {resolveCatalogueNameOrigins} from './player-portrait-name-origins.mjs';
 import {calculatePlayerMarketValueBaseCc,type MarketValueInput} from './player-market-value.mjs';
 import {marketValueIndexVersion,marketValueIndexUpdate,marketValueIndexWrite} from './player-market-value-index.ts';
@@ -34,8 +35,13 @@ function validGeneratedAttributes(candidate:unknown){
  if(!candidate||typeof candidate!=='object'||!isFormationClubId((candidate as Data).formationClubId))return false;
  const attributes=(candidate as Data).attributes;
  if(!attributes||typeof attributes!=='object'||Array.isArray(attributes))return false;
+ const {initial_age:age,growth_slowdown_age:slowdown}=candidate as Data;
+ if(!Number.isSafeInteger(age)||Number(age)<16||Number(age)>MAX_GENERATION_AGE)return false;
+ const older=Number(age)>16;
+ if(older&&(!Number.isSafeInteger(slowdown)||Number(slowdown)<26||Number(slowdown)>29))return false;
+ const cap=older?99:GENERATED_ATTRIBUTE_MAX;
  const values=attributes as Data;
- return Object.keys(values).length===ATTRIBUTES.length&&ATTRIBUTES.every(key=>Number.isSafeInteger(values[key])&&Number(values[key])>=1&&Number(values[key])<=GENERATED_ATTRIBUTE_MAX);
+ return Object.keys(values).length===ATTRIBUTES.length&&ATTRIBUTES.every(key=>Number.isSafeInteger(values[key])&&Number(values[key])>=1&&Number(values[key])<=cap);
 }
 function normalizeOptions(value:unknown){
  if(!value||typeof value!=='object'||Array.isArray(value))throw invalid();
@@ -72,7 +78,7 @@ function normalizeOptions(value:unknown){
    for(const val of Object.values(v))if(!validateRange(val,1,GENERATED_ATTRIBUTE_MAX))throw invalid();
   }
   else if(['age','height','developmentAptitude','primarySuitability'].includes(k)){
-   const bounds=k==='age'?[16,19]:k==='height'?[160,205]:k==='primarySuitability'?[1,90]:[1,99];
+   const bounds=k==='age'?[16,MAX_GENERATION_AGE]:k==='height'?[160,205]:k==='primarySuitability'?[1,90]:[1,99];
    if(!validateRange(v,bounds[0],bounds[1]))throw invalid();
   }
   options[k]=v;
@@ -95,9 +101,9 @@ export function playerRecord(candidate:any){
   nationality:candidate.nationality,secondary_nationality:candidate.secondary_nationality,
   birthplace:projectFootballerBirthplace(candidate.birthplace),
   formationClubId:candidate.formationClubId,
-  initial_age:candidate.initial_age,age:candidate.initial_age,career_status:candidate.career_status,
+  career_status:candidate.career_status,initial_age:candidate.initial_age,age:candidate.initial_age,
   height_cm:candidate.height_cm,preferred_foot:candidate.preferred_foot,primary_position:candidate.primary_position,
-  secondary_positions:candidate.secondary_positions,attributes:candidate.attributes,development_aptitude:candidate.development_aptitude
+  secondary_positions:candidate.secondary_positions,development_aptitude:candidate.development_aptitude,attributes:candidate.attributes
  };
 }
 let catalog:ReturnType<typeof loadRuntimePlayerCatalog>|null=null;
@@ -159,7 +165,10 @@ export async function previewPlayerGeneration(db:Database,session:AdminSession,i
  let trial:ReturnType<typeof generateTrialWithCatalog>;
  try{trial=generateTrialWithCatalog(options,catalog??(catalog=loadRuntimePlayerCatalog()));}
  catch{throw invalid();}
- const candidates=trial.candidates.map(playerRecord);
+ const progressed=await applyGenerationProgression(trial);
+ const candidates=progressed.map(({candidate,growthSlowdownAge})=>({
+  ...playerRecord(candidate),...(growthSlowdownAge===undefined?{}:{growth_slowdown_age:growthSlowdownAge})
+ }));
  const snapshot=JSON.stringify(candidates);
  if(snapshot.length>1700000)throw new ApiError(422,'players_generation_too_large');
  const batchId=crypto.randomUUID(),expiresAt=now+3600;
@@ -174,7 +183,12 @@ export async function previewPlayerGeneration(db:Database,session:AdminSession,i
   ]);
  }catch{throw new ApiError(503,'players_preview_unavailable');}
  return {draftId:batchId,worldGeneration:world.generation,seasonNumber:world.seasonNumber,
-  expiresAt,summary:summarize(trial),replay:requestedReplay(requested),candidates:candidates.map((p,i)=>({...p,marketValueBaseCc:calculatePlayerMarketValueBaseCc(p as MarketValueInput),preview_id:trial.candidates[i].preview_id}))};
+  expiresAt,summary:summarize(trial),replay:requestedReplay(requested),candidates:candidates.map(projectDraftCandidate)};
+}
+
+function projectDraftCandidate(player:Data,index:number){
+ const {growth_slowdown_age,...preview}=player;
+ return {...preview,marketValueBaseCc:calculatePlayerMarketValueBaseCc(preview as unknown as MarketValueInput),preview_id:'trial-'+String(index+1).padStart(4,'0')};
 }
 
 /** Reload a server-owned preview for its original Admin actor. No public access or permanent IDs. */
@@ -192,7 +206,7 @@ export async function readPlayerGenerationDraft(db:Database,session:AdminSession
  if(!Array.isArray(stored)||stored.length!==draft.count)throw new ApiError(503,'players_preview_unavailable');
  if(draft.status==='preview'&&!stored.every(validGeneratedAttributes))throw new ApiError(409,'stale_players_preview');
  // Snapshot intentionally omits ephemeral ids. Reconstruct them for authorized reads.
- const candidates:Data[]=stored.map((player,index)=>({...player,marketValueBaseCc:calculatePlayerMarketValueBaseCc(player as unknown as MarketValueInput),preview_id:'trial-'+String(index+1).padStart(4,'0')}));
+ const candidates:Data[]=stored.map(projectDraftCandidate);
  const countries:Record<string,number>={};
  for(const item of candidates){const code=String(item.nationality??'');countries[code]=(countries[code]??0)+1;}
  return {draftId:draft.id,worldGeneration:draft.world_generation,seasonNumber:draft.season_number,
@@ -206,15 +220,15 @@ function parseApproval(input:unknown){
  if(Object.keys(data).sort().join(',')!=='confirmation,draftId'||data.confirmation!=='GENERATE PLAYERS'||typeof data.draftId!=='string'||!pattern.test(data.draftId))throw new ApiError(422,'players_approval_required');
  return data.draftId;
 }
-/** An idempotent replay succeeds only when ALL players have matching V4.2 profiles. */
-async function completeV42Batch(db:Database,batchId:string,generation:string,expected:number){
+/** An idempotent replay succeeds only when ALL players have their own profile, of any
+ * version: older batches keep V4.2 or were recreated later. The table itself admits
+ * only valid version pairs. */
+async function completePortraitBatch(db:Database,batchId:string,generation:string,expected:number){
  const result=await db.prepare(`SELECT
   (SELECT COUNT(*) FROM generated_players WHERE batch_id=? AND world_generation=?) AS players,
   (SELECT COUNT(*) FROM generated_players AS g
    JOIN player_portrait_profiles AS p ON p.player_id=g.id
    WHERE g.batch_id=? AND g.world_generation=?
-     AND p.schema_version='player-portraits-v5'
-     AND p.prompt_version='player-portrait-v4.2'
      AND json_extract(p.snapshot_json,'$.player_id')=g.id) AS profiles`)
   .bind(batchId,generation,batchId,generation)
   .first<{players:number;profiles:number}>();
@@ -229,7 +243,7 @@ export async function commitPlayerGeneration(db:Database,session:AdminSession,in
  if(world.generation!==draft.world_generation||world.seasonNumber!==draft.season_number)
   throw new ApiError(409,'stale_players_preview');
  if(draft.status==='committed'){
-  if(!(await completeV42Batch(db,id,world.generation,draft.count)))
+  if(!(await completePortraitBatch(db,id,world.generation,draft.count)))
    throw new ApiError(503,'players_commit_unavailable');
   // Fail closed if an older committed batch lost its portraits during cutover.
   return {batchId:id,count:draft.count,alreadyCommitted:true,worldGeneration:world.generation};
@@ -243,7 +257,7 @@ export async function commitPlayerGeneration(db:Database,session:AdminSession,in
  // Permanent IDs are assigned from SQLite AUTOINCREMENT high-water (not MAX(id));
  // explicit allocation lets us generate ID-dependent faces BEFORE the atomic batch.
  // A transaction-scoped sqlite_sequence guard aborts if another batch got the IDs.
- let lastId=0,snapshots:Awaited<ReturnType<typeof buildFamilyV42PortraitSnapshotForPlayer>>[]=[];
+ let lastId=0,snapshots:Awaited<ReturnType<typeof buildV44PortraitSnapshotForPlayer>>[]=[];
  let indexVersion='',valueUpdates:ReturnType<typeof marketValueIndexUpdate>[]=[];
  try{
   const row=await db.prepare("SELECT COALESCE((SELECT seq FROM sqlite_sequence WHERE name='generated_players'),0) AS last_id").first<{last_id:number}>();
@@ -255,10 +269,10 @@ export async function commitPlayerGeneration(db:Database,session:AdminSession,in
   indexVersion=await marketValueIndexVersion();
   valueUpdates=candidates.map((candidate,i)=>marketValueIndexUpdate(lastId+i+1,0,null,candidate));
   for(let i=0;i<candidates.length;i++)
-   snapshots.push(await buildFamilyV42PortraitSnapshotForPlayer({
+   snapshots.push(await buildV44PortraitSnapshotForPlayer({
     ...candidates[i],id:lastId+i+1,
     name_origins:resolveCatalogueNameOrigins(candidates[i])
-   },2));
+   }));
  }catch{throw new ApiError(503,'players_commit_unavailable');}
  try{
   // All-or-nothing D1 batch: authorization + current world + uncommitted draft +
@@ -273,10 +287,17 @@ export async function commitPlayerGeneration(db:Database,session:AdminSession,in
    db.prepare(`INSERT INTO generated_players(id,batch_id,world_generation,entry_season,payload_json,created_at)
     SELECT ?+CAST(j.key AS INTEGER)+1, ?,?,?,
      (SELECT json_group_object(field,json(raw_value)) FROM (
-       SELECT e.key AS field,j.value -> e.fullkey AS raw_value,e.id*2 AS sort_order
-       FROM json_each(j.value) AS e WHERE e.key NOT IN ('id','preview_id','retirement_seed','retirement_age')
+       SELECT e.key AS field,j.value -> e.fullkey AS raw_value,e.id*3 AS sort_order
+       FROM json_each(j.value) AS e WHERE e.key NOT IN ('id','preview_id','retirement_seed','retirement_age','growth_slowdown_age')
        UNION ALL
-       SELECT 'retirement_age',CAST(CASE
+       SELECT 'growth_slowdown_age',CAST(COALESCE(json_extract(j.value,'$.growth_slowdown_age'),CASE abs(random()) % 10
+       WHEN 0 THEN 26 WHEN 1 THEN 26
+       WHEN 2 THEN 27 WHEN 3 THEN 27 WHEN 4 THEN 27
+       WHEN 5 THEN 28 WHEN 6 THEN 28 WHEN 7 THEN 28
+       ELSE 29 END) AS TEXT),e.id*3+1
+       FROM json_each(j.value) AS e WHERE e.key='age'
+       UNION ALL
+       SELECT 'retirement_age',CAST(MAX(e.value+1,CASE
        WHEN abs(random()) % 100 < 2 THEN 33
        WHEN abs(random()) % 100 < 5 THEN 34
        WHEN abs(random()) % 100 < 12 THEN 35
@@ -284,9 +305,9 @@ export async function commitPlayerGeneration(db:Database,session:AdminSession,in
        WHEN abs(random()) % 100 < 45 THEN 37
        WHEN abs(random()) % 100 < 70 THEN 38
        WHEN abs(random()) % 100 < 90 THEN 39
-       ELSE 40 END AS TEXT),e.id*2+1
+       ELSE 40 END) AS TEXT),e.id*3+2
        FROM json_each(j.value) AS e WHERE e.key='age'
-       UNION ALL SELECT 'id',CAST(?+CAST(j.key AS INTEGER)+1 AS TEXT),9223372036854775807
+       UNION ALL SELECT 'id',CAST(?+CAST(j.key AS INTEGER)+1 AS TEXT),-1
        ORDER BY sort_order)),?
     FROM json_each((SELECT candidates_json FROM player_generation_drafts WHERE id=?)) AS j
     ORDER BY CAST(j.key AS INTEGER)`)
@@ -320,7 +341,7 @@ export async function commitPlayerGeneration(db:Database,session:AdminSession,in
   // A racing retry may already have committed. Never write a partial batch.
   const row=await db.prepare('SELECT status FROM player_generation_drafts WHERE id=? AND account_id=?').bind(id,session.unified!.playerId).first<{status:string}>();
   if(row?.status==='committed'){
-   if(await completeV42Batch(db,id,world.generation,draft.count))
+   if(await completePortraitBatch(db,id,world.generation,draft.count))
     return {batchId:id,count:draft.count,alreadyCommitted:true,worldGeneration:world.generation};
   }
   const current=await readWorld(db);
@@ -339,6 +360,7 @@ export async function listGeneratedPlayers(db:Database){
  return {count:count?.n??0,worldGeneration:world.generation,players:rows.results.map(row=>{
   const player=JSON.parse(row.payload_json) as Data;
   delete player.retirement_age;
+  delete player.growth_slowdown_age;
   delete player.retirement_seed; // legacy records during migration cutover
   return player;
  })};

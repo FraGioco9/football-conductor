@@ -115,6 +115,10 @@
  const context={draftId:params.get('draftId'),index:params.get('index'),returnView:params.get('returnView'),returnGroup:params.get('returnGroup'),returnPage:params.get('returnPage'),returnScroll:params.get('returnScroll'),returnSort:params.get('returnSort'),returnOrder:params.get('returnOrder')};
  const idMatch=!preview&&/^\/players\/([1-9][0-9]*)$/.exec(location.pathname);
  const id=idMatch&&numeric(idMatch[1])?Number(idMatch[1]):null;
+ const reservedDebugId=id>=1000000000000;
+ const protectedDebugPlayer=()=>window.fcDevPreviewMode===true&&window.fcDebugEnabled===true;
+ if(reservedDebugId){if(!['stats','matches'].includes(view))view='stats';for(const tab of views)if(!['stats','matches'].includes(tab.dataset.detailView)){tab.hidden=true;tab.disabled=true;}}
+ const debugPlayerSource=async()=>{if(!protectedDebugPlayer()||typeof window.fcDevMatchLoader!=='function')throw Error('not-found');const source=await window.fcDevMatchLoader();if(!protectedDebugPlayer())throw Error('not-found');return source;};
  const validPreview=preview&&draftPattern.test(context.draftId||'')&&numeric(context.index)&&Number(context.index)<=1000
   &&[...params.keys()].every(k=>['draftId','index','returnView','returnGroup','returnPage','returnScroll','returnSort','returnOrder','view','group'].includes(k));
  // Symmetric lanes: stable spacing for compatible primary and secondary positions.
@@ -376,6 +380,7 @@
   if(!active())return;
   const key=statsSourceKey(snapshot);if(key===lastStatsSource)return;
   lastStatsSource=key;invalidateStats();
+  matchesController?.invalidate();if(view==='matches')void ensurePlayerMatches();
  });
  function ensurePlayerStats(){
   if(!active()||preview||!statsHost||!id||!player||state!=='ready')return;
@@ -399,6 +404,8 @@
     competitionName:key=>competitionLookup?.({competitionId:key})?.competitions?.[0]?.name,
     fetchStats:(number,readSignal)=>{
      const source=globalThis.fcWorldState?.get?.();
+     if(reservedDebugId)return debugPlayerSource().then(data=>data.readDebugPlayerStats(number,data.readDebugMatchProgress(sessionStorage)));
+     if(protectedDebugPlayer())return debugPlayerSource().then(data=>data.readDatabaseDebugPlayerStats(number,data.readDebugMatchProgress(sessionStorage),null)??module.projectDebugPlayerStats(number,player,source?.current));
      return source?.source==='dev'?module.projectDebugPlayerStats(number,player,source.current):readPlayerStatistics(number,readSignal);
     }});
    if(view==='stats')await statsController.load();
@@ -430,7 +437,12 @@
     clubName:key=>labels?.get(key),
     clubCrest:key=>verifiedClubCrest(key,crests),
     competitionName:key=>competitionLookup?.({competitionId:key})?.competitions?.[0]?.name,
+    debugSource:()=>globalThis.fcWorldState?.get?.().source==='dev'||(window.fcDevPreviewMode===true&&window.fcDebugEnabled===true),
+    debugPlayerSource:protectedDebugPlayer,
     fetchMatches:async(number,filters)=>{
+     if(reservedDebugId){const data=await debugPlayerSource();return data.readDebugPlayerMatchPage(number,data.readDebugMatchProgress(sessionStorage),filters);}
+     if(protectedDebugPlayer()){const data=await debugPlayerSource();return data.readDatabaseDebugPlayerMatchPage(number,data.readDebugMatchProgress(sessionStorage),filters,null);}
+     if(globalThis.fcWorldState?.get?.().source==='dev'||(window.fcDevPreviewMode===true&&window.fcDebugEnabled===true))throw Error('Debug individual match evidence unavailable');
      const query=new URLSearchParams();
      if(filters.season!=='all')query.set('season',String(filters.season));
      if(filters.competition!=='all')query.set('competition',filters.competition);
@@ -449,15 +461,14 @@
   }).finally(()=>{matchesControllerPromise=null});
  }
  
- const contractCopies={"en":"Contract|Salary|Representation|Status|Club|Signed on|Start|Expiry|Duration|Remaining term|Salary per season|Paid this season|Agent|Under contract|Pending start|Free agent|Retired|Unavailable|AI Agent|Human agent|Season|Day|End of Season|Contract history|Contract information unavailable","it":"Contratto|Ingaggio|Rappresentanza|Stato|Club|Firma|Decorrenza|Scadenza|Durata|Durata residua|Ingaggio per stagione|Pagato in stagione|Agente|Sotto contratto|In attesa di decorrenza|Svincolato|Ritirato|Non disponibile|Agente IA|Agente umano|Stagione|Giorno|Fine stagione|Storico contratti|Informazioni contrattuali non disponibili","de":"Vertrag|Gehalt|Vertretung|Status|Verein|Unterzeichnet am|Beginn|Ablauf|Laufzeit|Restlaufzeit|Gehalt pro Saison|Diese Saison gezahlt|Agent|Unter Vertrag|Beginn ausstehend|Vereinslos|Karriere beendet|Nicht verfügbar|KI-Agent|Menschlicher Agent|Saison|Tag|Ende der Saison|Vertragshistorie|Vertragsinformationen nicht verfügbar","es":"Contrato|Salario|Representación|Estado|Club|Firmado el|Inicio|Vencimiento|Duración|Duración restante|Salario por temporada|Pagado esta temporada|Agente|Bajo contrato|Pendiente de inicio|Agente libre|Retirado|No disponible|Agente IA|Agente humano|Temporada|Día|Fin de temporada|Historial de contratos|Información contractual no disponible","fr":"Contrat|Salaire|Représentation|Statut|Club|Signé le|Début|Expiration|Durée|Durée restante|Salaire par saison|Payé cette saison|Agent|Sous contrat|En attente de début|Libre|Retraité|Indisponible|Agent IA|Agent humain|Saison|Jour|Fin de saison|Historique des contrats|Informations contractuelles indisponibles"};
- const contractKeys=["status","club","signed","start","expiry","duration","remaining","currentSalary","paid","agent"];
+ const contractCopies={"en":"Contract|Salary|Status|Club|Signed on|Start|Expiry|Duration|Remaining term|Salary per season|Paid this season|Under contract|Pending start|Free agent|Retired|Unavailable|Season|Day|End of Season|Contract history|Contract information unavailable","it":"Contratto|Ingaggio|Stato|Club|Firma|Decorrenza|Scadenza|Durata|Durata residua|Ingaggio per stagione|Pagato in stagione|Sotto contratto|In attesa di decorrenza|Svincolato|Ritirato|Non disponibile|Stagione|Giorno|Fine stagione|Storico contratti|Informazioni contrattuali non disponibili","de":"Vertrag|Gehalt|Status|Verein|Unterzeichnet am|Beginn|Ablauf|Laufzeit|Restlaufzeit|Gehalt pro Saison|Diese Saison gezahlt|Unter Vertrag|Beginn ausstehend|Vereinslos|Karriere beendet|Nicht verfügbar|Saison|Tag|Ende der Saison|Vertragshistorie|Vertragsinformationen nicht verfügbar","es":"Contrato|Salario|Estado|Club|Firmado el|Inicio|Vencimiento|Duración|Duración restante|Salario por temporada|Pagado esta temporada|Bajo contrato|Pendiente de inicio|Agente libre|Retirado|No disponible|Temporada|Día|Fin de temporada|Historial de contratos|Información contractual no disponible","fr":"Contrat|Salaire|Statut|Club|Signé le|Début|Expiration|Durée|Durée restante|Salaire par saison|Payé cette saison|Sous contrat|En attente de début|Libre|Retraité|Indisponible|Saison|Jour|Fin de saison|Historique des contrats|Informations contractuelles indisponibles"};
+ const contractKeys=["status","club","signed","start","expiry","duration","remaining","currentSalary","paid"];
  const contractWords=()=>(contractCopies[language()]||contractCopies.en).split('|');
  const contractInteger=(n,min=0)=>Number.isSafeInteger(n)&&n>=min;
  function validContract(data){
-  const c=data?.contract,m=data?.representation;
+  const c=data?.contract;
   if(data?.player?.id!==id)return false;
   if(!c||!['under_contract','signed_pending','free_agent','retired','unavailable'].includes(c.status))return false;
-  if(m!==null&&(!m||!['ai','human'].includes(m.kind)||!(m.username===null||typeof m.username==='string'&&/^[A-Za-z0-9_]{3,24}$/.test(m.username))||m.kind==='ai'&&m.username!==null))return false;
   if(['free_agent','retired','unavailable'].includes(c.status))return Object.keys(c).length===1;
   return typeof c.clubKey==='string'&&/^(?:IT|ENG|ES|DE|FR|PT|NL|BR)-(?:[1-9]|[1-3][0-9]|40)$/.test(c.clubKey)
     &&typeof c.signedAt==='string'&&Number.isFinite(Date.parse(c.signedAt))
@@ -517,18 +528,18 @@
  function renderContract(){
   if(!active()||!contractHost)return;
   hideContractTimeTooltip();
-  const w=contractWords(),locale=language(),data=contractData,status=data?.contract?.status,c=['under_contract','signed_pending'].includes(status)?data.contract:null,m=data?.representation,compact=contractCompactLayout();
+  const w=contractWords(),locale=language(),data=contractData,status=data?.contract?.status,c=['under_contract','signed_pending'].includes(status)?data.contract:null,compact=contractCompactLayout();
   contractHost.querySelectorAll('[data-contract-title]').forEach(node=>node.textContent=w[Number(node.dataset.contractTitle)]);
-  contractKeys.forEach((key,i)=>{const node=contractHost.querySelector('[data-contract-label="'+key+'"]');if(node)node.textContent=w[3+i];});
+  contractKeys.forEach((key,i)=>{const node=contractHost.querySelector('[data-contract-label="'+key+'"]');if(node)node.textContent=w[2+i];});
   const note=contractHost.querySelector('[data-contract-note]');
-  if(note)note.textContent=contractState==='error'||status==='unavailable'?w[24]:'';
+  if(note)note.textContent=contractState==='error'||status==='unavailable'?w[20]:'';
   contractHost.setAttribute('aria-busy',String(contractState==='loading'));
   const duration=n=>n+' '+({en:n===1?'season':'seasons',it:n===1?'stagione':'stagioni',de:n===1?'Saison':'Saisons',es:n===1?'temporada':'temporadas',fr:n===1?'saison':'saisons'}[locale]||'seasons');
   const money=n=>globalThis.fcMarketValue?.formatCompactCc(n,locale)||'—';
-  const day=t=>w[20]+' '+(Math.floor(t/56)+1)+' · '+w[21]+' '+(t%56+1);
-  const expiry=t=>t%56===0?w[22]+' '+Math.floor(t/56):day(t-1);
-  const states={under_contract:w[13],signed_pending:w[14],free_agent:w[15],retired:w[16],unavailable:w[17]};
-  const values={status:states[status]||(contractState==='error'?w[17]:'—'),agent:m?.kind==='ai'?w[18]:m?.kind==='human'?m.username||w[19]:'—'};
+  const day=t=>w[16]+' '+(Math.floor(t/56)+1)+' · '+w[17]+' '+(t%56+1);
+  const expiry=t=>t%56===0?w[18]+' '+Math.floor(t/56):day(t-1);
+  const states={under_contract:w[11],signed_pending:w[12],free_agent:w[13],retired:w[14],unavailable:w[15]};
+  const values={status:states[status]||(contractState==='error'?w[15]:'—')};
   if(c){
    // Match the signing timestamp shown in History, including local time.
    values.signed=contractSignedDate(c.signedAt,locale,compact);
@@ -552,9 +563,7 @@
    const node=contractHost.querySelector('[data-contract-value="'+key+'"]');if(!node)return;
    if(contractState==='loading'||(key==='club'&&c?.clubKey&&!clubCatalogResolved)){if(!node.querySelector('.app-skeleton-bar')){const bar=document.createElement('span');bar.className='app-skeleton-bar';bar.setAttribute('aria-hidden','true');node.replaceChildren(bar);}return;}
    const value=values[key]||'—';
-   if(key==='agent'&&!preview&&m?.kind==='human'&&typeof m.username==='string'&&/^[A-Za-z0-9_]{3,24}$/.test(m.username)){
-    const link=document.createElement('a');link.className='app-player-contract-text app-player-contract-agent-link';link.href='/profile/'+m.username;link.textContent=m.username;setContent(node,link);
-   }else if(typeof value==='string'){
+   if(typeof value==='string'){
     const text=document.createElement('span');text.className='app-player-contract-text';text.textContent=value;
     setContent(node,text);
    }else setContent(node,value);
@@ -649,7 +658,7 @@
  function render(){
   if(!active())return;
   renderCareer();
-  if(marketLabel){marketLabel.textContent=globalThis.fcMarketValue?.label(language())||'Market value';marketLabel.title=globalThis.fcMarketValue?.help(language())||'Estimated remaining agent commissions (DRAFT benchmark)';}
+  if(marketLabel){marketLabel.textContent=globalThis.fcMarketValue?.label(language())||'Market value';marketLabel.title=globalThis.fcMarketValue?.help(language())||'Provisional market value estimate';}
   if(marketValue&&state!=='loading')setContent(marketValue,globalThis.fcMarketValue?.formatCompactCc(player?.market_value_cc,language())||'—');
   const copy=tr(),e=ex(),labels=(attrLabels[language()]||attrLabels.en).split('|');
   // Browser title depends on public entity identity, not the selected tab.
@@ -672,7 +681,7 @@
   // Publish the exact same role-derived defaults to the local fictional renderer.
   // Before profile hydration this stays empty, rather than inventing a position.
   if(!preview){const keys=defaultProgressionKeys(player).join(' ');if(root.dataset.progressionProfileState!==state)root.dataset.progressionProfileState=state;if(root.dataset.progressionDefaultKeys!==keys)root.dataset.progressionDefaultKeys=keys;const supporting=supportingProgressionKeys(player).join(' ');if(root.dataset.progressionSupportingKeys!==supporting)root.dataset.progressionSupportingKeys=supporting;}
-  syncProgression();
+  if(!reservedDebugId)syncProgression();
   syncStatsScoreLabel();
   if(view==='stats')void ensurePlayerStats();else statsController?.render();
   if(view==='matches')void ensurePlayerMatches();else matchesController?.render();
@@ -778,7 +787,7 @@
   try{
    if(preview&&!validPreview)throw Error('expired');
    if(!preview&&(!id||[...new URLSearchParams(location.search).keys()].some(k=>!['view','group',...(view==='progression'?['period','season','attributes']:[])].includes(k))))throw Error('not-found');
-   const response=preview?{player:await authorizedDraft()}:await (async()=>{
+   const response=reservedDebugId?await (async()=>{const source=await debugPlayerSource();const p=source.readDebugPlayerProfile(id);if(!p)throw Error('not-found');return {player:{...p,clubKey:p.clubId,display_name:p.display_name,secondary_positions:[],attributes:{}}};})():preview?{player:await authorizedDraft()}:await (async()=>{
     // Acquire the shared world before the initial public profile GET on every
     // detail view, so Overview can reuse the same verified profile.
     // The app owns the world request; importing its adapter does not start another read.
@@ -840,7 +849,7 @@
  }
  function setView(next){
   if(!active())return;
-  if(!['overview','info',...(preview?[]:['contract','stats','matches','history','progression'])].includes(next)||next===view)return;
+  if(reservedDebugId&&!['stats','matches'].includes(next)||!['overview','info',...(preview?[]:['contract','stats','matches','history','progression'])].includes(next)||next===view)return;
   view=next;
   const url=new URL(location.href);
   syncViewParam(url,next);
@@ -866,9 +875,9 @@
   if(url.pathname+url.search+url.hash!==current)
    history.replaceState(history.state,'',url.pathname+url.search+url.hash);
  }
- window.addEventListener('popstate',()=>{if(!active())return;view=new URLSearchParams(location.search).get('view')==='info'?'info':(!preview&&new URLSearchParams(location.search).get('view')==='contract'?'contract':!preview&&new URLSearchParams(location.search).get('view')==='stats'?'stats':!preview&&new URLSearchParams(location.search).get('view')==='matches'?'matches':!preview&&new URLSearchParams(location.search).get('view')==='history'?'history':!preview&&new URLSearchParams(location.search).get('view')==='progression'?'progression':'overview');normalizeViewUrl();render();},{signal});
+ window.addEventListener('popstate',()=>{if(!active())return;view=new URLSearchParams(location.search).get('view')==='info'?'info':(!preview&&new URLSearchParams(location.search).get('view')==='contract'?'contract':!preview&&new URLSearchParams(location.search).get('view')==='stats'?'stats':!preview&&new URLSearchParams(location.search).get('view')==='matches'?'matches':!preview&&new URLSearchParams(location.search).get('view')==='history'?'history':!preview&&new URLSearchParams(location.search).get('view')==='progression'?'progression':'overview');if(reservedDebugId&&!['stats','matches'].includes(view))view='stats';normalizeViewUrl();render();},{signal});
  const invalidateProfileLease=()=>{profileFence++;profileWorldLease=null;};
- window.addEventListener('fc:source-change',invalidateProfileLease,{signal});
+ window.addEventListener('fc:source-change',()=>{invalidateProfileLease();if(reservedDebugId)void load();},{signal});
  window.addEventListener('fc:world-invalidated',()=>{invalidateProfileLease();if(!preview)invalidateStats();},{signal});
  window.addEventListener('pageshow',e=>{if(e.persisted){invalidateProfileLease();if(active()&&!preview)invalidateStats();}if(active()&&e.persisted&&(preview||view==='contract'||view==='overview'||view==='progression'))void load();},{signal});
  const observer=new MutationObserver(render);

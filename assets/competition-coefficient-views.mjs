@@ -1,14 +1,19 @@
 import {coefficientCopy, coefficientLanguage, element, fetchCoefficients, formatCoefficient} from './sporting-coefficients.mjs';
 
-const navigation = document.getElementById('coefficient-views');
-const panel = document.getElementById('coefficient-rankings');
-if (navigation && panel) {
+const mounts=new WeakMap();
+export function mountCompetitionCoefficientViews(root){
+ const navigation=root.querySelector('#coefficient-views');
+ const panel=root.querySelector('#coefficient-rankings');
+ if(!navigation||!panel)throw Error('Missing coefficient views');
+ if(mounts.has(navigation))return mounts.get(navigation);
+ const lifetime=new AbortController();
+ let unsubscribe;
  const tabs = [...navigation.querySelectorAll('[data-coefficient-view]')];
  const subviews = panel.querySelector('.coefficient-subviews');
  const scopeLinks = [...subviews.querySelectorAll('[data-coefficient-scope]')];
  const status = panel.querySelector('[data-ranking-status]');
  const tableViews = [...panel.querySelectorAll('[data-coefficient-table]')];
- const catalogue = document.getElementById('competition-catalogue');
+ const catalogue = root.querySelector('#competition-catalogue');
  const countryTags = new Set(['IT','ES','DE','FR','PT','NL','BR']);
  const england = {en:'England',it:'Inghilterra',de:'England',es:'Inglaterra',fr:'Angleterre'};
  let pending, current, data, failed, identity, requestedKey;
@@ -26,6 +31,7 @@ if (navigation && panel) {
  }
 
  function paint() {
+  if(lifetime.signal.aborted||!current)return;
   const language = coefficientLanguage();
   const t = coefficientCopy();
   navigation.setAttribute('aria-label',t.competitions);
@@ -185,6 +191,7 @@ if (navigation && panel) {
  const debugMode = () => window.fcDevPreviewMode===true&&window.fcDebugEnabled===true;
 
  async function sync() {
+  if(lifetime.signal.aborted)return;
   const params = new URLSearchParams(location.search);
   const requested = params.get('view');
   const view = ['coefficients','club-coefficients','country-coefficients'].includes(requested)?'coefficients':'competitions';
@@ -192,7 +199,7 @@ if (navigation && panel) {
   current = {view,scope};
   document.documentElement.dataset.coefficientView = view;
   document.documentElement.dataset.coefficientScope = scope;
-  if (view==='competitions') {paint();return;}
+  if (view==='competitions') {pending?.abort();requestedKey=undefined;paint();return;}
   const debug = debugMode();
   const provider = window.fcDevCoefficientRankings;
   const key = debug ? 'dev:'+(provider?.key()??'pending') : 'public:'+publicRevision;
@@ -235,11 +242,11 @@ if (navigation && panel) {
   if (!link||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey) return;
   event.preventDefault();
   select(link.dataset.coefficientView,current.scope);
- });
+ },{signal:lifetime.signal});
  subviews.addEventListener('click',event=>{
   const button=event.target.closest('[data-coefficient-scope]');
   if (button) select('coefficients',button.dataset.coefficientScope);
- });
+ },{signal:lifetime.signal});
  subviews.addEventListener('keydown',event=>{
   const key=event.key;
   const index=scopeLinks.indexOf(event.target);
@@ -249,16 +256,18 @@ if (navigation && panel) {
    (index+(key==='ArrowRight'?1:-1)+scopeLinks.length)%scopeLinks.length;
   scopeLinks[next].click();
   scopeLinks[next].focus();
- });
+ },{signal:lifetime.signal});
  for(const event of ['popstate','fc:source-change','fc:dev-progress-change','fc:dev-world-day-change','fc:dev-coefficients-ready']){
-  window.addEventListener(event,()=>void sync());
+  window.addEventListener(event,()=>void sync(),{signal:lifetime.signal});
  }
- new MutationObserver(paint).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+ const observer=new MutationObserver(paint);
+ observer.observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
  void sync();
  void import('./world-clock-adapter.js').then(()=>{
+  if(lifetime.signal.aborted)return;
   const state=window.fcWorldState;
   let previous=state?.get().world;
-  state?.subscribe(({world})=>{
+  unsubscribe=state?.subscribe(({world})=>{
    const changed=previous&&world&&(previous.generation!==world.generation||previous.revision!==world.revision);
    previous=world;
    if(changed){
@@ -267,4 +276,15 @@ if (navigation && panel) {
    }
   });
  }).catch(()=>{});
+ const dispose=()=>{
+  if(lifetime.signal.aborted)return;
+  lifetime.abort();pending?.abort();observer.disconnect();unsubscribe?.();
+  mounts.delete(navigation);
+  delete document.documentElement.dataset.coefficientView;
+  delete document.documentElement.dataset.coefficientScope;
+ };
+ mounts.set(navigation,dispose);
+ return dispose;
 }
+const initialRoot=document.getElementById('app-divisions');
+if(initialRoot?.querySelector('#coefficient-views'))mountCompetitionCoefficientViews(initialRoot);

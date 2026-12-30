@@ -71,7 +71,7 @@ export function historyAggregate(seasons){
   const matching=ordered.flatMap(s=>s.records[key]?s.records[key].clubs.map(club=>({club,season:s.season,value:s.records[key].value})):[]);
   if(!matching.length)continue;
   const value=Math[key==='historyBestDefence'?'min':'max'](...matching.map(r=>r.value));
-  records[key]={value,entries:matching.filter(r=>r.value===value)};
+  records[key]={value,entries:matching.filter(r=>r.value===value).sort((a,b)=>b.season-a.season)};
  }
  const teams=new Map();
  for(const season of ordered){
@@ -172,10 +172,11 @@ export function mountAuthoritativeHistory(panel,{getContext,manifest,isDev=()=>f
     if(entry.season)line.append(seasonLink(entry.season));
     holders.append(line);
    }
-   if(record.entries.length>1){
-    const trigger=make('button','+'+(record.entries.length-1),'app-history-player-detail');
+   const holderCount=new Set(record.entries.map(entry=>clubKey(entry.club))).size;
+   if(holderCount>1){
+    const trigger=make('button','+'+(holderCount-1),'app-history-player-detail');
     trigger.type='button';
-    trigger.setAttribute('aria-label',heading.textContent+' (+'+(record.entries.length-1)+')');
+    trigger.setAttribute('aria-label',heading.textContent+' (+'+(holderCount-1)+')');
     trigger.setAttribute('aria-haspopup','dialog');
     trigger.addEventListener('click',()=>{if(disposed)return;window.fcHistoryDialog.openClubs({
      title:heading.textContent,

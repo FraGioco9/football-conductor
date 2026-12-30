@@ -70,9 +70,12 @@ test('Club competition cards render current own-club snapshots for every divisio
   const selected=model.route('/clubs/'+division.countryId.toLowerCase()+'/'+club.clubId+'/overview');
   assert.ok(selected,label+' has a canonical route');
   const snapshot=preview.createPreviewClubSummary(division,club.clubId,{season:3,matchdays:15});
+  // Promotion and relegation can move the club: the card follows its division in that season.
+  const seasonDivision=preview.previewSeasonDivision(manifest.divisions.find(d=>d.id===snapshot.divisionId),3);
+  assert.ok(seasonDivision.clubs.some(c=>c.countryId===club.countryId&&c.clubId===club.clubId),label+' belongs to its season division');
   const next=snapshot.nextMatch;
   assert.ok(next,label+' has a next fixture');
-  const home=division.clubs.find(c=>c.clubId===next.homeId),away=division.clubs.find(c=>c.clubId===next.awayId);
+  const home=seasonDivision.clubs.find(c=>c.clubId===next.homeId),away=seasonDivision.clubs.find(c=>c.clubId===next.awayId);
   assert.ok(home&&away,label+' fixture participants are canonical');
   const names=escapeMarkup(home.primaryName+' – '+away.primaryName);
   const finished=preview.createPreviewClubSummary(division,club.clubId,{season:3,matchdays:33});
@@ -84,10 +87,10 @@ test('Club competition cards render current own-club snapshots for every divisio
    assert.doesNotMatch(empty,/data-club-points/,context+' no speculative points');
    assert.ok(empty.includes('>'+model.copies[lang].statusLabel+'</dt>'),context+' status is localized');
    assert.ok(empty.includes(model.copies[lang].noScheduledMatch),context+' no invented fixture');
-   assert.ok(html.includes('/competitions/'+division.id.toLowerCase()+'/standings"'),context+' current standings route');
+   assert.ok(html.includes('/competitions/'+seasonDivision.id.toLowerCase()+'/standings"'),context+' current standings route');
    assert.doesNotMatch(html,/data-club-position><a/,context+' rank is not a link');
    assert.doesNotMatch(html,/data-club-points/,context+' no points');
-   assert.ok(html.includes('src="'+competitionLogoUrl(division.id,'compact')+'"'),context+' logo uses immutable division ID');
+   assert.ok(html.includes('src="'+competitionLogoUrl(seasonDivision.id,'compact')+'"'),context+' logo uses immutable division ID');
    assert.doesNotMatch(html,/assets\/divisions\//,context+' never renders a legacy name-slugged logo');
    assert.ok(html.includes('fixtures?matchday=16'),context+' round 16 link');
    assert.ok(html.includes(names),context+' actual fixture names safely escaped');
@@ -97,7 +100,11 @@ test('Club competition cards render current own-club snapshots for every divisio
   }
   const empty=card(selected,null);
   assert.equal(card(selected,{...snapshot,clubId:division.clubs[1].clubId}),empty,label+' rejects a foreign club summary');
-  assert.equal(card(selected,{...snapshot,points:-1}),empty,label+' invalid points keep the empty card');
+  // Invalid points discard every value; only the club's division for that season remains.
+  const membershipOnly=card(selected,{source:snapshot.source,clubId:snapshot.clubId,divisionId:snapshot.divisionId});
+  assert.match(membershipOnly,/data-club-position>—<\/dd>/,label+' blank rank');
+  assert.ok(membershipOnly.includes(model.copies.en.noScheduledMatch),label+' no invented fixture');
+  assert.equal(card(selected,{...snapshot,points:-1}),membershipOnly,label+' invalid points keep the empty card');
  }
 });
 

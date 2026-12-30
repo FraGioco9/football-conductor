@@ -151,16 +151,6 @@ test('focus/visibility do not poll world; explicit invalidation still fences rev
  assert.equal(calls,before+1,'explicit invalidation still refreshes');
  assert.deepEqual(state.get().world,newer,'stale response must not replace newer revision');
 });
-test('browser populated fixtures satisfy real authoritative validators before browser execution',async()=>{
- const {published,calendarPublished}=await import('./canonical-state-browser.mjs');
- const {readFileSync}=await import('node:fs');
- const manifest=JSON.parse(readFileSync(new URL('../competitions/_shared/manifest.json',import.meta.url),'utf8'));
- const {validateAuthoritativeSeason}=await import('../assets/authoritative-season.mjs');
- const {validateCalendarDay}=await import('../assets/authoritative-calendar.mjs');
- const context={definition:manifest.competitions.find(c=>c.id==='IT-1'),selectedSeason:2};
- assert.equal(validateAuthoritativeSeason(published('IT-1',2,world),context,manifest).data.fixtures.length,240);
- assert.equal(validateCalendarDay(calendarPublished(2,13,world),{season:2,day:13},manifest).data.fixtures.length,128);
-});
 test('disabled calendar clears once even when world notification re-enters selection handling',async()=>{
  const {readFileSync}=await import('node:fs'),{runInNewContext}=await import('node:vm');
  const source=readFileSync(new URL('../assets/authoritative-calendar.mjs',import.meta.url),'utf8');

@@ -111,17 +111,13 @@ it('RC_RUNTIME_RESET: standalone contracts reset preserves unrelated rows and fa
  expect(await reset(input(prior))).toEqual({status:409,data:{error:{code:'contract_reset_evidence'}}});
  expect(await all()).toEqual(audited);
  await db.prepare("DELETE FROM admin_operations WHERE id='rc-audit-fixture'").run();
- // A represented player is protected even when the inserted test term itself
- // was AI-signed. An unrelated mandate is retained, not reset.
- await db.prepare("INSERT INTO player_agent_mandates(player_id,world_generation,account_id,start_tick,acquired_at_ms,acquisition_key) VALUES(2,?,?,0,?,'rc-protected-mandate')")
-  .bind(generation,accountId,now*1000).run();
+ // A canonically signed initial term is protected history, never test data.
+ await seedSignedTestTerm(db,generation,3,'IT-3',0,now,'initial:rc-protected');
  expect(await preview()).toMatchObject({executable:false,blockers:['contract_history_protected']});
  expect(await reset(input(prior))).toEqual({status:409,data:{error:{code:'contract_history_protected'}}});
- await db.batch([db.prepare('INSERT INTO player_reset_permit(id) VALUES(1)'),db.prepare("DELETE FROM player_agent_mandates WHERE acquisition_key='rc-protected-mandate'"),db.prepare('DELETE FROM player_reset_permit WHERE id=1')]);
- await db.prepare("INSERT INTO player_agent_mandates(player_id,world_generation,account_id,start_tick,acquired_at_ms,acquisition_key) VALUES(3,?,?,0,?,'rc-retained-mandate')")
-  .bind(generation,accountId,now*1000).run();
+ await db.batch([db.prepare('INSERT INTO player_reset_permit(id) VALUES(1)'),db.prepare("DELETE FROM player_signed_contracts WHERE signing_key='initial:rc-protected'"),db.prepare('DELETE FROM player_reset_permit WHERE id=1')]);
  const latest=await preview();
- expect(latest).toMatchObject({executable:true,counts:{player_signed_contracts:2,player_agent_mandates:1}});
+ expect(latest).toMatchObject({executable:true,counts:{player_signed_contracts:2}});
  // A restrictive FK on the last row aborts the entire batch, including permit.
  await db.prepare('CREATE TABLE rc_runtime_protected(contract_id INTEGER REFERENCES player_signed_contracts(id) ON DELETE RESTRICT)').run();
  await db.prepare('INSERT INTO rc_runtime_protected SELECT MAX(id) FROM player_signed_contracts').run();
@@ -144,7 +140,7 @@ it('RC_RUNTIME_RESET: standalone contracts reset preserves unrelated rows and fa
  expect(await preview()).toMatchObject({executable:true,counts:{generated_players:3,player_signed_contracts:0}});
  // Restore the pre-existing runtime fixture for the independent RP regression.
  await seedSignedTestTerm(db,generation,1,'IT-1',0,now,'admin-contract-fixture');
- console.log('RC_RUNTIME_RESET '+JSON.stringify({contracts:2,playersPreserved:3,retainedTables:retained.length,mandatesPreserved:1,sequencePreserved:true,signingReceiptBlocked:true,representationBlocked:true,rollback:true,stalePreview:true,localOnly:true}));
+ console.log('RC_RUNTIME_RESET '+JSON.stringify({contracts:2,playersPreserved:3,retainedTables:retained.length,sequencePreserved:true,signingReceiptBlocked:true,protectedHistoryBlocked:true,rollback:true,stalePreview:true,localOnly:true}));
 });
 
 it('RP_RUNTIME_RESET: authenticated local reset deletes only players and contracts, with atomic rollback',async()=>{
@@ -166,7 +162,7 @@ it('RP_RUNTIME_RESET: authenticated local reset deletes only players and contrac
  const tables=['world_state','player_accounts','admin_accounts','account_permissions','club_license_state','economic_accounts','economic_control','economic_transactions','economic_entries','seasons','season_calendars','player_generation_drafts'];
  const snapshot=async(names:string[])=>Object.fromEntries(await Promise.all(names.map(async name=>[name,(await db.prepare('SELECT * FROM '+name).all()).results.sort((a,b)=>JSON.stringify(a).localeCompare(JSON.stringify(b)))])));
  // Use the shared beforeAll fixture, independent of test execution order.
- const owned=['generated_players','player_signed_contracts','player_agent_mandates','player_portrait_profiles','player_market_values','player_progression_state','player_career_milestones'];
+ const owned=['generated_players','player_signed_contracts','player_portrait_profiles','player_market_values','player_progression_state','player_career_milestones'];
  const before=await snapshot(owned),retained=await snapshot(tables);
  expect(before.generated_players).toHaveLength(3);
  expect(before.player_signed_contracts).toHaveLength(1);

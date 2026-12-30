@@ -118,7 +118,7 @@ test('opening world local plan and receipts survive close/reopen without rematch
   assert.deepEqual(after.rows.find(row=>row.id===before.rows[0].id),before.rows[0]);
   assert.equal(after.world.seasonNumber,0);
   assert.equal((await setup.db.prepare('SELECT COUNT(*) AS n FROM opening_world_runs').first<{n:number}>())!.n,3);
-  await assert.rejects(setup.db.prepare('INSERT INTO player_agent_mandates(player_id,world_generation,account_id,start_tick,acquired_at_ms,acquisition_key) VALUES(?,?,?,?,?,?)').bind(before.rows[0].id,world.generation,session.unified.playerId,0,now*1000,'fixture-locked-mandate').run(),/opening world staging lock/);
+  await assert.rejects(setup.db.prepare("INSERT INTO player_signed_contracts(player_id,world_generation,club_key,signed_at_ms,start_tick,duration_seasons,scheduled_end_tick,annual_salary_cc,minimum_cc,reference_cc,maximum_cc,policy_version,ai_demand_cc,signing_key) VALUES(?,?,'IT-1',?,0,2,112,50,40,40,80,'contract-draft-v1',50,'fixture-locked-contract')").bind(before.rows[0].id,world.generation,now*1000).run(),/opening world staging lock/);
   await setup.close();setup=undefined;
   // Original input is required on reopen; a different seed must fail closed.
   const path=join(state,'opening-world-plan.private.json'),saved=JSON.parse(await readFile(path,'utf8'));
@@ -242,8 +242,14 @@ test('coefficient publications and live snapshots survive a whole-store copy and
   assert.deepEqual(await readSportingCoefficients(handle.db,{mode:'official'}),official);
   assert.deepEqual(await readSportingCoefficients(handle.db,{mode:'live'}),live);
   await publishDay(2,2,59);
+  const preseason=await readSportingCoefficients(handle.db,{mode:'live'});
+  assert.equal(preseason?.day,2);
+  assert.deepEqual(preseason?.clubs,live?.clubs,'Administrative days cannot create sporting points');
+  // Day 13 is the first sporting day; the local fixture now provides verified
+  // day evidence to exercise the live-ranking change, not administrative time.
+  await publishDay(2,13,60);
   const resumed=await readSportingCoefficients(handle.db,{mode:'live'});
-  assert.equal(resumed?.day,2);
+  assert.equal(resumed?.day,13);
   assert.notDeepEqual(resumed?.clubs,live?.clubs);
   assert.deepEqual((await readSportingCoefficients(handle.db,{mode:'official'}))?.clubs,official?.clubs);
 
@@ -251,7 +257,7 @@ test('coefficient publications and live snapshots survive a whole-store copy and
   const now=Math.floor(Date.now()/1000);
   const {session}=await seedUnifiedOperator(handle.db,'coefficient-reset','coefficient-reset@example.invalid',now,'e'.repeat(64));
   const reset=await resetWorld(handle.db,session,{
-   expectedGeneration:generation,expectedRevision:59,confirmation:'RESET SEASON 0',
+   expectedGeneration:generation,expectedRevision:60,confirmation:'RESET SEASON 0',
   },'coefficient-restored-reset-0001',now);
   assert.notEqual(reset.world.generation,generation);
   assert.equal(await readSportingCoefficients(handle.db,{mode:'live'}),null);

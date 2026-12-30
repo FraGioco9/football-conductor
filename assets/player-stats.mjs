@@ -44,7 +44,7 @@ export function projectDebugPlayerStats(playerId,player,current,calendar=globalT
  });
  return {...base,status:'available',seasons};
 }
-const debugStatsUnavailable={en:'Debug: player statistics unavailable',it:'Debug: statistiche individuali non disponibili',de:'Debug: Spielerstatistiken nicht verfügbar',es:'Debug: estadísticas individuales no disponibles',fr:'Debug : statistiques individuelles indisponibles'};
+const debugStatsUnavailable={en:'Player statistics unavailable',it:'Statistiche individuali non disponibili',de:'Spielerstatistiken nicht verfügbar',es:'Estadísticas individuales no disponibles',fr:'Statistiques individuelles indisponibles'};
 /** Compute career values only from verified season totals already delivered by the
  * authoritative Stats read. Never use present club, future matches, partial
  * aggregates with missing seasons, or a naive average of per-season ratings. */

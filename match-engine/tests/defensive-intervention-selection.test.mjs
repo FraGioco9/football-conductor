@@ -19,6 +19,11 @@ test('D-14 contextual priorities, independent of team and shirt number',()=>{
   assert.equal(choose({unavailable:true,shoulder,standing,sliding,interception,block}).kind,'none');
   assert.equal(choose({recovering:true,shoulder,standing,sliding}).kind,'recover');
   assert.equal(choose({activeSlide:true,shoulder,standing,sliding}).kind,'sliding-tackle');
+  // ME01-F step 2 (#1112): a parallel run for a loose ball is still a duel.
+  const run=choose({recovering:true,looseRun:true,shoulder,standing,sliding});
+  assert.equal(run.kind,'shoulder-challenge');assert.equal(run.reason,'parallel-run-for-loose-ball');
+  assert.equal(choose({recovering:true,looseRun:true,shoulder:{sideOn:true,parallel:false},standing,sliding}).kind,'recover');
+  assert.equal(choose({context:'pass',recovering:true,looseRun:true,shoulder}).kind,'recover');
   assert.equal(choose({interception:{reachable:false}}).kind,'none');
   assert.equal(choose({shoulder:{sideOn:false,parallel:true}}).kind,'none');
   const d=choose({context:'shot',block});

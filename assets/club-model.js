@@ -120,9 +120,9 @@
  const rosterPitchPositions=Object.freeze(['GK','RB','RWB','CB','LWB','LB','DM','RM','CM','LM','RW','AM','LW','ST']);
  const rosterPositionRank=new Map(rosterPitchPositions.map((code,index)=>[code,rosterPitchPositions.length-index]));
  const rosterSortCommon=Object.freeze(['nationality','name','positions']);
- const rosterContractWords={en:['Contracts','Expires','Salary / season','Season','Agent','AI','Human agent'],it:['Contratti','Scadenza','Stipendio / stag.','Stagione','Agente','IA','Agente umano'],de:['Verträge','Ablauf','Gehalt / Saison','Saison','Agent','KI','Menschlicher Agent'],es:['Contratos','Vence','Salario / temp.','Temporada','Agente','IA','Agente humano'],fr:['Contrats','Expiration','Salaire / saison','Saison','Agent','IA','Agent humain']};
-  const rosterSortContracts=Object.freeze(['nationality','name','positions','age','expiresSeason','currentSeasonalSalaryCc','agent']);
-  const rosterSortInfo=Object.freeze(['nationality','name','positions','age','height','foot','market_value_cc','agent']);
+ const rosterContractWords={en:['Contracts','Expires','Salary / season','Season'],it:['Contratti','Scadenza','Stipendio / stag.','Stagione'],de:['Verträge','Ablauf','Gehalt / Saison','Saison'],es:['Contratos','Vence','Salario / temp.','Temporada'],fr:['Contrats','Expiration','Salaire / saison','Saison']};
+  const rosterSortContracts=Object.freeze(['nationality','name','positions','age','expiresSeason','currentSeasonalSalaryCc']);
+  const rosterSortInfo=Object.freeze(['nationality','name','positions','age','height','foot','market_value_cc']);
  function rosterStatValue(stats,key){
   // Unknown legacy awards cannot be inferred as zero; played-and-covered is zero.
   if(key==='mvpAwards'&&stats?.appearances>0)return stats.mvpAwards??
@@ -135,7 +135,6 @@
   if(key==='nationality')return player.nationality;
   if(key==='age')return player.age;
    if(key==='expiresSeason'||key==='currentSeasonalSalaryCc')return player.contract?.[key];
-   if(key==='agent'){const agent=player.contract?.representation??player.representation;return agent?.kind==='ai'?'AI':agent?.username??null;}
   if(key==='height')return player.height_cm;
   if(key==='market_value_cc')return Number.isSafeInteger(player.market_value_cc)&&player.market_value_cc>=0?player.market_value_cc:null;
   if(key==='foot')return player.preferred_foot;
@@ -160,11 +159,11 @@
   fr:'Vitesse|Force|Endurance|Agilité|Passes|Technique|Dribble|Tir|Centres|Tacles|Marquage|Jeu de tête|Vision|Placement|Décisions|Sang-froid|Réflexes|Prise de balle|Placement|Jeu aérien'
  };
  const rosterWords={
-  en:{name:'Player',age:'Age',positions:'Positions',height:'Height',foot:'Foot',nationality:'Nationality',one:'player',many:'players',left:'Left',right:'Right',tabs:['Info','Stats'],groups:['Technical','Mental','Physical','Goalkeeper'],empty:'No players are currently assigned to this club.',unavailable:'The roster is temporarily unavailable.',missingApi:'Roster API is unavailable in this build. Restart the local development server from this branch.',loading:'Loading roster'},
-  de:{name:'Spieler',age:'Alter',positions:'Positionen',height:'Größe',foot:'Fuß',nationality:'Nationalität',one:'Spieler',many:'Spieler',left:'Links',right:'Rechts',tabs:['Info','Statistiken'],groups:['Technisch','Mental','Physisch','Torwart'],empty:'Diesem Verein sind derzeit keine Spieler zugeordnet.',unavailable:'Der Kader ist vorübergehend nicht verfügbar.',missingApi:'Die Kader-API fehlt in diesem Build. Starte den lokalen Entwicklungsserver mit diesem Branch neu.',loading:'Kader wird geladen'},
-  es:{name:'Jugador',age:'Edad',positions:'Posiciones',height:'Altura',foot:'Pie',nationality:'Nacionalidad',one:'jugador',many:'jugadores',left:'Izquierdo',right:'Derecho',tabs:['Info','Estadísticas'],groups:['Técnicos','Mentales','Físicos','Portero'],empty:'Actualmente no hay jugadores asignados a este club.',unavailable:'La plantilla no está disponible temporalmente.',missingApi:'La API de la plantilla no está disponible en esta versión. Reinicia el servidor local desde esta rama.',loading:'Cargando plantilla'},
-  fr:{name:'Joueur',age:'Âge',positions:'Postes',height:'Taille',foot:'Pied',nationality:'Nationalité',one:'joueur',many:'joueurs',left:'Gauche',right:'Droit',tabs:['Info','Statistiques'],groups:['Techniques','Mentaux','Physiques','Gardien'],empty:'Aucun joueur n’est actuellement affecté à ce club.',unavailable:'L’effectif est temporairement indisponible.',missingApi:'L’API de l’effectif manque dans cette version. Redémarrez le serveur local depuis cette branche.',loading:'Chargement de l’effectif'},
-  it:{name:'Giocatore',age:'Età',positions:'Posizioni',height:'Altezza',foot:'Piede',nationality:'Nazionalità',one:'giocatore',many:'giocatori',left:'Sinistro',right:'Destro',tabs:['Info','Statistiche'],groups:['Tecnici','Mentali','Fisici','Portiere'],empty:'Nessun giocatore è attualmente assegnato a questo club.',unavailable:'La rosa è temporaneamente non disponibile.',missingApi:'L’API della rosa non è disponibile in questa versione. Riavvia il server locale dal branch corrente.',loading:'Caricamento rosa'}
+  en:{name:'Player',age:'Age',positions:'Positions',height:'Height',foot:'Foot',nationality:'Nationality',one:'player',many:'players',left:'Left',right:'Right',both:'Ambidextrous',tabs:['Info','Stats'],groups:['Technical','Mental','Physical','Goalkeeper'],empty:'No players are currently assigned to this club.',unavailable:'The roster is temporarily unavailable.',missingApi:'Roster API is unavailable in this build. Restart the local development server from this branch.',loading:'Loading roster'},
+  de:{name:'Spieler',age:'Alter',positions:'Positionen',height:'Größe',foot:'Fuß',nationality:'Nationalität',one:'Spieler',many:'Spieler',left:'Links',right:'Rechts',both:'Beidfüßig',tabs:['Info','Statistiken'],groups:['Technisch','Mental','Physisch','Torwart'],empty:'Diesem Verein sind derzeit keine Spieler zugeordnet.',unavailable:'Der Kader ist vorübergehend nicht verfügbar.',missingApi:'Die Kader-API fehlt in diesem Build. Starte den lokalen Entwicklungsserver mit diesem Branch neu.',loading:'Kader wird geladen'},
+  es:{name:'Jugador',age:'Edad',positions:'Posiciones',height:'Altura',foot:'Pie',nationality:'Nacionalidad',one:'jugador',many:'jugadores',left:'Izquierdo',right:'Derecho',both:'Ambidiestro',tabs:['Info','Estadísticas'],groups:['Técnicos','Mentales','Físicos','Portero'],empty:'Actualmente no hay jugadores asignados a este club.',unavailable:'La plantilla no está disponible temporalmente.',missingApi:'La API de la plantilla no está disponible en esta versión. Reinicia el servidor local desde esta rama.',loading:'Cargando plantilla'},
+  fr:{name:'Joueur',age:'Âge',positions:'Postes',height:'Taille',foot:'Pied',nationality:'Nationalité',one:'joueur',many:'joueurs',left:'Gauche',right:'Droit',both:'Ambidextre',tabs:['Info','Statistiques'],groups:['Techniques','Mentaux','Physiques','Gardien'],empty:'Aucun joueur n’est actuellement affecté à ce club.',unavailable:'L’effectif est temporairement indisponible.',missingApi:'L’API de l’effectif manque dans cette version. Redémarrez le serveur local depuis cette branche.',loading:'Chargement de l’effectif'},
+  it:{name:'Giocatore',age:'Età',positions:'Posizioni',height:'Altezza',foot:'Piede',nationality:'Nazionalità',one:'giocatore',many:'giocatori',left:'Sinistro',right:'Destro',both:'Ambidestro',tabs:['Info','Statistiche'],groups:['Tecnici','Mentali','Fisici','Portiere'],empty:'Nessun giocatore è attualmente assegnato a questo club.',unavailable:'La rosa è temporaneamente non disponibile.',missingApi:'L’API della rosa non è disponibile in questa versione. Riavvia il server locale dal branch corrente.',loading:'Caricamento rosa'}
  };
  const rosterTabs=Object.fromEntries(Object.entries(rosterWords).map(([lang,words])=>[lang,words.tabs]));
  // Match the Player Detail Stats ordering first; append Roster-only metrics.
@@ -236,7 +235,7 @@
  function rosterSortProjection(params){
   const key=params.get('sort'),view=rosterView(params);
   const destination=view==='stats'||view==='contracts'?view:'info';
-  if(!knownRosterSort(key)||rosterSortCommon.includes(key)||((key==='age'||key==='agent')&&destination==='contracts'))return null;
+  if(!knownRosterSort(key)||rosterSortCommon.includes(key)||(key==='age'&&destination==='contracts'))return null;
   const source=statKeys.includes(key)?'stats':rosterSortContracts.includes(key)&&!rosterSortInfo.includes(key)?'contracts':'info';
   return source===destination?null:source;
  }
@@ -272,7 +271,7 @@
   const attrNames=rosterAttributeNames[lang].split('|');
   const ready=snapshot?.source==='ready'&&snapshot.clubKey===clubKey&&
    Array.isArray(snapshot.players)&&Number.isSafeInteger(snapshot.count)&&snapshot.count===snapshot.players.length&&
-   (mode!=='contracts'||snapshot.players.every(p=>Number.isSafeInteger(p.contract?.expiresSeason)&&p.contract.expiresSeason>=1&&Number.isSafeInteger(p.contract?.currentSeasonalSalaryCc)&&p.contract.currentSeasonalSalaryCc>=1&&((p.contract.representation?.kind==='ai'&&p.contract.representation.username===null)||(p.contract.representation?.kind==='human'&&(p.contract.representation.username===null||typeof p.contract.representation.username==='string'&&/^[A-Za-z0-9_]{3,24}$/.test(p.contract.representation.username))))));
+   (mode!=='contracts'||snapshot.players.every(p=>Number.isSafeInteger(p.contract?.expiresSeason)&&p.contract.expiresSeason>=1&&Number.isSafeInteger(p.contract?.currentSeasonalSalaryCc)&&p.contract.currentSeasonalSalaryCc>=1));
   const unavailable=snapshot?.source==='unavailable',pending=!ready&&!unavailable;
   // A verified empty squad has no usable subviews or table columns. Render only
   // localized text; unknown/loading states still reserve the table first paint.
@@ -288,7 +287,7 @@
   const scope=rosterCompetition(params);
   const labels=mode==='attributes'
    ?['',w.name,w.positions,...attributeKeys.map(key=>attrNames[rosterAllAttributes.indexOf(key)])]
-   :mode==='stats'?['',w.name,w.positions,...words.slice(1,1+statKeys.length)]:mode==='contracts'?['',w.name,w.positions,w.age,contractWords[1],contractWords[2],contractWords[4]]:['',w.name,w.positions,w.age,w.height,w.foot,marketUI?.label(lang)||'Market value',contractWords[4]];
+   :mode==='stats'?['',w.name,w.positions,...words.slice(1,1+statKeys.length)]:mode==='contracts'?['',w.name,w.positions,w.age,contractWords[1],contractWords[2]]:['',w.name,w.positions,w.age,w.height,w.foot,marketUI?.label(lang)||'Market value'];
   const columns='<colgroup><col class="app-players-flag-column"><col class="app-players-name-column">'+
    '<col class="app-players-view-third-column">'+'<col>'.repeat(labels.length-3)+'</colgroup>';
   const colCount=labels.length;
@@ -334,12 +333,9 @@
     const flag=code?'<img class="app-players-nationality-flag" src="/assets/flags/'+escape(code)+'.svg" width="20" height="15" alt="'+escape(country)+'" title="'+escape(country)+'">':escape(country||'');
     const positions=[player.primary_position,...(Array.isArray(player.secondary_positions)?player.secondary_positions:[])].filter(Boolean).join(', ');
     const value=v=>Number.isSafeInteger(v)?String(v):'—';
-    const agent=player.contract?.representation??player.representation;
-    const agentName=agent?.kind==='human'&&typeof agent.username==='string'&&/^[A-Za-z0-9_]{3,24}$/.test(agent.username)?agent.username:null;
-    const agentCell=agentName?'<a class="club-roster-agent-link" href="/profile/'+agentName+'">'+escape(agentName)+'</a>':escape(agent?.kind==='ai'?contractWords[5]:agent?.kind==='human'?contractWords[6]:'—');
-    const cells=mode==='contracts'?'<td>'+escape(positions||'—')+'</td><td>'+value(player.age)+'</td><td>'+escape(contractWords[3]+' '+formatNumber.format(player.contract.expiresSeason))+'</td><td><a class="club-roster-salary-link" href="/players/'+id+'?view=contract">'+escape(marketUI?.formatCompactCc(player.contract.currentSeasonalSalaryCc,lang)||'—')+'</a></td><td class="club-roster-agent-cell">'+agentCell+'</td>':mode==='stats'?'<td>'+escape(positions||'—')+'</td>'+statKeys.map(key=>statCell(player.stats,key)).join(''):mode==='attributes'
+    const cells=mode==='contracts'?'<td>'+escape(positions||'—')+'</td><td>'+value(player.age)+'</td><td>'+escape(contractWords[3]+' '+formatNumber.format(player.contract.expiresSeason))+'</td><td><a class="club-roster-salary-link" href="/players/'+id+'?view=contract">'+escape(marketUI?.formatCompactCc(player.contract.currentSeasonalSalaryCc,lang)||'—')+'</a></td>':mode==='stats'?'<td>'+escape(positions||'—')+'</td>'+statKeys.map(key=>statCell(player.stats,key)).join(''):mode==='attributes'
      ?'<td>'+escape(positions||'—')+'</td>'+attributeKeys.map(key=>'<td>'+value(player.attributes?.[key])+'</td>').join('')
-     :'<td>'+escape(positions||'—')+'</td><td>'+value(player.age)+'</td><td>'+(Number.isSafeInteger(player.height_cm)?player.height_cm+' cm':'—')+'</td><td>'+escape(player.preferred_foot==='left'?w.left:player.preferred_foot==='right'?w.right:'—')+'</td><td class="app-market-value-col">'+escape(marketUI?.formatCompactCc(player.market_value_cc,lang)||'—')+'</td><td class="club-roster-agent-cell">'+agentCell+'</td>';
+     :'<td>'+escape(positions||'—')+'</td><td>'+value(player.age)+'</td><td>'+(Number.isSafeInteger(player.height_cm)?player.height_cm+' cm':'—')+'</td><td>'+escape(player.preferred_foot==='left'?w.left:player.preferred_foot==='right'?w.right:player.preferred_foot==='both'?w.both:'—')+'</td><td class="app-market-value-col">'+escape(marketUI?.formatCompactCc(player.market_value_cc,lang)||'—')+'</td>';
     return '<tr><td>'+flag+'</td><td><a class="club-roster-player-link" href="/players/'+id+'" data-mobile-name="'+escape(compactPlayerName(player.display_name))+'" aria-label="'+escape(player.display_name)+'"><span class="fc-player-full-name">'+escape(player.display_name)+'</span><span class="fc-player-short-name">'+escape(compactPlayerName(player.display_name))+'</span></a></td>'+cells+'</tr>';
    }).join('');
   }
@@ -366,7 +362,7 @@
    '<table class="app-players-table club-roster-table" data-players-table-mode="'+mode+'" data-roster-group="'+group+'" aria-label="'+escape(t.roster)+'">'+
    columns+'<thead><tr>'+labels.map((label,i)=>{
     const key=columnSorts[i],active=sort===key;
-    return '<th scope="col" aria-sort="'+(active?order==='desc'?'descending':'ascending':'none')+'"'+(key==='market_value_cc'?' class="app-market-value-col"':key==='agent'&&mode==='overview'?' class="club-roster-agent-col"':'')+
+    return '<th scope="col" aria-sort="'+(active?order==='desc'?'descending':'ascending':'none')+'"'+(key==='market_value_cc'?' class="app-market-value-col"':'')+
      (i===0?' class="app-players-flag-col" aria-label="'+escape(w.nationality)+'"':'')+'>'+
      '<button type="button" class="app-players-sort-button" data-club-roster-sort="'+key+'"'+
      (mode==='stats'&&i>=3?' data-roster-stat-help="'+escape(rosterStatHelp[lang][key])+'"':'')+'>'+
@@ -380,7 +376,8 @@
   const index=getIndex(manifest),c=index.clubs.get(selected.countryId+'-'+selected.clubId);
   if(!c)throw Error('Unknown club identity');
   const country=countryNames[lang][countries.indexOf(c.countryId)];
-  const division=index.divisions.get(c.divisionId);
+  const debugDivision=snapshot?.source==='dev'&&snapshot.clubId===c.clubId&&snapshot.divisionId?.startsWith(c.countryId+'-')?index.divisions.get(snapshot.divisionId):null;
+  const division=debugDivision||index.divisions.get(c.divisionId);
   // Reuse generated competition artwork, scoping SVG IDs for both placements.
   const flag=placement=>manifest.countryFlags[c.countryId]
    .replace('class="app-world-flag"','class="app-world-flag club-country-flag"')
@@ -426,9 +423,9 @@
     :division?'<a class="app-link" data-club-division-link href="'+competitionLink+'">'+escape(division.name)+'</a>':escape(t.outside);
   const next=summary?.nextMatch;
   const homeCandidate=next&&index.clubs.get(c.countryId+'-'+next.homeId);
-  const home=homeCandidate&&homeCandidate.divisionId===c.divisionId?homeCandidate:null;
+  const home=homeCandidate&&(debugDivision||homeCandidate.divisionId===c.divisionId)?homeCandidate:null;
   const awayCandidate=next&&index.clubs.get(c.countryId+'-'+next.awayId);
-  const away=awayCandidate&&awayCandidate.divisionId===c.divisionId?awayCandidate:null;
+  const away=awayCandidate&&(debugDivision||awayCandidate.divisionId===c.divisionId)?awayCandidate:null;
   const validNext=home&&away&&home.clubId!==away.clubId&&[home.clubId,away.clubId].includes(c.clubId)&&Number.isInteger(next.round)&&next.round>=1&&next.round<=33;
   const fixtureLink=validNext?seasonLink(routes.buildRoute({kind:'competition',id:division.id.toLowerCase(),view:'fixtures'})+'?matchday='+(next.round<=30?next.round:division.tier===1?'playout':'playoffs'),summary.season):null;
   const rank=summary?.position===null||!summary?'—':ordinal(summary.position,lang);

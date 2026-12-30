@@ -71,7 +71,7 @@ export function compactEmptyPlayerMatches({status,season,competition,items,total
   Array.isArray(available?.competitions)&&available.competitions.length===0;
 }
 
-export function createPlayerMatchesView({host,id,locale,fetchMatches,clubName,clubCrest,competitionName}){
+export function createPlayerMatchesView({host,id,locale,fetchMatches,clubName,clubCrest,competitionName,debugSource=()=>false,debugPlayerSource=()=>false}){
  if(!host||!Number.isSafeInteger(id)||id<1)throw TypeError('Invalid Player Matches view');
  const lifetime=new AbortController(),signal=lifetime.signal;
  const tbody=host.querySelector('[data-player-matches-rows]');
@@ -294,7 +294,7 @@ export function createPlayerMatchesView({host,id,locale,fetchMatches,clubName,cl
   if(signal.aborted)return;
   hideVenueTooltip();
   const w=words();
-  host.querySelector('.app-player-matches-table').setAttribute('aria-label',tableTitles[locale()]||tableTitles.en);
+  host.querySelector('.app-player-matches-table').setAttribute('aria-label',debugPlayerSource()?({en:'Player matches',it:'Partite del giocatore',de:'Spiele des Spielers',es:'Partidos del jugador',fr:'Matchs du joueur'}[locale()]||'Player matches'):(tableTitles[locale()]||tableTitles.en));
   renderHeaders();
   const seasonValues=available?.seasons||[],competitionValues=available?.competitions||[];
   populate(competitionControl,competitionValues,competition,w.allCompetitions,key=>competitionName?.(key)||key,w.headers[1]);
@@ -317,7 +317,8 @@ export function createPlayerMatchesView({host,id,locale,fetchMatches,clubName,cl
   }
   const filtered=filterPlayerMatches(items,season,competition);
   if(status==='error'||status==='unavailable'||filtered.length===0){
-   const message=status==='error'?w.error:status==='unavailable'?w.unavailable:
+   const debugUnavailable={en:'Individual match evidence is unavailable.',it:'Dati individuali delle partite non disponibili.',de:'Individuelle Spieldaten nicht verfügbar.',es:'Datos individuales de partidos no disponibles.',fr:'Données individuelles des matchs indisponibles.'};
+   const message=status==='error'?w.error:status==='unavailable'?(debugSource()?(debugUnavailable[locale()]||debugUnavailable.en):w.unavailable):
     season==='all'&&competition==='all'?w.empty:w.filteredEmpty;
    tbody.replaceChildren();
    const tr=el('tr','','app-player-matches-empty'),td=el('td',message);td.colSpan=13;
@@ -332,6 +333,7 @@ export function createPlayerMatchesView({host,id,locale,fetchMatches,clubName,cl
  }
  async function requestPage(append){
   if(signal.aborted)return Promise.resolve();
+  if(debugSource()&&!debugPlayerSource()){status='unavailable';items=[];available=null;revision=null;nextCursor=null;total=0;render();return Promise.resolve();}
   if(reading)return reading;
   const cursor=append?nextCursor:null;
   if(append&&cursor===null)return;
@@ -346,7 +348,8 @@ export function createPlayerMatchesView({host,id,locale,fetchMatches,clubName,cl
    // Fetch only the requested page, never prefetch the remaining career.
    const payload=await fetchMatches(id,{season,competition,limit:20,cursor});
    if(current!==ticket)return;
-   if(!payload||payload.providerId!=='authoritative-world'||payload.playerId!==id||
+   if(debugSource()&&!debugPlayerSource()){items=[];available=null;revision=null;nextCursor=null;total=0;status='unavailable';return;}
+   if(!payload||payload.providerId!==(debugPlayerSource()?'debug-preview':'authoritative-world')||payload.playerId!==id||
       !['available','empty','unavailable'].includes(payload.status)||
       !Array.isArray(payload.items)||payload.items.length>20||!payload.world||!payload.filters||
       !Array.isArray(payload.filters.seasons)||!Array.isArray(payload.filters.competitions)||
@@ -457,11 +460,14 @@ export function createPlayerMatchesView({host,id,locale,fetchMatches,clubName,cl
  },{capture:true,signal});
  window.addEventListener('resize',()=>{if(!signal.aborted){hideTooltip();hideVenueTooltip();renderHeaders();}},{signal});
  window.addEventListener('pagehide',hideVenueTooltip,{signal});
+ function invalidate(){
+  ticket++;reading=null;items=[];available=null;revision=null;nextCursor=null;total=null;loadingMore=false;visibleCount=20;season='all';competition='all';status='loading';render();
+ }
  function dispose(){
   if(signal.aborted)return;
   lifetime.abort();host.setAttribute('data-player-matches-empty','false');ticket++;activeHeader?.removeAttribute('aria-describedby');activeHeader=null;
   hideVenueTooltip();window.clearTimeout(closeTimer);tooltip?.remove();venueTooltip?.remove();
   tooltip=venueTooltip=closeTimer=null;items=[];nextCursor=null;available=null;revision=null;
  }
- return {render,load,dispose};
+ return {render,load,invalidate,dispose};
 }

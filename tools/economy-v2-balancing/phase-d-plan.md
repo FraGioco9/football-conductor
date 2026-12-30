@@ -1,14 +1,14 @@
 # ECOV2 Phase D — plan
 
-**Status: prepared on 30 Dec 2026, not started.** Each step needs its own owner approval. Input: the [approved Phase C values](phase-c-parameters.md).
+**Status: D1 approved and prepared locally.** Later steps need their own owner approval. Input: the [approved Phase C values](phase-c-parameters.md).
 
 ## Steps
 
 | Step | What it does | Depends on |
 |---|---|---|
-| D1. Align the branch | Bring `main` into `economy-v2/balancing`. Six files conflict: `ci-general.yml`, `docs/README.md`, `ci-general-contract.test.mjs` (deleted on main), and `config.js`, `daily-adapter.ts`, `index.html` of the standalone model | — |
-| D2. Rules and configuration | New configuration version after C1 with the approved values and the corrected opening cash; the new rules move from the calibration engine to the standalone model | D1 |
-| D3. Check of the rules | Standalone suite, then a run on the four seeds with the corrected opening cash (288M more than simulated) | D2 |
+| D1. Align the branch | Align `economy-v2/balancing` with `main` and preserve the general checks and the four-seed opening audit | — |
+| D2. Rules and configuration | Move the approved values and rules into the standalone model, including corrected opening cash. Replace C1 and remove superseded configurations from active use. Keep historical runs reproducible from their original Git revisions | D1 |
+| D3. Check of the rules | Validate the replacement configuration with an independent opening audit and the standalone suite, then run 1, 5 and 50 seasons on the four seeds with the corrected opening cash (288M more than simulated) | D2 |
 | D4. Certification (D07) | Independent check with real match results instead of the neutral model | D3, #967, #922 |
 | D5. Game accounting | Whole CC in ledger, payroll and contracts, with the Season 0 salaries: one single migration (#1231 part B, #1233) | D4 |
 | D6. Prizes, opening cash, salaries | The game still has the older prize schedule (`draft-5`) and no relegation clause | D5 |

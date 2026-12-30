@@ -47,16 +47,24 @@ import {approveSeasonTwoSnapshot} from './season-two-approval-command.ts';
 function ccEconomyRead(project:(data:unknown)=>unknown,data:unknown){
  try{return project(data)}catch{throw new ApiError(503,'admin_inspection_unavailable')}
 }
-export interface AdminEnv extends SupportAdminEnv {DB?:unknown;PLAYER_MODE?:string;PLAYER_ORIGIN?:string;PLAYER_TRUSTED_SOURCE?:string}
+export interface AdminEnv extends SupportAdminEnv,PortraitArchiveEnv {DB?:unknown;PLAYER_MODE?:string;PLAYER_ORIGIN?:string;PLAYER_LAN_ORIGIN?:string;PLAYER_TRUSTED_SOURCE?:string}
 const json=(status:number,body:unknown,extra:Record<string,string>={})=>httpJson('account',status,body,extra);
 import {sessionInboxCount} from './inbox.ts';
+import {requestPlayerPortrait} from './player-portrait-request.ts';
+import {readKitClubs,readClubKits,saveClubKits} from './club-kits.ts';
+import {readPlayerPhotoReview,discardReviewPhoto,photoRequestsStatus} from './player-photo-review.ts';
+import {DEV_PHOTO_MAX_BYTES} from './dev-operator-wire.mjs';
+import {approvePlayerPhoto,type PortraitArchiveEnv} from './player-portrait-archive.ts';
 import {ADMIN_ROUTE_METHODS,staticRouteMethod,requiresGenericAdminQueryGuard} from './api-route-inventory.mjs';
-// R1 is a fixed source-only rollback floor. No request or environment can unfreeze it.
-const playerReplayCreationFrozen:boolean=true;
 export type DevOperatorHandler=(request:Request,db:Database,session:AdminSession,now:number)=>Promise<unknown>;
+const DEV_TOOL_METHODS:Readonly<Record<string,string>>=Object.freeze({'/api/dev/club-kits':'GET|POST','/api/dev/player-photo':'GET|POST'});
 export async function handleAdmin(request:Request,env:AdminEnv,devOperator?:DevOperatorHandler):Promise<Response>{
  const url=new URL(request.url);
- const path=url.pathname,method=staticRouteMethod(ADMIN_ROUTE_METHODS,path)??(devOperator&&path==='/api/dev/operator'?'GET|POST':undefined);
+ const expectedPool=request.headers.get('X-FC-Expected-Pool');
+ const path=url.pathname,method=staticRouteMethod(ADMIN_ROUTE_METHODS,path)??(devOperator&&path==='/api/dev/operator'?'GET|POST':undefined)??
+  // Kit Editor and Photo Review: local or hosted DEV Preview (direct Admin or bridge), never Production.
+  (Object.hasOwn(DEV_TOOL_METHODS,path)&&(env.PLAYER_MODE==='local'||
+   (env.PLAYER_MODE==='preview'&&(expectedPool===null||expectedPool==='dev-preview')))?DEV_TOOL_METHODS[path]:undefined);
  if(!method)return json(404,{error:{code:'not_found'}});
  const denied=method==='GET|POST'
   ?(['GET','POST'].includes(request.method)?null:json(405,{error:{code:'method_not_allowed'}},{Allow:'GET, POST'}))
@@ -91,10 +99,20 @@ export async function handleAdmin(request:Request,env:AdminEnv,devOperator?:DevO
   if(path==='/api/admin/players/preview'||path==='/api/admin/players/draft'){
    if(request.headers.get('X-FC-Player-Replay-Version')!=='1')
     throw new ApiError(409,'players_replay_upgrade_required');
-   if(path==='/api/admin/players/preview'&&playerReplayCreationFrozen)
-    throw new ApiError(503,'players_replay_temporarily_unavailable');
   }
   if(devOperator&&path==='/api/dev/operator')return json(200,await devOperator(request,db,session,now));
+  if(path==='/api/dev/club-kits'){
+   if(!isWrite)return json(200,url.search?await readClubKits(db,url.search,env):readKitClubs());
+   if(url.search)throw new ApiError(422,'invalid_club_kits');
+   return json(200,await saveClubKits(db,session,await readJsonBody(request),now));
+  }
+  if(path==='/api/dev/player-photo'){
+   if(!isWrite)return json(200,await readPlayerPhotoReview(db,env,url.search));
+   if(url.search)throw new ApiError(422,'invalid_query');
+   const body=await readJsonBody(request,DEV_PHOTO_MAX_BYTES);
+   if((body as {action?:unknown})?.action==='discard')return json(200,await discardReviewPhoto(env,body));
+   return json(200,await approvePlayerPhoto(db,env,session,body,now));
+  }
   if(path==='/api/admin/session')return json(200,{actor:player.actor,csrfToken:await playerCsrfForSession(playerToken,player.csrfDigest),inboxUnreadCount:await sessionInboxCount(db,player.actor.id)});
   if(path==='/api/admin/audit')return json(200,await readAdminAudit(db,{actorId:player.actor.id,legacyId,sessionDigest:player.digest,csrfDigest:player.csrfDigest,now},parseAuditQuery(url.searchParams)));
   if(path==='/api/admin/matches')return json(200,await readAdminMatches(db,url.searchParams,{actorId:player.actor.id,legacyId,sessionDigest:player.digest,csrfDigest:player.csrfDigest,now}));
@@ -218,6 +236,12 @@ export async function handleAdmin(request:Request,env:AdminEnv,devOperator?:DevO
   // Player previews and explicit approvals have their own strict contracts; an
   // ordinary Admin calendar idempotency key is not accepted as authorization.
   if(path==='/api/admin/players/preview')return json(200,projectCcDraft(await previewPlayerGeneration(db,session,await readJsonBody(request),now)));
+  if(path==='/api/admin/players/photo'){
+   const body=await readJsonBody(request);
+   if((body as {action?:unknown})?.action==='status'&&Object.keys(body as object).length===1)
+    return json(200,await photoRequestsStatus(db,env));
+   return json(200,await requestPlayerPortrait(db,env,body));
+  }
   if(path==='/api/admin/players/commit')return json(200,await commitPlayerGeneration(db,session,await readJsonBody(request),now));
   if(path==='/api/admin/club-licenses'&&request.method==='POST'){
    if(url.search)throw new ApiError(422,'invalid_club_license');

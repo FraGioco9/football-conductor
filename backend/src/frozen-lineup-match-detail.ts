@@ -54,7 +54,7 @@ export function frozenLineupMatchDetailV1(
   !['real_xi','team_fallback'].includes(result.away?.kind))return fail();
  const side=(team:LineupMatchResultV1['home'])=>{
   if(team.kind==='team_fallback')return {kind:team.kind,starters:[]};
-  const v2=result.eventModelVersion==='lineup-events-v1';
+  const v2=(result.eventModelVersion==='lineup-events-v1'||result.eventModelVersion==='lineup-events-v2');
   if(!Array.isArray(team.starters)||team.starters.length!==11||
      !Array.isArray(team.appearances)||
      (v2?team.appearances.filter(p=>p.started).length!==11||

@@ -186,11 +186,25 @@ export function mountDashboard(root){
    if(disposed)return;
    localize();
    if(snapshot?.source==='dev'){
-    stop();blank();world=null;
-    clock({seasonNumber:snapshot.current?.season??0,day:snapshot.current?.day??0,phase:'debug'},true);
+    stop();blank();verified=null;
+    const season=snapshot.current?.season??0,day=snapshot.current?.day??0;
+    world={seasonNumber:season,day,phase:'debug'};
+    clock(world,true);
     put('recent',[]);put('next',[]);
     write('note','recent',t('debug'));write('note','next',t('debug'));
-    events();return;
+    events();
+    if(season>0&&window.fcDevPreviewMode===true&&window.fcDebugEnabled===true&&typeof window.fcDevMatchLoader==='function'){
+     const ticket=epoch;
+     void window.fcDevMatchLoader().then(source=>{
+      if(disposed||ticket!==epoch||window.fcDebugEnabled!==true)return;
+      const progress=source.readDebugMatchProgress(sessionStorage);
+      if(progress.season!==season||progress.day!==day)return;
+      const days=chooseDashboardDays(window.fcWorldCalendarModel.createSeason(season).days,day);
+      verified={days:days.map(d=>({day:d,publication:'published',fixtures:source.readDebugMatchDay(season,d,progress)})),failed:false,incomplete:false};
+      show();
+     }).catch(()=>{if(!disposed&&ticket===epoch){write('note','recent',t('unavailable'));write('note','next',t('unavailable'));}});
+    }
+    return;
    }
    if(snapshot?.worldStatus!=='ready'||!window.fcWorldClockAdapter.validPublicWorld(snapshot.world)){
     stop();blank();world=null;

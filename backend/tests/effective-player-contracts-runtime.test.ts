@@ -44,11 +44,10 @@ test('#777 signed-term roster projections use effective dates, never affiliation
  const bySalary=await readPublicPlayers(db,1,{contractSummary:true,sort:'currentSeasonalSalaryCc',order:'desc'});
  expect(bySalary.players.map(p=>p.id)).toEqual([2,1,3,5,4,6]);
  expect(bySalary.players[0].clubKey).toBeNull();
- expect(bySalary.players[0].contract).toEqual({status:'signed_pending',expiresSeason:1,currentSeasonalSalaryBaseCc:250,representation:{kind:'ai',username:null}});
+ expect(bySalary.players[0].contract).toEqual({status:'signed_pending',expiresSeason:1,currentSeasonalSalaryBaseCc:250});
  expect(bySalary.players.find(p=>p.id===4)?.contract?.status).toBe('retired');
- expect(bySalary.players.find(p=>p.id===6)?.contract).toEqual({status:'free_agent',expiresSeason:null,currentSeasonalSalaryBaseCc:null,representation:{kind:'ai',username:null}});
+ expect(bySalary.players.find(p=>p.id===6)?.contract).toEqual({status:'free_agent',expiresSeason:null,currentSeasonalSalaryBaseCc:null});
  expect((await readPublicPlayers(db,1,{contractSummary:true,sort:'expiresSeason',order:'asc'})).players.map(p=>p.id)).toEqual([1,2,3,5,4,6]);
- expect((await readPublicPlayers(db,1,{contractSummary:true,sort:'agent',order:'asc'})).players.map(p=>p.id)).toEqual([1,2,3,5,6,4]);
  await refreshMarketValueIndexBatch(db);
  const ranked=await readPublicPlayers(db,1,{contractSummary:true,valueMin:0,sort:'currentSeasonalSalaryCc',order:'desc'});
  expect(ranked.players.map(p=>p.id)).toEqual(bySalary.players.map(p=>p.id));

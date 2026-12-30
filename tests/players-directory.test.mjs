@@ -124,8 +124,8 @@ test('Players first paint never selects or replaces the html root despite its st
   });
   const views=['overview','attributes','contracts'].map(playersView=>element({playersView}));
   const groups=['technical','mental','physical','goalkeeping'].map(playersGroup=>element({playersGroup}));
-  const row={cells:Array.from({length:9},()=>({})),deleteCell(i){this.cells.splice(i,1)},append(node){this.cells.push(node)}};
-  const table={tHead:{rows:[row]},tBodies:[{rows:[{cells:[{colSpan:9}]}]}],dataset:{}};
+  const row={cells:Array.from({length:8},()=>({})),deleteCell(i){this.cells.splice(i,1)},append(node){this.cells.push(node)}};
+  const table={tHead:{rows:[row]},tBodies:[{rows:[{cells:[{colSpan:8}]}]}],dataset:{}};
   const document={
    documentElement:root,
    querySelectorAll(selector){
@@ -152,7 +152,7 @@ test('Players first paint never selects or replaces the html root despite its st
    assert.equal(row.cells.length,expected);
    assert.equal(row.cells[2].textContent,'Positions','Positions must be third before the attributes');
    assert.equal(table.tBodies[0].rows[0].cells[0].colSpan,expected);
-  } else assert.equal(row.cells.length,9,'Overview preserves columns and appends Agent');
+  } else assert.equal(row.cells.length,8,'Overview preserves the eight remaining columns');
  }
 });
 
@@ -205,7 +205,7 @@ test('Players receives the shared protected Debug Settings widget without publis
  const client=read('tools/dev-standings-preview-client.mjs');
  const artifact=read('tools/dev-preview-artifact.mjs');
  assert.doesNotMatch(html,/src="\/__f[ac]_dev__\/debug-settings\.mjs"/,'public page must not directly load private Debug');
- assert.match(local,/\['dashboard\/index\.html','settings\/index\.html','clubs\/index\.html','players\/index\.html','competitions\/index\.html'\]/);
+ assert.match(local,/\['dashboard\/index\.html','settings\/index\.html','clubs\/index\.html','players\/index\.html','competitions\/index\.html','transfers\/index\.html','inbox\/index\.html','account\/index\.html','profile\/_shared\/index\.html'\]/);
  assert.match(client,/const sharedPath=.*players/);
  assert.match(client,/createDebugWidget\(\{page:validPath\?"standings":clubPath\?"clubs":/);
  assert.match(artifact,/admin\|competitions\|clubs\|players/);
@@ -251,14 +251,14 @@ test('Players primary view controls are larger than the compact attribute subgro
 test('#763 public Overview renders Flag Player Positions Age Height Foot Market value Club and a crest',()=>{
  const html=read('players/index.html'),gen=read('tools/generate-app-pages.mjs'),js=read('assets/players-directory.js'),css=read('assets/app.css');
  const head=html.slice(html.indexOf('<table class="app-players-table"'),html.indexOf('</thead>',html.indexOf('<table class="app-players-table"')));
- assert.deepEqual([...head.matchAll(/data-players-sort="([^"]+)"/g)].map(m=>m[1]),['nationality','name','positions','age','height','foot','market_value_cc','agent']);
+ assert.deepEqual([...head.matchAll(/data-players-sort="([^"]+)"/g)].map(m=>m[1]),['nationality','name','positions','age','height','foot','market_value_cc']);
  assert.ok(head.indexOf('data-players-sort="foot"')<head.indexOf('data-players-sort="market_value_cc"'));
  assert.ok(head.indexOf('data-players-sort="market_value_cc"')<head.indexOf('app-players-club-col'));
- assert.equal((html.match(/colspan="9"/g)||[]).length,5);
- assert.match(js,/const cols=\(\)=>state\.view==='attributes'\?3\+groups\[state\.group\]\.length:state\.view==='contracts'\?8:9/);
+ assert.equal((html.match(/colspan="8"/g)||[]).length,5);
+ assert.match(js,/const cols=\(\)=>state\.view==='attributes'\?3\+groups\[state\.group\]\.length:state\.view==='contracts'\?7:8/);
  assert.match(js,/addHeader\(t\.columns\[2\],'positions'\);\s*addHeader\(t\.columns\[1\],'age'\);addHeader\(t\.columns\[3\],'height'\);addHeader\(t\.columns\[4\],'foot'\)/);
  assert.match(js,/if\(state\.view==='overview'\)\{\s*cell\(tr,positionsShown\.join\(', '\)\|\|'—'\)/);
- assert.match(js,/cell\(tr,globalThis\.fcMarketValue\?\.formatCompactCc\(player\.market_value_cc,language\(\)\)\|\|'—'\)\.classList\.add\('app-market-value-col'\);\s*clubCell\(tr,player\);agentCell\(tr,player\);\s*\}else if\(state\.view==='contracts'\)\{/);
+ assert.match(js,/cell\(tr,globalThis\.fcMarketValue\?\.formatCompactCc\(player\.market_value_cc,language\(\)\)\|\|'—'\)\.classList\.add\('app-market-value-col'\);\s*clubCell\(tr,player\);\s*\}else if\(state\.view==='contracts'\)\{/);
  assert.match(css,/\.app-players-table\[data-players-public\]:not\(\[data-players-table-mode="attributes"\]\) col\.app-players-view-third-column\{width:var\(--app-players-positions-width\)\}/);
  assert.match(css,/\.app-players-table\[data-players-table-mode="attributes"\] col\.app-players-view-third-column\{width:var\(--app-players-positions-width\)\}/);
  assert.match(html,/while\(row\.cells\.length>2\)row\.deleteCell\(2\)/);
@@ -318,7 +318,7 @@ test('Players Attributes always show fixed-width Positions after the name withou
  assert.match(html,/addSort\(positions,'positions',\{en:'Positions',it:'Posizioni',de:'Positionen',es:'Posiciones',fr:'Postes'\}\[locale\]\|\|'Positions'\)/);
  assert.match(html,/row\.append\(positions\);\s*for\(const key of keys\)/,'Positions must precede stats on first paint');
  assert.match(html,/colSpan=keys\.length\+3/);
- assert.match(renderer,/const cols=\(\)=>state\.view==='attributes'\?3\+groups\[state\.group\]\.length:state\.view==='contracts'\?8:9/);
+ assert.match(renderer,/const cols=\(\)=>state\.view==='attributes'\?3\+groups\[state\.group\]\.length:state\.view==='contracts'\?7:8/);
  assert.match(renderer,/addHeader\(t\.columns\[2\],'positions'\);\s*for\(const key of groups\[state\.group\]\)addHeader\(attributeName\(key\),key\)/);
  assert.match(renderer,/const positionsShown=\[player\.primary_position,\.\.\.\(Array\.isArray\(player\.secondary_positions\)\?player\.secondary_positions:\[\]\)\]\.filter\(Boolean\)/);
  assert.match(renderer,/else \{\s*cell\(tr,positionsShown\.join\(', '\)\|\|'—'\);\s*for\(const key of groups\[state\.group\]\)/);
@@ -410,13 +410,13 @@ test('Players collection uses a validated offset query, without changing the pub
 
 test('PLAYERS-FILTERS-01 uses expandable sections, multi-select scopes and plain range boxes without changing the directory table',()=>{
  const html=read('players/index.html'),generator=read('tools/generate-app-pages.mjs'),css=read('assets/app.css'),code=read('assets/players-directory.js');
- for(const section of ['nationality','position','age','height','foot','attributes','value']){
+ for(const section of ['nationality','position','age','height','foot','club','contract','attributes','value']){
   assert.ok(html.includes('data-players-filter-section="'+section+'"'),section);
   assert.ok(generator.includes('data-players-filter-section=\\\"'+section+'\\\"'),section+' canonical generator');
  }
- for(const key of ['name','nationality','nationalityScope','position','positionScope','ageMin','ageMax','heightMin','heightMax','valueMin','valueMax','foot'])
+ for(const key of ['name','nationality','nationalityScope','position','positionScope','club','clubCountry','contractStatus','expiresMin','expiresMax','salaryMin','salaryMax','ageMin','ageMax','heightMin','heightMax','valueMin','valueMax','foot'])
   assert.ok(html.includes('data-players-filter="'+key+'"'),key);
- assert.equal((html.match(/class="app-players-filter-section"/g)||[]).length,7);
+ assert.equal((html.match(/class="app-players-filter-section"/g)||[]).length,9);
  assert.doesNotMatch(html,/class="app-players-stepper"/,'Height and Age have only input boxes');
  assert.doesNotMatch(html,/data-players-step=/);
  assert.equal((html.match(/data-players-filter="(?:heightMin|heightMax)"/g)||[]).length,2);
@@ -438,9 +438,9 @@ test('PLAYERS-FILTERS-01 uses expandable sections, multi-select scopes and plain
 test('Players first paint reads comma-separated multi values and scopes without changing table geometry',()=>{
  const html=read('players/index.html'),script=html.match(/<script data-players-first-paint>([\s\S]*?)<\/script>/)?.[1];
  assert.ok(script);
- const keys=['name','nationality','nationalityScope','position','positionScope','ageMin','ageMax','heightMin','heightMax','valueMin','valueMax','foot'];
+ const keys=['name','nationality','nationalityScope','position','positionScope','club','clubCountry','contractStatus','expiresMin','expiresMax','salaryMin','salaryMax','ageMin','ageMax','heightMin','heightMax','valueMin','valueMax','foot'];
  const fields=keys.map(key=>({dataset:{playersFilter:key},value:'',type:key.endsWith('Scope')?'checkbox':'text',checked:false}));
- const row={cells:Array.from({length:9},()=>({})),deleteCell(i){this.cells.splice(i,1)},append(node){this.cells.push(node)}};
+ const row={cells:Array.from({length:8},()=>({})),deleteCell(i){this.cells.splice(i,1)},append(node){this.cells.push(node)}};
  const pill={hidden:true,textContent:''},trigger={label:'',setAttribute(name,value){if(name==='aria-label')this.label=value}},title={textContent:''};
  const doc={
   documentElement:{lang:'en',dataset:{}},
@@ -451,16 +451,16 @@ test('Players first paint reads comma-separated multi values and scopes without 
    if(selector==='[data-players-filter-trigger-label]')return [title];
    return [];
   },
-  querySelector(selector){if(selector==='.app-players-table')return {tHead:{rows:[row]},tBodies:[{rows:[{cells:[{colSpan:9}]}]}],dataset:{}};throw Error(selector)},
+  querySelector(selector){if(selector==='.app-players-table')return {tHead:{rows:[row]},tBodies:[{rows:[{cells:[{colSpan:8}]}]}],dataset:{}};throw Error(selector)},
   createElement(){return {scope:'',textContent:''}}
  };
- runInNewContext(script,{document:doc,location:{search:'?nationality=ITA%2CENG&nationalityScope=any&position=RW%2CST&positionScope=any&ageMin=18&ageMax=29&heightMin=170&heightMax=195&foot=left&valueMin=0&valueMax=12000'},URLSearchParams});
+ runInNewContext(script,{document:doc,location:{search:'?nationality=ITA%2CENG&nationalityScope=any&position=RW%2CST&positionScope=any&club=IT-1&clubCountry=IT&contractStatus=under_contract&expiresMin=1&expiresMax=3&salaryMin=50000&salaryMax=500000&ageMin=18&ageMax=29&heightMin=170&heightMax=195&foot=left&valueMin=0&valueMax=12000'},URLSearchParams});
  const actual=Object.fromEntries(fields.map(f=>[f.dataset.playersFilter,f.type==='checkbox'?(f.checked?'any':''):f.value]));
- assert.deepEqual(actual,{name:'',nationality:'ITA,ENG',nationalityScope:'any',position:'RW,ST',positionScope:'any',ageMin:'18',ageMax:'29',heightMin:'170',heightMax:'195',valueMin:'0',valueMax:'12000',foot:'left'});
- assert.equal(pill.textContent,'9','scope flags are never counted as additional filters');
+ assert.deepEqual(actual,{name:'',nationality:'ITA,ENG',nationalityScope:'any',position:'RW,ST',positionScope:'any',club:'IT-1',clubCountry:'IT',contractStatus:'under_contract',expiresMin:'1',expiresMax:'3',salaryMin:'50000',salaryMax:'500000',ageMin:'18',ageMax:'29',heightMin:'170',heightMax:'195',valueMin:'0',valueMax:'12000',foot:'left'});
+ assert.equal(pill.textContent,'16','scope flags are never counted as additional filters');
  assert.equal(title.textContent,'Filters');
- assert.equal(trigger.label,'Filters: 9 active');
- assert.equal(row.cells.length,9,'overview geometry includes Agent');
+ assert.equal(trigger.label,'Filters: 16 active');
+ assert.equal(row.cells.length,8,'overview geometry omits representation');
 });
 test('Players native top-layer drawer and portaled dropdowns preserve outside clicks and scrollbars',()=>{
  const html=read('players/index.html'),code=read('assets/players-directory.js'),css=read('assets/app.css');
@@ -493,8 +493,10 @@ test('Players nationality and positions use searchable multi-select with seconda
   assert.ok(panel.includes('data-players-filter="'+key+'Scope" value="any"'),key+' secondary scope');
  }
  assert.ok(panel.includes('data-players-filter="foot" tabindex="-1" aria-hidden="true" hidden'));
- assert.equal((panel.match(/class="language-control app-players-filter-select"/g)||[]).length,3);
- assert.equal((panel.match(/data-players-filter-option="(ALG|ENG|ITA|ST|LW|RW)"/g)||[]).length,6);
+ assert.ok(panel.includes('data-players-filter="contractStatus" tabindex="-1" aria-hidden="true" hidden'));
+ assert.ok(panel.includes('data-players-filter-search="club"'));
+ assert.equal((panel.match(/class="language-control app-players-filter-select"/g)||[]).length,6);
+ assert.equal((panel.match(/data-players-filter-option="(ALG|ENG|ITA|ST|LW|RW)"/g)||[]).length,7);
  assert.match(css,/\.app-players-filter-menu \.language-option\[hidden\]\{display:none\}/);
  assert.match(code,/function chooseDropdown\(wrapper,index\)/);
  assert.match(code,/const codes=new Set\(field\.value\.split\(','\)\.filter\(Boolean\)\)/);
@@ -506,12 +508,13 @@ test('Players nationality and positions use searchable multi-select with seconda
  assert.match(code,/const visible=options\.filter\(option=>!option\.hidden\)/);
  assert.doesNotMatch(code,/field\.addEventListener\('change',applyFilters\)/);
 });
-test('Players parser validates safe multiple nationality/position values, secondary scopes and height ranges',async()=>{
+test('Players parser validates safe multiple nationality/position/club/contract values, secondary scopes and ranges',async()=>{
  const {parsePublicPlayerQuery,isAllowedPublicPlayersPath}=await import('../backend/src/public-players-filters.mjs');
- const query=parsePublicPlayerQuery('?nationality=ITA%2CENG&nationalityScope=any&position=ST%2CRW&positionScope=any&heightMin=165&heightMax=195&ageMin=18&foot=left&offset=100');
- assert.deepEqual(query,{page:3,filters:{nationality:['ITA','ENG'],nationalityScope:'any',position:['ST','RW'],positionScope:'any',ageMin:18,heightMin:165,heightMax:195,foot:'left'}});
+ const query=parsePublicPlayerQuery('?nationality=ITA%2CENG&nationalityScope=any&position=ST%2CRW&positionScope=any&club=IT-1%2CENG-12&clubCountry=IT%2CENG&contractStatus=under_contract&expiresMin=1&expiresMax=3&salaryMin=50000&salaryMax=500000&heightMin=165&heightMax=195&ageMin=18&foot=left&offset=100');
+ assert.deepEqual(query,{page:3,filters:{nationality:['ITA','ENG'],nationalityScope:'any',position:['ST','RW'],positionScope:'any',club:['IT-1','ENG-12'],clubCountry:['IT','ENG'],contractStatus:'under_contract',expiresMin:1,expiresMax:3,salaryMin:50000,salaryMax:500000,ageMin:18,heightMin:165,heightMax:195,foot:'left'}});
  assert.ok(isAllowedPublicPlayersPath('/api/players?nationality=ITA%2CENG&nationalityScope=any'));
- for(const invalid of ['?nationalityScope=any','?positionScope=any','?nationality=ITA%2CITA','?nationality=ITA%2CXYZ','?position=ST%2CST','?position=ST%2CXX','?heightMin=90','?heightMax=251','?ageMin=30&ageMax=20','?heightMin=220&heightMax=190','?nationality=%49TA','?position=ST%2cRW','?nationality=ITA&nationality=ENG','?foot=up']){
+ assert.ok(isAllowedPublicPlayersPath('/api/players?club=IT-1,ENG-12&clubCountry=IT&contractStatus=free_agent&expiresMin=1&expiresMax=2&salaryMin=0&salaryMax=100000'));
+ for(const invalid of ['?nationalityScope=any','?positionScope=any','?nationality=ITA%2CITA','?nationality=ITA%2CXYZ','?position=ST%2CST','?position=ST%2CXX','?club=IT-0','?club=IT-41','?club=XX-1','?club=IT-1,IT-1','?clubCountry=ITA','?clubCountry=IT,IT','?contractStatus=retired','?expiresMin=0','?expiresMax=1000','?expiresMin=4&expiresMax=2','?salaryMin=-1','?salaryMin=200&salaryMax=100','?heightMin=90','?heightMax=251','?ageMin=30&ageMax=20','?heightMin=220&heightMax=190','?nationality=%49TA','?position=ST%2cRW','?nationality=ITA&nationality=ENG','?foot=up']){
   assert.throws(()=>parsePublicPlayerQuery(invalid),{name:'TypeError'},invalid);
   assert.equal(isAllowedPublicPlayersPath('/api/players'+invalid),false,invalid);
  }
@@ -523,8 +526,8 @@ test('Players SQL count/page share identical secondary and multiple filters with
  assert.match(sql,/EXISTS \(SELECT 1 FROM json_each\(payload_json,'\$\.secondary_positions'\)/);
  // Player identities survive world reset: no filters means no WHERE clause.
  assert.match(sql,/const where=predicates\.length\?' WHERE '\+predicates\.join\(' AND '\):''/);
- assert.match(sql,/SELECT COUNT\(\*\) AS n FROM generated_players'\+where/);
- assert.match(sql,/SELECT p\.id,p\.payload_json,a\.club_key'\+summarySelect\+' FROM generated_players p LEFT JOIN '\+CURRENT_PLAYER_CONTRACTS_SQL\+' a ON a\.player_id=p\.id'\+summaryJoin\+where/);
+ assert.match(sql,/SELECT COUNT\(\*\) AS n FROM generated_players p'\+\(needsAffiliationFilter\?affiliationJoin:''\)\+\(needsSummaryFilter\?DIRECTORY_CONTRACT_SUMMARY_JOIN:''\)\+where/);
+ assert.match(sql,/SELECT p\.id,p\.payload_json,a\.club_key'\+summarySelect\+' FROM generated_players p'\+affiliationJoin\+pageSummaryJoin\+where/);
  assert.match(sql,/const summarySelect=includeSummary\?DIRECTORY_CONTRACT_SUMMARY_SELECT:'';/);
  assert.match(sql,/const summaryJoin=includeSummary\?DIRECTORY_CONTRACT_SUMMARY_JOIN:'';/);
  assert.doesNotMatch(sql,/WHERE world_generation=\?/);
@@ -534,6 +537,9 @@ test('Players SQL count/page share identical secondary and multiple filters with
  assert.match(sql,/json_extract\(payload_json,'\$\.height_cm'\)>=\?/);
  assert.match(types,/nationality\?:string\[\]/);
  assert.match(types,/positionScope\?:'any'/);
+ assert.match(types,/club\?:string\[\]/);
+ assert.match(types,/contractStatus\?:'under_contract'\|'free_agent'/);
+ assert.match(types,/foot\?:'left'\|'right'\|'both'/);
  assert.match(integration,/public Players filters support multiselect and opt-in secondary matches across full generations/);
 });
 
@@ -599,7 +605,7 @@ test('Players Apply ignores blank ranges, unchecks empty attributes, and never r
  assert.ok(from>0&&to>from,'Apply function exists');
  const source=js.slice(from,to);
  assert.doesNotMatch(source,/reportValidity|setCustomValidity|throw new Error/,'no browser validation messages');
- const keys=['name','nationality','nationalityScope','position','positionScope','ageMin','ageMax','heightMin','heightMax','valueMin','valueMax','foot','attributes'];
+ const keys=['name','nationality','nationalityScope','position','positionScope','club','clubCountry','contractStatus','expiresMin','expiresMax','salaryMin','salaryMax','ageMin','ageMax','heightMin','heightMax','valueMin','valueMax','foot','attributes'];
  const fields=keys.filter(k=>k!=='attributes').map(key=>({dataset:{playersFilter:key},value:'',type:key.endsWith('Scope')?'checkbox':'number',checked:false}));
  const get=key=>fields.find(f=>f.dataset.playersFilter===key);
  let loads=0,closes=0,urlSync=0;
@@ -607,10 +613,15 @@ test('Players Apply ignores blank ranges, unchecks empty attributes, and never r
  const attrs=new Map([['passing',{check,range,min,max}]]);
  const signature=filters=>keys.map(k=>filters[k]||'').join('|');
  const state={page:1,filters:Object.fromEntries(keys.map(k=>[k,'']))};
+ const filterClubsByCountries=(clubValue,countryValue)=>{
+  if(!clubValue||!countryValue)return clubValue||'';
+  const allowed=new Set(countryValue.split(',').filter(Boolean));
+  return clubValue.split(',').filter(code=>allowed.has(code.split('-')[0])).join(',');
+ };
  const apply=new Function('filterFields','attributeMap','state','filterKeys','filterSignature',
-  'validName','ccValue','syncFilterControls','syncUrl','syncControls','closeFilterDialog','load',
+  'validName','ccValue','filterClubsByCountries','syncFilterControls','syncUrl','syncControls','closeFilterDialog','load',
   source+';return applyFilters;')(fields,attrs,state,keys,signature,
-  value=>value.length<=80,value=>/^(?:0|[1-9][0-9]{0,15})$/.test(value)&&Number.isSafeInteger(Number(value))?value:'',()=>{},()=>{urlSync++},()=>{},()=>{closes++},()=>{loads++});
+  value=>value.length<=80,value=>/^(?:0|[1-9][0-9]{0,15})$/.test(value)&&Number.isSafeInteger(Number(value))?value:'',filterClubsByCountries,()=>{},()=>{urlSync++},()=>{},()=>{closes++},()=>{loads++});
  apply();
  assert.equal(check.checked,false,'empty selected attribute unchecked');
  assert.equal(range.hidden,true,'empty attribute bounds collapse');
@@ -638,6 +649,10 @@ test('Players Apply ignores blank ranges, unchecks empty attributes, and never r
  assert.equal(loads,3,'one-sided height works');
  get('valueMin').value='0';get('valueMax').value='12000';apply();
  assert.equal(state.filters.valueMin,'0');assert.equal(state.filters.valueMax,'12000');assert.equal(loads,4);
+ get('club').value='IT-1,ENG-5';get('clubCountry').value='IT';apply();
+ assert.equal(state.filters.club,'IT-1','clubs outside selected clubCountry are deselected');
+ assert.equal(state.filters.clubCountry,'IT');
+ assert.equal(loads,5);
 });
 
 
@@ -645,7 +660,7 @@ test('Players reserve five completely empty, full-height rows while loading',()=
  const html=read('players/index.html'),css=read('assets/app.css'),js=read('assets/players-directory.js');
  const table=html.slice(html.indexOf('<table class="app-players-table"'),html.indexOf('</table>',html.indexOf('<table class="app-players-table"')));
  assert.equal((table.match(/class="app-players-loading-row"/g)||[]).length,5);
- assert.equal((table.match(/colspan="9"/g)||[]).length,5);
+ assert.equal((table.match(/colspan="8"/g)||[]).length,5);
  assert.doesNotMatch(table,/app-players-skeleton-bar|app-players-skeleton-line/);
  assert.match(table,/class="sr-only" data-players-status role="status"/);
  assert.match(css,/\.app-players-table tbody tr:not\(\.app-players-empty-row\)\{height:36px\}/);
@@ -995,7 +1010,7 @@ test('Players filter labels are compact, counters circular and chevrons rotate i
  for(const key of ['ageMin','heightMin'])assert.match(range,new RegExp('data-players-filter-label="'+key+'">Min</span>'));
  for(const key of ['ageMax','heightMax'])assert.match(range,new RegExp('data-players-filter-label="'+key+'">Max</span>'));
  assert.doesNotMatch(range,/Min age|Max age|Min height|Max height|placeholder="All"/);
- assert.match(js,/const labels=\[t\.name,t\.sections\[0\],t\.sections\[1\],t\.min,t\.max,t\.min,t\.max/);
+ assert.match(js,/const labels=\[t\.name,t\.sections\[0\],t\.sections\[1\],t\.club,t\.clubCountry,t\.contractStatus,t\.min,t\.max,t\.min,t\.max,t\.min,t\.max,t\.min,t\.max/);
  assert.match(js,/field\.type==='number'\)field\.placeholder=''/);
  assert.doesNotMatch(html,/players-filter-foot-label/);
  assert.match(html,/id="players-filter-foot-heading" data-players-section-label="foot"/);
@@ -1018,7 +1033,7 @@ test('Players refinement: accessible Name section, sort chevrons, animated divid
  assert.ok(generator.includes('app-players-name-section'),'generator retains the same Name section');
  assert.match(css,/\.app-players-sort-button\{[^}]*gap:0;line-height:1.2/);
  assert.match(css,/\.app-players-sort-chevron\{[^}]*width:16px;height:16px/);
- assert.equal((html.match(/class="app-players-sort-chevron" viewBox="0 0 20 20" width="16" height="16"/g)||[]).length,8);
+ assert.equal((html.match(/class="app-players-sort-chevron" viewBox="0 0 20 20" width="16" height="16"/g)||[]).length,7);
  assert.match(js,/chev\.setAttribute\('width','16'\);chev\.setAttribute\('height','16'\)/);
  assert.match(js,/const naturalHeight=Math\.max\(44,menu\.scrollHeight/);
  assert.match(js,/const expandAnimations=new WeakMap\(\)/);
@@ -1036,8 +1051,8 @@ test('Players table header geometry and independent sort-label anchoring',()=>{
  assert.match(css,/\.app-players-sort-label\{position:relative;display:inline-block;max-width:100%/);
  assert.match(css,/\.app-players-sort-chevron\{position:absolute;display:block;left:calc\(100% \+ 7px\);top:50%/);
  assert.match(css,/\.app-players-flag-col \.app-players-sort-chevron\{left:0\}/);
- assert.equal((html.match(/class="app-players-sort-label"/g)||[]).length,8);
- assert.equal((html.match(/class="app-players-sort-chevron"/g)||[]).length,8);
+ assert.equal((html.match(/class="app-players-sort-label"/g)||[]).length,7);
+ assert.equal((html.match(/class="app-players-sort-chevron"/g)||[]).length,7);
  assert.match(js,/wrapper\.append\(text\);button\.append\(wrapper\)/);
  assert.match(js,/chev\.append\(path\);wrapper\.append\(chev\)/);
  assert.match(html,/wrapper\.textContent=label;button\.append\(wrapper\)/);
@@ -1187,17 +1202,18 @@ test('#763 public overview width tracks preserve the first three columns and res
  const html=read('players/index.html'),css=read('assets/app.css'),js=read('assets/players-directory.js');
  const head=html.slice(html.indexOf('<table class="app-players-table"'),html.indexOf('</thead>',html.indexOf('<table class="app-players-table"')));
  const headers=[...head.matchAll(/<th\b[^>]*>([\s\S]*?)<\/th>/g)].map(m=>m[0].match(/data-players-sort="([^"]+)"/)?.[1]||'club');
- assert.deepEqual(headers,['nationality','name','positions','age','height','foot','market_value_cc','club','agent']);
+ assert.deepEqual(headers,['nationality','name','positions','age','height','foot','market_value_cc','club']);
  assert.match(js,/addHeader\(globalThis\.fcMarketValue\?\.label\(language\(\)\)\|\|'Market value','market_value_cc'\);[\s\S]*?club\.className='app-players-club-col'/);
  const block=css.slice(css.indexOf('/* #763: Public Overview'));
  const ages=[...css.matchAll(/\.app-players-table,\.training-individual-table\{[^}]*--app-players-age-width:(\d+)px\}/g)].map(m=>Number(m[1]));
  assert.deepEqual(ages,[78,62,60]);
  const tracks=[...block.matchAll(/--app-players-height-width:(\d+)px;--app-players-foot-width:(\d+)px;--app-players-market-width:(\d+)px;--app-players-club-min:(\d+)px/g)].map((m,i)=>[ages[i],...m.slice(1).map(Number)]);
- assert.deepEqual(tracks,[[78,96,90,196,210],[62,76,74,172,176],[60,72,70,172,156]]);
- assert.deepEqual(tracks.map((t,i)=>t.reduce((a,b)=>a+b,[502,272,254][i])),[1172,832,784]);
+ assert.deepEqual([...css.matchAll(/--preview-foot:(\d+)px/g)].map(m=>Number(m[1])),tracks.map(t=>t[2]));
+ assert.deepEqual(tracks,[[78,96,136,196,210],[62,76,120,172,176],[60,72,118,172,156]]);
+ assert.deepEqual(tracks.map((t,i)=>t.reduce((a,b)=>a+b,[502,272,254][i])),[1218,878,832]);
  assert.match(block,/th\.app-market-value-col \.app-players-sort-chevron\{left:calc\(100% \+ 5px\);right:auto\}/);
  assert.match(block,/th\.app-players-club-col\{width:calc\(100% - var\(--app-players-flag-width\)/);
- assert.equal((html.match(/colspan="9"/g)||[]).length,5);
+ assert.equal((html.match(/colspan="8"/g)||[]).length,5);
 });
 
 test('#763 filter captions and surrounding boxes are inert while actual controls retain accessible names',()=>{
@@ -1205,8 +1221,8 @@ test('#763 filter captions and surrounding boxes are inert while actual controls
  const form=html.slice(html.indexOf('<form class="app-players-filter-form"'),html.indexOf('<footer class="app-players-filter-actions"'));
  assert.doesNotMatch(form,/<label\b[^>]*class="app-players-(?:filter-control|scope-control|attribute-pick)"/);
  const controls=[...form.matchAll(/<input\b[^>]*aria-labelledby="(players-filter-caption-[^"]+)"[^>]*>/g)];
- assert.equal(controls.length,28);
- assert.equal(new Set(controls.map(m=>m[1])).size,28);
+ assert.equal(controls.length,32);
+ assert.equal(new Set(controls.map(m=>m[1])).size,32);
  for(const [,id] of controls){
   assert.equal((form.match(new RegExp('id="'+id+'"','g'))||[]).length,1,id);
   assert.ok(form.includes('<span id="'+id+'" '),id);
@@ -1279,30 +1295,30 @@ test('#920 Players Overview uses a passive reserved emblem for explicit null, no
 test('#931 public Contracts tab, first-paint skeleton and approved column order share the directory',()=>{
  const html=read('players/index.html'),js=read('assets/players-directory.js');
  assert.match(html,/data-players-view="contracts" aria-selected="false" href="\/players\?view=contracts"/);
- assert.ok(html.indexOf('app-players-club-col">Club')<html.indexOf('data-players-sort="agent"'));
+ assert.match(html,/app-players-club-col">Club/);assert.doesNotMatch(html,/data-players-sort="agent"/);
  const script=html.match(/<script data-players-first-paint>([\s\S]*?)<\/script>/)[1];
 
  for(const lang of ['en','it','de','es','fr']){
-  const buttons=['nationality','name','positions','age','height','foot','market_value_cc',null,'agent'].map(key=>{
+  const buttons=['nationality','name','positions','age','height','foot','market_value_cc',null].map(key=>{
    if(!key)return null;
    const span={textContent:key,removeAttribute(){}};
    return {dataset:{playersSort:key},setAttribute(){},querySelector(){return span},span};
   });
   const row={cells:buttons.map(button=>({className:'',querySelector(){return button},setAttribute(){}})),deleteCell(i){this.cells.splice(i,1)}};
-  const loadingRows=Array.from({length:5},()=>({cells:[{colSpan:9}]}));
+  const loadingRows=Array.from({length:5},()=>({cells:[{colSpan:8}]}));
   const table={tHead:{rows:[row]},tBodies:[{rows:loadingRows}],dataset:{}};
   const document={documentElement:{lang,dataset:{}},querySelectorAll(){return []},querySelector(selector){if(selector==='.app-players-table')return table;throw Error(selector)}};
   runInNewContext(script,{document,location:{search:'?view=contracts&sort=expiresSeason&order=asc'},URLSearchParams});
   assert.equal(document.documentElement.dataset.playersView,'contracts');
   assert.equal(table.dataset.playersTableMode,'contracts');
-  assert.deepEqual(row.cells.map(cell=>cell.querySelector()?.dataset.playersSort||'club'),['nationality','name','positions','age','expiresSeason','currentSeasonalSalaryCc','club','agent']);
-  assert.ok(loadingRows.every(row=>row.cells[0].colSpan===8));
+  assert.deepEqual(row.cells.map(cell=>cell.querySelector()?.dataset.playersSort||'club'),['nationality','name','positions','age','expiresSeason','currentSeasonalSalaryCc','club']);
+  assert.ok(loadingRows.every(row=>row.cells[0].colSpan===7));
  }
 
  assert.ok(js.includes("query.set('contractSummary','1')"));
- assert.ok(js.includes("a.href='/profile/'+representation.username"));
+ assert.doesNotMatch(js,/representation\.username|app-players-agent-col/);
  assert.ok(js.includes("a.href='/players/'+player.id+'?view=contract'"));
- assert.ok(js.includes('contractCells(tr,player);clubCell(tr,player);agentCell(tr,player);'));
+ assert.ok(js.includes('contractCells(tr,player);clubCell(tr,player);'));
 });
 
 test('Contracts salary link displays the localized public CC amount',()=>{
@@ -1323,6 +1339,18 @@ test('Contracts salary link displays the localized public CC amount',()=>{
  render({}, {id:42,contract:{status:'under_contract',currentSeasonalSalaryCc:265000}});
  assert.equal(cells[1].link.textContent,'265 mila $CC');
  assert.equal(cells[1].link.href,'/players/42?view=contract');
+ cells.length=0;
+ context.contractLocale=()=>['Contracts','Expires','Salary / season','Season','Unavailable','Signed, pending start'];
+ render({}, {id:42,contract:{status:'signed_pending',expiresSeason:3,currentSeasonalSalaryCc:429000}});
+ assert.equal(cells[0].textContent,'Season 3');
+ assert.equal(cells[1].link.href,'/players/42?view=contract');
+ assert.equal(cells[1].link.textContent,'429 mila $CC');
+ assert.equal(cells[0].title,undefined);
+ assert.equal(cells[1].title,undefined);
+ cells.length=0;
+ render({}, {id:42,contract:{status:'unavailable'}});
+ assert.equal(cells[0].title,'Unavailable');
+ assert.equal(cells[1].title,'Unavailable');
 });
 
 test('Players Back ignores older entries and writes only the current return key',()=>{
@@ -1348,4 +1376,14 @@ test('Players Back ignores older entries and writes only the current return key'
  assert.equal(restore(),history.state.fcPlayersReturn);
  context.historyReturn=false;
  assert.equal(restore(),null);
+});
+
+test('Club column links have no tooltip and keep the underline on the mobile short name',()=>{
+ const read=path=>readFileSync(new URL('../'+path,import.meta.url),'utf8');
+ const directory=read('assets/players-directory.js'),history=read('assets/player-history.mjs'),css=read('assets/app.css');
+ assert.match(directory,/link\.className='app-player-club-link'/);
+ assert.doesNotMatch(directory,/link\.title=/);
+ assert.doesNotMatch(history,/link\.title=/);
+ assert.match(css,/\.app-player-club-link:is\(:hover,:focus-visible\) \.app-player-club-name\[data-mobile-club-name\]::before\{text-decoration:underline;text-underline-offset:3px\}/);
+ assert.match(css,/\.app-players-table \.app-player-club-link,\.app-players-table \.app-player-club-link \.app-player-club-name,\.app-players-table \.app-player-club-link \.app-player-club-name::before\{box-sizing:content-box;padding-bottom:4px;margin-bottom:-4px\}/,'clipped boxes leave room for the underline');
 });

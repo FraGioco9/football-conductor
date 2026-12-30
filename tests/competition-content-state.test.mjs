@@ -261,11 +261,12 @@ test('QA-05 History providers publish completion only after content and DEV clea
  assert.match(publicSource,/const applySeasonReadState=state=>\{if\(!pageActive\(\)\)return;publishSeasonReadState\(state\);if\(state==='unavailable'&&![^;]*\)history\?\.settleUnavailable\(\);else history\?\.render\(\);window\.fcStandingsLoading\?\.set\('api'/);
  assert.doesNotMatch(publicSource,/const applySeasonReadState=state=>\{[^}]*fcHistorySetReady/,'public season loader cannot release or reset History independent loading');
  assert.doesNotMatch(publicSource,/fcHistorySetReady\?\.\(state!=='loading'\)/,'History readiness belongs to its own historical data request');
- assert.match(dev,/panel\.append\(root\);window\.fcSyncHistoryRecords\?\.\(\);window\.fcAppRenderLanguage\?\.\(\);\s*window\.fcHistorySetReady\?\.\(true\)/);
+ assert.match(dev,/panel\.append\(root\);applyPreviewHistoryPlayers\(playerSeasons\);window\.fcSyncHistoryRecords\?\.\(\);window\.fcAppRenderLanguage\?\.\(\);\s*window\.fcHistorySetReady\?\.\(true\)/);
  assert.match(dev,/window\.fcHistorySetReady\?\.\(false\);\s*const finishHistory/);
  assert.doesNotMatch(dev,/panel\.querySelector\(["']\.app-history-dev["']\)\?\.remove\(\)/,
   'DEV preview must not remove the first-paint shell nested inside the skeleton');
- assert.equal((dev.match(/panel\.querySelector\(':scope > \.app-history-dev'\)\?\.remove\(\)/g)||[]).length,3);
+ assert.equal((dev.match(/panel\.querySelector\(':scope > \.app-history-dev'\)\?\.remove\(\)/g)||[]).length,2);
+ assert.match(dev,/function clearPreviewHistoryRoot\(panel\)\{\s*const preview=panel\.querySelector\(':scope > \.app-history-dev'\);\s*if\(preview\)\{preview\.remove\(\);window\.fcHistoryPlayerRecords\?\.clear\(\);\}/);
 });
 
 test('QA-12: History waits for the current-season API after archives are ready',()=>{

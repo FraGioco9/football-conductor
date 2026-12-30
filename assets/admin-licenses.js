@@ -1,7 +1,7 @@
 /* Manual Admin club licenses. No consumer-side authority is inferred from the UI. */
 ((root,factory)=>{
  const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;
- if(root.document){root.fcAdminDropdowns=api.createDropdowns;api.mount(root)}
+ if(root.document){root.fcAdminDropdowns=api.createDropdowns;root.fcAdminClubLink=api.clubLink;api.mount(root)}
 })(typeof window==='undefined'?globalThis:window,()=>{
  'use strict';
  const labels={
@@ -11,6 +11,13 @@
   es:{manage:'Gestionar licencias de clubes',intro:'Asigna un club a una cuenta verificada. Sin pagos ni reglas de caducidad.',club:'Club',searchAccount:'Buscar cuenta por correo',account:'Cuenta',find:'Buscar',assign:'Asignar licencia',replace:'Cambiar titular',revoke:'Revocar licencia',clubs:'Clubes',licensee:'Titular',updated:'Actualizado',history:'Cambios recientes',date:'Fecha',action:'Acción',previous:'Anterior',new:'Nuevo',all:'Todos los clubes',assigned:'Con licencia',free:'Disponibles',choose:'Elegir club',noAccount:'Buscar cuenta',unassigned:'Disponible',select:'Seleccionar',loading:'Cargando licencias…',denied:'Accede con una cuenta Admin autorizada.',failed:'No se pudieron cargar las licencias.',apiMissing:'API de licencias de clubes no disponible. Contacta con el administrador.',backendUnavailable:'Servicio Admin temporalmente no disponible. Inténtalo más tarde.',invalidResponse:'Respuesta inesperada de las licencias de clubes. Contacta con el administrador.',schema:'No está disponible la base de datos de licencias.',searchEmpty:'Introduce al menos dos caracteres.',searchFailed:'No se pudieron buscar cuentas.',noResults:'No hay cuentas verificadas.',saved:'Licencia actualizada.',conflict:'La licencia ha cambiado. Lista actualizada.',error:'Cambio fallido. No se guardaron datos.',confirmReplace:'¿Sustituir al titular actual?',confirmRevoke:'¿Revocar la licencia actual?',none:'—',count:'clubes'},
   fr:{manage:'Gérer les licences des clubs',intro:'Attribuer un club à un compte vérifié. Aucun paiement ni date d’expiration.',club:'Club',searchAccount:'Rechercher un compte par e-mail',account:'Compte',find:'Rechercher',assign:'Attribuer la licence',replace:'Changer le titulaire',revoke:'Révoquer',clubs:'Clubs',licensee:'Titulaire',updated:'Actualisé',history:'Modifications récentes',date:'Date',action:'Action',previous:'Avant',new:'Après',all:'Tous les clubs',assigned:'Sous licence',free:'Disponibles',choose:'Choisir un club',noAccount:'Rechercher un compte',unassigned:'Disponible',select:'Sélectionner',loading:'Chargement des licences…',denied:'Connectez-vous avec un compte Admin autorisé.',failed:'Impossible de charger les licences.',apiMissing:'API des licences des clubs indisponible. Contactez l’administrateur.',backendUnavailable:'Service Admin temporairement indisponible. Veuillez réessayer plus tard.',invalidResponse:'Réponse inattendue des licences des clubs. Contactez l’administrateur.',schema:'Le schéma des licences est indisponible.',searchEmpty:'Saisissez au moins deux caractères.',searchFailed:'Recherche des comptes impossible.',noResults:'Aucun compte vérifié trouvé.',saved:'Licence actualisée.',conflict:'La licence a changé. Liste actualisée.',error:'Modification échouée. Aucune donnée enregistrée.',confirmReplace:'Remplacer le titulaire actuel ?',confirmRevoke:'Révoquer la licence actuelle ?',none:'—',count:'clubs'}
  };
+ // Shared Admin club name: a link for canonical clubs, plain text otherwise.
+ function clubLink(doc,clubKey,name){
+  const match=/^(IT|ENG|ES|DE|FR|PT|NL|BR)-([1-9]|[1-3][0-9]|40)$/.exec(clubKey);
+  const node=doc.createElement(match?'a':'span');node.textContent=name;
+  if(match){node.className='app-world-standing-club-link';node.href='/clubs/'+match[1].toLowerCase()+'/'+match[2]+'/overview'}
+  return node;
+ }
  function createDropdowns(win,prefix='admin-licenses'){
   const doc=win.document;
   const normalize=x=>String(x||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
@@ -75,6 +82,11 @@
     if(trigger.disabled)close();
     else if(!menu.hidden&&drawnSignature!==signature())draw();
    }
+   // Show the chosen option straight away, in the middle of the list.
+   function reveal(){
+    const chosen=nodes()[active];
+    if(chosen)menu.scrollTop=chosen.offsetTop-(menu.clientHeight-chosen.offsetHeight)/2;
+   }
    function open(){
     if(select.disabled)return;
     for(const closeOther of dropdownClosers)closeOther();
@@ -85,6 +97,7 @@
     const below=win.innerHeight-box.bottom,above=box.top;
     if(below<240&&above>below)wrap.dataset.menuPlacement='above';
     else delete wrap.dataset.menuPlacement;
+    reveal();
     if(search)search.focus({preventScroll:true});
    }
    function choose(node){
@@ -101,7 +114,7 @@
     if(event.pointerType==='mouse'&&event.button===0&&event.target.closest('[data-licenses-option-index]'))event.preventDefault();
    });
    list.addEventListener('click',event=>choose(event.target.closest('[data-licenses-option-index]')));
-   if(search)search.addEventListener('input',draw);
+   if(search)search.addEventListener('input',()=>{draw();reveal();});
    wrap.addEventListener('keydown',event=>{
     if(event.key==='Escape'&&!menu.hidden){event.preventDefault();close(true);return}
     if(event.key==='Tab'){close();return}
@@ -191,7 +204,7 @@
    rows.replaceChildren();
    for(const c of filtered){
     const tr=doc.createElement('tr');if(c.clubKey===club.value)tr.classList.add('is-selected');
-    cell(tr,c.name+' ('+c.clubKey+')');
+    cell(tr,'').append(clubLink(doc,c.clubKey,c.name),' ('+c.clubKey+')');
     cell(tr,c.accountEmail||c.accountId||l('unassigned'));
     cell(tr,formatDate(c.updatedAt));
     const td=cell(tr,'');const button=doc.createElement('button');
@@ -205,7 +218,7 @@
    const name=new Map(data.clubs.map(c=>[c.clubKey,c.name]));
    for(const e of data.history){
     const tr=doc.createElement('tr');
-    cell(tr,formatDate(e.occurredAt));cell(tr,name.get(e.clubKey)||e.clubKey);
+    cell(tr,formatDate(e.occurredAt));cell(tr,'').append(clubLink(doc,e.clubKey,name.get(e.clubKey)||e.clubKey));
     cell(tr,e.action);cell(tr,e.previousEmail||e.previousAccountId||l('none'));
     cell(tr,e.accountEmail||e.accountId||l('none'));history.append(tr);
    }
@@ -294,5 +307,5 @@
   obs.observe(doc.documentElement,{attributes:true,attributeFilter:['lang']});
   load();
  }
- return {mount,createDropdowns};
+ return {mount,createDropdowns,clubLink};
 });

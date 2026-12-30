@@ -82,3 +82,76 @@ export function advanceGoalkeeperBallOrientation(keeper,ball,limits){
  return advancePlayerOrientation(keeper.facingRad,
   forward*Math.max(0.75,forward*dx),dy,limits);
 }
+
+
+// SE-04A: explicit live facing intent, with the original angular cap.
+export function advanceContextPlayerOrientation(player,ball,limits,mode='velocity'){
+ if(mode==='keeper-ball')return advanceGoalkeeperBallOrientation(player,ball,limits);
+ if(mode==='ball')return advancePlayerOrientation(player.facingRad,ball.x-player.x,ball.y-player.y,limits);
+ // A short adjustment step keeps the body heading while the feet move.
+ if(mode==='hold')return player.facingRad;
+ if(mode==='velocity')return advancePlayerOrientation(player.facingRad,player.vx,player.vy,limits);
+ throw new TypeError('Unknown canonical facing intent');
+}
+
+// Active physical participants alone may reject a proposed displacement.
+// Preserve canonical iteration order and the original squared-gap tolerance.
+// A null set is the explicit legacy/full-roster comparison context.
+export function findActivePlayerBlocker(player,candidate,players,activeIds,minSeparationM){
+ return players.find(other=>other!==player&&
+  (activeIds===null||activeIds.has(other.id))&&
+  (candidate.x-other.x)**2+(candidate.y-other.y)**2<minSeparationM**2-1e-9);
+}
+// Physical body contact stops only the motion INTO the other body. The part of
+// the step along the contact line survives, so touching players can slide past
+// each other instead of freezing. It never adds speed or closes the distance.
+export function slideAlongPlayerContact(player,candidate,blocker,limits){
+ if(![player?.x,player?.y,candidate?.vx,candidate?.vy,blocker?.x,blocker?.y,limits?.dt,limits?.maxX,limits?.maxY].every(finite))
+  throw new TypeError('Finite player contact slide state required');
+ const nx=player.x-blocker.x,ny=player.y-blocker.y,gap=Math.hypot(nx,ny);
+ if(gap<1e-6)return null;
+ const inward=Math.min(0,(candidate.vx*nx+candidate.vy*ny)/gap);
+ const vx=candidate.vx-inward*nx/gap,vy=candidate.vy-inward*ny/gap;
+ if(Math.hypot(vx,vy)<1e-6)return null;
+ const x=clamp(player.x+vx*limits.dt,-limits.maxX,limits.maxX),y=clamp(player.y+vy*limits.dt,-limits.maxY,limits.maxY);
+ return Object.freeze({x,y,vx:(x-player.x)/limits.dt,vy:(y-player.y)/limits.dt});
+}
+export function activePhysicalPair(a,b,activeIds){
+ return activeIds===null||(activeIds.has(a.id)&&activeIds.has(b.id));
+}
+
+// Resolve an externally requested destination from the real current player.
+// No fixture identity, physical outcome or kinematic override is accepted.
+export function resolvePlayerDestinationIntent(player,intent){
+ if(intent===null)return null;
+ if(!player||!intent)throw new TypeError('Player and destination intent required');
+ if(intent.kind==='destination'){
+  if(!intent.target||![intent.target.x,intent.target.y].every(finite))
+   throw new TypeError('Finite destination required');
+  return intent.target;
+ }
+ const xy=intent.kind==='hold-base'?[player.baseX,player.baseY]:
+  intent.kind==='hold-current'?[player.x,player.y]:null;
+ if(!xy||!xy.every(finite))throw new TypeError('Invalid destination intent');
+ return Object.freeze({x:xy[0],y:xy[1]});
+}
+
+// SE-04B.4: read-only selection of current physical participants. Keep
+// canonical array order and exact actor references; never promote schema
+// slots into live opponents or delivery participants.
+export function observeActiveMovementParticipants(players,activeIds){
+ const active=Object.freeze(players.filter(p=>activeIds.has(p.id)));
+ const outfield=Object.freeze(active.filter(p=>p.role!=='goalkeeper'));
+ const goalkeepers=Object.freeze(active.filter(p=>p.role==='goalkeeper'));
+ return Object.freeze({active,outfield,goalkeepers,find:(id,team)=>active.find(p=>p.id===id&&p.team===team)});
+}
+// The existing live proposal priority is independent of fixture and actor
+// identity. Preserve the chosen object, including shielding witnesses.
+export function selectLiveMovementDestination({delivery,openCarry,opposedCarry,looseRecovery,collective}={}){
+ if(delivery?.plan?.target)return delivery.plan.target;
+ if(openCarry)return openCarry.target;
+ if(opposedCarry)return opposedCarry.target;
+ if(looseRecovery)return looseRecovery.target;
+ if(collective)return collective.target;
+ return null;
+}

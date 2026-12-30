@@ -16,11 +16,38 @@ import {DIRECTORY_CONTRACT_SUMMARY_JOIN,DIRECTORY_CONTRACT_SUMMARY_SELECT,DIRECT
 export const PUBLIC_PLAYER_PAGE_SIZE=50;
 const clubNames=new Map(clubs.map(c=>[c.countryId+'-'+c.clubId,c.primaryName] as const));
 if(clubNames.size!==320)throw Error('Invalid canonical club catalogue');
+const CLUB_COUNTRIES=new Set('BR DE ENG ES FR IT NL PT'.split(' '));
 const FILTER_ATTRIBUTE_KEYS=new Set('passing technique dribbling shooting crossing tackling marking heading vision positioning decisions composure speed strength stamina agility gk_reflexes gk_handling gk_positioning gk_aerial'.split(' '));
 interface StoredPlayer extends InternalFootballer {age?:number}
 interface StoredRow extends Partial<DirectoryContractSummaryRow> {id:number;payload_json:string;club_key:string|null}
 interface RankedRow extends StoredRow {cached_market_value_cc:number|null}
 interface StoredDetailRow extends StoredRow, Partial<CareerMilestoneFacts> {club_key:string|null;portrait_approved:number;effective_contract_id:number|null}
+
+// Search needs the same public identities as the directory, without full player cards.
+export async function readPublicPlayerNames(db:Database){
+ const before=await readWorld(db);
+ await assertOpeningPublished(db);
+ const {results}=await db.prepare(`SELECT p.id,
+  json_extract(p.payload_json,'$.first_name') || ' ' || json_extract(p.payload_json,'$.last_name') AS display_name,
+  json_extract(p.payload_json,'$.primary_position') AS position,
+  json_extract(p.payload_json,'$.nationality') AS nationality,
+  json_extract(p.payload_json,'$.age') AS age,
+  a.club_key AS club_key,
+  CASE WHEN portrait.status='approved'
+    AND ((portrait.schema_version='player-portraits-v5' AND portrait.prompt_version='player-portrait-v4.2')
+     OR (portrait.schema_version='player-portraits-v6' AND portrait.prompt_version='player-portrait-v4.3')
+     OR (portrait.schema_version='player-portraits-v7' AND portrait.prompt_version='player-portrait-v4.4'))
+    AND portrait.asset_key=('assets/players/portraits/' || p.id || '.webp')
+    THEN 1 ELSE 0 END AS portrait_approved
+  FROM generated_players p
+  LEFT JOIN ${CURRENT_PLAYER_CONTRACTS_SQL} a ON a.player_id=p.id
+  LEFT JOIN player_portrait_profiles portrait ON portrait.player_id=p.id
+  ORDER BY p.id`).all<{id:number;display_name:string;position:string|null;nationality:string|null;age:number|null;club_key:string|null;portrait_approved:number}>();
+ await assertOpeningPublished(db);
+ const after=await readWorld(db);
+ if(after.generation!==before.generation||after.revision!==before.revision)throw new ApiError(409,'stale_world');
+ return {players:results};
+}
 
 /** Count and page over the exact same server-side predicate, never a client-side 50-row filter. */
 export async function readPublicPlayers(db:Database,page:number,filters:PublicPlayerFilters={},denomination?:'cc2'){
@@ -67,6 +94,39 @@ export async function readPublicPlayers(db:Database,page:number,filters:PublicPl
    values.push(...filters.position,...filters.position);
   }else{predicates.push(primary);values.push(...filters.position);}
  }
+ if(filters.contractStatus!==undefined){
+  if(filters.contractStatus==='under_contract')predicates.push('a.club_key IS NOT NULL');
+  else if(filters.contractStatus==='free_agent')predicates.push("(a.club_key IS NULL AND json_extract(p.payload_json,'$.career_status')='active')");
+  else throw new ApiError(422,'invalid_public_request');
+ }
+ if(filters.club?.length){
+  if(filters.club.some(code=>!clubNames.has(code)))throw new ApiError(422,'invalid_public_request');
+  const inList=filters.club.map(()=>'?').join(',');
+  predicates.push('a.club_key IN ('+inList+')');values.push(...filters.club);
+ }
+ if(filters.clubCountry?.length){
+  if(filters.clubCountry.some(code=>!CLUB_COUNTRIES.has(code)))throw new ApiError(422,'invalid_public_request');
+  const inList=filters.clubCountry.map(()=>'?').join(',');
+  predicates.push("substr(a.club_key,1,instr(a.club_key,'-')-1) IN ("+inList+')');values.push(...filters.clubCountry);
+ }
+ if(filters.expiresMin!==undefined){
+  if(!Number.isSafeInteger(filters.expiresMin)||filters.expiresMin<1||filters.expiresMin>999)throw new ApiError(422,'invalid_public_request');
+  predicates.push('(summary.term_id IS NOT NULL AND ((summary.end_tick+55)/56)>=?)');values.push(filters.expiresMin);
+ }
+ if(filters.expiresMax!==undefined){
+  if(!Number.isSafeInteger(filters.expiresMax)||filters.expiresMax<1||filters.expiresMax>999)throw new ApiError(422,'invalid_public_request');
+  predicates.push('(summary.term_id IS NOT NULL AND ((summary.end_tick+55)/56)<=?)');values.push(filters.expiresMax);
+ }
+ if(filters.expiresMin!==undefined&&filters.expiresMax!==undefined&&filters.expiresMin>filters.expiresMax)throw new ApiError(422,'invalid_public_request');
+ if(filters.salaryMin!==undefined){
+  if(!Number.isSafeInteger(filters.salaryMin)||filters.salaryMin<0)throw new ApiError(422,'invalid_public_request');
+  predicates.push('(summary.term_id IS NOT NULL AND summary.salary_cc>=?)');values.push(filters.salaryMin);
+ }
+ if(filters.salaryMax!==undefined){
+  if(!Number.isSafeInteger(filters.salaryMax)||filters.salaryMax<0)throw new ApiError(422,'invalid_public_request');
+  predicates.push('(summary.term_id IS NOT NULL AND summary.salary_cc<=?)');values.push(filters.salaryMax);
+ }
+ if(filters.salaryMin!==undefined&&filters.salaryMax!==undefined&&filters.salaryMin>filters.salaryMax)throw new ApiError(422,'invalid_public_request');
  if(filters.ageMin!==undefined){
   predicates.push("json_extract(payload_json,'$.age')>=?");values.push(filters.ageMin);
  }
@@ -100,7 +160,11 @@ export async function readPublicPlayers(db:Database,page:number,filters:PublicPl
  const summarySort=filters.sort!==undefined&&DIRECTORY_CONTRACT_SORTS.has(filters.sort);
  if(summarySort&&!includeSummary)throw new ApiError(422,'invalid_public_request');
  if(includeSummary)for(const [key,expr] of DIRECTORY_CONTRACT_SORTS)sortSql.set(key,expr);
+ const needsAffiliationFilter=filters.contractStatus!==undefined||!!filters.club?.length||!!filters.clubCountry?.length;
+ const needsSummaryFilter=filters.expiresMin!==undefined||filters.expiresMax!==undefined||filters.salaryMin!==undefined||filters.salaryMax!==undefined;
+ const affiliationJoin=' LEFT JOIN '+CURRENT_PLAYER_CONTRACTS_SQL+' a ON a.player_id=p.id';
  const summaryJoin=includeSummary?DIRECTORY_CONTRACT_SUMMARY_JOIN:'';
+ const pageSummaryJoin=includeSummary||needsSummaryFilter?DIRECTORY_CONTRACT_SUMMARY_JOIN:'';
  const summarySelect=includeSummary?DIRECTORY_CONTRACT_SUMMARY_SELECT:'';
  const valueSort=filters.sort==='market_value_cc';
  const valueRange=filters.valueMin!==undefined||filters.valueMax!==undefined;
@@ -113,8 +177,8 @@ export async function readPublicPlayers(db:Database,page:number,filters:PublicPl
   ?(summarySort?sortExpression+' IS NULL ASC,':'')+sortExpression+' COLLATE NOCASE '+(filters.order==='desc'?'DESC':'ASC')+', id ASC'
   :'id DESC';
  const where=predicates.length?' WHERE '+predicates.join(' AND '):'';
- const countSql='SELECT COUNT(*) AS n FROM generated_players'+where;
- const pageSql='SELECT p.id,p.payload_json,a.club_key'+summarySelect+' FROM generated_players p LEFT JOIN '+CURRENT_PLAYER_CONTRACTS_SQL+' a ON a.player_id=p.id'+summaryJoin+where+' ORDER BY '+orderBy+' LIMIT ? OFFSET ?';
+ const countSql='SELECT COUNT(*) AS n FROM generated_players p'+(needsAffiliationFilter?affiliationJoin:'')+(needsSummaryFilter?DIRECTORY_CONTRACT_SUMMARY_JOIN:'')+where;
+ const pageSql='SELECT p.id,p.payload_json,a.club_key'+summarySelect+' FROM generated_players p'+affiliationJoin+pageSummaryJoin+where+' ORDER BY '+orderBy+' LIMIT ? OFFSET ?';
  const project=(row:StoredRow)=>{
    const payload=JSON.parse(row.payload_json) as StoredPlayer;
    const clubKey=row.club_key??null;
@@ -132,15 +196,15 @@ export async function readPublicPlayers(db:Database,page:number,filters:PublicPl
   const rankedWhere=' WHERE '+rankedPredicates.join(' AND ');
   const base=' FROM player_market_values v';
   const join=' JOIN generated_players p ON p.id=v.player_id';
-  const countRanked='SELECT COUNT(*) AS n'+base+(predicates.length?join:'')+rankedWhere;
+  const countRanked='SELECT COUNT(*) AS n'+base+(predicates.length?join:'')+(needsAffiliationFilter?affiliationJoin:'')+(needsSummaryFilter?DIRECTORY_CONTRACT_SUMMARY_JOIN:'')+rankedWhere;
   const rankedOrder=valueSort
    ?'v.market_value_cc IS NULL ASC,v.market_value_cc '+(filters.order==='asc'?'ASC':'DESC')+',v.player_id ASC'
    :sortExpression?(summarySort?sortExpression+' IS NULL ASC,':'')+sortExpression+' COLLATE NOCASE '+(filters.order==='desc'?'DESC':'ASC')+',p.id ASC':'v.player_id DESC';
   const outerOrder=rankedOrder.replaceAll('v.','ranked.');
   const pageRanked='WITH ranked AS (SELECT v.player_id,v.market_value_cc'+base+
-   (predicates.length||sortExpression?join:'')+(summarySort?summaryJoin:'')+rankedWhere+' ORDER BY '+rankedOrder+' LIMIT ? OFFSET ?) '+
-   'SELECT p.id,p.payload_json,a.club_key,ranked.market_value_cc AS cached_market_value_cc'+summarySelect+' FROM ranked JOIN generated_players p ON p.id=ranked.player_id '+
-   'LEFT JOIN '+CURRENT_PLAYER_CONTRACTS_SQL+' a ON a.player_id=p.id'+summaryJoin+' ORDER BY '+outerOrder;
+   (predicates.length||sortExpression?join:'')+(needsAffiliationFilter?affiliationJoin:'')+(summarySort||needsSummaryFilter?DIRECTORY_CONTRACT_SUMMARY_JOIN:'')+rankedWhere+' ORDER BY '+rankedOrder+' LIMIT ? OFFSET ?) '+
+   'SELECT p.id,p.payload_json,a.club_key,ranked.market_value_cc AS cached_market_value_cc'+summarySelect+' FROM ranked JOIN generated_players p ON p.id=ranked.player_id'+
+   affiliationJoin+summaryJoin+' ORDER BY '+outerOrder;
   // Readiness, count and ranked page share a single transaction snapshot.
   // Public GET never fills a cache or returns a partial/stale ranking.
   const [readyResult,countResult,pageResult]=await db.batch([
@@ -200,6 +264,12 @@ export async function readPublicPlayers(db:Database,page:number,filters:PublicPl
  };
 }
 
+/** #1159: keep the unit chosen by the signed-term reader; at most one key is present. */
+function seasonalSalary(term:{currentSeasonalSalaryBaseCc?:number;currentSeasonalSalaryProvisionalCc?:number}):{salaryPerSeasonBaseCc?:number;salaryPerSeasonProvisionalCc?:number}{
+ return term.currentSeasonalSalaryProvisionalCc===undefined?{salaryPerSeasonBaseCc:term.currentSeasonalSalaryBaseCc}
+  :{salaryPerSeasonProvisionalCc:term.currentSeasonalSalaryProvisionalCc};
+}
+
 /** Public single-player read, sharing the directory projection and lifetime rules. */
 export async function readPublicPlayer(db:Database,id:number){
  if(!Number.isSafeInteger(id)||id<1)throw new ApiError(422,'invalid_public_request');
@@ -226,8 +296,9 @@ export async function readPublicPlayer(db:Database,id:number){
   p.entry_season AS legacy_entry_season,p.world_generation AS legacy_generation,p.created_at AS legacy_created_at,
   a.contract_id AS effective_contract_id,
   CASE WHEN portrait.status='approved'
-    AND portrait.schema_version='player-portraits-v5'
-    AND portrait.prompt_version='player-portrait-v4.2'
+    AND ((portrait.schema_version='player-portraits-v5' AND portrait.prompt_version='player-portrait-v4.2')
+     OR (portrait.schema_version='player-portraits-v6' AND portrait.prompt_version='player-portrait-v4.3')
+     OR (portrait.schema_version='player-portraits-v7' AND portrait.prompt_version='player-portrait-v4.4'))
     AND portrait.asset_key=('assets/players/portraits/' || p.id || '.webp')
     THEN 1 ELSE 0 END AS portrait_approved
   FROM generated_players p
@@ -255,10 +326,10 @@ export async function readPublicPlayer(db:Database,id:number){
  const contract=contractDetails&&term?{
   status:contractDetails.status,clubKey:term.clubKey,signedAt:term.signedAt,
   startTick:term.startTick,endTick:term.endTick,durationSeasons:term.durationSeasons,
-  remainingDays:term.remainingDays,salaryPerSeasonBaseCc:term.currentSeasonalSalaryBaseCc,
+  remainingDays:term.remainingDays,...seasonalSalary(term),
   paidThisSeasonBaseCc:term.paidThisSeasonBaseCc
  }:{status:contractDetails?.status??'unavailable'};
  return {player:{...projectPublicFootballerDirectoryRecord(payload,{publicId:row.id,currentAge:payload.age}),
   clubKey,portraitApproved:row.portrait_approved===1,
-  careerMilestones:projectCareerMilestones(row,payload,before)},contract,representation:contractDetails?.representation??null};
+  careerMilestones:projectCareerMilestones(row,payload,before)},contract};
 }

@@ -61,7 +61,7 @@ export function createOpeningRehearsal(db:Database,store:{read:()=>Promise<Openi
  async function signedState(){
   const world=await readWorld(db),signed:OpeningSignedRow[]=[];
   for(let id=0;;){
-   const rows=(await db.prepare('SELECT id,player_id,world_generation,club_key,signed_at_ms,start_tick,duration_seasons,scheduled_end_tick,annual_salary_cc AS annual_salary_arc,minimum_cc AS minimum_arc,reference_cc AS reference_arc,maximum_cc AS maximum_arc,policy_version,signed_mandate_id,ai_demand_cc AS ai_demand_arc,signing_key,closed_tick,close_reason FROM player_signed_contracts WHERE id>? ORDER BY id LIMIT 100').bind(id).all<OpeningSignedRow>()).results;
+   const rows=(await db.prepare('SELECT id,player_id,world_generation,club_key,signed_at_ms,start_tick,duration_seasons,scheduled_end_tick,annual_salary_cc AS annual_salary_arc,minimum_cc AS minimum_arc,reference_cc AS reference_arc,maximum_cc AS maximum_arc,policy_version,NULL AS signed_mandate_id,ai_demand_cc AS ai_demand_arc,signing_key,closed_tick,close_reason FROM player_signed_contracts WHERE id>? ORDER BY id LIMIT 100').bind(id).all<OpeningSignedRow>()).results;
    signed.push(...rows);if(rows.length<100)break;id=rows[rows.length-1].id;
   }
   assert(same(world,await readWorld(db))&&world.seasonNumber===0&&world.day===0&&world.phase==='unstarted'&&world.revision===signed.length,'opening signing progress changed');

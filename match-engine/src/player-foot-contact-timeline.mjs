@@ -122,5 +122,6 @@ export function createFootContactTimeline(initialFeet=initialFootPositions()){
   previousFeet=feet;open=next;tick=events.tick;current=snapshot;
   return snapshot;
  }
- return Object.freeze({observe,snapshot:()=>current});
+ return Object.freeze({observe,snapshot:()=>current,
+  canonicalFutureStateSnapshot:()=>structuredClone({tick,previousFeet,open:[...open],current})});
 }

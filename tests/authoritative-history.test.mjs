@@ -286,3 +286,16 @@ test('PERF-API-02: History source integration preserves canonical cache keys and
  assert.match(source,/clock\.sourceRevision/);
  assert.match(source,/world\.revision,world\.seasonNumber,world\.day,world\.phase/);
 });
+
+test('RECORDS-LATEST-01: verified extremes retain the newest tied season and preserve all results',()=>{
+ const make=(season,gf,ga)=>{const model=historyViewModel(context());return {...model,season,records:{...model.records,historyBestAttack:{value:gf,clubs:[club]},historyBestDefence:{value:ga,clubs:[club]}}}};
+ const seasons=[make(9,60,10),make(11,59,11),make(10,60,10)];
+ const result=historyAggregate(seasons).season;
+ assert.deepEqual(result.historyBestAttack.entries.map(e=>e.season),[10,9]);
+ assert.deepEqual(result.historyBestDefence.entries.map(e=>e.season),[10,9]);
+ const next=historyAggregate([...seasons,make(12,61,9)]).season;
+ assert.equal(next.historyBestAttack.entries[0].season,12);
+ assert.equal(next.historyBestDefence.entries[0].season,12);
+ assert.deepEqual(seasons.map(s=>s.season),[9,11,10]);
+ assert.deepEqual(historyAggregate([]).season,{});
+});

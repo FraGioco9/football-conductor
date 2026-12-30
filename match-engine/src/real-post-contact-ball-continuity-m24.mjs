@@ -147,5 +147,5 @@ export function createRealPostContactBallContinuity(){
    verifiedPossession:false,officialMatchAction:false
   });
  }
- return freeze({observe,snapshot});
+ return freeze({observe,snapshot,canonicalFutureStateSnapshot:()=>structuredClone({lastTick,active,latestCompleted,completed,seen:[...seen]})});
 }

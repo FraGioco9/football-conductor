@@ -7,7 +7,7 @@
   "sources": [
     {
       "path": "data/clubs.json",
-      "sha256": "5a396e64e9fac33ea273fd7026bb2b02761901be46a609801af93deea961a392"
+      "sha256": "562520bb8285680a9344147fdd9a31bd8fccdc39313f0052df40bcb86a1c2543"
     },
     {
       "path": "data/divisions.json",

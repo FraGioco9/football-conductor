@@ -8,7 +8,7 @@ export interface PreviewManifest {schemaVersion:1;sourceSha:string;sourceTree:st
 export function validatePreviewTarget(t:PreviewTarget){
  if(!/^[a-f0-9]{40}$/.test(t.sourceSha)||!/^[a-f0-9]{32}$/.test(t.accountId)||t.origin!=='https://app.preview.footballconductor.com'||new URL(t.origin).origin!==t.origin||!/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/.test(t.databaseId)||t.databaseId==='00000000-0000-4000-8000-000000000001')throw Error('Invalid explicit nonproduction target/source');
 }
-function commonConfig(t:PreviewTarget){return {name:'preview',account_id:t.accountId,compatibility_date:'2026-10-26',workers_dev:false,preview_urls:false,vars:{PLAYER_MODE:'preview',PLAYER_ORIGIN:t.origin,PLAYER_TRUSTED_SOURCE:'cloudflare',PREVIEW_SOURCE_SHA:t.sourceSha},triggers:{crons:['15 * * * *']},d1_databases:[{binding:'DB',database_name:'football-conductor-dev',database_id:t.databaseId}],assets:{directory:'./assets',binding:'ASSETS',run_worker_first:true,html_handling:'none',not_found_handling:'none'}}}
+function commonConfig(t:PreviewTarget){return {name:'preview',account_id:t.accountId,compatibility_date:'2026-10-26',workers_dev:false,preview_urls:false,vars:{PLAYER_MODE:'preview',PLAYER_ORIGIN:t.origin,PLAYER_TRUSTED_SOURCE:'cloudflare',PREVIEW_SOURCE_SHA:t.sourceSha},triggers:{crons:['15 * * * *']},d1_databases:[{binding:'DB',database_name:'football-conductor-dev',database_id:t.databaseId}],r2_buckets:[{binding:'PORTRAITS',bucket_name:'fc-player-portraits-dev',jurisdiction:'eu'}],assets:{directory:'./assets',binding:'ASSETS',run_worker_first:true,html_handling:'none',not_found_handling:'none'}}}
 function finalConfig(t:PreviewTarget){return {...commonConfig(t),main:'./bundle/preview.js',no_bundle:true,find_additional_modules:true,base_dir:'./bundle',rules:[{type:'CompiledWasm',globs:['**/*.wasm'],fallthrough:true}]}}
 const sha=(data:Uint8Array)=>createHash('sha256').update(data).digest('hex');
 interface CompilerEvidence {version:string;sourceSha:string;originalCliSha256:string;patchedCliSha256:string;generatorChanges:1;installedCliUnchanged:true;readmeSha256:string}
@@ -85,9 +85,17 @@ export async function preparePreview(t:PreviewTarget&{repository?:string;output:
  try{
   const source=join(temp,'source');await mkdir(source);
   const archive=join(temp,'source.tar');git('archive',t.sourceSha,'--format=tar','--output',archive);execFileSync('tar',['-xf',archive,'-C',source]);
-  const guard=await import(pathToFileURL(join(source,'tools/publication-guard.mjs')).href) as {stagePublicArtifact:(root:string,dest:string,options?:{target:'dev-preview'|'production'|'unreleased';portraitReleaseSha256?:string|null})=>string[]};
-  await mkdir(output,{recursive:true});guard.stagePublicArtifact(source,join(output,'assets'),{target:'dev-preview'});
+  const guard=await import(pathToFileURL(join(source,'tools/publication-guard.mjs')).href) as {stagePublicArtifact:(root:string,dest:string)=>string[]};
+  await mkdir(output,{recursive:true});guard.stagePublicArtifact(source,join(output,'assets'));
   const localBackend=fileURLToPath(new URL('../',import.meta.url));
+  const localRepo=fileURLToPath(new URL('../../',import.meta.url));
+  const previewTools=await import(pathToFileURL(join(source,'tools/dev-standings-preview.mjs')).href) as {buildPreviewAdminAssets:(root:string,options?:{siteOrigin?:string;localRepository?:string})=>Promise<Map<string,Uint8Array>>};
+  const adminAssets=await previewTools.buildPreviewAdminAssets(source,{siteOrigin:'https://preview.footballconductor.com',localRepository:localRepo});
+  for(const [rel,bytes] of adminAssets){
+   const dest=join(output,'assets','__preview_admin_internal__',rel);
+   await mkdir(resolve(dest,'..'),{recursive:true});
+   await writeFile(dest,bytes);
+  }
   if(!(await readFile(join(source,'backend/package-lock.json'))).equals(await readFile(join(localBackend,'package-lock.json'))))throw Error('Pinned toolchain lock differs from requested source');
   // Compiler-only dependency link is created AFTER guarded staging, outside assets.
   await symlink(join(localBackend,'node_modules'),join(source,'backend/node_modules'),'junction');

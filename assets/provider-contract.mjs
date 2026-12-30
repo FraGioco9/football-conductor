@@ -42,7 +42,7 @@ export function validateResponse(response,request,options){
 const leaseKeys=[...echo,'providerId','owner','slot','generation'];
 export function captureLease(state){
  if(!requestShape(state)||!providers.includes(state.providerId)||!text(state.owner)||!text(state.slot)||!positive(state.generation)||state.disposed)throw TypeError('Invalid provider lease');
- if(state.providerId==='dev-fictional'&&(typeof state.enabled!=='boolean'||!Number.isSafeInteger(state.progressGeneration)||state.progressGeneration<0||!Number.isInteger(state.debugSeason)||state.debugSeason<0||state.debugSeason>4||!Number.isInteger(state.matchdays)||state.matchdays<0))throw TypeError('Invalid DEV lease');
+ if(state.providerId==='dev-fictional'&&(typeof state.enabled!=='boolean'||!Number.isSafeInteger(state.progressGeneration)||state.progressGeneration<0||!Number.isInteger(state.debugSeason)||state.debugSeason<0||state.debugSeason>6||!Number.isInteger(state.matchdays)||state.matchdays<0))throw TypeError('Invalid DEV lease');
  if(!json(state))throw TypeError('Invalid lease snapshot');
  return snapshot(state);
 }

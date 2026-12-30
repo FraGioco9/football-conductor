@@ -1,6 +1,6 @@
 # LOCAL WORKER / REMOTE D1: deliberate DEV/Preview shared data without backend deployment.
 # Never use this file for publishing a Worker or testing destructive world resets.
-# Wrangler v4 remote bindings execute src/index.ts on this PC; only DB accesses Cloudflare.
+# Wrangler v4 remote bindings execute src/index.ts on this PC; only DB and PORTRAITS access Cloudflare.
 name = "fc-admin-world-shared-d1-local"
 main = "src/shared-dev-worker.ts"
 compatibility_flags = ["nodejs_compat"]
@@ -23,3 +23,10 @@ database_name = "football-conductor-dev"
 database_id = "49fd05a0-47c1-4861-a9ca-1852e2ab11a7"
 remote = true
 migrations_dir = "migrations"
+
+# Private archive of approved player photos, shared with the DEV site.
+[[r2_buckets]]
+binding = "PORTRAITS"
+bucket_name = "fc-player-portraits-dev"
+jurisdiction = "eu"
+remote = true

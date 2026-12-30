@@ -248,6 +248,7 @@ new MutationObserver(paint).observe(document.documentElement,{attributes:true,at
           <button id="app-search-trigger" class="app-search-trigger" type="button" aria-label="Search the app" aria-haspopup="dialog" aria-controls="app-search-dialog">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16.2 16.2 4.2 4.2"/></svg>
             <span aria-hidden="true">Search the app</span>
+            <kbd class="app-search-kbd" aria-hidden="true">Ctrl K</kbd>
           </button>
         </div>
         <a id="app-nav-calendar" href="/calendar" class="fc-shell-time" aria-label="Career date and phase" data-app-aria="timeLabel">
@@ -445,32 +446,10 @@ new MutationObserver(paint).observe(document.documentElement,{attributes:true,at
           <script data-fc-competition-tabs-scroll-first-paint>(function(){const tabs=document.querySelector(".app-competition-tabs");if(!tabs)return;const key="football-conductor:competition-tabs-scroll:"+location.pathname.replace(/\/(standings|postseason|fixtures|stats|history|rules|awards|rewards|overview|teams)\/?$/,"");try{const valid=raw=>raw!==null&&raw.trim()!==""&&Number.isFinite(Number(raw))&&Number(raw)>=0;const saved=sessionStorage.getItem(key);if(valid(saved))tabs.scrollLeft=Math.min(Number(saved),Math.max(0,tabs.scrollWidth-tabs.clientWidth))}catch{}const maximum=Math.max(0,tabs.scrollWidth-tabs.clientWidth);tabs.dataset.canScrollLeft=String(maximum>1&&tabs.scrollLeft>1);tabs.dataset.canScrollRight=String(maximum>1&&tabs.scrollLeft<maximum-1)})();</script>
 
           <header class="app-competition-header">
-            <div id="app-competition-badge" class="app-competition-logo-placeholder app-competition-logo-placeholder-large app-competition-logo-approved" data-division-variant="compact" aria-hidden="true"><template shadowrootmode="open"><style>:host{position:relative}svg{position:absolute;inset:0;display:block;width:100%;height:100%;overflow:visible}.fc-logo-light{display:var(--fc-logo-light-display,none)}.fc-logo-dark{display:var(--fc-logo-dark-display,block)}</style><span class="fc-logo-light"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
-  <g transform="matrix(0.919760479 0 0 0.919760479 16.779071274 -14.102994012)">
-    <g>
-      <path fill="#006C69" d="M399 267 L650 71 L650 690 C575 714 477 737 399 756 Z"/>
-      <path fill="#006C69" d="M99 1073 C91 1008 117 946 202 888 C335 802 551 786 680 741 C793 702 875 646 891 581 C905 527 875 482 836 448 C915 467 968 515 977 574 C992 667 930 737 822 789 C683 859 486 875 350 923 C230 963 143 1010 99 1073 Z"/>
-      <path fill="#006C69" d="M285 1026 C366 972 496 938 630 912 L630 1026 Z"/>
-    </g>
-    <g>
-      <path fill="#243039" d="M176 586 L344 446 L344 765 C282 782 222 809 176 840 Z"/>
-      <path fill="#243039" d="M705 330 L784 388 L784 605 C760 624 733 637 705 649 Z"/>
-      <path fill="#243039" d="M685 905 C750 885 813 859 866 827 L866 1026 L685 1026 Z"/>
-    </g>
-  </g>
-</svg></span><span class="fc-logo-dark"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
-  <g transform="matrix(0.919760479 0 0 0.919760479 16.779071274 -14.102994012)">
-    <g>
-      <path fill="#55C9C4" d="M399 267 L650 71 L650 690 C575 714 477 737 399 756 Z"/>
-      <path fill="#55C9C4" d="M99 1073 C91 1008 117 946 202 888 C335 802 551 786 680 741 C793 702 875 646 891 581 C905 527 875 482 836 448 C915 467 968 515 977 574 C992 667 930 737 822 789 C683 859 486 875 350 923 C230 963 143 1010 99 1073 Z"/>
-      <path fill="#55C9C4" d="M285 1026 C366 972 496 938 630 912 L630 1026 Z"/>
-    </g>
-    <g>
-      <path fill="#F5F1E8" d="M176 586 L344 446 L344 765 C282 782 222 809 176 840 Z"/>
-      <path fill="#F5F1E8" d="M705 330 L784 388 L784 605 C760 624 733 637 705 649 Z"/>
-      <path fill="#F5F1E8" d="M685 905 C750 885 813 859 866 827 L866 1026 L685 1026 Z"/>
-    </g>
-  </g>
+            <div id="app-competition-badge" class="app-competition-logo-placeholder app-competition-logo-placeholder-large app-competition-logo-approved" data-division-variant="compact" aria-hidden="true"><template shadowrootmode="open"><style>:host{position:relative}svg{position:absolute;inset:0;display:block;width:100%;height:100%;overflow:visible}.fc-logo-light{display:var(--fc-logo-light-display,none)}.fc-logo-dark{display:var(--fc-logo-dark-display,block)}</style><span class="fc-logo-light"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100">
+  <g><g><path fill-rule="evenodd" fill="#006C69" d="M50 8H27L8 27V73L27 92H42V76H34L24 66V34L34 24H50Z" /><g transform="translate(100) scale(-1 1)"><path fill-rule="evenodd" fill="#243039" d="M50 8H27L8 27V73L27 92H42V76H34L24 66V34L34 24H50Z" /></g></g></g>
+</svg></span><span class="fc-logo-dark"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100">
+  <g><g><path fill-rule="evenodd" fill="#55C9C4" d="M50 8H27L8 27V73L27 92H42V76H34L24 66V34L34 24H50Z" /><g transform="translate(100) scale(-1 1)"><path fill-rule="evenodd" fill="#F5F1E8" d="M50 8H27L8 27V73L27 92H42V76H34L24 66V34L34 24H50Z" /></g></g></g>
 </svg></span></template><span>IT-2</span></div>
             <div class="app-competition-identity">
               <h1 class="app-page-title" id="divisions-title"><span id="division-detail-name">Lega delle Città</span></h1>
@@ -922,15 +901,16 @@ new MutationObserver(paint).observe(document.documentElement,{attributes:true,at
       <h2 id="app-search-heading" class="sr-only">Search the app</h2>
       <div class="app-search-input-row">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16.2 16.2 4.2 4.2"/></svg>
-        <input id="app-search-input" type="search" maxlength="100" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Search the app" placeholder="Find a page or setting…">
+        <input id="app-search-input" type="search" maxlength="100" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Search the app" placeholder="Search pages, clubs, players and competitions…">
         <button id="app-search-close" class="app-search-close" type="button" aria-label="Close search">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
         </button>
       </div>
-      <p id="app-search-scope" class="sr-only">Search available app pages and sections only.</p>
+      <p id="app-search-scope" class="sr-only">Pages and sections, Clubs, Players, Competitions</p>
       <p id="app-search-status" class="app-search-status" role="status" aria-live="polite"></p>
       <ul id="app-search-results" class="app-search-results" aria-label="Search the app"></ul>
-      <p id="app-search-empty" class="app-search-empty" hidden>No matching pages or sections.</p>
+      <p id="app-search-empty" class="app-search-empty" hidden>No results.</p>
+      <footer id="app-search-footer" class="app-search-footer" aria-hidden="true">↑↓ Navigate · ↵ Open · Esc Close</footer>
     </section>
   </dialog>
 

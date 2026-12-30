@@ -278,7 +278,6 @@ test('opening world end-to-end: audited 150 + 6250, all 320 treasuries, 6400 ter
   assert.equal(await n(db,"SELECT COUNT(*) AS n FROM player_portrait_profiles WHERE status='approved'"),26);
   assert.equal(await n(db,'SELECT COUNT(*) AS n FROM player_signed_contracts'),6400);
   assert.equal(await n(db,'SELECT COUNT(*) AS n FROM player_signed_contracts WHERE duration_seasons NOT BETWEEN 2 AND 3 OR scheduled_end_tick<112'),0);
-  assert.equal(await n(db,'SELECT COUNT(*) AS n FROM player_agent_mandates'),0);
   assert.equal(await n(db,'SELECT COUNT(*) AS n FROM opening_world_runs WHERE batch_index=256'),1);
   assert.equal(await n(db,'SELECT COUNT(*) AS n FROM opening_world_staging'),0);
   assert.equal(await n(db,'SELECT COUNT(*) AS n FROM economic_transactions'),321);

@@ -9,27 +9,38 @@ export function createNativeFundamentalMask(actions=null){
 export function nativeFundamentalAllowed(mask,action){
  return NATIVE_FUNDAMENTALS.includes(action)&&Array.isArray(mask)&&mask.includes(action);
 }
+// Shared permission for a keeper to contest a live ground carrier. A
+// shot/block-only or aerial-only exercise does not admit a carry challenge.
+export function nativeKeeperCloseChallengeAllowed(mask){
+ return nativeFundamentalAllowed(mask,'carry')&&nativeFundamentalAllowed(mask,'save');
+}
 // Translate exercise setup into capabilities at the configuration boundary.
 // Open play and remaining unconstrained legacy exercises retain the full
 // vocabulary. Per-actor, count, trajectory and contact gates still apply.
-export function nativeLabFundamentalMask({id=null,collective=false,interceptionStart=false,blockStart=false,keeperSingleShot=false,directedDribble=false,duelTackleProfile='mixed'}={}){
+export function nativeLabFundamentalMask({id=null,collective=false,interceptionStart=false,blockStart=false,movingReceiver=false,keeperSingleShot=false,directedDribble=false,duelTackleProfile='mixed',commonRestrictedDuel=false,shootingObjective=false}={}){
  // Aerial exercises share collective decision/movement, not unrestricted
  // actions. Delivery and receiving/redirect permissions are separate.
  if(id==='header-pair')return createNativeFundamentalMask(['cross','header','header-shot','header-pass','header-clearance']);
- if(id==='chest-control')return createNativeFundamentalMask(['cross','aerial-control']);
- if(id==='aerial-foot-control')return createNativeFundamentalMask(['aerial-control']);
- if(id==='aerial-duel')return createNativeFundamentalMask(['header','header-shot','header-pass','header-clearance']);
+ if(id==='chest-control')return createNativeFundamentalMask(['cross','aerial-control','carry']);
+ if(id==='aerial-foot-control')return createNativeFundamentalMask(['aerial-control','carry']);
+ // Once headed and on the ground, the ball is collected like any other.
+ if(id==='aerial-duel')return createNativeFundamentalMask(['header','header-shot','header-pass','header-clearance','carry']);
  if(id==='volley-solo')return createNativeFundamentalMask(['cross','volley']);
- if(['lofted-pass','lofted-short','lofted-switch'].includes(id))return createNativeFundamentalMask(['pass','reception','aerial-control']);
+ if(['lofted-pass','lofted-short','lofted-switch'].includes(id))return createNativeFundamentalMask(['pass','reception','aerial-control','carry']);
  if(['keeper-high-cross','keeper-high-intercept'].includes(id))return createNativeFundamentalMask(['cross','save','pass','clearance']);
  // A no-goalkeeper dribbling duel uses the common collective engine,
  // but may only perform the duel fundamentals, not unrestricted football.
  if(id==='carry-solo')return createNativeFundamentalMask(['carry']);
- if(collective&&id==='dribble-1v1')return createNativeDuelFundamentalMask('mixed');
+ if(collective&&id==='dribble-1v1')return createNativeDuelFundamentalMask(commonRestrictedDuel?duelTackleProfile:'mixed',{shot:shootingObjective&&!commonRestrictedDuel});
+ // The crossing pair on the common policy: one cross, then the receiver
+ // may control it in the air or on the ground and restart.
+ if(collective&&id==='cross-pair')return createNativeFundamentalMask(['cross','reception','aerial-control','carry']);
  if(collective)return createNativeFundamentalMask();
  if(interceptionStart)return createNativeFundamentalMask(['pass','interception','carry','reception']);
  if(blockStart)return createNativeFundamentalMask(['shot','save','block']);
- if(id==='pass-pair')return createNativeFundamentalMask(['pass','reception']);
+ // A receiver running onto the pass keeps running with the ball; the
+ // standing exercise deliberately ends with the stopping touch.
+ if(id==='pass-pair')return createNativeFundamentalMask(['pass','reception',...(movingReceiver?['carry']:[])]);
  if(id==='cross-pair')return createNativeFundamentalMask(['cross','reception']);
  if(id==='shot-solo')return createNativeFundamentalMask(['shot']);
  if(id==='dribble-1v1'){
@@ -47,11 +58,12 @@ export function nativeAerialSurfaceAllowed(mask,surface){
  return false;
 }
 
-export function createNativeDuelFundamentalMask(profile='mixed'){
+// A duel admits the shot only when its attacker has a shooting objective.
+export function createNativeDuelFundamentalMask(profile='mixed',{shot=false}={}){
  const types={mixed:['standing-tackle','sliding-tackle','shoulder-challenge','interception'],standing:['standing-tackle'],sliding:['sliding-tackle'],shoulder:['shoulder-challenge'],interception:['interception']};
  if(!Object.hasOwn(types,profile))throw new TypeError('Known defensive profile required');
  const kinds=types[profile];
- return createNativeFundamentalMask(['carry','clearance',...(kinds.some(k=>k.endsWith('-tackle'))?['tackle']:[]),...kinds]);
+ return createNativeFundamentalMask(['carry','clearance',...(shot===true?['shot']:[]),...(kinds.some(k=>k.endsWith('-tackle'))?['tackle']:[]),...kinds]);
 }
 export function nativeDefensiveInterventionAllowed(mask,kind){
  if(kind==='standing-tackle'||kind==='sliding-tackle')return nativeFundamentalAllowed(mask,'tackle')&&nativeFundamentalAllowed(mask,kind);
@@ -79,7 +91,13 @@ export function nativeObservedActionAllowed(mask,action){
 
 // Generic bounded delivery exercise configuration; only the boundary
 // translates a scenario into actor, recipient, profile and surface.
-export function nativeLabAerialSequence({id,side}={}){
+export function nativeLabAerialSequence({id,side}={},{collective=false}={}){
+ // The cross keeps its original aim; the receiver may meet it with any
+ // surface the mask permits, so the two are described separately.
+ if(collective&&id==='cross-pair'){
+  if(!['home','away'].includes(side))throw new TypeError('Known delivery team required');
+  return Object.freeze({actorId:side+'-10',recipientId:side+'-9',team:side,kind:'cross',profile:null,surface:null,crossProfile:'landing'});
+ }
  const surfaces={'header-pair':'head','chest-control':'chest','volley-solo':'foot','lofted-pass':'foot','lofted-short':'foot','lofted-switch':'foot','keeper-high-cross':'glove','keeper-high-intercept':'glove'};
  if(!Object.hasOwn(surfaces,id))return null;
  if(!['home','away'].includes(side))throw new TypeError('Known delivery team required');
@@ -99,12 +117,22 @@ export function nativeSequenceAerialAllowed(sequence,delivery,contact,tick){
   (sequence.profile===null||delivery.profile===sequence.profile)&&
   Number.isSafeInteger(tick)&&Number.isSafeInteger(delivery.tick)&&tick>delivery.tick&&tick-delivery.tick<=180&&
   delivery.airborne===true&&contact?.actorId===sequence.recipientId&&contact.team===sequence.team&&
-  contact.surface===sequence.surface&&contact.contactStarted===true&&contact.actualNativeSolverContact===true&&
+  (sequence.surface===null?['chest','foot'].includes(contact.surface):contact.surface===sequence.surface)&&contact.contactStarted===true&&contact.actualNativeSolverContact===true&&
   contact.sameOriginalRapierWorld===true&&contact.incomingVelocity?.z<0;
 }
 export function nativeSequenceGroundMask(mask,sequence,actorId,deliveryApplied){
  if(sequence===null)return mask;
- return !deliveryApplied&&actorId===sequence.actorId?createNativeFundamentalMask(mask.filter(k=>k===sequence.kind)):createNativeFundamentalMask([]);
+ if(deliveryApplied)return nativeFollowOnCarryMask(mask,sequence,actorId);
+ return actorId===sequence.actorId?createNativeFundamentalMask(mask.filter(k=>k===sequence.kind)):createNativeFundamentalMask([]);
+}
+// Once an exercise's single delivery has really happened, only its
+// addressed recipient may act on the ground, and only by carrying where
+// the mask already permits it. A second delivery stays impossible.
+export function nativeFollowOnCarryMask(mask,delivery,actorId){
+ return createNativeFundamentalMask(delivery?.recipientId!=null&&actorId===delivery.recipientId?mask.filter(k=>k==='carry'):[]);
+}
+export function nativeFollowOnCarryAllowed(mask,delivery,choice){
+ return choice?.action==='carry'&&nativeFollowOnCarryMask(mask,delivery,choice.playerId).includes('carry');
 }
 
 // A keeper exercise consumes a witnessed delivery, not the LAB's identity.
@@ -129,6 +157,12 @@ export const NATIVE_AERIAL_APPROACH_HEIGHTS=Object.freeze({head:1.95,chest:1.35,
 export function nativePermittedAerialSurfaces(mask,restriction='all',enabled=true){
  if(!['all','head','chest','foot'].includes(restriction)||typeof enabled!=='boolean')throw new TypeError('Known aerial surface configuration required');
  return Object.freeze(Object.keys(NATIVE_AERIAL_APPROACH_HEIGHTS).filter(surface=>enabled&&(restriction==='all'||surface===restriction)&&nativeAerialSurfaceAllowed(mask,surface)));
+}
+
+// Native movement consumes capabilities and explicit surface restrictions,
+// never a scenario identifier. No new permission or physical authority.
+export function resolveNativeMovementPolicy({defensiveMask,collective=false,aerialRestriction='all',crossSurface=null}={}){
+ return Object.freeze({defensiveMask,aerialSurfaces:nativePermittedAerialSurfaces(defensiveMask,aerialRestriction,collective),crossSurface});
 }
 
  // A cross profile expresses its intended receiving height; it does not
@@ -181,4 +215,75 @@ export function nativeKeeperDistributionAllowed(mask,d,{tick,priorHold,players=[
     !activeIds.includes(d.keeperId)||!players.some(p=>p.id===d.keeperId&&p.team===d.team&&p.role==='goalkeeper'))return false;
  return d.kind==='clearance'?d.recipientId===null:activeIds.includes(d.recipientId)&&d.recipientId!==d.keeperId&&
     players.some(p=>p.id===d.recipientId&&p.team===d.team&&p.role!=='goalkeeper');
+}
+
+// Internal modern route provenance, not a LAB or UI-selectable setting.
+export const CANONICAL_BEHAVIOR_PROFILE=Object.freeze({version:'canonical-native-behavior-v1'});
+
+// UME-05E: an experiment may restrict an existing decision, never create
+// one. The restriction is generic actor/action/recipient/trajectory data;
+// it neither knows a fixture ID nor grants native contact authority.
+export function createNativeActionRestriction({action,actorId,recipientId=null,vertical='any',maxActions=1}={}){
+ if(!['pass','cross','shot'].includes(action)||
+    typeof actorId!=='string'||!actorId||
+    !(recipientId===null||typeof recipientId==='string'&&recipientId&&recipientId!==actorId)||
+    (action==='shot'?recipientId!==null:recipientId===null)||
+    !['any','ground','lofted'].includes(vertical)||maxActions!==1)
+  throw new TypeError('Bounded single native action restriction required');
+ return Object.freeze({action,actorId,recipientId,vertical,maxActions});
+}
+export function evaluateNativeActionRestriction(restriction,choice,appliedActions){
+ if(restriction===null)return true;
+ if(!Number.isSafeInteger(appliedActions)||appliedActions<0||appliedActions>=restriction.maxActions||
+    !choice||choice.action!==restriction.action||choice.playerId!==restriction.actorId)return false;
+ if(restriction.recipientId!==null){
+  const target=choice.action==='pass'?choice.passTarget:choice.crossTarget;
+  if(target?.recipientId!==restriction.recipientId)return false;
+ }
+ if(restriction.vertical==='ground'&&choice.impulseNs?.z!==0)return false;
+ if(restriction.vertical==='lofted'&&!(choice.impulseNs?.z>0))return false;
+ return true;
+}
+
+
+// A terminal-action budget closes only the addressed actor's subsequent
+// proposals, after a witnessed physical action. Passive contacts and
+// other participants remain untouched. No fixture or clock enters it.
+export function createNativeTerminalActionBudget({actorId,terminalAction='shot'}={}){
+ if(typeof actorId!=='string'||!actorId||!NATIVE_FUNDAMENTALS.includes(terminalAction))
+  throw new TypeError('Known native terminal action and actor required');
+ let recordedTick=null;
+ return Object.freeze({
+  permitsActor:id=>id!==actorId||recordedTick===null,
+  observe(action,tick){
+   if(!Number.isSafeInteger(tick)||tick<1)throw new TypeError('Current native action tick required');
+   if(action?.tick===tick&&action.playerId===actorId&&action.action===terminalAction&&
+      action.appliedByRapier===true&&action.actualPhysicsImpulseApplied===true){
+    if(recordedTick!==null)throw new Error('Native terminal action budget exhausted');
+    recordedTick=tick;
+   }
+  },
+  snapshot:()=>Object.freeze({actorId,terminalAction,recordedTick})
+ });
+}
+
+
+// Bounded intent addresses real participants, not fixture or variant
+// identifiers. It may restrict an existing live proposal, never authorize
+// a contact or remove opponents from geometry.
+export function createNativeContestRequest({kind,actorId,defenderId,recipientId=null,keeperId=null,phase='ready'}={}){
+ const ids=[actorId,defenderId,...(recipientId===null?[]:[recipientId]),...(keeperId===null?[]:[keeperId])];
+ if(!['shot','pass'].includes(kind)||ids.some(id=>typeof id!=='string'||!id)||
+    new Set(ids).size!==ids.length||
+    (kind==='shot'?(keeperId===null||recipientId!==null||!['ready','flight'].includes(phase)):
+     (recipientId===null||keeperId!==null||!['ready','flight','intercepted','collected','received'].includes(phase))))
+  throw new TypeError('Bounded native contested delivery intent required');
+ return Object.freeze({kind,actorId,defenderId,recipientId,keeperId,phase});
+}
+export function createNativeCarryRequest({actorId,opponentId=null,directed=false}={}){
+ if(typeof actorId!=='string'||!actorId||typeof directed!=='boolean'||
+    (opponentId!==null&&(typeof opponentId!=='string'||!opponentId||opponentId===actorId))||
+    directed&&opponentId===null)
+  throw new TypeError('Bounded native Carry participants required');
+ return Object.freeze({actorId,opponentId,directed});
 }

@@ -1,18 +1,19 @@
 // Fixed desktop smoke, all changes; real authorization belongs to local Worker tests.
 import assert from 'node:assert/strict';
 import {once} from 'node:events';
-import {mkdirSync} from 'node:fs';
+import {mkdirSync,readFileSync} from 'node:fs';
 import {chromium} from 'playwright';
 import {verifyCrestRendering} from './club-crest-rendering-browser.mjs';
 import {verifyCrestUniformity} from './club-crest-uniformity-browser.mjs';
 import {verifyScoreboardSB23} from './scoreboard-sb23-browser.mjs';
 import {createPreviewServer} from './dev-standings-preview.mjs';
 import {areaRoutes,verifyArea} from '../tests/ci-opt-01-browser-cases.mjs';
+import {verifyUNI03BrowserSessionRecovery} from '../match-engine/tests/fixtures/uni03-browser-session-recovery.mjs';
 const origin='http://app.localhost:2000';
 const browser=await chromium.launch({headless:true});
 const config={width:1440,theme:'light',language:'en',touch:false};
 async function preview(devPreview,fn){
- const server=createPreviewServer({subdomains:true,devPreview});
+ const server=createPreviewServer({subdomains:true,devPreview,fixtureDatasetForTests:true});
  try{server.listen(2000,'127.0.0.1');await once(server,'listening');await fn();}
  finally{await new Promise((resolve,reject)=>server.close(error=>error?reject(error):resolve()));}
 }
@@ -59,7 +60,7 @@ async function verifyRealPlayerReset(browser,contractOnly=false){
  const saved=Object.fromEntries(keys.map(k=>[k,process.env[k]]));
  const token='8'.repeat(64),actor='rp-browser-fixture',email='rp-browser@example.invalid',now=Math.floor(Date.now()/1000);
  const retained=['world_state','player_accounts','admin_accounts','account_permissions','club_license_state','economic_accounts','economic_control','economic_transactions','economic_entries','seasons','season_calendars','player_generation_drafts'];
- const owned=['generated_players','player_signed_contracts','player_agent_mandates','player_portrait_profiles','player_market_values','player_progression_state','player_career_milestones'];
+ const owned=['generated_players','player_signed_contracts','player_portrait_profiles','player_market_values','player_progression_state','player_career_milestones'];
  if(contractOnly)retained.push(...owned.filter(t=>t!=='player_signed_contracts'));
  const snapshot=async(db,tables)=>Object.fromEntries(await Promise.all(tables.map(async name=>[name,(await db.prepare('SELECT * FROM '+name).all()).results.sort((a,b)=>JSON.stringify(a).localeCompare(JSON.stringify(b)))])));
  let child,context,logs='',before,serverPort,exited;
@@ -84,7 +85,7 @@ async function verifyRealPlayerReset(browser,contractOnly=false){
   const probe=createServer();probe.listen(0,'127.0.0.1');await once(probe,'listening');serverPort=probe.address().port;await new Promise(r=>probe.close(r));
   process.env.FC_ADMIN_API_TARGET='http://127.0.0.1:'+serverPort;
   process.env.FC_ADMIN_API_POOL='';process.env.FC_DEV_LAN='';delete process.env.FC_DEV_OPERATOR_SOURCE;
-  child=spawn(process.execPath,[fileURLToPath(new URL('../backend/node_modules/wrangler/bin/wrangler.js',import.meta.url)),'dev','--local','--inspector-port','0','--inspector-ip','127.0.0.1','--ip','127.0.0.1','--port',String(serverPort),'--persist-to',state,'--var','PLAYER_MODE:local','--var','PLAYER_ORIGIN:'+origin],{cwd:fileURLToPath(new URL('../backend/',import.meta.url)),env:{...process.env,WRANGLER_SEND_METRICS:'false'},stdio:['ignore','pipe','pipe']});
+  child=spawn(process.execPath,[fileURLToPath(new URL('../backend/node_modules/wrangler/bin/wrangler.js',import.meta.url)),'dev','--local','--inspector-port','0','--inspector-ip','127.0.0.1','--ip','127.0.0.1','--port',String(serverPort),'--persist-to',state,'--var','PLAYER_MODE:local','--var','PLAYER_ORIGIN:'+origin,'--var','CHEAPESTIMAGEN_API_KEY:'],{cwd:fileURLToPath(new URL('../backend/',import.meta.url)),env:{...process.env,CHEAPESTIMAGEN_API_KEY:'',CLOUDFLARE_LOAD_DEV_VARS_FROM_DOT_ENV:'false',WRANGLER_SEND_METRICS:'false'},stdio:['ignore','pipe','pipe']});
   exited=once(child,'close');child.stdout.on('data',x=>{logs=(logs+String(x)).slice(-4000)});child.stderr.on('data',x=>{logs=(logs+String(x)).slice(-4000)});
   let ready=false;
   for(let i=0;i<160;i++){
@@ -234,8 +235,103 @@ try{
   });
   for(const path of ['/dashboard','/players','/clubs','/competitions','/matches','/settings']){
    await scenario('route-'+path.slice(1),{debug:true},async page=>{
-    await navigate(page,path);await page.locator('#main-content').waitFor({state:'visible'});
+    if(path==='/matches'){
+     await page.addInitScript(()=>{
+      sessionStorage.setItem('football-conductor:standings-dev-season','6');
+      sessionStorage.setItem('football-conductor:calendar-dev-world-day','56');
+      sessionStorage.setItem('football-conductor:standings-dev-matchdays','33');
+     });
+     // The general browser lane is deliberately isolated from remote D1.
+     // Exercise the real transport/projection with a bounded DEV response.
+     let id=500000;
+     const slots=Object.fromEntries(['IT','ENG','ES','DE','FR','PT','NL','BR'].flatMap(c=>Array.from({length:40},(_,i)=>[
+      c+'-'+(i+1),Array.from({length:11},()=>({id:++id,name:'DEV Player '+id}))
+     ])));
+     await page.route('**/api/dev/match-players',route=>route.fulfill({json:{schemaVersion:1,source:'dev-database',generation:'dev-test-generation',revision:0,slots}}));
+    }
+    await navigate(page,path==='/matches'?'/matches?season=1&day=13':path);
+    await page.locator('#main-content').waitFor({state:'visible'});
     await page.locator('.app-brand').first().waitFor({state:'visible'});
+    if(path==='/matches'){
+     const eventLink=page.locator('.md-event-player[href^="/players/"]').first();
+     await eventLink.waitFor({state:'visible'});
+     assert.equal(await page.locator('#md-title').textContent(),'Matches');
+     assert.equal(await page.title(),'Matches — Football Conductor');
+     const geometry=await page.locator('.md-row').evaluateAll(rows=>rows.map(row=>{
+      const center=node=>{const r=node.getBoundingClientRect();return r.top+r.height/2};
+      const score=row.querySelector('.md-score'),box=row.getBoundingClientRect(),style=getComputedStyle(row);
+      const padding=[parseFloat(style.paddingTop),parseFloat(style.paddingBottom)];
+      const contentTop=box.top+parseFloat(style.borderTopWidth)+padding[0],contentBottom=box.bottom-parseFloat(style.borderBottomWidth)-padding[1];
+      return {teamOffsets:[...row.querySelectorAll('.md-side>.md-team')].map(team=>Math.abs(center(team)-center(score))),
+       tracks:style.gridTemplateRows.trim().split(/\s+/).length,children:row.children.length,
+       hasEvents:Boolean(row.querySelector('.md-events')),centerOffset:Math.abs(center(score)-(contentTop+contentBottom)/2),
+       upperOffset:Math.abs(score.getBoundingClientRect().top-contentTop),
+       crestSizes:[...row.querySelectorAll('.md-team>.md-logo')].map(crest=>[crest.offsetWidth,crest.offsetHeight]),
+       height:box.height,padding,minHeight:parseFloat(style.minHeight),balanced:['0 – 0','—'].includes(score.textContent),compactHeight:30+padding[0]+padding[1]+parseFloat(style.borderTopWidth)+parseFloat(style.borderBottomWidth)};
+     }));
+     assert.ok(geometry.length>0&&geometry.every(g=>g.teamOffsets.length===2&&g.teamOffsets.every(y=>y<1.5)),'MATCHES-02 team and score top-line alignment');
+     assert.ok(geometry.every(g=>g.tracks===1&&g.children===3&&g.crestSizes.length===2&&g.crestSizes.every(s=>s.every(v=>v===30))),'MATCHES-02 one track and 30px crests');
+     assert.ok(geometry.some(g=>!g.hasEvents)&&geometry.some(g=>g.hasEvents),'MATCHES-02 mixed event-free and eventful fixtures');
+     assert.ok(geometry.every(g=>g.hasEvents?g.upperOffset<1.5:g.centerOffset<1.5&&Math.abs(g.height-g.compactHeight)<1.5),'MATCHES-02 compact center within padded content or eventful top line');
+     assert.ok(geometry.every(g=>(g.balanced?g.padding[0]===10&&g.padding[1]===10:g.padding[0]===8&&g.padding[1]===12)&&g.minHeight===51&&g.height>=g.minHeight-.1),'MATCHES-02 desktop 51px minimum with balanced 0–0/scheduled padding');
+     const eventMarkOffsets=await page.locator('.md-event').evaluateAll(events=>events.map(event=>{
+      const svg=event.querySelector('.md-event-mark>svg'),shape=svg.firstElementChild,b=shape.getBBox(),matrix=shape.getScreenCTM();
+      const paintedCenter=new DOMPoint(b.x+b.width/2,b.y+b.height/2).matrixTransform(matrix).y;
+      const labels=[...event.querySelectorAll('.md-event-player,.md-event-minute')];
+      const textCenters=labels.map(e=>{const probe=document.createElement('span');probe.style.cssText='display:inline-block;width:0;height:1cap';e.append(probe);const r=probe.getBoundingClientRect();probe.remove();return (r.top+r.bottom)/2});
+      const side=event.closest('.md-side'),home=side.classList.contains('md-side-home'),crest=side.querySelector('.md-team>.md-logo').getBoundingClientRect(),mark=svg.getBoundingClientRect();
+      const inset=home?crest.right-mark.right:mark.left-crest.left;
+      return {count:labels.length,offset:Math.max(...textCenters.map(y=>Math.abs(y-paintedCenter))),inset};
+     }));
+     assert.ok(eventMarkOffsets.length>0&&eventMarkOffsets.every(e=>e.count===2&&e.offset<.75&&Math.abs(e.inset-12)<1),'MATCHES-02 centre actual painted marks on the event text and inset events');
+     const ballPath=readFileSync(new URL('../assets/matches-ball.svg',import.meta.url),'utf8').match(/<path[^>]*\sd="([^"]+)"/)[1];
+     const goalPaths=await page.locator('.md-event-goal svg path').evaluateAll(paths=>paths.map(p=>p.getAttribute('d')));
+     assert.ok(goalPaths.length>0&&goalPaths.every(d=>d===ballPath),'MATCHES-02 goal uses canonical Matches artwork');
+     const dimensions=await page.locator('.md-event-mark').evaluateAll(nodes=>nodes.map(n=>{const svg=n.querySelector('svg'),r=svg.getBoundingClientRect();return [n.offsetWidth,n.offsetHeight,r.width,r.height,svg.getBBox().width]}));
+     assert.ok(dimensions.length>0&&dimensions.every(([w,h,sw,sh,paint])=>w===12&&h===12&&sw===12&&sh===12&&paint>0),'MATCHES-02 actually painted 12px vector marks');
+     for(const theme of ['light','dark']){
+      await page.evaluate(theme=>document.documentElement.dataset.theme=theme,theme);
+      await page.waitForFunction(theme=>{const imgs=[...document.querySelectorAll('#md-list h2>.md-logo img')];
+       return imgs.length>0&&imgs.every(img=>img.getAttribute('src').endsWith(theme==='dark'?'/compact-dark.svg':'/compact.svg'));},theme);
+     }
+     // Both international competitions use the same canonical brand catalogue,
+     // rather than the neutral scoreboard fallback.
+     const intDay=await page.evaluate(async()=>{
+      const source=await window.fcDevMatchLoader(),progress=source.readDebugMatchProgress(sessionStorage);
+      for(let day=1;day<=56;day++){
+       const ids=new Set(source.readDebugMatchDay(1,day,progress).map(f=>f.competitionId));
+       if(ids.has('int-1')&&ids.has('int-2'))return day;
+      }
+      return null;
+     });
+     assert.ok(intDay);
+     await navigate(page,'/matches?season=1&day='+intDay+'&country=int');
+     for(const id of ['int-1','int-2']){
+      await page.locator('#md-list h2>.md-logo img[src*="/assets/competitions/'+id+'/compact"]').first().waitFor({state:'visible'});
+     }
+     await navigate(page,'/matches?season=1&day=13');
+     await eventLink.waitFor({state:'visible'});
+     const href=await eventLink.getAttribute('href');
+     const id=/\/players\/(\d+)$/.exec(href)?.[1];
+     assert.ok(id&&Number(id)>=500001&&Number(id)<504000);
+     const name=await eventLink.locator('.fc-player-full-name').textContent();
+     assert.equal(name,'DEV Player '+id);
+     const profile={id:Number(id),display_name:name,first_name:'DEV',last_name:'Player '+id,nationality:'ITA',
+      age:21,primary_position:'CM',secondary_positions:[],height_cm:180,preferred_foot:'right',attributes:{},career_status:'active',market_value_cc:10000};
+     const contract={status:'under_contract',clubKey:'IT-1',signedAt:'2026-12-01T10:00:00Z',startTick:0,endTick:56,durationSeasons:1,remainingDays:56,salaryPerSeasonCc:1000,paidThisSeasonCc:0};
+     let reads=0;
+     await page.route('**/api/players/'+id,route=>{reads++;return route.fulfill({status:200,headers:{'X-FC-CC-Denomination':'cc-denomination-v2'},json:{player:profile,contract}})});
+     await eventLink.click();
+     await page.waitForURL(url=>url.pathname==='/players/'+id&&!url.searchParams.has('debugPlayer'));
+     await page.waitForFunction(name=>document.querySelector('[data-detail-name]')?.textContent===name,name);
+     await page.reload({waitUntil:'domcontentloaded'});
+     await page.waitForFunction(name=>document.querySelector('[data-detail-name]')?.textContent===name,name);
+     assert.ok(reads>0,'normal DEV player profile route served the verified ID');
+     console.log('MATCHES_02_DEV_DATABASE_PROFILE_TOP_LINE_AND_ICONS PASS');
+     console.log('MATCHES_02_SINGLE_TRACK_COMPACT_ROWS_30PX_CRESTS_12PX_MARKS PASS');
+     console.log('MATCHES_02_51PX_MINIMUM_8_12_PADDING_EVENT_TEXT_CENTER_ALIGNMENT PASS');
+     console.log('MATCHES_02_ACTUAL_PAINTED_ICON_INSET_BALANCED_PADDING PASS');
+    }
    });
   }
  });
@@ -246,7 +342,7 @@ try{
     const profile={id:123,display_name:'Synthetic Player',first_name:'Synthetic',last_name:'Player',nationality:'COD',secondary_nationality:secondary,birthplace:{city:'San Cristobal de la Laguna',region:'Canarias',country:'ESP'},formationClubId:'IT-1',age:21,primary_position:'CM',secondary_positions:[],height_cm:180,preferred_foot:'right',attributes:{},career_status:'active',market_value_cc:10000};
     const contract={status:'under_contract',clubKey:'IT-1',signedAt:'2026-12-01T10:00:00Z',startTick:0,endTick:56,durationSeasons:1,remainingDays:56,salaryPerSeasonCc:1000,paidThisSeasonCc:0};
     await page.route('**/api/players/123',async route=>{
-     await gate;await route.fulfill({status:200,headers:{'X-FC-CC-Denomination':'cc-denomination-v2'},json:{player:profile,contract,representation:null}});
+     await gate;await route.fulfill({status:200,headers:{'X-FC-CC-Denomination':'cc-denomination-v2'},json:{player:profile,contract}});
     });
     const dimensions=()=>page.locator('.app-player-detail-info-view [data-detail-value],.app-player-detail-info-view [data-career-row]:not([hidden]) [data-career-value]').evaluateAll(nodes=>nodes.map(node=>{
      const row=node.closest('.app-player-detail-info-line'),rect=row.getBoundingClientRect(),list=row.parentElement.getBoundingClientRect();
@@ -299,7 +395,8 @@ try{
      const contractInsets=[];
      for(const contractPanel of await contractPanels.all()){
       const insets=await panelInsets(contractPanel);
-      assert.deepEqual(insets,beforeInsets,'Contract and Salary/Representation panels must match all Info insets');
+      assert.equal(await page.locator('[data-contract-value="agent"]').count(),0);
+      assert.deepEqual(insets,beforeInsets,'Contract and Salary panels must match all Info insets');
       contractInsets.push(insets);
      }
      const contractGap=await titleGap(contractPanels.first());
@@ -349,7 +446,7 @@ try{
    await page.route('**/api/admin/reset/preview',r=>{
     assert.equal(r.request().method(),'POST');assert.equal(r.request().headers()['x-csrf-token'],csrf);
     const {scopes}=r.request().postDataJSON(),executable=enabled&&scopes.length===1&&scopes[0]==='players';
-    return r.fulfill({json:{world,scopes,counts:{generated_players:players,player_portrait_profiles:0,player_market_values:players,player_generation_drafts:1,player_signed_contracts:contracts,player_agent_mandates:0},executable,confirmation:executable?'RESET PLAYERS':null,blockers:executable?[]:[scopes.length!==1?'player_reset_select_players_only':'player_reset_migration_0065_missing']}});
+    return r.fulfill({json:{world,scopes,counts:{generated_players:players,player_portrait_profiles:0,player_market_values:players,player_generation_drafts:1,player_signed_contracts:contracts},executable,confirmation:executable?'RESET PLAYERS':null,blockers:executable?[]:[scopes.length!==1?'player_reset_select_players_only':'player_reset_migration_0065_missing']}});
    });
    await page.route('**/api/admin/world/reset',r=>{otherPosts++;return r.fulfill({status:403,json:{}})});
    await page.route('**/api/admin/players/reset',r=>{
@@ -696,6 +793,24 @@ try{
   await scenario('account-authenticated',{authenticated:true},async page=>{
    await navigate(page,'/account');await page.locator('#protected[aria-busy=false]').waitFor({state:'visible'});
    assert.equal(await page.locator('#identity').textContent(),'synthetic@example.invalid');
+  });
+ });
+ // Real local DEV route; use the same fail-closed witness as the historical
+ // Chrome suite, without adding a browser suite to the engine schedule.
+ await preview(true,async()=>{
+  await scenario('uni03-session-recovery',{},async page=>{
+   const modern=await page.goto(origin+'/dev/match-engine',{waitUntil:'domcontentloaded'});
+   assert.equal(modern?.status(),200);
+   await page.waitForFunction(()=>document.querySelector('#status')?.textContent==='Ready'&&
+    document.querySelectorAll('#preset-options [role=option][data-value]').length===50&&
+    !document.querySelector('.me-main-panel').hasAttribute('data-loading'));
+   const recovery=await verifyUNI03BrowserSessionRecovery(expression=>page.evaluate(expression));
+   // The retired Archive URL has no separate mode: it is the same LAB.
+   const retired=await page.goto(origin+'/dev/match-engine?lab=archive',{waitUntil:'domcontentloaded'});
+   assert.equal(retired?.status(),200);
+   await page.waitForFunction(()=>document.querySelector('#status')?.textContent==='Ready'&&
+    document.querySelectorAll('#preset-options [role=option][data-value]').length===50);
+   console.log('UNI03_BROWSER_SESSION_RECOVERY '+JSON.stringify(recovery));
   });
  });
  await verifyRealPlayerReset(browser);

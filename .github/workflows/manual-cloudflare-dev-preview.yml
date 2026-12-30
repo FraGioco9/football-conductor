@@ -43,8 +43,8 @@ jobs:
           function verifyExactHead(api, sha, repository, repositoryId, report = console.log) {
             // The sole active main-push gate; legacy evidence never substitutes for General.
             const workflows = ['ci-general.yml'];
-            const generalJobs = ['General source and site', 'General backend contracts and migrations',
-              'General local Worker and data integrity', 'General match engine', 'General desktop browser', 'CI Result'];
+            const generalJobs = ['Detect changes', 'Site checks', 'Backend checks',
+              'Worker runtime', 'Match engine', 'Browser smoke', 'CI Result'];
             const positive = n => Number.isSafeInteger(n) && n > 0;
             const list = response => {
               if (!Array.isArray(response?.workflow_runs)) throw Error('Invalid workflow run listing');
@@ -84,7 +84,7 @@ jobs:
               const direct = api(prefix + 'runs/' + latest.id);
               if (!exact(direct, wf) || rank(direct, latest) !== 0 || !successful(direct)) fail('direct run mismatch');
               {
-                // Check the actual six jobs from the exact successful attempt, not merely a green workflow.
+                // Check the actual ten jobs from the exact successful attempt, not merely a green workflow.
                 const evidence = api(prefix + 'runs/' + direct.id + '/attempts/' + direct.run_attempt + '/jobs?per_page=100');
                 const jobs = evidence?.jobs;
                 if (!Array.isArray(jobs) || evidence.total_count !== generalJobs.length || jobs.length !== generalJobs.length)
@@ -122,6 +122,7 @@ jobs:
         run: |
           npm install -g npm@11.6.2 --no-audit --no-fund
           npm --prefix backend ci --no-audit --no-fund
+          npm --prefix match-engine ci --no-audit --no-fund
       - name: Compile and verify fixed nonproduction package (no Cloudflare credentials)
         env:
           EXPECTED_SHA: ${{ inputs.expected_sha }}
@@ -199,6 +200,7 @@ jobs:
           if(c.name!=='preview'||c.account_id!==process.env.CLOUDFLARE_ACCOUNT_ID||c.main!=='./bundle/preview.js'||c.no_bundle!==true||c.workers_dev!==false||c.preview_urls!==false)throw Error('Wrong Worker name');
           if(c.vars?.PLAYER_MODE!=='preview'||c.vars?.PLAYER_ORIGIN!==process.env.PREVIEW_ORIGIN||c.vars?.PLAYER_TRUSTED_SOURCE!=='cloudflare'||c.vars?.PREVIEW_SOURCE_SHA!==process.env.EXPECTED_SHA)throw Error('Wrong runtime origin');
           if(c.d1_databases?.length!==1||c.d1_databases[0].binding!=='DB'||c.d1_databases[0].database_id!==db||c.d1_databases[0].database_name!=='football-conductor-dev')throw Error('Wrong D1 binding');
+          if(c.r2_buckets?.length!==1||c.r2_buckets[0].binding!=='PORTRAITS'||c.r2_buckets[0].bucket_name!=='fc-player-portraits-dev'||c.r2_buckets[0].jurisdiction!=='eu')throw Error('Wrong photo archive binding');
           if(c.assets?.binding!=='ASSETS'||c.assets?.run_worker_first!==true||c.assets?.directory!=='./assets')throw Error('Missing same-origin assets');
           if(!actual.includes('bundle/preview.js')||!actual.includes('assets/account/login/index.html')||!actual.includes('assets/players/index.html'))throw Error('Missing app');
           console.log('Verified immutable package, nonproduction Worker, D1 and frontend');
@@ -228,10 +230,18 @@ jobs:
             fi
             echo "PASS $path"
           done
-          for path in /api/account/session /api/account/permissions; do
+          photo="$(curl --silent --show-error --max-time 25 --max-redirs 0 --output /dev/null --write-out '%{http_code} %{content_type}' "$PREVIEW_ORIGIN/assets/players/portraits/2267.webp")"
+          [[ "$photo" == "200 image/webp" ]] || { echo "Archived player photo unavailable: $photo"; exit 1; }
+          echo "PASS archived player photo"
+          for path in /api/account/session /api/account/permissions /api/dev/match-players /api/dev/club-kits /api/dev/player-photo; do
             status="$(curl --silent --show-error --max-time 25 --max-redirs 0 --output "$RUNNER_TEMP/fc-response.json" --write-out '%{http_code}' "$PREVIEW_ORIGIN$path")"
             [[ "$status" == 401 ]] || { echo "Expected native auth 401 (no cookie): $path, got $status"; exit 1; }
             echo "PASS $path (unauthenticated)"
+          done
+          for path in /dev/match-engine /dev/kit-editor /dev/photo-review /__fc_dev__/debug-settings.mjs /__preview_admin_internal__/dev/match-engine/index.html; do
+            status="$(curl --silent --show-error --max-time 25 --max-redirs 0 --output /dev/null --write-out '%{http_code}' "$PREVIEW_ORIGIN$path")"
+            [[ "$status" == 404 ]] || { echo "Unauthenticated Preview DEV tool must return 404: $path, got $status"; exit 1; }
+            echo "PASS $path (unauthenticated 404)"
           done
           if [[ "$PREVIEW_ORIGIN" == "https://app.preview.footballconductor.com" ]]; then
             SITE_ORIGIN=https://preview.footballconductor.com

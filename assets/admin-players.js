@@ -9,11 +9,11 @@
  const roles='GK RB CB LB RWB LWB DM CM AM RM LM RW LW ST'.split(' ');
  const attributes='speed strength stamina agility passing technique dribbling shooting crossing tackling marking heading vision positioning decisions composure gk_reflexes gk_handling gk_positioning gk_aerial'.split(' ');
  const translations={
-  en:{calendar:'Calendar',players:'Players',calendarDescription:'Manage the world calendar and sporting progression',playersDescription:'Configure player generation',contracts:'Contracts',contractsDescription:'Inspect signed player contracts',licenses:'Club Licenses',licensesDescription:'Assign or revoke club licenses for users',title:'Player generation', 'group.base':'Batch','group.nationalities':'Nationalities and names','group.positions':'Positions','group.physical':'Age and physical','group.attributes':'Attribute overrides (1–95)',count:'Number of players (1–1000)',seed:'Seed',primarySuitabilityMin:'Primary suitability — Min (1–90)',primarySuitabilityMax:'Primary suitability — Max (1–90)',primaryNationality:'Primary nationality',secondaryMode:'Second nationality',secondaryCountry:'Exact second nationality',secondaryAllowed:'Allowed second nationalities',firstName:'First name override',lastName:'Last name override',primaryPosition:'Primary position',allowedPositions:'Allowed primary positions',preferredFoot:'Preferred foot',secondaryCount:'Secondary positions count',secondaryPositions:'Exact secondary positions',allowedSecondaries:'Allowed secondary positions',age:'Initial age (16–19)',height:'Height in cm (160–205)',developmentAptitude:'Development aptitude (1–99)',copy:'Copy PowerShell command',run:'This command creates only a local JSON preview (players-trial.json). Run it in PowerShell from the repository root.',invalid:'Invalid option',copied:'Command copied. Run it in PowerShell from the repository root.',manual:'Copy the command manually from the box.',automatic:'Auto',none:'None',exact:'Exact',allowed:'Allowed countries',choose:'Choose',left:'Left',right:'Right',both:'Ambidextrous'},
-  it:{calendar:'Calendario',players:'Giocatori',calendarDescription:'Gestisci il calendario e l’avanzamento del mondo',playersDescription:'Configura la generazione dei giocatori',contracts:'Contracts',contractsDescription:'Consulta i contratti firmati dei giocatori',licenses:'Licenze club',licensesDescription:'Assegna o revoca le licenze dei club agli utenti',title:'Generazione giocatori','group.base':'Generazione','group.nationalities':'Nazionalità e nomi','group.positions':'Ruoli','group.physical':'Età e caratteristiche fisiche','group.attributes':'Attributi personalizzati (1–95)',count:'Numero giocatori (1–1000)',seed:'Seed',primarySuitabilityMin:'Idoneità ruolo primario — Min (1–90)',primarySuitabilityMax:'Idoneità ruolo primario — Max (1–90)',primaryNationality:'Nazionalità primaria',secondaryMode:'Seconda nazionalità',secondaryCountry:'Seconda nazionalità specifica',secondaryAllowed:'Seconde nazionalità consentite',firstName:'Nome personalizzato',lastName:'Cognome personalizzato',primaryPosition:'Ruolo primario',allowedPositions:'Ruoli primari consentiti',preferredFoot:'Piede preferito',secondaryCount:'Numero ruoli secondari',secondaryPositions:'Ruoli secondari specifici',allowedSecondaries:'Ruoli secondari consentiti',age:'Età iniziale (16–19)',height:'Altezza in cm (160–205)',developmentAptitude:'Attitudine allo sviluppo (1–99)',copy:'Copia comando PowerShell',run:'Il comando crea solo un JSON locale di prova (players-trial.json). Eseguilo in PowerShell dalla cartella del repository.',invalid:'Opzione non valida',copied:'Comando copiato. Eseguilo in PowerShell dalla cartella del repository.',manual:'Copia manualmente il comando dal riquadro.',automatic:'Auto',none:'Nessuna',exact:'Specificata',allowed:'Paesi consentiti',choose:'Seleziona',left:'Sinistro',right:'Destro',both:'Ambidestro'},
-  de:{calendar:'Kalender',players:'Spieler',calendarDescription:'Weltkalender und Spielbetrieb verwalten',playersDescription:'Spielergenerierung konfigurieren',contracts:'Verträge',contractsDescription:'Unterzeichnete Spielerverträge einsehen',licenses:'Vereinslizenzen',licensesDescription:'Lizenzen an Nutzer vergeben oder entziehen',title:'Spielergenerierung','group.base':'Generierung','group.nationalities':'Nationalitäten und Namen','group.positions':'Positionen','group.physical':'Alter und Körperdaten','group.attributes':'Attributvorgaben (1–95)',count:'Anzahl Spieler (1–1000)',seed:'Seed',primarySuitabilityMin:'Hauptposition-Eignung — Min (1–90)',primarySuitabilityMax:'Hauptposition-Eignung — Max (1–90)',primaryNationality:'Erste Nationalität',secondaryMode:'Zweite Nationalität',secondaryCountry:'Bestimmte zweite Nationalität',secondaryAllowed:'Zulässige zweite Nationalitäten',firstName:'Vorname vorgeben',lastName:'Nachname vorgeben',primaryPosition:'Hauptposition',allowedPositions:'Zulässige Hauptpositionen',preferredFoot:'Bevorzugter Fuß',secondaryCount:'Anzahl Nebenpositionen',secondaryPositions:'Bestimmte Nebenpositionen',allowedSecondaries:'Zulässige Nebenpositionen',age:'Anfangsalter (16–19)',height:'Körpergröße in cm (160–205)',developmentAptitude:'Entwicklungspotenzial (1–99)',copy:'PowerShell-Befehl kopieren',run:'Der Befehl erstellt nur eine lokale JSON-Vorschau (players-trial.json). In PowerShell im Repository-Stammverzeichnis ausführen.',invalid:'Ungültige Option',copied:'Befehl kopiert. In PowerShell im Repository-Stammverzeichnis ausführen.',manual:'Befehl aus dem Feld manuell kopieren.',automatic:'Auto',none:'Keine',exact:'Bestimmt',allowed:'Zulässige Länder',choose:'Auswählen',left:'Links',right:'Rechts',both:'Beidfüßig'},
-  es:{calendar:'Calendario',players:'Jugadores',calendarDescription:'Gestionar el calendario y la progresión del mundo',playersDescription:'Configurar la generación de jugadores',contracts:'Contratos',contractsDescription:'Consultar los contratos firmados de jugadores',licenses:'Licencias de clubes',licensesDescription:'Asignar o revocar licencias de clubes',title:'Generación de jugadores','group.base':'Generación','group.nationalities':'Nacionalidades y nombres','group.positions':'Posiciones','group.physical':'Edad y físico','group.attributes':'Atributos personalizados (1–95)',count:'Número de jugadores (1–1000)',seed:'Semilla',primarySuitabilityMin:'Aptitud posición principal — Mín (1–90)',primarySuitabilityMax:'Aptitud posición principal — Máx (1–90)',primaryNationality:'Nacionalidad principal',secondaryMode:'Segunda nacionalidad',secondaryCountry:'Segunda nacionalidad exacta',secondaryAllowed:'Segundas nacionalidades permitidas',firstName:'Nombre personalizado',lastName:'Apellido personalizado',primaryPosition:'Posición principal',allowedPositions:'Posiciones principales permitidas',preferredFoot:'Pie preferido',secondaryCount:'Número de posiciones secundarias',secondaryPositions:'Posiciones secundarias exactas',allowedSecondaries:'Posiciones secundarias permitidas',age:'Edad inicial (16–19)',height:'Altura en cm (160–205)',developmentAptitude:'Aptitud de desarrollo (1–99)',copy:'Copiar comando PowerShell',run:'El comando solo crea una vista previa JSON local (players-trial.json). Ejecútalo en PowerShell desde la raíz del repositorio.',invalid:'Opción no válida',copied:'Comando copiado. Ejecútalo en PowerShell desde la raíz del repositorio.',manual:'Copia manualmente el comando del recuadro.',automatic:'Auto',none:'Ninguna',exact:'Exacta',allowed:'Países permitidos',choose:'Elegir',left:'Izquierdo',right:'Derecho',both:'Ambidiestro'},
-  fr:{calendar:'Calendrier',players:'Joueurs',calendarDescription:'Gérer le calendrier mondial et la progression sportive',playersDescription:'Configurer la génération de joueurs',contracts:'Contrats',contractsDescription:'Consulter les contrats signés des joueurs',licenses:'Licences des clubs',licensesDescription:'Attribuer ou révoquer des licences aux comptes',title:'Génération de joueurs','group.base':'Génération','group.nationalities':'Nationalités et noms','group.positions':'Postes','group.physical':'Âge et caractéristiques physiques','group.attributes':'Attributs personnalisés (1–95)',count:'Nombre de joueurs (1–1000)',seed:'Graine',primarySuitabilityMin:'Aptitude au poste principal — Min (1–90)',primarySuitabilityMax:'Aptitude au poste principal — Max (1–90)',primaryNationality:'Nationalité principale',secondaryMode:'Deuxième nationalité',secondaryCountry:'Deuxième nationalité précise',secondaryAllowed:'Deuxièmes nationalités autorisées',firstName:'Prénom personnalisé',lastName:'Nom personnalisé',primaryPosition:'Poste principal',allowedPositions:'Postes principaux autorisés',preferredFoot:'Pied préféré',secondaryCount:'Nombre de postes secondaires',secondaryPositions:'Postes secondaires précis',allowedSecondaries:'Postes secondaires autorisés',age:'Âge initial (16–19)',height:'Taille en cm (160–205)',developmentAptitude:'Potentiel de développement (1–99)',copy:'Copier la commande PowerShell',run:'La commande crée seulement un aperçu JSON local (players-trial.json). Exécutez-la dans PowerShell depuis la racine du dépôt.',invalid:'Option invalide',copied:'Commande copiée. Exécutez-la dans PowerShell depuis la racine du dépôt.',manual:'Copiez manuellement la commande du cadre.',automatic:'Auto',none:'Aucune',exact:'Précise',allowed:'Pays autorisés',choose:'Choisir',left:'Gauche',right:'Droit',both:'Ambidextre'}
+  en:{calendar:'Calendar',players:'Players',calendarDescription:'Manage the world calendar and sporting progression',playersDescription:'Configure player generation',contracts:'Contracts',contractsDescription:'Inspect signed player contracts',licenses:'Club Licenses',licensesDescription:'Assign or revoke club licenses for users',title:'Player generation', 'group.base':'Batch','group.nationalities':'Nationalities and names','group.positions':'Positions','group.physical':'Age and physical','group.attributes':'Attribute overrides (1–95)',count:'Number of players (1–1000)',seed:'Seed',primarySuitabilityMin:'Primary suitability — Min (1–90)',primarySuitabilityMax:'Primary suitability — Max (1–90)',primaryNationality:'Primary nationality',secondaryMode:'Second nationality',secondaryCountry:'Exact second nationality',secondaryAllowed:'Allowed second nationalities',firstName:'First name override',lastName:'Last name override',primaryPosition:'Primary position',allowedPositions:'Allowed primary positions',preferredFoot:'Preferred foot',secondaryCount:'Secondary positions count',secondaryPositions:'Exact secondary positions',allowedSecondaries:'Allowed secondary positions',age:'Initial age (16–39)',height:'Height in cm (160–205)',developmentAptitude:'Development aptitude (1–99)',copy:'Copy PowerShell command',run:'This command creates only a local JSON preview (players-trial.json). Run it in PowerShell from the repository root.',invalid:'Invalid option',copied:'Command copied. Run it in PowerShell from the repository root.',manual:'Copy the command manually from the box.',automatic:'Auto',none:'None',exact:'Exact',allowed:'Allowed countries',choose:'Choose',left:'Left',right:'Right',both:'Ambidextrous'},
+  it:{calendar:'Calendario',players:'Giocatori',calendarDescription:'Gestisci il calendario e l’avanzamento del mondo',playersDescription:'Configura la generazione dei giocatori',contracts:'Contracts',contractsDescription:'Consulta i contratti firmati dei giocatori',licenses:'Licenze club',licensesDescription:'Assegna o revoca le licenze dei club agli utenti',title:'Generazione giocatori','group.base':'Generazione','group.nationalities':'Nazionalità e nomi','group.positions':'Ruoli','group.physical':'Età e caratteristiche fisiche','group.attributes':'Attributi personalizzati (1–95)',count:'Numero giocatori (1–1000)',seed:'Seed',primarySuitabilityMin:'Idoneità ruolo primario — Min (1–90)',primarySuitabilityMax:'Idoneità ruolo primario — Max (1–90)',primaryNationality:'Nazionalità primaria',secondaryMode:'Seconda nazionalità',secondaryCountry:'Seconda nazionalità specifica',secondaryAllowed:'Seconde nazionalità consentite',firstName:'Nome personalizzato',lastName:'Cognome personalizzato',primaryPosition:'Ruolo primario',allowedPositions:'Ruoli primari consentiti',preferredFoot:'Piede preferito',secondaryCount:'Numero ruoli secondari',secondaryPositions:'Ruoli secondari specifici',allowedSecondaries:'Ruoli secondari consentiti',age:'Età iniziale (16–39)',height:'Altezza in cm (160–205)',developmentAptitude:'Attitudine allo sviluppo (1–99)',copy:'Copia comando PowerShell',run:'Il comando crea solo un JSON locale di prova (players-trial.json). Eseguilo in PowerShell dalla cartella del repository.',invalid:'Opzione non valida',copied:'Comando copiato. Eseguilo in PowerShell dalla cartella del repository.',manual:'Copia manualmente il comando dal riquadro.',automatic:'Auto',none:'Nessuna',exact:'Specificata',allowed:'Paesi consentiti',choose:'Seleziona',left:'Sinistro',right:'Destro',both:'Ambidestro'},
+  de:{calendar:'Kalender',players:'Spieler',calendarDescription:'Weltkalender und Spielbetrieb verwalten',playersDescription:'Spielergenerierung konfigurieren',contracts:'Verträge',contractsDescription:'Unterzeichnete Spielerverträge einsehen',licenses:'Vereinslizenzen',licensesDescription:'Lizenzen an Nutzer vergeben oder entziehen',title:'Spielergenerierung','group.base':'Generierung','group.nationalities':'Nationalitäten und Namen','group.positions':'Positionen','group.physical':'Alter und Körperdaten','group.attributes':'Attributvorgaben (1–95)',count:'Anzahl Spieler (1–1000)',seed:'Seed',primarySuitabilityMin:'Hauptposition-Eignung — Min (1–90)',primarySuitabilityMax:'Hauptposition-Eignung — Max (1–90)',primaryNationality:'Erste Nationalität',secondaryMode:'Zweite Nationalität',secondaryCountry:'Bestimmte zweite Nationalität',secondaryAllowed:'Zulässige zweite Nationalitäten',firstName:'Vorname vorgeben',lastName:'Nachname vorgeben',primaryPosition:'Hauptposition',allowedPositions:'Zulässige Hauptpositionen',preferredFoot:'Bevorzugter Fuß',secondaryCount:'Anzahl Nebenpositionen',secondaryPositions:'Bestimmte Nebenpositionen',allowedSecondaries:'Zulässige Nebenpositionen',age:'Anfangsalter (16–39)',height:'Körpergröße in cm (160–205)',developmentAptitude:'Entwicklungspotenzial (1–99)',copy:'PowerShell-Befehl kopieren',run:'Der Befehl erstellt nur eine lokale JSON-Vorschau (players-trial.json). In PowerShell im Repository-Stammverzeichnis ausführen.',invalid:'Ungültige Option',copied:'Befehl kopiert. In PowerShell im Repository-Stammverzeichnis ausführen.',manual:'Befehl aus dem Feld manuell kopieren.',automatic:'Auto',none:'Keine',exact:'Bestimmt',allowed:'Zulässige Länder',choose:'Auswählen',left:'Links',right:'Rechts',both:'Beidfüßig'},
+  es:{calendar:'Calendario',players:'Jugadores',calendarDescription:'Gestionar el calendario y la progresión del mundo',playersDescription:'Configurar la generación de jugadores',contracts:'Contratos',contractsDescription:'Consultar los contratos firmados de jugadores',licenses:'Licencias de clubes',licensesDescription:'Asignar o revocar licencias de clubes',title:'Generación de jugadores','group.base':'Generación','group.nationalities':'Nacionalidades y nombres','group.positions':'Posiciones','group.physical':'Edad y físico','group.attributes':'Atributos personalizados (1–95)',count:'Número de jugadores (1–1000)',seed:'Semilla',primarySuitabilityMin:'Aptitud posición principal — Mín (1–90)',primarySuitabilityMax:'Aptitud posición principal — Máx (1–90)',primaryNationality:'Nacionalidad principal',secondaryMode:'Segunda nacionalidad',secondaryCountry:'Segunda nacionalidad exacta',secondaryAllowed:'Segundas nacionalidades permitidas',firstName:'Nombre personalizado',lastName:'Apellido personalizado',primaryPosition:'Posición principal',allowedPositions:'Posiciones principales permitidas',preferredFoot:'Pie preferido',secondaryCount:'Número de posiciones secundarias',secondaryPositions:'Posiciones secundarias exactas',allowedSecondaries:'Posiciones secundarias permitidas',age:'Edad inicial (16–39)',height:'Altura en cm (160–205)',developmentAptitude:'Aptitud de desarrollo (1–99)',copy:'Copiar comando PowerShell',run:'El comando solo crea una vista previa JSON local (players-trial.json). Ejecútalo en PowerShell desde la raíz del repositorio.',invalid:'Opción no válida',copied:'Comando copiado. Ejecútalo en PowerShell desde la raíz del repositorio.',manual:'Copia manualmente el comando del recuadro.',automatic:'Auto',none:'Ninguna',exact:'Exacta',allowed:'Países permitidos',choose:'Elegir',left:'Izquierdo',right:'Derecho',both:'Ambidiestro'},
+  fr:{calendar:'Calendrier',players:'Joueurs',calendarDescription:'Gérer le calendrier mondial et la progression sportive',playersDescription:'Configurer la génération de joueurs',contracts:'Contrats',contractsDescription:'Consulter les contrats signés des joueurs',licenses:'Licences des clubs',licensesDescription:'Attribuer ou révoquer des licences aux comptes',title:'Génération de joueurs','group.base':'Génération','group.nationalities':'Nationalités et noms','group.positions':'Postes','group.physical':'Âge et caractéristiques physiques','group.attributes':'Attributs personnalisés (1–95)',count:'Nombre de joueurs (1–1000)',seed:'Graine',primarySuitabilityMin:'Aptitude au poste principal — Min (1–90)',primarySuitabilityMax:'Aptitude au poste principal — Max (1–90)',primaryNationality:'Nationalité principale',secondaryMode:'Deuxième nationalité',secondaryCountry:'Deuxième nationalité précise',secondaryAllowed:'Deuxièmes nationalités autorisées',firstName:'Prénom personnalisé',lastName:'Nom personnalisé',primaryPosition:'Poste principal',allowedPositions:'Postes principaux autorisés',preferredFoot:'Pied préféré',secondaryCount:'Nombre de postes secondaires',secondaryPositions:'Postes secondaires précis',allowedSecondaries:'Postes secondaires autorisés',age:'Âge initial (16–39)',height:'Taille en cm (160–205)',developmentAptitude:'Potentiel de développement (1–99)',copy:'Copier la commande PowerShell',run:'La commande crée seulement un aperçu JSON local (players-trial.json). Exécutez-la dans PowerShell depuis la racine du dépôt.',invalid:'Option invalide',copied:'Commande copiée. Exécutez-la dans PowerShell depuis la racine du dépôt.',manual:'Copiez manuellement la commande du cadre.',automatic:'Auto',none:'Aucune',exact:'Précise',allowed:'Pays autorisés',choose:'Choisir',left:'Gauche',right:'Droit',both:'Ambidextre'}
  };
  const stageTranslations={
   en:{preview:'Preview players',previewHeading:'Player preview',commit:'Generate in environment',approvalPrompt:'Type GENERATE PLAYERS to approve this preview',
@@ -118,7 +118,7 @@
   if(opts.secondaryPositions&&opts.secondaryCount!==undefined&&opts.secondaryPositions.length!==opts.secondaryCount)throw Error('secondaryCount');
   if(opts.primaryPosition==='GK'&&(opts.secondaryPositions?.length||opts.secondaryCount>0))throw Error('secondaryPositions');
   if(opts.allowedSecondaries&&opts.secondaryPositions&&opts.secondaryPositions.some(x=>!opts.allowedSecondaries.includes(x)))throw Error('secondaryPositions');
-  for(const [field,min,max] of [['age',16,19],['height',160,205],['developmentAptitude',1,99]]){
+  for(const [field,min,max] of [['age',16,39],['height',160,205],['developmentAptitude',1,99]]){
    const v=range(raw[field],min,max,field);if(v!==undefined)opts[field]=v;
   }
   const attr={};
@@ -155,7 +155,14 @@
    es:{club:'Club','group.birthplace':'Lugar de nacimiento',birthplaceCountry:'País',birthplaceRegion:'Región',birthplaceCity:'Ciudad'},
    fr:{club:'Club','group.birthplace':'Lieu de naissance',birthplaceCountry:'Pays',birthplaceRegion:'Région',birthplaceCity:'Ville'}
   };
-  const tr=()=>({...(translations[doc.documentElement.lang]||translations.en),...(stageTranslations[doc.documentElement.lang]||stageTranslations.en),...(geoTranslations[doc.documentElement.lang]||geoTranslations.en)});
+  const photoTranslations={
+   en:{'group.photo':'Player photo',photoPlayer:'Players',photoEmpty:'No matching players',photoMore:'Load more',photoLoading:'Loading...',photoLoadFailed:'Unable to load players',photoWait:'Waiting for the queue. Keep this page open.',photoSkipped:'Not sent',photoGenerate:'Generate photo',photoBusy:'Sending the request…',photoSent:'Photo requested for player #{id}. It will appear in Photo Review.',photoExists:'Player #{id} already has a photo.',photoWaiting:'Player #{id} already has a photo waiting in Photo Review.',photoInProgress:'The photo of player #{id} is already being made.',photoMissing:'This player does not exist or has no saved appearance.',photoNotConfigured:'The photo service is not configured in this environment.',photoFailed:'Request not completed. Try again.',photoUnconfirmed:'Request for player #{id} not confirmed. Wait before trying again.',photoNoCredits:'No CheapestImagen credits left.',photoKeyRefused:'The CheapestImagen key was not accepted.',photoServiceBusy:'The photo service is busy. Try again later.',photoRefused:'The photo service refused the request for player #{id}.'},
+   it:{'group.photo':'Foto del giocatore',photoPlayer:'Giocatori',photoEmpty:'Nessun giocatore trovato',photoMore:'Carica altri',photoLoading:'Caricamento...',photoLoadFailed:'Impossibile caricare i giocatori',photoWait:'In attesa della coda. Tieni aperta questa pagina.',photoSkipped:'Non inviata',photoGenerate:'Genera foto',photoBusy:'Invio della richiesta…',photoSent:'Foto richiesta per il giocatore #{id}. Comparirà in Photo Review.',photoExists:'Il giocatore #{id} ha già una foto.',photoWaiting:'Il giocatore #{id} ha già una foto in attesa in Photo Review.',photoInProgress:'La foto del giocatore #{id} è già in preparazione.',photoMissing:'Il giocatore non esiste o non ha un aspetto salvato.',photoNotConfigured:'Il servizio foto non è configurato in questo ambiente.',photoFailed:'Richiesta non completata. Riprova.',photoUnconfirmed:'Richiesta per il giocatore #{id} non confermata. Attendi prima di riprovare.',photoNoCredits:'Crediti CheapestImagen esauriti.',photoKeyRefused:'La chiave CheapestImagen non è stata accettata.',photoServiceBusy:'Il servizio foto è occupato. Riprova più tardi.',photoRefused:'Il servizio foto ha rifiutato la richiesta per il giocatore #{id}.'},
+   de:{'group.photo':'Spielerfoto',photoPlayer:'Spieler',photoEmpty:'Keine Treffer',photoMore:'Mehr laden',photoLoading:'Lädt...',photoLoadFailed:'Spieler konnten nicht geladen werden',photoWait:'Bitte diese Seite geöffnet lassen.',photoSkipped:'Nicht gesendet',photoGenerate:'Foto generieren',photoBusy:'Anfrage wird gesendet…',photoSent:'Foto für Spieler #{id} angefordert. Es erscheint in Photo Review.',photoExists:'Spieler #{id} hat bereits ein Foto.',photoWaiting:'Für Spieler #{id} wartet bereits ein Foto in Photo Review.',photoInProgress:'Das Foto von Spieler #{id} wird bereits erstellt.',photoMissing:'Dieser Spieler existiert nicht oder hat kein gespeichertes Aussehen.',photoNotConfigured:'Der Fotodienst ist in dieser Umgebung nicht eingerichtet.',photoFailed:'Anfrage nicht abgeschlossen. Versuche es erneut.',photoUnconfirmed:'Anfrage für Spieler #{id} nicht bestätigt. Warte vor einem neuen Versuch.',photoNoCredits:'Kein CheapestImagen-Guthaben mehr.',photoKeyRefused:'Der CheapestImagen-Schlüssel wurde nicht akzeptiert.',photoServiceBusy:'Der Fotodienst ist ausgelastet. Versuche es später erneut.',photoRefused:'Der Fotodienst hat die Anfrage für Spieler #{id} abgelehnt.'},
+   es:{'group.photo':'Foto del jugador',photoPlayer:'Jugadores',photoEmpty:'Sin resultados',photoMore:'Cargar más',photoLoading:'Cargando...',photoLoadFailed:'Error al cargar jugadores',photoWait:'En espera. Mantén esta página abierta.',photoSkipped:'Sin enviar',photoGenerate:'Generar foto',photoBusy:'Enviando la solicitud…',photoSent:'Foto solicitada para el jugador #{id}. Aparecerá en Photo Review.',photoExists:'El jugador #{id} ya tiene una foto.',photoWaiting:'El jugador #{id} ya tiene una foto pendiente en Photo Review.',photoInProgress:'La foto del jugador #{id} ya se está creando.',photoMissing:'El jugador no existe o no tiene un aspecto guardado.',photoNotConfigured:'El servicio de fotos no está configurado en este entorno.',photoFailed:'Solicitud no completada. Inténtalo de nuevo.',photoUnconfirmed:'Solicitud para el jugador #{id} sin confirmar. Espera antes de volver a intentarlo.',photoNoCredits:'No quedan créditos de CheapestImagen.',photoKeyRefused:'La clave de CheapestImagen no ha sido aceptada.',photoServiceBusy:'El servicio de fotos está ocupado. Inténtalo más tarde.',photoRefused:'El servicio de fotos ha rechazado la solicitud para el jugador #{id}.'},
+   fr:{'group.photo':'Photo du joueur',photoPlayer:'Joueurs',photoEmpty:'Aucun résultat',photoMore:'Afficher plus',photoLoading:'Chargement...',photoLoadFailed:'Chargement impossible',photoWait:'En attente. Gardez cette page ouverte.',photoSkipped:'Non envoyée',photoGenerate:'Générer la photo',photoBusy:'Envoi de la demande…',photoSent:'Photo demandée pour le joueur nº {id}. Elle apparaîtra dans Photo Review.',photoExists:'Le joueur nº {id} a déjà une photo.',photoWaiting:'Le joueur nº {id} a déjà une photo en attente dans Photo Review.',photoInProgress:'La photo du joueur nº {id} est déjà en préparation.',photoMissing:'Ce joueur n’existe pas ou n’a pas d’apparence enregistrée.',photoNotConfigured:'Le service photo n’est pas configuré dans cet environnement.',photoFailed:'Demande non terminée. Réessayez.',photoUnconfirmed:'Demande pour le joueur nº {id} non confirmée. Attendez avant de réessayer.',photoNoCredits:'Plus de crédits CheapestImagen.',photoKeyRefused:'La clé CheapestImagen a été refusée.',photoServiceBusy:'Le service photo est occupé. Réessayez plus tard.',photoRefused:'Le service photo a refusé la demande pour le joueur nº {id}.'}
+  };
+  const tr=()=>({...(translations[doc.documentElement.lang]||translations.en),...(stageTranslations[doc.documentElement.lang]||stageTranslations.en),...(geoTranslations[doc.documentElement.lang]||geoTranslations.en),...(photoTranslations[doc.documentElement.lang]||photoTranslations.en)});
   const geoIso='ES AR FR GB-ENG PT BR MA BE NL MX CO CH DE HR IT US JP SN NO UY DK AT IR EC EG AU CA DZ CI NG TR KR PY SE RU UA PL HU GB-WLS CD GR CM GB-SCT RS SK PA ML ZA VE CL'.split(' ');
   function geoCountryName(code){
    const lang=doc.documentElement.lang||'en';
@@ -278,15 +285,19 @@
    }finally{choosingSeed=false;update();}
   }
   // Auto is a form setting, not a server-generated seed to be pinned.
+  const photoForm=root.querySelector('[data-admin-player-photo-form]'),photoInput=root.querySelector('[data-admin-player-photo-id]'),
+   photoButton=root.querySelector('[data-admin-player-photo-submit]'),photoFeedback=root.querySelector('[data-admin-player-photo-feedback]');
+  let photoResults=[],photoPending=false,photoBatch=0;
   let allowed=false,canWrite=false,validation=null,options=null,signature='',ticket=0;
   let pending=false,draft=null,draftPage=0,operation=0,saved=false;
 
   // Keep native selects as the data model; render the same custom listbox pattern as the site.
   function mountDropdowns(){
    if(!form)return [];
-   return [...form.querySelectorAll('select[data-players-option]')].map((select,index)=>{
+   return [...form.querySelectorAll('select[data-players-option]'),photoInput].filter(Boolean).map((select,index)=>{
     const control=doc.createElement('div');control.className='language-control admin-players-dropdown';
-    control.dataset.playersDropdown=select.dataset.playersOption;
+    const photos=select===photoInput;
+    control.dataset.playersDropdown=photos?'photos':select.dataset.playersOption;
     const label=select.closest('.admin-players-field').querySelector('[data-admin-players-label]');
     const trigger=doc.createElement('button');trigger.type='button';trigger.className='language-trigger';
     trigger.setAttribute('role','combobox');trigger.setAttribute('aria-haspopup','listbox');
@@ -305,7 +316,8 @@
     const menu=doc.createElement('div');menu.className='language-menu';menu.id=id;
     menu.setAttribute('role','listbox');menu.hidden=true;
     const dynamic=['club','birthplaceCountry','birthplaceRegion','birthplaceCity'].includes(select.dataset.playersOption);
-    const searchable=dynamic||select.options.length>15;
+    if(photos)menu.setAttribute('aria-multiselectable','true');
+    const searchable=photos||dynamic||select.options.length>15;
     const search=searchable?doc.createElement('input'):null;
     if(search){
      search.type='search';search.className='admin-players-dropdown-search';
@@ -313,6 +325,70 @@
      menu.append(search);
     }
     let items=[];
+    // Keep selections across directory searches. Only load a page when the picker is opened.
+    const hint=doc.createElement('div'),more=doc.createElement('button');
+    let lookup=0,timer,offset=0;
+    if(photos){
+     more.type='button';more.hidden=true;more.setAttribute('aria-live','polite');
+     menu.addEventListener('scroll',()=>{
+      if(menu.hidden||more.hidden||more.disabled||hint.textContent)return;
+      if(menu.scrollHeight-menu.scrollTop-menu.clientHeight<=2)void loadPlayers(offset);
+     },{passive:true});
+     more.addEventListener('click',()=>{search.focus({preventScroll:true});void loadPlayers(offset);});
+     more.addEventListener('keydown',event=>{if(event.key==='Escape')close(true);else if(event.key==='Tab'&&!event.shiftKey)close();});
+     menu.append(hint,more);
+    }
+    function showLoading(){
+     hint.textContent='';
+     more.disabled=true;
+     more.textContent=tr().photoLoading;
+     more.hidden=false;
+    }
+    function searchPlayers(){
+     clearTimeout(timer);++lookup;
+     showLoading();
+     for(const item of items)item.hidden=true;
+     search.removeAttribute('aria-activedescendant');
+     timer=win.setTimeout(()=>loadPlayers(0),200);
+    }
+    async function loadPlayers(start){
+     const version=++lookup,q=search.value.trim().normalize('NFC');
+     const byId=/^#?[1-9]\d{0,8}$/.test(q);
+     const params=new URLSearchParams({offset:String(start)});
+     if(q)params.set('name',q);
+     if(start)showLoading();
+     try{
+      const response=await win.fetch(byId?'/api/players/'+q.replace('#',''):'/api/players?'+params,{credentials:'omit'});
+      if(!response.ok&&response.status!==404)throw Error('directory');
+      const data=response.ok?await response.json():{players:[]};
+      if(version!==lookup)return;
+      const rows=byId&&data.player?[data.player]:data.players;
+      const selected=new Set([...select.selectedOptions].map(option=>option.value));
+      const options=new Map([...(start?select.options:select.selectedOptions)].map(option=>[option.value,option]));
+      for(const player of rows){
+       const id=String(player.id);
+       if(!options.has(id))options.set(id,new win.Option(player.display_name+' #'+id,id));
+      }
+      select.replaceChildren(...options.values());
+      for(const option of select.options)option.selected=selected.has(option.value);
+      current=start?items.length:0;
+      sync();
+      offset=start+rows.length;
+      more.hidden=byId||!rows.length||!(offset<data.count);
+      hint.textContent=rows.length?'':tr().photoEmpty;
+     }catch{
+      if(version===lookup){
+       more.hidden=!start;
+       hint.textContent=tr().photoLoadFailed;
+      }
+     }finally{
+      if(version===lookup){
+       more.disabled=false;
+       more.textContent=tr().photoMore;
+       if(!menu.hidden)menu.dispatchEvent(new win.CustomEvent('fc:dropdown-resize',{bubbles:true}));
+      }
+     }
+    }
     function rebuild(){
      for(const item of items)item.remove();
      items=[...select.options].map((source,i)=>{
@@ -321,6 +397,7 @@
      node.dataset.menuValue=source.value;node.textContent=source.textContent;
      node.setAttribute('aria-selected','false');menu.append(node);return node;
     });
+     if(photos)menu.append(more);
      for(const item of items){
       item.addEventListener('click',()=>choose(item));
       item.addEventListener('pointermove',()=>{const i=visible().indexOf(item);if(i>=0&&!menu.hidden){current=i;highlight()}});
@@ -346,7 +423,8 @@
     function filter(){
      const q=normalized(search?.value||'');
      for(const item of items)item.hidden=Boolean(q)&&!normalized(item.textContent+' '+item.dataset.menuValue).includes(q);
-     current=0;if(!menu.hidden)highlight();
+     if(!photos)current=0;
+     if(!menu.hidden)highlight();
     }
     function close(focus=false){
      menu.hidden=true;trigger.setAttribute('aria-expanded','false');
@@ -364,7 +442,7 @@
      if(trigger.disabled)return;
      // Only one dropdown may be open at a time.
      doc.querySelectorAll('.admin-players-dropdown .language-trigger[aria-expanded="true"]').forEach(other=>{if(other!==trigger)other.click()});
-     if(search){search.value='';filter();}
+     if(search){search.value='';if(photos)searchPlayers();else filter();}
      const list=visible(),index=list.findIndex(item=>item.dataset.menuValue===select.value);
      current=index<0?0:index;menu.hidden=false;
      trigger.setAttribute('aria-expanded','true');
@@ -372,8 +450,15 @@
     }
     function choose(item){
      if(!item)return;
-     select.value=item.dataset.menuValue;
-     close(true);
+     if(photos){
+      const option=select.options[items.indexOf(item)];
+      current=visible().indexOf(item);
+      option.selected=!option.selected;
+      search.focus({preventScroll:true});
+     }else{
+      select.value=item.dataset.menuValue;
+      close(true);
+     }
      select.dispatchEvent(new win.Event('change',{bubbles:true}));
     }
     function onKey(event){
@@ -387,12 +472,12 @@
      else if(key==='Enter'||(key===' '&&event.target!==search)){
       if(trigger.disabled)return;event.preventDefault();
       if(menu.hidden)open();else choose(visible()[current]);
-     }else if(key==='Tab')close();
+     }else if(key==='Tab'&&!(photos&&!more.hidden&&!event.shiftKey&&event.target===search))close();
     }
     trigger.addEventListener('click',()=>menu.hidden?open():close(true));
     trigger.addEventListener('keydown',onKey);
     search?.addEventListener('keydown',onKey);
-    search?.addEventListener('input',filter);
+    search?.addEventListener('input',photos?searchPlayers:filter);
     rebuild();
     doc.addEventListener('pointerdown',event=>{if(!control.contains(event.target)&&!menu.hidden)close()},true);
     win.addEventListener('resize',()=>{if(!menu.hidden)place()},{passive:true});
@@ -401,14 +486,18 @@
      trigger.disabled=select.disabled;
      if(trigger.disabled&&!menu.hidden)close();
      items.forEach((item,i)=>{item.textContent=select.options[i].textContent;
-      item.setAttribute('aria-selected',String(item.dataset.menuValue===select.value));});
-     value.textContent=select.selectedOptions[0]?.textContent||select.options[0]?.textContent||'Auto';
+      item.setAttribute('aria-selected',String(select.options[i].selected));});
+     if(photos){
+      more.textContent=more.disabled?tr().photoLoading:tr().photoMore;
+      const selected=[...select.selectedOptions];
+      value.textContent=selected.length?selected.length+' · '+selected.map(o=>o.textContent).join(', '):tr().photoPlayer;
+     }else value.textContent=select.selectedOptions[0]?.textContent||select.options[0]?.textContent||'Auto';
      trigger.setAttribute('aria-label',(label?.textContent||'Option')+': '+value.textContent);
      if(search){search.placeholder=doc.documentElement.lang==='it'?'Cerca…':doc.documentElement.lang==='de'?'Suchen…':doc.documentElement.lang==='es'?'Buscar…':doc.documentElement.lang==='fr'?'Rechercher…':'Search…';search.setAttribute('aria-label',search.placeholder);}
      if(!menu.hidden)filter();
     };
     select.addEventListener('change',sync);
-    sync();return {sync,close};
+    sync();return {sync,close,select};
    });
   }
   const dropdowns=mountDropdowns();
@@ -434,7 +523,9 @@
    rows.replaceChildren();
    for(const [i,player] of all.slice(draftPage*pageSize,(draftPage+1)*pageSize).entries()){
     const tr=doc.createElement('tr');
-    const values=[draftPage*pageSize+i+1,player.display_name,player.nationality,player.initial_age,player.primary_position,player.preferred_foot,player.height_cm];
+    const foot=player.preferred_foot;
+    const footLabel=['left','right','both'].includes(foot)?text[foot]:'—';
+    const values=[draftPage*pageSize+i+1,player.display_name,player.nationality,player.initial_age,player.primary_position,footLabel,player.height_cm];
     for(const value of values){const td=doc.createElement('td');td.textContent=String(value??'');tr.append(td);}
     rows.append(tr);
    }
@@ -447,7 +538,8 @@
    root.querySelectorAll('[data-admin-players-label]').forEach(node=>{const key=node.dataset.adminPlayersLabel;node.textContent=text[key]||node.textContent});
    doc.querySelectorAll('[data-admin-directory-copy]').forEach(node=>{const key=node.dataset.adminDirectoryCopy;node.textContent=text[key]||node.textContent});
    if(!isPlayers)return;
-   form.querySelectorAll('input[data-players-option]').forEach(input=>{input.placeholder=text.automatic});
+   updatePhoto(text);
+   form.querySelectorAll('input[data-players-option]').forEach(input=>{input.placeholder=input.dataset.playersOption==='age'?'16':text.automatic});
    const mode=form.querySelector('[data-players-option="secondaryMode"]').value;
    for(const [field,show] of [['secondaryCountry',mode==='exact'],['secondaryAllowed',mode==='allowed']]){
     form.querySelector('[data-players-option="'+field+'"]').closest('.admin-players-field').hidden=!show;
@@ -497,6 +589,57 @@
    const data=await response.json();
    if(!response.ok){if(response.status===401||response.status===403)permissionCache?.clear();throw Object.assign(Error(data?.error?.code||'http_'+response.status),{status:response.status});}
    return data;
+  }
+  function updatePhoto(text=tr()){
+   if(!photoForm)return;
+   photoInput.disabled=!allowed||!canWrite||photoPending;
+   photoButton.disabled=photoInput.disabled||!photoInput.selectedOptions.length;
+   dropdowns.find(entry=>entry.select===photoInput)?.sync();
+   photoFeedback.textContent=photoResults.map(({id,name,state})=>
+    (photoResults.length>1?name+' · ':'')+text[state].replace('{id}',id)).join('\n');
+  }
+  // The photo service makes up to 50 photos at a time: a batch keeps below that and waits for room.
+  // Never retry a generation POST (a lost response may still mean it was accepted).
+  async function waitForSlot(batch){
+   const deadline=Date.now()+15*60*1000;
+   while(batch===photoBatch&&allowed&&canWrite&&Date.now()<deadline){
+    const status=await authorizedPost('/api/admin/players/photo',{action:'status'});
+    if(!Number.isInteger(status.open))break;
+    if(status.open<40)return true;
+    await new Promise(resolve=>win.setTimeout(resolve,5000));
+   }
+   return false;
+  }
+  async function requestPhoto(){
+   if(!allowed||!canWrite||photoPending||!photoInput.selectedOptions.length)return;
+   const batch=++photoBatch;
+   photoResults=[...photoInput.selectedOptions].map(o=>({id:Number(o.value),name:o.textContent,state:'photoSkipped'}));
+   photoPending=true;
+   try{
+    for(const result of photoResults){
+     if(batch!==photoBatch||!allowed||!canWrite)break;
+     try{
+      if(photoResults.length>1){
+       result.state='photoWait';updatePhoto();
+       if(!await waitForSlot(batch)){result.state='photoSkipped';break;}
+      }
+      if(batch!==photoBatch||!allowed||!canWrite)break;
+      result.state='photoBusy';updatePhoto();
+      const data=await authorizedPost('/api/admin/players/photo',{playerId:result.id});
+      result.state={sent:'photoSent',unconfirmed:'photoUnconfirmed'}[data?.state]||'photoFailed';
+      if(result.state!=='photoSent')break;
+     }catch(error){
+      result.state={portrait_already_exists:'photoExists',portrait_pending_review:'photoWaiting',portrait_in_progress:'photoInProgress',
+       portrait_not_found:'photoMissing',portrait_unsupported:'photoMissing',portrait_request_not_configured:'photoNotConfigured',
+       portrait_archive_not_configured:'photoNotConfigured',portrait_service_no_credits:'photoNoCredits',portrait_service_key_refused:'photoKeyRefused',
+       portrait_service_busy:'photoServiceBusy',portrait_service_refused:'photoRefused'}[error.message]||
+       // Sent, but no readable answer came back: the photo may be on its way.
+       (result.state==='photoBusy'&&!error.status&&!/^(?:authorization|csrf)_/.test(error.message)?'photoUnconfirmed':'photoFailed');
+      if(error.message.startsWith('authorization_')||error.status===401||error.status===403)paint(false,false);
+      if(!['photoExists','photoWaiting','photoMissing','photoInProgress','photoRefused'].includes(result.state))break;
+     }
+    }
+   }finally{if(batch===photoBatch){photoPending=false;updatePhoto();}}
   }
   async function previewPlayers(){
    if(!allowed||!canWrite||pending||!options||previewButton.disabled)return;
@@ -634,10 +777,22 @@
    previous?.addEventListener('click',()=>{if(draft){draftPage--;renderPage()}});
    next?.addEventListener('click',()=>{if(draft){draftPage++;renderPage()}});
   }
+  photoForm?.addEventListener('submit',event=>{event.preventDefault();void requestPhoto();});
+  photoInput?.addEventListener('change',()=>{if(!photoPending)photoResults=[];updatePhoto();});
   new MutationObserver(update).observe(doc.documentElement,{attributes:true,attributeFilter:['lang']});
   // Recheck permissions before restoring either directory or generator from
   // BFCache. Restore only a new handoff, never one already consumed.
-  win.addEventListener('pagehide',()=>{++ticket;++operation;pending=false;host.hidden=true;host.dataset.adminAccess='pending';root.querySelector('[data-player-replay-choice]')?.close();});
+  function stopPhotoBatch(){
+   ++photoBatch;
+   if(photoPending){
+    for(const result of photoResults){
+     if(result.state==='photoWait')result.state='photoSkipped';
+     if(result.state==='photoBusy')result.state='photoUnconfirmed';
+    }
+    photoPending=false;
+   }
+  }
+  win.addEventListener('pagehide',()=>{++ticket;++operation;stopPhotoBatch();pending=false;host.hidden=true;host.dataset.adminAccess='pending';root.querySelector('[data-player-replay-choice]')?.close();});
   win.addEventListener('pageshow',event=>{if(event.persisted){if(isPlayers)restoreHandoff();permissionCache?.clear();void check();}});
   update();void check();
  }

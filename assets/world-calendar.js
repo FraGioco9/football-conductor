@@ -172,7 +172,7 @@
     const day=Number(devSlider.value);
     if(!Number.isInteger(day)||day<1||day>56)return;
     // A DEV presentation fixture: this control does not touch fixtures, standings or global simulation state.
-    updateClock({source:{kind:'dev',reference:'fictional calendar DEV control'},current:{season:1,day}});
+    updateClock({source:{kind:'dev',reference:'fictional calendar DEV control'},current:{season:clockSnapshot.current.season,day}});
   });
   window.addEventListener?.('fc:world-clock-snapshot',event=>updateClock(event.detail),{signal});
   updateClock(window.fcDevCalendarClockSnapshot??null);

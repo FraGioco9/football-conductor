@@ -162,7 +162,7 @@ const logoPath=/^[MmZzLlHhVvCcSsQqTtAaEe\d\s.,+\-]+$/;
 const whitespaceOnly=node=>[...node.childNodes].every(child=>child.nodeType===1||(child.nodeType===3&&!child.textContent.trim()));
 function validatedLogoGeometry(svg,secondary){
  if(!svg||svg.localName!=='svg'||svg.namespaceURI!=='http://www.w3.org/2000/svg'||
-    svg.getAttribute('viewBox')!=='0 0 1024 1024'||svg.getAttribute('width')!=='1024'||svg.getAttribute('height')!=='1024'||
+    svg.getAttribute('viewBox')!=='0 0 100 100'||svg.getAttribute('width')!=='100'||svg.getAttribute('height')!=='100'||
     svg.getAttribute('xmlns')!=='http://www.w3.org/2000/svg')throw Error('Unexpected competition logo canvas');
  const inks=new Set();let paths=0;
  function visit(el,inherited=null){
@@ -274,6 +274,21 @@ export function competitionDocumentIdentity(incoming,path,origin=null){
      !(href===base+'/'||origin&&href===origin+base+'/'))throw Error('Wrong competition document identity');
   return id;
 }
+export function stripCompetitionDirectoryBootstrap(incoming,node){
+  // Template parsing flattens the document head into the inert fragment.
+  // Only the canonical top-level pair before the shell may be stripped.
+  const shell=incoming.querySelector('.fc-career-shell');
+  const scripts=[...incoming.querySelectorAll('script[data-coefficient-first-paint],script[src="/assets/competition-coefficient-views.mjs"]')];
+  if(!shell||node.querySelector('script')||scripts.some(script=>script.parentNode!==incoming||!(script.compareDocumentPosition(shell)&4)))
+    throw Error('Unexpected competition directory bootstrap');
+  const firstPaint="(()=>{const params=new URLSearchParams(location.search),view=params.get('view');document.documentElement.dataset.coefficientView=['coefficients','club-coefficients','country-coefficients'].includes(view)?'coefficients':'competitions';document.documentElement.dataset.coefficientScope=params.get('scope')==='countries'||view==='country-coefficients'?'countries':'clubs'})();";
+  if(scripts.length!==2||scripts[0].attributes.length!==1||
+     scripts[0].getAttribute('data-coefficient-first-paint')!==''||scripts[0].textContent!==firstPaint||
+     scripts[1].attributes.length!==2||scripts[1].getAttribute('type')!=='module'||
+     scripts[1].getAttribute('src')!=='/assets/competition-coefficient-views.mjs'||scripts[1].textContent.trim())
+    throw Error('Unexpected competition directory bootstrap');
+  for(const script of scripts)script.remove();
+}
 function stripCompetitionBootstrap(node,id,origin){
   const tabs=[...node.querySelectorAll(':scope > .app-competition-tabs [role="tab"]')],panels=[...node.querySelectorAll(':scope > .app-competition-panel')];
   if(tabs.length!==8||panels.length!==8||competitionViews.some(view=>tabs.filter(t=>t.id==='competition-tab-'+view&&t.getAttribute('aria-controls')==='competition-panel-'+view).length!==1||panels.filter(p=>p.id==='competition-panel-'+view).length!==1))throw Error('Incomplete competition views');
@@ -292,7 +307,7 @@ function stripCompetitionBootstrap(node,id,origin){
       const attr=script.attributes[0],key=attr.name==='data-view-skeleton-first-paint'?attr.name+':'+attr.value:attr.name;
       // DEV-only parser hint is injected after the season value. Strip it;
       // warm public state comes exclusively from the verified World clock.
-      if(key==='data-fc-competition-season-first-paint'&&script.attributes.length===1&&!localSeason&&['http://app.localhost:2000','http://localhost:2000'].includes(origin)&&script.textContent.startsWith('(function(){if(window.fcDebugEnabled!==true||!document.documentElement.dataset.fcDevSeasons)return;')){localSeason++;script.remove();continue;}
+      if(key==='data-fc-competition-season-first-paint'&&script.attributes.length===1&&!localSeason&&(['http://app.localhost:2000','http://localhost:2000'].includes(origin)||/^http:\/\/(?:10\.(?:\d{1,3}\.){2}\d{1,3}|172\.(?:1[6-9]|2\d|3[01])\.\d{1,3}\.\d{1,3}|192\.168\.\d{1,3}\.\d{1,3}):2000$/.test(origin))&&script.textContent.startsWith('(function(){if(window.fcDebugEnabled!==true||!document.documentElement.dataset.fcDevSeasons)return;')){localSeason++;script.remove();continue;}
       if(script.attributes.length!==1||seen.has(key)||!(markers.includes(key)||['data-view-skeleton-first-paint:history','data-view-skeleton-first-paint:stats','data-view-skeleton-first-paint:awards'].includes(key)))throw Error('Unexpected competition bootstrap');
       seen.add(key);
     }
@@ -352,6 +367,7 @@ function readPage(doc, html, url) {
   if(!title||typeof description!=='string')throw Error('Missing document metadata');
   const content=sections.map(node=>{
     if(sharedHidden.has(node.id))return {id:node.id,node:null};
+    if(spec.divisionLogos&&node.id===spec.id)stripCompetitionDirectoryBootstrap(incoming,node);
     if(spec.competitionDetail&&node.id===spec.id)stripCompetitionBootstrap(node,competitionId,url.origin);
     if(spec.clubDetail&&node.id===spec.id){
       const scripts=[...node.querySelectorAll('script')];
@@ -485,7 +501,7 @@ async function installBrowserPilot(win,doc){
       throw Error('Unavailable Club Detail adapter');
   }
   function mountClubDetail(root){return win.fcMountClubDetail(root,{mountFirstPaint:clubFirstPaint.mountClubFirstPaint,expectedCrests:clubCrests});}
-  let competitionDetail,competitionRewards;
+  let competitionDetail,competitionRewards,competitionCoefficients;
   async function prepareCompetition(id){
     competitionDetail??=await import('./competition-detail-dependencies.mjs');
     return competitionDetail.prepareCompetitionDetail(id);
@@ -499,16 +515,17 @@ async function installBrowserPilot(win,doc){
     if(!win.fcRoutesRegistry)await import('./routes-registry.js');
     if(!win.fcInternationalCupsPaint)await import('./international-cups.js');
     competitionRewards=await import('./rewards-ui.mjs');
-    if(typeof competitionRewards.format!=='function'||typeof win.fcInternationalCupsPaint!=='function')
+    competitionCoefficients=await import('./competition-coefficient-views.mjs');
+    if(typeof competitionCoefficients.mountCompetitionCoefficientViews!=='function'||typeof competitionRewards.format!=='function'||typeof win.fcInternationalCupsPaint!=='function')
       throw Error('Unavailable competitions directory adapter');
   }
   function mountCompetitions(root){
-    if(!root||!competitionRewards)return null;
+    if(!root||!competitionRewards||!competitionCoefficients)return null;
     // Both existing formatters operate on current document nodes, not captured
     // page elements, and own only document-lifetime localization observers.
     win.fcInternationalCupsPaint();
     competitionRewards.format();
-    return ()=>{};
+    return competitionCoefficients.mountCompetitionCoefficientViews(root);
   }
   async function preparePlayers(){
     if(!win.fcPlayersNationality)await import('./players-nationality-tooltip.js');

@@ -20,7 +20,18 @@ export default defineConfig({
     miniflare: {
       // Disposable D1 binding exists only in the local test runner.
       d1Databases: ['DB','SUPPORT_DB','SUPPORT_RECOVERY_DB'],
-      bindings: { TEST_MIGRATIONS: await readD1Migrations(path.resolve('migrations')), COACH_GRAPH_PROBE_SQL: coachStatements, SUPPORT_TEST_MIGRATIONS: await readD1Migrations(path.resolve('support-migrations')), SUPPORT_RECOVERY_TEST_MIGRATIONS: await readD1Migrations(path.resolve('support-recovery-migrations')) },
+      // Never inherit a real local backend/.dev.vars photo key or hit CheapestImagen from automated tests.
+      bindings: { CHEAPESTIMAGEN_API_KEY: '', TEST_MIGRATIONS: await readD1Migrations(path.resolve('migrations')), COACH_GRAPH_PROBE_SQL: coachStatements, SUPPORT_TEST_MIGRATIONS: await readD1Migrations(path.resolve('support-migrations')), SUPPORT_RECOVERY_TEST_MIGRATIONS: await readD1Migrations(path.resolve('support-recovery-migrations')) },
+      outboundService(request) {
+        const host = new URL(request.url).hostname.toLowerCase();
+        if (host === 'cheapestimagen.com' || host.endsWith('.cheapestimagen.com')) {
+          return new Response(JSON.stringify({ error: 'blocked_in_automated_tests' }), {
+            status: 503,
+            headers: { 'content-type': 'application/json', 'x-fc-test-blocked': 'cheapestimagen' },
+          });
+        }
+        return fetch(request as unknown as Request);
+      },
     },
   }))],
   test: { include: ['tests/*runtime.test.ts','tests/d1-integration.test.ts'] },

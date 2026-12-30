@@ -1,5 +1,5 @@
-/** Local-only Training preview: entirely synthetic, no real HTTP transport,
- * database, calendar mutation, authority grant, or persisted player data. */
+/** Local-only Training preview: reads current public roster identities and attributes.
+ * Changes to training settings, sessions and assignments remain entirely in memory. */
 const groups=[['goalkeepers','Goalkeepers','Goalkeeping'],['defenders','Defenders','Defending'],['midfielders','Midfielders','Midfield Play'],['forwards','Forwards','Attacking']];
 const catalog=[
  ['general','General Training',''],
@@ -13,22 +13,23 @@ const catalog=[
  ['goalkeeping','Shot Stopping','gk_reflexes gk_handling agility'],['goalkeeping','Handling','gk_handling gk_aerial'],['goalkeeping','Goalkeeping Positioning','gk_positioning decisions'],['goalkeeping','Aerial Command','gk_aerial gk_handling gk_positioning']
 ].map(([category,id,support])=>({id,category,targetType:support?'attributes':'natural_position',...(support?{attributes:support.split(' ')}:{})}));
 const attributes='passing technique dribbling shooting crossing tackling marking heading vision positioning decisions composure speed strength stamina agility gk_reflexes gk_handling gk_positioning gk_aerial'.split(' ');
-const roles=['GK','GK','GK','RB','CB','CB','LB','RWB','LWB','DM','CM','CM','AM','RM','LM','RW','LW','ST','ST','ST','CB','CM','LW','RB','ST'];
 const modes=['editable','read-only','reconciliation','denied','unavailable'];
 const sessions=['available','frozen','break','not_scheduled','pending_next_season'];
 const defaults=Object.freeze({count:25,mode:'editable',session:'available'});
 export function normalizeTrainingDebugSettings(value){
  return {count:Number.isInteger(value?.count)&&value.count>=0&&value.count<=40?value.count:defaults.count,mode:modes.includes(value?.mode)?value.mode:defaults.mode,session:sessions.includes(value?.session)?value.session:defaults.session};
 }
-export function createTrainingDebugTransport(clubKey,settings={}){
+export function createTrainingDebugTransport(clubKey,settings={},databaseRoster=null){
  if(!/^(?:IT|ENG|ES|DE|FR|PT|NL|BR)-(?:[1-9]|[1-3][0-9]|40)$/.test(clubKey))throw Error('Invalid synthetic club');
  const options=normalizeTrainingDebugSettings(settings),endpoint='/api/clubs/'+clubKey+'/training',csrf='debug-training-only';
- const roster=Array.from({length:options.count},(_,i)=>{
-  const primaryPosition=roles[i%roles.length];
-  const secondaryPositions=primaryPosition==='GK'?[]:primaryPosition==='ST'?['RW']:primaryPosition==='CB'?['DM']:['CM'].filter(p=>p!==primaryPosition);
-  const a=Object.fromEntries(attributes.map((key,j)=>[key,i===0&&j===0?99:35+(i*7+j*3)%60]));
-  return {id:900000001+i,displayName:'Debug Player '+String(i+1).padStart(2,'0'),nationality:['ITA','ENG','ESP','GER','FRA','POR','NED','BRA'][i%8],age:16+i%20,primaryPosition,secondaryPositions,attributes:a,affiliationToken:'synthetic-'+(i+1)};
- });
+ const validRoster=Array.isArray(databaseRoster)&&new Set(databaseRoster.map(p=>p?.id)).size===databaseRoster.length&&databaseRoster.every(p=>
+  Number.isSafeInteger(p?.id)&&p.id>0&&p.id<1000000000000&&typeof p.display_name==='string'&&p.display_name.trim()&&
+  typeof p.nationality==='string'&&Number.isSafeInteger(p.age)&&typeof p.primary_position==='string'&&
+  Array.isArray(p.secondary_positions)&&attributes.every(k=>Number.isInteger(p.attributes?.[k])&&p.attributes[k]>=1&&p.attributes[k]<=99));
+ const roster=validRoster?databaseRoster.slice(0,options.count).map(p=>({
+  id:p.id,displayName:p.display_name,nationality:p.nationality,age:p.age,primaryPosition:p.primary_position,
+  secondaryPositions:[...p.secondary_positions],attributes:{...p.attributes},affiliationToken:'debug-'+p.id
+ })):[];
  const target=p=>p.primaryPosition==='GK'?'goalkeepers':['RB','CB','LB','RWB','LWB'].includes(p.primaryPosition)?'defenders':['DM','CM','AM','RM','LM'].includes(p.primaryPosition)?'midfielders':'forwards';
  let configuration={status:'ready',groups:groups.map(([id,name,program])=>({id,name,program,permanent:true})),assignments:roster.map(p=>({playerId:p.id,groupId:target(p),individual:{mode:'Position',position:p.primaryPosition}}))},version=1;
  const token=()=>version.toString(16).padStart(64,'0');
@@ -43,7 +44,7 @@ export function createTrainingDebugTransport(clubKey,settings={}){
   if(url!==endpoint)return json({error:{code:'debug_route_denied'}},403);
   const method=init.method??'GET';
   if(options.mode==='denied')return json({error:{code:'training_access_denied'}},403);
-  if(options.mode==='unavailable')return json({error:{code:'training_unavailable'}},503);
+  if(options.mode==='unavailable'||!validRoster)return json({error:{code:'training_unavailable'}},503);
   if(method==='GET')return json(projection(),200,options.mode==='editable'?{'X-CSRF-Token':csrf}:{});
   if(method!=='POST'||options.mode!=='editable')return json({error:{code:'debug_read_only'}},403);
   const headers=new Headers(init.headers),key=headers.get('Idempotency-Key'),body=init.body;
@@ -73,7 +74,14 @@ async function boot(){
  const clubKey=location.pathname.split('/').slice(2,4).join('-').toUpperCase();
  // Debug mode stays visible in the widget, not in the page layout.
  host.dataset.trainingSimulation=String(enabled);
- const controller=enabled?mountTrainingPage({simulated:true,transport:createTrainingDebugTransport(clubKey,settings)}):mountTrainingPage();
+ let databaseRoster=null;
+ if(enabled){
+  try{
+   const response=await fetch('/api/clubs/'+clubKey+'/roster',{credentials:'omit',cache:'no-store'});
+   if(response.ok){const data=await response.json();if(data.clubKey===clubKey&&data.count===data.players?.length)databaseRoster=data.players;}
+  }catch{}
+ }
+ const controller=enabled?mountTrainingPage({simulated:true,transport:createTrainingDebugTransport(clubKey,settings,databaseRoster)}):mountTrainingPage();
  const change=(name,value)=>{
   return controller?.prepareReload(()=>{try{sessionStorage.setItem(name,value);return true}catch{return false}})??false;
  };
@@ -81,7 +89,7 @@ async function boot(){
  const saveBar=host.querySelector('[data-training-draft-status]');
  const widget=createDebugWidget({page:'training',avoidRect:()=>saveBar&&!saveBar.hidden?saveBar.getBoundingClientRect():null,controls:[
   {type:'switch',id:'debug-enabled',label:'Debug',checked:()=>enabled,onChange:value=>change(flag,value?'on':'off')},
-  {type:'range',id:'training-count',label:'Players',min:0,max:40,step:1,value:()=>settings.count,disabled:()=>!enabled,onChange:count=>update({count})},
+  {type:'range',id:'training-count',label:'Players',min:0,max:Math.min(40,databaseRoster?.length??0),step:1,value:()=>Math.min(settings.count,databaseRoster?.length??0),disabled:()=>!enabled||!databaseRoster?.length,onChange:count=>update({count})},
   {type:'select',id:'training-mode',label:'Training state',stringValue:true,options:modes,optionLabel:v=>({'editable':'Editable','read-only':'Read only','reconciliation':'Requires reconciliation','denied':'Access denied','unavailable':'Unavailable'})[v],value:()=>settings.mode,disabled:()=>!enabled,onChange:mode=>update({mode})},
   {type:'select',id:'training-session',label:'Session',stringValue:true,options:sessions,optionLabel:v=>({available:'Available',frozen:'Frozen',break:'Break',not_scheduled:'Not scheduled',pending_next_season:'Pending next season'})[v],value:()=>settings.session,disabled:()=>!enabled,onChange:session=>update({session})},
   {type:'button',id:'training-reset',label:'Reset Training fixture',onChange:()=>enabled?change(key,JSON.stringify(defaults)):false}

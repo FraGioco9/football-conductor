@@ -1,52 +1,51 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100">
   <title>Ligue des Sociétés — Compact Dark</title>
   <desc>Football Conductor competition logo variant. Symbol only.</desc>
   <metadata>{
-    "schemaVersion": 1,
-    "project": "Football Conductor",
-    "competitionId": "FR-1",
-    "competitionName": "Ligue des Sociétés",
-    "assetType": "competition-logo",
-    "assetRole": "variant",
-    "variant": "compact",
-    "theme": "dark",
-    "viewBox": [
-      0,
-      0,
-      1024,
-      1024
-    ],
-    "palette": {
-      "light": {
-        "primary": "#393F98",
-        "secondary": "#243039"
-      },
-      "dark": {
-        "primary": "#A0A9FC",
-        "secondary": "#F5F1E8"
-      }
+  "schemaVersion": 1,
+  "project": "Football Conductor",
+  "competitionId": "FR-1",
+  "competitionName": "Ligue des Sociétés",
+  "assetType": "competition-logo",
+  "assetRole": "variant",
+  "variant": "compact",
+  "theme": "dark",
+  "viewBox": [
+    0,
+    0,
+    100,
+    100
+  ],
+  "palette": {
+    "light": {
+      "primary": "#393F98",
+      "secondary": "#243039"
     },
-    "typography": {
-      "family": "Cinzel",
-      "primaryWeight": 900,
-      "secondaryWeight": 800,
-      "outlined": true,
-      "provenanceStatus": "verified",
-      "fontVersion": "Version 2.000",
-      "fontSource": "User-supplied Cinzel variable font; internal copyright: The Cinzel Project Authors (https://github.com/NDISCOVER/Cinzel)",
-      "fontLicense": "SIL Open Font License 1.1",
-      "fontSha256": "3192c4e40421bf2824f40f5b0eba1047eacfa7b08d6e8ba6941b803e701a29bf"
-    },
-    "provenance": {
-      "sourceType": "user-supplied-svg",
-      "sourceSha256": "34d7eb19edb84768c5baa5b113c0a02accd1a5e21dcd44601a7b14567c9780ea",
-      "artworkAuthor": null,
-      "artworkLicense": null
+    "dark": {
+      "primary": "#A0A9FC",
+      "secondary": "#F5F1E8"
     }
-  }</metadata>
-  <g id="Symbol" transform="translate(3.413333333 -28.281904762) scale(0.975238095)">
-    <path id="Symbol-Primary" fill="#A0A9FC" d="M54 205 H989 V285 H983 C946 285 910 322 910 375 V385 H890 L934 778 C938 792 949 805 963 813 V823 H732 V813 C746 804 751 791 754 777 L798 385 H786 V379 C786 352 762 329 735 329 H633 C605 329 581 352 581 379 V385 H569 L613 777 C616 791 627 804 641 813 V823 H402 V813 C416 804 427 791 430 777 L474 385 H462 V379 C462 352 438 329 410 329 H308 C281 329 257 352 257 379 V385 H245 L289 777 C292 791 297 804 311 813 V823 H80 V813 C94 805 105 792 109 778 L153 385 H133 V375 C133 322 97 285 60 285 H54 Z"/>
-    <path id="Symbol-Secondary" fill="#F5F1E8" d="M49 823 H994 V903 H49 Z"/>
-  </g>
+  },
+  "typography": {
+    "family": "Cinzel",
+    "primaryWeight": 900,
+    "secondaryWeight": 800,
+    "outlined": true,
+    "provenanceStatus": "verified",
+    "fontVersion": "Version 2.000",
+    "fontSource": "User-supplied Cinzel variable font; internal copyright: The Cinzel Project Authors (https://github.com/NDISCOVER/Cinzel)",
+    "fontLicense": "SIL Open Font License 1.1",
+    "fontSha256": "3192c4e40421bf2824f40f5b0eba1047eacfa7b08d6e8ba6941b803e701a29bf"
+  },
+  "provenance": {
+    "sourceType": "approved-redesign-with-reused-wordmark",
+    "sourceSha256": "34d7eb19edb84768c5baa5b113c0a02accd1a5e21dcd44601a7b14567c9780ea",
+    "artworkAuthor": null,
+    "artworkLicense": null,
+    "designRevision": "A2",
+    "issue": 1113
+  }
+}</metadata>
+  <g id="Symbol"><g><path fill-rule="evenodd" fill="#A0A9FC" d="M45 90V10L30 40 40 64C29 39 15 34 8 51C3 64 12 74 23 74C16 55 29 56 39 76Z" /><g transform="translate(100) scale(-1 1)"><path fill-rule="evenodd" fill="#F5F1E8" d="M45 90V10L30 40 40 64C29 39 15 34 8 51C3 64 12 74 23 74C16 55 29 56 39 76Z" /></g></g></g>
 </svg>

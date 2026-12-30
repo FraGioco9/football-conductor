@@ -1,9 +1,8 @@
 // #628 LAB-VAR-02B — one-world native body contact vs a real ball.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {readFileSync} from 'node:fs';
 import * as rapier from '@dimforge/rapier3d-deterministic-compat';
-import {initializeRapier,createEngine} from '../src/core.mjs';
+import {initializeRapier} from '../src/core.mjs';
 import {INITIAL_PLAYERS,PLAYER_VERSION,PLAYER_MAX_SPEED_MPS} from '../src/player-movement.mjs';
 import {createControlledActionLab} from '../src/action-labs.mjs';
 import {SMALL_SIDED_LAB_SCENARIOS} from '../src/small-sided-lab-scenarios.mjs';
@@ -145,31 +144,6 @@ test('#628 body guard remains selected-only, exact-tick and deterministic in all
    }finally{a.dispose();b.dispose();}
   }
  }
-});
-test('#628 body collision requires a real small-sided shoe source; V01 supports explicit opt-in',
- {timeout:30000},async()=>{
- const R=await initializeRapier(rapier);
- const ball={preset:'roll',seed:'guard-off',x:0,y:0,z:0,vx:0,vy:0,vz:0};
- assert.throws(()=>createEngine(R,ball,{
-  diagnosticSmallSidedBodyGuardEnabled:true}),TypeError);
- assert.throws(()=>createEngine(R,ball,{
-  diagnosticSmallSidedSituation:'keeper-1v1',
-  diagnosticSmallSidedSide:'home',
-  diagnosticSmallSidedVariantIndex:0,
-  diagnosticPlayerFootContactsEnabled:false,
-  diagnosticAutonomousFixtureActionEnabled:true,
-  diagnosticSmallSidedBodyGuardEnabled:true
- }),TypeError);
- assert.throws(()=>createControlledActionLab(R,'keeper-1v1',{
-  shotSide:'home',variantIndex:0,bodyGuardEnabled:'yes'}),TypeError);
- assert.throws(()=>createControlledActionLab(R,'shot',{
-  bodyGuardEnabled:true}),TypeError);
- assert.throws(()=>createEngine(R,ball,{
-  diagnosticSmallSidedBodyFeedbackEnabled:true
- }),TypeError);
- const routes=readFileSync(new URL('../../tools/dev-standings-preview.mjs',
-  import.meta.url),'utf8');
- assert.ok(routes.includes("'/__fc_match_engine__/small-sided-native-body-guard.mjs':"));
 });
 
 import {nativeLabFundamentalMask,nativePermittedAerialSurfaces} from '../src/native-fundamental-mask.mjs';

@@ -29,9 +29,14 @@ function nativePeriodFormationReady(players,takerId,polarity){
    (p.role!=='goalkeeper'||Math.abs(p.x)>=36&&Math.abs(p.y)<=20.16))));
 }
 
-export function nativeHalfFormationReady(players){return nativePeriodFormationReady(players,'away-10',-1);}
+export function nativeHalfFormationReady(players,takerId='away-10'){return nativePeriodFormationReady(players,takerId,-1);}
 // Same bounded readiness predicate at original ends; not an official assignment law.
-export function nativeOpeningFormationReady(players){return nativePeriodFormationReady(players,'home-10',1);}
+export function nativeOpeningFormationReady(players,takerId='home-10'){return nativePeriodFormationReady(players,takerId,1);}
+// The team that does not open the match starts the second half.
+export function periodKickoffTeam(openingTeam,periodRestart){
+ if(!['home','away'].includes(openingTeam)||!['opening','second-half'].includes(periodRestart))throw new TypeError('Period kickoff requires a drawn team and a period');
+ return periodRestart==='opening'?openingTeam:openingTeam==='home'?'away':'home';
+}
 
 // Bounded forward bearing toward the opponent's goal centre.
 export function goalwardCarryUnit(ball,team,polarity=1){

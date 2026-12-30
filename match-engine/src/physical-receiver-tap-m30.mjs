@@ -2,7 +2,6 @@
 // Pure candidate; the closed executor is the only authority allowed to apply it.
 // This may separate ball and shoe, but cannot award dribble or possession.
 export const M30_TAP_MAX_IMPULSE_NS=1.35;
-export const M30_BALL_MASS_KG=0.43;
 const finite=Number.isFinite;
 const freeze=Object.freeze;
 export function calculatePhysicalReceiverReleaseTap({

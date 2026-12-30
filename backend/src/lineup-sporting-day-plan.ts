@@ -14,6 +14,7 @@ import {ApiError} from './errors.ts';
 import {abortUnless} from './command-guards.ts';
 import {canonicalHash} from './catalogue-snapshot.ts';
 import {matchIdForSlot} from './domain/calendar/match-slot-identity.ts';
+import {readDeterministicGenerationDomains,type DeterministicDomainVersion} from './deterministic-generation-domains.mjs';
 import {
  processSportingDayWithResolver,
  type Progression,type FinalizedSportingMatch,type KnockoutTie
@@ -41,13 +42,13 @@ export interface StagedLineupDayV1 {
  */
 async function publishedMatch(
  db:Database,world:WorldV1,fixture:Fixture,
- source:{phaseId:string;tieId:string;leg:1|2;neutral:boolean;pendingTie?:KnockoutTie}|null
+ source:{phaseId:string;tieId:string;leg:1|2;neutral:boolean;pendingTie?:KnockoutTie}|null,matchSlotVersion:DeterministicDomainVersion
 ):Promise<{public_id:number;source_hash:string}>{
  const slot=source?await matchIdForSlot({
   generation:world.generation,season:world.seasonNumber,
   competitionId:fixture.competitionId,phaseId:source.phaseId,
   slotId:'tie:'+source.tieId+':leg:'+source.leg
- }):null;
+ },matchSlotVersion):null;
  const result=source
   ?await db.prepare(`SELECT p.id AS public_id,s.source_hash
     FROM season_knockout_match_slots s JOIN public_match_numbers p
@@ -87,6 +88,7 @@ export async function planLineupSportingDayV1(
   !/^[a-f0-9]{64}$/.test(calendarHash)||
   calendarHash!==await canonicalHash(progression.schedule))
   throw new ApiError(422,'lineup_day_source_invalid');
+ const {matchSlotVersion}=await readDeterministicGenerationDomains(db,world.generation).catch(()=>{throw new ApiError(422,'lineup_match_publication_invalid')});
  const day=world.day+1,seed=progression.schedule.seed;
  const draft:Progression<LineupSportingScoreV1>={
   ...progression,results:new Map(progression.results),
@@ -100,7 +102,7 @@ export async function planLineupSportingDayV1(
  // The callback sees only the canonical fixture and mode produced from
  // authenticated sporting progression. It cannot select its own participants.
  const progress=await processSportingDayWithResolver(draft,day,async(f,context,source)=>{
-  const published=await publishedMatch(db,world,f,source);
+  const published=await publishedMatch(db,world,f,source,matchSlotVersion);
   const phase: 'active'|'preparing'=world.phase==='preparing'?'preparing':'active';
   const planned=await planMatchSimulationReceiptV1(db,{
    world:{generation:world.generation,revision:world.revision,

@@ -106,6 +106,22 @@
     key(a.id).localeCompare(key(b.id),"en");
   let partial=false;
   let results=null,dialog=null,returnFocus=null,lockedScroll=null,oldOverflow="",previousPresentation=null,previousCards=null;
+  // Keep all original evidence for the details dialog, but one holder per identity.
+  function recordHolders(entries){
+    const tied=new Map();
+    for(const row of entries){
+      if(!tied.has(row.id))tied.set(row.id,{id:row.id,name:row.name,clubs:[]});
+      const holder=tied.get(row.id),seen=new Set(holder.clubs.map(
+        item=>JSON.stringify([item.clubId,item.season])));
+      for(const club of row.clubs){
+        const id=JSON.stringify([club.clubId,club.season]);
+        if(!seen.has(id)){holder.clubs.push(club);seen.add(id);}
+      }
+    }
+    const holders=[...tied.values()];
+    for(const holder of holders)holder.clubs.sort((a,b)=>b.season-a.season||a.clubId.localeCompare(b.clubId));
+    return holders.sort((a,b)=>(b.clubs[0]?.season??0)-(a.clubs[0]?.season??0)||compare(a,b));
+  }
   function compute(payload){
     if(!payload||payload.source!=="canonical"||payload.competitionId!==competitionId||
       payload.coverage!=="complete"||!payload.provenance?.approved||
@@ -153,18 +169,7 @@
       const entries=[...(seasonal?individual:totals).values()];
       if(!entries.length){output[metric]=null;continue;}
       const value=Math.max(...entries.map(row=>row[field]));
-      const tied=new Map();
-      for(const row of entries.filter(row=>row[field]===value)){
-        if(!tied.has(row.id))tied.set(row.id,{id:row.id,name:row.name,clubs:[]});
-        const holder=tied.get(row.id),seen=new Set(holder.clubs.map(
-          item=>JSON.stringify([item.clubId,item.season])));
-        for(const club of row.clubs){
-          const id=JSON.stringify([club.clubId,club.season]);
-          if(!seen.has(id)){holder.clubs.push(club);seen.add(id);}
-        }
-      }
-      const holders=[...tied.values()].sort(compare);
-      for(const holder of holders)holder.clubs.sort((a,b)=>a.season-b.season||a.clubId.localeCompare(b.clubId));
+      const holders=recordHolders(entries.filter(row=>row[field]===value));
       output[metric]={value,holders};
     }
     return output;
@@ -214,7 +219,7 @@
     const slot=element("span","fc-dev-stats-player-portrait");
     slot.setAttribute("aria-hidden","true");
     slot.dataset.portraitState="missing";
-    if(!/^[1-9]\d*$/.test(id))return slot;
+    if(!/^[1-9]\d*$/.test(id)||Number(id)>=1000000000000&&window.fcDevPreviewMode===true&&window.fcDebugEnabled===true)return slot;
     const image=element("img","");
     image.alt="";image.loading="lazy";image.decoding="async";
     slot.dataset.portraitState="loading";
@@ -232,10 +237,13 @@
     node.replaceChildren(element("span","fc-player-full-name",full),element("span","fc-player-short-name",short));
     return node;
   }
-  function playerLabel(holder,tag,cls){
+  function playerLabel(holder,tag,cls,playerHref=null){
     if(!/^[1-9]\d*$/.test(holder.id))return responsivePlayerName(element(tag,cls,holder.name));
     const link=element("a",(cls+" app-world-standing-club-link").trim(),holder.name);
-    link.href=window.fcRoutesRegistry.buildRoute({kind:"player",id:Number(holder.id)});
+    const id=Number(holder.id);
+    link.href=typeof playerHref==="function"?playerHref(id)
+      :id>=1000000000000&&window.fcDevPreviewMode===true&&window.fcDebugEnabled===true
+        ?"/players/"+id+"?view=stats":window.fcRoutesRegistry.buildRoute({kind:"player",id});
     return responsivePlayerName(link);
   }
   function render(){
@@ -265,8 +273,10 @@
       const line=element("div","app-history-player-name-row");
       line.append(playerLabel(holder,"span","app-history-player-name"));
       const contexts=holder.clubs;
-      if(record.holders.length>1||contexts.length>1){
-        const plus=element("button","app-history-player-detail","+"+(record.holders.length>1?record.holders.length-1:contexts.length-1));
+      const allTime=card.dataset.historyScope==='all-time';
+      const additionalContexts=allTime?new Set(contexts.map(c=>c.clubId)).size-1:contexts.filter(item=>item.season===contexts[0]?.season).length-1;
+      if(record.holders.length>1||additionalContexts>0){
+        const plus=element("button","app-history-player-detail","+"+(record.holders.length>1?record.holders.length-1:additionalContexts));
         plus.type="button";plus.dataset.historyDetail=metric;
         plus.setAttribute("aria-label",locale().details+": "+record.holders.length+" "+(record.holders.length===1?locale().holder:locale().holders));
         line.append(plus);
@@ -280,7 +290,7 @@
         labels.append(metadata);
       }
       footer.append(portrait(holder.id),labels);
-      if(item){
+      if(item&&!allTime){
         const season=seasonLink(item.season);
         season.classList.add("app-history-dev-season-link");
         footer.append(season);
@@ -399,7 +409,7 @@
   const dialogApi={show:showDialog,close:closeDialog,header:dialogHeader,openClubs:openClubDialog};
   window.fcHistoryDialog=dialogApi;
   function close(){if(dialog)closeDialog(dialog);}
-  function openPlayers(record,source,{showClub=true,seasonHref=null}={}){
+  function openPlayers(record,source,{showClub=true,showSeasons=true,seasonHref=null,playerHref=null}={}){
     if(disposed||!record?.holders?.length)return;
     if(!dialog){
       dialog=element("dialog","app-history-player-dialog");
@@ -429,7 +439,7 @@
       const li=element("li","");
       const identity=element("div","app-history-dialog-player");
       const info=element("div","app-history-dialog-player-info");
-      info.append(playerLabel(holder,"strong",""));
+      info.append(playerLabel(holder,"strong","",playerHref));
       const groups=new Map();
       for(const item of holder.clubs){
         if(!groups.has(item.clubId))groups.set(item.clubId,new Set());
@@ -439,7 +449,7 @@
       for(const [clubId,seasons] of groups){
         const line=element("li","");
         if(showClub)line.append(clubLink(clubId));
-        for(const season of [...seasons].filter(Number.isSafeInteger).sort((a,b)=>a-b)){
+        if(showSeasons)for(const season of [...seasons].filter(Number.isSafeInteger).sort((a,b)=>a-b)){
           if(hasNodes(line))line.append(document.createTextNode(" · "));
           if(showClub)line.append(seasonLink(season));
           else if(typeof seasonHref==="function"){
@@ -487,7 +497,10 @@
   recordClick=event=>{
     if(disposed)return;
     const trigger=event.target.closest("[data-history-detail]");
-    if(trigger&&panel.contains(trigger))openPlayers(results?.[trigger.dataset.historyDetail],trigger);
+    if(trigger&&panel.contains(trigger)){
+      const allTime=trigger.closest("[data-history-player-record]")?.dataset.historyScope==="all-time";
+      openPlayers(results?.[trigger.dataset.historyDetail],trigger,{showSeasons:!allTime});
+    }
   };
   panel.addEventListener("click",recordClick);
   const previous=window.fcSyncHistoryRecords;
@@ -527,7 +540,7 @@
           }
           if(!verified)continue;
           const value=Array.from(entries.values()).reduce((max,row)=>Math.max(max,row.value),0);
-          if(value>0)results[(cumulative?"total":"season")+suffix]={verified:true,value,holders:[...entries.values()].filter(row=>row.value===value).sort(compare)};
+          if(value>0)results[(cumulative?"total":"season")+suffix]={verified:true,value,holders:recordHolders([...entries.values()].filter(row=>row.value===value))};
         }
       }
       render();

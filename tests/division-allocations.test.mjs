@@ -29,10 +29,10 @@ test("CLUB-REGISTRY-01: all approved identities use the flat twelve-field catalo
 });
 
 test("CLUB-REGISTRY-02: current owner-authorized CSV/JSON bytes retain exact controlled fingerprints",()=>{
-  // Controlled fingerprints reflect the owner-approved ENG-2/IT-27 identities and 320 palettes in issue #466.
+  // Controlled fingerprints reflect the owner-approved ENG-2/IT-27 identities and 320 palettes in issue #466, plus the three city-only corrections merged in #1041.
   const hash=value=>createHash("sha256").update(value).digest("hex");
-  assert.equal(hash(readFileSync(new URL("../data/clubs-registry.csv",import.meta.url))),"12bb6597bf71cad46711b98c336b7fa9c8eb30f64e6643127eb6da4b5dfb47d4");
-  assert.equal(hash(JSON.stringify(clubs)),"6eb0b232fe8ff32871c6b54ffd5b91ead9013756ffc32970669ad84c91315763");
+  assert.equal(hash(readFileSync(new URL("../data/clubs-registry.csv",import.meta.url))),"604fd6f1a05622af398cbed2a9f5491c2e4ba4fd6bf0531a5e752a4f7a44943d");
+  assert.equal(hash(JSON.stringify(clubs)),"5330055f250e1631d463d68a8e2b6161fcfe02edf8fbb91c857a3d2a5be4fc0a");
 });
 
 test("REGISTRY-01: CSV and JSON use the same flat division fields and records",()=>{

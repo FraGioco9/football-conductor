@@ -406,6 +406,17 @@
   };
   for(const event of ['fc:source-change','fc:dev-progress-change','fc:dev-world-day-change','fc:dev-coefficients-ready'])
    window.addEventListener(event,paintCoefficient,{signal:lifetimeSignal});
+  let clubKits;
+  const paintKits=()=>{
+   const section=host.querySelector('.club-kits');
+   if(!section)return;
+   void import('/assets/club-kits.mjs').then(ui=>{
+    if(!isActive()||!section.isConnected)return;
+    const crest=manifest.clubCrests?.[clubKey],club=manifest.clubs.find(row=>row.countryId+'-'+row.clubId===clubKey);
+    clubKits??=ui.createClubKits({clubKey,clubName:club?.primaryName??'',crest:crest?'/'+crest:null,signal:lifetimeSignal});
+    clubKits.mount(section,language());
+   }).catch(()=>{});
+  };
   const paint=(preserveCrest=false,preserveFocus=false)=>{
    if(!isActive())return;
    hideRosterStatHelp();
@@ -551,6 +562,7 @@
    bindDivisionLinks(host);
    bindDescription(host);
    paintCoefficient();
+   paintKits();
    if(active){
     const replacement=activeTranslate?host.querySelector('[data-translate-club]')
      :activeHistoryToggle?host.querySelector('[data-club-history-toggle="'+activeHistoryToggle+'"]')
@@ -611,8 +623,12 @@
    if(trigger){
     const record=window.fcClubRecords.select(historySnapshot.seasons,recordPeriod).players.find(p=>p.key===trigger.dataset.clubRecordDetail);
     if(record){
+     const allTime=recordPeriod==='verified';
      window.fcHistoryPlayerUI.openPlayers({value:record.value,holders:window.fcClubRecords.playerHolders(record.sources,clubKey)},trigger,{
-       showClub:false,seasonHref:(id,season)=>'/players/'+id+'?view=stats#player-stats-season-'+season
+       showClub:false,
+       showSeasons:!allTime,
+       seasonHref:allTime?null:(id,season)=>'/players/'+id+'?view=stats#player-stats-season-'+season,
+       playerHref:allTime?id=>'/players/'+id+'?view=stats':null
       });
     }
     return;
@@ -700,8 +716,9 @@
   };
   const readRosterProjection=(clubKey,projection,season)=>{
    const stats=projection==='stats',contracts=projection==='contracts';
+   const debug=stats&&window.fcDevPreviewMode===true&&window.fcDebugEnabled===true;
    const suffix=stats?'/stats'+(season!==null?'?season='+encodeURIComponent(season):''):(contracts?'/contracts':'');
-   const cacheKey=clubKey+suffix;
+   const cacheKey=clubKey+suffix+(debug?':debug':'');
    const cached=rosterReads.get(cacheKey);
    if(cached)return cached;
    const entry={cacheKey,controller:new AbortController(),snapshot:{source:'loading'}};
@@ -709,11 +726,18 @@
    const {signal}=entry.controller;
    void (async()=>{
     try{
-     const response=await fetch('/api/clubs/'+clubKey+'/roster'+suffix,{method:'GET',credentials:'omit',cache:'no-store',redirect:'error',signal,headers:{Accept:'application/json'}});
-     if(!response.ok){const error=Error('roster_http_'+response.status);error.status=response.status;throw error;}
-     const data=await response.json();
+     const data=debug?await (async()=>{
+      if(typeof window.fcDevMatchLoader!=='function')throw Error('Debug statistics unavailable');
+      const source=await window.fcDevMatchLoader(),progress=source.readDebugMatchProgress(sessionStorage);
+      if(window.fcDebugEnabled!==true)throw Error('Debug source changed');
+      return source.readDebugClubRosterStats(clubKey,season===null?progress.season:Number(season),progress);
+     })():await (async()=>{
+      const response=await fetch('/api/clubs/'+clubKey+'/roster'+suffix,{method:'GET',credentials:'omit',cache:'no-store',redirect:'error',signal,headers:{Accept:'application/json'}});
+      if(!response.ok){const error=Error('roster_http_'+response.status);error.status=response.status;throw error;}
+      return response.json();
+     })();
      if(!stats&&data?.ccDenomination!=='cc-denomination-v2')throw Error('invalid_roster_denomination');
-     if(contracts&&(!Array.isArray(data?.players)||!data.players.every(p=>Number.isSafeInteger(p?.contract?.expiresSeason)&&p.contract.expiresSeason>=1&&Number.isSafeInteger(p.contract?.currentSeasonalSalaryCc)&&p.contract.currentSeasonalSalaryCc>=1&&((p.contract.representation?.kind==='ai'&&p.contract.representation.username===null)||(p.contract.representation?.kind==='human'&&(p.contract.representation.username===null||typeof p.contract.representation.username==='string'&&/^[A-Za-z0-9_]{3,24}$/.test(p.contract.representation.username)))))))throw Error('invalid_roster_contracts');
+     if(contracts&&(!Array.isArray(data?.players)||!data.players.every(p=>Number.isSafeInteger(p?.contract?.expiresSeason)&&p.contract.expiresSeason>=1&&Number.isSafeInteger(p.contract?.currentSeasonalSalaryCc)&&p.contract.currentSeasonalSalaryCc>=1)))throw Error('invalid_roster_contracts');
      if(stats){
       const count=v=>Number.isSafeInteger(v)&&v>=0;
       const nullableCount=v=>v===null||count(v);
@@ -754,7 +778,8 @@
    activeRosterRead=readRosterProjection(clubKey,projection,season);
    rosterCacheClubKey=activeRosterRead.cacheKey;
    const source=query.has('sort')?model.rosterSortProjection(query):null;
-   activeRosterSortRead=source?readRosterProjection(clubKey,source,season):null;
+   const debug=window.fcDevPreviewMode===true&&window.fcDebugEnabled===true;
+   activeRosterSortRead=source&&(!debug||(source==='stats')===(projection==='stats'))?readRosterProjection(clubKey,source,season):null;
    syncRosterSnapshot(redraw);
   };
   const clearRosterReads=(statsOnly=false)=>{
@@ -791,6 +816,7 @@
    if(event.key===rosterSignalKey)checkRosterSignal();
   },{signal:lifetimeSignal});
   window.addEventListener('fc:roster-contracts-changed',checkRosterSignal,{signal:lifetimeSignal});
+  for(const event of ['fc:source-change','fc:dev-progress-change','fc:dev-world-day-change'])window.addEventListener(event,()=>invalidateRoster(true),{signal:lifetimeSignal});
   document.addEventListener('visibilitychange',()=>{
    if(!document.hidden)checkRosterSignal();
   },{signal:lifetimeSignal});

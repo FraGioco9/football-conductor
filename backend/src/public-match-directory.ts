@@ -3,10 +3,11 @@ import type {Database} from './database.ts';
 import {ApiError} from './errors.ts';
 import {readWorld} from './world-repository.ts';
 import {readPublicCalendarDayLineupV1} from './public-sporting-read-lineup-v1.ts';
-import {confirmedPublication,validKnockoutSlot,type MatchRow,type ReservedKnockout} from './public-match-read-lineup-v1.ts';
+import {confirmedPublication,validKnockoutSlot,readPublicMatchSlotVersion,type MatchRow,type ReservedKnockout} from './public-match-read-lineup-v1.ts';
 import {buildKnockoutSlotReservations} from './domain/calendar/knockout-slot-reservations.ts';
 import {matchIdForSlot} from './domain/calendar/match-slot-identity.ts';
 import {canonicalHomeStadium,matchSlotStadium} from './match-venues.ts';
+import type {DirectoryEventSummary} from './match-directory-events.mjs';
 import type {Fixture} from './initial-schedule.ts';
 
 type Slot=(MatchRow|ReservedKnockout)&{public_id:number|null};
@@ -16,7 +17,8 @@ const tieKey=(competition:string,phase:string,tie:string,leg:number)=>[competiti
 
 export async function readMatchDirectory(db:Database,season:number,day:number){
  const receiptIds=new Map<string,number>();
- const projection=await readPublicCalendarDayLineupV1(db,season,day,receiptIds);
+ const dayEvents=new Map<string,DirectoryEventSummary>();
+ const projection=await readPublicCalendarDayLineupV1(db,season,day,receiptIds,dayEvents);
  const {world}=projection;
  const finish=async(publication:string,fixtures:unknown[])=>{
   const after=await readWorld(db);
@@ -41,7 +43,8 @@ export async function readMatchDirectory(db:Database,season:number,day:number){
    WHERE s.season_number=? AND s.scheduled_day=? ORDER BY s.competition_id,s.slot_id`
  ).bind(season,day).all<Slot>();
  const [league,bracket]=await Promise.all([slots('season_match_slots'),slots('season_knockout_match_slots')]);
- const definitions=await buildKnockoutSlotReservations(world.generation,season,'calendar');
+ const matchSlotVersion=await readPublicMatchSlotVersion(db,world.generation);
+ const definitions=await buildKnockoutSlotReservations(world.generation,season,'calendar',matchSlotVersion);
  const expected=new Set(definitions.filter(s=>s.day===day&&published(s.competitionId)).map(s=>s.matchId));
  type Marker={phase:string;marker:string;round:number;competitionIds:string[]};
  const calendar=calendarModel.createSeason(season) as {days:{events:Marker[]}[]};
@@ -70,7 +73,7 @@ export async function readMatchDirectory(db:Database,season:number,day:number){
    fixtureKey=tieKey(row.competition_id,row.phase_id,row.tie_id,row.leg);
   }else{
    if(!leagueSlots.delete([row.competition_id,row.marker,row.slot_id].join('/')))return invalid();
-   const id=await matchIdForSlot({generation:world.generation,season,competitionId:row.competition_id,phaseId:row.phase_id,slotId:row.slot_id});
+   const id=await matchIdForSlot({generation:world.generation,season,competitionId:row.competition_id,phaseId:row.phase_id,slotId:row.slot_id},matchSlotVersion);
    fixtureKey=row.source_fixture_id;
    if(row.match_id!==id||fixtureKey!==['season',season,row.competition_id,row.marker,row.home_club_id,row.away_club_id].join(':'))return invalid();
   }
@@ -83,13 +86,14 @@ export async function readMatchDirectory(db:Database,season:number,day:number){
   const away=knockout?f?.awayClubId??null:row.away_club_id;
   const neutral=knockout&&row.home_policy==='neutral';
   const venue=knockout?(home&&!neutral?canonicalHomeStadium(home):null):matchSlotStadium(home!,row.stadium_name);
-  if(f?.result&&receiptIds.get(f.id)!==row.public_id)return invalid();
+  if(f?.result&&(receiptIds.get(f.id)!==row.public_id||!dayEvents.has(f.id)))return invalid();
   if(f?.result&&season===world.seasonNumber&&day>world.day)return invalid();
   fixtures.push({matchId:String(row.public_id),competitionId:row.competition_id,phaseId:row.phase_id,
    round:row.round_number,tieId:knockout?row.tie_id:null,leg:knockout?row.leg:null,
    homeClubId:home,awayClubId:away,participantA:knockout?JSON.parse(row.participant_a_json):null,
    participantB:knockout?JSON.parse(row.participant_b_json):null,neutral,venue,
-   status:f?.result?'completed':home&&away?'scheduled':'awaiting_participants',result:f?.result??null});
+   status:f?.result?'completed':home&&away?'scheduled':'awaiting_participants',result:f?.result??null,
+   eventSummary:f?.result?dayEvents.get(f.id)!:null});
  }
  if(leagueSlots.size||evidence.size||expected.size)return invalid();
  return finish(data?'published':committed.size?'partial':'unpublished',fixtures);

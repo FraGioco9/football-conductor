@@ -53,7 +53,7 @@ test('CLUB-ROSTER-01 keeps all current players, across five locales and five sub
  const players=Array.from({length:65},(_,i)=>({
   id:i+1,display_name:i===0?'<Private & Name>':'Player '+(i+1),
   nationality:'ITA',age:17,primary_position:'CM',secondary_positions:['DM'],
-  height_cm:180,preferred_foot:'left',attributes:attrs
+  height_cm:180,preferred_foot:i===0?'both':'left',attributes:attrs
  }));
  const snapshot={source:'ready',clubKey:'IT-1',count:65,players};
  const locales=['en','de','es','fr','it'];
@@ -66,6 +66,8 @@ test('CLUB-ROSTER-01 keeps all current players, across five locales and five sub
   assert.match(html,/href="\/players\/1"/);
   assert.match(html,/href="\/players\/65"/);
   assert.match(html,/&lt;Private &amp; Name&gt;/);
+  const both={en:'Ambidextrous',de:'Beidfüßig',es:'Ambidiestro',fr:'Ambidextre',it:'Ambidestro'};
+  assert.ok(html.includes('<td>180 cm</td><td>'+both[language]+'</td>'),language);
   assert.match(html,/CM, DM/);
   assert.match(html,/href="\/clubs\/it\/1\/roster\?view=info"/);
   assert.match(html,/href="\/clubs\/it\/1\/roster\?view=attributes&amp;group=technical"/);
@@ -381,16 +383,16 @@ test('#763 Roster Overview matches Players columns except the redundant Club col
  const snapshot={source:'ready',clubKey:'IT-1',count:1,players:[player]};
  const headerKeys=html=>[...html.matchAll(/<th scope="col"[^>]*>[\s\S]*?<\/th>/g)].map(m=>m[0].match(/data-(?:players|club-roster)-sort="([^"]+)"/)?.[1]||'club');
  const players=read('players/index.html').match(/<table class="app-players-table" data-players-public>[\s\S]*?<\/table>/)[0];
- const expected=['nationality','name','positions','age','height','foot','market_value_cc','agent'];
- assert.deepEqual(headerKeys(players),[...expected.slice(0,-1),'club','agent']);
+ const expected=['nationality','name','positions','age','height','foot','market_value_cc'];
+ assert.deepEqual(headerKeys(players),[...expected,'club']);
  const generated=read('clubs/_shared/index.html').match(/<section hidden class="club-roster club-first-paint-roster"[\s\S]*?<\/section>/)[0];
  assert.deepEqual(headerKeys(generated),expected);
- assert.equal((generated.match(/colspan="8"/g)||[]).length,5);
+ assert.equal((generated.match(/colspan="7"/g)||[]).length,5);
  for(const lang of ['en','it','de','es','fr']){
   const loaded=model.renderRoster('IT-1',lang,model.copies[lang],snapshot,'');
   assert.deepEqual(headerKeys(loaded),expected);
-  assert.equal((loaded.match(/<td(?:\s|>)/g)||[]).length,8);
-  assert.match(loaded,/\$CC<\/td><td class="club-roster-agent-cell">—<\/td><\/tr>/);
+  assert.equal((loaded.match(/<td(?:\s|>)/g)||[]).length,7);
+  assert.match(loaded,/\$CC<\/td><\/tr>/);
   assert.doesNotMatch(loaded,/app-players-club-col|app-players-club-cell|data-club-roster-sort="(?:undefined|club)"/);
   for(const view of ['stats','attributes'])assert.doesNotMatch(model.renderRoster('IT-1',lang,model.copies[lang],snapshot,'?view='+view),/app-market-value-col|app-players-club-col|app-players-club-cell/);
  }
@@ -412,17 +414,16 @@ test('#763 Roster Overview preserves identity and Age tracks and distributes sur
  assert.match(css,/--app-players-flag-width:54px;--app-players-name-width:248px;--app-players-positions-width:200px/);
  assert.match(css,/--app-players-flag-width:32px;--app-players-name-width:128px;--app-players-positions-width:112px/);
  assert.match(css,/--app-players-flag-width:30px;--app-players-name-width:120px;--app-players-positions-width:104px/);
- assert.match(tail,/--app-players-agent-width:146px;--app-roster-extra-width:calc\([^}]+ - var\(--app-players-agent-width\)\)/);
- const cases=[{identity:[54,248,200],fields:[78,96,90,196],agent:146,widths:[962,1108,1172,1280,1600]},{identity:[32,128,112],fields:[62,76,74,172],agent:124,widths:[656,720,780,800]},{identity:[30,120,104],fields:[60,72,70,172],agent:124,widths:[628,680,752,772]}];
- for(const {identity,fields,agent,widths:tableWidths} of cases){
-  const min=[...identity,...fields,agent].reduce((a,b)=>a+b,0);
+ assert.doesNotMatch(tail,/--app-players-agent-width/);
+ const cases=[{identity:[54,248,200],fields:[78,96,136,196],widths:[962,1108,1172,1280,1600]},{identity:[32,128,112],fields:[62,76,120,172],widths:[656,720,780,800]},{identity:[30,120,104],fields:[60,72,118,172],widths:[628,680,752,772]}];
+ for(const {identity,fields,widths:tableWidths} of cases){
+  const min=[...identity,...fields].reduce((a,b)=>a+b,0);
   for(const total of tableWidths){
    const extra=(Math.max(total,min)-min)/3;
-   const tracks=[...identity,fields[0],...fields.slice(1).map(w=>w+extra),agent];
+   const tracks=[...identity,fields[0],...fields.slice(1).map(w=>w+extra)];
    assert.deepEqual(tracks.slice(0,3),identity);
    assert.ok(Math.abs(tracks.reduce((a,b)=>a+b,0)-Math.max(total,min))<1e-8);
    assert.ok(tracks.slice(3,7).every((w,i)=>w>=fields[i]));
-   assert.equal(tracks[7],agent);
    assert.equal(tracks[3],fields[0]);
    assert.ok(Math.abs((tracks[6]-fields[3])-(tracks[4]-fields[1]))<1e-8);
   }
@@ -433,39 +434,41 @@ test('Contracts internal roster mode exposes only public signed salary and expir
  const {default:model}=await import('../assets/club-model.js');
  const params=new URLSearchParams('view=contracts');
  assert.equal(model.rosterView(params),'contracts');
- assert.deepEqual(Array.from(model.rosterSortKeys('contracts')),['nationality','name','positions','age','expiresSeason','currentSeasonalSalaryCc','agent']);
+ assert.deepEqual(Array.from(model.rosterSortKeys('contracts')),['nationality','name','positions','age','expiresSeason','currentSeasonalSalaryCc']);
  const q=model.rosterViewQuery('?view=stats&competition=domestic&sort=goals&order=desc','contracts');
  assert.equal(q.toString(),'view=contracts&sort=goals&order=desc&sortCompetition=domestic');
- const row={id:1,display_name:'Example Player',nationality:'ITA',primary_position:'GK',secondary_positions:[],age:21,contract:{expiresSeason:2,currentSeasonalSalaryCc:125,representation:{kind:'human',username:'Agent01'}}};
+ const row={id:1,display_name:'Example Player',nationality:'ITA',primary_position:'GK',secondary_positions:[],age:21,contract:{expiresSeason:2,currentSeasonalSalaryCc:125}};
  const html=model.renderRoster('IT-1','en',model.copies.en,{source:'ready',clubKey:'IT-1',count:1,players:[row]},'?view=contracts');
- assert.match(html,/data-roster-mode="contracts"/);assert.match(html,/Season 2/);assert.match(html,/125 \$CC/);assert.match(html,/Agent01/);
+ assert.match(html,/data-roster-mode="contracts"/);assert.match(html,/Season 2/);assert.match(html,/125 \$CC/);assert.doesNotMatch(html,/Agent01|club-roster-agent/);
  assert.match(html,/class="club-roster-player-link" href="\/players\/1"/);
  assert.match(html,/class="club-roster-salary-link" href="\/players\/1\?view=contract">125 \$CC<\/a>/);
  const modern=model.renderRoster('IT-1','en',model.copies.en,{source:'ready',clubKey:'IT-1',count:1,ccDenomination:'cc-denomination-v2',players:[{...row,contract:{...row.contract,currentSeasonalSalaryCc:125000}}]},'?view=contracts');
  assert.match(modern,/class="club-roster-salary-link" href="\/players\/1\?view=contract">125K \$CC<\/a>/);
- assert.match(modern,/class="club-roster-agent-link" href="\/profile\/Agent01">Agent01<\/a>/);
+ assert.doesNotMatch(modern,/Agent01|club-roster-agent/);
  assert.match(html,/Salary \/ season/);
  assert.doesNotMatch(html,/data-club-roster-control=|Annual payroll|Expiring|data-club-roster-sort="market_value_cc"/);
 });
 
-test('Contracts preserves Info identity and Age tracks at every breakpoint',()=>{
- for(const [identity,info,contracts] of [
-  [[54,248,200],[78,96,90,196],[78,104,132,146]],
-  [[32,128,112],[62,76,74,172],[62,90,108,124]],
-  [[30,120,104],[60,72,70,172],[60,86,104,124]]
+test('Contracts keeps identity and Age fixed while expiry and salary share the surplus at every breakpoint',()=>{
+ const css=read('assets/club-page.css');
+ for(const [identity,contracts] of [
+  [[54,248,200],[78,104,132]],
+  [[32,128,112],[62,90,108]],
+  [[30,120,104],[60,86,104]]
  ]){
-  const min=identity.concat(info).reduce((a,b)=>a+b,0);
-  assert.equal(identity.concat(contracts).reduce((a,b)=>a+b,0),min);
+  const min=identity.concat(contracts).reduce((a,b)=>a+b,0);
+  const [age,expiry,salary]=contracts;
+  assert.ok(css.includes(`--app-players-age-width:${age}px;--club-contract-expiry-width:${expiry}px;--club-contract-salary-width:${salary}px`));
   for(const width of [min-40,min,min+100,min+400]){
-   const extra=(Math.max(min,width)-min)/3;
-   assert.equal(info[0],contracts[0]);
+   const extra=(Math.max(min,width)-min)/2;
    const tracks=[...identity,contracts[0],...contracts.slice(1).map(w=>w+extra)];
    assert.ok(Math.abs(tracks.reduce((a,b)=>a+b,0)-Math.max(min,width))<1e-8);
   }
  }
- const css=read('assets/club-page.css');
  assert.ok(css.includes('th:nth-child(4){width:var(--app-players-age-width)}'));
- assert.match(css,/--club-contract-extra:calc\(\(100% - var\(--club-contract-min-width\)\) \/ 3\)/);
+ assert.ok(css.includes('th:nth-child(5){width:calc(var(--club-contract-expiry-width) + var(--club-contract-extra))}'));
+ assert.ok(css.includes('th:nth-child(6){width:calc(var(--club-contract-salary-width) + var(--club-contract-extra))}'));
+ assert.match(css,/--club-contract-extra:calc\(\(100% - var\(--club-contract-min-width\)\) \/ 2\)/);
 });
 
 test('Roster subview changes select the snapshot before one scoped render',async()=>{
@@ -569,7 +572,7 @@ test('TABLE-SORT-STATE-02 cold hidden sort waits for its source and reuses both 
  await new Promise(resolve=>setImmediate(resolve));
  assert.equal(controller.snapshot().source,'loading','never paint the destination in the wrong order');
  assert.equal(paints,0);
- deliver(contracts,players.map((p,i)=>({...p,contract:{expiresSeason:2,currentSeasonalSalaryCc:[300,100,200][i],representation:{kind:'ai',username:null}}})));
+ deliver(contracts,players.map((p,i)=>({...p,contract:{expiresSeason:2,currentSeasonalSalaryCc:[300,100,200][i]}})));
  await new Promise(resolve=>setImmediate(resolve));
  assert.equal(controller.snapshot().players,players,'only destination projection is published');
  assert.deepEqual(controller.order(),[1,3,2]);
@@ -610,7 +613,7 @@ test('TABLE-SORT-STATE-02 source failures do not expose falsely sorted data and 
  controller.refresh(false);
  assert.equal(controller.snapshot().source,'ready');
  const ready=controller.snapshot();
- deliver(contracts,[{...player,contract:{expiresSeason:2,currentSeasonalSalaryCc:100,representation:{kind:'ai',username:null}}}]);
+ deliver(contracts,[{...player,contract:{expiresSeason:2,currentSeasonalSalaryCc:100}}]);
  await new Promise(resolve=>setImmediate(resolve));
  assert.equal(controller.snapshot(),ready,'offscreen source completion cannot repaint the current projection');
  assert.equal(controller.order(),null);
@@ -630,7 +633,7 @@ test('TABLE-SORT-STATE-02 every Attributes transition derives the same order fro
   reads.push(url);
   const stats=url.includes('/stats'),contracts=url.includes('/contracts');
   const rows=players.map((p,i)=>stats?{id:p.id,display_name:p.display_name,nationality:p.nationality,primary_position:p.primary_position,stats:metrics([5,3,2][i]),competitionStats:{'IT-1':metrics([1,3,2][i])}}:
-   contracts?{id:p.id,display_name:p.display_name,nationality:p.nationality,primary_position:p.primary_position,age:p.age,contract:{expiresSeason:2,currentSeasonalSalaryCc:[300,100,200][i],representation:{kind:'ai',username:null}}}:p);
+   contracts?{id:p.id,display_name:p.display_name,nationality:p.nationality,primary_position:p.primary_position,age:p.age,contract:{expiresSeason:2,currentSeasonalSalaryCc:[300,100,200][i]}}:p);
   return {ok:true,json:async()=>({ccDenomination:'cc-denomination-v2',clubKey:'IT-1',count:3,players:rows,...(stats?{season:1,competitions:['IT-1']}:{})})};
  };
  const controller=new Function('selected','fetch','history','location','window','paintRoster','model',
@@ -656,7 +659,7 @@ test('TABLE-SORT-STATE-02 every Attributes transition derives the same order fro
 test('S0-24: confirmed Season 0 Stats omits only the empty sporting table',async()=>{
  const {default:model}=await import('../assets/club-model.js');
  const zero={appearances:0,starts:0,minutes:0,goals:0,ratedAppearances:0,subAppearances:0,assists:0,cleanSheets:0,yellowCards:0,redCards:0,mvpAwards:0,mvpCoveredAppearances:0,averageRating:null,goalsAssistsPer90:null};
- const player={id:1,display_name:'First Player',nationality:'ITA',primary_position:'ST',secondary_positions:[],stats:zero,competitionStats:{},contract:{expiresSeason:2,currentSeasonalSalaryCc:1000,representation:{kind:'ai',username:null}}};
+ const player={id:1,display_name:'First Player',nationality:'ITA',primary_position:'ST',secondary_positions:[],stats:zero,competitionStats:{},contract:{expiresSeason:2,currentSeasonalSalaryCc:1000}};
  const snapshot={source:'ready',clubKey:'IT-1',count:1,season:0,competitions:[],players:[player]};
  const render=(view='stats',data=snapshot,confirmed=true,lang='en')=>model.renderRoster('IT-1',lang,model.copies[lang],data,'?view='+view,null,confirmed);
  for(const lang of ['en','de','es','fr','it']){
@@ -677,7 +680,7 @@ test('S0-24: confirmed Season 0 Stats omits only the empty sporting table',async
  assert.match(render('stats',{...snapshot,count:0,players:[]}),/No players are currently assigned/);
 });
 
-test('#931 Info exposes canonical representation after market value, with stable missing-last sort',async()=>{
+test('PLAYER-NO-AGENT-01 ignores legacy representation and stale agent sort',async()=>{
  const {default:model}=await import('../assets/club-model.js');
  const rows=[{kind:'human',username:'Zed_01'},{kind:'ai',username:null},{kind:'human',username:null},{kind:'human',username:'Able_02'}]
  .map((representation,i)=>({id:i+1,display_name:'Player '+(i+1),nationality:'ITA',primary_position:'CM',age:23,height_cm:180,preferred_foot:'right',market_value_cc:1000,representation}));
@@ -685,14 +688,12 @@ test('#931 Info exposes canonical representation after market value, with stable
  for(const lang of ['en','it','de','es','fr']){
   const html=model.renderRoster('IT-1',lang,model.copies[lang],snapshot,'?view=info&sort=agent&order=asc');
   const keys=[...html.matchAll(/data-club-roster-sort="([^"]+)"/g)].map(m=>m[1]);
-  assert.deepEqual(keys,['nationality','name','positions','age','height','foot','market_value_cc','agent']);
-  assert.deepEqual([...html.matchAll(/class="club-roster-player-link" href="\/players\/(\d+)"/g)].map(m=>Number(m[1])),[4,2,1,3]);
-  assert.match(html,/href="\/profile\/Able_02">Able_02<\/a>/);
-  assert.match(html,/href="\/profile\/Zed_01">Zed_01<\/a>/);
-  assert.doesNotMatch(html,/href="\/profile\/null"/);
+  assert.deepEqual(keys,['nationality','name','positions','age','height','foot','market_value_cc']);
+  assert.doesNotMatch(html,/Able_02|Zed_01|club-roster-agent|href="\/profile\//);
+  assert.equal((html.match(/class="club-roster-player-link"/g)||[]).length,4);
  }
  assert.equal(model.rosterSortProjection(new URLSearchParams('?view=contracts&sort=agent')),null);
- assert.equal(model.rosterSortProjection(new URLSearchParams('?view=stats&sort=agent')),'info');
+ assert.equal(model.rosterSortProjection(new URLSearchParams('?view=stats&sort=agent')),null);
 });
 
 test('Roster accepts FC contract invalidation nonces without duplicate reads',()=>{
@@ -708,7 +709,8 @@ test('Roster accepts FC contract invalidation nonces without duplicate reads',()
  let invalidations=0;
  const mount=new Function('localStorage','window','clearRosterReads','rosterCacheClubKey','selected','refreshClubRoster','paintRoster','lifetimeSignal','isActive','let rosterSnapshot;'+fragment);
  mount(localStorage,window,()=>{invalidations++},null,{view:'roster'},()=>{},()=>{},lifetimeSignal,()=>active);
- assert.equal(signals.size,2);for(const signal of signals.values())assert.equal(signal,lifetimeSignal);
+ assert.deepEqual([...signals.keys()].sort(),['fc:dev-progress-change','fc:dev-world-day-change','fc:roster-contracts-changed','fc:source-change','storage']);
+ for(const signal of signals.values())assert.equal(signal,lifetimeSignal);
  const canonical='fc:roster-contracts:v1',storage=key=>listeners.get('storage')({key});
  values.set(canonical,'new-1');storage(canonical);assert.equal(invalidations,1);
  storage(canonical);assert.equal(invalidations,1);

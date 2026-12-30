@@ -204,6 +204,7 @@
       statsDevGoals:"Goals",
       statsDevGoalsAssists90:"Goal contributions per 90",
       statsDevStartsSubstitutes:"Starts (substitutes)",
+      statsDevYellowCards:"Yellow cards",
       statsDevRedCards:"Red cards",
       statsDevMetricUnavailable:"No players",
       statsDevAppearances:"Appearances",
@@ -544,6 +545,7 @@
       statsDevGoals:"Tore",
       statsDevGoalsAssists90:"Torbeiträge pro 90",
       statsDevStartsSubstitutes:"Startelf (Einwechslungen)",
+      statsDevYellowCards:"Gelbe Karten",
       statsDevRedCards:"Rote Karten",
       statsDevMetricUnavailable:"Keine Spieler",
       statsDevAppearances:"Einsätze",
@@ -884,6 +886,7 @@
       statsDevGoals:"Goles",
       statsDevGoalsAssists90:"Contribuciones de gol por 90",
       statsDevStartsSubstitutes:"Titularidades (suplente)",
+      statsDevYellowCards:"Tarjetas amarillas",
       statsDevRedCards:"Expulsiones",
       statsDevMetricUnavailable:"Sin jugadores",
       statsDevAppearances:"Partidos jugados",
@@ -1224,6 +1227,7 @@
       statsDevGoals:"Buts",
       statsDevGoalsAssists90:"Contributions aux buts par 90",
       statsDevStartsSubstitutes:"Titularisations (entrées)",
+      statsDevYellowCards:"Cartons jaunes",
       statsDevRedCards:"Expulsions",
       statsDevMetricUnavailable:"Aucun joueur",
       statsDevAppearances:"Apparitions",
@@ -1564,6 +1568,7 @@
       statsDevGoals:"Gol",
       statsDevGoalsAssists90:"Contributi ai gol per 90",
       statsDevStartsSubstitutes:"Titolare (subentrato)",
+      statsDevYellowCards:"Cartellini gialli",
       statsDevRedCards:"Espulsioni",
       statsDevMetricUnavailable:"Nessun giocatore",
       statsDevAppearances:"Presenze",
@@ -1725,7 +1730,7 @@
     const local = !host || host === "localhost" || host === "::1" ||
       /^(?:\d{1,3}\.){3}\d{1,3}$/.test(host) ||
       host.endsWith(".localhost") || host.endsWith(".local") ||
-      host.endsWith(".vercel.app") || host.endsWith(".github.io") || host.endsWith(".workers.dev");
+      host.endsWith(".github.io") || host.endsWith(".workers.dev");
     if (local) return route.replace(/^([^?#]*?)\/+(?=[?#]|$)/, "$1") || "/";
     const raw = route;
     const clean = raw === "/" ? raw : raw.replace(/^([^?#]*?)\/+(?=[?#]|$)/, "$1");

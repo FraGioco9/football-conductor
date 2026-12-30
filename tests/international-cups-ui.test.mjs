@@ -81,7 +81,7 @@ test('INT-24 DEV injects shared Debug controls on cup root and subpage routes',a
    const response=await get('/competitions/'+slug+suffix+'?season=99');
    assert.equal(response.status,200);
    assert.match(response.body,/data-fc-dev-preview src="\/__fc_dev__\/standings-client.mjs"/);
-   assert.match(response.body,/dataset.fcDevSeasons="1,2,3,4"/);
+   assert.match(response.body,/dataset.fcDevSeasons="1,2,3,4,5,6"/);
   }
  }finally{await new Promise(resolve=>server.close(resolve))}
 });

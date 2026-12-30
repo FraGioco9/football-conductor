@@ -464,14 +464,11 @@ function generateCandidate(rng,index,options,trialSeed,openingAge=null){
  const primaryLast=options.lastName??sampleSurname(nationalNamePools,country,rng,bank.demoLast);
  if(!primaryFirst||!primaryLast||typeof primaryFirst!=='string'||typeof primaryLast!=='string')
   throw Error('First and last names required');
- let age;
- if(openingAge!==null&&openingAge>19){
-  // Keep the original RNG draw count; age does not change attribute generation.
-  rng();age=openingAge;
- }else{
-  const [ageLo,ageHi]=validRange(options.age,16,19);
-  age=discrete(rng,ageLo,ageHi,[30,35,20,15].slice(ageLo-16,ageHi-15));
- }
+ // Age consumes one draw regardless of the override, so the age-16 profile
+ // is identical for the same seed and generation options.
+ const [ageLo,ageHi]=validRange(options.age===undefined?16:options.age,16,MAX_GENERATION_AGE);
+ const ageDraw=rng();
+ const age=openingAge??(ageLo+Math.floor(ageDraw*(ageHi-ageLo+1)));
  const ordinaryFoot=options.preferredFoot??(rng()*100<footLeftPct[position]?'left':'right');
  const c01=options.secondaryPositionPolicy==='c01';
  const foot=c01&&options.preferredFoot===undefined&&seededRandom('c01-foot:'+trialSeed+':'+index)()<.05?
@@ -516,6 +513,9 @@ function generateCandidate(rng,index,options,trialSeed,openingAge=null){
  });
  return candidate;
 }
+export const MAX_GENERATION_AGE=39;
+// Synchronous age-16 attribute draw for research and opening-world callers.
+// Admin and the CLI apply seasonal progression to this base before preview.
 export function generateTrial(options={}){
  if(options.positionRelationship!==undefined&&options.positionRelationship!=='c01')throw Error('Invalid position relationship policy');
  if(options.goalkeeperSuitability!==undefined&&options.goalkeeperSuitability!=='70-30')throw Error('Invalid goalkeeper suitability policy');
@@ -641,7 +641,7 @@ export function selfTest(){
  for(const [country,n] of Object.entries(summarize(sample).countries))assert.equal(n,20,`test-only coverage ${country}`);
  for(const p of sample.candidates){
   assert.equal('id' in p,false);assert.equal('entry_season' in p,false);assert.equal(p.career_status,'active');
-  assert.ok(p.initial_age>=16&&p.initial_age<=19);
+  assert.ok(p.initial_age===16);
   assert.ok(p.height_cm>=160&&p.height_cm<=205);
   assert.ok(p.development_aptitude>=1&&p.development_aptitude<=99);
   assert.equal(Object.keys(p.attributes).length,20);
@@ -661,7 +661,7 @@ export function selfTest(){
  assert.throws(()=>generateTrial({count:0}),/1 to 1000/);
  assert.throws(()=>generateTrial({count:1,primaryPosition:'GK',secondaryCount:1}),/Secondary-position count impossible/); // GK hard-zero count handled below
  assert.throws(()=>generateTrial({count:1,primaryPosition:'ST',secondaryPositions:['CM']}),/Invalid manually requested/);
- assert.throws(()=>generateTrial({count:1,age:20}),/Invalid fixed/);
+ assert.throws(()=>generateTrial({count:1,age:40}),/Invalid fixed/);
  assert.throws(()=>generateTrial({count:1,primaryNationality:'CVP'}),/outside test top 50/);
  for(const [a,b] of [['MLI','RUS'],['AUS','URU'],['ESP','JPN']])
   assert.equal(related.has(`${a}:${b}`),false,'Weak pair must have zero automatic probability');
@@ -734,13 +734,13 @@ export function selfTest(){
 if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
  try{
   const args=process.argv.slice(2);const get=name=>{const i=args.indexOf(name);return i<0?undefined:args[i+1]};
-  if(args.includes('--help')){console.log('Usage: node tools/players-generation-trial.mjs [--self-test] [--count 100|1000] [--seed NAME] [--primary-suitability 75|65:80|auto] (maximum 90) [--options-base64 BASE64URL] [--out LOCAL_JSON_PATH]\nNo D1/Worker/remote writes. Output is a preview fixture, never persisted players.');process.exit(0)}
+  if(args.includes('--help')){console.log('Usage: node tools/players-generation-trial.mjs [--self-test] [--count 100|1000] [--age 25|16:39] [--seed NAME] [--primary-suitability 75|65:80|auto] (maximum 90) [--options-base64 BASE64URL] [--out LOCAL_JSON_PATH]\nNo D1/Worker/remote writes. Output is a preview fixture, never persisted players.');process.exit(0)}
   if(args.includes('--self-test'))console.log(JSON.stringify(selfTest(),null,2));
   else{
    const encoded=get('--options-base64');
    let trialOptions;
    if(encoded!==undefined){
-    if(args.some(a=>['--count','--seed','--primary-suitability','--self-test'].includes(a)))throw Error('Do not mix --options-base64 with individual generation flags');
+    if(args.some(a=>['--count','--seed','--primary-suitability','--age','--self-test'].includes(a)))throw Error('Do not mix --options-base64 with individual generation flags');
     if(typeof encoded!=='string'||!(/^[A-Za-z0-9_-]{1,8192}$/).test(encoded))throw Error('Invalid encoded generation options');
     const bytes=Buffer.from(encoded,'base64url');
     if(bytes.toString('base64url')!==encoded)throw Error('Noncanonical encoded generation options');
@@ -756,9 +756,18 @@ if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
      /^\d+:\d+$/.test(rawSuitability)?rawSuitability.split(':').map(Number):
      ['auto','automatic'].includes(rawSuitability)?'auto':
      (()=>{throw Error('Invalid --primary-suitability: use 75, 65:80 or auto')})();
-    trialOptions={count:Number(n),seed:get('--seed')??'fc-official-trial-02',primarySuitability};
+    const rawAge=get('--age');
+    const age=rawAge===undefined?undefined:
+     /^\d+$/.test(rawAge)?Number(rawAge):
+     /^\d+:\d+$/.test(rawAge)?rawAge.split(':').map(Number):
+     (()=>{throw Error('Invalid --age: use an age or an inclusive range')})();
+    trialOptions={count:Number(n),age,seed:get('--seed')??'fc-official-trial-02',primarySuitability};
    }
    const trial=generateTrial({...trialOptions,birthplaceEnabled:true});
+   if(trial.candidates.some(candidate=>candidate.initial_age>16)){
+    const {applyGenerationProgression}=await import('../backend/src/player-generation-progression.ts');
+    trial.candidates=(await applyGenerationProgression(trial)).map(({candidate})=>candidate);
+   }
    const output=get('--out');if(output){writeFileSync(resolve(output),JSON.stringify(trial,null,2)+'\n',{flag:'w'});}
    console.log(JSON.stringify({summary:summarize(trial),sample:trial.candidates.slice(0,3),output:output?resolve(output):null},null,2));
   }

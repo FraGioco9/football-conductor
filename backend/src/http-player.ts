@@ -22,7 +22,8 @@ import {requireDatabase} from './database.ts';
 import {requireMutationOrigin} from './origin-policy.ts';
 import {playerLogin,playerAuthenticate,playerRequireCsrf,playerCsrfForSession} from './player-auth.ts';
 import {inboxRoute,listInbox,getInboxMessage,setInboxRead,sessionInboxCount,inboxSchemaMissing} from './inbox.ts';
-export interface PlayerEnv {DB?:unknown;PLAYER_MODE?:string;PLAYER_ORIGIN?:string;PLAYER_TRUSTED_SOURCE?:string;PLAYER_VERIFICATION_DELIVERY?:VerificationDelivery;PLAYER_RESET_DELIVERY?:VerificationDelivery}
+import {readAccountRecentSearches,recordAccountRecentSearch,removeAccountRecentSearch,recentSearchesSchemaMissing} from './account-recent-searches.ts';
+export interface PlayerEnv {DB?:unknown;PLAYER_MODE?:string;PLAYER_ORIGIN?:string;PLAYER_LAN_ORIGIN?:string;PLAYER_TRUSTED_SOURCE?:string;PLAYER_VERIFICATION_DELIVERY?:VerificationDelivery;PLAYER_RESET_DELIVERY?:VerificationDelivery}
 const json=(status:number,body:unknown,extra:Record<string,string>={})=>httpJson('account',status,body,extra);
 export async function handlePlayer(request:Request,env:PlayerEnv):Promise<Response>{
  const url=new URL(request.url);
@@ -153,10 +154,21 @@ export async function handlePlayer(request:Request,env:PlayerEnv):Promise<Respon
    return json(200,{sessions:rows.results.map(row=>({current:row.token_digest===session.digest,createdAt:row.created_at,lastSeenAt:row.last_seen_at,expiresAt:row.expires_at}))});
   }
   if(path==='/api/account/permissions')return json(200,{permissions:await readAccountPermissions(db,session.actor.id),inboxUnreadCount:await sessionInboxCount(db,session.actor.id),clubAuthority:await sessionClubAuthority(db,session,now)});
+  if(path==='/api/account/recent-searches'){
+   const csrfToken=await playerCsrfForSession(token,session.csrfDigest);
+   return json(200,{...(await readAccountRecentSearches(db,session.actor.id)),csrfToken},{'X-CSRF-Token':csrfToken});
+  }
+  if(path==='/api/account/recent-searches/record'||path==='/api/account/recent-searches/remove'){
+   await playerRequireCsrf(session.csrfDigest,request.headers.get('X-CSRF-Token'));
+   const payload=await readJsonBody(request);
+   if(path==='/api/account/recent-searches/record')return json(200,await recordAccountRecentSearch(db,session.actor.id,payload,Date.now()));
+   return json(200,await removeAccountRecentSearch(db,session.actor.id,payload));
+  }
   return json(200,{actor:session.actor,profile:session.profile,authenticated:true,csrfToken:await playerCsrfForSession(token,session.csrfDigest),permissions:await readAccountPermissions(db,session.actor.id),inboxUnreadCount:await sessionInboxCount(db,session.actor.id),clubAuthority:await sessionClubAuthority(db,session,now)});
  }catch(error){
   if(training)return httpError('account',method==='POST'?trainingWriteError(error):trainingReadError(error),'training_unavailable');
   if(inbox&&inboxSchemaMissing(error))return json(503,{error:{code:'inbox_schema_unavailable'}});
+  if(path.startsWith('/api/account/recent-searches')&&recentSearchesSchemaMissing(error))return json(503,{error:{code:'recent_searches_unavailable'}});
   return httpError('account',error,inbox?'inbox_unavailable':'player_unavailable');
  }
 }

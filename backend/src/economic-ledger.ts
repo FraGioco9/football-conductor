@@ -12,6 +12,8 @@ const clubKeys=new Set(clubs.map(c=>c.countryId+'-'+c.clubId));
 if(clubKeys.size!==320)throw Error('Invalid canonical club catalogue');
 const purposes=['GENESIS_RESERVE','ISSUE_RESERVE','RETIRE_RESERVE','CLUB_OPENING','REWARD','PAYROLL_HUMAN','PAYROLL_AI','YOUTH_PURCHASE','PRIMARY_MANDATE_PURCHASE','SPORTING_TRANSFER','CAPITAL_PURCHASE','ARC_ACQUISITION','MANDATE_TRADE','REVERSAL'] as const;
 type Purpose=typeof purposes[number];
+// Retired with player agents (#804): still decodable in history, never posted again.
+const retiredPurposes:readonly string[]=['PAYROLL_HUMAN','PRIMARY_MANDATE_PURCHASE','MANDATE_TRADE'];
 export const isEconomicPurpose=(value:string):value is Purpose=>purposes.some(p=>p===value);
 type Kind='CLUB_TREASURY'|'USER_WALLET'|'PLATFORM_RESERVE'|'ISSUANCE_CONTROL';
 type Line={accountId:string;amountCc:number};
@@ -52,9 +54,9 @@ type CoachIntent=Omit<LedgerIntent,'purpose'|'reversalOf'|'holdId'> & {
 const coachPurposes:readonly CoachPostingPurpose[]=['COACH_PAYROLL','COACH_DISMISSAL','COACH_RESIGNATION'];
 function normalize(i:LedgerIntent|CoachIntent,domain:'legacy'|'coach'='legacy'){
  if(!i||!text(i.businessKey,240)||!text(i.requestKey,160)||
- !(domain==='coach'?coachPurposes.includes(i.purpose as CoachPostingPurpose):purposes.includes(i.purpose as Purpose))
+ !(domain==='coach'?coachPurposes.includes(i.purpose as CoachPostingPurpose):purposes.includes(i.purpose as Purpose)&&!retiredPurposes.includes(i.purpose))
  ||!['user','admin','system'].includes(i.actorKind)||!text(i.actorId,160)||!text(i.configVersion,100)||!text(i.sourceId,240)
- ||!Array.isArray(i.lines)||i.lines.length<2||i.lines.length>(['MANDATE_TRADE','REVERSAL'].includes(i.purpose)?3:2)
+ ||!Array.isArray(i.lines)||i.lines.length<2||i.lines.length>(i.purpose==='REVERSAL'?3:2)
  ||(i.holdId!==undefined&&!text(i.holdId,240)))throw invalid();
  const scoped=domain==='coach'||i.generation!==undefined||i.season!==undefined||i.day!==undefined;
  if(domain==='coach'&&(i.holdId!==undefined||i.reversalOf!==undefined))throw invalid();
@@ -92,7 +94,7 @@ function sealedInsert(db:Database,i:ReturnType<typeof normalize>,hash:string,id:
 async function outgoingCoachGuards(db:Database,intents:readonly ReturnType<typeof normalize>[]):Promise<Statement[]>{
  const debits=new Map<string,bigint>();
  for(const i of intents){
-  if(i.purpose==='PAYROLL_HUMAN'||i.purpose==='PAYROLL_AI')continue;
+  if(i.purpose==='PAYROLL_AI')continue;
   for(const line of i.lines)if(line.amountCc<0&&line.accountId.startsWith('club:')){
    const club=line.accountId.slice(5);
    if(clubTreasuryId(club)!==line.accountId)throw invalid();

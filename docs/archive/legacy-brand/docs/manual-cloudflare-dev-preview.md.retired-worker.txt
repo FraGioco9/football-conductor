@@ -1,1 +1,0 @@
-The redundant Worker `football-architect-preview` was removed after canonical smoke checks; the former workers.dev endpoints are disabled. Keep historical Vercel references and any Production-related configuration unaffected.

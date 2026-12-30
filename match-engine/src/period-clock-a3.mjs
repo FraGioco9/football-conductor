@@ -2,7 +2,7 @@
 // Each call consumes one original interval (previous tick, tick]; source authentication is P3.
 // Policy values must be supplied explicitly; this module has no production allowances.
 const VERSION="me02-a3-period-clock-v1";
-const KINDS=Object.freeze(["throw-in","corner","goal-kick","kickoff","free-kick","penalty"]);
+const KINDS=Object.freeze(["throw-in","corner","goal-kick","kickoff","free-kick","indirect-free-kick","penalty"]);
 const F=Object.freeze;
 function requireClock(ok,message){if(!ok)throw new TypeError(message);}
 
