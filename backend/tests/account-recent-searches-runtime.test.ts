@@ -51,7 +51,7 @@ describe('SEARCH-02 per-account recent searches Worker+D1 runtime',()=>{
   expect(initial.status).toBe(200);
   const csrf1=initial.headers.get('X-CSRF-Token')!;
   expect(csrf1).toBeTruthy();
-  expect(await initial.json()).toEqual({items:[]});
+  expect(await initial.json()).toEqual({items:[],csrfToken:csrf1});
 
   // Missing CSRF must fail.
   expect((await request('/api/account/recent-searches/record',{href:'/dashboard',kind:'page',label:'Dashboard'},{Cookie:cookie1})).status).toBe(403);

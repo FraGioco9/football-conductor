@@ -62,10 +62,13 @@
 
   const sourceUrl = document.currentScript?.src;
   const catalogues = new Map();
-  let recentLoaded = false;
+  const RECENT_TTL_MS = 60000;
+  let recentLoading = false;
+  let recentFetchedAt = 0;
   let recentAuth = false;
   let recentCsrf = "";
   let recentItems = [];
+  let suppressNavFocusHighlight = false;
 
   function entry(kind,label,href,aliases=[],detail="",meta="",mediaKey="",fallback="") {
     return {kind,label,href,names:[label,...aliases].map(fold),detail:fold(detail),meta,mediaKey,fallback};
@@ -348,6 +351,14 @@
     } catch {}
   }
 
+  function makeSep(extraClass="") {
+    const sep = document.createElement("span");
+    sep.className = extraClass ? "app-search-sep " + extraClass : "app-search-sep";
+    sep.setAttribute("aria-hidden","true");
+    sep.textContent = "·";
+    return sep;
+  }
+
   function makeResultLink(item,strings,opts={}) {
     const link = document.createElement("a");
     link.className = opts.quick ? "app-search-result app-search-quick-item" : "app-search-result";
@@ -375,15 +386,8 @@
       if (pieces.length || club) {
         const kind = document.createElement("span");
         kind.className = "app-search-kind";
-        const makeSep = extraClass => {
-          const sep = document.createElement("span");
-          sep.className = extraClass ? "app-search-sep " + extraClass : "app-search-sep";
-          sep.setAttribute("aria-hidden","true");
-          sep.textContent = "·";
-          return sep;
-        };
         pieces.forEach((node,idx) => {
-          if (idx > 0) kind.append(makeSep(""));
+          if (idx > 0) kind.append(makeSep());
           kind.append(node);
         });
         if (club) {
@@ -403,12 +407,17 @@
     if (trailing || flagCode) {
       const kind = document.createElement("span");
       kind.className = "app-search-kind";
-      if (trailing) {
+      const parts = trailing ? trailing.split(" · ").filter(Boolean) : [];
+      parts.forEach((part,idx) => {
+        if (idx > 0) kind.append(makeSep());
         const text = document.createElement("span");
-        text.textContent = trailing;
+        text.textContent = part;
         kind.append(text);
+      });
+      if (flagCode) {
+        if (parts.length) kind.append(makeSep());
+        kind.append(buildFlag(flagCode));
       }
-      if (flagCode) kind.append(buildFlag(flagCode));
       link.append(media,label,kind);
     } else {
       link.append(media,label);
@@ -562,7 +571,9 @@
   function open() {
     if (dialog.open || closingTimer !== null) return;
     suppressReturnFocusHighlight = false;
+    suppressNavFocusHighlight = false;
     trigger.classList.remove("app-search-escape-return");
+    trigger.classList.remove("app-search-nav-return");
     list.classList.remove("is-scrolling");
     input.value = "";
     clearInputButton.hidden = true;
@@ -592,7 +603,10 @@
     closingTimer = setTimeout(finishClose,150);
   }
   trigger.addEventListener("click",open);
-  trigger.addEventListener("blur",() => trigger.classList.remove("app-search-escape-return"));
+  trigger.addEventListener("blur",() => {
+    trigger.classList.remove("app-search-escape-return");
+    trigger.classList.remove("app-search-nav-return");
+  });
   closeButton.addEventListener("click",() => close());
   // Global keyboard shortcuts: Ctrl+K / Cmd+K anywhere, or "/" outside editable fields.
   if (typeof document.addEventListener === "function") {
@@ -651,8 +665,11 @@
     dialog.classList.remove("is-closing");
     if (suppressReturnFocusHighlight) trigger.classList.add("app-search-escape-return");
     else trigger.classList.remove("app-search-escape-return");
+    if (suppressNavFocusHighlight) trigger.classList.add("app-search-nav-return");
+    else trigger.classList.remove("app-search-nav-return");
     trigger.focus({preventScroll:true});
     suppressReturnFocusHighlight = false;
+    suppressNavFocusHighlight = false;
   });
   input.addEventListener("input",render);
   input.addEventListener("keydown",event => {
@@ -663,7 +680,6 @@
       found[event.key === "ArrowDown" ? 0 : found.length - 1].focus();
     } else if (event.key === "Enter") {
       event.preventDefault();
-      if (found[0]._searchItem) recordSelection(found[0]._searchItem);
       found[0].click();
     }
   });
@@ -682,30 +698,47 @@
     const link = event.target.closest("a.app-search-result");
     if (!link) return;
     if (link._searchItem) recordSelection(link._searchItem);
+    suppressNavFocusHighlight = true;
     finishClose();
   });
   new MutationObserver(translate).observe(document.documentElement,{attributes:true,attributeFilter:["lang","data-theme"]});
   translate();
 
-  async function loadRecentSearches() {
-    if (recentLoaded || typeof fetch !== "function") return;
-    recentLoaded = true;
+  async function loadRecentSearches(force=false) {
+    if (recentLoading || typeof fetch !== "function") return;
+    if (!force && recentAuth && recentFetchedAt && Date.now() - recentFetchedAt < RECENT_TTL_MS) return;
+    recentLoading = true;
     try {
       const response = await fetch("/api/account/recent-searches",{credentials:"same-origin",cache:"no-store"});
       if (!response.ok) {
         recentAuth = false;
         recentCsrf = "";
         recentItems = [];
+        recentFetchedAt = 0;
         return;
       }
       const data = await response.json();
-      recentCsrf = response.headers?.get?.("X-CSRF-Token") || "";
-      recentAuth = true;
+      recentCsrf = (typeof data?.csrfToken === "string" && data.csrfToken) || response.headers?.get?.("X-CSRF-Token") || "";
+      recentAuth = !!recentCsrf;
       recentItems = Array.isArray(data?.items) ? data.items.slice(0,5) : [];
+      recentFetchedAt = recentAuth ? Date.now() : 0;
       if (dialog.open && !fold(input.value)) render();
     } catch {
       recentAuth = false;
+      recentFetchedAt = 0;
+    } finally {
+      recentLoading = false;
     }
+  }
+
+  // Prefetch recent searches in background only once the shell confirms an authenticated session.
+  const sidebar = document.getElementById("shell-sidebar");
+  if (sidebar && typeof sidebar.hasAttribute === "function") {
+    const maybePrefetchRecent = () => {
+      if (sidebar.hasAttribute("data-inbox-authenticated")) loadRecentSearches();
+    };
+    maybePrefetchRecent();
+    new MutationObserver(maybePrefetchRecent).observe(sidebar,{attributes:true,attributeFilter:["data-inbox-authenticated"]});
   }
 
   async function load(key,url,project) {

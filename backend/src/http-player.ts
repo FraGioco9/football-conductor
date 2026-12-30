@@ -155,7 +155,8 @@ export async function handlePlayer(request:Request,env:PlayerEnv):Promise<Respon
   }
   if(path==='/api/account/permissions')return json(200,{permissions:await readAccountPermissions(db,session.actor.id),inboxUnreadCount:await sessionInboxCount(db,session.actor.id),clubAuthority:await sessionClubAuthority(db,session,now)});
   if(path==='/api/account/recent-searches'){
-   return json(200,await readAccountRecentSearches(db,session.actor.id),{'X-CSRF-Token':await playerCsrfForSession(token,session.csrfDigest)});
+   const csrfToken=await playerCsrfForSession(token,session.csrfDigest);
+   return json(200,{...(await readAccountRecentSearches(db,session.actor.id)),csrfToken},{'X-CSRF-Token':csrfToken});
   }
   if(path==='/api/account/recent-searches/record'||path==='/api/account/recent-searches/remove'){
    await playerRequireCsrf(session.csrfDigest,request.headers.get('X-CSRF-Token'));
