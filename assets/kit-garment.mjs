@@ -496,6 +496,77 @@ const verticalCoordinates = (s, { stripes, width }, evenPhase = 1 - width / 100)
       return { x: u / size + sleevePhase(part, count), size, torsoU: u, phase };
     };
 };
+// Signed distance to a closed 2D polygon (> 0 inside, < 0 outside).
+function sdPoly(x, y, pts) {
+  let d = Infinity, inside = false;
+  for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
+    const xi = pts[i][0], yi = pts[i][1], xj = pts[j][0], yj = pts[j][1];
+    const ex = xj - xi, ey = yj - yi, wx = x - xi, wy = y - yi;
+    const t = clamp((wx * ex + wy * ey) / (ex * ex + ey * ey || 1));
+    const bx = wx - ex * t, by = wy - ey * t;
+    d = Math.min(d, bx * bx + by * by);
+    if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) inside = !inside;
+  }
+  return (inside ? 1 : -1) * Math.sqrt(d);
+}
+// Heraldic roaring lion head in profile (facing -x, +y up) with sweeping flame-like mane locks.
+const LION_PARTS = Object.freeze([
+  // Face, forehead, ear, snout, and upper jaw
+  [[-0.32, 0.42], [-0.14, 0.56], [0.02, 0.62], [0.07, 0.48], [0.16, 0.42], [0.22, 0.14], [0.10, -0.14], [-0.08, -0.18], [-0.28, -0.06], [-0.52, -0.10], [-0.66, -0.04], [-0.74, 0.08], [-0.64, 0.22], [-0.46, 0.30]],
+  // Roaring lower jaw & chin
+  [[-0.14, -0.14], [0.02, -0.24], [-0.16, -0.44], [-0.44, -0.50], [-0.62, -0.40], [-0.58, -0.28], [-0.40, -0.32], [-0.24, -0.22]],
+  // Roaring tongue
+  [[-0.32, -0.20], [-0.48, -0.22], [-0.54, -0.15], [-0.40, -0.14]],
+  // Crown / top mane lock 1 (sweeping up-right)
+  [[-0.22, 0.54], [-0.04, 0.84], [0.28, 0.94], [0.16, 0.72], [0.08, 0.58]],
+  // Upper-back mane lock 2
+  [[0.08, 0.62], [0.34, 0.86], [0.68, 0.82], [0.46, 0.60], [0.24, 0.48]],
+  // Back-top mane lock 3
+  [[0.22, 0.44], [0.56, 0.62], [0.92, 0.50], [0.62, 0.34], [0.32, 0.26]],
+  // Mid-back mane lock 4
+  [[0.28, 0.22], [0.66, 0.32], [1.00, 0.14], [0.68, 0.04], [0.30, 0.02]],
+  // Lower-back mane lock 5
+  [[0.26, -0.02], [0.64, 0.00], [0.94, -0.22], [0.58, -0.26], [0.24, -0.20]],
+  // Neck mane lock 6
+  [[0.18, -0.22], [0.52, -0.30], [0.76, -0.58], [0.40, -0.54], [0.10, -0.38]],
+  // Lower-throat mane lock 7
+  [[0.04, -0.36], [0.28, -0.56], [0.44, -0.88], [0.12, -0.74], [-0.10, -0.52]],
+  // Chin mane tuft 8
+  [[-0.14, -0.48], [-0.04, -0.72], [-0.26, -0.88], [-0.32, -0.64], [-0.42, -0.54]],
+]);
+const LION_CUTS = Object.freeze([
+  // Fierce narrowed eye slit
+  [[-0.44, 0.24], [-0.26, 0.28], [-0.22, 0.20], [-0.40, 0.17]],
+  // Brow & cheek slash
+  [[-0.18, 0.38], [0.06, 0.32], [0.02, 0.25], [-0.18, 0.31]],
+  // Cheekbone accent
+  [[-0.12, 0.06], [0.08, 0.00], [0.04, -0.06], [-0.14, 0.00]],
+  // Nose notch
+  [[-0.74, 0.11], [-0.64, 0.13], [-0.66, 0.05]],
+]);
+function lionHeadSdf(x, y) {
+  let d = -Infinity;
+  for (let k = 0; k < LION_PARTS.length; k++) d = Math.max(d, sdPoly(x, y, LION_PARTS[k]));
+  if (d > -0.04) for (let k = 0; k < LION_CUTS.length; k++) d = Math.min(d, -sdPoly(x, y, LION_CUTS[k]));
+  return d;
+}
+// Symmetric heraldic fleur-de-lis in normalized [-1, 1] cell (+y up); left edges extend past 0 so ax=0 has no seam.
+const FLEUR_HALF_CENTER = Object.freeze([[-0.18, 0.65], [0, 1.00], [0.14, 0.72], [0.24, 0.36], [0.19, 0.02], [0.10, -0.18], [-0.18, -0.18]]);
+const FLEUR_SIDE = Object.freeze([[0.13, -0.18], [0.22, 0.16], [0.42, 0.44], [0.66, 0.50], [0.88, 0.36], [0.92, 0.12], [0.76, -0.06], [0.60, 0.00], [0.68, 0.14], [0.60, 0.26], [0.42, 0.20], [0.28, -0.04], [0.26, -0.18]]);
+const FLEUR_BAND = Object.freeze([[-0.2, -0.19], [0.54, -0.19], [0.54, -0.34], [-0.2, -0.34]]);
+const FLEUR_BASE_MID = Object.freeze([[-0.18, -0.35], [0.14, -0.35], [0.17, -0.62], [0, -0.94], [-0.18, -0.62]]);
+const FLEUR_BASE_SIDE = Object.freeze([[0.18, -0.35], [0.34, -0.35], [0.48, -0.62], [0.36, -0.78], [0.22, -0.62]]);
+function fleurDeLisSdf(x, y) {
+  const ax = Math.abs(x);
+  if (ax > 1.02 || Math.abs(y) > 1.05) return -1;
+  return Math.max(
+    sdPoly(ax, y, FLEUR_HALF_CENTER),
+    sdPoly(ax, y, FLEUR_SIDE),
+    sdPoly(ax, y, FLEUR_BAND),
+    sdPoly(ax, y, FLEUR_BASE_MID),
+    sdPoly(ax, y, FLEUR_BASE_SIDE)
+  );
+}
 export const patterns = Object.freeze({
   solid: () => () => 0,
   // Odd counts centre a band; even counts centre the meeting of two bands.
@@ -589,31 +660,79 @@ export const patterns = Object.freeze({
       return soft(Math.max(s.unit * 1.1, unit * 0.04) - distance) * clamp(1 + v / (s.length * 2 / 3));
     };
   },
-  // Flowing horizontal waves across the torso; sleeves stay plain.
-  waves: (s, { stripes, width }, soft) => {
-    const unit = s.length / stripes, share = width / 100, amp = unit * 0.28, freq = Math.PI * 2 / (s.half * 0.85);
-    const offset = stripes % 2 ? 0 : 1 - share;
+  // Irregular, sweeping ocean wave currents across the lower two-thirds of the torso; sleeves stay plain.
+  waves: (s, { width, mirror }, soft) => {
+    const share = clamp(width / 100, 0.15, 0.85), thresh = 1 - 2 * share, sign = mirror ? -1 : 1;
     return (u, v, part) => {
       if (part) return 0;
-      const phase = (v + amp * Math.sin(u * freq) + s.length / 2) / unit + offset;
-      return soft(alternate(phase, share) * unit);
+      const nx = sign * u / s.half, ny = v / s.length;
+      const topLine = -0.68 + 0.06 * Math.sin(nx * 2.6 + 0.4) + 0.03 * Math.cos(nx * 5.3 - 0.8);
+      const fade = smooth(topLine - 0.08, topLine + 0.12, ny);
+      if (fade <= 0) return 0;
+      // Gently warped coordinates so waves sweep horizontally/diagonally like breaking ocean currents.
+      const wx = nx + 0.16 * Math.sin(ny * 9.0 + nx * 1.6);
+      const wy = ny - 0.12 * nx + 0.055 * Math.sin(nx * 3.8 + ny * 4.5) + 0.028 * Math.cos(nx * 7.6 - ny * 8.2 + 0.9);
+      const swell = Math.sin(wy * 28.0 + 1.15 * Math.sin(wx * 2.8 - wy * 5.5));
+      const crest = Math.sin(wy * 54.0 + wx * 3.4 + 0.85 * Math.cos(wx * 4.6 + wy * 9.0));
+      const spray = Math.sin(wy * 86.0 - wx * 5.2 + 0.7 * Math.sin(wx * 7.2 - wy * 14.0));
+      const field = 0.54 * swell + 0.31 * crest + 0.15 * spray;
+      return soft((field - thresh) * s.length * 0.036) * fade;
     };
   },
-  // Stylized six-petal floral rosettes on a staggered hexagonal grid across the torso.
-  floral: (s, { stripes }, soft) => {
-    const unit = s.half * 2.24 / stripes, rowHeight = unit * Math.sqrt(3) / 2, inner = unit * 0.1;
+  // Large heraldic Tudor rose placed on the lower flank (partially cropped), mirrorable left/right.
+  floral: (s, { width, mirror }, soft) => {
+    const sign = mirror ? -1 : 1, cx = sign * s.half * 0.72, cy = -s.length * 0.24;
+    const radius = s.half * (0.55 + 0.65 * width / 100), rot = -0.22 * sign;
+    const ca = Math.cos(rot), sa = Math.sin(rot);
     return (u, v, part) => {
       if (part) return 0;
-      let best = -Infinity;
-      const row = Math.round(v / rowHeight);
-      for (let r = row - 1; r <= row + 1; r++) {
-        const shift = ((r % 2 + 2) % 2) * unit / 2;
-        const x = u - (Math.round((u - shift) / unit) * unit + shift), y = v - r * rowHeight;
-        const dist = Math.hypot(x, y), angle = Math.atan2(y, x);
-        const outer = unit * (0.29 + 0.14 * Math.cos(6 * angle));
-        best = Math.max(best, Math.min(outer - dist, dist - inner));
-      }
-      return soft(best);
+      const dx = (u - cx) / radius, dy = (v - cy) / radius;
+      const x = dx * ca - dy * sa, y = dx * sa + dy * ca;
+      const r = Math.hypot(x, y);
+      if (r > 1.12) return 0;
+      const a = Math.atan2(y, x);
+      // 5 plump outer petals with crisp radial clefts and scalloped tips.
+      const p5 = Math.cos(5 * a), p10 = Math.cos(10 * a);
+      const outerR = 0.80 + 0.17 * p5 - 0.04 * p10;
+      const outerCleft = Math.abs(Math.sin(2.5 * (a + Math.PI / 5))) * r - 0.032;
+      const outerPetal = Math.min(outerR - r, r - 0.54, outerCleft);
+      // 5 heraldic pointed sepals peeking between outer petals.
+      const sAngle = Math.abs(Math.sin(2.5 * (a + Math.PI / 5)));
+      const sepal = Math.min(1.03 - r, r - 0.64, (0.28 * clamp(1.06 - r) - sAngle) * 0.9);
+      // 5 staggered inner petals.
+      const a2 = a + Math.PI / 5;
+      const innerR = 0.45 + 0.075 * Math.cos(5 * a2) - 0.02 * Math.cos(10 * a2);
+      const innerCleft = Math.abs(Math.sin(2.5 * (a2 + Math.PI / 5))) * r - 0.024;
+      const innerPetal = Math.min(innerR - r, r - 0.21, innerCleft);
+      // Centre button.
+      const centre = 0.155 - r;
+      return soft(Math.max(outerPetal, sepal, innerPetal, centre) * radius);
+    };
+  },
+  // Large stylized heraldic lion head with flowing mane on the lower flank, mirrorable left/right.
+  lion: (s, { width, mirror }, soft) => {
+    const sign = mirror ? -1 : 1, cx = sign * s.half * 0.70, cy = -s.length * 0.27;
+    const radius = s.half * (0.58 + 0.65 * width / 100);
+    return (u, v, part) => {
+      if (part) return 0;
+      // Local space: lion faces left (-x) when on right flank, right (+x) when mirrored to left flank; +y is up.
+      const x = sign * (u - cx) / radius, y = -(v - cy) / radius;
+      if (x * x + y * y > 1.35) return 0;
+      return soft(lionHeadSdf(x, y) * radius);
+    };
+  },
+  // Heraldic fleur-de-lis arranged on the same fading halftone grid as halftone circles.
+  fleur: (s, { stripes, hem }, soft) => {
+    const unit = Math.min(s.half * 2.24 / stripes, s.length * 0.4);
+    return (u, v, part) => {
+      if (part) return 0;
+      const x = ((u / unit + 0.5) % 1 + 1) % 1 - 0.5;
+      const last = -((hem ? s.hemBand ?? 0 : 0) + 0.58 * unit + 0.63 * unit * unit / s.length) / Math.max(0.2, 1 - 0.63 * unit / s.length);
+      const center = last + Math.round((v - last) / unit) * unit, y = (v - center) / unit;
+      if (center < -s.length * 2 / 3 || center > last + s.unit * 0.5) return 0;
+      const scale = 0.44 * clamp(1 + center / (s.length * 2 / 3));
+      if (scale < 0.04) return 0;
+      return soft(fleurDeLisSdf(x / scale, -y / scale) * scale * unit);
     };
   },
   // The vertical stripe is centred on the club crest.
