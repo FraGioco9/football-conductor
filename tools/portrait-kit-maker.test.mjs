@@ -516,7 +516,7 @@ test('stepped gradients start with eleven steps on both shirt and shorts', () =>
 test('review proposals can be loaded as unsaved edits and undone', () => {
   const clubs = JSON.parse(readFileSync(new URL('../data/clubs.json', import.meta.url), 'utf8'));
   const reviewed = clubs.filter(hasReviewKits);
-  assert.equal(reviewed.length, 32);
+  assert.equal(reviewed.length, 48);
   for (const club of reviewed) {
     const proposal = reviewKits(club);
     assert.ok(validateKits(club, proposal), club.primaryName);

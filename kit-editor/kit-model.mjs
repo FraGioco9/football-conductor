@@ -207,7 +207,15 @@ const REVIEW_BATCH = Object.freeze({
   'DE-9': ['outlined', 'traveno'], 'DE-10': ['halves', 'krauft'],
   'DE-11': ['sash2', 'eisenwerk'], 'DE-12': ['quarters', 'northmere'],
   'DE-13': ['split2', 'kernix'], 'DE-14': ['hive', 'krauft'],
-  'DE-15': ['split3', 'rochel'], 'DE-16': ['sides', 'football-conductor']
+  'DE-15': ['split3', 'rochel'], 'DE-16': ['sides', 'football-conductor'],
+  'ENG-1': ['solid', 'westbriar'], 'ENG-2': ['yoke', 'bramwell'],
+  'ENG-3': ['chestChevron', 'northmere'], 'ENG-4': ['solid', 'westbriar'],
+  'ENG-5': ['vertical', 'bramwell'], 'ENG-6': ['twin', 'northmere'],
+  'ENG-7': ['halves', 'westbriar'], 'ENG-8': ['diamonds', 'bramwell'],
+  'ENG-9': ['vertical', 'northmere'], 'ENG-10': ['band', 'eisenwerk'],
+  'ENG-11': ['sides', 'westbriar'], 'ENG-12': ['split2', 'veerland'],
+  'ENG-13': ['central', 'bramwell'], 'ENG-14': ['quarters', 'northmere'],
+  'ENG-15': ['checks', 'dijken'], 'ENG-16': ['vertical', 'football-conductor']
 });
 // Reviewable design choices for the clubs in the active review batches.
 const REVIEW_DETAILS = Object.freeze({
@@ -240,8 +248,25 @@ const REVIEW_DETAILS = Object.freeze({
   'DE-13': { home: { stripes: 5, width: 60, tertiary: '#333333', side: true }, away: { pattern: 'chestChevron', width: 35, secondaryOpacity: 90, side: true, sideStyle: 'wedge', sideWidth: 55 } },
   'DE-14': { home: { stripes: 7, secondaryOpacity: 80, side: true, sideStyle: 'double' }, away: { pattern: 'sashLines', width: 45, side: true } },
   'DE-15': { home: { stripes: 5, width: 70, tertiary: '#333333', quaternary: '#808080', side: true }, away: { pattern: 'twin', width: 40, secondaryOpacity: 90, side: true } },
-  'DE-16': { home: { width: 45, secondaryOpacity: 90, side: true, sideStyle: 'double' }, away: { pattern: 'fanSash', width: 45, tertiary: '#808080', side: true } }
+  'DE-16': { home: { width: 45, secondaryOpacity: 90, side: true, sideStyle: 'double' }, away: { pattern: 'fanSash', width: 45, tertiary: '#808080', side: true } },
+  'ENG-1': { home: { sleeves: '#FFFFFF', shortsColor: '#FFFFFF', side: true, sideStyle: 'double' }, away: { pattern: 'crestBand', width: 28, side: true } },
+  'ENG-2': { home: { width: 35, sleevesStyle: 'solid', sleeves: '#F5F1E9', shortsColor: '#F5F1E9', side: true }, away: { pattern: 'sashLines', width: 35, mirror: true, side: true, sideStyle: 'double' } },
+  'ENG-3': { home: { width: 35, secondaryOpacity: 90, shortsColor: '#FFFFFF', side: true }, away: { pattern: 'band', width: 35, side: true, sideStyle: 'double' } },
+  'ENG-4': { home: { sleeves: '#FFFFFF', shortsColor: '#FFFFFF', side: true }, away: { pattern: 'horizontal', stripes: 7, width: 35, secondaryOpacity: 85, side: true } },
+  'ENG-5': { home: { stripes: 5, width: 45, side: true }, away: { pattern: 'doubleBand', width: 35, tertiary: '#161616', side: true, sideStyle: 'double' } },
+  'ENG-6': { home: { width: 40, side: true, sideStyle: 'double' }, away: { pattern: 'outlined', stripes: 7, width: 40, secondaryOpacity: 85, side: true } },
+  'ENG-7': { home: { sleevesStyle: 'reversed', shortsColor: '#EDE7E0', side: true }, away: { pattern: 'crestChecks', width: 28, side: true, sideStyle: 'double' } },
+  'ENG-8': { home: { stripes: 9, secondaryOpacity: 55, side: true, sideStyle: 'triple' }, away: { pattern: 'sash', width: 35, side: true } },
+  'ENG-9': { home: { stripes: 7, width: 45, side: true, sideStyle: 'double' }, away: { pattern: 'chevron', width: 40, side: true } },
+  'ENG-10': { home: { width: 35, shortsColor: '#20623C', side: true }, away: { pattern: 'graded', stripes: 9, secondaryOpacity: 80, side: true, sideStyle: 'double' } },
+  'ENG-11': { home: { width: 40, shortsColor: '#F3EEE5', side: true }, away: { pattern: 'sash2', width: 35, mirror: true, tertiary: '#333333', side: true, sideStyle: 'double' } },
+  'ENG-12': { home: { stripes: 5, width: 60, tertiary: '#808080', side: true, sideStyle: 'double' }, away: { pattern: 'sashLines', width: 35, side: true } },
+  'ENG-13': { home: { width: 30, side: true }, away: { pattern: 'diagonal', stripes: 7, width: 30, mirror: true, secondaryOpacity: 80, side: true, sideStyle: 'double' } },
+  'ENG-14': { home: { sleevesStyle: 'reversed', shortsColor: '#FFFFFF', side: true }, away: { pattern: 'chestChevron', width: 35, side: true, sideStyle: 'double' } },
+  'ENG-15': { home: { stripes: 9, secondaryOpacity: 35, shortsColor: '#FFFFFF', side: true }, away: { pattern: 'yoke', width: 40, sleevesStyle: 'follow', side: true, sideStyle: 'double' } },
+  'ENG-16': { home: { stripes: 5, width: 50, shortsColor: '#000000', side: true }, away: { pattern: 'crestBand', width: 30, side: true, sideStyle: 'double' } }
 });
+const WHITE_AWAY_BASE = new Set(['BR-1', 'BR-2', 'ENG-5', 'ENG-8', 'ENG-14']);
 export const hasReviewKits = club => Object.hasOwn(REVIEW_BATCH, club.clubKey ?? `${club.countryId}-${club.clubId}`);
 export const reviewKits = club => {
   const kits = defaultKits(club);
@@ -249,14 +274,9 @@ export const reviewKits = club => {
   const proposal = REVIEW_BATCH[key];
   if (proposal) {
     Object.assign(kits.home, { pattern: proposal[0], ...startSize(proposal[0]) });
-    if ((club.clubKey ?? `${club.countryId}-${club.clubId}`) === 'BR-1') {
-      kits.away = { ...make('#FFFFFF', club.primaryColor.toUpperCase()), manufacturer: kits.home.manufacturer };
-      Object.assign(kits.away, { pattern: 'crestBand', ...startSize('crestBand') });
-    }
-    if ((club.clubKey ?? `${club.countryId}-${club.clubId}`) === 'BR-2') {
-      kits.away = { ...make('#FFFFFF', club.primaryColor.toUpperCase()), manufacturer: kits.home.manufacturer };
-      Object.assign(kits.away, { pattern: 'sashLines', ...startSize('sashLines') });
-    }
+    if (WHITE_AWAY_BASE.has(key)) kits.away = { ...make('#FFFFFF', club.primaryColor.toUpperCase()), manufacturer: kits.home.manufacturer };
+    if (key === 'BR-1') Object.assign(kits.away, { pattern: 'crestBand', ...startSize('crestBand') });
+    if (key === 'BR-2') Object.assign(kits.away, { pattern: 'sashLines', ...startSize('sashLines') });
     for (const [slot, details] of Object.entries(REVIEW_DETAILS[key] ?? {})) {
       if (details.pattern) Object.assign(kits[slot], startSize(details.pattern));
       Object.assign(kits[slot], details);
