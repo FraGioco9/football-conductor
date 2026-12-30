@@ -1,6 +1,6 @@
 # ECOV2 Phase D — plan
 
-**Status: D1 and D2 approved.** The active standalone configuration uses the Phase C rules. D3 and later steps need their own owner approval. Input: the [approved Phase C values](phase-c-parameters.md).
+**Status: D1 and D2 implemented locally.** The active standalone configuration uses the Phase C rules. D3 and later steps need their own owner approval. Input: the [approved Phase C values](phase-c-parameters.md).
 
 ## Steps
 
@@ -17,6 +17,15 @@
 | D9. Acceptance | Full test on an isolated world (#791), backup, then activation | All |
 
 D1 to D3 stay in this Draft/HOLD PR and do not touch the game. D5 onwards needs separate PRs from `main`. Remote migrations, deploys, CI runs and activation are always separate approvals.
+
+## D2 local verification
+
+The standalone suite, targeted regression checks and offline build passed. A
+synthetic opening run with seed `52841542` generated 5,888 players across 256
+clubs. Every club had its exact approved free budget after the league guarantee
+and opening wages. Total opening cash was 5,532,129,250 CC, above the historical
+Phase C range of 5.08–5.13bn CC. The historical range is a comparison point for
+D3. The other three seeds and the multi-season runs are pending.
 
 ## Decisions still needed
 
