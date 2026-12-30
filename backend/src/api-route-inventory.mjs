@@ -131,6 +131,13 @@ export const API_ROUTE_INVENTORY=Object.freeze([
     "query": "season, competition (required)"
   },
   {
+    "path": "/api/player-names",
+    "example": "/api/player-names",
+    "method": "GET",
+    "access": "public",
+    "query": "none"
+  },
+  {
     "path": "/api/players",
     "example": "/api/players?offset=0&contractSummary=1",
     "method": "GET",

@@ -68,7 +68,7 @@ export async function proxyAdminApi(req,res,{target=process.env.FC_ADMIN_API_TAR
   return view==='chart'&&['season','all_time','last_7','last_28','last_24h'].includes(period)&&
    (season===null||(period==='season'&&/^(?:0|[1-9][0-9]*)$/.test(season)&&Number.isSafeInteger(Number(season))));
  })();
- const playersRead=isAllowedPublicPlayersPath(raw)||singlePlayer||singlePlayerStats||playerMatchesRead||playerContractRead||progressionRead;
+ const playersRead=raw==='/api/player-names'||isAllowedPublicPlayersPath(raw)||singlePlayer||singlePlayerStats||playerMatchesRead||playerContractRead||progressionRead;
  // #612: official published match lists and numeric match details are public GETs.
  // Keep the proxy as strict as the Worker; reject unsafe, encoded and query paths.
  const matchList=/^\/api\/matches\/seasons\/([1-9][0-9]*)\/competitions\/((?:(?:IT|ENG|ES|DE|FR|PT|NL|BR)-[12]|int-[12]))$/.exec(raw);

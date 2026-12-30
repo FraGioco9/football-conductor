@@ -582,6 +582,11 @@ test('#1252 PLAYERS-FILTERS-02 club, clubCountry, contractStatus, expires and sa
    assert.equal(res.status,200,q);
    return await res.json() as {count:number;players:{id:number;display_name:string;clubKey:string|null;preferred_foot:string;contract?:{expiresSeason:number|null;currentSeasonalSalaryCc:number|null}}[]};
   };
+  const names=await worker.fetch(new Request('https://example.invalid/api/player-names'),{DB:db} as Env);
+  assert.equal(names.status,200);
+  assert.deepEqual(await names.json(),{players:fixtures.map((f,i)=>({id:ids[i],display_name:f.name}))});
+  const invalid=await worker.fetch(new Request('https://example.invalid/api/player-names?admin=true'),{DB:db} as Env);
+  assert.equal(invalid.status,422);
   const contracted=await call('?name=Filter&contractStatus=under_contract&contractSummary=1');
   assert.deepEqual(contracted.players.map(p=>p.id).sort((a,b)=>a-b),[ids[0],ids[1]]);
   assert.equal(contracted.count,2);

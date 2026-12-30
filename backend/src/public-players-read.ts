@@ -23,6 +23,19 @@ interface StoredRow extends Partial<DirectoryContractSummaryRow> {id:number;payl
 interface RankedRow extends StoredRow {cached_market_value_cc:number|null}
 interface StoredDetailRow extends StoredRow, Partial<CareerMilestoneFacts> {club_key:string|null;portrait_approved:number;effective_contract_id:number|null}
 
+// Search needs the same public identities as the directory, without full player cards.
+export async function readPublicPlayerNames(db:Database){
+ const before=await readWorld(db);
+ await assertOpeningPublished(db);
+ const {results}=await db.prepare(`SELECT id,
+  json_extract(payload_json,'$.first_name') || ' ' || json_extract(payload_json,'$.last_name') AS display_name
+  FROM generated_players ORDER BY id`).all<{id:number;display_name:string}>();
+ await assertOpeningPublished(db);
+ const after=await readWorld(db);
+ if(after.generation!==before.generation||after.revision!==before.revision)throw new ApiError(409,'stale_world');
+ return {players:results};
+}
+
 /** Count and page over the exact same server-side predicate, never a client-side 50-row filter. */
 export async function readPublicPlayers(db:Database,page:number,filters:PublicPlayerFilters={},denomination?:'cc2'){
  if(!Number.isSafeInteger(page)||page<1||page>9999)throw new ApiError(422,'invalid_public_request');

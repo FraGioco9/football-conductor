@@ -48,6 +48,14 @@ Reference and candidate pages are compared on the same commit. Reference images 
 - Scripts found in a fetched page are never executed.
 - On any problem it falls back to a normal page load.
 
+## Global search
+
+The shared top bar opens a keyboard-accessible dialog. Empty searches suggest Dashboard, Calendar, Settings and Competitions. Typing searches translated pages and sections, club identities, players and competitions. Only public destinations and available navigation links are indexed. Admin and private club actions stay outside search.
+
+Search ignores case and accents. Exact names rank above prefixes, followed by substrings. Each group shows up to six matches. Groups follow their best match, with ties in the order above. Arrow keys move focus, Enter follows a result and Escape returns focus to the trigger.
+
+On first open, the dialog reads the division catalogue, the shared club identity file and anonymous `GET /api/player-names`. The latter returns only `id` and `display_name` in `players`, subject to the same publication and world consistency checks as the directory. Successful reads are reused in memory for the document. Failed sources are reported and retried on reopening, while other results remain available.
+
 ## Player filters
 
 `GET /api/players` accepts: `name` (up to 80 characters), `nationality`, `position`, `club` (canonical club keys such as `IT-1`), `clubCountry` (`BR`, `DE`, `ENG`, `ES`, `FR`, `IT`, `NL`, `PT`), `contractStatus` (`under_contract` or `free_agent`), `expiresMin`/`expiresMax` (contract expiry season, 1–999), `salaryMin`/`salaryMax` (seasonal salary in public `$CC`), `ageMin`/`ageMax` (0–120), `heightMin`/`heightMax` (100–250 cm), `valueMin`/`valueMax` (market value in public `$CC`), `foot` (`left`, `right`, `both`), and `attributes` such as `passing_70_x,vision_x_90` (1–99). `nationalityScope=any` and `positionScope=any` also search secondary nationalities and positions. Invalid values return 422.

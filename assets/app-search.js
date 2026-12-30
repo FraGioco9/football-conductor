@@ -1,4 +1,4 @@
-/* HOME-02 SEARCH-01: local app navigation only. No fabricated careers, fixtures, or data. */
+/* SEARCH-02: public identities and app navigation. No fabricated careers, fixtures, or data. */
 (() => {
   "use strict";
   const trigger = document.getElementById("app-search-trigger");
@@ -13,28 +13,29 @@
   if (![trigger,dialog,input,list,status,empty,closeButton,heading,scope].every(Boolean)) return;
 
   const translations = {
-    en: {trigger:"Search the app",placeholder:"Find a page or setting…",close:"Close search",scope:"Search available app pages and sections only.",empty:"No matching pages or sections.",page:"Page",section:"Section",results:"results",suggestions:"suggestions",resultSingular:"result",suggestionSingular:"suggestion",division:"Division"},
-    de: {trigger:"App durchsuchen",placeholder:"Seite oder Einstellung suchen…",close:"Suche schließen",scope:"Nur verfügbare App-Seiten und Bereiche durchsuchen.",empty:"Keine passenden Seiten oder Bereiche.",page:"Seite",section:"Bereich",results:"Ergebnisse",suggestions:"Vorschläge",resultSingular:"Ergebnis",suggestionSingular:"Vorschlag",division:"Liga"},
-    es: {trigger:"Buscar en la app",placeholder:"Buscar página o ajuste…",close:"Cerrar búsqueda",scope:"Busca solo páginas y secciones disponibles de la app.",empty:"No hay páginas ni secciones coincidentes.",page:"Página",section:"Sección",results:"resultados",suggestions:"sugerencias",resultSingular:"resultado",suggestionSingular:"sugerencia",division:"División"},
-    fr: {trigger:"Rechercher dans l’app",placeholder:"Chercher une page ou un réglage…",close:"Fermer la recherche",scope:"Recherche limitée aux pages et sections disponibles.",empty:"Aucune page ou section correspondante.",page:"Page",section:"Section",results:"résultats",suggestions:"suggestions",resultSingular:"résultat",suggestionSingular:"suggestion",division:"Division"},
-    it: {trigger:"Cerca nell’app",placeholder:"Cerca pagina o impostazione…",close:"Chiudi ricerca",scope:"Cerca solo nelle pagine e sezioni disponibili.",empty:"Nessuna pagina o sezione corrispondente.",page:"Pagina",section:"Sezione",results:"risultati",suggestions:"suggerimenti",resultSingular:"risultato",suggestionSingular:"suggerimento",division:"Divisione"}
+    en: {trigger:"Search the app",placeholder:"Search pages, clubs, players and competitions…",close:"Close search",empty:"No results.",page:"Page",section:"Section",results:"results",suggestions:"suggestions",resultSingular:"result",suggestionSingular:"suggestion",division:"Division",
+      groups:["Pages and sections", "Clubs", "Players", "Competitions"],club:"Club",player:"Player",cup:"Cup",loading:"Loading…",partial:"Some results are unavailable.",labels:["Dashboard", "Calendar", "Settings", "Competitions", "Match centre", "World overview", "Language", "Appearance"]},
+    de: {trigger:"App durchsuchen",placeholder:"Seiten, Vereine, Spieler und Wettbewerbe suchen…",close:"Suche schließen",empty:"Keine Ergebnisse.",page:"Seite",section:"Bereich",results:"Ergebnisse",suggestions:"Vorschläge",resultSingular:"Ergebnis",suggestionSingular:"Vorschlag",division:"Liga",
+      groups:["Seiten und Bereiche", "Vereine", "Spieler", "Wettbewerbe"],club:"Verein",player:"Spieler",cup:"Pokal",loading:"Wird geladen…",partial:"Einige Ergebnisse sind nicht verfügbar.",labels:["Dashboard", "Kalender", "Einstellungen", "Wettbewerbe", "Spielzentrum", "Weltübersicht", "Sprache", "Darstellung"]},
+    es: {trigger:"Buscar en la app",placeholder:"Buscar páginas, clubes, jugadores y competiciones…",close:"Cerrar búsqueda",empty:"Sin resultados.",page:"Página",section:"Sección",results:"resultados",suggestions:"sugerencias",resultSingular:"resultado",suggestionSingular:"sugerencia",division:"División",
+      groups:["Páginas y secciones", "Clubes", "Jugadores", "Competiciones"],club:"Club",player:"Jugador",cup:"Copa",loading:"Cargando…",partial:"Algunos resultados no están disponibles.",labels:["Panel", "Calendario", "Ajustes", "Competiciones", "Centro de partidos", "Vista general del mundo", "Idioma", "Apariencia"]},
+    fr: {trigger:"Rechercher dans l’app",placeholder:"Chercher des pages, clubs, joueurs et compétitions…",close:"Fermer la recherche",empty:"Aucun résultat.",page:"Page",section:"Section",results:"résultats",suggestions:"suggestions",resultSingular:"résultat",suggestionSingular:"suggestion",division:"Division",
+      groups:["Pages et sections", "Clubs", "Joueurs", "Compétitions"],club:"Club",player:"Joueur",cup:"Coupe",loading:"Chargement…",partial:"Certains résultats sont indisponibles.",labels:["Tableau de bord", "Calendrier", "Paramètres", "Compétitions", "Centre des matchs", "Aperçu du monde", "Langue", "Apparence"]},
+    it: {trigger:"Cerca nell’app",placeholder:"Cerca pagine, club, giocatori e competizioni…",close:"Chiudi ricerca",empty:"Nessun risultato.",page:"Pagina",section:"Sezione",results:"risultati",suggestions:"suggerimenti",resultSingular:"risultato",suggestionSingular:"suggerimento",division:"Divisione",
+      groups:["Pagine e sezioni", "Club", "Giocatori", "Competizioni"],club:"Club",player:"Giocatore",cup:"Coppa",loading:"Caricamento…",partial:"Alcuni risultati non sono disponibili.",labels:["Dashboard", "Calendario", "Impostazioni", "Competizioni", "Centro partite", "Panoramica mondiale", "Lingua", "Aspetto"]}
   };
   // Exact, real in-app destinations. Expand only when the underlying pages exist.
   const entries = [
     ["page","dashboard-title","world","/dashboard"],
     ["page","calendar-title","calendarStatusText","/calendar"],
     ["page","settings-title","languageHelp","/settings"],
+    ["page","divisions-title","navCompetitions","/competitions"],
     ["section","dashboard-match-centre-heading","next","/dashboard#dashboard-match-centre-heading"],
     ["section","world-heading","phase","/dashboard#world-heading"],
     ["section","app-language-heading","languageHelp","/settings#app-language-heading"],
     ["section","app-theme-heading","themeHelp","/settings#app-theme-heading"]
   ];
-  // Read canonical division identities from the same-origin static catalogue.
-  // Resolve the label at render time: the current page can change without
-  // remounting Search. Missing labels are already excluded by render().
-  entries.push(["page","divisions-title","navCompetitions","/competitions"]);
-  const divisionEntries = [];
-  const fold = value => String(value).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLocaleLowerCase().trim();
+  const fold = value => String(value).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim();
   const words = () => translations[document.documentElement.lang] || translations.en;
   const links = () => [...list.querySelectorAll("a.app-search-result")];
   let closingTimer = null;
@@ -49,52 +50,99 @@
     validBackdropClick = false;
   }
 
+  const sourceUrl = document.currentScript?.src;
+  const catalogues = new Map();
+  function entry(kind,label,href,aliases=[],detail="") {
+    return {kind,label,href,names:[label,...aliases].map(fold),detail:fold(detail)};
+  }
+  const cups = [
+    entry("cup","Sovereign Cup","/competitions/int-1/standings",["int-1"]),
+    entry("cup","Federation Cup","/competitions/int-2/standings",["int-2"])
+  ];
+
+  function navigation(strings,query) {
+    const pages = entries.map(([kind,id,key,href],i) => {
+      // Competition detail pages reuse the directory heading ID for a single tournament.
+      const node = id === "divisions-title" ? document.getElementById("app-nav-divisions") : document.getElementById(id);
+      const label = node?.textContent?.trim() || strings.labels[i];
+      const detail = (document.querySelector('[data-app-i18n="' + key + '"]') ||
+        document.querySelector('[data-dash-text="' + key + '"]'))?.textContent || "";
+      return entry(kind,label,href,[],detail);
+    });
+    if (!query) return pages.filter(item => item.kind === "page");
+    // Use the live translated shell, never index hidden or privileged menus.
+    for (const link of document.querySelectorAll('a.fc-shell-link[href]')) {
+      const page = /^\/(players|clubs|matches|history|transfers|guide|account(?:\/login)?|inbox)$/.test(link.pathname);
+      const roster = link.dataset.shellItem === "roster" && /^\/clubs\/(it|eng|es|de|fr|pt|nl|br)\/([1-9]|[1-3]\d|40)\/roster$/.test(link.pathname);
+      if ((!page && !roster) || link.closest('[hidden],[aria-disabled="true"],[aria-busy="true"]')) continue;
+      const label = link.getAttribute("aria-label") || link.textContent.trim();
+      if (label) pages.push(entry("page",label,link.pathname));
+    }
+    return pages;
+  }
+
+  // Keep the best six per group even when a short query matches thousands of players.
+  function rank(items,query,index) {
+    const buckets = [[],[],[],[]];
+    for (const item of items) {
+      let score = 0;
+      for (const name of item.names) {
+        score = Math.max(score,name === query ? 3 : name.startsWith(query) ? 2 : name.includes(query) ? 1 : 0);
+      }
+      if (!score && query && item.detail.includes(query)) score = 1;
+      if (score && buckets[score].length < 6) buckets[score].push(item);
+    }
+    return {index,score:buckets.findLastIndex(bucket=>bucket.length),items:buckets.reverse().flat().slice(0,6)};
+  }
+
   function render() {
     const query = fold(input.value);
     const strings = words();
-    const matches = [...entries.map(([kind,id,descriptionKey,href]) => {
-      const label = document.getElementById(id)?.textContent?.trim() || "";
-      const detail = (document.querySelector('[data-app-i18n="' + descriptionKey + '"]') ||
-        document.querySelector('[data-dash-text="' + descriptionKey + '"]'))?.textContent?.trim() || "";
-      const name = fold(label);
-      const searchable = fold(label + " " + detail);
-      const score = !query ? (kind === "page" ? 1 : 0)
-        : name === query ? 4 : name.startsWith(query) ? 3
-        : name.includes(query) ? 2 : searchable.includes(query) ? 1 : 0;
-      return {kind,label,detail,href,score};
-    }), ...divisionEntries.map(item => {
-      const label = item.name;
-      const detail = [item.id,item.countryId,item.countryName].join(" ");
-      const name = fold(label);
-      const searchable = fold(label + " " + detail);
-      const score = !query ? 0 : name === query || fold(item.id) === query ? 4
-        : name.startsWith(query) ? 3
-        : name.includes(query) ? 2 : searchable.includes(query) ? 1 : 0;
-      return {kind:"division",label,detail,href:window.fcRoutesRegistry?.buildRoute({kind:"competition",id:item.id.toLowerCase(),view:"standings"}) || "/competitions/" + item.id.toLowerCase() + "/standings",score};
-    })].filter(item => item.label && item.score > 0)
-      .sort((a,b) => b.score - a.score).slice(0,8);
-    const nodes = matches.map(item => {
-      const li = document.createElement("li");
-      const link = document.createElement("a");
-      link.className = "app-search-result";
-      link.href = typeof window.fcAppHref === "function" ? window.fcAppHref(item.href) : item.href;
-      const kind = document.createElement("span");
-      kind.className = "app-search-kind";
-      kind.textContent = strings[item.kind];
-      const label = document.createElement("strong");
-      label.className = "app-search-name";
-      label.textContent = item.label;
-      link.append(label,kind);
-      li.append(link);
-      return li;
-    });
+    const rows = key => catalogues.get(key)?.items || [];
+    const groups = [navigation(strings,query)];
+    if (query) groups.push(rows("clubs"),rows("players"),[...rows("divisions"),...cups]);
+    const ranked = groups.map((items,index)=>rank(items,query,index)).sort((a,b)=>b.score-a.score);
+    const focused = links().find(link=>link===document.activeElement)?.href;
+    const nodes = [];
+    let count = 0;
+    for (const group of ranked) {
+      if (!group.items.length) continue;
+      if (query) {
+        const groupRow = document.createElement("li");
+        const title = document.createElement("h3");
+        title.className = "app-search-group app-search-kind";
+        title.textContent = strings.groups[group.index];
+        groupRow.append(title);
+        nodes.push(groupRow);
+      }
+      for (const item of group.items) {
+        const li = document.createElement("li");
+        const link = document.createElement("a");
+        link.className = "app-search-result";
+        link.href = typeof window.fcAppHref === "function" ? window.fcAppHref(item.href) : item.href;
+        const kind = document.createElement("span");
+        kind.className = "app-search-kind";
+        kind.textContent = strings[item.kind];
+        const label = document.createElement("strong");
+        label.className = "app-search-name";
+        label.textContent = item.label;
+        link.append(label,kind);
+        li.append(link);
+        nodes.push(li);
+        count++;
+      }
+    }
     list.replaceChildren(...nodes);
-    list.hidden = !matches.length;
-    empty.hidden = !!matches.length;
+    if (focused) (links().find(link=>link.href===focused) || input).focus();
+    list.hidden = !count;
+    const sources = [...catalogues.values()];
+    const loading = query && sources.some(source=>source.loading);
+    const partial = query && sources.some(source=>source.failed);
+    empty.hidden = !!(count || loading || partial);
     const noun = query
-      ? (matches.length === 1 ? strings.resultSingular : strings.results)
-      : (matches.length === 1 ? strings.suggestionSingular : strings.suggestions);
-    status.textContent = matches.length + " " + noun;
+      ? (count === 1 ? strings.resultSingular : strings.results)
+      : (count === 1 ? strings.suggestionSingular : strings.suggestions);
+    status.textContent = [count + " " + noun,loading ? strings.loading : partial ? strings.partial : ""].filter(Boolean).join(" · ");
   }
 
   function translate() {
@@ -106,7 +154,7 @@
     input.setAttribute("aria-label",strings.trigger);
     input.placeholder = strings.placeholder;
     closeButton.setAttribute("aria-label",strings.close);
-    scope.textContent = strings.scope;
+    scope.textContent = strings.groups.join(", ");
     empty.textContent = strings.empty;
     list.setAttribute("aria-label",strings.trigger);
     if (dialog.open) render();
@@ -119,7 +167,7 @@
     translate();
     render();
     dialog.showModal();
-    loadDivisions();
+    loadCatalogues();
     input.focus({preventScroll:true});
   }
   function finishClose() {
@@ -210,35 +258,50 @@
   });
   new MutationObserver(translate).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]});
   translate();
-  const sourceUrl = document.currentScript?.src;
-  let divisionsRequested=false;
-  function loadDivisions(){
-   if(divisionsRequested||!sourceUrl||typeof fetch!=="function")return;
-   divisionsRequested=true;
-   fetch(new URL("../data/divisions.json", sourceUrl), {credentials:"same-origin"})
-      .then(response => {
-        if (!response.ok) throw new Error("Division catalogue unavailable");
-        return response.json();
-      })
-      .then(catalogue => {
-        if (!Array.isArray(catalogue) || catalogue.length !== 16) return;
-        const ids = new Set(), countries = new Set();
-        const valid = catalogue.every(item => {
-          if (!/^(IT|ENG|ES|DE|FR|PT|NL|BR)-[12]$/.test(item.id) ||
-              item.id !== item.countryId + "-" + item.tier ||
-              ![1,2].includes(item.tier) || item.capacity !== 16 ||
-              ids.has(item.id) || typeof item.countryName !== "string" || !item.countryName ||
-              Object.hasOwn(item,"clubIds")) return false;
-          ids.add(item.id);
-          countries.add(item.countryId);
-          return true;
-        });
-        if (!valid || ids.size !== 16 || countries.size !== 8) return;
-        divisionEntries.push(...catalogue);
-        if (dialog.open) render();
-      })
-      .catch(() => { /* Preserve normal page search when the catalogue cannot load. */ });
+  async function load(key,url,project) {
+    if (catalogues.has(key) && !catalogues.get(key).failed) return;
+    catalogues.set(key,{loading:true});
+    try {
+      const response = await fetch(url,{credentials:"omit"});
+      if (!response.ok) throw Error("Catalogue unavailable");
+      catalogues.set(key,{items:project(await response.json())});
+    } catch {
+      catalogues.set(key,{failed:true});
+    }
+    if (dialog.open && fold(input.value)) render();
   }
-  // On every page, only opening Search needs the global division catalogue.
-  // One lazy request per document; irrelevant page loads do not need it.
+
+  function loadCatalogues() {
+    if (!sourceUrl || typeof fetch !== "function") return;
+    load("divisions",new URL("../data/divisions.json", sourceUrl),catalogue => {
+      if (!Array.isArray(catalogue) || catalogue.length !== 16) throw Error("Invalid divisions");
+      const ids = new Set(), countries = new Set();
+      const valid = catalogue.every(item => {
+        if (!/^(IT|ENG|ES|DE|FR|PT|NL|BR)-[12]$/.test(item.id) ||
+            item.id !== item.countryId + "-" + item.tier ||
+            ![1,2].includes(item.tier) || item.capacity !== 16 ||
+            ids.has(item.id) || typeof item.countryName !== "string" || !item.countryName ||
+            Object.hasOwn(item,"clubIds")) return false;
+        ids.add(item.id);
+        countries.add(item.countryId);
+        return true;
+      });
+      if (!valid || ids.size !== 16 || countries.size !== 8) throw Error("Invalid divisions");
+      return catalogue.map(item=>entry("division",item.name,"/competitions/"+item.id.toLowerCase()+"/standings",
+        [item.id],item.countryId+" "+item.countryName));
+    });
+    load("clubs","/clubs/_shared/identity.json",({clubs}) => {
+      if (clubs.length !== 320) throw Error("Invalid clubs");
+      return clubs.map(({countryId,clubId,primaryName,compactName,fullName,abbr,city}) => {
+        if (!/^(BR|DE|ENG|ES|FR|IT|NL|PT)$/.test(countryId) ||
+            !Number.isInteger(clubId) || clubId<1 || clubId>40) throw Error("Invalid club");
+        return entry("club",primaryName,"/clubs/"+countryId.toLowerCase()+"/"+clubId+"/overview",
+          [compactName,fullName,abbr],city);
+      });
+    });
+    load("players","/api/player-names",({players}) => players.map(({id,display_name}) => {
+      if (!Number.isSafeInteger(id) || id<1 || typeof display_name!=="string") throw Error("Invalid player");
+      return entry("player",display_name,"/players/"+id);
+    }));
+  }
 })();

@@ -82,7 +82,7 @@ test("SEARCH-01 supports exactly five UI locales and avoids unimplemented data/s
   assert.match(script,/trigger\.focus\(\{preventScroll:true\}\)/);
 });
 
-function simulate(language="en",worldCatalogue=null){
+function simulate(language="en",worldCatalogue=null,players=[]){
   const listeners=new Map();
   const el=(id,tag="DIV")=>{
     const e={
@@ -126,6 +126,7 @@ function simulate(language="en",worldCatalogue=null){
   const document={
     documentElement:{lang:language},currentScript:worldCatalogue?{src:"http://127.0.0.1:2000/assets/app-search.js"}:null,activeElement:null,
     getElementById(id){return nodes[id]??null},
+    querySelectorAll(){return []},
     querySelector(selector){
       const m=selector.match(/^\[data-(?:app-i18n|dash-text)="([^"]+)"\]$/);
       return m&&descriptions[m[1]]?{textContent:descriptions[m[1]]}:null;
@@ -140,6 +141,8 @@ function simulate(language="en",worldCatalogue=null){
   const requestedUrls=[];
   const fetchCatalogue=worldCatalogue?async url=>{
     requestedUrls.push(String(url));
+    if (url==="/clubs/_shared/identity.json") return {ok:true,json:async()=>JSON.parse(read("clubs/_shared/identity.json"))};
+    if (url==="/api/player-names") return {ok:players!==null,json:async()=>({players:await players})};
     return {ok:true,json:async()=>worldCatalogue};
   }:undefined;
   runInNewContext(script,{document,window:{matchMedia(){return {matches:true}}},MutationObserver,URL,fetch:fetchCatalogue,
@@ -201,7 +204,7 @@ test("SEARCH-01 follows shared language changes while open",()=>{
   app.document.documentElement.lang="it";
   app.nodes["settings-title"].textContent="Impostazioni";
   app.changeLanguage();
-  assert.equal(app.input.placeholder,"Cerca pagina o impostazione…");
+  assert.equal(app.input.placeholder,"Cerca pagine, club, giocatori e competizioni…");
   assert.equal(app.trigger.attributes["aria-label"],"Cerca nell’app");
   app.input.value="impostazioni";
   app.input.emit("input");
@@ -418,10 +421,10 @@ test("UI-WORLD resolves all canonical divisions by name and identifier",async()=
   assert.deepEqual(app.requestedUrls,[],'Search catalogue must not load before the dialog is opened');
   app.trigger.emit("click");
   await new Promise(resolve=>setImmediate(resolve));
-  assert.deepEqual(app.requestedUrls,["http://127.0.0.1:2000/data/divisions.json"]);
+  assert.deepEqual(app.requestedUrls,["http://127.0.0.1:2000/data/divisions.json","/clubs/_shared/identity.json","/api/player-names"]);
   for(const [query,path] of [
     ["pt-1","/competitions/pt-1/standings"],
-    ["atlantica","/competitions/pt-2/standings"],
+    ["liga atlantica","/competitions/pt-2/standings"],
     ["liga lusitana","/competitions/pt-1/standings"],
     ["bondsklasse","/competitions/nl-2/standings"]
   ]){
@@ -429,6 +432,9 @@ test("UI-WORLD resolves all canonical divisions by name and identifier",async()=
     app.input.emit("input");
     assert.equal(app.links()[0]?.href,path,query);
   }
+  app.input.value="atlantica";
+  app.input.emit("input");
+  assert.deepEqual(app.links().map(link=>link.href),["/clubs/es/34/overview","/competitions/pt-2/standings"]);
   for(const item of catalogue){
     app.input.value=item.id;
     app.input.emit("input");
@@ -459,9 +465,55 @@ test('all app pages fetch division search data lazily and only once per document
  assert.deepEqual(app.requestedUrls,[],'search must not load before it is used');
  app.trigger.emit('click');
  await new Promise(resolve=>setImmediate(resolve));
- assert.equal(app.requestedUrls.length,1);
+ assert.equal(new Set(app.requestedUrls).size,3);
  app.nodes['app-search-close'].emit('click');
  app.trigger.emit('click');
  await new Promise(resolve=>setImmediate(resolve));
- assert.equal(app.requestedUrls.length,1,'opening Search again must not repeat the catalogue request');
+ assert.equal(app.requestedUrls.length,3,'opening Search again must not repeat the catalogue request');
+});
+
+test("SEARCH-02 ranks groups by best match, then category, and preserves keyboard focus during loading",async()=>{
+  let resolve;
+  const app=simulate("it",JSON.parse(read("data/divisions.json")),new Promise(r=>resolve=r));
+  app.trigger.emit("click");
+  await new Promise(r=>setImmediate(r));
+  const search=query=>{app.input.value=query;app.input.emit("input");return app.links().map(link=>link.href)};
+  assert.ok(search("sao paulo").includes("/clubs/br/1/overview"));
+  assert.deepEqual(search("bixiga"),["/clubs/br/1/overview"]);
+  assert.match(app.nodes["app-search-status"].textContent,/Caricamento/);
+  app.input.emit("keydown",{key:"ArrowDown"});
+  resolve([{id:1,display_name:"José Bixiga"},{id:2,display_name:"Bixiga Santos"},{id:3,display_name:"Bíxiga"}]);
+  await new Promise(r=>setImmediate(r));
+  assert.equal(app.document.activeElement,app.links()[0]);
+  assert.deepEqual(search("BIXIGA"),["/clubs/br/1/overview","/players/3","/players/2","/players/1"]);
+  assert.equal(search("bixiga santos")[0],"/players/2");
+  assert.equal(search("JOSE")[0],"/players/1");
+  assert.equal(search("sovereign")[0],"/competitions/int-1/standings");
+  assert.equal(search("int-2")[0],"/competitions/int-2/standings");
+  assert.equal(search("admin").length,0);
+  assert.equal(app.nodes["app-search-empty"].hidden,false);
+});
+
+test("SEARCH-02 missing page headings use localized labels and a failed source leaves other groups usable",async()=>{
+  const app=simulate("fr",JSON.parse(read("data/divisions.json")),null);
+  delete app.nodes["settings-title"];
+  app.trigger.emit("click");
+  await new Promise(r=>setImmediate(r));
+  app.input.value="parametres";app.input.emit("input");
+  assert.equal(app.links()[0].href,"/settings");
+  assert.match(app.nodes["app-search-status"].textContent,/indisponibles/);
+  app.input.value="bixiga";app.input.emit("input");
+  assert.equal(app.links()[0].href,"/clubs/br/1/overview");
+});
+
+test("SEARCH-02 only indexes enabled shell destinations, including the current club roster",()=>{
+  const app=simulate();
+  const link=(pathname,hidden=false)=>({pathname,dataset:{shellItem:"roster"},getAttribute:()=>"Explore",closest:()=>hidden});
+  app.document.querySelectorAll=()=>[link("/admin"),link("/account/login"),link("/clubs/it/2/roster"),link("/inbox",true),link("/clubs/it/2/training")];
+  app.trigger.emit("click");
+  app.input.value="explore";app.input.emit("input");
+  assert.deepEqual(app.links().map(a=>a.href),["/account/login","/clubs/it/2/roster"]);
+  app.document.querySelectorAll=()=>[];
+  app.input.emit("input");
+  assert.equal(app.links().length,0);
 });
