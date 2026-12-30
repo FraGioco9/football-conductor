@@ -225,14 +225,13 @@ test('dual names: forced/manual/allowed-set origin, manual precedence, seed and 
    /Invalid allowed secondary nationalities/);
 });
 
-test('player JSON hides QA-only specialist and suitability diagnostics',()=>{
+test('player JSON hides QA-only suitability diagnostics',()=>{
  const player=generateTrial({count:1,seed:'internal-json-visibility-01'}).candidates[0];
- assert.ok(['specialist','versatile','primary_only'].includes(player.trial_role_profile));
  assert.equal(typeof player.trial_primary_suitability_target,'number');
  assert.equal(typeof player.trial_primary_suitability_actual,'number');
  const json=JSON.stringify(player);
  const encoded=JSON.parse(json);
- for(const key of ['trial_role_profile','trial_primary_suitability_target','trial_primary_suitability_actual','known_as']){
+ for(const key of ['trial_primary_suitability_target','trial_primary_suitability_actual','known_as']){
   assert.equal(Object.hasOwn(encoded,key),false,'No internal/player JSON should contain '+key);
   assert.equal(Object.keys(player).includes(key),false);
  }

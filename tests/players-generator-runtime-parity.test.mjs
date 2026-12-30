@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
 import {generateTrial,summarize,generateOpeningCandidate} from '../tools/players-generation-trial.mjs';
 import {loadPlayerNamePools} from '../tools/players-name-pools.mjs';
-import {generateTrialWithCatalog,generateOpeningCandidateWithCatalog,calculatePositionSuitability,summarize as summarizeWorker} from '../backend/src/players-generator-core.mjs';
+import {generateTrialWithCatalog,generateOpeningCandidateWithCatalog,ATTRIBUTE_GROUP_RULES,LINKED_ATTRIBUTES,calculatePositionSuitability,getPositionAttributeProfile,ATTRIBUTES,summarize as summarizeWorker} from '../backend/src/players-generator-core.mjs';
 import {loadRuntimePlayerCatalog} from '../backend/src/players-catalog.mjs';
 
 test('Worker player engine source is regenerated from the canonical Node generator',()=>{
@@ -78,30 +78,23 @@ test('C01 automatic secondaries respect prerequisites and preferred-foot overrid
  assert.ok(gk.candidates.every(player=>player.secondary_positions.length===0));
 });
 
-test('The Admin marked curve reduces outfield dispersion as suitability rises',()=>{
+test('The Admin dispersion option keeps the approved role contrast at every level',()=>{
  const pools=loadRuntimePlayerCatalog();
- const spread=players=>players.reduce((sum,player)=>{
-  const values=Object.values(player.attributes).slice(0,16);
-  const average=values.reduce((a,b)=>a+b)/values.length;
-  return sum+Math.sqrt(values.reduce((acc,value)=>acc+(value-average)**2,0)/values.length);
- },0)/players.length;
- const averageDispersions=[];
+ const {essential,support,additional}=getPositionAttributeProfile('CM');
+ const other=ATTRIBUTES.slice(0,16).filter(key=>![...essential,...support,...additional].includes(key));
+ const average=(players,keys)=>players.reduce((sum,player)=>
+  sum+keys.reduce((acc,key)=>acc+player.attributes[key],0)/keys.length,0)/players.length;
  for(const target of [45,60,75,85,90]){
   const opts={count:100,seed:'c01-marked-curve',primaryPosition:'CM',primarySuitability:target,secondaryPositionPolicy:'c01'};
-  const base=generateTrialWithCatalog(opts,pools);
   const options={...opts,attributeDispersion:'marked'};
   const marked=generateTrialWithCatalog(options,pools);
   assert.deepEqual(marked,generateTrial(options));
-  // At 45 the approved marked and baseline curves both equal 11.2 (ratio 1).
-  // Require exact identity at this endpoint and strict reduction above it.
-  if(target===45)assert.deepEqual(marked.candidates,base.candidates);
-  else assert.ok(spread(marked.candidates)<spread(base.candidates));
-  for(const [i,player] of marked.candidates.entries()){
-   assert.ok(Math.abs(calculatePositionSuitability(player.attributes,'CM')-calculatePositionSuitability(base.candidates[i].attributes,'CM'))<1e-9);
-  }
-  averageDispersions.push(spread(marked.candidates));
+  assert.deepEqual(marked.candidates,generateTrialWithCatalog(opts,pools).candidates);
+  for(const player of marked.candidates)
+   assert.ok(Math.abs(calculatePositionSuitability(player.attributes,'CM')-target)<=.500001);
+  const gap=average(marked.candidates,essential)-average(marked.candidates,other);
+  assert.ok(gap>=12&&gap<=26,`Unexpected essential-vs-other gap at suitability ${target}: ${gap.toFixed(1)}`);
  }
- assert.ok(averageDispersions.at(-1)<averageDispersions[0]);
  // With stamina fixed at 51, CM's 65% core group gives an absolute
  // maximum of 95-(95-51)*.65/4=87.85 under the generation cap.
  const options={count:8,seed:'c01-marked-override',primaryPosition:'CM',
@@ -118,22 +111,59 @@ test('The Admin marked curve reduces outfield dispersion as suitability rises',(
  assert.deepEqual(generateTrialWithCatalog({...keeper,attributeDispersion:'marked'},pools),generateTrialWithCatalog(keeper,pools));
 });
 
+test('every role follows the approved group offsets and all attributes rise with the level',()=>{
+ const pools=loadRuntimePlayerCatalog(),mean=values=>values.reduce((a,b)=>a+b)/values.length;
+ assert.deepEqual(ATTRIBUTE_GROUP_RULES.additional,ATTRIBUTE_GROUP_RULES.other);
+ for(const role of 'RB CB LB RWB LWB DM CM AM RM LM RW LW ST'.split(' ')){
+  const profile=getPositionAttributeProfile(role),used=Object.values(profile).flat();
+  const groups={...profile,other:ATTRIBUTES.slice(0,16).filter(key=>!used.includes(key))};
+  const sample=level=>generateTrialWithCatalog({count:150,seed:'groups-'+role,primaryPosition:role,
+   secondaryCount:0,primarySuitability:level},pools).candidates;
+  const low=sample(50),high=sample(75);
+  const of=(players,keys)=>mean(players.flatMap(player=>keys.map(key=>player.attributes[key])));
+  const values=Object.fromEntries(Object.entries(groups).map(([group,keys])=>[group,of(high,keys)]));
+  assert.ok(values.essential>values.support&&values.support>values.additional+8,role+' '+JSON.stringify(values));
+  assert.ok(Math.abs(values.additional-values.other)<5,role+' '+JSON.stringify(values));
+  // No attribute is pinned: each one, relevant to the role or not, is higher in stronger players.
+  for(const key of ATTRIBUTES.slice(0,16))
+   assert.ok(of(high,[key])-of(low,[key])>12,`${role} ${key} must follow the level`);
+  // Attributes outside the role never count toward its level.
+  for(const player of high.slice(0,10)){
+   const raised={...player.attributes,...Object.fromEntries(groups.other.map(key=>[key,95]))};
+   assert.equal(calculatePositionSuitability(raised,role),calculatePositionSuitability(player.attributes,role));
+  }
+ }
+});
+
+test('linked attributes move together, secondary positions raise their attributes and manual values stay locked',()=>{
+ const pools=loadRuntimePlayerCatalog(),mean=values=>values.reduce((a,b)=>a+b)/values.length;
+ const correlation=(xs,ys)=>{
+  const mx=mean(xs),my=mean(ys);let xy=0,xx=0,yy=0;
+  xs.forEach((x,i)=>{xy+=(x-mx)*(ys[i]-my);xx+=(x-mx)**2;yy+=(ys[i]-my)**2;});
+  return xy/Math.sqrt(xx*yy);
+ };
+ // The primary role chosen for each pair does not trade one attribute against the other to reach the level.
+ for(const [pair,role] of [['speed-agility','CB'],['tackling-marking','ST'],['passing-vision','CB']]){
+  const [first,second]=pair.split('-');
+  assert.ok(LINKED_ATTRIBUTES.some(([a,b])=>a===first&&b===second));
+  const {candidates}=generateTrialWithCatalog({count:600,seed:'linked-'+pair,primaryPosition:role,secondaryCount:0,primarySuitability:65},pools);
+  assert.ok(correlation(candidates.map(p=>p.attributes[first]),candidates.map(p=>p.attributes[second]))>.15,pair);
+ }
+ const base={count:150,seed:'secondary-lift',primaryPosition:'AM',primarySuitability:70};
+ const tackling=options=>mean(generateTrialWithCatalog({...base,...options},pools).candidates.map(p=>p.attributes.tackling));
+ assert.ok(tackling({secondaryPositions:['DM']})>tackling({secondaryCount:0})+5);
+ const manual=generateTrialWithCatalog({count:10,seed:'manual-lock',primaryPosition:'ST',attributes:{tackling:70}},pools);
+ assert.ok(manual.candidates.every(player=>player.attributes.tackling===70));
+});
+
 test('The Admin GK policy uses 70/30 with no auxiliary contribution',()=>{
  const pools=loadRuntimePlayerCatalog();
- const dispersion=({attributes:a})=>{
-  const values=[a.gk_reflexes,a.gk_handling,a.gk_positioning,a.gk_aerial,a.agility,a.positioning,a.decisions,a.composure];
-  const center=values.reduce((sum,value)=>sum+value,0)/values.length;
-  return Math.sqrt(values.reduce((sum,value)=>sum+(value-center)**2,0)/values.length);
- };
  const opts={count:20,seed:'c01-keeper-70-30',primaryPosition:'GK',
   secondaryPositionPolicy:'c01',attributeDispersion:'marked',goalkeeperSuitability:'70-30'};
  for(const target of [45,60,75,85,90]){
   const options={...opts,primarySuitability:target,attributes:{passing:36}};
   const worker=generateTrialWithCatalog(options,pools);
   assert.deepEqual(worker,generateTrial(options));
-  const uncompressed=generateTrialWithCatalog({...options,attributeDispersion:undefined},pools);
-  assert.ok(worker.candidates.reduce((sum,player)=>sum+dispersion(player),0)<
-   uncompressed.candidates.reduce((sum,player)=>sum+dispersion(player),0));
   for(const player of worker.candidates){
    const attrs=player.attributes;
    assert.equal(attrs.passing,36);
@@ -150,33 +180,25 @@ test('The Admin GK policy uses 70/30 with no auxiliary contribution',()=>{
  assert.deepEqual(generateTrialWithCatalog(field,pools),generateTrialWithCatalog(withoutPolicy,pools));
 });
 
-test('The Admin draws attainable position relationships and anchors suitability to the appropriate role',()=>{
+test('The Admin draws attainable position relationships and always anchors suitability to the primary role',()=>{
  const pools=loadRuntimePlayerCatalog();
- const opts={count:160,seed:'c01-relationship-regression',primarySuitability:75,
+ const opts={count:300,seed:'c01-relationship-regression',primarySuitability:75,
   secondaryPositionPolicy:'c01',attributeDispersion:'marked',positionRelationship:'c01'};
  const sample=generateTrialWithCatalog(opts,pools);
  assert.deepEqual(sample,generateTrial(opts));
- const outcomes=new Set();
+ const outcomes={primary:0,equivalent:0,secondary:0};
  for(const player of sample.candidates){
   const fit=role=>calculatePositionSuitability(player.attributes,role);
-  const primary=player.primary_position,reference=player.trial_suitability_reference??primary;
-  assert.ok(Math.abs(fit(reference)-75)<=.500001);
+  assert.ok(Math.abs(fit(player.primary_position)-75)<=.500001);
+  assert.ok(!Object.keys(player).some(key=>key.startsWith('trial_')));
   if(!player.secondary_positions.length)continue;
-  const mode=player.trial_position_relationship;
-  outcomes.add(mode);
-  const best=Math.max(...player.secondary_positions.map(fit)), gap=best-fit(primary);
-  if(mode==='secondary'){
-   assert.ok(player.secondary_positions.includes(reference));
-   assert.ok(gap>=1-1e-8&&Math.abs(best-fit(reference))<1e-8);
-  }else{
-   assert.equal(reference,primary);
-   assert.ok(mode==='primary'?gap<=-2+1e-8:gap>-2&&gap<1);
-  }
-  assert.ok(!Object.keys(player).includes('trial_position_relationship'));
+  const gap=Math.max(...player.secondary_positions.map(fit))-fit(player.primary_position);
+  outcomes[gap>=3?'secondary':gap<=-3?'primary':'equivalent']++;
  }
- assert.deepEqual(outcomes,new Set(['primary','equivalent','secondary']));
+ assert.ok(outcomes.primary>outcomes.equivalent&&outcomes.equivalent>outcomes.secondary&&outcomes.secondary>0,JSON.stringify(outcomes));
  const mirror=generateTrialWithCatalog({...opts,count:12,primaryPosition:'RB',secondaryPositions:['LB']},pools);
- assert.ok(mirror.candidates.every(player=>player.trial_position_relationship==='equivalent'&&player.trial_suitability_reference==='RB'));
+ assert.ok(mirror.candidates.every(player=>
+  Math.abs(calculatePositionSuitability(player.attributes,'LB')-calculatePositionSuitability(player.attributes,'RB'))<1e-9));
 });
 
 test('GEN-02 limits new sporting attributes to 95 without limiting aptitude or the score function',()=>{
@@ -190,7 +212,7 @@ test('GEN-02 limits new sporting attributes to 95 without limiting aptitude or t
    for(const p of actual.candidates){
     assert.ok(Object.values(p.attributes).every(v=>Number.isInteger(v)&&v>=1&&v<=95));
     assert.equal(p.development_aptitude,99);
-    assert.ok(Math.abs(calculatePositionSuitability(p.attributes,p.trial_suitability_reference??role,'70-30')-target)<=.500001);
+    assert.ok(Math.abs(calculatePositionSuitability(p.attributes,role,'70-30')-target)<=.500001);
    }
   }
   const slot={age:27,primaryNationality:'ITA',primaryPosition:role,primarySuitabilityTarget:90,generatorSeed:'gen1046-opening-'+role};
@@ -216,9 +238,9 @@ test('GEN-02 opening population audit uses real catalogues and matches the 19,20
  console.log('GEN02_OPENING_AUDIT '+JSON.stringify(report));
  assert.equal(report.count,19200);
  assert.equal(report.attributes,384000);
- assert.deepEqual(report.bands,{'1-84':378210,'85-89':3921,'90-94':1858,'95':11,'96-99':0});
- assert.deepEqual(report.tail,[696,477,366,221,98,11,0,0,0,0]);
- assert.equal(report.playersAtLeast[95],8);
+ assert.deepEqual(report.bands,{'1-84':380016,'85-89':2985,'90-94':912,'95':87,'96-99':0});
+ assert.deepEqual(report.tail,[285,213,178,132,104,87,0,0,0,0]);
+ assert.equal(report.playersAtLeast[95],74);
  assert.equal(report.playersAtLeast[96],0);
  assert.ok(report.maxError<=.500001);
 });

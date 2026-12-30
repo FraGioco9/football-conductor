@@ -1,6 +1,6 @@
 # ECOV2 Phase B — relegation salary clause
 
-Diagnostic evidence for Phase C: not certification, not parameter approval. The rule has been part of the baseline since the owner decision of 29 Dec 2026. `relegationClause:false` restores the previous baseline. The C1 `config.js` is unchanged.
+Diagnostic evidence for Phase C: not certification, not parameter approval. The rule has been part of the baseline since the owner decision of 29 Dec 2026. `relegationClause:false` restores the previous baseline. The C1 `config.js` is unchanged. The column "With the clause" below was the baseline until the new player generation, adopted on 30 Dec 2026: see [`phase-b-player-generation.md`](phase-b-player-generation.md).
 
 **Result: relegated clubs fall into new debt about half as often, and fewer clubs are under 18 players. The price is a slightly stronger yo-yo: 57% of relegated clubs return to D1 at once, instead of 54%.**
 

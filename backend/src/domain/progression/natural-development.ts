@@ -10,11 +10,12 @@ import {allocateNaturalExperience,createNaturalAllocationRules,validateProgressi
 import {calculatePositionSuitability} from '../../players-generator-core.mjs';
 import {calculatePlayerMarketValueBaseCc,rawDestinationSalaryReferenceBaseCc} from '../../player-market-value.mjs';
 import {salaryBounds,type Division} from '../../player-contract-policy.ts';
+import type {GrowthSlowdownAge} from './numerical-rules.ts';
 type Attributes=Readonly<Record<string,number>>;
 export type DailyBoundary=Readonly<{generation:string;season:number;day:number}>;
 export type NaturalPlayer=Readonly<{
  playerId:number;age:number;careerStatus:string;primaryPosition:string;secondaryPositions:readonly string[];
- attributes:Attributes;developmentAptitude:number;
+ attributes:Attributes;developmentAptitude:number;growthSlowdownAge?:GrowthSlowdownAge;
 }>;
 export type NaturalNumericalRules=Readonly<{
  version:string;mode:'isolated-test-only';baseDailyUnits:number;allocation:NaturalAllocationRules;

@@ -8,7 +8,7 @@ import {createNaturalNumericalRules,naturalFactors,dailyProgressionEventId,verif
 import type {StoredProgression} from '../src/domain/progression/private-progression-repository.ts';
 
 const positions='GK RB CB LB RWB LWB DM CM AM RM LM RW LW ST'.split(' ');
-const weights={essential:150,support:100,additional:65,other:30,outfieldKeeper:3};
+const weights={essential:150,support:100,additional:40,other:40,outfieldKeeper:3};
 const allocation=createNaturalAllocationRules(weights,[0,1500,2500,3200,3600,3800]);
 const rules=createNaturalNumericalRules({version:'isolated-natural-v1',mode:'isolated-test-only',baseDailyUnits:1_000_000,allocation,aptitudeScale:40,youthDecay:.025,collapseRate:.55});
 const attrs=(n=60)=>Object.fromEntries(PROGRESSION_ATTRIBUTES.map(a=>[a,n]));
@@ -74,6 +74,7 @@ test('50% of new XP at already saturated attributes is recovered once across ori
 test('invalid profile weights, roles, shares, attributes and unsafe budgets fail closed',()=>{
  assert.throws(()=>createNaturalAllocationRules(weights,[0,1500,3000,3500,4000,4500]));
  assert.throws(()=>createNaturalAllocationRules(weights,[0,2000,3500,4500,4900,5000]));
+ assert.throws(()=>createNaturalAllocationRules({...weights,other:weights.additional+1},allocation.secondaryShareBps));
  assert.throws(()=>createNaturalAllocationRules({...weights,outfieldKeeper:weights.other},allocation.secondaryShareBps));
  assert.throws(()=>allocateNaturalExperience(1,attrs(),'ST',['ST'],allocation));
  assert.throws(()=>allocateNaturalExperience(1,attrs(),'ST',['CM','CM'],allocation));

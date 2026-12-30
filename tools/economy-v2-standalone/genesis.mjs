@@ -4,7 +4,7 @@ import clubsCatalog from '../../data/clubs.json' with {type:'json'};
 import participants from '../../backend/catalogues/season-1.participants.json' with {type:'json'};
 import {ATTRIBUTES,COUNTRIES,calculatePositionSuitability} from '../../backend/src/players-generator-core.mjs';
 import {initializeProgression,applyAttributeXP} from '../../backend/src/domain/progression/attribute-xp.ts';
-import {createNumericalProgressionRuleset} from '../../backend/src/domain/progression/numerical-rules.ts';
+import {createNumericalProgressionRuleset,selectGrowthSlowdownAge,GROWTH_SLOWDOWN_AGES} from '../../backend/src/domain/progression/numerical-rules.ts';
 import {planSportingExperience} from './neutral-maturation-adapter.ts';
 import {planDailyProgressionAllocations} from './daily-adapter.ts';
 import approval from '../../backend/catalogues/season-1.approval.json' with {type:'json'};
@@ -67,7 +67,9 @@ async function validateInventory(inventory){
 }
 async function targetFor(seed,slot){const [lo,hi]=cfg.economy.tierBounds[slot.tier-1],n=hi-lo+1;let draw=await C.bounded(seed,'genesis-tier-target',[slot.id],0,n*(n+1)/2);for(let v=lo;v<=hi;v++){draw-=hi-v+1;if(draw<0)return v;}throw Error('tier draw');}
 const suitability=p=>calculatePositionSuitability(p.attributes,p.primaryRole,'70-30');
-const career=p=>({playerId:p.numericId,careerStatus:'active',age:p.age,primaryPosition:p.primaryRole,secondaryPositions:p.secondaryRoles,developmentAptitude:p.developmentAptitude,attributes:p.attributes});
+const career=p=>({playerId:p.numericId,careerStatus:'active',age:p.age,primaryPosition:p.primaryRole,secondaryPositions:p.secondaryRoles,developmentAptitude:p.developmentAptitude,growthSlowdownAge:slowdownAge(p),attributes:p.attributes});
+// Private age at which growth slows (26-29), drawn once per player: never a silent default.
+function slowdownAge(p){if(!GROWTH_SLOWDOWN_AGES.includes(p.growthSlowdownAge))throw Error('missing growth slowdown age');return p.growthSlowdownAge;}
 function fromCanonical(p,slot,id,numericId,age){
  return {scope,id,numericId,age,firstName:p.first_name,lastName:p.last_name,nationality:p.nationality,secondaryNationality:p.secondary_nationality??null,birthplace:p.birthplace,formationClubId:p.formationClubId,foot:p.preferred_foot,height:p.height_cm,primaryRole:p.primary_position,secondaryRoles:p.secondary_positions,attributes:p.attributes,developmentAptitude:p.development_aptitude,originTier:slot.tier,active:true,owner:null,sportingClub:null,contract:null,loan:null,registered:false,available:true,everContract:false,academy:null,rehireBan:{},soldBy:[]};
 }
@@ -79,6 +81,7 @@ export async function matureReference(seed,slot,numericId,target){
  const seedText=hex(await C.streamDigest(seed,'maturation-reference',[slot.id],0));
  const raw=generateC01Age16(slot,target,seedText);
  let p=fromCanonical(raw,slot,'maturity:'+slot.id,numericId,16);
+ p.growthSlowdownAge=selectGrowthSlowdownAge(await C.uniform(seed,'growth-slowdown-age',[numericId],0));
  const initial=suitability(p),identity={originGeneration:'synthetic-maturation:'+seed,playerId:numericId},draw=syntheticDraw(seed,'maturation-progression'),rules=createNumericalProgressionRuleset();
  let xp=await initializeProgression(p.attributes,identity,rules,draw);
  // This reference has no real player events, costs, or historical grants.
@@ -101,7 +104,7 @@ export async function matureReference(seed,slot,numericId,target){
   aptitude:p.developmentAptitude,nationality:p.nationality,secondaryNationality:p.secondaryNationality,
   profileDigest:await digest(profile),referenceOnly:true,
  });
- referenceProfiles.set(reference,{seed,profile});
+ referenceProfiles.set(reference,{seed,profile,growthSlowdownAge:p.growthSlowdownAge});
  return reference;
 }
 export async function prepareNewPlayer(seed,slot,numericId,generation,reference){
@@ -112,6 +115,7 @@ export async function prepareNewPlayer(seed,slot,numericId,generation,reference)
  const identity=generateC01Age16(slot,reference.generationTarget,seedText,reference.aptitude);
  const raw={...identity,...structuredClone(observed.profile)};
  const p=fromCanonical(raw,slot,'synthetic:'+generation+':'+numericId,numericId,slot.age);
+ p.growthSlowdownAge=observed.growthSlowdownAge;
  need(attrsValid(p.attributes,slot.age===16?95:99)&&naturalValid(p)&&p.birthplace&&p.formationClubId&&
   Math.round(suitability(p))===reference.target,'canonical generated profile');
  p.initialSuitability=suitability(p);p.progressionIdentity=generation+':'+numericId;

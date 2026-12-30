@@ -9,7 +9,7 @@ export const THRESHOLD_VARIATION_BPS=3000;
 // Owner-approved compensation for narrower Natural support. Applied to all
 // three nominal XP sources once, according to the primary natural role.
 export const PROGRESSION_BUDGET_FACTORS=Object.freeze({outfield:.94,goalkeeper:.90});
-export const PROGRESSION_ROLE_WEIGHTS=Object.freeze({essential:150,support:100,additional:65,other:30,outfieldKeeper:3});
+export const PROGRESSION_ROLE_WEIGHTS=Object.freeze({essential:150,support:100,additional:40,other:40,outfieldKeeper:3});
 export const PROGRESSION_SECONDARY_SHARE_BPS=Object.freeze([0,1500,2500,3200,3600,3800]);
 const suitabilityKnots=[1,25,45,55,65,75,85] as const;
 const aptitudeKnots=[1,25,47,75,99] as const;
@@ -42,18 +42,47 @@ export function personalAnnualXP(initialSuitability:number,aptitude:number,prima
   *interpolate([45,65,85],[1.17,1.17,1],initialSuitability)
   *(primaryPosition==='GK'?PROGRESSION_BUDGET_FACTORS.goalkeeper:PROGRESSION_BUDGET_FACTORS.outfield);
 }
-export function progressionAgeFactor(age:number){
+export const GROWTH_SLOWDOWN_AGES=Object.freeze([26,27,28,29] as const);
+export type GrowthSlowdownAge=(typeof GROWTH_SLOWDOWN_AGES)[number];
+export const GROWTH_SLOWDOWN_BELL_WEIGHTS=Object.freeze({26:.20,27:.30,28:.30,29:.20} as const);
+export const GROWTH_SLOWDOWN_SPAN_YEARS=6;
+export const DEFAULT_GROWTH_SLOWDOWN_AGE:GrowthSlowdownAge=27;
+export function selectGrowthSlowdownAge(unitDraw:number):GrowthSlowdownAge{
+ if(!Number.isFinite(unitDraw)||unitDraw<0||unitDraw>=1)throw Error('invalid growth slowdown draw');
+ if(unitDraw<.20)return 26;
+ if(unitDraw<.50)return 27;
+ if(unitDraw<.80)return 28;
+ return 29;
+}
+function checkSlowdownAge(slowdownAge:number):asserts slowdownAge is GrowthSlowdownAge{
+ if(!GROWTH_SLOWDOWN_AGES.includes(slowdownAge as GrowthSlowdownAge))throw Error('invalid growth slowdown age');
+}
+export function progressionAgeFactor(age:number,slowdownAge:GrowthSlowdownAge=DEFAULT_GROWTH_SLOWDOWN_AGE){
  range(age,16,40,'age');
  if(!Number.isInteger(age))throw Error('invalid age');
- const z=Math.max(0,Math.min(1,(age-26.2)/(35-26.2)));
+ checkSlowdownAge(slowdownAge);
+ const z=Math.max(0,Math.min(1,(age-slowdownAge)/GROWTH_SLOWDOWN_SPAN_YEARS));
  return 1.12*Math.exp(-0.04498069916326133*(age-16))*(1-z)**4*(1+4*z+10*z*z);
 }
+export const PROGRESSION_AGE_MULTIPLIER_SETS:Readonly<Record<GrowthSlowdownAge,readonly number[]>>=Object.freeze({
+ 26:Object.freeze(Array.from({length:25},(_,i)=>progressionAgeFactor(16+i,26))),
+ 27:Object.freeze(Array.from({length:25},(_,i)=>progressionAgeFactor(16+i,27))),
+ 28:Object.freeze(Array.from({length:25},(_,i)=>progressionAgeFactor(16+i,28))),
+ 29:Object.freeze(Array.from({length:25},(_,i)=>progressionAgeFactor(16+i,29))),
+});
+const LAST_POINTS_FROM=93,LAST_POINTS_GROWTH=1.2;
+const baseThresholdXP=(attribute:number)=>{
+ const x=(attribute-1)/97;
+ return 1.22*(500+260*x+1000*x**5+8240*x**18)+80000*x**64;
+};
 export function referenceThresholdXP(attribute:number){
  range(attribute,1,98,'attribute threshold');
  if(!Number.isInteger(attribute))throw Error('invalid attribute threshold');
- const x=(attribute-1)/97;
  // One common curve for every attribute: no role penalty or suitability cap.
- return 1.22*(500+260*x+1000*x**5+8240*x**18)+80000*x**64;
+ if(attribute<=LAST_POINTS_FROM)return baseThresholdXP(attribute);
+ // The last points keep getting harder, each step 1.2 times the previous one, so 98 and 99 stay very rare but reachable.
+ const top=baseThresholdXP(LAST_POINTS_FROM),step=top-baseThresholdXP(LAST_POINTS_FROM-1),n=attribute-LAST_POINTS_FROM;
+ return top+step*LAST_POINTS_GROWTH*(LAST_POINTS_GROWTH**n-1)/(LAST_POINTS_GROWTH-1);
 }
 export function createNumericalProgressionRuleset(){
  // Retain the existing backend fixed-point denomination; do not reinterpret
@@ -67,8 +96,8 @@ export function createNumericalProgressionRuleset(){
  }
  return createProgressionRuleset(PROGRESSION_RULESET_VERSION,thresholds,THRESHOLD_VARIATION_BPS);
 }
-export function seasonProgressionBudgets(initialSuitability:number,aptitude:number,age:number,primaryPosition:string){
- const total=Math.round(personalAnnualXP(initialSuitability,aptitude,primaryPosition)*progressionAgeFactor(age)*XP_UNITS_PER_XP);
+export function seasonProgressionBudgets(initialSuitability:number,aptitude:number,age:number,primaryPosition:string,slowdownAge:GrowthSlowdownAge=DEFAULT_GROWTH_SLOWDOWN_AGE){
+ const total=Math.round(personalAnnualXP(initialSuitability,aptitude,primaryPosition)*progressionAgeFactor(age,slowdownAge)*XP_UNITS_PER_XP);
  const natural=Math.round(total*.4),training=Math.round(total*.3);
  return Object.freeze({total,natural,training,sporting:total-natural-training});
 }

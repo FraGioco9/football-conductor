@@ -43,7 +43,7 @@ const CFG=JSON.parse(globalThis.ECOV2_CONFIG_JSON);
 const ECON=CFG.economy;
 const {calculatePositionSuitability,ATTRIBUTES,generateTrialWithCatalog}=await B('players-generator-core.mjs');
 const {loadRuntimePlayerCatalog}=await B('players-catalog.mjs');
-const {createNumericalProgressionRuleset}=await B('domain/progression/numerical-rules.ts');
+const {createNumericalProgressionRuleset,selectGrowthSlowdownAge,GROWTH_SLOWDOWN_AGES}=await B('domain/progression/numerical-rules.ts');
 const {applyAttributeXP}=await B('domain/progression/attribute-xp.ts');
 const {planSportingExperience}=await S('neutral-maturation-adapter.ts');
 const {planDailyProgressionAllocations}=await S('daily-adapter.ts');
@@ -62,7 +62,9 @@ const HAZARD=Object.freeze({33:.02,34:.05,35:.12,36:.25,37:.45,38:.7,39:.9,40:1}
 const D1_POOL_BASELINE=500_000_000n, D1_POOL_C1=480_000_000n;
 const RULES=createNumericalProgressionRuleset();
 const suit=p=>calculatePositionSuitability(p.attributes,p.primaryRole,'70-30');
-const career=p=>({playerId:p.numericId,careerStatus:'active',age:p.age,primaryPosition:p.primaryRole,secondaryPositions:p.secondaryRoles,developmentAptitude:p.developmentAptitude,attributes:p.attributes});
+const career=p=>({playerId:p.numericId,careerStatus:'active',age:p.age,primaryPosition:p.primaryRole,secondaryPositions:p.secondaryRoles,developmentAptitude:p.developmentAptitude,growthSlowdownAge:slowdownAge(p),attributes:p.attributes});
+// Private age at which growth slows (26-29), drawn once per player: never a silent default.
+function slowdownAge(p){if(!GROWTH_SLOWDOWN_AGES.includes(p.growthSlowdownAge))throw Error('missing growth slowdown age');return p.growthSlowdownAge;}
 
 // ---- R3: per-player retirement age, conditioned on survival to current age ----
 export async function drawRetirementAge(seed,numericId,currentAge){
@@ -427,6 +429,7 @@ async function academyYoungster(state,club,tier,seed,numericId,slot,squad,leavin
  const p=newPlayerFromCanonical(squad?departmentCandidate(club.id,targetQ,seedText,neededDepartment(squad,leaving,depth)):generateAcademyCandidate(club.id,targetQ,seedText),club,numericId,tier);
  // Retirement age is drawn at entry (R3), so intake is not retired next season.
  p.retirementAge=await drawRetirementAge(seed,numericId,p.age);
+ p.growthSlowdownAge=selectGrowthSlowdownAge(await C.uniform(seed,'growth-slowdown-age',[numericId],0));
  p.privateProgression=await initializeSynthetic(p,{originGeneration:'academy:'+state.season,playerId:numericId},seed);
  const factor=await seasonalFactor(seed,p.id,state.season);p.salaryFactor=factor;
  const annual=C.salaryRequest({suitability:String(suit(p).toFixed(3)),factor:String(factor),term:3,kind:'academy'});
