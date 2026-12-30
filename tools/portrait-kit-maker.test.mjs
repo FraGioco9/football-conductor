@@ -4,8 +4,26 @@ import { readFileSync } from 'node:fs';
 import { manufacturerLogo } from '../assets/kit-images.mjs';
 import { patterns } from '../assets/kit-garment.mjs';
 import { SPONSOR_CATALOG, sponsorById, sponsorLogo } from '../assets/sponsor-catalog.mjs';
-import { MANUFACTURERS, PATTERNS, SHORTS_PATTERNS, SIDE_STYLES, SLEEVES, SLOTS, countLabel, createState, defaultKits, defaultManufacturer, keeperColors, labelRows, languages, neutrals, palette, patchChoices, storedKits, toRender, translate, validateKits } from '../kit-editor/kit-model.mjs';
+import { MANUFACTURERS, PATTERNS, SHORTS_PATTERNS, SIDE_STYLES, SLEEVES, SLOTS, countLabel, createState, defaultKits, hasMirror, hasReviewKits, reviewKits, defaultManufacturer, keeperColors, labelRows, languages, neutrals, palette, patchChoices, storedKits, toRender, translate, validateKits } from '../kit-editor/kit-model.mjs';
 import { kitArtwork } from '../kit-editor/shell.mjs';
+
+test('kits saved before sponsor backgrounds remain readable without changing their appearance', () => {
+  const club = { countryId: 'BR', clubId: 1, primaryColor: '#9B2E35', secondaryColor: '#181818' };
+  const original = reviewKits(club);
+  const old = Object.fromEntries(Object.entries(original).map(([slot, kit]) => {
+    if (!kit) return [slot, null];
+    const { sponsorPatch, sponsorPatchColor, tertiary, quaternary, tertiaryOpacity, quaternaryOpacity, ...previous } = kit;
+    return [slot, previous];
+  }));
+  const before = JSON.stringify(old), restored = storedKits(club, old);
+  assert.ok(restored);
+  for (const slot of ['home', 'away', 'goalkeeper']) {
+    assert.equal(restored[slot].sponsorPatch, false);
+    assert.equal(toRender(restored[slot]).sponsorPatch, null);
+    assert.equal(restored[slot].sponsor, original[slot].sponsor);
+  }
+  assert.equal(JSON.stringify(old), before);
+});
 
 const club = { countryId: 'IT', clubId: 1, primaryName: 'Example', primaryColor: '#a52332', secondaryColor: '#d5aa46' };
 
@@ -90,7 +108,7 @@ test('the shorts have a pattern of their own, and kits saved before keep plain s
 });
 test('shorts hem has independent controls and old kits keep their appearance', () => {
   const state = createState(club), kit = state.kit('home');
-  assert.deepEqual([kit.sideStyle, kit.sideWidth, toRender(kit).shortsHem], ['single', 25, kit.edges]);
+  assert.deepEqual([kit.sideStyle, kit.sideWidth, toRender(kit).shortsHem], ['single', 20, kit.edges]);
   for (const style of SIDE_STYLES) { state.change('home', 'sideStyle', style); assert.equal(toRender(state.kit('home')).shortsSideStyle, style); assert.ok(validateKits(club, state.kits()), style); assert.ok(languages.every(code => translate(code, style) !== style), style); }
   state.change('home', 'edges', '#000000');
   assert.equal(toRender(state.kit('home')).hem, '#000000');
@@ -198,7 +216,7 @@ test('undo and redo walk through every edit, one slider drag at a time', () => {
   state.markSaved(state.kits()); assert.ok(!state.dirty() && state.canUndo()); state.undo(); assert.ok(state.dirty());
 });
 
-test('sponsor and colour are independent per kit and older kits stay valid', () => {
+test('sponsor choice is shared, colours remain independent and older kits stay readable', () => {
   const old = Object.fromEntries(Object.entries(defaultKits(club)).map(([slot, kit]) => {
     if (!kit) return [slot, null];
     const { sponsor, sponsorColor, ...legacy } = kit;
@@ -216,10 +234,11 @@ test('sponsor and colour are independent per kit and older kits stay valid', () 
   }
   const state = createState(club, old);
   assert.equal(state.dirty(), false);
-  state.createThird(); assert.equal(state.kit('third').sponsor, 'football-conductor'); state.removeThird();
+  state.createThird(); assert.equal(state.kit('third').sponsor, 'none'); state.removeThird();
   state.change('home', 'sponsor', 'football-conductor');
   state.change('home', 'sponsorColor', '#A52332');
-  assert.equal(state.kit('away').sponsor, 'none');
+  assert.equal(state.kit('away').sponsor, 'football-conductor');
+  assert.notEqual(state.kit('away').sponsorColor, '#A52332');
   assert.equal(validateKits(club, state.kits()).home.sponsorColor, '#A52332');
   state.markSaved(state.kits());
   assert.equal(createState(club, storedKits(club, state.kits())).kit('home').sponsorColor, '#A52332');
@@ -227,6 +246,39 @@ test('sponsor and colour are independent per kit and older kits stay valid', () 
   state.change('home', 'sponsorColor', '#FFFFFF'); state.change('home', 'sponsor', 'unknown');
   assert.equal(validateKits(club, state.kits()), null);
   assert.deepEqual(palette(club, 'goalkeeper', 'sponsorColor'), palette(club, 'home'));
+});
+
+test('reset restores the saved kit and its shared sponsor while preserving other colours', () => {
+  const state = createState(club);
+  state.change('home', 'sponsor', 'valdora');
+  state.change('away', 'sponsorColor', '#000000');
+  state.change('home', 'pattern', 'vertical');
+  state.markSaved(state.kits());
+  const saved = state.kit('home');
+  state.change('home', 'pattern', 'sash');
+  state.change('away', 'manufacturer', null);
+  state.change('away', 'sponsor', 'caiuna');
+  state.change('away', 'sponsorColor', '#FFFFFF');
+  state.createThird();
+  state.reset('home');
+  assert.deepEqual(state.kit('home'), saved);
+  for (const slot of ['away', 'goalkeeper', 'third']) {
+    assert.equal(state.kit(slot).sponsor, 'valdora');
+    assert.equal(state.kit(slot).manufacturer, saved.manufacturer);
+  }
+  assert.equal(state.kit('away').sponsorColor, '#FFFFFF');
+  state.undo(); assert.equal(state.kit('away').sponsor, 'caiuna');
+  state.redo(); assert.equal(state.kit('third').sponsor, 'valdora');
+});
+
+test('existing differing sponsors remain readable but new saves require one shared sponsor', () => {
+  const previous = defaultKits(club);
+  previous.away.sponsor = 'caiuna';
+  assert.equal(storedKits(club, previous).away.sponsor, 'caiuna');
+  assert.equal(validateKits(club, previous), null);
+  const state = createState(club, previous);
+  state.change('away', 'sponsor', 'caiuna');
+  assert.ok(validateKits(club, state.kits()));
 });
 
 test('all national sponsors are selectable by any club and resolve to local artwork', () => {
@@ -329,13 +381,46 @@ test('halves can reverse sleeves without adding a separate pattern', async () =>
   const { sleeveChoices } = await import('../kit-editor/kit-model.mjs');
   const state = createState(club); state.change('home', 'pattern', 'halves');
   assert.ok(sleeveChoices('halves').includes('reversed'));
+  assert.ok(sleeveChoices('quarters').includes('reversed'));
   assert.ok(!sleeveChoices('vertical').includes('reversed'));
   state.change('home', 'sleevesStyle', 'reversed');
   assert.equal(toRender(state.kit('home')).reverseSleeves, true);
   assert.ok(validateKits(club, state.kits()));
+  state.change('home', 'pattern', 'quarters');
+  assert.equal(state.kit('home').sleevesStyle, 'reversed');
+  assert.equal(toRender(state.kit('home')).reverseSleeves, true);
+  assert.equal(storedKits(club, state.kits()).home.sleevesStyle, 'reversed');
+  assert.ok(validateKits(club, state.kits()));
   state.change('home', 'pattern', 'vertical');
   assert.equal(state.kit('home').sleevesStyle, null);
   assert.ok(validateKits(club, state.kits()));
+});
+
+test('new halves and quarters start with reversed sleeves without altering saved choices or shirt colours', () => {
+  for (const pattern of ['halves', 'quarters']) {
+    const state = createState(club);
+    state.change('home', 'primary', '#000000');
+    state.change('home', 'secondary', '#FFFFFF');
+    state.change('home', 'pattern', pattern);
+    assert.equal(state.kit('home').sleevesStyle, 'reversed');
+    assert.deepEqual([state.kit('home').primary, state.kit('home').secondary], ['#000000', '#FFFFFF']);
+    state.change('home', 'sleevesStyle', 'follow');
+    state.change('home', 'pattern', pattern);
+    assert.equal(state.kit('home').sleevesStyle, 'follow');
+    const saved = state.kits(); saved.home.sleevesStyle = null;
+    const read = createState(club, storedKits(club, saved));
+    assert.equal(toRender(read.kit('home')).reverseSleeves, false);
+  }
+});
+
+test('choosing a shirt pattern never changes the selected colours or their opacity', () => {
+  const state = createState(club);
+  const fields = ['primary', 'secondary', 'tertiary', 'quaternary', 'primaryOpacity', 'secondaryOpacity', 'tertiaryOpacity', 'quaternaryOpacity'];
+  const before = fields.map(key => state.kit('home')[key]);
+  for (const pattern of PATTERNS) {
+    state.change('home', 'pattern', pattern);
+    assert.deepEqual(fields.map(key => state.kit('home')[key]), before, pattern);
+  }
 });
 
 
@@ -425,4 +510,61 @@ test('stepped gradients start with eleven steps on both shirt and shorts', () =>
   state.change('home', 'shortsPattern', 'stepped');
   assert.equal(state.kit('home').shortsStripes, 11);
   assert.ok(validateKits(club, state.kits()));
+});
+
+
+test('review proposals can be loaded as unsaved edits and undone', () => {
+  const clubs = JSON.parse(readFileSync(new URL('../data/clubs.json', import.meta.url), 'utf8'));
+  const reviewed = clubs.filter(hasReviewKits);
+  assert.equal(reviewed.length, 128);
+  for (const club of reviewed) {
+    const proposal = reviewKits(club);
+    assert.ok(validateKits(club, proposal), club.primaryName);
+    const state = createState(club, defaultKits(club));
+    const before = state.kits();
+    state.loadProposal();
+    assert.deepEqual(state.kits(), proposal);
+    assert.deepEqual(state.similar('home'), [], club.primaryName);
+    assert.deepEqual(state.similar('away'), [], club.primaryName);
+    assert.equal(state.dirty(), true);
+    state.undo();
+    assert.deepEqual(state.kits(), before);
+    assert.equal(state.dirty(), false);
+  }
+});
+
+test('Estrela Carioca has a distinct light away proposal', () => {
+  const clubs = JSON.parse(readFileSync(new URL('../data/clubs.json', import.meta.url), 'utf8'));
+  const club = clubs.find(c => c.countryId === 'BR' && c.clubId === 2);
+  const kits = reviewKits(club);
+  assert.equal(kits.away.primary, '#FFFFFF');
+  assert.equal(kits.away.pattern, 'sashLines');
+  assert.equal(kits.away.sponsor, 'tucora');
+  assert.ok(validateKits(club, kits));
+});
+
+test('shorts side stripes start at width 20 for single, double and triple', () => {
+  const state = createState(club);
+  assert.equal(state.kit('home').sideWidth, 20);
+  for (const [style, expected] of [['double', 20], ['triple', 20], ['wedge', 60], ['single', 20]]) {
+    state.change('home', 'sideStyle', style);
+    assert.equal(state.kit('home').sideWidth, expected, style);
+  }
+});
+
+test('mirror is available for sashes, diagonal, and etched patterns and defaults to false for older kits', () => {
+  const supported = ['sash', 'sash2', 'sashLines', 'fanSash', 'diagonal', 'etched'];
+  for (const pattern of PATTERNS) assert.equal(hasMirror(pattern), supported.includes(pattern), pattern);
+  const state = createState(club);
+  state.change('home', 'pattern', 'sash');
+  assert.equal(state.kit('home').mirror, false);
+  state.change('home', 'mirror', true);
+  assert.equal(toRender(state.kit('home')).mirror, true);
+  assert.ok(validateKits(club, state.kits()));
+  assert.ok(!validateKits(club, { ...state.kits(), home: { ...state.kit('home'), mirror: 'yes' } }));
+  state.change('home', 'pattern', 'vertical');
+  assert.equal(state.kit('home').mirror, false);
+  const legacy = structuredClone(defaultKits(club));
+  for (const slot of ['home', 'away', 'goalkeeper']) delete legacy[slot].mirror;
+  assert.equal(storedKits(club, legacy).home.mirror, false);
 });

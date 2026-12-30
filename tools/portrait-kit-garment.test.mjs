@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { segment,renderKit,patterns, sideStyles } from '../assets/kit-garment.mjs';
-import { SHORTS_PATTERNS, SIDE_STYLES } from '../kit-editor/kit-model.mjs';
+import { PATTERNS, SHORTS_PATTERNS, SIDE_STYLES } from '../kit-editor/kit-model.mjs';
 
 // Synthetic figure on the approved baseline; `fold` adds one shaded diagonal crease.
 const w=384,h=512,WHITE=[222,223,226],SKIN=[196,146,118],DARK=[51,51,51];
@@ -56,6 +56,47 @@ test('every pattern preserves the source, alpha, skin and background',()=>{
     assert.ok(changed>10000);
   }
   assert.deepEqual(source.data,before);
+});
+
+test('every selectable shirt and shorts pattern responds to its own selected colours', () => {
+  const photo = segment(figure()), shirt = [], shorts = [];
+  for (let i = 0; i < w * h; i++) {
+    if (photo.shirt[i] === 1 && !photo.surface.part[i]) shirt.push(i);
+    if (photo.shorts[i] === 1 && !photo.shirt[i]) shorts.push(i);
+  }
+  const options = { pattern:'solid', primary:'#CF251E', secondary:'#3355CC', tertiary:'#E0BB1A', quaternary:'#AA47E0', sleeves:'pattern', shorts:'#CF251E', shortsSecondary:'#3355CC' };
+  const changes = (a,b,indices) => indices.reduce((n,i) => n + (Math.abs(a[i*4]-b[i*4])+Math.abs(a[i*4+1]-b[i*4+1])+Math.abs(a[i*4+2]-b[i*4+2]) > 25 ? 1 : 0), 0);
+  const third = new Set(['doubleBand','split2','split3','cross2','fanSash','sash2']);
+  const alternative = { primary:'#15BC45', secondary:'#D4B012', tertiary:'#8517E0', quaternary:'#00BBC0', shorts:'#15BC45', shortsSecondary:'#D4B012' };
+  const mono = { ...options, secondary:options.primary, tertiary:options.primary, quaternary:options.primary };
+  const solid = renderKit(photo, mono);
+  for (const pattern of PATTERNS) {
+    const config = { ...options, pattern }, baseline = renderKit(photo, config);
+    assert.equal(changes(solid, renderKit(photo, { ...mono, pattern }), shirt), 0, `${pattern}: matching colours`);
+    for (const role of ['primary', ...(pattern === 'solid' ? [] : ['secondary']), ...(third.has(pattern) ? ['tertiary'] : []), ...(pattern === 'split3' ? ['quaternary'] : [])]) {
+      assert.ok(changes(baseline, renderKit(photo, { ...config, [role]: alternative[role] }), shirt) > 20, `${pattern}: ${role}`);
+    }
+  }
+  for (const shortsPattern of SHORTS_PATTERNS) {
+    const config = { ...options, shortsPattern }, baseline = renderKit(photo, config);
+    for (const role of ['shorts', ...(shortsPattern === 'solid' ? [] : ['shortsSecondary'])]) {
+      assert.ok(changes(baseline, renderKit(photo, { ...config, [role]: alternative[role] }), shorts) > 20, `${shortsPattern}: ${role}`);
+    }
+  }
+});
+
+test('quarters use the selected first and second colours in alternating torso quadrants', () => {
+  const photo = segment(figure()), s = photo.surface;
+  const options = { pattern:'quarters', primary:'#CF251E', secondary:'#3355CC', sleeves:'pattern' };
+  const out = renderKit(photo, options), first = renderKit(photo, { ...options, secondary:options.primary }), second = renderKit(photo, { ...options, primary:options.secondary });
+  const counts = [0,0,0,0];
+  for (let i = 0; i < w * h; i++) {
+    if (photo.shirt[i] !== 1 || s.part[i] || Math.abs(s.U[i]) < s.half * 0.3 || Math.abs(s.V[i] + s.length * 0.47) < s.length * 0.1) continue;
+    const right = s.U[i] > 0, bottom = s.V[i] > -s.length * 0.47, isSecond = right === bottom;
+    const expected = isSecond ? second : first;
+    if ([0,1,2].every(c => Math.abs(out[i*4+c] - expected[i*4+c]) <= 1)) counts[(right ? 1 : 0) + (bottom ? 2 : 0)]++;
+  }
+  assert.ok(counts.every(n => n > 100), `quarter colours: ${counts}`);
 });
 test('stripes narrow towards the sides and bend at a fold',()=>{
   const flat=renderKit(segment(figure()),kit),folded=renderKit(segment(figure({ fold:true })),kit);
@@ -596,6 +637,20 @@ test('gradient remains continuous where sleeves meet the torso', () => {
   assert.ok(samples > 5);
 });
 
+test('reversed quarters swap both sleeves without changing the torso', () => {
+  const s = { length: 200 }, soft = d => Math.max(0, Math.min(1, d + 0.5));
+  const original = patterns.quarters(s, {}, soft);
+  const normal = patterns.quarters(s, { reverseSleeves: false }, soft);
+  const reversed = patterns.quarters(s, { reverseSleeves: true }, soft);
+  for (const part of [-1, 1]) {
+    assert.equal(original(20, -50, part), normal(20, -50, part));
+    assert.equal(reversed(20, -50, part), 1 - normal(20, -50, part));
+  }
+  for (const u of [-20, 20]) for (const v of [-150, -50]) {
+    assert.equal(reversed(u, v, 0), normal(u, v, 0));
+  }
+});
+
 test('new patterns have distinct geometry', () => {
   const s = { half: 100, length: 200, unit: 1, sleeves: [], pit: 100, hemY: 400, U: [], V: [], part: [], round: [] };
   const soft = d => Math.max(0, Math.min(1, d / 1.5 + 0.5));
@@ -950,6 +1005,52 @@ test('sponsor background has equal padding around off-centre artwork', () => {
   const above = black[0] - white[0], below = white.at(-1) - black.at(-1);
   assert.ok(above >= 3 && below >= 3, `visible padding: top ${above}, bottom ${below}`);
   assert.ok(Math.abs(above - below) <= 2, `top ${above}, bottom ${below}`);
+});
+
+test('toggling sponsor background does not resize the sponsor artwork', () => {
+  const photo = segment(figure()), art = { width: 24, height: 14, data: new Uint8ClampedArray(24 * 14 * 4) };
+  for (let y = 1; y < 13; y++) for (let x = 2; x < 22; x++) {
+    const o = (y * 24 + x) * 4;
+    art.data[o] = 0; art.data[o + 1] = 0; art.data[o + 2] = 0; art.data[o + 3] = 255;
+  }
+  const base = { ...kit, pattern: 'solid', primary: '#ffffff', sponsor: art };
+  const bare = renderKit(photo, base), backed = renderKit(photo, { ...base, sponsorPatch: '#ffffff' });
+  const inkBox = img => {
+    let minX = w, maxX = -1, minY = h, maxY = -1;
+    for (let y = photo.surface.top; y < photo.surface.hemY; y++) {
+      for (let x = 0; x < w; x++) {
+        const o = (y * w + x) * 4;
+        if (img[o] < 60 && img[o + 1] < 60 && img[o + 2] < 60) {
+          minX = Math.min(minX, x); maxX = Math.max(maxX, x);
+          minY = Math.min(minY, y); maxY = Math.max(maxY, y);
+        }
+      }
+    }
+    return { minX, maxX, minY, maxY };
+  };
+  const a = inkBox(bare), b = inkBox(backed);
+  assert.ok(a.maxX > a.minX && a.maxY > a.minY, 'sponsor ink is rendered');
+  assert.deepEqual(b, a, 'sponsor ink keeps the exact same position and size with a background');
+});
+
+test('mirror horizontally flips sash, diagonal, and etched patterns', () => {
+  const s = { half: 100, length: 240, unit: 1, w: 3, FX: [-60, 0, 60], FY: [-200, -120, -200], U: [-60, 0, 60], V: [-200, -120, -200], round: [1, 1, 1], part: [0, 0, 0], sleeves: [] };
+  const soft = d => Math.max(0, Math.min(1, d / 1.5 + 0.5));
+  for (const [name, opts] of [
+    ['sash', { width: 50 }],
+    ['sash2', { width: 50, component: 1 }],
+    ['sashLines', { width: 50 }],
+    ['fanSash', { width: 50, component: 1 }],
+    ['diagonal', { stripes: 5, width: 50 }],
+    ['etched', { stripes: 5, width: 50 }]
+  ]) {
+    const normal = patterns[name](s, { ...opts, mirror: false }, soft);
+    const flipped = patterns[name](s, { ...opts, mirror: true }, soft);
+    const leftNormal = normal(-60, -200, 0, 0), rightNormal = normal(60, -200, 0, 2);
+    const leftFlipped = flipped(-60, -200, 0, 0), rightFlipped = flipped(60, -200, 0, 2);
+    assert.ok(Math.abs(leftFlipped - rightNormal) < 1e-6, `${name}: mirrored left matches original right`);
+    assert.ok(Math.abs(rightFlipped - leftNormal) < 1e-6, `${name}: mirrored right matches original left`);
+  }
 });
 
 test('halftone circles reach the lower two thirds and never the upper third', () => {

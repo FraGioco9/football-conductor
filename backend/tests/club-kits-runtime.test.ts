@@ -117,6 +117,33 @@ it('reads clubs, deterministic defaults and the player who can wear the shirt',a
  finally{await bindings.PORTRAITS.delete(archived)}
 });
 
+it('offers the first review batch only in the editor until the owner saves it',async()=>{
+ const draft=await call('GET','?club=BR-1');
+ expect(draft.data).toMatchObject({version:0,kits:{home:{pattern:'split3',sponsor:'caiuna'},away:{pattern:'crestBand',sponsor:'caiuna'},goalkeeper:{sponsor:'caiuna'}}});
+ const publicBefore=await visit('BR-1');
+ expect(publicBefore.data.kits.home.sponsorId).toBe('football-conductor');
+ const mismatched=structuredClone(draft.data.kits); mismatched.away.sponsor='tucora';
+ expect((await call('POST','',{clubKey:'BR-1',expectedVersion:0,kits:mismatched})).status).toBe(422);
+ const saved=await call('POST','',{clubKey:'BR-1',expectedVersion:0,kits:draft.data.kits});
+ expect(saved.status).toBe(200);
+ expect(saved.data.version).toBe(1);
+ expect((await call('GET','?club=BR-1')).data.kits).toEqual(saved.data.kits);
+ expect((await visit('BR-1')).data.kits.home.sponsorId).toBe('caiuna');
+});
+
+it('opens a kit version saved before sponsor backgrounds were introduced',async()=>{
+ const draft=await call('GET','?club=BR-10');
+ const previous=structuredClone(draft.data.kits);
+ for(const kit of Object.values(previous) as any[]) if(kit) {
+  for(const key of ['sponsorPatch','sponsorPatchColor','tertiary','quaternary','tertiaryOpacity','quaternaryOpacity']) delete kit[key];
+ }
+ await db.prepare('INSERT INTO club_kit_versions(club_key,version,kits_json,actor_id,created_at_ms) VALUES(?,?,?,?,?)')
+  .bind('BR-10',1,JSON.stringify(previous),actor,now).run();
+ const result=await call('GET','?club=BR-10');
+ expect(result.status).toBe(200);
+ expect(result.data).toMatchObject({version:1,kits:{home:{sponsorPatch:false},away:{sponsorPatch:false},goalkeeper:{sponsorPatch:false}}});
+});
+
 it('gives every visitor the starting kits of a club and the players who may wear them, its own first',async()=>{
  const {status,data}=await visit('IT-1');
  expect(status).toBe(200);
@@ -138,7 +165,8 @@ it('reads kits stored before opacity existed as solid colours',async()=>{
  const old=Object.fromEntries(Object.entries(kits).map(([slot,kit])=>[slot,kit&&Object.fromEntries(Object.entries(kit).filter(([key])=>!key.endsWith('Opacity')&&!/^(shorts(Pattern|Secondary|Stripes|Width)|side(Style|Width))$/.test(key)))]));
  expect(old.home).not.toHaveProperty('primaryOpacity');expect(old.home).not.toHaveProperty('shortsPattern');
  await db.prepare("INSERT INTO club_kit_versions(club_key,version,kits_json,actor_id,created_at_ms) VALUES('IT-3',1,?,?,1)").bind(JSON.stringify(old),accountId).run();
- expect((await call('GET','?club=IT-3')).data).toMatchObject({version:1,kits});
+ const restored=Object.fromEntries(Object.entries(kits).map(([slot,kit]:[string,any])=>[slot,kit&&{...kit,sideStyle:'single',sideWidth:20}]));
+ expect((await call('GET','?club=IT-3')).data).toMatchObject({version:1,kits:restored});
  expect((await call('POST','',{clubKey:'IT-3',expectedVersion:1,kits:{...kits,home:{...kits.home,secondaryOpacity:40}}})).data).toMatchObject({version:2,kits:{home:{secondaryOpacity:40,primaryOpacity:100}}});
  expect((await call('POST','',{clubKey:'IT-3',expectedVersion:2,kits:{...kits,home:{...kits.home,secondaryOpacity:4}}})).status).toBe(422);
  // Collar, cuffs and hem are always solid.
@@ -159,7 +187,7 @@ it('opens goalkeepers stored in club colours as plain shirts in goalkeeper colou
 it('stores a shirt sponsor as a new version while retaining previous kits',async()=>{
  const {kits}=(await call('GET','?club=IT-5')).data;
  expect((await call('POST','',{clubKey:'IT-5',expectedVersion:0,kits})).status).toBe(200);
- const sponsored={...kits,home:{...kits.home,sponsor:'traveno',sponsorColor:kits.home.sponsorColor === '#FFFFFF' ? '#333333' : '#FFFFFF',sponsorPatch:true,sponsorPatchColor:kits.home.primary}};
+ const sponsored={...kits,home:{...kits.home,sponsor:'traveno',sponsorColor:kits.home.sponsorColor === '#FFFFFF' ? '#333333' : '#FFFFFF',sponsorPatch:true,sponsorPatchColor:kits.home.primary},away:{...kits.away,sponsor:'traveno'},goalkeeper:{...kits.goalkeeper,sponsor:'traveno'}};
  expect((await call('POST','',{clubKey:'IT-5',expectedVersion:1,kits:sponsored})).status).toBe(200);
  expect((await call('GET','?club=IT-5')).data.kits.home).toMatchObject({sponsor:'traveno',sponsorColor:sponsored.home.sponsorColor,sponsorPatch:true,sponsorPatchColor:sponsored.home.sponsorPatchColor});
  expect((await visit('IT-5')).data.kits.home.sponsorPatch).toBe(sponsored.home.sponsorPatchColor);
@@ -173,7 +201,7 @@ it('stores a shirt sponsor as a new version while retaining previous kits',async
 it('stores a manufacturer, shared sponsor ink and independent shorts hem without changing earlier versions',async()=>{
  const {kits}=(await call('GET','?club=IT-6')).data;
  expect((await call('POST','',{clubKey:'IT-6',expectedVersion:0,kits})).status).toBe(200);
- const changed=Object.fromEntries(Object.entries(kits).map(([slot,kit]:[string,any])=>[slot,kit&&{...kit,manufacturer:'veltra'}]));
+ const changed=Object.fromEntries(Object.entries(kits).map(([slot,kit]:[string,any])=>[slot,kit&&{...kit,manufacturer:'veltra',sponsor:'football-conductor'}]));
  changed.home={...changed.home,sponsor:'football-conductor',sponsorColor:'#000000',edges:'#000000',shortsEdge:true,shortsEdgeColor:'#FFFFFF',pattern:'doubleBand',tertiary:'#000000',tertiaryOpacity:45};
  expect((await call('POST','',{clubKey:'IT-6',expectedVersion:1,kits:changed})).status).toBe(200);
  expect((await call('GET','?club=IT-6')).data.kits.home).toMatchObject({manufacturer:'veltra',sponsorColor:'#000000',edges:'#000000',shortsEdgeColor:'#FFFFFF',pattern:'doubleBand',tertiary:'#000000',tertiaryOpacity:45});
@@ -186,6 +214,10 @@ it('stores a manufacturer, shared sponsor ink and independent shorts hem without
  expect((await call('GET','?club=IT-6')).data.kits.home).toMatchObject({pattern:'split3',quaternary:'#808080',quaternaryOpacity:35,shortsPattern:'hive',shortsStripes:7});
  expect((await visit('IT-6')).data.kits.home).toMatchObject({pattern:'split3',quaternary:'#808080',shortsPattern:'hive',shortsStripes:7,opacity:{quaternary:35}});
  expect((await call('POST','',{clubKey:'IT-6',expectedVersion:3,kits:{...multicolour,home:{...multicolour.home,shortsPattern:'halftone'}}})).status).toBe(422);
+ const quarters={...multicolour,home:{...multicolour.home,pattern:'quarters',sleevesStyle:'reversed'}};
+ expect((await call('POST','',{clubKey:'IT-6',expectedVersion:3,kits:quarters})).status).toBe(200);
+ expect((await call('GET','?club=IT-6')).data.kits.home).toMatchObject({pattern:'quarters',sleevesStyle:'reversed'});
+ expect((await visit('IT-6')).data.kits.home).toMatchObject({pattern:'quarters',reverseSleeves:true});
 });
 
 
