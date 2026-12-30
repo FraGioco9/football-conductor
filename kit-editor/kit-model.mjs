@@ -202,7 +202,7 @@ const REVIEW_BATCH = Object.freeze({
   'DE-3': ['yoke', 'eisenwerk'], 'DE-4': ['diamonds', 'eisenwerk'],
   'DE-5': ['vertical', 'kernix'], 'DE-6': ['halftone', 'krauft'],
   'DE-7': ['band', 'eisenwerk'], 'DE-8': ['central', 'dijken'],
-  'DE-9': ['graded', 'aurivo'], 'DE-10': ['band', 'krauft'],
+  'DE-9': ['graded', 'aurivo'], 'DE-10': ['chestChevron', 'bellune'],
   'DE-11': ['sash2', 'eisenwerk'], 'DE-12': ['chevron', 'veerland'],
   'DE-13': ['split2', 'kernix'], 'DE-14': ['hive', 'krauft'],
   'DE-15': ['split3', 'rochel'], 'DE-16': ['sides', 'football-conductor']
@@ -232,7 +232,7 @@ const REVIEW_DETAILS = Object.freeze({
   'DE-7': { home: { width: 45, side: true, sideStyle: 'double' }, away: { pattern: 'etched', stripes: 5, width: 45, secondaryOpacity: 85, side: true } },
   'DE-8': { home: { width: 35, side: true }, away: { pattern: 'doubleBand', width: 40, tertiary: '#808080', side: true } },
   'DE-9': { home: { stripes: 9, secondaryOpacity: 80, side: true, sideStyle: 'double' }, away: { pattern: 'sash', width: 35, secondaryOpacity: 95, side: true } },
-  'DE-10': { home: { width: 40, side: true }, away: { pattern: 'checks', stripes: 7, secondaryOpacity: 80, side: true } },
+  'DE-10': { home: { width: 40, secondaryOpacity: 95, side: true, sideStyle: 'double' }, away: { pattern: 'twin', width: 40, side: true } },
   'DE-11': { home: { width: 40, tertiary: '#808080', side: true, sideStyle: 'double' }, away: { pattern: 'stepped', stripes: 11, secondaryOpacity: 80, side: true } },
   'DE-12': { home: { width: 45, side: true }, away: { pattern: 'horizontal', stripes: 7, width: 35, secondaryOpacity: 85, side: true } },
   'DE-13': { home: { stripes: 5, width: 60, tertiary: '#333333', side: true }, away: { pattern: 'chestChevron', width: 35, secondaryOpacity: 90, side: true, sideStyle: 'wedge', sideWidth: 55 } },
