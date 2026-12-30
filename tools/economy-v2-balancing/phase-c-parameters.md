@@ -1,6 +1,6 @@
 # ECOV2 Phase C — approved values
 
-**Status: approved by the owner on 30 Dec 2026**, with one correction: the game must use the corrected opening cash of section 2, not the simulated one. Phase D has not started. The C1 `config.js` is still frozen, and none of this is on main or in the game.
+**Status: approved by the owner on 30 Dec 2026**, with the corrected opening cash in section 2. The standalone adopts these values as `ECOV2-CC-SYN-v3`. The C1 column records the configuration used for the historical comparison.
 
 - Source: calibration engine `forward-calibration.mjs` at `9dc0190b`, default options.
 - Evidence: 50 seasons on the four pinned seeds, [`phase-b-salary-curve.md`](diagnostics/phase-b-salary-curve.md). Each rule has its own page in [`diagnostics/`](diagnostics/).

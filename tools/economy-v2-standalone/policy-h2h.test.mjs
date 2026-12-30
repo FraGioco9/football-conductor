@@ -82,6 +82,25 @@ test('D07/D03B freezes the ordinary transfer salary with its previous-wage floor
  assert.equal(confirmed.players[0].owner,'seller');
 });
 
+test('a relegated selling club quotes the wage in force without altering the signed salary',async()=>{
+ const {state,clock}=fixture(),player=state.players[0];
+ player.attributes=Object.fromEntries(ATTRIBUTES.map(key=>[key,45]));
+ player.contract.annual=100000n;
+ player.contract.relegationClause=true;
+ state.clubs.find(c=>c.id==='seller').division=2;
+ const run=async (snapshot,id,kind,club,fields={})=>{
+  const result=await dispatchSynthetic(snapshot,{scope:snapshot.scope,seed:snapshot.seed,id,kind,
+   actor:'HUMAN',club,player:player.id,at:clock.at,order:snapshot.lastOrder+1,expectedRevision:snapshot.revision,...fields});
+  assert.equal(result.status,'APPLIED');
+  return result.state;
+ };
+ const offered=await run(state,'relegation-offer','TRANSFER_OFFER','buyer',{price:100000n,days:2});
+ const accepted=await run(offered,'relegation-accept','ACCEPT_PRICE','seller',{offer:'relegation-offer'});
+ const quoted=await run(accepted,'relegation-quote','OPEN_NEGOTIATION','buyer',{offer:'relegation-offer',requestKind:'transfer'});
+ assert.deepEqual(Object.values(quoted.negotiations[0].requests),Array(5).fill(70000n));
+ assert.equal(quoted.players[0].contract.annual,100000n);
+});
+
 test('D07/D06G only books a beneficial exit with existing positional cover',async()=>{
  const {state,clock}=fixture(),club=state.clubs[1],outgoing=state.players.at(-1);
  club.management='AI';
