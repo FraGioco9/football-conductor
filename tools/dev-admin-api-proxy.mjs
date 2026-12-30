@@ -32,7 +32,7 @@ const lanHostAllowed=(host,lanHosts,configuredLanHost=process.env.FC_DEV_LAN_HOS
 const reply=(res,status,code)=>{res.writeHead(status,{'Content-Type':'application/json','Cache-Control':'no-store'});res.end(JSON.stringify({error:{code}}));return true};
 export async function proxyAdminApi(req,res,{target=process.env.FC_ADMIN_API_TARGET,pool=process.env.FC_ADMIN_API_POOL,send,lanEnabled=process.env.FC_DEV_LAN==='1',lanHosts=null,operatorSource=process.env.FC_DEV_OPERATOR_SOURCE,requestUpstream=httpRequest}={}){
  const raw=req.url||'';
- if(!/^\/api\/(?:world(?:$|[?/#])|admin(?:\/|$)|account(?:\/|$)|competitions(?:\/|$)|calendar(?:\/|$)|dev(?:\/|$)|clubs(?:\/|$)|players(?:[/?]|$)|profiles(?:[/?]|$)|matches(?:[/?]|$))/.test(raw))return false;
+ if(!/^\/api\/(?:world(?:$|[?/#])|admin(?:\/|$)|account(?:\/|$)|competitions(?:\/|$)|calendar(?:\/|$)|dev(?:\/|$)|clubs(?:\/|$)|player-names(?:[/?]|$)|players(?:[/?]|$)|profiles(?:[/?]|$)|matches(?:[/?]|$))/.test(raw))return false;
  if(!target)return false;
  // Validate original text too: URL normalizes alternative numeric IP spellings.
  const shared=pool==='dev-preview';

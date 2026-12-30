@@ -366,6 +366,7 @@ test('approved photos: the bridge saves one through verified Preview and reads i
 test('shared proxy response caps are exact, including query-bearing ordinary routes',async()=>{
  for(const [path,cap] of [
   ['/api/players?offset=0',524288],
+  ['/api/player-names',2097152],
   ['/api/admin/contracts?playerId=23',65536],
   ['/api/account/session',65536],
   ['/api/clubs/IT-1/training',262144],
