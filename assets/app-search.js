@@ -348,6 +348,14 @@
     } catch {}
   }
 
+  function makeSep(extraClass="") {
+    const sep = document.createElement("span");
+    sep.className = extraClass ? "app-search-sep " + extraClass : "app-search-sep";
+    sep.setAttribute("aria-hidden","true");
+    sep.textContent = "·";
+    return sep;
+  }
+
   function makeResultLink(item,strings,opts={}) {
     const link = document.createElement("a");
     link.className = opts.quick ? "app-search-result app-search-quick-item" : "app-search-result";
@@ -375,15 +383,8 @@
       if (pieces.length || club) {
         const kind = document.createElement("span");
         kind.className = "app-search-kind";
-        const makeSep = extraClass => {
-          const sep = document.createElement("span");
-          sep.className = extraClass ? "app-search-sep " + extraClass : "app-search-sep";
-          sep.setAttribute("aria-hidden","true");
-          sep.textContent = "·";
-          return sep;
-        };
         pieces.forEach((node,idx) => {
-          if (idx > 0) kind.append(makeSep(""));
+          if (idx > 0) kind.append(makeSep());
           kind.append(node);
         });
         if (club) {
@@ -403,12 +404,17 @@
     if (trailing || flagCode) {
       const kind = document.createElement("span");
       kind.className = "app-search-kind";
-      if (trailing) {
+      const parts = trailing ? trailing.split(" · ").filter(Boolean) : [];
+      parts.forEach((part,idx) => {
+        if (idx > 0) kind.append(makeSep());
         const text = document.createElement("span");
-        text.textContent = trailing;
+        text.textContent = part;
         kind.append(text);
+      });
+      if (flagCode) {
+        if (parts.length) kind.append(makeSep());
+        kind.append(buildFlag(flagCode));
       }
-      if (flagCode) kind.append(buildFlag(flagCode));
       link.append(media,label,kind);
     } else {
       link.append(media,label);
@@ -663,7 +669,6 @@
       found[event.key === "ArrowDown" ? 0 : found.length - 1].focus();
     } else if (event.key === "Enter") {
       event.preventDefault();
-      if (found[0]._searchItem) recordSelection(found[0]._searchItem);
       found[0].click();
     }
   });
@@ -699,12 +704,14 @@
         return;
       }
       const data = await response.json();
-      recentCsrf = response.headers?.get?.("X-CSRF-Token") || "";
-      recentAuth = true;
+      recentCsrf = (typeof data?.csrfToken === "string" && data.csrfToken) || response.headers?.get?.("X-CSRF-Token") || "";
+      recentAuth = !!recentCsrf;
       recentItems = Array.isArray(data?.items) ? data.items.slice(0,5) : [];
       if (dialog.open && !fold(input.value)) render();
     } catch {
       recentAuth = false;
+    } finally {
+      recentLoaded = false;
     }
   }
 

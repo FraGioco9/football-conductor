@@ -205,7 +205,7 @@ export async function proxyAdminApi(req,res,{target=process.env.FC_ADMIN_API_TAR
     if(inboxMethod||clubRoleMethod||training||playerReplay||devMatchPlayers||devTool)Object.assign(out,{'Cache-Control':'private, no-store, max-age=0','Pragma':'no-cache','Referrer-Policy':'no-referrer','X-Robots-Tag':'noindex, nofollow','Vary':'Cookie'});
     if(inbox&&response.headers['content-security-policy'])out['Content-Security-Policy']=response.headers['content-security-policy'];
     for(const key of anonymousRead||devMatchPlayers?[]:['set-cookie','retry-after','allow'])if(response.headers[key]!==undefined)out[key]=response.headers[key];
-    if(training&&typeof response.headers['x-csrf-token']==='string')out['X-CSRF-Token']=response.headers['x-csrf-token'];
+    if((training||raw==='/api/account/recent-searches')&&typeof response.headers['x-csrf-token']==='string')out['X-CSRF-Token']=response.headers['x-csrf-token'];
     if(singlePlayer){
      const canonical=response.headers['x-fc-cc-denomination'];
       const unexpectedDenomination=Object.keys(response.headers).some(name=>/^x-[a-z0-9]+-cc-denomination$/i.test(name)&&name.toLowerCase()!=='x-fc-cc-denomination');
