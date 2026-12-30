@@ -663,7 +663,7 @@ export const patterns = Object.freeze({
   floral: (s, { width, mirror }) => {
     const mask = decodeStencil("rose", TUDOR_ROSE_RLE, 192, 192);
     const sign = mirror ? -1 : 1, cx = sign * s.half * 0.72, cy = -s.length * 0.14;
-    const radius = s.half * (0.68 + 0.72 * width / 100);
+    const radius = s.half * (0.78 + 0.80 * width / 100);
     return (u, v, part) => {
       if (part) return 0;
       const x = sign * (u - cx) / radius, y = -(v - cy) / radius;
@@ -674,7 +674,7 @@ export const patterns = Object.freeze({
   lion: (s, { width, mirror }) => {
     const mask = decodeStencil("lion", LION_HEAD_RLE, 192, 192);
     const sign = mirror ? -1 : 1, cx = sign * s.half * 0.66, cy = -s.length * 0.21;
-    const radius = s.half * (0.70 + 0.72 * width / 100);
+    const radius = s.half * (0.80 + 0.80 * width / 100);
     return (u, v, part) => {
       if (part) return 0;
       const x = sign * (u - cx) / radius, y = -(v - cy) / radius;
@@ -705,6 +705,99 @@ export const patterns = Object.freeze({
       const x = u - (Math.round((u - shift) / w) * w + shift), y = v - row * rh;
       if (Math.abs(x) > rx || Math.abs(y) > ry) return 0;
       return sampleStencil(mask, 96, 128, x / rx, -y / ry);
+    };
+  },
+  // Retro '88 shaded geometric tiles mirrored down the centre spine across torso and sleeves.
+  tiles: (s, { stripes }) => {
+    const unit = s.half * 2.24 / stripes;
+    return (u, v, part) => {
+      const cw = part ? unit * 0.9 : unit, ch = cw * 0.86;
+      const ax = part ? Math.abs(u) + cw * 0.5 : Math.abs(u);
+      const col = Math.floor(ax / cw), lx = (ax / cw) - col;
+      // Slanted parallelogram rows rise outward from the centre spine, alternating slope per row-band.
+      const slope = col % 2 === 0 ? 0.55 : -0.55;
+      const sy = v / ch - slope * lx + (col % 2 === 0 ? 0 : 0.55);
+      const ly = ((sy % 1) + 1) % 1;
+      // Smooth 3D facet gradient inside each parallelogram tile, alternating light direction across columns.
+      const grad = col % 2 === 0 ? 0.12 + 0.88 * (0.62 * ly + 0.38 * (1 - lx)) : 0.12 + 0.88 * (0.62 * (1 - ly) + 0.38 * lx);
+      return clamp(grad * grad * 1.15);
+    };
+  },
+  // Retro '90 asymmetric three-colour broken chevron across chest and shoulders with folded diamond cutouts.
+  zigzag3: (s, { width, mirror, component = 1 }, soft) => {
+    const sign = mirror ? -1 : 1, band = s.length * (0.045 + 0.095 * width / 100);
+    // Asymmetric Italia '90 zig-zag spine: left shoulder (-1.2, -0.82) -> low V (-0.34, -0.46) -> chest peak (0.02, -0.72) -> plateau (0.58, -0.68) -> right shoulder (1.2, -0.82)
+    const spine = nx => {
+      if (nx < -0.34) return -0.46 + (nx + 0.34) * (0.36 / 0.86);
+      if (nx < 0.02) return -0.46 + (nx + 0.34) * (-0.26 / 0.36);
+      if (nx < 0.58) return -0.72 + (nx - 0.02) * (0.04 / 0.56);
+      return -0.68 + (nx - 0.58) * (-0.14 / 0.62);
+    };
+    const gapPts = [-0.34, 0.58];
+    return (u, v, part, i) => {
+      const fx = s.FX ? s.FX[i] : u, fy = s.FY ? s.FY[i] : v;
+      const nx = sign * fx / s.half;
+      const center = spine(nx) * s.length + (component - 2) * band;
+      let d = band * 0.5 - Math.abs(fy - center);
+      // Iconic folded-diamond negative cutouts between bands at the two main zig-zag fold vertices.
+      for (let k = 0; k < gapPts.length; k++) {
+        const gx = (nx - gapPts[k]) * s.half;
+        for (const shift of [-1.5, -0.5, 0.5]) {
+          const gy = fy - (spine(gapPts[k]) * s.length + shift * band);
+          const diamond = (Math.abs(gx) * 1.15 + Math.abs(gy) * 0.82) - band * 0.44;
+          d = Math.min(d, diamond);
+        }
+      }
+      return soft(d);
+    };
+  },
+  // Rhythmic herringbone chevron stripes across torso and sleeves.
+  herringbone: (s, { stripes, width }, soft) => {
+    const unit = s.length / stripes, share = width / 100, span = s.half * 2.24 / Math.max(3, Math.round(stripes * 0.85));
+    return (u, v, part) => {
+      const w = part ? span * 0.9 : span;
+      const zig = Math.abs((((u / w) % 2 + 2) % 2) - 1);
+      const phase = (v + zig * unit * 0.78) / unit;
+      return soft(alternate(phase, share) * unit);
+    };
+  },
+  // Classic British argyle: alternating diamonds (secondary) crossed by thin diagonal stitch lines (tertiary).
+  argyle: (s, { stripes, component = 1 }, soft) => {
+    const unit = s.half * 2.24 / stripes, tall = unit * 1.55;
+    return (u, v, part) => {
+      const w = part ? unit * 0.9 : unit, x = u / w, y = (v + (part ? 0 : s.length / 2)) / tall;
+      const a = x + y + 0.5, b = x - y + 0.5;
+      const p = alternate(a, 0.5), q = alternate(b, 0.5), k = w * 0.86 / (1.5 * s.unit);
+      const diamond = 0.5 - 2 * clamp(p * k, -0.5, 0.5) * clamp(q * k, -0.5, 0.5);
+      // Thin diagonal over-check lines passing cleanly through diamond centres.
+      const norm = Math.hypot(1 / w, 1 / tall);
+      const dist = Math.min(Math.abs(a - Math.round(a)), Math.abs(b - Math.round(b))) / norm;
+      const stitch = soft(Math.max(s.unit * 1.15, w * 0.036) - dist);
+      return component === 1 ? diamond * (1 - stitch) : stitch;
+    };
+  },
+  // Retro '91 broken diagonal zig-zag shards ("Bruised Banana" style) across torso and sleeves.
+  shards: (s, { stripes, width, mirror }, soft) => {
+    const unit = s.half * 2.24 / stripes, share = width / 100, sign = mirror ? -1 : 1;
+    return (u, v, part) => {
+      const w = part ? unit * 0.9 : unit;
+      const x = sign * u / w, y = v / (w * 1.35);
+      const saw = Math.abs((((x - y * 0.65) % 2 + 2) % 2) - 1);
+      const step = Math.floor(y * 1.2) % 2 ? 0.35 : -0.35;
+      const shard = alternate(x * 0.55 + y * 0.85 + saw * 0.72 + step * saw, share);
+      return soft(shard * w);
+    };
+  },
+  // Geometric sunburst rays radiating from the club crest across the torso; sleeves stay plain.
+  sunburst: (s, { stripes, width, mirror }, soft) => {
+    const sign = mirror ? -1 : 1, cx = sign * s.half * 0.52, cy = -s.length * 0.74;
+    const rays = Math.max(5, stripes * 2), share = width / 100;
+    return (u, v, part) => {
+      if (part) return 0;
+      const dx = u - cx, dy = v - cy, r = Math.hypot(dx, dy);
+      if (r < s.unit * 2) return 0;
+      const angle = Math.atan2(dy, dx) / Math.PI * rays;
+      return soft(alternate(angle, share) * Math.min(r * Math.PI / rays, s.half * 0.25));
     };
   },
   // The vertical stripe is centred on the club crest.
@@ -1113,12 +1206,12 @@ export function renderKit(photo, kit) {
   const arms = kit.sleeves === 'pattern' ? null : tint(kit.sleeves, 'sleeves', white), collar = optional(kit.collar), cuffs = optional(kit.cuffs), hem = optional(kit.hem), pantsHem = optional(kit.shortsHem);
   const pants = tint(kit.shorts, 'shorts', white), pants2 = pants && kit.shortsPattern !== 'solid' && tint(kit.shortsSecondary ?? kit.shorts, 'shortsSecondary', pants), { crest, patch, sponsor, manufacturer, number } = kit;
   const { w, h, data, rgb, surface: s } = photo, { cloth, pants: legsAt, body, relief, legs, side, sideBend, seam, hips, paint } = prepare(photo);
-  const out = new Uint8ClampedArray(data), soft = d => clamp(d / (1.5 * s.unit) + 0.5), draw = patterns[kit.pattern](s, kit, soft), bandRow = kit.pattern === 'doubleBand' ? rows(s) : null, multi = ['split2', 'split3', 'cross2', 'fanSash', 'sash2'].includes(kit.pattern), draw3 = multi ? patterns[kit.pattern](s, { ...kit, component: 2 }, soft) : null, draw4 = kit.pattern === 'split3' ? patterns.split3(s, { ...kit, component: 3 }, soft) : null;
+  const out = new Uint8ClampedArray(data), soft = d => clamp(d / (1.5 * s.unit) + 0.5), draw = patterns[kit.pattern](s, kit, soft), bandRow = kit.pattern === 'doubleBand' ? rows(s) : null, multi = ['split2', 'split3', 'cross2', 'fanSash', 'sash2', 'zigzag3', 'argyle'].includes(kit.pattern), draw3 = multi ? patterns[kit.pattern](s, { ...kit, component: 2 }, soft) : null, quad = ['split3', 'zigzag3'].includes(kit.pattern), draw4 = quad ? patterns[kit.pattern](s, { ...kit, component: 3 }, soft) : null;
   const lay = (i, colour, share) => {
     if (!(share > 0)) return;
     i *= 3; paint[i] += (colour[0] - paint[i]) * share; paint[i + 1] += (colour[1] - paint[i + 1]) * share; paint[i + 2] += (colour[2] - paint[i + 2]) * share;
   };
-  const over = ['chevron', 'sash', 'sash2', 'sashLines', 'fanSash'].includes(kit.pattern); // drawn on top of the plain sleeves, so they cross the seam unbroken
+  const over = ['chevron', 'sash', 'sash2', 'sashLines', 'fanSash', 'zigzag3'].includes(kit.pattern); // drawn on top of the plain sleeves, so they cross the seam unbroken
   for (const i of cloth) {
     const part = s.part[i];
     if (part && arms && !over) { lay(i, arms, 1); continue; }
