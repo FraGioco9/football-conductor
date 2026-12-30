@@ -959,6 +959,26 @@ test('toggling sponsor background does not resize the sponsor artwork', () => {
   assert.deepEqual(b, a, 'sponsor ink keeps the exact same position and size with a background');
 });
 
+test('mirror horizontally flips sash, diagonal, and etched patterns', () => {
+  const s = { half: 100, length: 240, unit: 1, w: 3, FX: [-60, 0, 60], FY: [-200, -120, -200], U: [-60, 0, 60], V: [-200, -120, -200], round: [1, 1, 1], part: [0, 0, 0], sleeves: [] };
+  const soft = d => Math.max(0, Math.min(1, d / 1.5 + 0.5));
+  for (const [name, opts] of [
+    ['sash', { width: 50 }],
+    ['sash2', { width: 50, component: 1 }],
+    ['sashLines', { width: 50 }],
+    ['fanSash', { width: 50, component: 1 }],
+    ['diagonal', { stripes: 5, width: 50 }],
+    ['etched', { stripes: 5, width: 50 }]
+  ]) {
+    const normal = patterns[name](s, { ...opts, mirror: false }, soft);
+    const flipped = patterns[name](s, { ...opts, mirror: true }, soft);
+    const leftNormal = normal(-60, -200, 0, 0), rightNormal = normal(60, -200, 0, 2);
+    const leftFlipped = flipped(-60, -200, 0, 0), rightFlipped = flipped(60, -200, 0, 2);
+    assert.ok(Math.abs(leftFlipped - rightNormal) < 1e-6, `${name}: mirrored left matches original right`);
+    assert.ok(Math.abs(rightFlipped - leftNormal) < 1e-6, `${name}: mirrored right matches original left`);
+  }
+});
+
 test('halftone circles reach the lower two thirds and never the upper third', () => {
   const s = { half: 100, length: 300, unit: 1 }, soft = d => Math.max(0, Math.min(1, d / 1.5 + 0.5));
   const stripes = 11, unit = s.half * 2.24 / stripes;

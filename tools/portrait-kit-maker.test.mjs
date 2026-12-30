@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { manufacturerLogo } from '../assets/kit-images.mjs';
 import { patterns } from '../assets/kit-garment.mjs';
 import { SPONSOR_CATALOG, sponsorById, sponsorLogo } from '../assets/sponsor-catalog.mjs';
-import { MANUFACTURERS, PATTERNS, SHORTS_PATTERNS, SIDE_STYLES, SLEEVES, SLOTS, countLabel, createState, defaultKits, hasReviewKits, reviewKits, defaultManufacturer, keeperColors, labelRows, languages, neutrals, palette, patchChoices, storedKits, toRender, translate, validateKits } from '../kit-editor/kit-model.mjs';
+import { MANUFACTURERS, PATTERNS, SHORTS_PATTERNS, SIDE_STYLES, SLEEVES, SLOTS, countLabel, createState, defaultKits, hasMirror, hasReviewKits, reviewKits, defaultManufacturer, keeperColors, labelRows, languages, neutrals, palette, patchChoices, storedKits, toRender, translate, validateKits } from '../kit-editor/kit-model.mjs';
 import { kitArtwork } from '../kit-editor/shell.mjs';
 
 test('kits saved before sponsor backgrounds remain readable without changing their appearance', () => {
@@ -550,4 +550,21 @@ test('shorts side stripes start at width 20 for single, double and triple', () =
     state.change('home', 'sideStyle', style);
     assert.equal(state.kit('home').sideWidth, expected, style);
   }
+});
+
+test('mirror is available for sashes, diagonal, and etched patterns and defaults to false for older kits', () => {
+  const supported = ['sash', 'sash2', 'sashLines', 'fanSash', 'diagonal', 'etched'];
+  for (const pattern of PATTERNS) assert.equal(hasMirror(pattern), supported.includes(pattern), pattern);
+  const state = createState(club);
+  state.change('home', 'pattern', 'sash');
+  assert.equal(state.kit('home').mirror, false);
+  state.change('home', 'mirror', true);
+  assert.equal(toRender(state.kit('home')).mirror, true);
+  assert.ok(validateKits(club, state.kits()));
+  assert.ok(!validateKits(club, { ...state.kits(), home: { ...state.kit('home'), mirror: 'yes' } }));
+  state.change('home', 'pattern', 'vertical');
+  assert.equal(state.kit('home').mirror, false);
+  const legacy = structuredClone(defaultKits(club));
+  for (const slot of ['home', 'away', 'goalkeeper']) delete legacy[slot].mirror;
+  assert.equal(storedKits(club, legacy).home.mirror, false);
 });

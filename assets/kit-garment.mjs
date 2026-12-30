@@ -463,9 +463,9 @@ const lastBand = (end, share, unit, least) => {
   return left * unit < least && left <= band ? edge - band / 2 : end;
 };
 // Distance from the straight line that falls from one shoulder to the opposite hip; `lean` widens it.
-const slant = (s, lean) => {
-  const dx = s.half * lean, dy = s.length, size = Math.hypot(dx, dy);
-  return i => (s.FX[i] * dy - (s.FY[i] + s.length * 0.5) * dx) / size;
+const slant = (s, lean, mirror = false) => {
+  const dx = s.half * lean, dy = s.length, size = Math.hypot(dx, dy), sign = mirror ? -1 : 1;
+  return i => (sign * s.FX[i] * dy - (s.FY[i] + s.length * 0.5) * dx) / size;
 };
 // A coloured band divided lengthwise into adjacent equal-colour strips.
 const splitStripes = parts => (s, { stripes, width, component = 1 }, soft) => {
@@ -520,7 +520,7 @@ export const patterns = Object.freeze({
     return (u, v, part, i) => {
       const colour = base(u, v, part, i);
       if (part) return colour;
-      const diagonal = v / s.length + 0.68 + 0.28 * coords(u, v, part).torsoU / s.half;
+      const diagonal = v / s.length + 0.68 + 0.28 * (kit.mirror ? -1 : 1) * coords(u, v, part).torsoU / s.half;
       const amount = clamp((diagonal + 0.09) / transition) * clamp((0.49 - diagonal) / transition);
       const line = ((((diagonal + 0.09) / lineWidth) % 1) + 1) % 1;
       const flip = amount <= 0 ? 0 : amount >= 1 ? 1 : soft((amount - line) * lineWidth * s.length);
@@ -608,33 +608,33 @@ export const patterns = Object.freeze({
     const right = soft(u), low = soft(v + s.length * 0.47);
     return right * low + (1 - right) * (1 - low);
   },
-  sash: (s, { width }, soft) => {
+  sash: (s, { width, mirror }, soft) => {
     // Straight from the shoulder to the opposite hip, through the middle of the chest.
-    const line = slant(s, 2.35), reach = s.half * width / 200;
+    const line = slant(s, 2.35, mirror), reach = s.half * width / 200;
     return (u, v, part, i) => soft(reach - Math.abs(line(i)));
   },
   // Two adjacent colours split the same shoulder-to-hip sash lengthwise.
-  sash2: (s, { width, component = 1 }, soft) => {
-    const line = slant(s, 2.35), reach = s.half * width / 200;
+  sash2: (s, { width, mirror, component = 1 }, soft) => {
+    const line = slant(s, 2.35, mirror), reach = s.half * width / 200;
     return (u, v, part, i) => {
       const d = line(i), edge = soft(reach - Math.abs(d));
       return edge * soft(component === 1 ? -d : d);
     };
   },
   // Five fine parallel lines make up the sash, with the shirt visible between them.
-  sashLines: (s, { width }, soft) => {
-    const line = slant(s, 2.35), reach = s.half * width / 200, step = reach / 2;
+  sashLines: (s, { width, mirror }, soft) => {
+    const line = slant(s, 2.35, mirror), reach = s.half * width / 200, step = reach / 2;
     const thickness = Math.min(step * 0.18, Math.max(s.unit * 1.15, reach * 0.06));
     return (u, v, part, i) => {
       const d = line(i), k = Math.round(d / step);
       return Math.abs(k) > 2 ? 0 : soft(thickness - Math.abs(d - k * step));
     };
   },
-  fanSash: (s, { width, component = 1 }, soft) => {
+  fanSash: (s, { width, mirror, component = 1 }, soft) => {
     return (u, v, part, i) => {
       const t = clamp((s.FY[i] + s.length) / s.length);
       const center = s.half * (1.20 - 2.40 * t + 0.10 * Math.sin(Math.PI * t));
-      const reach = s.half * width / 100 * (1.0 - 0.35 * t), x = s.FX[i] - center;
+      const reach = s.half * width / 100 * (1.0 - 0.35 * t), x = (mirror ? -s.FX[i] : s.FX[i]) - center;
       const lo = component === 1 ? -reach : 0, hi = component === 1 ? 0 : reach;
       const step = Math.max(s.unit * 3, reach / 4), phase = x / step + 0.11 * Math.sin(t * Math.PI * 3 + x / step * 0.7), stripe = ((phase % 1) + 1) % 1;
       return soft(Math.min(x - lo, hi - x)) * soft((0.82 - stripe) * s.unit);
@@ -661,8 +661,8 @@ export const patterns = Object.freeze({
     const row = rows(s), half = s.length * width * 0.0014, middle = -s.length * 0.56;
     return (u, v, part) => soft(half - Math.abs(row(v, part) - middle));
   },
-  diagonal: (s, { stripes, width }, soft) => {
-    const line = slant(s, 1.72), unit = s.half * 2 / stripes * 0.92, share = width / 100;
+  diagonal: (s, { stripes, width, mirror }, soft) => {
+    const line = slant(s, 1.72, mirror), unit = s.half * 2 / stripes * 0.92, share = width / 100;
     return (u, v, part, i) => soft(alternate(line(i) / unit, share) * unit);
   },
   checks: (s, { stripes, hem }, soft) => {
@@ -967,7 +967,7 @@ function badge(s, cloth, lay, part, art, u, v, size, wrap = upright) {
 // How opaque each colour is, in per cent: the shirt, solid sleeves and shorts lie on white cloth, the rest on what is below.
 // The collar, the cuffs and the two hems are always solid.
 export const opaque = Object.freeze({ primary: 100, secondary: 100, tertiary: 100, quaternary: 100, sleeves: 100, shorts: 100, shortsSecondary: 100, shortsSide: 100 });
-export const defaults = Object.freeze({ pattern: 'solid', stripes: 5, width: 50, sleeves: 'pattern', collar: null, cuffs: null, hem: null, shorts: null, shortsPattern: 'solid', shortsSecondary: null, shortsStripes: 5, shortsWidth: 50, shortsSide: null, shortsSideStyle: 'single', shortsSideWidth: 25, shortsHem: null, crest: null, patch: null, sponsor: null, sponsorPatch: null });
+export const defaults = Object.freeze({ pattern: 'solid', mirror: false, stripes: 5, width: 50, sleeves: 'pattern', collar: null, cuffs: null, hem: null, shorts: null, shortsPattern: 'solid', shortsSecondary: null, shortsStripes: 5, shortsWidth: 50, shortsSide: null, shortsSideStyle: 'single', shortsSideWidth: 25, shortsHem: null, crest: null, patch: null, sponsor: null, sponsorPatch: null });
 // kit.crest is an image { data, width, height } (RGBA) printed on the wearer's left chest and, smaller, on the right leg of the shorts;
 // kit.patch is the competition badge, the same kind of image, on the wearer's right sleeve.
 export function renderKit(photo, kit) {
