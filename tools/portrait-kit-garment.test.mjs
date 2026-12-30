@@ -707,12 +707,27 @@ test('outlined stripe edges use the same positions on the sides and sleeves', ()
   const soft = d => Math.max(0, Math.min(1, d / 1.5 + 0.5));
   for (const stripes of [5, 9, 21]) for (const width of [25, 50, 75]) {
     const outlined = patterns.outlined(s, { stripes, width }, soft), edge = s.half * 1.12 - 2;
-    for (const sign of [-1, 1]) assert.equal(outlined(sign * 1000, -50, 0), outlined(sign * edge, -50, 0));
+    for (const sign of [-1, 1]) assert.equal(outlined(sign * 1000, -50, 0), outlined(sign * (edge + 2 * s.unit), -50, 0));
     const unit = s.half * 2.24 / stripes;
     for (const side of [-1, 1]) {
       const arm = s.sleeves[side < 0 ? 0 : 1].half * 2.33;
       const size = arm / Math.max(3, Math.round((arm / unit - 1) / 2) * 2 + 1);
       assert.ok(Math.abs(outlined(size * 0.2, -50, side) - outlined(size * 2.2, -50, side)) < 1e-8);
+    }
+  }
+});
+
+test('outlined shoulder extensions do not stretch a partially covered stripe edge', () => {
+  const s = { half: 100, length: 200, unit: 1, sleeves: [{ half: 30 }, { half: 40 }], pit: 100, hemY: 400, U: [], V: [], part: [], round: [] };
+  const soft = d => Math.max(0, Math.min(1, d / 1.5 + 0.5)), edge = s.half * 1.12 - 2 * s.unit;
+  for (const [stripes, width] of [[7, 45], [11, 40], [21, 70]]) {
+    const outlined = patterns.outlined(s, { stripes, width }, soft);
+    for (const side of [-1, 1]) for (const v of [-310, -50]) {
+      const atEdge = outlined(side * edge, v, 0), justBeyond = outlined(side * (edge + 0.5), v, 0);
+      assert.ok(atEdge > 0.1 && atEdge < 0.9, `${stripes}/${width}: partial stripe edge`);
+      assert.ok(Math.abs(justBeyond - atEdge) < 0.34, 'the extension changes smoothly');
+      assert.equal(outlined(side * (edge + 2), v, 0), Number(atEdge >= 0.5));
+      assert.equal(outlined(side * 1000, v, 0), Number(atEdge >= 0.5));
     }
   }
 });
