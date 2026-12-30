@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { segment,renderKit,patterns, sideStyles } from '../assets/kit-garment.mjs';
-import { PATTERNS, SHORTS_PATTERNS, SIDE_STYLES } from '../kit-editor/kit-model.mjs';
+import { PATTERNS, SHORTS_PATTERNS, SIDE_STYLES, hasCount } from '../kit-editor/kit-model.mjs';
 
 // Synthetic figure on the approved baseline; `fold` adds one shaded diagonal crease.
 const w=384,h=512,WHITE=[222,223,226],SKIN=[196,146,118],DARK=[51,51,51];
@@ -291,8 +291,89 @@ test('the hem of the shorts starts on its stitching with one fixed depth, or sho
 });
 test('sizes out of range fail closed',()=>{
   const photo=segment(figure());
-  for(const extra of [{ stripes:4 },{ stripes:12 },{ stripes:23 },{ width:4 },{ width:96 },{ width:NaN }])assert.throws(()=>renderKit(photo,{ ...kit,...extra }),/Invalid pattern size/);
+  for(const extra of [{ stripes:2 },{ stripes:4.5 },{ stripes:23 },{ shortsStripes:4.5 },{ width:4 },{ width:96 },{ width:NaN }])assert.throws(()=>renderKit(photo,{ ...kit,...extra }),/Invalid pattern size/);
   for(const value of [-1,101,NaN])assert.throws(()=>renderKit(photo,{ ...kit,opacity:{ sleeves:value } }),/Invalid opacity/);
+});
+
+test('every even count gives the requested number of alternating vertical and horizontal bands', () => {
+  const s = { half: 100, length: 240, unit: 1, sleeves: [], pit: 100, hemY: 400, U: [], V: [], part: [], round: [] };
+  const hard = d => Number(d > 0);
+  for (let stripes = 4; stripes <= 20; stripes += 2) {
+    const unit = s.half * 2.24 / stripes, tall = s.length / stripes;
+    for (const name of ['vertical', 'outlined']) {
+      const draw = patterns[name](s, { stripes, width: 50 }, hard), colours = [];
+      for (let k = 0; k < stripes; k++) colours.push(draw((k + 0.5 - stripes / 2) * unit, -100, 0));
+      assert.ok(colours.every((value, k) => k === 0 || value !== colours[k - 1]), `${name}: ${stripes} bands`);
+    }
+    for (const name of ['split2', 'split3']) {
+      const components = Array.from({ length: name === 'split2' ? 2 : 3 }, (_, k) => patterns[name](s, { stripes, width: 50, component: k + 1 }, hard));
+      const colours = Array.from({ length: stripes }, (_, k) => Math.max(...components.map(draw => draw((k + 0.625 - stripes / 2) * unit, -100, 0))));
+      assert.ok(colours.every((value, k) => k === 0 || value !== colours[k - 1]), `${name}: ${stripes} bands`);
+    }
+    const checks = patterns.checks(s, { stripes, width: 50 }, hard), squares = [];
+    for (let k = 0; k < stripes; k++) squares.push(checks((k + 0.5 - stripes / 2) * unit, -103, 0, 0) > 0.5);
+    assert.ok(squares.every((value, k) => k === 0 || value !== squares[k - 1]), `checks: ${stripes} columns`);
+    const horizontal = patterns.horizontal(s, { stripes, width: 50 }, hard), colours = [];
+    for (let k = 0; k < stripes; k++) colours.push(horizontal(0, -s.length / 2 + (k + 0.5 - stripes / 2) * tall, 0));
+    assert.ok(colours.every((value, k) => k === 0 || value !== colours[k - 1]), `horizontal: ${stripes} bands`);
+  }
+});
+
+test('even vertical variants align both sleeve phases with the torso at every width', () => {
+  const s = { half: 100, length: 240, unit: 1, sleeves: [{ half: 30 }, { half: 40 }], pit: 100, hemY: 400, U: [], V: [], part: [], round: [] };
+  const hard = d => Number(d > 0);
+  for (let stripes = 4; stripes <= 20; stripes += 2) for (let width = 5; width <= 95; width++) {
+    const unit = s.half * 2.24 / stripes;
+    for (const name of ['vertical', 'outlined', 'etched', 'split2', 'split3']) for (const side of [-1, 1]) {
+      const shift = (stripes / 2 + (side < 0 ? 1 : 0)) % 2 ? 0 : 1;
+      const phase = name.startsWith('split') ? width / 100 : 1 - width / 100;
+      for (const component of name === 'split3' ? [1, 2, 3] : name === 'split2' ? [1, 2] : [1]) {
+        const draw = patterns[name](s, { stripes, width, component }, hard);
+        const torso = name === 'etched' ? patterns.vertical(s, { stripes, width }, hard) : draw;
+        assert.equal(draw(0, -100, side), torso((shift - phase) * unit, -100, 0), `${name} ${stripes}/${width}, sleeve ${side}`);
+      }
+    }
+    const vertical = patterns.vertical(s, { stripes, width }, hard);
+    assert.notEqual(vertical(0, -100, -1), vertical(0, -100, 1), `${stripes}/${width}: opposite sleeve phases`);
+  }
+});
+
+test('counted shirt and shorts patterns remain bounded for every count and width', () => {
+  const s = { half: 100, length: 240, unit: 1, sleeves: [], pit: 100, hemY: 400, w: 1, U: [], V: [], part: [], round: [], FX: [0], FY: [0] };
+  const soft = d => Math.max(0, Math.min(1, d / 1.5 + 0.5));
+  const names = PATTERNS.filter(hasCount);
+  for (let stripes = 3; stripes <= 21; stripes++) for (let width = 5; width <= 95; width++) for (const name of names) {
+    for (const isShorts of SHORTS_PATTERNS.includes(name) ? [false, true] : [false]) {
+      for (const component of name === 'split3' ? [1, 2, 3] : name === 'split2' ? [1, 2] : [1]) {
+        const draw = patterns[name](s, { stripes, width, isShorts, component }, soft);
+        for (const u of [-100, -31, 0, 29, 100]) for (const v of [-220, -119, -5]) {
+          s.FX[0] = u; s.FY[0] = v;
+          const value = draw(u, v, 0, 0);
+          assert.ok(Number.isFinite(value) && value >= 0 && value <= 1, `${name} ${stripes}/${width}, shorts ${isShorts}`);
+        }
+      }
+    }
+  }
+});
+
+test('even counts render both colours in every counted shirt and shorts pattern', () => {
+  const photo = segment(figure()), shirt = [], legs = [];
+  for (let i = 0; i < w * h; i++) {
+    if (photo.shirt[i] === 1 && !photo.surface.part[i]) shirt.push(i);
+    if (photo.shorts[i] === 1 && !photo.shirt[i]) legs.push(i);
+  }
+  const base = { ...kit, primary: '#ffffff', secondary: '#000000', tertiary: '#000000', quaternary: '#000000', shorts: '#ffffff', shortsSecondary: '#000000', sleeves: 'pattern' };
+  const visible = (out, pixels) => pixels.filter(i => out[i * 4] < 128).length / pixels.length;
+  for (const stripes of [4, 10, 20]) for (const width of [5, 50, 95]) {
+    for (const pattern of PATTERNS.filter(hasCount)) {
+      const out = renderKit(photo, { ...base, pattern, stripes, width }), share = visible(out, shirt);
+      assert.ok(share > 0.003 && share < 0.985, `shirt ${pattern} ${stripes}/${width}: ${share}`);
+    }
+    for (const shortsPattern of SHORTS_PATTERNS.filter(hasCount)) {
+      const out = renderKit(photo, { ...base, pattern: 'solid', shortsPattern, shortsStripes: stripes, shortsWidth: width }), share = visible(out, legs);
+      assert.ok(share > 0.003 && share < 0.995, `shorts ${shortsPattern} ${stripes}/${width}: ${share}`);
+    }
+  }
 });
 test('the crest stands upright although the cloth slants',()=>{
   const photo=segment(figure());

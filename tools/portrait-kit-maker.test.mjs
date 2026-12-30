@@ -75,8 +75,8 @@ test('the page data holds every competition, the available crests and the approv
 test('only complete kits in official colours are accepted, and a save clears the unsaved mark', () => {
   const kits = defaultKits(club), change = fields => ({ ...kits, home: { ...kits.home, ...fields } });
   assert.ok(validateKits(club, kits));
-  for (const fields of [{ primary: '#123456' }, { pattern: 'dots' }, { stripes: 999 }, { stripes: 4 }, { width: '1' }, { width: 4 }, { width: 96 }, { width: 50.5 }, { primaryOpacity: 4 }, { secondaryOpacity: 101 }, { edgesOpacity: 100 }, { stripes: 23 }, { sleevesOpacity: null }, { extra: 1 }]) assert.ok(!validateKits(club, change(fields)), JSON.stringify(fields));
-  for (const fields of [{ width: 5 }, { width: 95 }, { width: 37 }, { primaryOpacity: 5 }, { sideColorOpacity: 100 }]) assert.ok(validateKits(club, change(fields)), JSON.stringify(fields));
+  for (const fields of [{ primary: '#123456' }, { pattern: 'dots' }, { stripes: 999 }, { stripes: 4.5 }, { width: '1' }, { width: 4 }, { width: 96 }, { width: 50.5 }, { primaryOpacity: 4 }, { secondaryOpacity: 101 }, { edgesOpacity: 100 }, { stripes: 23 }, { sleevesOpacity: null }, { extra: 1 }]) assert.ok(!validateKits(club, change(fields)), JSON.stringify(fields));
+  for (const fields of [{ stripes: 4 }, { stripes: 20 }, { shortsStripes: 4 }, { shortsStripes: 20 }, { width: 5 }, { width: 95 }, { width: 37 }, { primaryOpacity: 5 }, { sideColorOpacity: 100 }]) assert.ok(validateKits(club, change(fields)), JSON.stringify(fields));
   assert.ok(!validateKits(club, { home: kits.home })); assert.ok(!validateKits(club, null));
   const state = createState(club); assert.equal(state.dirty(), false);
   state.createThird(); assert.equal(state.dirty(), true);
@@ -104,7 +104,7 @@ test('the shorts have a pattern of their own, and kits saved before keep plain s
     state.change('away', 'pattern', pattern); assert.deepEqual([kit.shortsStripes, kit.shortsWidth], [state.kit('away').stripes, state.kit('away').width], pattern);
   }
   const kits = defaultKits(club);
-  for (const fields of [{ shortsPattern: 'yoke' }, { shortsStripes: 4 }, { shortsWidth: 96 }, { shortsSecondary: '#123456' }, { shortsSecondaryOpacity: 4 }]) assert.ok(!validateKits(club, { ...kits, home: { ...kits.home, ...fields } }), JSON.stringify(fields));
+  for (const fields of [{ shortsPattern: 'yoke' }, { shortsStripes: 4.5 }, { shortsWidth: 96 }, { shortsSecondary: '#123456' }, { shortsSecondaryOpacity: 4 }]) assert.ok(!validateKits(club, { ...kits, home: { ...kits.home, ...fields } }), JSON.stringify(fields));
 });
 test('shorts hem has independent controls and old kits keep their appearance', () => {
   const state = createState(club), kit = state.kit('home');
@@ -180,6 +180,17 @@ test('collar, cuffs and hem have no opacity and counts reach 21', () => {
   assert.throws(() => state.change('home', 'edgesOpacity', 40), /Invalid field/);
   assert.ok(!('edges' in toRender(state.kit('home')).opacity));
   state.change('home', 'pattern', 'vertical'); state.change('home', 'stripes', 21); assert.ok(validateKits(club, state.kits()));
+});
+test('even shirt and shorts counts survive saving and rendering options', () => {
+  for (let count = 4; count <= 20; count += 2) {
+    const state = createState(club);
+    state.change('home', 'pattern', 'vertical'); state.change('home', 'stripes', count);
+    state.change('home', 'shortsPattern', 'vertical'); state.change('home', 'shortsStripes', count);
+    const kits = state.kits(), valid = validateKits(club, kits), restored = storedKits(club, kits);
+    assert.ok(valid && restored, `count ${count}`);
+    assert.deepEqual([restored.home.stripes, restored.home.shortsStripes], [count, count]);
+    assert.deepEqual([toRender(restored.home).stripes, toRender(restored.home).shortsStripes], [count, count]);
+  }
 });
 test('shirts that are easy to mix up are reported on both sides, and never block saving', () => {
   const state = createState(club), wear = (slot, fields) => { for (const [key, value] of Object.entries(fields)) state.change(slot, key, value); };

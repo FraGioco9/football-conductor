@@ -151,7 +151,7 @@ const COLORS = ['primary', 'secondary', 'tertiary', 'quaternary', 'sleeves', 'ed
 export const hasOpacity = color => !['edges', 'shortsEdgeColor', 'sponsorColor', 'sponsorPatchColor'].includes(color);
 const SHEER = COLORS.filter(hasOpacity);
 // The sizes the editor offers and the Worker accepts: smallest, largest, step.
-const COUNT = [3, 21, 2], SHARE = [5, 95, 1];
+const COUNT = [3, 21, 1], SHARE = [5, 95, 1];
 export const RANGES = Object.freeze({ stripes: COUNT, width: SHARE, shortsStripes: COUNT, shortsWidth: SHARE, sideWidth: SHARE, opacity: [5, 100, 1] });
 export const opacityOf = color => color + 'Opacity';
 // Kits saved before opacity, patterned shorts or side stripe styles existed have no such fields: they keep the look they had.
