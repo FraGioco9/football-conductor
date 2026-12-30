@@ -184,7 +184,9 @@ test('Committed drafts remain inspectable while automatic seeds stay unpinned',(
  const preview=read('assets/admin-players-preview.js');
  const detail=read('assets/player-detail.js');
  const backend=read('backend/src/players-generation-command.ts');
- assert.match(backend,/const candidates(?::Data\[\])?=stored\.map\(\(player,index\)=>\(\{\.\.\.player,marketValueBaseCc:calculatePlayerMarketValueBaseCc\(player as unknown as MarketValueInput\),preview_id:'trial-'/);
+ assert.match(backend,/stored\.map\(projectDraftCandidate\)/);
+ assert.match(backend,/const \{growth_slowdown_age,\.\.\.preview\}=player/);
+ assert.match(backend,/return \{\.\.\.preview,marketValueBaseCc:calculatePlayerMarketValueBaseCc\(preview as unknown as MarketValueInput\),preview_id:'trial-'/);
  assert.match(backend,/status:draft\.status/);
  assert.match(preview,/saved=info\.status==='committed'/);
  assert.doesNotMatch(preview,/options\.seed='fc-next-'/);

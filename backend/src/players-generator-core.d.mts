@@ -2,6 +2,7 @@
 export const FIFA_SNAPSHOT: string;
 export const ATTRIBUTES: string[];
 export const GENERATED_ATTRIBUTE_MAX: 95;
+export const MAX_GENERATION_AGE: 39;
 export const COUNTRIES: ReadonlyArray<{code:string;name:string;rank:number;demoLast:ReadonlyArray<string>}>;
 export interface TrialCandidate {
  preview_id:string;first_name:string;last_name:string;display_name:string;initial_age:number;

@@ -61,7 +61,7 @@ function validate(p,allowedPairs,manual=false){
  assert.ok(p.first_name===p.first_name.normalize('NFC')&&NAME_PATTERN.test(p.first_name));
  assert.ok(typeof p.last_name==='string'&&p.last_name.length>0&&p.last_name===p.last_name.normalize('NFC'));
  assert.ok(COUNTRIES_BY_CODE.has(p.nationality));
- assert.ok(p.initial_age>=16&&p.initial_age<=19&&Number.isInteger(p.initial_age));
+ assert.ok(p.initial_age===16);
  assert.ok(Number.isInteger(p.height_cm)&&p.height_cm>=160&&p.height_cm<=205);
  assert.ok(Number.isInteger(p.development_aptitude)&&p.development_aptitude>=1&&p.development_aptitude<=99);
  assert.ok(['left','right'].includes(p.preferred_foot));
