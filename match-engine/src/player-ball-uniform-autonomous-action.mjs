@@ -258,7 +258,7 @@ function worthTheLongBall(info,nearestOpponentM){
 export function refineNativeGroundPassTarget(choice,{players,ball,velocity,spin,limits,deceleration,ballMassKg,ballRadiusM,ballInertiaKgM2,attackPolarity=1,weighted=false}={}){
  if(choice?.action!=='pass'||choice.passTarget?.deliveryProfile==='lofted'||choice.impulseNs?.z!==0||!Array.isArray(players))return choice;
  const actor=players.find(p=>p.id===choice.playerId),receiver=players.find(p=>p.id===choice.passTarget?.recipientId);
- if(!actor||!receiver||actor.id===receiver.id||actor.team!==receiver.team||receiver.role==='goalkeeper'||
+ if(!actor||!receiver||actor.id===receiver.id||actor.team!==receiver.team||!weighted&&receiver.role==='goalkeeper'||
     !Number.isFinite(receiver.vx)||!Number.isFinite(receiver.vy)||!weighted&&Math.hypot(receiver.vx,receiver.vy)<=0.05)return choice;
  // Never extend a contested special-case lane or change recipient ranking.
  // Both original and proposed target obey the ordinary existing pass policy.
@@ -274,7 +274,7 @@ export function refineNativeGroundPassTarget(choice,{players,ball,velocity,spin,
  let plan=weighted&&!legal?null:(weighted?planWeightedGroundPass:planNativeGroundLeadPass)(shared);
  // The pass is already chosen: without a better meeting point it still goes to
  // the recipient's feet at a weighed pace, never at full power.
- if(weighted&&plan?.status!=='candidate')plan=planWeightedGroundPass({...shared,receiver:{...receiver,vx:0,vy:0},isLegalTarget:()=>true});
+ if(weighted&&plan?.status!=='candidate')plan=planWeightedGroundPass({...shared,maxDistanceM:FULL_FIELD_PLAY.supportMaxM+1,receiver:{...receiver,vx:0,vy:0},isLegalTarget:()=>true});
  if(plan.status!=='candidate')return choice;
  const scale=nativeGroundPassDistanceScale(plan.distanceM);
  // The usual single executor calibration applies the magnitude once.
@@ -477,6 +477,21 @@ export function fullFieldPassMargin(ball,recipient,team,players){
  }
  return margin;
 }
+// From his own penalty area nobody plays the ball through the few metres in
+// front of his own goal: a goalkeeper who misses it can only watch it go in.
+const OWN_GOAL_DANGER=Object.freeze({fromM:16.5,depthM:5.5,halfWidthM:4.7});
+export function passCrossesOwnGoalMouth(ball,target,attack){
+ const depth=point=>attack*point.x+PLAYER_PITCH.lengthM/2,{fromM,depthM,halfWidthM}=OWN_GOAL_DANGER;
+ if(depth(ball)>fromM)return false;
+ // Already there he may only play it out, never further back.
+ if(depth(ball)<depthM&&Math.abs(ball.y)<halfWidthM)return depth(target)<=depth(ball);
+ const steps=Math.ceil(Math.hypot(target.x-ball.x,target.y-ball.y)*4)||1;
+ for(let step=1;step<=steps;step++){
+  const part=step/steps,x=ball.x+(target.x-ball.x)*part,y=ball.y+(target.y-ball.y)*part;
+  if(depth({x})<depthM&&Math.abs(y)<halfWidthM)return true;
+ }
+ return false;
+}
 export function chooseFullFieldSupportPass(actor,ball,players,attackPolarity=1,hurried=false,lastResort=false){
  const R=lastResort?{...FULL_FIELD_PLAY,supportMinM:FULL_FIELD_PLAY.hurriedMinM,supportLaneM:FULL_FIELD_PLAY.lastResortLaneM,supportGapM:FULL_FIELD_PLAY.lastResortGapM}:hurried?{...FULL_FIELD_PLAY,supportMinM:FULL_FIELD_PLAY.hurriedMinM,supportLaneM:FULL_FIELD_PLAY.hurriedLaneM,supportGapM:FULL_FIELD_PLAY.hurriedGapM}:FULL_FIELD_PLAY,attack=attackDirection(actor.team,attackPolarity),pressure=nearOpponent(actor,actor.team,players);
  return players.filter(p=>p.team===actor.team&&p.id!==actor.id).map(p=>{
@@ -667,7 +682,9 @@ export function selectUniformAutonomousContactAction({
   // A team-mate in an offside position is no option for a pass.
   const onside=offsideRule?withoutOffsideMates(player,ballPosition,actors,attackPolarity):actors;
   // Team-mates his contacting shoe cannot send this ball to are not options.
-  const receivers=unplayable?.recipientIds.length?onside.filter(p=>!unplayable.recipientIds.includes(p.id)):onside;
+  const playable=unplayable?.recipientIds.length?onside.filter(p=>!unplayable.recipientIds.includes(p.id)):onside;
+  const receivers=groundFirst&&actors.length===22?playable.filter(p=>p.team!==player.team||p.id===id||
+   !passCrossesOwnGoalMouth(ballPosition,p,attackDirection(player.team,attackPolarity))):playable;
   if(restriction!==null&&(id!==restriction.actorId||restrictionAppliedActions>=restriction.maxActions))continue;
   if(block&&!(block.phase==='flight'?player.role==='goalkeeper'&&id===block.keeperId&&eligibleLiveKeeperSave(player,ballPosition,ballVelocity):id===block.actorId))continue;
   const sharedDuel=carryScope?.directed===true&&carryScope.opponentId!==null;
@@ -930,6 +947,8 @@ export function selectUniformAutonomousContactAction({
      recipient=recipientInfo.player;action='pass';rule='full-field-support-pass';
      const pace=Math.min(FULL_FIELD_PLAY.supportMaximumMps,FULL_FIELD_PLAY.supportBaseMps+recipientInfo.distanceM*FULL_FIELD_PLAY.supportPerMetre);
      ({dx,dy,vertical,magnitudeNs:objectiveNs}=strikeAtSpeed(recipient.x-ballPosition.x,recipient.y-ballPosition.y,pace,0,ballVelocity));
+     // This is already the whole strike: the executor's distance boost must not multiply it again.
+     objectiveNs/=nativeGroundPassDistanceScale(Math.hypot(dx,dy));
     }else{
      // A long knock goes where there is room, not towards a mate he cannot reach.
      const toward=ballHeldTicks>=FULL_FIELD_PLAY.knockTicks?null:unplayable?.toward??null;

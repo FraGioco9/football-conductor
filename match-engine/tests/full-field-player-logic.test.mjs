@@ -2,14 +2,14 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {nativeGoalSideBallTarget,nativeBallRollsHomeward,nativeMeetBallTarget,nativeCheckStrideTarget,nativeKeeperCarryTarget,
  nativeBallMeeting,nativeDroppingBallAtGoal,nativeKeeperFetchTarget,resolveNativeCollectiveKeeperIntent,nativeAlongsideBallPoint} from '../src/native-team-movement.mjs';
-import {selectUniformAutonomousContactAction,FULL_FIELD_PASS_RACE,FULL_FIELD_PLAY,fullFieldPassMargin,chooseFullFieldCloseShot,chooseFullFieldSupportPass,chooseLiveCrossRecipient,chooseNativeHeaderIntent,fullFieldHolderIsHurried,fullFieldTouchPaceMps,planFullFieldEscape,planObjectiveClearance} from '../src/player-ball-uniform-autonomous-action.mjs';
+import {selectUniformAutonomousContactAction,FULL_FIELD_PASS_RACE,FULL_FIELD_PLAY,fullFieldPassMargin,chooseFullFieldCloseShot,chooseFullFieldSupportPass,passCrossesOwnGoalMouth,refineNativeGroundPassTarget,chooseLiveCrossRecipient,chooseNativeHeaderIntent,fullFieldHolderIsHurried,fullFieldTouchPaceMps,planFullFieldEscape,planObjectiveClearance} from '../src/player-ball-uniform-autonomous-action.mjs';
 import {FULL_FIELD_KEEPER_PLAY,planFullFieldKeeperDistribution,planKeeperReachForDroppingBall,planNativeKeeperChallenge} from '../src/small-sided-native-body-guard.mjs';
 import {keepUpWithCarriedBall} from '../src/solo-carry-phases.mjs';
 import {planOpenCarryShoeTargets} from '../src/native-open-carry-cycle.mjs';
 import {ballSpellContinues,groundPassClearsShoes,passClearsBodies} from '../src/private-physical-action-executor.mjs';
-import {GROUND_PASS_PACE} from '../src/native-ground-lead-pass.mjs';
+import {GROUND_PASS_PACE,nativeGroundPassDistanceScale} from '../src/native-ground-lead-pass.mjs';
 import {chooseRestartDelivery} from '../src/restart-positions.mjs';
-import {INITIAL_PLAYERS,PLAYER_VERSION} from '../src/player-movement.mjs';
+import {INITIAL_PLAYERS,PLAYER_KINEMATIC_LIMITS,PLAYER_VERSION} from '../src/player-movement.mjs';
 import {FORMATION_LAYOUTS,planBlock} from '../src/team-shape.mjs';
 
 // Everything is checked for the home team attacking right and, mirrored, for
@@ -363,5 +363,29 @@ test('a loose ball rolling into his own goal is run round by the chaser and take
   const keeper=man(team+'-1',-dir*49.63,-0.59,{role:'goalkeeper'}),all=[keeper,chaser,far];
   assert.ok(nativeKeeperFetchTarget(keeper,all,ball,roll,null),'the keeper goes to it although a team-mate is close');
   assert.equal(nativeKeeperFetchTarget(keeper,all,ball,{x:-dir*0.2,y:1,z:0}),null,'one not going in is left to the team-mate');
+ }
+});
+
+test('from beside his own goal nobody plays the ball through his own goal mouth',()=>{
+ for(const {dir} of sides){
+  const crosses=(from,to)=>passCrossesOwnGoalMouth(ground(dir*from[0],from[1]),{x:dir*to[0],y:to[1]},dir);
+  assert.equal(crosses([-51,-26],[-51,0]),true,'along his own goal line to the goalkeeper');
+  assert.equal(crosses([-50,-15],[-50,15]),true,'right across the goal');
+  assert.equal(crosses([-51,-26],[-40,-20]),false,'out of the corner is fine');
+  assert.equal(crosses([-30,-10],[-50,0]),false,'a back pass from further out is judged as before');
+  assert.equal(crosses([-50,0],[-30,10]),false,'out of the goal mouth');
+  assert.equal(crosses([-50,0],[-52,1]),true,'never further back');
+ }
+});
+
+test('a pass longer than usual, or to the goalkeeper, is weighed too: never at full power',()=>{
+ for(const {team,dir} of sides)for(const [distance,role] of [[10,'goalkeeper'],[24,'goalkeeper'],[25.8,'outfield'],[28,'outfield']]){
+  const actor=man(team+'-6',0,0),receiver=man(team+'-8',-dir*distance,0,{role}),mass=.43,radius=.11;
+  const choice={action:'pass',playerId:actor.id,impulseNs:{x:-dir*6,y:0,z:0},passTarget:{recipientId:receiver.id,distanceM:distance}};
+  const refined=refineNativeGroundPassTarget(choice,{players:[actor,receiver],ball:ground(0,0),velocity:still,spin:still,
+   limits:PLAYER_KINEMATIC_LIMITS,deceleration:1.2,ballMassKg:mass,ballRadiusM:radius,ballInertiaKgM2:.4*mass*radius*radius,weighted:true});
+  assert.ok(refined.passTarget.leadTarget,'weighed: '+distance+' m');
+  const speed=Math.hypot(refined.impulseNs.x,refined.impulseNs.y)*nativeGroundPassDistanceScale(refined.passTarget.leadTarget.distanceM)/mass;
+  assert.ok(speed>5&&speed<20,distance+' m leaves at '+speed.toFixed(1)+' m/s');
  }
 });
