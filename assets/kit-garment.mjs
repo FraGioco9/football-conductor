@@ -723,42 +723,39 @@ export const patterns = Object.freeze({
       return clamp(grad * grad * 1.15);
     };
   },
-  // Retro '90 asymmetric three-colour broken chevron across chest and shoulders with folded diamond cutouts.
+  // Retro '90 asymmetric three-colour broken chevron across chest and shoulders (exact disjoint polygon ribbons).
   zigzag3: (s, { width, mirror, component = 1 }, soft) => {
-    const sign = mirror ? -1 : 1, band = s.length * (0.045 + 0.095 * width / 100);
-    // Asymmetric Italia '90 zig-zag spine: left shoulder (-1.2, -0.82) -> low V (-0.34, -0.46) -> chest peak (0.02, -0.72) -> plateau (0.58, -0.68) -> right shoulder (1.2, -0.82)
-    const spine = nx => {
-      if (nx < -0.34) return -0.46 + (nx + 0.34) * (0.36 / 0.86);
-      if (nx < 0.02) return -0.46 + (nx + 0.34) * (-0.26 / 0.36);
-      if (nx < 0.58) return -0.72 + (nx - 0.02) * (0.04 / 0.56);
-      return -0.68 + (nx - 0.58) * (-0.14 / 0.62);
-    };
-    const gapPts = [-0.34, 0.58];
+    const sign = mirror ? -1 : 1, band = s.length * (0.042 + 0.088 * width / 100);
+    // Exact 3-piece folded Italia '90 ribbon geometry (left arm, centre-peak/plateau, right arm) with natural diamond fold gaps.
+    const b = band / s.length;
+    const ribbon = (pts) => pts.map(([x, y]) => [x * s.half, y * s.length]);
+    const y0 = -0.46 + (component - 1) * b;
+    const leftArm = ribbon([
+      [-1.60, -0.96 + (component - 1) * b],
+      [-0.38 - (component - 1) * 0.07, y0 - 0.03],
+      [-0.32 - (component - 1) * 0.07, y0 + b * 0.52],
+      [-0.38 - (component - 1) * 0.07, y0 + b],
+      [-1.60, -0.96 + component * b],
+    ]);
+    const midArm = ribbon([
+      [-0.30 + (component - 1) * 0.07, y0 + b * 0.52],
+      [0.06 + (component - 1) * 0.06, -0.74 + (component - 1) * b],
+      [0.54 - (component - 1) * 0.07, -0.70 + (component - 1) * b],
+      [0.60 - (component - 1) * 0.07, -0.70 + (component - 0.5) * b],
+      [0.52 - (component - 1) * 0.07, -0.70 + component * b],
+      [0.09 + (component - 1) * 0.06, -0.74 + component * b],
+      [-0.24 + (component - 1) * 0.07, y0 + b * 1.15],
+    ]);
+    const rightArm = ribbon([
+      [0.62 + (component - 1) * 0.07, -0.70 + (component - 0.5) * b],
+      [1.60, -0.94 + (component - 1) * b],
+      [1.60, -0.94 + component * b],
+      [0.68 + (component - 1) * 0.07, -0.70 + component * b],
+    ]);
     return (u, v, part, i) => {
-      const fx = s.FX ? s.FX[i] : u, fy = s.FY ? s.FY[i] : v;
-      const nx = sign * fx / s.half;
-      const center = spine(nx) * s.length + (component - 2) * band;
-      let d = band * 0.5 - Math.abs(fy - center);
-      // Iconic folded-diamond negative cutouts between bands at the two main zig-zag fold vertices.
-      for (let k = 0; k < gapPts.length; k++) {
-        const gx = (nx - gapPts[k]) * s.half;
-        for (const shift of [-1.5, -0.5, 0.5]) {
-          const gy = fy - (spine(gapPts[k]) * s.length + shift * band);
-          const diamond = (Math.abs(gx) * 1.15 + Math.abs(gy) * 0.82) - band * 0.44;
-          d = Math.min(d, diamond);
-        }
-      }
+      const fx = sign * (s.FX ? s.FX[i] : u), fy = s.FY ? s.FY[i] : v;
+      const d = Math.max(sdPoly(fx, fy, leftArm), sdPoly(fx, fy, midArm), sdPoly(fx, fy, rightArm));
       return soft(d);
-    };
-  },
-  // Rhythmic herringbone chevron stripes across torso and sleeves.
-  herringbone: (s, { stripes, width }, soft) => {
-    const unit = s.length / stripes, share = width / 100, span = s.half * 2.24 / Math.max(3, Math.round(stripes * 0.85));
-    return (u, v, part) => {
-      const w = part ? span * 0.9 : span;
-      const zig = Math.abs((((u / w) % 2 + 2) % 2) - 1);
-      const phase = (v + zig * unit * 0.78) / unit;
-      return soft(alternate(phase, share) * unit);
     };
   },
   // Classic British argyle: alternating diamonds (secondary) crossed by thin diagonal stitch lines (tertiary).
@@ -776,16 +773,15 @@ export const patterns = Object.freeze({
       return component === 1 ? diamond * (1 - stitch) : stitch;
     };
   },
-  // Retro '91 broken diagonal zig-zag shards ("Bruised Banana" style) across torso and sleeves.
+  // Retro '91 "Bruised Banana" interlocking diagonal chevron-arrow bands across torso and sleeves.
   shards: (s, { stripes, width, mirror }, soft) => {
     const unit = s.half * 2.24 / stripes, share = width / 100, sign = mirror ? -1 : 1;
     return (u, v, part) => {
       const w = part ? unit * 0.9 : unit;
-      const x = sign * u / w, y = v / (w * 1.35);
-      const saw = Math.abs((((x - y * 0.65) % 2 + 2) % 2) - 1);
-      const step = Math.floor(y * 1.2) % 2 ? 0.35 : -0.35;
-      const shard = alternate(x * 0.55 + y * 0.85 + saw * 0.72 + step * saw, share);
-      return soft(shard * w);
+      const rx = (sign * u * 0.78 + v * 0.62) / w;
+      const ry = (-sign * u * 0.62 + v * 0.78) / (w * 0.95);
+      const chev = Math.abs((((ry % 2) + 2) % 2) - 1);
+      return soft(alternate(rx + chev * 0.82, share) * w);
     };
   },
   // Geometric sunburst rays radiating from the club crest across the torso; sleeves stay plain.
@@ -798,6 +794,20 @@ export const patterns = Object.freeze({
       if (r < s.unit * 2) return 0;
       const angle = Math.atan2(dy, dx) / Math.PI * rays;
       return soft(alternate(angle, share) * Math.min(r * Math.PI / rays, s.half * 0.25));
+    };
+  },
+  // Two-colour split rays radiating symmetrically from the collar across the torso (Argentina-style); sleeves stay plain.
+  collarRays: (s, { stripes, width, component = 1 }, soft) => {
+    const cy = -s.length * 1.12, rays = Math.max(5, stripes * 2), share = width / 100;
+    return (u, v, part) => {
+      if (part) return 0;
+      const dy = v - cy, r = Math.hypot(u, dy);
+      if (r < s.unit * 2) return 0;
+      // Angle centred on straight down (+y -> 0), symmetric left/right of centre.
+      const pos = Math.atan2(u, dy) / Math.PI * rays + 0.5;
+      const x = ((pos % 2 + 3) % 2) - 1;
+      const lo = component === 1 ? -share : 0, hi = component === 1 ? 0 : share;
+      return soft(Math.min(x - lo, hi - x) * Math.min(r * Math.PI / rays, s.half * 0.28));
     };
   },
   // The vertical stripe is centred on the club crest.
@@ -1206,7 +1216,7 @@ export function renderKit(photo, kit) {
   const arms = kit.sleeves === 'pattern' ? null : tint(kit.sleeves, 'sleeves', white), collar = optional(kit.collar), cuffs = optional(kit.cuffs), hem = optional(kit.hem), pantsHem = optional(kit.shortsHem);
   const pants = tint(kit.shorts, 'shorts', white), pants2 = pants && kit.shortsPattern !== 'solid' && tint(kit.shortsSecondary ?? kit.shorts, 'shortsSecondary', pants), { crest, patch, sponsor, manufacturer, number } = kit;
   const { w, h, data, rgb, surface: s } = photo, { cloth, pants: legsAt, body, relief, legs, side, sideBend, seam, hips, paint } = prepare(photo);
-  const out = new Uint8ClampedArray(data), soft = d => clamp(d / (1.5 * s.unit) + 0.5), draw = patterns[kit.pattern](s, kit, soft), bandRow = kit.pattern === 'doubleBand' ? rows(s) : null, multi = ['split2', 'split3', 'cross2', 'fanSash', 'sash2', 'zigzag3', 'argyle'].includes(kit.pattern), draw3 = multi ? patterns[kit.pattern](s, { ...kit, component: 2 }, soft) : null, quad = ['split3', 'zigzag3'].includes(kit.pattern), draw4 = quad ? patterns[kit.pattern](s, { ...kit, component: 3 }, soft) : null;
+  const out = new Uint8ClampedArray(data), soft = d => clamp(d / (1.5 * s.unit) + 0.5), draw = patterns[kit.pattern](s, kit, soft), bandRow = kit.pattern === 'doubleBand' ? rows(s) : null, multi = ['split2', 'split3', 'cross2', 'fanSash', 'sash2', 'zigzag3', 'argyle', 'collarRays'].includes(kit.pattern), draw3 = multi ? patterns[kit.pattern](s, { ...kit, component: 2 }, soft) : null, quad = ['split3', 'zigzag3'].includes(kit.pattern), draw4 = quad ? patterns[kit.pattern](s, { ...kit, component: 3 }, soft) : null;
   const lay = (i, colour, share) => {
     if (!(share > 0)) return;
     i *= 3; paint[i] += (colour[0] - paint[i]) * share; paint[i + 1] += (colour[1] - paint[i + 1]) * share; paint[i + 2] += (colour[2] - paint[i + 2]) * share;
