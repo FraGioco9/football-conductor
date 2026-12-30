@@ -757,36 +757,46 @@ test('halftone hem spacing matches the last row gap at every stripe count', () =
   }
 });
 
-test('outlined stripe edges use the same positions on the sides and sleeves', () => {
+test('outlined stripe pattern continues past the former side cutoff', () => {
   const s = { half: 100, length: 200, unit: 1, sleeves: [{ half: 30 }, { half: 40 }], pit: 100, hemY: 400, U: [], V: [], part: [], round: [] };
   const soft = d => Math.max(0, Math.min(1, d / 1.5 + 0.5));
-  for (const stripes of [5, 9, 21]) for (const width of [25, 50, 75]) {
-    const outlined = patterns.outlined(s, { stripes, width }, soft), edge = s.half * 1.12 - 2;
-    for (const sign of [-1, 1]) assert.equal(outlined(sign * 1000, -50, 0), outlined(sign * (edge + 2 * s.unit), -50, 0));
-    const unit = s.half * 2.24 / stripes;
-    for (const side of [-1, 1]) {
-      const arm = s.sleeves[side < 0 ? 0 : 1].half * 2.33;
-      const size = arm / Math.max(3, Math.round((arm / unit - 1) / 2) * 2 + 1);
-      assert.ok(Math.abs(outlined(size * 0.2, -50, side) - outlined(size * 2.2, -50, side)) < 1e-8);
+  for (let stripes = 3; stripes <= 21; stripes += 2) for (let width = 5; width <= 95; width++) {
+    const draw = patterns.outlined(s, { stripes, width }, soft), unit = s.half * 2.24 / stripes;
+    const stop = Math.round((s.half * 1.12 - 2 * s.unit) / unit) * unit;
+    for (const sign of [-1, 1]) for (const v of [-310, -50]) for (const phase of [0.17, 0.43, 0.71, 0.93]) {
+      const u = stop + phase * unit;
+      assert.ok(Math.abs(draw(sign * u, v, 0) - draw(sign * (u - 2 * unit), v, 0)) < 1e-8, `${stripes}/${width}: side ${sign}, phase ${phase}`);
     }
   }
 });
 
-test('outlined sides extend a band centre at every count and width', () => {
-  const s = { half: 100, length: 200, unit: 1, sleeves: [{ half: 30 }, { half: 40 }], pit: 100, hemY: 400, U: [0, 150], V: [-310, -310], part: [0, 0], round: [1, 1] };
-  const soft = d => Math.max(0, Math.min(1, d / 1.5 + 0.5)), span = s.half * 2.24, last = span / 2 - 2 * s.unit;
-  for (let stripes = 3; stripes <= 21; stripes += 2) for (let width = 5; width <= 95; width++) {
-    const outlined = patterns.outlined(s, { stripes, width }, soft), unit = span / stripes;
-    for (const v of [-310, -50]) {
-      const end = last + (v < s.pit - s.hemY && stripes > 11 ? Math.max(0, Math.floor((150 - span / 2) / unit)) * unit : 0);
-      const stop = Math.round(end / unit) * unit, expected = Math.round(end / unit) % 2;
-      for (const side of [-1, 1]) {
-        assert.equal(outlined(side * (stop + 2 * s.unit), v, 0), expected, `${stripes}/${width}: solid side`);
-        assert.equal(outlined(side * 1000, v, 0), expected, `${stripes}/${width}: solid shoulder`);
-        const inner = outlined(side * (stop - 0.01 * s.unit), v, 0), outer = outlined(side * (stop + 0.01 * s.unit), v, 0);
-        assert.ok(Math.abs(inner - outer) < 0.02, `${stripes}/${width}: continuous side`);
-      }
+test('outlined transitions take equal space from both adjacent stripes', () => {
+  const s = { half: 1000, length: 2000, unit: 1, sleeves: [], pit: 1000, hemY: 4000, U: [], V: [], part: [], round: [] };
+  const hard = d => Number(d > 0);
+  for (const stripes of [3, 7, 11, 21]) for (let width = 5; width <= 95; width++) {
+    const draw = patterns.outlined(s, { stripes, width }, hard), unit = s.half * 2.24 / stripes, share = width / 100;
+    const boundary = 1 - share, span = Math.min(share, 1 - share) * 0.96;
+    for (const fraction of [0.51, 0.7, 0.95]) {
+      assert.equal(draw((boundary + span * fraction) * unit, -50, 0), 1, `${stripes}/${width}: filled stripe`);
+      assert.equal(draw((boundary - span * fraction) * unit, -50, 0), 0, `${stripes}/${width}: adjacent stripe`);
     }
+  }
+});
+
+test('outlined stripe detail remains visible on both sides of a rendered shirt', () => {
+  const photo = segment(figure()), s = photo.surface, stripes = 7, unit = s.half * 2.24 / stripes;
+  const stop = Math.round((s.half * 1.12 - 2 * s.unit) / unit) * unit;
+  const out = renderKit(photo, { ...kit, pattern: 'outlined', stripes, width: 50, primary: '#ffffff', secondary: '#000000', sleeves: 'pattern' });
+  for (const sign of [-1, 1]) {
+    const values = [], positions = [];
+    for (let i = 0; i < w * h; i++) {
+      const y = Math.floor(i / w);
+      if (photo.shirt[i] !== 1 || s.part[i] || y < s.pit + 10 || y > s.hemY - 20 || sign * s.U[i] <= stop + s.unit * 2) continue;
+      values.push(out[i * 4]);
+      positions.push(sign * s.U[i]);
+    }
+    assert.ok(values.length > 30, `side ${sign}: enough visible cloth beyond the old cutoff`);
+    assert.ok(Math.max(...values) - Math.min(...values) > 40, `side ${sign}: range ${Math.min(...values)}–${Math.max(...values)}, u ${Math.min(...positions).toFixed(1)}–${Math.max(...positions).toFixed(1)}, stop ${stop.toFixed(1)}, unit ${unit.toFixed(1)}`);
   }
 });
 
@@ -817,27 +827,27 @@ test('outlined transitions scale with width and remain visible at different stri
     const kit = { stripes, width }, outlined = patterns.outlined(s, kit, soft), vertical = patterns.vertical(s, kit, soft);
     const unit = s.half * 2.24 / stripes, boundary = 1 - width / 100, narrower = Math.min(width, 100 - width) / 100;
     let lateDifference = 0;
-    for (let j = 40; j <= 75; j++) {
-      const u = (boundary + narrower * j / 100) * unit;
+    for (let j = 10; j <= 40; j++) {
+      const u = (boundary - narrower * j / 100) * unit;
       lateDifference = Math.max(lateDifference, Math.abs(outlined(u, -50, 0) - vertical(u, -50, 0)));
       assert.ok(Math.abs(outlined(u, -50, 0) - outlined(-u, -50, 0)) < 1e-8);
     }
     assert.ok(lateDifference > 0.25, `count ${stripes}, width ${width}: visible extended transition`);
-    const outside = (boundary - narrower * 0.3) * unit;
+    const outside = (boundary + narrower * 0.9) * unit;
     assert.ok(Math.abs(outlined(outside, -50, 0) - vertical(outside, -50, 0)) < 0.01);
   }
 });
 
-test('outlined transitions have three lines that get thinner towards the stripe centre', () => {
+test('outlined transitions have three lines that get thinner away from the stripe', () => {
   const s = { half: 2000, length: 4000, unit: 1, sleeves: [{ half: 600 }, { half: 800 }], pit: 2000, hemY: 8000, U: [], V: [], part: [], round: [] };
   const hard = d => Number(d > 0);
   for (const stripes of [3, 9, 21]) for (const width of [5, 25, 50, 75, 95]) {
-    const kit = { stripes, width }, outlined = patterns.outlined(s, kit, hard), vertical = patterns.vertical(s, kit, hard);
+    const kit = { stripes, width }, outlined = patterns.outlined(s, kit, hard);
     const unit = s.half * 2.24 / stripes, boundary = 1 - width / 100, span = Math.min(width, 100 - width) / 100 * 0.96;
     const runs = []; let start = null;
-    for (let j = 0; j <= 2000; j++) {
-      const u = (boundary + span * j / 2000) * unit;
-      const line = outlined(u, -50, 0) !== vertical(u, -50, 0);
+    for (let j = 1; j <= 2000; j++) {
+      const u = (boundary + span / 2 - span * j / 2000) * unit;
+      const line = outlined(u, -50, 0) === 1;
       if (line && start === null) start = j;
       if (!line && start !== null) { runs.push(j - start); start = null; }
     }
