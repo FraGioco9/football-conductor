@@ -464,14 +464,11 @@ function generateCandidate(rng,index,options,trialSeed,nationalNamePools,opening
  const primaryLast=options.lastName??sampleSurname(nationalNamePools,country,rng,bank.demoLast);
  if(!primaryFirst||!primaryLast||typeof primaryFirst!=='string'||typeof primaryLast!=='string')
   throw Error('First and last names required');
- let age;
- if(openingAge!==null&&openingAge>19){
-  // Keep the original RNG draw count; age does not change attribute generation.
-  rng();age=openingAge;
- }else{
-  const [ageLo,ageHi]=validRange(options.age,16,19);
-  age=discrete(rng,ageLo,ageHi,[30,35,20,15].slice(ageLo-16,ageHi-15));
- }
+ // Age consumes one draw regardless of the override, so the age-16 profile
+ // is identical for the same seed and generation options.
+ const [ageLo,ageHi]=validRange(options.age===undefined?16:options.age,16,MAX_GENERATION_AGE);
+ const ageDraw=rng();
+ const age=openingAge??(ageLo+Math.floor(ageDraw*(ageHi-ageLo+1)));
  const ordinaryFoot=options.preferredFoot??(rng()*100<footLeftPct[position]?'left':'right');
  const c01=options.secondaryPositionPolicy==='c01';
  const foot=c01&&options.preferredFoot===undefined&&seededRandom('c01-foot:'+trialSeed+':'+index)()<.05?
@@ -516,6 +513,9 @@ function generateCandidate(rng,index,options,trialSeed,nationalNamePools,opening
  });
  return candidate;
 }
+export const MAX_GENERATION_AGE=39;
+// Synchronous age-16 attribute draw for research and opening-world callers.
+// Admin and the CLI apply seasonal progression to this base before preview.
 export function generateTrialWithCatalog(options={},nationalNamePools){
  if(options.positionRelationship!==undefined&&options.positionRelationship!=='c01')throw Error('Invalid position relationship policy');
  if(options.goalkeeperSuitability!==undefined&&options.goalkeeperSuitability!=='70-30')throw Error('Invalid goalkeeper suitability policy');

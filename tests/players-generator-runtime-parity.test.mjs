@@ -47,7 +47,7 @@ test('internal opening candidates preserve youth replay and generate older ages 
    assert.deepEqual(worker,generateTrialWithCatalog(options,pools).candidates[0]);
   }
  }
- assert.throws(()=>generateTrialWithCatalog({count:1,age:20},pools));
+ assert.throws(()=>generateTrialWithCatalog({count:1,age:40},pools));
  assert.throws(()=>generateOpeningCandidateWithCatalog({age:40},pools));
 });
 
