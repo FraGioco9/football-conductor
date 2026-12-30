@@ -717,6 +717,24 @@ test('outlined stripe edges use the same positions on the sides and sleeves', ()
   }
 });
 
+test('outlined transitions scale with width and remain visible at different stripe counts', () => {
+  const s = { half: 1000, length: 2000, unit: 1, sleeves: [{ half: 300 }, { half: 400 }], pit: 1000, hemY: 4000, U: [], V: [], part: [], round: [] };
+  const soft = d => Math.max(0, Math.min(1, d / 1.5 + 0.5));
+  for (const stripes of [3, 9, 21]) for (const width of [5, 25, 50, 75, 95]) {
+    const kit = { stripes, width }, outlined = patterns.outlined(s, kit, soft), vertical = patterns.vertical(s, kit, soft);
+    const unit = s.half * 2.24 / stripes, boundary = 1 - width / 100, narrower = Math.min(width, 100 - width) / 100;
+    let lateDifference = 0;
+    for (let j = 40; j <= 75; j++) {
+      const u = (boundary - narrower * j / 100) * unit;
+      lateDifference = Math.max(lateDifference, Math.abs(outlined(u, -50, 0) - vertical(u, -50, 0)));
+      assert.ok(Math.abs(outlined(u, -50, 0) - outlined(-u, -50, 0)) < 1e-8);
+    }
+    assert.ok(lateDifference > 0.25, `count ${stripes}, width ${width}: visible extended transition`);
+    const outside = (boundary - narrower * 1.1) * unit;
+    assert.ok(Math.abs(outlined(outside, -50, 0) - vertical(outside, -50, 0)) < 0.01);
+  }
+});
+
 test('all vertical stripe variants use the matching sleeve phase at every count', () => {
   const s = { half: 100, length: 200, unit: 1, sleeves: [{ half: 30 }, { half: 40 }], pit: 100, hemY: 400, U: [], V: [], part: [], round: [] };
   const soft = d => Number(d > 0);
