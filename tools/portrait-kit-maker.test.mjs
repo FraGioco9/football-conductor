@@ -564,7 +564,7 @@ test('shorts side stripes start at width 20 for single, double and triple', () =
 });
 
 test('mirror is available for directional patterns and defaults to false for older kits', () => {
-  const supported = ['sash', 'sash2', 'sashLines', 'fanSash', 'diagonal', 'etched', 'waves', 'floral', 'lion', 'sunburst'];
+  const supported = ['sash', 'sash2', 'sashLines', 'fanSash', 'diagonal', 'etched', 'diagonalDiamonds', 'waves', 'floral', 'lion', 'sunburst'];
   for (const pattern of PATTERNS) assert.equal(hasMirror(pattern), supported.includes(pattern), pattern);
   const state = createState(club);
   state.change('home', 'pattern', 'sash');
@@ -581,12 +581,12 @@ test('mirror is available for directional patterns and defaults to false for old
 });
 
 test('new motif and retro geometric patterns are shirt-only and validate cleanly', () => {
-  for (const pattern of ['waves', 'floral', 'lion', 'fleur', 'anchor', 'tiles', 'prism', 'argyle', 'bricks', 'sunburst', 'collarRays']) {
+  for (const pattern of ['waves', 'floral', 'lion', 'fleur', 'anchor', 'tiles', 'prism', 'argyle', 'bricks', 'sunburst', 'collarRays', 'diagonalDiamonds']) {
     assert.ok(PATTERNS.includes(pattern), pattern);
     assert.ok(!SHORTS_PATTERNS.includes(pattern), `${pattern} stays shirt-only`);
     const state = createState(club);
     state.change('home', 'pattern', pattern);
-    if (['fleur', 'anchor', 'tiles', 'prism', 'argyle', 'bricks'].includes(pattern)) {
+    if (['fleur', 'anchor', 'tiles', 'prism', 'argyle', 'bricks', 'diagonalDiamonds'].includes(pattern)) {
       assert.equal(toRender(state.kit('home')).sleeves, 'pattern', pattern);
     }
     if (['floral', 'lion'].includes(pattern)) {

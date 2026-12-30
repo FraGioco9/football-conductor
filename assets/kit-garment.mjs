@@ -723,20 +723,24 @@ export const patterns = Object.freeze({
       return clamp(grad * grad * 1.15);
     };
   },
-  // Retro '88 Germany-style shaded chevron prisms: alternating angled chevron and horizontal facets radiating from the centre spine.
+  // Retro '88 Germany-style shaded chevron prisms: unbroken 45-degree diagonals with stepped horizontal triangle facets and fine woven stipple.
   prism: (s, { stripes }) => {
     const unit = s.half * 2.24 / stripes;
     return (u, v, part) => {
-      const cw = part ? unit * 0.9 : unit, ch = cw * 1.12, drop = cw * 0.88;
+      const cw = part ? unit * 0.9 : unit, ch = cw * 1.04;
       const ax = part ? Math.abs(u) + cw * 0.5 : Math.abs(u);
       const col = Math.floor(ax / cw), lx = (ax / cw) - col;
-      const steps = Math.floor(col / 2), angled = col % 2 === 0;
-      const yOffset = (angled ? steps + lx : steps + 1) * drop;
-      const sy = (v - yOffset) / ch;
-      const ly = ((sy % 1) + 1) % 1;
-      // Smooth vertical fade from primary at the top edge to secondary at the bottom, with 3D facet contrast between angled and flat columns.
-      const tone = angled ? (0.86 * ly + 0.14 * lx) : (0.72 * ly + 0.08 * (1 - lx));
-      return clamp(tone * tone * 1.15);
+      // Each column shifts down by 1 unit over a 2-unit period so diagonals continue unbroken across columns while horizontal seams step down.
+      const sy = (v / ch - col) * 0.5;
+      const ly = (((sy % 1) + 1) % 1) * 2;
+      let t;
+      if (ly < lx) t = ly / Math.max(lx, 1e-4);
+      else if (ly < lx + 1) t = ly - lx;
+      else t = (ly - lx - 1) / Math.max(1 - lx, 1e-4);
+      const base = Math.pow(clamp(t), 1.55) * 0.86;
+      const h = Math.sin(Math.floor(u * 0.9) * 12.9898 + Math.floor(v * 0.9) * 78.233) * 43758.5453;
+      const grain = (h - Math.floor(h) - 0.5) * 0.2 * t;
+      return clamp(base + grain);
     };
   },
   // Classic British argyle: alternating diamonds (secondary) crossed by thin diagonal stitch lines (tertiary).
@@ -905,6 +909,15 @@ export const patterns = Object.freeze({
     const unit = s.half * 2.24 / stripes, tall = unit * 1.7;
     return (u, v, part) => {
       const w = part ? unit * 0.9 : unit, x = u / w, y = (v + (part ? 0 : s.length / 2)) / tall, p = alternate(x + y + 0.5, 0.5), q = alternate(x - y + 0.5, 0.5), k = w * 0.86 / (1.5 * s.unit);
+      return 0.5 - 2 * clamp(p * k, -0.5, 0.5) * clamp(q * k, -0.5, 0.5);
+    };
+  },
+  diagonalDiamonds: (s, { stripes, mirror }) => {
+    const unit = s.half * 2.24 / stripes, tall = unit * 1.7, sign = mirror ? -1 : 1, c = Math.SQRT1_2;
+    return (u, v, part) => {
+      const w = part ? unit * 0.9 : unit, su = sign * u;
+      const ru = (su + v) * c, rv = (-su + v) * c;
+      const x = ru / w, y = (rv + (part ? 0 : s.length / 2)) / tall, p = alternate(x + y + 0.5, 0.5), q = alternate(x - y + 0.5, 0.5), k = w * 0.86 / (1.5 * s.unit);
       return 0.5 - 2 * clamp(p * k, -0.5, 0.5) * clamp(q * k, -0.5, 0.5);
     };
   },
