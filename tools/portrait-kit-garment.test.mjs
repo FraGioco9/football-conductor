@@ -1159,22 +1159,22 @@ test('maritime waves, Tudor rose, lion head, and halftone fleur-de-lis render cl
   const lowerSamples = Array.from({ length: 20 }, (_, k) => wave(-80 + k * 8, -70, 0));
   assert.ok(Math.min(...lowerSamples) < 0.2 && Math.max(...lowerSamples) > 0.8, 'waves modulate across lower torso');
   assert.ok(Math.abs(wave(40, -60, 0) - waveMirrored(-40, -60, 0)) < 1e-6, 'waves mirror horizontally');
-  // Tudor rose and lion head sit on the lower flank and mirror across the torso.
-  for (const name of ['floral', 'lion']) {
+  // Tudor rose and low-flank lion head sit on the lower flank and mirror across the torso.
+  for (const [name, sampleY] of [['floral', -55], ['lion', -40]]) {
     const right = patterns[name](s, { width: 55, mirror: false }, soft);
     const left = patterns[name](s, { width: 55, mirror: true }, soft);
-    assert.equal(right(50, -60, 1), 0, `${name} stays off sleeves`);
+    assert.equal(right(50, sampleY, 1), 0, `${name} stays off sleeves`);
     assert.equal(right(-60, -200, 0), 0, `${name} keeps opposite upper chest clear`);
-    const flankHits = Array.from({ length: 15 }, (_, k) => right(20 + k * 6, -60, 0));
+    const flankHits = Array.from({ length: 15 }, (_, k) => right(20 + k * 6, sampleY, 0));
     assert.ok(Math.max(...flankHits) > 0.8, `${name} renders strongly on the lower flank`);
-    assert.ok(Math.abs(right(60, -60, 0) - left(-60, -60, 0)) < 1e-6, `${name} mirrors horizontally`);
+    assert.ok(Math.abs(right(60, sampleY, 0) - left(-60, sampleY, 0)) < 1e-6, `${name} mirrors horizontally`);
   }
-  // Halftone fleur-de-lis stays off sleeves, fades out in the upper third, and prints motifs near the hem.
-  const fleur = patterns.fleur(s, { stripes: 7, hem: true }, soft);
+  // All-over staggered fleur-de-lis stays off sleeves and repeats across both lower and upper torso.
+  const fleur = patterns.fleur(s, { stripes: 7 }, soft), unit = s.half * 2.24 / 7, rowH = unit * 0.88;
   assert.equal(fleur(0, -40, -1), 0, 'fleur stays off sleeves');
-  assert.equal(fleur(0, -210, 0), 0, 'fleur fades out in upper third');
-  const bottomHits = Array.from({ length: 25 }, (_, k) => fleur(0, -20 - k * 2, 0));
-  assert.ok(Math.max(...bottomHits) > 0.8, 'fleur renders motifs above the hem');
+  assert.ok(fleur(0, 0, 0) > 0.8, 'fleur fills motif centre on even row');
+  assert.ok(fleur(unit / 2, -rowH, 0) > 0.8, 'fleur staggers motif centre on odd row');
+  assert.ok(fleur(0, -rowH * 6, 0) > 0.8, 'fleur continues into the upper torso');
 });
 
 test('mirror horizontally flips sash, diagonal, and etched patterns', () => {
