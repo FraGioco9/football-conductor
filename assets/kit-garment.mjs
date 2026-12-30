@@ -589,6 +589,33 @@ export const patterns = Object.freeze({
       return soft(Math.max(s.unit * 1.1, unit * 0.04) - distance) * clamp(1 + v / (s.length * 2 / 3));
     };
   },
+  // Flowing horizontal waves across the torso; sleeves stay plain.
+  waves: (s, { stripes, width }, soft) => {
+    const unit = s.length / stripes, share = width / 100, amp = unit * 0.28, freq = Math.PI * 2 / (s.half * 0.85);
+    const offset = stripes % 2 ? 0 : 1 - share;
+    return (u, v, part) => {
+      if (part) return 0;
+      const phase = (v + amp * Math.sin(u * freq) + s.length / 2) / unit + offset;
+      return soft(alternate(phase, share) * unit);
+    };
+  },
+  // Stylized six-petal floral rosettes on a staggered hexagonal grid across the torso.
+  floral: (s, { stripes }, soft) => {
+    const unit = s.half * 2.24 / stripes, rowHeight = unit * Math.sqrt(3) / 2, inner = unit * 0.1;
+    return (u, v, part) => {
+      if (part) return 0;
+      let best = -Infinity;
+      const row = Math.round(v / rowHeight);
+      for (let r = row - 1; r <= row + 1; r++) {
+        const shift = ((r % 2 + 2) % 2) * unit / 2;
+        const x = u - (Math.round((u - shift) / unit) * unit + shift), y = v - r * rowHeight;
+        const dist = Math.hypot(x, y), angle = Math.atan2(y, x);
+        const outer = unit * (0.29 + 0.14 * Math.cos(6 * angle));
+        best = Math.max(best, Math.min(outer - dist, dist - inner));
+      }
+      return soft(best);
+    };
+  },
   // The vertical stripe is centred on the club crest.
   crestBand: (s, { width }, soft) => (u, v, part) => part ? 0 : soft(s.half * width / 100 - Math.abs(u - s.half * 0.52)),
   crestChecks: (s, { width, hem }, soft) => {
