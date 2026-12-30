@@ -505,12 +505,12 @@ export const patterns = Object.freeze({
     const base = patterns.vertical(s, kit, soft), coords = verticalCoordinates(s, kit), share = kit.width / 100;
     return (u, v, part, i) => {
       const { x: position, size: unit } = coords(u, v, part), x = ((position % 2 + 3) % 2) - 1, edge = Math.abs(x), core = base(u, v, part, i);
-      const boundary = 1 - share, span = Math.min(share, 1 - share) * 1.6;
+      const boundary = 1 - share, span = Math.min(share, 1 - share) * 0.96;
       // Avoid packing more lines into the transition than the image can resolve.
-      const count = Math.max(1, Math.min(4, Math.floor(span * s.half * 2.24 / kit.stripes / (2 * s.unit))));
+      const count = Math.max(1, Math.min(2, Math.floor(span * s.half * 2.24 / kit.stripes / (2 * s.unit))));
       let fine = 0;
       for (let k = 0; k < count; k++) {
-        const at = boundary - span / 2 + span * (k + 0.5) / count, reach = span / count * (0.4 - 0.2 * k / count);
+        const at = boundary + span * (k + 0.5) / count, reach = span / count * (0.36 - 0.18 * k);
         fine = Math.max(fine, soft((reach - Math.abs(edge - at)) * unit));
       }
       return core * (1 - fine) + (1 - core) * fine;
