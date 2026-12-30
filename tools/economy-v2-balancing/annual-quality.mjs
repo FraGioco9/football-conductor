@@ -69,7 +69,7 @@ export function summarizeAnnualRosters({clubs,players}){
 export async function captureAnnualQuality(state,{verifyState,digest}){
  need(typeof verifyState==='function'&&typeof digest==='function','canonical verification required');
  verifyState(state);
- need(state.scope==='synthetic-CC-only'&&state.version==='ECOV2-CC-SYN-v2-C1'&&!state.fixtureKind,'campaign scope');
+ need(state.scope==='synthetic-CC-only'&&state.version==='ECOV2-CC-SYN-v3'&&!state.fixtureKind,'campaign scope');
  const opening=state.season===1&&state.day===1&&state.revision===0&&!state.accountingClosed;
  const closing=state.day===56&&state.accountingClosed===true&&state.resultsComplete===true&&state.rewardsComplete===true;
  need(opening||closing,'only actual S0 or completed annual close');

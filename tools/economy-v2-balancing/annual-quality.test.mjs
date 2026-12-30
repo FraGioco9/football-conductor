@@ -31,7 +31,7 @@ test('annual quality rejects missing or invalid affiliation and duplicate IDs',(
  assert.throws(()=>summarizeAnnualRosters(g),/player inventory/);
 });
 test('annual snapshot requires completed boundary and verification, not fabricated year',async()=>{
- const state={...fixture(),scope:'synthetic-CC-only',version:'ECOV2-CC-SYN-v2-C1',seed:52841542,season:40,day:56,revision:123,accountingClosed:true,resultsComplete:true,rewardsComplete:true};
+ const state={...fixture(),scope:'synthetic-CC-only',version:'ECOV2-CC-SYN-v3',seed:52841542,season:40,day:56,revision:123,accountingClosed:true,resultsComplete:true,rewardsComplete:true};
  const deps={verifyState:()=>true,digest:async()=> 'a'.repeat(64)}; // shape-only fixture
  assert.equal((await captureAnnualQuality(state,deps)).year,40);
  await assert.rejects(captureAnnualQuality({...state,resultsComplete:false},deps),/completed annual close/);

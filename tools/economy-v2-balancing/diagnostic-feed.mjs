@@ -1,6 +1,6 @@
 // Explicitly diagnostic synthetic outcomes only. Never official match or XP evidence.
 export const MODE='C1-DIAGNOSTIC-NO-ORDINARY-SPORTING-XP';
-export const VERSION='ECOV2-CC-SYN-v2-C1-DIAGNOSTIC-NO-ORDINARY-SPORTING-XP';
+export const VERSION='ECOV2-CC-SYN-v3-DIAGNOSTIC-NO-ORDINARY-SPORTING-XP';
 const need=(v,m)=>{if(!v)throw Error(m)};
 const pair=(v,max)=>Array.isArray(v)&&v.length===2&&v.every(n=>Number.isSafeInteger(n)&&n>=0&&n<=max);
 function resolve(f,r){
