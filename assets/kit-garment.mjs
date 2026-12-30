@@ -489,7 +489,7 @@ const verticalCoordinates = (s, { stripes, width }) => {
     const top = last + Math.max(0, Math.floor((wide - span / 2) / unit)) * unit;
     return (u, v, part) => {
       const size = part ? arm[part < 0 ? 0 : 1] : unit, end = v < high ? top : last;
-      return { x: (part ? u : clamp(u, -end, end)) / size + (part ? shift : 0), size, torsoU: clamp(u, -end, end) };
+      return { x: (part ? u : clamp(u, -end, end)) / size + (part ? shift : 0), size, torsoU: clamp(u, -end, end), end };
     };
 };
 export const patterns = Object.freeze({
@@ -502,16 +502,24 @@ export const patterns = Object.freeze({
   split2: splitStripes(2),
   split3: splitStripes(3),
   outlined: (s, kit, soft) => {
-    const base = patterns.vertical(s, kit, soft), coords = verticalCoordinates(s, kit), share = kit.width / 100;
-    return (u, v, part, i) => {
-      const { x: position, size: unit } = coords(u, v, part), x = ((position % 2 + 3) % 2) - 1, edge = Math.abs(x), core = base(u, v, part, i);
-      const boundary = 1 - share, span = Math.min(share, 1 - share) * 0.9;
+    const coords = verticalCoordinates(s, kit), share = kit.width / 100;
+    return (u, v, part) => {
+      const { x: sleevePosition, size: unit, end } = coords(u, v, part);
+      // End on the centre of a band so a thin outline cannot become the whole side.
+      const stop = Math.max(0, Math.round(end / unit) * unit), torsoU = clamp(u, -stop, stop);
+      const position = part ? sleevePosition : torsoU / unit, x = ((position % 2 + 3) % 2) - 1, edge = Math.abs(x), core = soft(alternate(position, share) * unit);
+      const boundary = 1 - share, span = Math.min(share, 1 - share) * 0.96;
+      // Avoid packing more lines into the transition than the image can resolve.
+      const count = Math.max(1, Math.min(3, Math.floor(span * s.half * 2.24 / kit.stripes / (2 * s.unit))));
       let fine = 0;
-      for (let k = 0; k < 4; k++) {
-        const at = boundary + span * (k + 0.5) / 4, reach = span * (0.10 - k * 0.02);
+      for (let k = 0; k < count; k++) {
+        const at = boundary + span * (k + 0.5) / count, reach = span / count * (0.36 - 0.09 * k);
         fine = Math.max(fine, soft((reach - Math.abs(edge - at)) * unit));
       }
-      return core * (1 - fine) + (1 - core) * fine;
+      const colour = core * (1 - fine) + (1 - core) * fine;
+      // Past the last stripe, carry a solid colour onto the shoulder, not a half-covered edge.
+      const beyond = part ? 0 : clamp((Math.abs(u) - Math.abs(torsoU)) / (1.5 * s.unit));
+      return colour + (Number(colour >= 0.5) - colour) * beyond;
     };
   },
   // Evenly spaced diagonal lines progressively exchange the two stripe colours, then restore them.

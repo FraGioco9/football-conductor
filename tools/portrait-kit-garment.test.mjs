@@ -762,13 +762,87 @@ test('outlined stripe edges use the same positions on the sides and sleeves', ()
   const soft = d => Math.max(0, Math.min(1, d / 1.5 + 0.5));
   for (const stripes of [5, 9, 21]) for (const width of [25, 50, 75]) {
     const outlined = patterns.outlined(s, { stripes, width }, soft), edge = s.half * 1.12 - 2;
-    for (const sign of [-1, 1]) assert.equal(outlined(sign * 1000, -50, 0), outlined(sign * edge, -50, 0));
+    for (const sign of [-1, 1]) assert.equal(outlined(sign * 1000, -50, 0), outlined(sign * (edge + 2 * s.unit), -50, 0));
     const unit = s.half * 2.24 / stripes;
     for (const side of [-1, 1]) {
       const arm = s.sleeves[side < 0 ? 0 : 1].half * 2.33;
       const size = arm / Math.max(3, Math.round((arm / unit - 1) / 2) * 2 + 1);
       assert.ok(Math.abs(outlined(size * 0.2, -50, side) - outlined(size * 2.2, -50, side)) < 1e-8);
     }
+  }
+});
+
+test('outlined sides extend a band centre at every count and width', () => {
+  const s = { half: 100, length: 200, unit: 1, sleeves: [{ half: 30 }, { half: 40 }], pit: 100, hemY: 400, U: [0, 150], V: [-310, -310], part: [0, 0], round: [1, 1] };
+  const soft = d => Math.max(0, Math.min(1, d / 1.5 + 0.5)), span = s.half * 2.24, last = span / 2 - 2 * s.unit;
+  for (let stripes = 3; stripes <= 21; stripes += 2) for (let width = 5; width <= 95; width++) {
+    const outlined = patterns.outlined(s, { stripes, width }, soft), unit = span / stripes;
+    for (const v of [-310, -50]) {
+      const end = last + (v < s.pit - s.hemY && stripes > 11 ? Math.max(0, Math.floor((150 - span / 2) / unit)) * unit : 0);
+      const stop = Math.round(end / unit) * unit, expected = Math.round(end / unit) % 2;
+      for (const side of [-1, 1]) {
+        assert.equal(outlined(side * (stop + 2 * s.unit), v, 0), expected, `${stripes}/${width}: solid side`);
+        assert.equal(outlined(side * 1000, v, 0), expected, `${stripes}/${width}: solid shoulder`);
+        const inner = outlined(side * (stop - 0.01 * s.unit), v, 0), outer = outlined(side * (stop + 0.01 * s.unit), v, 0);
+        assert.ok(Math.abs(inner - outer) < 0.02, `${stripes}/${width}: continuous side`);
+      }
+    }
+  }
+});
+
+test('outlined stripes remain bounded, symmetric and aligned on sleeves at every count and width', () => {
+  const s = { half: 100, length: 200, unit: 1, sleeves: [{ half: 30 }, { half: 40 }], pit: 100, hemY: 400, U: [], V: [], part: [], round: [] };
+  const soft = d => Math.max(0, Math.min(1, d / 1.5 + 0.5));
+  for (let stripes = 3; stripes <= 21; stripes += 2) for (let width = 5; width <= 95; width++) {
+    const draw = patterns.outlined(s, { stripes, width }, soft), hard = patterns.outlined(s, { stripes, width }, d => Number(d > 0)), unit = s.half * 2.24 / stripes;
+    const shift = ((stripes - 1) / 2) % 2 ? 0 : 1;
+    for (let x = 0.0313; x < 1; x += 0.1) {
+      const u = x * unit, value = draw(u, -50, 0);
+      assert.ok(Number.isFinite(value) && value >= 0 && value <= 1, `${stripes}/${width}: bounded`);
+      assert.ok(Math.abs(value - draw(-u, -50, 0)) < 1e-8, `${stripes}/${width}: symmetry`);
+      for (const side of [-1, 1]) {
+        const full = s.sleeves[side < 0 ? 0 : 1].half * 2.33;
+        const size = full / Math.max(3, Math.round((full / unit - 1) / 2) * 2 + 1);
+        if (x + shift < Math.round((s.half * 1.12 - 2 * s.unit) / unit))
+          assert.equal(hard(x * size, -50, side), hard((x + shift) * unit, -50, 0), `${stripes}/${width}: sleeve ${side}`);
+      }
+    }
+  }
+});
+
+test('outlined transitions scale with width and remain visible at different stripe counts', () => {
+  const s = { half: 1000, length: 2000, unit: 1, sleeves: [{ half: 300 }, { half: 400 }], pit: 1000, hemY: 4000, U: [], V: [], part: [], round: [] };
+  const soft = d => Math.max(0, Math.min(1, d / 1.5 + 0.5));
+  for (const stripes of [3, 9, 21]) for (const width of [5, 25, 50, 75, 95]) {
+    const kit = { stripes, width }, outlined = patterns.outlined(s, kit, soft), vertical = patterns.vertical(s, kit, soft);
+    const unit = s.half * 2.24 / stripes, boundary = 1 - width / 100, narrower = Math.min(width, 100 - width) / 100;
+    let lateDifference = 0;
+    for (let j = 40; j <= 75; j++) {
+      const u = (boundary + narrower * j / 100) * unit;
+      lateDifference = Math.max(lateDifference, Math.abs(outlined(u, -50, 0) - vertical(u, -50, 0)));
+      assert.ok(Math.abs(outlined(u, -50, 0) - outlined(-u, -50, 0)) < 1e-8);
+    }
+    assert.ok(lateDifference > 0.25, `count ${stripes}, width ${width}: visible extended transition`);
+    const outside = (boundary - narrower * 0.3) * unit;
+    assert.ok(Math.abs(outlined(outside, -50, 0) - vertical(outside, -50, 0)) < 0.01);
+  }
+});
+
+test('outlined transitions have three lines that get thinner towards the stripe centre', () => {
+  const s = { half: 2000, length: 4000, unit: 1, sleeves: [{ half: 600 }, { half: 800 }], pit: 2000, hemY: 8000, U: [], V: [], part: [], round: [] };
+  const hard = d => Number(d > 0);
+  for (const stripes of [3, 9, 21]) for (const width of [5, 25, 50, 75, 95]) {
+    const kit = { stripes, width }, outlined = patterns.outlined(s, kit, hard), vertical = patterns.vertical(s, kit, hard);
+    const unit = s.half * 2.24 / stripes, boundary = 1 - width / 100, span = Math.min(width, 100 - width) / 100 * 0.96;
+    const runs = []; let start = null;
+    for (let j = 0; j <= 2000; j++) {
+      const u = (boundary + span * j / 2000) * unit;
+      const line = outlined(u, -50, 0) !== vertical(u, -50, 0);
+      if (line && start === null) start = j;
+      if (!line && start !== null) { runs.push(j - start); start = null; }
+    }
+    assert.equal(runs.length, 3, `count ${stripes}, width ${width}`);
+    assert.ok(runs[0] > runs[1] && runs[1] > runs[2], `count ${stripes}, width ${width}: line thickness decreases`);
   }
 });
 
