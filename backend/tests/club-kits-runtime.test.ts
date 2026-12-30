@@ -173,6 +173,16 @@ it('reads kits stored before opacity existed as solid colours',async()=>{
  expect((await call('POST','',{clubKey:'IT-3',expectedVersion:2,kits:{...kits,home:{...kits.home,edgesOpacity:40}}})).status).toBe(422);
 });
 
+it('saves and serves even counts on shirts and shorts',async()=>{
+ const {kits}=(await call('GET','?club=IT-7')).data;
+ const changed={...kits,home:{...kits.home,pattern:'vertical',stripes:4,width:44,shortsPattern:'vertical',shortsStripes:6,shortsWidth:75}};
+ const saved=await call('POST','',{clubKey:'IT-7',expectedVersion:0,kits:changed});
+ expect(saved.status).toBe(200);
+ expect((await call('GET','?club=IT-7')).data.kits.home).toMatchObject({stripes:4,width:44,shortsStripes:6,shortsWidth:75});
+ const publicKit=(await visit('IT-7')).data.kits.home;
+ expect(publicKit).toMatchObject({stripes:4,width:44,shortsStripes:6,shortsWidth:75});
+});
+
 it('opens goalkeepers stored in club colours as plain shirts in goalkeeper colours, and refuses new ones',async()=>{
  const {kits}=(await call('GET','?club=IT-4')).data,clubColours={...kits.goalkeeper,pattern:'vertical',primary:kits.home.primary};
  await db.prepare("INSERT INTO club_kit_versions(club_key,version,kits_json,actor_id,created_at_ms) VALUES('IT-4',1,?,?,1)").bind(JSON.stringify({...kits,goalkeeper:clubColours}),accountId).run();
