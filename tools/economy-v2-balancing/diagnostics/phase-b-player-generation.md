@@ -1,6 +1,6 @@
 # ECOV2 Phase B — player generation and growth of the game
 
-Diagnostic evidence for Phase C: not certification, not parameter approval. The change has been part of the baseline since the owner decision of 30 Dec 2026. It has no option to switch it off: the previous baseline is the engine at `646994a6`. The C1 `config.js` is unchanged.
+Diagnostic evidence for Phase C: not certification, not parameter approval. The change has been part of the baseline since the owner decision of 30 Dec 2026. It has no option to switch it off: the previous baseline is the engine at `646994a6`. The C1 `config.js` is unchanged. The column "New players" below was the baseline until the recalibrated salary requests, adopted on 30 Dec 2026: see [`phase-b-salary-curve.md`](phase-b-salary-curve.md).
 
 **Result: players are slightly stronger and salaries slightly higher, so clubs have less room for wages: 69 transfers per season instead of 90, and 7.2 clubs under 18 players instead of 4.6. Cash, prizes and debt stay close to the previous baseline.**
 
@@ -65,7 +65,7 @@ By seed (52841542, 3943702941, 1268400334, 1100082976):
 
 ## Open: short squads and fewer transfers
 
-Both move with wages, not with cash. Season by season, transfers fall when total wages rise (correlation −0.84) and do not follow the cash surplus. Short squads are mostly in D2 and usually last one season. No rule has been chosen for this.
+Both move with wages, not with cash. Season by season, transfers fall when total wages rise (correlation −0.84) and do not follow the cash surplus. Short squads are mostly in D2 and usually last one season. The recalibrated salary requests answer this: see [`phase-b-salary-curve.md`](phase-b-salary-curve.md).
 
 ## Limits
 

@@ -278,10 +278,10 @@ function clubCoverage(club,wageForecast,prizes){
 // while the club stays COVERED and can fund the intro cost from currentSpendable.
 const MAX_PAID=4;
 // C1 conservative salary plan: one salary at the tier ceiling and top factor.
-// recalibratedSalaries (rule under test, off by default): requested salaries follow a lower
-// curve, C1's base times (8 + x^8)/9 with x = max(0, suitability - 50)/49. After
-// rounding a one-season request is 20,000 CC at 50 and 25,000,000 at 99, the two fixed
-// points; 45 and below ask 17,750. Season factor, term,
+// recalibratedSalaries (part of the baseline since the 50-season trial, owner decision,
+// 30 Dec 2026): requested salaries follow a lower curve, C1's base times (8 + x^8)/9 with
+// x = max(0, suitability - 50)/49. After rounding a one-season request is 20,000 CC at 50 and
+// 25,000,000 at 99, the two fixed points; 45 and below ask 17,750. Season factor, term,
 // renewal and Academy multipliers, the rounding scale and "never below the old salary" are C1's.
 // The opening contracts are signed on the same curve, and each club's opening cash follows them
 // by C1's own rule (wages - guaranteed prize + budget), so its free budget does not change.
@@ -1246,9 +1246,11 @@ function newPlayerFromCanonical(raw,club,numericId,tier){
 // division, payable renewals, the eleven-player rule, the Academy department choice,
 // squad planning, spread reserves, prudent wages, funded signings, cash surplus, squad depth (see BALANCE),
 // cheap free agents (see LOW_WAGE), reserve quality (see reserveMinimum), signing levels (see
-// levelRange) and the relegation clause (see RELEGATION_CUT).
-// Rule under test, off by default: recalibratedSalaries:true (see recalibratedBase).
-// Comparison arms: relegationClause:false (the baseline before that rule, 29 Dec 2026; turning
+// levelRange), the relegation clause (see RELEGATION_CUT) and the recalibrated salary requests
+// (see recalibratedBase).
+// Comparison arms: recalibratedSalaries:false (the baseline before that curve, 30 Dec 2026; turning
+// relegationClause off turns it off too, and every earlier baseline below needs it off),
+// relegationClause:false (the baseline before that rule, 29 Dec 2026; turning
 // signingLevels off turns it off too, and every earlier baseline below needs it off),
 // signingLevels:false (the baseline before that rule, 29 Dec 2026; turning
 // freeDepth or fieldEleven off turns it off too, and every earlier baseline below needs it off),
@@ -1277,7 +1279,7 @@ function newPlayerFromCanonical(raw,club,numericId,tier){
 // transfers:false (static market, which turns all of these off) and prizes:'C1-split'
 // (former C1-shaped split of the same pools; static market, because transfer prices are
 // not measured on it).
-export async function runForward(state0,seasons,{onSeason,allowUpgrades=true,prudentUpgrades=false,prizes='tens',transfers=prizes in SLOPES,forcedSales=transfers,replacementSales=forcedSales,fixedContracts=transfers,contractExits=forcedSales&&fixedContracts,rosterFloor=fixedContracts?18:0,currentPrizes=fixedContracts,parachute=false,payableRenewals=fixedContracts,fieldEleven=rosterFloor>0,academyRoles=payableRenewals,squadPlanning=academyRoles,spreadReserves=payableRenewals,earlySales=false,prudentWages=payableRenewals&&rosterFloor>0,fundedSignings=payableRenewals,relegationRisk=PER_RANK.has(prizes),cashSurplus=prudentWages&&fundedSignings,squadDepth=cashSurplus&&squadPlanning,freeDepth=squadDepth&&fieldEleven,reserveQuality=squadDepth,signingLevels=freeDepth&&fieldEleven,relegationClause=signingLevels,recalibratedSalaries=false}={}){
+export async function runForward(state0,seasons,{onSeason,allowUpgrades=true,prudentUpgrades=false,prizes='tens',transfers=prizes in SLOPES,forcedSales=transfers,replacementSales=forcedSales,fixedContracts=transfers,contractExits=forcedSales&&fixedContracts,rosterFloor=fixedContracts?18:0,currentPrizes=fixedContracts,parachute=false,payableRenewals=fixedContracts,fieldEleven=rosterFloor>0,academyRoles=payableRenewals,squadPlanning=academyRoles,spreadReserves=payableRenewals,earlySales=false,prudentWages=payableRenewals&&rosterFloor>0,fundedSignings=payableRenewals,relegationRisk=PER_RANK.has(prizes),cashSurplus=prudentWages&&fundedSignings,squadDepth=cashSurplus&&squadPlanning,freeDepth=squadDepth&&fieldEleven,reserveQuality=squadDepth,signingLevels=freeDepth&&fieldEleven,relegationClause=signingLevels,recalibratedSalaries=relegationClause}={}){
  if(relegationClause&&!fixedContracts)throw Error('the relegation clause needs the contract rules');
  if(signingLevels&&!(freeDepth&&fieldEleven))throw Error('the signing levels rule needs the cheap free agents and eleven-player rules');
  if(reserveQuality&&!squadDepth)throw Error('the reserve quality rule needs the squad depth rule');
