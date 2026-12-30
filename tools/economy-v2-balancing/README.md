@@ -1,6 +1,6 @@
 # Economy V2 — Phase 2 balancing, S0 sensitivity B0–B6
 
-Draft/HOLD. Source baseline: #1077, main `64cbb577ecdf8797053058e6fb595a25347c8c7f`, tree `b262df801c42cf96fd477a7796182515cf3213d6`. Economy V1 is retired. The baseline runtime and its manifest are unchanged. This experiment evaluates counterfactual parameter sets against immutable salary obligations; it is not a new S0 admission, not a long-run simulation and not D07 certification.
+The active standalone uses the [Phase C rules](phase-c-parameters.md). The B0–B6 experiment below is historical. Its source baseline was #1077, main `64cbb577ecdf8797053058e6fb595a25347c8c7f`, tree `b262df801c42cf96fd477a7796182515cf3213d6`. Economy V1 is retired. The baseline runtime and its manifest are unchanged. This experiment evaluates counterfactual parameter sets against immutable salary obligations; it is not a new S0 admission, not a long-run simulation and not D07 certification.
 
 ## Evidence and reproducibility
 

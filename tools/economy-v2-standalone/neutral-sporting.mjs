@@ -13,7 +13,7 @@
 // Simplifications: ties in a table are broken by goal difference, goals, then a
 // seeded draw (no head-to-head); cup league opponents are drawn without pots.
 
-import {projectMembership} from '../economy-v2-standalone/season-opening.mjs';
+import {projectMembership} from './season-opening.mjs';
 import {clubUnits,compareRanked,domesticUnits,internationalUnits} from '../../backend/src/domain/qualification/coefficients.ts';
 
 const COUNTRIES=['IT','ENG','ES','DE','FR','PT','NL','BR'];

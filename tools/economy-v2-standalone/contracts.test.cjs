@@ -4,7 +4,7 @@ const {test}=require("node:test"),assert=require("node:assert/strict");
 require("./config.js");require("./core.js");
 const C=globalThis.ECOV2,O=require("./oracle.cjs");
 test("D03 salary anchors and raw-band half-up, preserve off-grid floor",()=>{
- assert.equal(C.roundCc(C.salaryBase("45")),20000n);
+ assert.equal(C.roundCc(C.salaryBase("45")),17750n);
  assert.equal(C.roundCc(C.salaryBase("99")),25000000n);
  for(const [x,y] of [["20124",20000n],["20125",20250n],["24874",24750n],["24875",25000n],["25249",25000n],["25250",25500n],["49749",49500n],["49750",50000n],["50499",50000n],["50500",51000n],["99499",99000n],["99500",100000n],["101249",100000n],["101250",102500n]])assert.equal(C.roundCc(C.decimal(x)),y);
  assert.equal(C.salaryRequest({suitability:"45",factor:"1",term:1,kind:"renewal",previous:100123n}),100123n);
@@ -29,25 +29,40 @@ test("D04E TIME split and half-up conserve annual group",()=>{
  assert.equal(C.wageUnits(20500n,55),20500n*1100n);
  assert.throws(()=>C.wageUnits(100n,56));
 });
-test("D04 zero points are unissued, not redistributed",()=>{
- const rows=Array.from({length:16},(_,j)=>({id:"c"+j,rank:j+1,points:0n}));
- const r=C.domesticRewards(1,rows);
- assert.equal(r.points.unissued,144000000n);
- assert.equal(r.placement.alloc.reduce((n,x)=>n+x.amount,0n),192000000n);
- assert.equal(r.participation[0].amount,9000000n);
- const prizeById=new Map(r.placement.alloc.map(row=>[row.id,row.amount]));
- assert.deepEqual(rows.map(row=>prizeById.get(row.id)),O.positionRewards(192000000n));
- const second=C.domesticRewards(2,rows);
- assert.equal(second.participation[0].amount,1250000n);
- assert.equal(second.points.unissued,15000000n);
- assert.deepEqual(rows.map(row=>second.placement.alloc.find(x=>x.id===row.id).amount),O.positionRewards(15000000n));
- assert.throws(()=>C.domesticRewards(1,rows.slice(1)));
+test("D04 domestic prizes match the approved ranks with no points prize",()=>{
+ const rows=Array.from({length:16},(_,j)=>({id:"c"+j,rank:j+1,points:BigInt(j*2)}));
+ const amounts=[
+  [100,80,65,50,40,30,25,20,15,14,13,12,11,10,8,7],
+  [8,7,6,5,4,3.2,2.7,2.3,2,1.8,1.6,1.5,1.4,1.3,1.2,1],
+ ];
+ for(const division of [1,2]){
+  const expected=amounts[division-1].map(n=>BigInt(Math.round(n*1e6)));
+  const result=C.domesticRewards(division,rows);
+  assert.deepEqual(result.participation.map((r,j)=>r.amount+result.placement.alloc[j].amount),expected);
+  assert.ok(result.participation.every(r=>r.amount===expected.at(-1)));
+  assert.equal(result.placement.alloc.at(-1).amount,0n);
+  assert.equal(expected.reduce((n,x)=>n+x,0n),division===1?500000000n:50000000n);
+  assert.throws(()=>C.domesticRewards(division,rows.slice(1)));
+ }
 });
-test("D04 cup exceptional final has no invented champion",()=>{
- const bands=[1,1,2,2,3,3,3,3,4,4,4,4,...Array(12).fill(5)];
- const rows=bands.map((band,j)=>({id:"c"+j,rank:j+1,band}));
- assert.equal(C.cupRewards("sovereign",rows).unissued,18445488n);
+test("D04 cup prizes use final band and league wins or draws",()=>{
+ const bands=[0,1,2,2,3,3,3,3,4,4,4,4,...Array(12).fill(5)];
+ const rows=bands.map((band,j)=>({id:"c"+j,rank:j+1,band,leagueWins:j<12?4:0,leagueDraws:2}));
+ const sovereign=C.cupRewards("sovereign",rows);
+ assert.equal(sovereign.alloc[0].amount,80000000n);
+ assert.equal(sovereign.alloc.at(-1).amount,3000000n);
+ assert.equal(sovereign.unissued,0n);
+ assert.equal(C.cupRewards("federation",rows).unissued,0n);
+ const exceptional=rows.map((row,j)=>({...row,band:j===0?1:row.band}));
+ assert.equal(C.cupRewards("sovereign",exceptional).unissued,30000000n);
  assert.throws(()=>C.cupRewards("sovereign",rows.map(x=>({...x,band:0}))));
+ assert.throws(()=>C.cupRewards("sovereign",rows.map(x=>({...x,leagueWins:6}))));
+});
+test("D03 relegation salary is computed from the signed amount each season",()=>{
+ const full=75003n;
+ assert.equal(C.contractSalary(full,true,2),52502n);
+ assert.equal(C.contractSalary(full,true,1),full);
+ assert.equal(C.contractSalary(full,false,2),full);
 });
 test("D05 current and stress, protected funds",()=>{
  const x={C:20000000n,H:2000000n,O0:10000000n,G0:4000000n,O1:9000000n,G1:1500000n,debt:0n,prefixes:[]};
@@ -339,7 +354,7 @@ function openingOptionFixture(insolvent){
   clubIds:s.clubs.filter(c=>c.country===country&&c.division===division).map(c=>c.id)})));
  s.nextSeasonProjection={status:"PROJECTED",season:2,digest:"opening",membership:{bindings},
   schedule:{fixtures:[]},coverageByDay:[],participation:s.clubs.filter(c=>c.active)
-   .map(c=>({club:c.id,amount:c.division===1?9000000n:1250000n})),
+   .map(c=>({club:c.id,amount:c.division===1?7000000n:1000000n})),
   tenure:[{id:p.id,age:p.age+1,retires:false,salaryFactor:"1",exercisedOption:true}]};
  const event=command(s,"OPEN_SEASON",{actor:"SYSTEM",at:C.instant(2,1)});
  const prepared={kind:"season-opening",eventId:event.id,revision:s.revision,digest:"opening",
@@ -381,7 +396,7 @@ test("G1 cancels a definitively ineligible option without aborting opening",()=>
  assert.equal(done.state.clubs.find(c=>c.id===buyer).held,0n);
 });
 
-test("C1 rollover activates existing wages without a cash top-up and enforces new current coverage",()=>{
+test("Rollover activates existing wages without a cash top-up and enforces new current coverage",()=>{
  const {s,event,prepared,owner,buyer}=openingOptionFixture(false);
  s.players[0].contract.annual=50000000n;
  s.players[0].rehireBan[buyer]=2; // existing option definitively ineligible
@@ -390,7 +405,7 @@ test("C1 rollover activates existing wages without a cash top-up and enforces ne
  assert.equal(done.status,"APPLIED");assert.equal(done.state.season,2);
  assert.equal(done.state.players[0].owner,owner);assert.equal(done.state.players[0].contract.annual,50000000n);
  const c=done.state.clubs.find(c=>c.id===owner),cv=W.coverage(done.state,owner);
- assert.equal(c.cash,oldCash+9000000n);
+ assert.equal(c.cash,oldCash+7000000n);
  assert.equal(cv.status,"UNDERCOVERED");
  assert.equal(cv.currentDeficit,50000000n-c.cash);
  assert.equal(cv.spendable,0n);
@@ -497,7 +512,7 @@ test("D07/D05A-C checks dated coverage against an independent cash forecast",()=
   {name:"credit after payment",rightDay:4,flows:[[-45n,40n],[]]},
   {name:"revocable credit",rightDay:2,irrevocable:false,flows:[[-45n],[]]},
   {name:"already credited",rightDay:2,credited:true,flows:[[-45n],[]]},
-  {name:"next season early payment",rightDay:2,nextBill:true,flows:[[40n,-45n],[-46n,1250000n]]},
+  {name:"next season early payment",rightDay:2,nextBill:true,flows:[[40n,-45n],[-46n,1000000n]]},
   {name:"old debt freezes spendable",rightDay:2,debt:1n,flows:[[40n,-45n],[]]},
  ];
  for(const item of scenarios){
@@ -556,8 +571,8 @@ test("D07/D05D rejects two individually affordable bids when combined coverage f
    contract:null,registered:false,everContract:false});
  }
  const annual=2000000n,firstYear=(annual*53n+54n)/55n;
- const [one]=O.forecastCash(buyer.cash,0n,[[-firstYear],[1250000n,-annual]]);
- const [two]=O.forecastCash(buyer.cash,0n,[[-2n*firstYear],[1250000n,-2n*annual]]);
+ const [one]=O.forecastCash(buyer.cash,0n,[[-firstYear],[1000000n,-annual]]);
+ const [two]=O.forecastCash(buyer.cash,0n,[[-2n*firstYear],[1000000n,-2n*annual]]);
  assert.ok(one>=0n&&two<0n);
  const bid=(state,player)=>{
   const event=command(state,"AUCTION_BID",{club:"d",player,annual,term:2});

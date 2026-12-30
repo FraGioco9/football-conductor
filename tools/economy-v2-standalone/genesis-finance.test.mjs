@@ -10,7 +10,7 @@ function bindings(){
  const clubs=bootstrapClubs(),players=[],rights=[];
  for(const club of clubs.filter(c=>c.active)){
   rights.push({id:'S1:participation:'+club.id,club:club.id,season:1,kind:'participation',
-   amount:club.division===1?9000000n:1250000n,irrevocable:true,credited:false});
+   amount:club.division===1?7000000n:1000000n,irrevocable:true,credited:false});
   for(let i=0;i<23;i++){
    const numericId=players.length+1;
    players.push({id:'finance:'+numericId,numericId,scope,owner:club.id,sportingClub:club.id,active:true,loan:null,
@@ -76,8 +76,8 @@ test('D07/D05F compares every club to an independent opening cash forecast',asyn
   });
  };
  setContracts(stress,2400000n,100000n,1300000n); // S1 5.8M, S2 4.5M.
- setContracts(limit,1699500n,50000n,1000n); // S2 2.7495M.
- setContracts(oneShort,1700001n,50000n,1000n); // S2 2.750001M, one CC above B+G1.
+ setContracts(limit,1449500n,50000n,1000n); // S2 2.4995M.
+ setContracts(oneShort,1450001n,50000n,1000n); // S2 2.500001M, one CC above B+G1.
  setContracts(current,950000n,50000n,4500001n);
  for(const club of fixture.clubs)club.cash=0n; // isolated new opening fixture, not a lifecycle top-up
  assert.equal(initializeOpeningCash(fixture.clubs,fixture.players).status,'FUNDED');
@@ -89,10 +89,10 @@ test('D07/D05F compares every club to an independent opening cash forecast',asyn
  for(const club of fixture.clubs.filter(c=>c.active)){
   const endBySeason=[0n,0n,0n];
   for(const p of fixture.players.filter(p=>p.owner===club.id))endBySeason[p.contract.endSeason-1]+=p.contract.annual;
-  const [a,b,c]=endBySeason,g0=club.division===1?9000000n:1250000n;
+  const [a,b,c]=endBySeason,g0=club.division===1?7000000n:1000000n;
   const expectedCash=a+b+c-g0+budgets[club.status];
   assert.equal(club.cash,expectedCash);
-  const afterS1=expectedCash+g0-a-b-c,afterS2=afterS1+1250000n-b-c;
+  const afterS1=expectedCash+g0-a-b-c,afterS2=afterS1+1000000n-b-c;
   const row=actual.get(club.id);
   const lowest=[expectedCash,afterS1,afterS2].sort((a,b)=>a<b?-1:a>b?1:0)[0];
   const forecast=lowest<0n?-lowest:0n;
@@ -111,7 +111,7 @@ test('D07/D05F compares every club to an independent opening cash forecast',asyn
  assert.equal(actual.size,256);
  assert.equal(actual.get(stress.id).status,'COVERED');
  assert.equal(actual.get(stress.id).forecastStatus,'STRESS');
- assert.equal(actual.get(stress.id).forecastDeficit,1750000n);
+ assert.equal(actual.get(stress.id).forecastDeficit,2000000n);
  assert.equal(actual.get(limit.id).forecastStatus,'COVERED');
  assert.equal(actual.get(oneShort.id).forecastDeficit,1n);
  assert.equal(actual.get(current.id).status,'COVERED');
@@ -135,11 +135,12 @@ test('D07/D05F rejects a one-CC cash fault, a moved guarantee and an inactive op
  assert.throws(()=>auditGenesisFinance(inactive),/inactive genesis/);
 });
 
-test('C1 opening funding rejects negative grants atomically and cannot top up funded clubs',()=>{
+test('Opening funding rejects negative grants atomically and cannot top up funded clubs',()=>{
  const fixture=bindings();
  assert.throws(()=>initializeOpeningCash(fixture.clubs,fixture.players),/unfunded clubs/);
  const unfunded=bootstrapClubs(),club=unfunded.find(c=>c.active&&c.status===3&&c.division===1);
  assert.ok(club);
+ club.status=4; // isolate a negative grant with a lower-status D1 club
  const players=fixture.players.map(p=>p.owner===club.id?{...p,contract:{...p.contract,annual:1n}}:p);
  const before=structuredClone(unfunded);
  const rejected=initializeOpeningCash(unfunded,players);

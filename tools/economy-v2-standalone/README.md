@@ -1,6 +1,13 @@
 ## C1 balancing candidate — current normative runtime (Draft/HOLD)
 
-The original baseline is historical. See [selected C1 parameters](../economy-v2-balancing/selected-parameters.md) and owner decisions in #1068 comments 7822329642, 7822456656 and 7822855240. The runtime config is now versioned ECOV2-CC-SYN-v2-C1; seed domains and player generation IDs remain unchanged, so the four previously frozen salary/cohort digests can be independently compared. Mandatory current-season reserve and spendable/status are distinct from the explicitly named forecast fields. S+1 stress alone does not block current spending; mandatory liabilities and holds persist, with new current coverage at rollover. Opening cash is funded exactly once after player contracts exist, with equality after actual G1 participation and a fail-closed negative grant. No automatic later top-up. D1/D2 480M/50M, split 30/30/40 and 40/30/30; placement exponent3; cup pools360/120M; Academy20/10/5/2.5/.75M; free budget30/16/10/8/1.5M. C1 preflight requires exact four-seed immutable salary/cohort hashes, 256/256 current arithmetic admission per seed, exact individual cash and equal free budget; independently records forecast. The synthetic D07 certification and A3 remain HOLD. No actual production adoption. All material below before this revision is historical, not current C1 authority.
+The active standalone configuration is `ECOV2-CC-SYN-v3`. It applies the
+[approved Economy V2 rules](../economy-v2-balancing/phase-c-parameters.md),
+including the corrected opening cash, salary curve, relegation clause and
+league and cup prizes. Use the original Git revision to reproduce C1 or any
+earlier configuration. The [neutral forward simulator](forward-simulation.mjs)
+uses the same rules for its seeded market, Academy, squad and cash projections.
+The receipts-based dispatcher keeps its existing authority boundaries.
+
 
 # ECOV2-CC-SYN-01 — standalone CC-only implementation baseline
 
@@ -33,6 +40,12 @@ Do not call this complete or certify gates. Remaining non-deferred work includes
 ## Standalone knockout calendar and cup evidence
 
 The runtime derives administrative knockout fixtures from the canonical calendar and completed league tables. The knockout projection distinguishes incomplete receipts, double elimination, an empty branch and a bye. It seals completed brackets and computes cup reward allocations at G55 before opening the G56 transition. This seal is read-only evidence: it does not issue awards, resolve a final bye title, or open a new season. Ordinary A3 remains deferred. The HTML embeds the updated reducer for source parity and remains a status/report UI.
+
+## Refresh the standalone page
+
+After editing the manifest or an inline runtime source, run
+`node tools/economy-v2-standalone/sync-page.mjs`. Its `--check` mode verifies
+that the page and configuration match the sources.
 
 ## Offline replay bundle
 

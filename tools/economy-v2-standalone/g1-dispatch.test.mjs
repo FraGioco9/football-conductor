@@ -22,7 +22,7 @@ async function fixture(){
    winner:first?rows[12].id:rows[2].id}];
  });
  const cups=participants.bindings.filter(b=>b.competitionId.startsWith('int-')).map(b=>({
-  id:b.competitionId,titleholder:b.clubIds[0],rows:b.clubIds.map((id,i)=>({id,rank:i+1,band:i===0?0:i===1?1:i<4?2:i<8?3:i<12?4:5})),
+  id:b.competitionId,titleholder:b.clubIds[0],rows:b.clubIds.map((id,i)=>({id,rank:i+1,leagueWins:i<12?4:0,leagueDraws:2,band:i===0?0:i===1?1:i<4?2:i<8?3:i<12?4:5})),
  }));
  for(const cup of cups)resolutions.push([cup.id+':final:final',{
   kind:'DECIDED',winner:cup.titleholder,opponents:cup.rows.slice(0,2).map(row=>row.id),

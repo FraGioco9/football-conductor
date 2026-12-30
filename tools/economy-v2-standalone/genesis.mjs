@@ -204,6 +204,7 @@ export async function openingSport(seed){
 
 export async function prepareGenesis(seed,inventory,registration){
  const retained=await validateInventory(inventory),clubs=bootstrapClubs(),planned=await E.planSlots(seed,clubs);
+ const clubById=new Map(clubs.map(c=>[c.id,c]));
  const sortedSlots=[...planned.slots].sort((a,b)=>cmp(a.id,b.id));
  need(registration?.scope===scope&&Array.isArray(registration.slotIds)&&new Set(registration.slotIds).size===registration.slotIds.length,'explicit synthetic registration snapshot');
  const regs=new Set(registration.slotIds),allSlots=new Set(sortedSlots.map(s=>s.id));
@@ -228,7 +229,7 @@ export async function prepareGenesis(seed,inventory,registration){
   maturedAboveAge16GeneratorTarget:observations.filter(row=>row.age>16&&row.target>maximumPrimaryTarget).length,
   digest:await digest(observations),assignmentDigest:await digest([...references].map(([id,row])=>[id,row.observation.id])),
   strata:[...strata].map(([key,rows])=>({key,count:rows.length}))};
- const generation='ECOV2-CC-SYN-v1:'+seed,players=[],slots=[],maxId=Math.max(0,...retained.map(p=>p.numericId));let nextId=maxId;
+ const generation=cfg.version+':'+seed,players=[],slots=[],maxId=Math.max(0,...retained.map(p=>p.numericId));let nextId=maxId;
  for(const slot of match.slots){
   let p;
   if(slot.source==='retained'){
@@ -239,7 +240,7 @@ export async function prepareGenesis(seed,inventory,registration){
   }
   p.salaryFactor=await seasonalFactor(seed,p.id,1);
   const annual=C.salaryRequest({suitability:String(suitability(p)),factor:p.salaryFactor,term:slot.term,kind:'genesis'});
-  p.contract=W.contract(annual,{season:1,day:1},slot.term);p.owner=slot.club;p.sportingClub=slot.club;p.everContract=true;p.registered=regs.has(slot.id);p.continuity={id:p.id+':S0',club:slot.club,from:{season:1,day:1}};p.introduced={season:1,day:1};
+  p.contract=W.contract(annual,{season:1,day:1},slot.term,clubById.get(slot.club).division===1);p.owner=slot.club;p.sportingClub=slot.club;p.everContract=true;p.registered=regs.has(slot.id);p.continuity={id:p.id+':S0',club:slot.club,from:{season:1,day:1}};p.introduced={season:1,day:1};
   players.push(p);slots.push({id:slot.id,club:slot.club,role:slot.role,age:slot.age,plannedTier:slot.tier,originTier:p.originTier,source:slot.source,referenceDigest:await digest(references.get(slot.id).observation),playerId:p.id,term:slot.term,annual});
  }
  const rights=clubs.filter(c=>c.active).map(openingParticipation);
@@ -301,12 +302,13 @@ export async function verifyPopulationBindings(seed,planned,observations,invento
 export async function verifyGenesisAuthority(body){
  const {seed}=body;
  need(body.scope===scope&&body.version===cfg.version&&
-  body.generation===`ECOV2-CC-SYN-v1:${seed}`,'S0 scope or generation');
+  body.generation===`${cfg.version}:${seed}`,'S0 scope or generation');
  const ledgerOnly=body.fixtureKind==='ledger-only';
  need(!ledgerOnly||body.cohortObservations===undefined&&body.retainedInventory===undefined,'ledger-only fixture scope');
  need(ledgerOnly||body.fixtureKind===undefined&&body.cohortEvidence?.observations===5888&&body.cohortEvidence.maximumAge16GeneratorTarget===85&&body.missingPortraitAuthority?.length===0,'S0 generated population authority');
  need(E.serialize(body.sourcePins)===E.serialize(cfg.pins),'S0 source pins');
  const clubs=bootstrapClubs();
+ const openingDivisions=new Map(clubs.map(c=>[c.id,c.division]));
  need(initializeOpeningCash(clubs,body.players).status==='FUNDED','S0 individual opening funding');
  need(Array.isArray(body.clubs)&&body.clubs.length===clubs.length,'S0 club count');
  const expectedClubs=new Map(clubs.map(c=>[c.id,c]));
@@ -352,7 +354,8 @@ export async function verifyGenesisAuthority(body){
    if(slot.source==='new')need(player.provenancePayload.slot===slot.id&&player.provenancePayload.seed===seed&&
     player.provenancePayload.maturationDigest===slot.referenceDigest&&player.initialSuitability===suitability(player),'S0 maturation binding');
    const factor=await seasonalFactor(seed,player.id,1);
-   need(player.salaryFactor===factor&&player.contract.annual===C.salaryRequest({suitability:String(suitability(player)),factor,term:slot.term,kind:'genesis'}),'S0 ordinary salary authority');
+   need(player.contract.relegationClause===(openingDivisions.get(slot.club)===1)&&
+    player.salaryFactor===factor&&player.contract.annual===C.salaryRequest({suitability:String(suitability(player)),factor,term:slot.term,kind:'genesis'}),'S0 ordinary salary authority');
    need(player.privateProgression?.identity?.playerId===player.numericId&&player.progressionIdentity===player.privateProgression.identity.originGeneration+':'+player.numericId,'S0 progression identity');
   }
   if(player.registered)registered.push(slot.id);

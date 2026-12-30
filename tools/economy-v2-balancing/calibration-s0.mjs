@@ -3,11 +3,8 @@
 //
 //   node tools/economy-v2-balancing/calibration-s0.mjs <seed> <output.json>
 //
-// The C1 `config.js` stays frozen and is not written: only the in-memory copy read by
-// genesis gets other age counts. They come from the planner's own function and approved
-// reference profile (stationary ages: every season about as many players retire as enter),
-// scaled from its 6,400 players to the 5,888 of the calibration (256 clubs of 23).
-// Everything else is the ordinary C1 genesis. Diagnostic only: not an S0 admission.
+// Opening ages come from the approved planner profile, scaled to the standalone
+// population. The standalone manifest already carries these counts.
 
 import {writeFileSync} from 'node:fs';
 import {pathToFileURL} from 'node:url';
@@ -19,10 +16,6 @@ export function openingAgeCounts(players){
 }
 
 async function main(seed,output){
- await import('../economy-v2-standalone/config.js');
- const config=JSON.parse(globalThis.ECOV2_CONFIG_JSON);
- config.population.ageCounts=openingAgeCounts(config.population.slots);
- globalThis.ECOV2_CONFIG_JSON=JSON.stringify(config);
  const genesis=await import('../economy-v2-standalone/genesis.mjs');
  const runtime=await import('../economy-v2-standalone/runtime.mjs');
  const scope='synthetic-CC-only',players=[];

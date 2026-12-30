@@ -41,7 +41,9 @@ function weighted(pool,rows,den=null){
 function salaryBase(s){
  const t=decimal(s);need(t.n>=t.d&&t.n<=99n*t.d,"suitability domain");
  const x=max(0n,t.n-45n*t.d), d=54n*t.d, den=d**8n;
- return ratio(20000n*den+27000n*x*d**7n+24953000n*x**8n,den);
+ const b=20000n*den+27000n*x*d**7n+24953000n*x**8n;
+ const scale=(49n*t.d)**8n,over=max(0n,t.n-50n*t.d)**8n;
+ return ratio(b*(8n*scale+over),den*9n*scale);
 }
 // Approved $CC scale (docs/cc-rounding.md) for salaries, offers and prizes: [below, multiple of].
 // Percentages, balances, market values, budgets and Academy costs never use it.
@@ -71,27 +73,41 @@ function consolidateWages(rows){need(rows.length>0,"empty wage group");unique(ro
 const consolidateIndemnity=units=>half(nat(units),1100n);
 function agentFee(annual,days,term){i(term,1,5);return ceil(wageUnits(annual,days)+annual*1100n*BigInt(term-1),22000n);}
 function sellerFee(price,originalAcademyWindow){need(typeof originalAcademyWindow==="boolean","academy window evidence");return ceil(nat(price)*(originalAcademyWindow?15n:5n),100n);}
-// C1: guaranteed participation is derived from the exact per-league pool.
 function participation(division){
- const pool=BigInt(cfg.economy.domestic[i(division,1,2)][0]);
- need(pool%16n===0n,"participation split");return pool/16n;
+ return BigInt(cfg.economy.domestic[i(division,1,2)].at(-1));
 }
 function openingCash(status,division,O0){
  const budget=BigInt(cfg.economy.freeBudgetByStatus[i(status,0,4)]);
  return nat(O0)-participation(division)+budget;
 }
 function domesticRewards(division,rows){
- const p=cfg.economy.domestic[i(division,1,2)].map(BigInt);
+ const ranks=cfg.economy.domestic[i(division,1,2)],floor=participation(division);
  need(rows.length===16,"complete domestic standings");unique(rows.map(x=>id(x.id)));unique(rows.map(x=>i(x.rank,1,16)));
- const pts=rows.map(x=>({id:x.id,rank:x.rank,weight:nat(x.points)}));
- return {participation:rows.map(x=>({id:x.id,amount:participation(division)})),points:weighted(p[1],pts),placement:weighted(p[2],rows.map(x=>({id:x.id,rank:x.rank,weight:BigInt(17-x.rank)**BigInt(cfg.economy.placementExponent)})))};
+ for(const row of rows)nat(row.points);
+ return {participation:rows.map(x=>({id:x.id,amount:floor})),placement:{alloc:rows.map(x=>({id:x.id,amount:BigInt(ranks[x.rank-1])-floor})),unissued:0n}};
+}
+function cupSchedule(cup){
+ const key=cup==="int-1"?"sovereign":cup==="int-2"?"federation":cup;
+ need(Object.hasOwn(cfg.economy.cups,key),"cup");
+ return cfg.economy.cups[key];
 }
 function cupRewards(cup,rows){
- cup=cup==="int-1"?"sovereign":cup==="int-2"?"federation":cup;
- need(Object.hasOwn(cfg.economy.cups,cup),"cup");need(rows.length<=24,"cup capacity");
+ const {pool,match,bands}=cupSchedule(cup);
+ need(rows.length<=24,"cup capacity");
  unique(rows.map(x=>id(x.id)));unique(rows.map(x=>i(x.rank,1,24)));
+ // A final with two eliminated clubs pays the finalist prize to each.
  for(let j=0;j<6;j++)need(rows.filter(x=>i(x.band,0,5)<=j).length<=[1,2,4,8,12,24][j],"cup threshold capacity");
- return weighted(BigInt(cfg.economy.cups[cup]),rows.map(x=>({id:x.id,rank:x.rank,weight:BigInt(cfg.economy.cupWeights[x.band])})),BigInt(cfg.economy.cupDenominator));
+ const alloc=rows.map(x=>{
+  const wins=i(x.leagueWins,0,6),draws=i(x.leagueDraws,0,6-wins);
+  return {id:x.id,amount:BigInt(bands[x.band])+BigInt(match)*BigInt(wins)+BigInt(match/2)*BigInt(draws)};
+ });
+ const leagueAwards=rows.reduce((total,row)=>total+2*row.leagueWins+row.leagueDraws,0);
+ const unissued=BigInt(pool)-sum(alloc.map(x=>x.amount));
+ need(leagueAwards<=144&&unissued>=0n,"cup issuance");
+ return {alloc,unissued};
+}
+function contractSalary(annual,hasRelegationClause,division){
+ return hasRelegationClause&&division===2?half(nat(annual)*BigInt(cfg.economy.relegationSalaryPercent),100n):nat(annual);
 }
 function coverage({C,H,O0,O1,G0,G1,debt,prefixes}){
  [C,H,O0,O1,G0,G1,debt].forEach(v=>nat(v));need(H<=C,"unfunded hold");
@@ -198,5 +214,5 @@ async function bounded(seed,domain,keys,index,bound){
 }
 function readiness(){return {candidate:cfg.candidate,scope:cfg.scope,gate0:"HOLD",gates:Array.from({length:7},(_,i)=>({gate:i+1,status:"NOT RUN"})),blocked:[...cfg.blocked],trace:cfg.trace};}
 function runCampaign(){return blocked("candidate incomplete; A3 and canonical adapters/lifecycle unresolved; execution not authorized");}
-root.ECOV2=freeze({config:cfg,decimal,half,ceil,apportion,weighted,salaryBase,roundCc,onScale,salaryRequest,wageUnits,indemnityUnits,consolidateWages,consolidateIndemnity,agentFee,sellerFee,participation,openingCash,domesticRewards,cupRewards,coverage,paymentPlan,instant,sportIndex,fromSportIndex,addSportDays,window,auctionDeadline,academyExpiry,naturalUnits,trainingDay,forfeit,matching,F1,genesisAdmission,ledgerSnapshot,reconcileLedger,streamDigest,uniform,bounded,readiness,runCampaign});
+root.ECOV2=freeze({config:cfg,decimal,half,ceil,apportion,weighted,salaryBase,roundCc,onScale,salaryRequest,wageUnits,indemnityUnits,consolidateWages,consolidateIndemnity,agentFee,sellerFee,participation,openingCash,domesticRewards,cupSchedule,cupRewards,contractSalary,coverage,paymentPlan,instant,sportIndex,fromSportIndex,addSportDays,window,auctionDeadline,academyExpiry,naturalUnits,trainingDay,forfeit,matching,F1,genesisAdmission,ledgerSnapshot,reconcileLedger,streamDigest,uniform,bounded,readiness,runCampaign});
 })(globalThis);

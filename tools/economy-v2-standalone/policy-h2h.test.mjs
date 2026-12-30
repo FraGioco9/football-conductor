@@ -72,13 +72,12 @@ test('D07/D03B freezes the ordinary transfer salary with its previous-wage floor
  const offered=await apply(state,'TRANSFER_OFFER','buyer',{price:100000n,days:2});
  const accepted=await apply(offered,'ACCEPT_PRICE','seller',{offer:'salary:TRANSFER_OFFER'});
  const quoted=await apply(accepted,'OPEN_NEGOTIATION','buyer',{offer:'salary:TRANSFER_OFFER',requestKind:'transfer'});
- // At suitability 45 the ordinary anchor is 20,000 CC. Duration factors
- // give 20,000 / 21,000 / 22,000 / 24,000 / 26,000 before the wage floor.
- assert.deepEqual(quoted.negotiations[0].requests,{'1':20500n,'2':21000n,'3':22000n,'4':24000n,'5':26000n});
+ // The signed 20,500 CC floor exceeds the approved one-, two- and three-season requests.
+ assert.deepEqual(quoted.negotiations[0].requests,{'1':20500n,'2':20500n,'3':20500n,'4':21250n,'5':23000n});
  const changed=structuredClone(quoted);
  changed.players[0].salaryFactor='1.15';
  const confirmed=await apply(changed,'CONFIRM_TRANSFER','buyer',{offer:'salary:TRANSFER_OFFER',term:2});
- assert.equal(confirmed.pending[0].contract.annual,21000n);
+ assert.equal(confirmed.pending[0].contract.annual,20500n);
  assert.equal(confirmed.players[0].contract.annual,20500n);
  assert.equal(confirmed.players[0].owner,'seller');
 });

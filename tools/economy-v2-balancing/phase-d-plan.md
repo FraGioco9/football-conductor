@@ -1,6 +1,6 @@
 # ECOV2 Phase D — plan
 
-**Status: D1 approved and prepared locally.** Later steps need their own owner approval. Input: the [approved Phase C values](phase-c-parameters.md).
+**Status: D1 and D2 approved.** The active standalone configuration uses the Phase C rules. D3 and later steps need their own owner approval. Input: the [approved Phase C values](phase-c-parameters.md).
 
 ## Steps
 

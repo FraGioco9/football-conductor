@@ -1,10 +1,10 @@
 {
-  "version": "ECOV2-CC-SYN-v2-C1",
-  "candidate": "ECOV2-CC-SYN-01-C1",
+  "version": "ECOV2-CC-SYN-v3",
+  "candidate": "ECOV2-CC-SYN-01-D2",
   "status": "DRAFT/HOLD",
   "scope": "synthetic-CC-only",
-  "parent": "fe89546c6345af44ce63592eec5cda154c129119",
-  "baseTree": "3065ebce32cf1106a5d5bfa8863d18e667b0648f",
+  "parent": "baa87a838d75f3b567450de16d8a20efb312d56a",
+  "baseTree": "d95af47468cea0ee9b7bc4d669a28166127b8179",
   "authorities": [
     "7746287642",
     "7747343476",
@@ -16,7 +16,7 @@
   "pins": [
     {
       "path": "AGENTS.md",
-      "gitObject": "ecf093fad58e2a3131599673f64cfa5a0ce15b19",
+      "gitObject": "972142b8b36aa633a012cceaf39e775b91af966a",
       "type": "blob"
     },
     {
@@ -41,7 +41,7 @@
     },
     {
       "path": "backend/catalogues",
-      "gitObject": "94a42acea418458ae5ac2f6cbb6db397b75f06a1",
+      "gitObject": "023ff74f16dfef40393defe3758e4d86083d642e",
       "type": "tree"
     },
     {
@@ -86,7 +86,7 @@
     },
     {
       "path": "backend/src/domain/progression",
-      "gitObject": "810c86fa592ceeba2792494b3989286c3ce891f7",
+      "gitObject": "7b5d036ca40baa0636e466270c9033382fc6e07e",
       "type": "tree"
     },
     {
@@ -96,7 +96,7 @@
     },
     {
       "path": "backend/src/domain/progression/daily-allocation.ts",
-      "gitObject": "7281a13aabbed64624057b6c34e174dde9f7b6b3",
+      "gitObject": "c1672cb917dbd8b9e43b896a2924c600999ac1d7",
       "type": "blob"
     },
     {
@@ -116,22 +116,22 @@
     },
     {
       "path": "backend/src/domain/progression/natural-development.ts",
-      "gitObject": "53089cc6d0acf0c1bdd2bab6c2f84390182b3b08",
+      "gitObject": "fee518445e2284a024690d134440a6395d0e53a8",
       "type": "blob"
     },
     {
       "path": "backend/src/domain/progression/natural-event-repository.ts",
-      "gitObject": "a5fa9249080c023d1a710a6d95ca167a030fc53c",
+      "gitObject": "ec2f911e9977279acad9089ade8f16e1a7c22766",
       "type": "blob"
     },
     {
       "path": "backend/src/domain/progression/numerical-rules.ts",
-      "gitObject": "e02d9203a63fdb26896c08a947b7e98db1007ab2",
+      "gitObject": "849e0d35fc77a03f81b8bf8c2b1eb6d84d7b6578",
       "type": "blob"
     },
     {
       "path": "backend/src/domain/progression/position-allocation.ts",
-      "gitObject": "74548c45a5322d724e60f19b8ecd8c82e73daab8",
+      "gitObject": "851afe9d9db621a102f38623774c3c5cdda86159",
       "type": "blob"
     },
     {
@@ -151,7 +151,7 @@
     },
     {
       "path": "backend/src/domain/progression/sporting-experience.ts",
-      "gitObject": "77e235e9570a4c8901c6d5c2612fa023ef082f2c",
+      "gitObject": "2970b329b14f81679564f8992d8776939619bb06",
       "type": "blob"
     },
     {
@@ -236,7 +236,7 @@
     },
     {
       "path": "backend/src/match-event-validation-v1.mjs",
-      "gitObject": "7ce4b2ee58fda96e731952a926a8a81e7d331ed9",
+      "gitObject": "dacd7f26eeb099739940f25cc4eb103fb7307d83",
       "type": "blob"
     },
     {
@@ -246,22 +246,22 @@
     },
     {
       "path": "backend/src/match-player-statistics.mjs",
-      "gitObject": "69dcc85b7212d6765ea5b47dada6227a7d30baa9",
+      "gitObject": "18a4aa4ec443c226a82d80973cdc1ff193ab4fe1",
       "type": "blob"
     },
     {
       "path": "backend/src/opening-world-inventory.ts",
-      "gitObject": "22e675a618b1f96ac68a06933dc112ebaa24ccc4",
+      "gitObject": "0af621c73bf088b4b593887c7f134d3b2ee1359f",
       "type": "blob"
     },
     {
       "path": "backend/src/opening-world-operator.ts",
-      "gitObject": "a5a9a67091cb12e0d1c16c15cb9cc8f61a98fe71",
+      "gitObject": "125fa01137e8a8d5f946b5523d73c92b3b37c2e3",
       "type": "blob"
     },
     {
       "path": "backend/src/opening-world-retained.ts",
-      "gitObject": "bc84cd7c63d7331368592ce534d513581ddb51fb",
+      "gitObject": "2d3a34ac560eac2c8837ed2f7b40bf6d8d2720f9",
       "type": "blob"
     },
     {
@@ -296,7 +296,7 @@
     },
     {
       "path": "backend/src/player-portrait-family-v42.mjs",
-      "gitObject": "02d8602811bf1d9316f0fe5f572aea83a0e7b520",
+      "gitObject": "dbc4c1061299ac3f2df96c0b8a51b13d80b9bb95",
       "type": "blob"
     },
     {
@@ -316,12 +316,12 @@
     },
     {
       "path": "backend/src/players-generation-command.ts",
-      "gitObject": "258b0b0289fde19da5a23863ac4a29464f5cd064",
+      "gitObject": "952948c0016778a052c6b4a3f2fc9263f89a3817",
       "type": "blob"
     },
     {
       "path": "backend/src/players-generator-core.mjs",
-      "gitObject": "7e54a8fcdbe9c9553c0987647c0891363716e85d",
+      "gitObject": "f3a6464c79c2a1259bbdf0810b3d83f82f5a73e6",
       "type": "blob"
     },
     {
@@ -331,7 +331,7 @@
     },
     {
       "path": "backend/src/temporary-lineup-v1.mjs",
-      "gitObject": "c62231f69e244fda3d66900f3bd0559c61da478c",
+      "gitObject": "08091c782ab6c62d9429b890b4a1a3ec40bc2100",
       "type": "blob"
     },
     {
@@ -1141,7 +1141,7 @@
     },
     {
       "path": "tools/world-bootstrap-791",
-      "gitObject": "19d9bb3566dc6b23c90fbdeb0703b5292da16bee",
+      "gitObject": "0eba6c356e1ec587628e5585f858e4e4b5b99302",
       "type": "tree"
     }
   ],
@@ -1240,30 +1240,30 @@
       "ST": 3
     },
     "ageCounts": [
-      236,
-      236,
-      236,
-      235,
-      235,
-      448,
-      448,
-      447,
-      447,
-      447,
-      354,
-      353,
-      353,
-      353,
-      353,
-      151,
-      151,
-      147,
-      140,
-      51,
-      39,
-      21,
-      6,
-      1
+      90,
+      195,
+      255,
+      301,
+      301,
+      301,
+      301,
+      301,
+      301,
+      301,
+      301,
+      300,
+      300,
+      300,
+      300,
+      300,
+      300,
+      294,
+      280,
+      246,
+      185,
+      102,
+      30,
+      3
     ],
     "tierCounts": [
       [
@@ -1343,7 +1343,7 @@
       96,
       48
     ],
-    "annualEmissionMax": 4720000000,
+    "annualEmissionMax": 4880000000,
     "academyCosts": [
       20000000,
       10000000,
@@ -1375,33 +1375,71 @@
     ],
     "domestic": {
       "1": [
-        144000000,
-        144000000,
-        192000000
-      ],
-      "2": [
+        100000000,
+        80000000,
+        65000000,
+        50000000,
+        40000000,
+        30000000,
+        25000000,
         20000000,
         15000000,
-        15000000
+        14000000,
+        13000000,
+        12000000,
+        11000000,
+        10000000,
+        8000000,
+        7000000
+      ],
+      "2": [
+        8000000,
+        7000000,
+        6000000,
+        5000000,
+        4000000,
+        3200000,
+        2700000,
+        2300000,
+        2000000,
+        1800000,
+        1600000,
+        1500000,
+        1400000,
+        1300000,
+        1200000,
+        1000000
       ]
     },
     "cups": {
-      "sovereign": 360000000,
-      "federation": 120000000
+      "sovereign": {
+        "pool": 360000000,
+        "match": 1000000,
+        "bands": [
+          75000000,
+          45000000,
+          30000000,
+          15000000,
+          6000000,
+          2000000
+        ]
+      },
+      "federation": {
+        "pool": 120000000,
+        "match": 300000,
+        "bands": [
+          25000000,
+          15000000,
+          10000000,
+          5000000,
+          2500000,
+          700000
+        ]
+      }
     },
-    "cupWeights": [
-      "21558246717785",
-      "14696938456699",
-      "10843224043318",
-      "7621991222319",
-      "4532063096035",
-      "2279507056955"
-    ],
-    "cupDenominator": "133911935217996",
     "physicalCap": 35,
     "registeredCap": 25,
     "unitsPerCC": 1100,
-    "stressD2": 1250000,
     "freeBudgetByStatus": [
       30000000,
       16000000,
@@ -1411,7 +1449,7 @@
     ],
     "openingCashPolicy": "individual-current-wages-minus-participation-plus-status-budget",
     "coveragePolicy": "current-season",
-    "placementExponent": 3
+    "relegationSalaryPercent": 70
   },
   "F1": {
     "weights": [

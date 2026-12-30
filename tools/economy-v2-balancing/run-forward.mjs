@@ -1,11 +1,11 @@
 // ECOV2 — forward neutral calibration diagnostic runner.
 //
 // Drives the deterministic neutral forward calibration engine
-// (./forward-calibration.mjs) over a cached S0 world state and prints
+// (../economy-v2-standalone/forward-simulation.mjs) over a cached S0 world state and prints
 // one metric row per season (incrementally, so an interrupted run still yields
 // data) followed by the full table.
 //
-// Diagnostic only: no C1 change, no certification, no I/O beyond reading the S0
+// Diagnostic only: no certification, no I/O beyond reading the S0
 // state file and writing to stdout.
 //
 // Usage:
@@ -22,7 +22,6 @@
 // cash; insolv = clubs with debt > 0.
 
 import fs from 'node:fs';
-import {pathToFileURL} from 'node:url';
 
 const N=Number(process.argv[2]||1);
 const s0Path=process.argv[3]||process.env.ECOV2_S0;
@@ -32,7 +31,7 @@ if(!s0Path){
  process.exit(2);
 }
 
-const {runForward}=await import(new URL('./forward-calibration.mjs',import.meta.url).href);
+const {runForward}=await import(new URL('../economy-v2-standalone/forward-simulation.mjs',import.meta.url).href);
 const rev=(k,v)=>(v&&typeof v==='object'&&typeof v.$cc==='string')?BigInt(v.$cc):v;
 const s0=JSON.parse(fs.readFileSync(s0Path,'utf8'),rev);
 const bn=x=>(Number(x)/1e9).toFixed(3);

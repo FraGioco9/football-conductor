@@ -9,7 +9,6 @@ import {MODE,VERSION} from './diagnostic-feed.mjs';
 const toolsDir=fileURLToPath(new URL('../',import.meta.url));
 const canonical=join(toolsDir,'economy-v2-standalone');
 const workspace=join(toolsDir,'..'),diagnostics='tools/economy-v2-balancing';
-const baseRevision='5cffc95eef1b4be4f569872b99ad52918dffa184';
 const git=(...args)=>execFileSync('git',args,{cwd:workspace,encoding:'utf8'}).trim();
 const sha=s=>createHash('sha256').update(s).digest('hex');
 function exact(s,old,replacement){
@@ -44,7 +43,7 @@ export function patchRuntime(s){
 // synchronous SHA-256 over the identical preimage bytes. SHA-256 output is
 // implementation-independent, so every draw word, attribute threshold and
 // state digest stays bit-identical to the canonical runtime; only wall time
-// changes. Applied to the temporary shadow copy only, never the frozen C1
+// changes. Applied to the temporary shadow copy only, never the approved
 // source or the browser bundle. core.js loads as CommonJS (no type:module),
 // so the sync hash is pulled in with require, not import.
 export function patchCore(s){
@@ -107,8 +106,7 @@ export function patchKnockout(s){
 export async function materializeDiagnosticShadow(expected){
  if(globalThis.ECOV2||globalThis.ECOV2_WORLD)throw Error('Fresh process required; do not load canonical and diagnostic runtimes together');
  const evidence=await verifyEvidenceCheckout(expected);
- if(git('diff','--name-only',baseRevision,expected,'--','tools/economy-v2-standalone')||
-  git('status','--porcelain','--',diagnostics))throw Error('Require the frozen C1 runtime and clean diagnostics checkout');
+ if(git('status','--porcelain','--',diagnostics))throw Error('Require the approved runtime and clean diagnostics checkout');
  const diagnosticSourceSha256={};
  for(const name of ['annual-quality.mjs','diagnostic-feed.mjs','diagnostic-shadow.mjs','run-diagnostic.mjs']){
   const path=diagnostics+'/'+name;
@@ -117,7 +115,7 @@ export async function materializeDiagnosticShadow(expected){
   if(blob!==git('rev-parse',expected+':'+path))throw Error('Diagnostic source byte mismatch: '+path);
   diagnosticSourceSha256[name]=sha(bytes);
  }
- if(evidence.manifest.version!=='ECOV2-CC-SYN-v2-C1')throw Error('Only validated C1 base is supported');
+ if(evidence.manifest.version!=='ECOV2-CC-SYN-v3')throw Error('Use the active standalone economy revision');
  const root=await mkdtemp(join(toolsDir,'.ecov2-diagnostic-'));
  try{
   await cp(canonical,root,{recursive:true});

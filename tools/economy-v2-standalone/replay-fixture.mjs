@@ -6,7 +6,7 @@ import {openGenesis,dispatchSynthetic} from './runtime.mjs';
 export async function makeReplayFixture(revision){
  const C=globalThis.ECOV2,E=globalThis.ECOV2_EXT;
  const scope='synthetic-CC-only',seed=52841542;
- const generation='ECOV2-CC-SYN-v1:'+seed,clubs=bootstrapClubs();
+ const generation=C.config.version+':'+seed,clubs=bootstrapClubs();
  const plan=await E.planSlots(seed,clubs);
  // Ledger-only profiles exercise replay at canonical S0 cardinality. Player
  // generation and progression are outside this fixture.
@@ -21,7 +21,7 @@ export async function makeReplayFixture(revision){
  }));
  const rights=clubs.filter(club=>club.active).map(club=>({
   id:'S1:participation:'+club.id,club:club.id,season:1,kind:'participation',
-  amount:club.division===1?9000000n:1250000n,irrevocable:true,credited:false,
+  amount:club.division===1?7000000n:1000000n,irrevocable:true,credited:false,
  }));
  assert.equal(initializeOpeningCash(clubs,players).status,'FUNDED');
  const body={
@@ -33,13 +33,13 @@ export async function makeReplayFixture(revision){
  const sealed=async body=>({...body,manifestDigest:await digest(body)});
  const genesis=await sealed(body);
  const initial=await openGenesis(genesis);
- const right=rights.find(right=>right.amount===9000000n);
+ const right=rights.find(right=>right.amount===7000000n);
  const command={scope,seed,id:'participation-fixture',actor:'SYSTEM',kind:'CREDIT_RIGHT',
   right:right.id,at:C.instant(1,1),order:1,expectedRevision:0};
  const applied=await dispatchSynthetic(initial,command);
  assert.equal(applied.status,'APPLIED');
  const cash=state=>state.clubs.find(club=>club.id===right.club).cash;
- assert.equal(cash(applied.state)-cash(initial),9000000n);
+ assert.equal(cash(applied.state)-cash(initial),7000000n);
  const c=applied.state.clubs.find(c=>c.id===right.club);
  assert.equal(globalThis.ECOV2_WORLD.coverage(applied.state,c.id).spendable,BigInt(C.config.economy.freeBudgetByStatus[c.status]));
  const input={schema:'ecov2-offline-replay-v1',scope,revision,genesis,

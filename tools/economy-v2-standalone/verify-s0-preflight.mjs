@@ -32,28 +32,17 @@ assert.equal(r.cohort.strata.reduce((n,x)=>n+x.count,0),5888);
 for(const d of [r.manifestDigest,r.cohort.digest,r.cohort.assignmentDigest,evidenceDigest])assert.match(d,/^[a-f0-9]{64}$/);
 const money=x=>{assert.match(x?.$cc??'',/^(0|[1-9][0-9]*)$/);return BigInt(x.$cc);};
 const max=(...xs)=>xs.reduce((a,b)=>a>b?a:b);
-// Independent frozen C1 oracle. These digests bind every club's salary
-// obligations/term buckets and the original empirical cohorts. Obligations and
-// opening cash follow the owner-approved salary rounding bands (250/500/1,000/
-// 10,000 CC); the values frozen under the previous bands are in Git history.
-const historical={
-  52841542:['23e12ab08f9c09aa61836895feae5bc6e9e858fa2859b62341f052a6f5edb7e4','4bae6d669420994343d512a1f68abd4f087b712cb8a422716bf6aa575f0abdda','26c8ede2d1384f5db3c03a0b5bffde9ee21190069c1b14f55721359d8f236753',4863459250n],
-  3943702941:['1dc657ab35846c1bf0429a7815f0d8221cbc5521429bb4db4871785e0c8d66f4','22c0d43761aeafc62aa906ec15723438d94fdf744ba54a05455bd2cd6505cb78','c7334c0bb8eebc2d82af10747ece05da22cd9572196e7fae84abe171dee90c96',4871700500n],
-  1268400334:['786cfdee43d590dc2b6a3641f19530f2977e08c36a01339594f2ed8711e4d8c6','f80417738ea4f79b60c024bb713ec55551ecf66f7dc27e5d1d1b25e377317cbd','14e7b8e7739fe46750c09c069234ed2999395f07d23708cae5961781f7c792a3',4857152500n],
-  1100082976:['7d2bb1d2b8f8bb547ea6a1ef34e60198b3277587c25eff0a8e1912f04a76d224','8f45df0511e7ae7620f16962627f0441939d4880d78d9a4d37d50413bfb32816','124e9b9bd434e1e1d67dc6ec96b94c262a41f3214e41ff7ca7e3dece29fc3af7',4896024500n],
-}[r.seed];
+// Opening arithmetic is checked independently of the active configuration.
 const budgets=[30000000n,16000000n,10000000n,8000000n,1500000n],counts=[16,32,64,96,48];
 const rows=r.finance.rows;
+const obligationRows=[...rows].sort((a,b)=>a.id<b.id?-1:a.id>b.id?1:0)
+ .map(x=>[x.id,x.clubStatus,x.division,x.O0.$cc,x.O1.$cc,x.obligationsByExpiry.map(y=>y.annual.$cc)]);
+const obligationDigest=createHash('sha256').update(JSON.stringify(obligationRows)).digest('hex');
+
 assert.equal(r.finance.activeClubs,256);
 assert.equal(rows.length,256);
 assert.equal(new Set(rows.map(x=>x.id)).size,256);
 assert.deepEqual(budgets.map((_,i)=>rows.filter(x=>x.clubStatus===i).length),counts);
-assert.equal(r.cohort.digest,historical[1]);
-assert.equal(r.cohort.assignmentDigest,historical[2]);
-const cmp=(a,b)=>a<b?-1:a>b?1:0;
-const obligationRows=[...rows].sort((a,b)=>cmp(a.id,b.id)).map(x=>[x.id,x.clubStatus,x.division,x.O0.$cc,x.O1.$cc,x.obligationsByExpiry.map(y=>y.annual.$cc)]);
-const obligationDigest=createHash('sha256').update(JSON.stringify(obligationRows)).digest('hex');
-assert.equal(obligationDigest,historical[0],'opening players and ordinary salary obligations must not be retuned');
 const deficits=[],forecastClubs=[];let total=0n,forecastTotal=0n,cash=0n,wages=0n,free=0n,participation=0n;
 for(const nation of ['IT','ENG','ES','DE','FR','PT','NL','BR'])for(const division of [1,2])
   assert.equal(rows.filter(x=>x.id.startsWith(nation+'-')&&x.division===division).length,16);
@@ -61,7 +50,7 @@ for(const x of rows){
   assert.equal(x.rosterCount,23);assert.equal(x.active,true);
   assert.equal(money(x.H),0n);assert.equal(money(x.debt),0n);
   assert.deepEqual(x.prefixes,[]);
-  const g0=x.division===1?9000000n:1250000n,g1=1250000n;
+  const g0=x.division===1?7000000n:1000000n,g1=1000000n;
   assert.equal(money(x.G0),g0);assert.equal(money(x.G1),g1);
   assert.deepEqual(x.obligationsByExpiry.map(y=>y.endSeason),[1,2,3]);
   const [a,b,c]=x.obligationsByExpiry.map(y=>money(y.annual)),O0=a+b+c,O1=b+c;
@@ -85,8 +74,8 @@ for(const x of rows){
   if(forecast){forecastClubs.push(x.id);forecastTotal+=forecast;}
   cash+=grant;wages+=O0;free+=afterS1;participation+=g0;
 }
-assert.equal(cash,historical[3]);assert.equal(free,2472000000n);
-assert.equal(participation,1312000000n);assert.equal(cash+participation,wages+free);
+assert.equal(free,2472000000n);
+assert.equal(participation,1024000000n);assert.equal(cash+participation,wages+free);
 assert.equal(r.finance.coveredClubs,256);assert.deepEqual(deficits,[]);
 assert.deepEqual(r.finance.deficitClubs,[]);assert.equal(money(r.finance.sumDeficit),0n);
 assert.deepEqual(r.finance.forecastStressClubs,forecastClubs);assert.equal(money(r.finance.sumForecastDeficit),forecastTotal);
