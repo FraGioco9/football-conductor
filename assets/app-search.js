@@ -1,4 +1,4 @@
-/* SEARCH-02: public identities and app navigation. No fabricated careers, fixtures, or data. */
+/* SEARCH-02: public identities, app navigation, media previews and per-account recent searches. */
 (() => {
   "use strict";
   const trigger = document.getElementById("app-search-trigger");
@@ -10,20 +10,27 @@
   const closeButton = document.getElementById("app-search-close");
   const heading = document.getElementById("app-search-heading");
   const scope = document.getElementById("app-search-scope");
+  const footer = document.getElementById("app-search-footer");
   if (![trigger,dialog,input,list,status,empty,closeButton,heading,scope].every(Boolean)) return;
 
   const translations = {
     en: {trigger:"Search the app",placeholder:"Search pages, clubs, players and competitions…",close:"Close search",empty:"No results.",page:"Page",section:"Section",results:"results",suggestions:"suggestions",resultSingular:"result",suggestionSingular:"suggestion",division:"Division",
-      groups:["Pages and sections", "Clubs", "Players", "Competitions"],club:"Club",player:"Player",cup:"Cup",loading:"Loading…",partial:"Some results are unavailable.",labels:["Dashboard", "Calendar", "Settings", "Competitions", "Match centre", "World overview", "Language", "Appearance"]},
+      groups:["Pages and sections", "Clubs", "Players", "Competitions"],club:"Club",player:"Player",cup:"Cup",loading:"Loading…",partial:"Some results are unavailable.",labels:["Dashboard", "Calendar", "Settings", "Competitions", "Match centre", "World overview", "Language", "Appearance"],
+      recent:"Recent searches",quickAccess:"Quick access",clear:"Clear",removeRecent:"Remove from recent",hintMove:"Navigate",hintOpen:"Open",hintClose:"Close"},
     de: {trigger:"App durchsuchen",placeholder:"Seiten, Vereine, Spieler und Wettbewerbe suchen…",close:"Suche schließen",empty:"Keine Ergebnisse.",page:"Seite",section:"Bereich",results:"Ergebnisse",suggestions:"Vorschläge",resultSingular:"Ergebnis",suggestionSingular:"Vorschlag",division:"Liga",
-      groups:["Seiten und Bereiche", "Vereine", "Spieler", "Wettbewerbe"],club:"Verein",player:"Spieler",cup:"Pokal",loading:"Wird geladen…",partial:"Einige Ergebnisse sind nicht verfügbar.",labels:["Dashboard", "Kalender", "Einstellungen", "Wettbewerbe", "Spielzentrum", "Weltübersicht", "Sprache", "Darstellung"]},
+      groups:["Seiten und Bereiche", "Vereine", "Spieler", "Wettbewerbe"],club:"Verein",player:"Spieler",cup:"Pokal",loading:"Wird geladen…",partial:"Einige Ergebnisse sind nicht verfügbar.",labels:["Dashboard", "Kalender", "Einstellungen", "Wettbewerbe", "Spielzentrum", "Weltübersicht", "Sprache", "Darstellung"],
+      recent:"Letzte Suchen",quickAccess:"Schnellzugriff",clear:"Leeren",removeRecent:"Aus Verlauf entfernen",hintMove:"Navigieren",hintOpen:"Öffnen",hintClose:"Schließen"},
     es: {trigger:"Buscar en la app",placeholder:"Buscar páginas, clubes, jugadores y competiciones…",close:"Cerrar búsqueda",empty:"Sin resultados.",page:"Página",section:"Sección",results:"resultados",suggestions:"sugerencias",resultSingular:"resultado",suggestionSingular:"sugerencia",division:"División",
-      groups:["Páginas y secciones", "Clubes", "Jugadores", "Competiciones"],club:"Club",player:"Jugador",cup:"Copa",loading:"Cargando…",partial:"Algunos resultados no están disponibles.",labels:["Panel", "Calendario", "Ajustes", "Competiciones", "Centro de partidos", "Vista general del mundo", "Idioma", "Apariencia"]},
+      groups:["Páginas y secciones", "Clubes", "Jugadores", "Competiciones"],club:"Club",player:"Jugador",cup:"Copa",loading:"Cargando…",partial:"Algunos resultados no están disponibles.",labels:["Panel", "Calendario", "Ajustes", "Competiciones", "Centro de partidos", "Vista general del mundo", "Idioma", "Apariencia"],
+      recent:"Búsquedas recientes",quickAccess:"Acceso rápido",clear:"Borrar",removeRecent:"Quitar de recientes",hintMove:"Navegar",hintOpen:"Abrir",hintClose:"Cerrar"},
     fr: {trigger:"Rechercher dans l’app",placeholder:"Chercher des pages, clubs, joueurs et compétitions…",close:"Fermer la recherche",empty:"Aucun résultat.",page:"Page",section:"Section",results:"résultats",suggestions:"suggestions",resultSingular:"résultat",suggestionSingular:"suggestion",division:"Division",
-      groups:["Pages et sections", "Clubs", "Joueurs", "Compétitions"],club:"Club",player:"Joueur",cup:"Coupe",loading:"Chargement…",partial:"Certains résultats sont indisponibles.",labels:["Tableau de bord", "Calendrier", "Paramètres", "Compétitions", "Centre des matchs", "Aperçu du monde", "Langue", "Apparence"]},
+      groups:["Pages et sections", "Clubs", "Joueurs", "Compétitions"],club:"Club",player:"Joueur",cup:"Coupe",loading:"Chargement…",partial:"Certains résultats sont indisponibles.",labels:["Tableau de bord", "Calendrier", "Paramètres", "Compétitions", "Centre des matchs", "Aperçu du monde", "Langue", "Apparence"],
+      recent:"Recherches récentes",quickAccess:"Accès rapide",clear:"Effacer",removeRecent:"Retirer des récents",hintMove:"Naviguer",hintOpen:"Ouvrir",hintClose:"Fermer"},
     it: {trigger:"Cerca nell’app",placeholder:"Cerca pagine, club, giocatori e competizioni…",close:"Chiudi ricerca",empty:"Nessun risultato.",page:"Pagina",section:"Sezione",results:"risultati",suggestions:"suggerimenti",resultSingular:"risultato",suggestionSingular:"suggerimento",division:"Divisione",
-      groups:["Pagine e sezioni", "Club", "Giocatori", "Competizioni"],club:"Club",player:"Giocatore",cup:"Coppa",loading:"Caricamento…",partial:"Alcuni risultati non sono disponibili.",labels:["Dashboard", "Calendario", "Impostazioni", "Competizioni", "Centro partite", "Panoramica mondiale", "Lingua", "Aspetto"]}
+      groups:["Pagine e sezioni", "Club", "Giocatori", "Competizioni"],club:"Club",player:"Giocatore",cup:"Coppa",loading:"Caricamento…",partial:"Alcuni risultati non sono disponibili.",labels:["Dashboard", "Calendario", "Impostazioni", "Competizioni", "Centro partite", "Panoramica mondiale", "Lingua", "Aspetto"],
+      recent:"Ricerche recenti",quickAccess:"Accesso rapido",clear:"Svuota",removeRecent:"Rimuovi dai recenti",hintMove:"Sposta",hintOpen:"Apri",hintClose:"Chiudi"}
   };
+
   // Exact, real in-app destinations. Expand only when the underlying pages exist.
   const entries = [
     ["page","dashboard-title","world","/dashboard"],
@@ -38,6 +45,9 @@
   const fold = value => String(value).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim();
   const words = () => translations[document.documentElement.lang] || translations.en;
   const links = () => [...list.querySelectorAll("a.app-search-result")];
+  const isLightTheme = () => document.documentElement.dataset?.theme === "light" || document.documentElement.getAttribute?.("data-theme") === "light";
+  const isMac = () => typeof navigator !== "undefined" && /Mac|iPhone|iPad|iPod/i.test(navigator.platform || navigator.userAgent || "");
+
   let closingTimer = null;
   let suppressReturnFocusHighlight = false;
   // Closing on a backdrop click requires a matching pointer gesture, not only
@@ -52,13 +62,115 @@
 
   const sourceUrl = document.currentScript?.src;
   const catalogues = new Map();
-  function entry(kind,label,href,aliases=[],detail="") {
-    return {kind,label,href,names:[label,...aliases].map(fold),detail:fold(detail)};
+  let recentLoaded = false;
+  let recentAuth = false;
+  let recentCsrf = "";
+  let recentItems = [];
+
+  function entry(kind,label,href,aliases=[],detail="",meta="",mediaKey="",fallback="") {
+    return {kind,label,href,names:[label,...aliases].map(fold),detail:fold(detail),meta,mediaKey,fallback};
   }
   const cups = [
-    entry("cup","Sovereign Cup","/competitions/int-1/standings",["int-1"]),
-    entry("cup","Federation Cup","/competitions/int-2/standings",["int-2"])
+    entry("cup","Sovereign Cup","/competitions/int-1/standings",["int-1"],"","","int-1","SC"),
+    entry("cup","Federation Cup","/competitions/int-2/standings",["int-2"],"","","int-2","FC")
   ];
+
+  function createSvg(pathMarkup,viewBox="0 0 24 24",size=15) {
+    const ns = "http://www.w3.org/2000/svg";
+    const svg = typeof document.createElementNS === "function" ? document.createElementNS(ns,"svg") : document.createElement("svg");
+    svg.setAttribute("width",String(size));
+    svg.setAttribute("height",String(size));
+    svg.setAttribute("viewBox",viewBox);
+    svg.setAttribute("fill","none");
+    svg.setAttribute("stroke","currentColor");
+    svg.setAttribute("stroke-width","1.8");
+    svg.setAttribute("stroke-linecap","round");
+    svg.setAttribute("stroke-linejoin","round");
+    svg.setAttribute("aria-hidden","true");
+    if ("innerHTML" in svg) svg.innerHTML = pathMarkup;
+    return svg;
+  }
+
+  function iconPathFor(item) {
+    if (item.kind === "section") return '<path d="M9 6l6 6-6 6"/>';
+    if (item.href === "/dashboard") return '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>';
+    if (item.href === "/calendar") return '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/>';
+    if (item.href === "/competitions") return '<path d="M7 4h10v5a5 5 0 0 1-10 0V4Z"/><path d="M7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3M12 14v5M8 20h8"/>';
+    if (item.href === "/players") return '<circle cx="9" cy="8" r="3.5"/><path d="M3 19a6 6 0 0 1 12 0"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.5a4.5 4.5 0 0 1 5 4.5"/>';
+    if (item.href === "/clubs" || item.href.endsWith("/roster")) return '<path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6l7-3Z"/>';
+    if (item.href === "/settings") return '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/>';
+    if (item.href === "/inbox") return '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>';
+    return '<circle cx="12" cy="12" r="8"/><path d="M12 8v8M8 12h8"/>';
+  }
+
+  function initials(label) {
+    const parts = String(label || "").trim().split(/\s+/).filter(Boolean);
+    if (!parts.length) return "?";
+    if (parts.length === 1) return parts[0].slice(0,2).toUpperCase();
+    return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+  }
+
+  function buildMedia(item) {
+    const slot = document.createElement("span");
+    slot.className = "app-search-media app-search-media--" + item.kind;
+    slot.setAttribute("aria-hidden","true");
+    const fallbackText = item.fallback || initials(item.label);
+    const makeFallback = () => {
+      const span = document.createElement("span");
+      span.className = "app-search-media-fallback";
+      if (item.kind === "player") {
+        span.append(createSvg('<circle cx="12" cy="8.5" r="3.5"/><path d="M5 19.5a7 7 0 0 1 14 0"/>',"0 0 24 24",16));
+      } else {
+        span.textContent = fallbackText;
+      }
+      return span;
+    };
+    const mountImage = src => {
+      const img = document.createElement("img");
+      img.className = "app-search-media-img";
+      img.alt = "";
+      img.loading = "lazy";
+      img.decoding = "async";
+      img.src = src;
+      img.addEventListener("error",() => {
+        if (slot.replaceChildren) slot.replaceChildren(makeFallback());
+      });
+      slot.append(img);
+    };
+    if (item.kind === "club" && item.mediaKey) {
+      const match = /^([A-Z]{2,3})-([1-9]\d*)$/.exec(item.mediaKey);
+      if (match) mountImage("/assets/clubs/" + match[1] + "/" + match[2] + "/crest.svg");
+      else slot.append(makeFallback());
+      return slot;
+    }
+    if (item.kind === "player") {
+      if (item.mediaKey && /^[1-9]\d*$/.test(item.mediaKey)) mountImage("/assets/players/portraits/" + item.mediaKey + ".webp");
+      else slot.append(makeFallback());
+      return slot;
+    }
+    if ((item.kind === "division" || item.kind === "cup") && item.mediaKey) {
+      const suffix = isLightTheme() ? "/compact.svg" : "/compact-dark.svg";
+      mountImage("/assets/competitions/" + item.mediaKey + suffix);
+      return slot;
+    }
+    slot.append(createSvg(iconPathFor(item)));
+    return slot;
+  }
+
+  function shellLinks() {
+    const out = [];
+    const seen = new Set();
+    for (const link of document.querySelectorAll('a.fc-shell-link[href]')) {
+      const page = /^\/(players|clubs|matches|history|transfers|guide|account(?:\/login)?|inbox)$/.test(link.pathname);
+      const roster = link.dataset?.shellItem === "roster" && /^\/clubs\/(it|eng|es|de|fr|pt|nl|br)\/([1-9]|[1-3]\d|40)\/roster$/.test(link.pathname);
+      if ((!page && !roster) || link.closest('[hidden],[aria-disabled="true"],[aria-busy="true"]')) continue;
+      if (seen.has(link.pathname)) continue;
+      seen.add(link.pathname);
+      const label = link.getAttribute("aria-label") || link.textContent.trim();
+      if (label) out.push(entry("page",label,link.pathname));
+    }
+    return out;
+  }
 
   function navigation(strings,query) {
     const pages = entries.map(([kind,id,key,href],i) => {
@@ -69,16 +181,20 @@
         document.querySelector('[data-dash-text="' + key + '"]'))?.textContent || "";
       return entry(kind,label,href,[],detail);
     });
-    if (!query) return pages.filter(item => item.kind === "page");
-    // Use the live translated shell, never index hidden or privileged menus.
-    for (const link of document.querySelectorAll('a.fc-shell-link[href]')) {
-      const page = /^\/(players|clubs|matches|history|transfers|guide|account(?:\/login)?|inbox)$/.test(link.pathname);
-      const roster = link.dataset.shellItem === "roster" && /^\/clubs\/(it|eng|es|de|fr|pt|nl|br)\/([1-9]|[1-3]\d|40)\/roster$/.test(link.pathname);
-      if ((!page && !roster) || link.closest('[hidden],[aria-disabled="true"],[aria-busy="true"]')) continue;
-      const label = link.getAttribute("aria-label") || link.textContent.trim();
-      if (label) pages.push(entry("page",label,link.pathname));
+    const extra = shellLinks();
+    if (!query) {
+      const base = pages.filter(item => item.kind === "page");
+      const preferredOrder = ["/dashboard","/competitions","/players","/clubs","/calendar","/settings"];
+      const byHref = new Map([...base,...extra].map(item => [item.href,item]));
+      const quick = [];
+      for (const href of preferredOrder) {
+        if (byHref.has(href)) quick.push(byHref.get(href));
+      }
+      const roster = extra.find(item => item.href.endsWith("/roster"));
+      if (roster) quick.push(roster);
+      return quick;
     }
-    return pages;
+    return [...pages,...extra];
   }
 
   // Keep the best six per group even when a short query matches thousands of players.
@@ -95,39 +211,172 @@
     return {index,score:buckets.findLastIndex(bucket=>bucket.length),items:buckets.reverse().flat().slice(0,6)};
   }
 
+  function trailText(item,strings,isRecent=false) {
+    if (item.kind === "club") return item.meta || (isRecent ? strings.club : "");
+    if (item.kind === "division") return item.meta || strings.division;
+    if (item.kind === "cup") return strings.cup;
+    if (item.kind === "player") return isRecent ? strings.player : "";
+    return strings[item.kind] || "";
+  }
+
+  function recordSelection(item) {
+    if (!recentAuth || !recentCsrf || typeof fetch !== "function") return;
+    const payload = {
+      href: item.href,
+      kind: item.kind,
+      label: item.label,
+      meta: item.meta || "",
+      mediaKey: item.mediaKey || ""
+    };
+    recentItems = [
+      {...payload,usedAt:Date.now()},
+      ...recentItems.filter(existing => existing.href !== item.href)
+    ].slice(0,5);
+    fetch("/api/account/recent-searches/record",{
+      method:"POST",
+      credentials:"same-origin",
+      cache:"no-store",
+      keepalive:true,
+      headers:{"Content-Type":"application/json","X-CSRF-Token":recentCsrf},
+      body:JSON.stringify(payload)
+    }).catch(() => {});
+  }
+
+  async function removeRecent(payload) {
+    if (!recentAuth || !recentCsrf || typeof fetch !== "function") return;
+    if (payload.clearAll) recentItems = [];
+    else recentItems = recentItems.filter(item => item.href !== payload.href);
+    render();
+    try {
+      const res = await fetch("/api/account/recent-searches/remove",{
+        method:"POST",
+        credentials:"same-origin",
+        cache:"no-store",
+        headers:{"Content-Type":"application/json","X-CSRF-Token":recentCsrf},
+        body:JSON.stringify(payload)
+      });
+      if (res.ok) {
+        const data = await res.json();
+        if (Array.isArray(data?.items)) {
+          recentItems = data.items;
+          if (dialog.open && !fold(input.value)) render();
+        }
+      }
+    } catch {}
+  }
+
+  function makeResultLink(item,strings,opts={}) {
+    const link = document.createElement("a");
+    link.className = opts.quick ? "app-search-result app-search-quick-item" : "app-search-result";
+    link.href = typeof window.fcAppHref === "function" ? window.fcAppHref(item.href) : item.href;
+    link._searchItem = item;
+    const media = buildMedia(item);
+    const label = document.createElement("strong");
+    label.className = "app-search-name";
+    label.textContent = item.label;
+    const trailing = opts.quick ? "" : trailText(item,strings,opts.recent);
+    if (trailing) {
+      const kind = document.createElement("span");
+      kind.className = "app-search-kind";
+      kind.textContent = trailing;
+      link.append(media,label,kind);
+    } else {
+      link.append(media,label);
+    }
+    return link;
+  }
+
   function render() {
     const query = fold(input.value);
     const strings = words();
-    const rows = key => catalogues.get(key)?.items || [];
-    const groups = [navigation(strings,query)];
-    if (query) groups.push(rows("clubs"),rows("players"),[...rows("divisions"),...cups]);
-    const ranked = groups.map((items,index)=>rank(items,query,index)).sort((a,b)=>b.score-a.score);
     const focused = links().find(link=>link===document.activeElement)?.href;
     const nodes = [];
     let count = 0;
-    for (const group of ranked) {
-      if (!group.items.length) continue;
-      if (query) {
-        const groupRow = document.createElement("li");
+
+    if (!query) {
+      list.classList.add("is-suggestions");
+      const hasRecent = recentAuth && recentItems.length > 0;
+      if (hasRecent) {
+        const headerRow = document.createElement("li");
+        headerRow.className = "app-search-group-row";
         const title = document.createElement("h3");
         title.className = "app-search-group app-search-kind";
-        title.textContent = strings.groups[group.index];
-        groupRow.append(title);
-        nodes.push(groupRow);
+        title.textContent = strings.recent;
+        const clearBtn = document.createElement("button");
+        clearBtn.type = "button";
+        clearBtn.className = "app-search-clear-all";
+        clearBtn.textContent = strings.clear;
+        clearBtn.addEventListener("click",() => removeRecent({clearAll:true}));
+        headerRow.append(title,clearBtn);
+        nodes.push(headerRow);
+
+        for (const item of recentItems) {
+          const li = document.createElement("li");
+          li.className = "app-search-recent-row";
+          const link = makeResultLink(item,strings,{recent:true});
+          const removeBtn = document.createElement("button");
+          removeBtn.type = "button";
+          removeBtn.className = "app-search-remove";
+          removeBtn.setAttribute("aria-label",strings.removeRecent + ": " + item.label);
+          removeBtn.append(createSvg('<path d="M6 6l12 12M18 6L6 18"/>',"0 0 24 24",14));
+          removeBtn.addEventListener("click",event => {
+            event.preventDefault();
+            event.stopPropagation();
+            removeRecent({href:item.href});
+          });
+          li.append(link,removeBtn);
+          nodes.push(li);
+          count++;
+        }
       }
+
+      const quickItems = navigation(strings,"");
+      if (quickItems.length) {
+        const quickHeader = document.createElement("li");
+        quickHeader.className = hasRecent ? "app-search-group-sep" : "";
+        const title = document.createElement("h3");
+        title.className = "app-search-group app-search-kind";
+        title.textContent = strings.quickAccess;
+        quickHeader.append(title);
+        nodes.push(quickHeader);
+
+        const gridRow = document.createElement("li");
+        gridRow.className = "app-search-quick-grid";
+        for (const item of quickItems) {
+          gridRow.append(makeResultLink(item,strings,{quick:true}));
+          count++;
+        }
+        nodes.push(gridRow);
+      }
+
+      list.replaceChildren(...nodes);
+      if (focused) (links().find(link=>link.href===focused) || input).focus();
+      list.hidden = !count;
+      empty.hidden = true;
+      const noun = count === 1 ? strings.suggestionSingular : strings.suggestions;
+      status.textContent = count + " " + noun;
+      return;
+    }
+
+    list.classList.remove("is-suggestions");
+    const rows = key => catalogues.get(key)?.items || [];
+    const groups = [navigation(strings,query),rows("clubs"),rows("players"),[...rows("divisions"),...cups]];
+    const ranked = groups.map((items,index)=>rank(items,query,index)).sort((a,b)=>b.score-a.score);
+    let renderedGroups = 0;
+    for (const group of ranked) {
+      if (!group.items.length) continue;
+      const groupRow = document.createElement("li");
+      if (renderedGroups > 0) groupRow.className = "app-search-group-sep";
+      const title = document.createElement("h3");
+      title.className = "app-search-group app-search-kind";
+      title.textContent = strings.groups[group.index];
+      groupRow.append(title);
+      nodes.push(groupRow);
+      renderedGroups++;
+
       for (const item of group.items) {
         const li = document.createElement("li");
-        const link = document.createElement("a");
-        link.className = "app-search-result";
-        link.href = typeof window.fcAppHref === "function" ? window.fcAppHref(item.href) : item.href;
-        const kind = document.createElement("span");
-        kind.className = "app-search-kind";
-        kind.textContent = strings[item.kind];
-        const label = document.createElement("strong");
-        label.className = "app-search-name";
-        label.textContent = item.label;
-        link.append(label,kind);
-        li.append(link);
+        li.append(makeResultLink(item,strings));
         nodes.push(li);
         count++;
       }
@@ -136,12 +385,10 @@
     if (focused) (links().find(link=>link.href===focused) || input).focus();
     list.hidden = !count;
     const sources = [...catalogues.values()];
-    const loading = query && sources.some(source=>source.loading);
-    const partial = query && sources.some(source=>source.failed);
+    const loading = sources.some(source=>source.loading);
+    const partial = sources.some(source=>source.failed);
     empty.hidden = !!(count || loading || partial);
-    const noun = query
-      ? (count === 1 ? strings.resultSingular : strings.results)
-      : (count === 1 ? strings.suggestionSingular : strings.suggestions);
+    const noun = count === 1 ? strings.resultSingular : strings.results;
     status.textContent = [count + " " + noun,loading ? strings.loading : partial ? strings.partial : ""].filter(Boolean).join(" · ");
   }
 
@@ -150,6 +397,8 @@
     trigger.setAttribute("aria-label",strings.trigger);
     const triggerText = trigger.querySelector("span");
     if (triggerText) triggerText.textContent = strings.trigger;
+    const kbd = trigger.querySelector(".app-search-kbd");
+    if (kbd) kbd.textContent = isMac() ? "⌘K" : "Ctrl K";
     heading.textContent = strings.trigger;
     input.setAttribute("aria-label",strings.trigger);
     input.placeholder = strings.placeholder;
@@ -157,6 +406,9 @@
     scope.textContent = strings.groups.join(", ");
     empty.textContent = strings.empty;
     list.setAttribute("aria-label",strings.trigger);
+    if (footer) {
+      footer.textContent = "↑↓ " + strings.hintMove + " · ↵ " + strings.hintOpen + " · Esc " + strings.hintClose;
+    }
     if (dialog.open) render();
   }
   function open() {
@@ -168,6 +420,7 @@
     render();
     dialog.showModal();
     loadCatalogues();
+    loadRecentSearches();
     input.focus({preventScroll:true});
   }
   function finishClose() {
@@ -190,6 +443,24 @@
   trigger.addEventListener("click",open);
   trigger.addEventListener("blur",() => trigger.classList.remove("app-search-escape-return"));
   closeButton.addEventListener("click",() => close());
+  // Global keyboard shortcuts: Ctrl+K / Cmd+K anywhere, or "/" outside editable fields.
+  if (typeof document.addEventListener === "function") {
+    document.addEventListener("keydown",event => {
+      if ((event.ctrlKey || event.metaKey) && !event.altKey && String(event.key).toLowerCase() === "k") {
+        event.preventDefault();
+        if (dialog.open) close(true);
+        else open();
+        return;
+      }
+      if (event.key === "/" && !event.ctrlKey && !event.metaKey && !event.altKey && !dialog.open) {
+        const target = event.target;
+        const tag = target?.tagName ? String(target.tagName).toUpperCase() : "";
+        if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || target?.isContentEditable) return;
+        event.preventDefault();
+        open();
+      }
+    });
+  }
   // Capture Escape before the native search input can consume it to clear text.
   dialog.addEventListener("keydown",event => {
     if (event.key !== "Escape") return;
@@ -241,6 +512,7 @@
       found[event.key === "ArrowDown" ? 0 : found.length - 1].focus();
     } else if (event.key === "Enter") {
       event.preventDefault();
+      if (found[0]._searchItem) recordSelection(found[0]._searchItem);
       found[0].click();
     }
   });
@@ -254,10 +526,35 @@
     else found[(current + (event.key === "ArrowDown" ? 1 : -1) + found.length) % found.length].focus();
   });
   list.addEventListener("click",event => {
-    if (event.target.closest("a.app-search-result")) finishClose();
+    const link = event.target.closest("a.app-search-result");
+    if (!link) return;
+    if (link._searchItem) recordSelection(link._searchItem);
+    finishClose();
   });
-  new MutationObserver(translate).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]});
+  new MutationObserver(translate).observe(document.documentElement,{attributes:true,attributeFilter:["lang","data-theme"]});
   translate();
+
+  async function loadRecentSearches() {
+    if (recentLoaded || typeof fetch !== "function") return;
+    recentLoaded = true;
+    try {
+      const response = await fetch("/api/account/recent-searches",{credentials:"same-origin",cache:"no-store"});
+      if (!response.ok) {
+        recentAuth = false;
+        recentCsrf = "";
+        recentItems = [];
+        return;
+      }
+      const data = await response.json();
+      recentCsrf = response.headers?.get?.("X-CSRF-Token") || "";
+      recentAuth = true;
+      recentItems = Array.isArray(data?.items) ? data.items.slice(0,5) : [];
+      if (dialog.open && !fold(input.value)) render();
+    } catch {
+      recentAuth = false;
+    }
+  }
+
   async function load(key,url,project) {
     if (catalogues.has(key) && !catalogues.get(key).failed) return;
     catalogues.set(key,{loading:true});
@@ -288,20 +585,21 @@
       });
       if (!valid || ids.size !== 16 || countries.size !== 8) throw Error("Invalid divisions");
       return catalogue.map(item=>entry("division",item.name,"/competitions/"+item.id.toLowerCase()+"/standings",
-        [item.id],item.countryId+" "+item.countryName));
+        [item.id],item.countryId+" "+item.countryName,item.countryName,item.id,item.countryId));
     });
     load("clubs","/clubs/_shared/identity.json",({clubs}) => {
       if (clubs.length !== 320) throw Error("Invalid clubs");
       return clubs.map(({countryId,clubId,primaryName,compactName,fullName,abbr,city}) => {
         if (!/^(BR|DE|ENG|ES|FR|IT|NL|PT)$/.test(countryId) ||
             !Number.isInteger(clubId) || clubId<1 || clubId>40) throw Error("Invalid club");
+        const meta = city ? city + " · " + countryId : countryId;
         return entry("club",primaryName,"/clubs/"+countryId.toLowerCase()+"/"+clubId+"/overview",
-          [compactName,fullName,abbr],city);
+          [compactName,fullName,abbr],city,meta,countryId + "-" + clubId,abbr || countryId);
       });
     });
-    load("players","/api/player-names",({players}) => players.map(({id,display_name}) => {
+    load("players","/api/player-names",({players}) => players.map(({id,display_name,portrait_approved}) => {
       if (!Number.isSafeInteger(id) || id<1 || typeof display_name!=="string") throw Error("Invalid player");
-      return entry("player",display_name,"/players/"+id);
+      return entry("player",display_name,"/players/"+id,[],"","",portrait_approved ? String(id) : "");
     }));
   }
 })();

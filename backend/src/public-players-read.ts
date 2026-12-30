@@ -27,9 +27,17 @@ interface StoredDetailRow extends StoredRow, Partial<CareerMilestoneFacts> {club
 export async function readPublicPlayerNames(db:Database){
  const before=await readWorld(db);
  await assertOpeningPublished(db);
- const {results}=await db.prepare(`SELECT id,
-  json_extract(payload_json,'$.first_name') || ' ' || json_extract(payload_json,'$.last_name') AS display_name
-  FROM generated_players ORDER BY id`).all<{id:number;display_name:string}>();
+ const {results}=await db.prepare(`SELECT p.id,
+  json_extract(p.payload_json,'$.first_name') || ' ' || json_extract(p.payload_json,'$.last_name') AS display_name,
+  CASE WHEN portrait.status='approved'
+    AND ((portrait.schema_version='player-portraits-v5' AND portrait.prompt_version='player-portrait-v4.2')
+     OR (portrait.schema_version='player-portraits-v6' AND portrait.prompt_version='player-portrait-v4.3')
+     OR (portrait.schema_version='player-portraits-v7' AND portrait.prompt_version='player-portrait-v4.4'))
+    AND portrait.asset_key=('assets/players/portraits/' || p.id || '.webp')
+    THEN 1 ELSE 0 END AS portrait_approved
+  FROM generated_players p
+  LEFT JOIN player_portrait_profiles portrait ON portrait.player_id=p.id
+  ORDER BY p.id`).all<{id:number;display_name:string;portrait_approved:number}>();
  await assertOpeningPublished(db);
  const after=await readWorld(db);
  if(after.generation!==before.generation||after.revision!==before.revision)throw new ApiError(409,'stale_world');

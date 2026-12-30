@@ -50,11 +50,11 @@ Reference and candidate pages are compared on the same commit. Reference images 
 
 ## Global search
 
-The shared top bar opens a keyboard-accessible dialog. Empty searches suggest Dashboard, Calendar, Settings and Competitions. Typing searches translated pages and sections, club identities, players and competitions. Only public destinations and available navigation links are indexed. Admin and private club actions stay outside search.
+The shared top bar opens a keyboard-accessible dialog (also reachable via `Ctrl+K` / `⌘K` or `/` outside editable inputs). Empty searches show up to five per-account recent destinations (when signed in) followed by a compact quick-access grid of available app pages. Typing searches translated pages and sections, club identities, players and competitions. Only public destinations and available navigation links are indexed. Admin and private club actions stay outside search.
 
-Search ignores case and accents. Exact names rank above prefixes, followed by substrings. Each group shows up to six matches. Groups follow their best match, with ties in the order above. Arrow keys move focus, Enter follows a result and Escape returns focus to the trigger.
+Search ignores case and accents. Exact names rank above prefixes, followed by substrings. Each group shows up to six matches with visual group dividers and leading media: club crests, approved player portraits (with neutral silhouette fallback), theme-aware competition logos and section icons. Clubs display city and country metadata, and divisions display their country name instead of repeating group labels. Arrow keys move focus, Enter follows a result and Escape returns focus to the trigger.
 
-On first open, the dialog reads the division catalogue, the shared club identity file and anonymous `GET /api/player-names`. The latter returns only `id` and `display_name` in `players`, subject to the same publication and world consistency checks as the directory. Successful reads are reused in memory for the document. Failed sources are reported and retried on reopening, while other results remain available.
+On first open, the dialog reads the division catalogue, the shared club identity file and anonymous `GET /api/player-names` (`id`, `display_name` and `portrait_approved` in `players`, subject to the same publication and world consistency checks as the directory). Signed-in accounts also sync up to five recent selections across devices via `GET /api/account/recent-searches`, `POST /api/account/recent-searches/record` and `POST /api/account/recent-searches/remove`. Successful catalogue reads are reused in memory for the document. Failed sources are reported and retried on reopening, while other results remain available.
 
 ## Player filters
 

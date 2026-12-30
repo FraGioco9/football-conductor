@@ -61,7 +61,10 @@ export const ACCOUNT_ROUTE_METHODS=Object.freeze({
   "/api/account/logout": "POST",
   "/api/account/session": "GET",
   "/api/account/sessions": "GET",
-  "/api/account/permissions": "GET"
+  "/api/account/permissions": "GET",
+  "/api/account/recent-searches": "GET",
+  "/api/account/recent-searches/record": "POST",
+  "/api/account/recent-searches/remove": "POST"
 });
 export function staticRouteMethod(routes,path){return Object.hasOwn(routes,path)?routes[path]:undefined}
 export function trainingRoute(path){return /^\/api\/clubs\/([^/]+)\/training$/.exec(path)}
@@ -308,6 +311,27 @@ export const API_ROUTE_INVENTORY=Object.freeze([
   {
     "path": "/api/account/profile",
     "example": "/api/account/profile",
+    "method": "POST",
+    "access": "account",
+    "query": "none"
+  },
+  {
+    "path": "/api/account/recent-searches",
+    "example": "/api/account/recent-searches",
+    "method": "GET",
+    "access": "account",
+    "query": "none"
+  },
+  {
+    "path": "/api/account/recent-searches/record",
+    "example": "/api/account/recent-searches/record",
+    "method": "POST",
+    "access": "account",
+    "query": "none"
+  },
+  {
+    "path": "/api/account/recent-searches/remove",
+    "example": "/api/account/recent-searches/remove",
     "method": "POST",
     "access": "account",
     "query": "none"

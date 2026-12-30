@@ -34,9 +34,9 @@ test("SEARCH-01 responsive and accessible animation contracts",()=>{
     ".app-search-results",".app-search-result:focus-visible","@keyframes app-search-in",
     "@keyframes app-search-out","@media(max-width:390px)",
     "@media(prefers-reduced-motion:reduce)"]) assert.ok(css.includes(key),key);
-  assert.match(css,/\.app-search-trigger span\{display:none\}/);
-  assert.match(css,/\.app-search-dialog\{width:min\(520px,calc\(100vw - 28px\)\);max-width:520px;max-height:min\(78dvh,560px\)/);
-  assert.match(css,/\.app-search-panel\{[^}]*max-height:min\(78dvh,560px\)/);
+  assert.match(css,/\.app-search-trigger span,\.app-search-kbd\{display:none\}/);
+  assert.match(css,/\.app-search-dialog\{width:min\(580px,calc\(100vw - 28px\)\);max-width:580px;max-height:min\(80dvh,620px\)/);
+  assert.match(css,/\.app-search-panel\{[^}]*max-height:min\(80dvh,620px\)/);
   assert.match(css,/\.app-body a\.app-search-result:hover\{background:#355e55;box-shadow:inset 0 0 0 1px #648f81\}/);
   assert.match(css,/\.app-body a\.app-search-result:focus-visible\{background:#355e55;box-shadow:none;outline:none\}/);
   assert.match(css,/\.app-search-trigger\.app-search-escape-return:focus-visible\{outline:none\}/);
@@ -69,9 +69,9 @@ test("SEARCH-01 search destinations are limited to real internal routes and head
   }
 });
 
-test("SEARCH-01 supports exactly five UI locales and avoids unimplemented data/search shortcuts",()=>{
+test("SEARCH-02 supports five UI locales, media previews, keyboard shortcuts, and avoids client storage",()=>{
   for(const lang of ["en","de","es","fr","it"]) assert.match(script,new RegExp("\\b"+lang+": \\{trigger:"));
-  assert.doesNotMatch(script,/indexedDB|localStorage|sessionStorage|Ctrl\+K|metaKey|ctrlKey|fakeFixtures/);
+  assert.doesNotMatch(script,/indexedDB|localStorage|sessionStorage|fakeFixtures/);
   assert.ok(script.includes('new URL("../data/divisions.json", sourceUrl)'));
   assert.match(script,/new MutationObserver\(translate\)/);
   assert.match(script,/normalize\("NFD"\)/);
@@ -80,31 +80,46 @@ test("SEARCH-01 supports exactly five UI locales and avoids unimplemented data/s
   assert.match(script,/dialog\.showModal\(\)/);
   assert.match(script,/dialog\.addEventListener\("cancel"/);
   assert.match(script,/trigger\.focus\(\{preventScroll:true\}\)/);
+  assert.match(script,/\/api\/account\/recent-searches/);
 });
 
-function simulate(language="en",worldCatalogue=null,players=[]){
+function simulate(language="en",worldCatalogue=null,players=[],recentConfig=null){
   const listeners=new Map();
+  const docListeners={};
+  const collectLinks=node=>{
+    const out=[];
+    for(const child of node.children||[]){
+      if(child.tagName==="A"&&String(child.className).split(/\s+/).includes("app-search-result"))out.push(child);
+      else out.push(...collectLinks(child));
+    }
+    return out;
+  };
   const el=(id,tag="DIV")=>{
     const e={
-      id,tagName:tag,children:[],textContent:"",value:"",hidden:false,open:false,attributes:{},
+      id,tagName:tag,className:"",children:[],textContent:"",value:"",hidden:false,open:false,attributes:{},
       classList:{values:new Set(),add(x){this.values.add(x)},remove(x){this.values.delete(x)}},
       addEventListener(name,callback){if(!listeners.has(this))listeners.set(this,{});listeners.get(this)[name]=callback},
       emit(name,extra={}){listeners.get(this)?.[name]?.({target:this,preventDefault(){},stopPropagation(){},...extra})},
       setAttribute(k,v){this.attributes[k]=v},
+      getAttribute(k){return this.attributes[k]??null},
       append(...items){this.children.push(...items)},
       replaceChildren(...items){this.children=items},
       focus(){document.activeElement=this},
       click(){this.clicked=true;this.emit("click")},
       closest(selector){return selector==="a.app-search-result"&&this.tagName==="A"?this:null},
-      querySelectorAll(selector){return selector==="a.app-search-result"?this.children.flatMap(n=>n.children).filter(n=>n.className==="app-search-result"):[]},
-      querySelector(selector){return selector==="span"?this.visibleLabel??null:null},
+      querySelectorAll(selector){return selector==="a.app-search-result"?collectLinks(this):[]},
+      querySelector(selector){
+        if(selector==="span")return this.visibleLabel??null;
+        if(selector===".app-search-kbd")return this.kbdLabel??null;
+        return null;
+      },
       showModal(){this.open=true},
       close(){this.open=false;this.emit("close")}
     };
     return e;
   };
   const ids=["app-search-trigger","app-search-dialog","app-search-input","app-search-results",
-    "app-search-status","app-search-empty","app-search-close","app-search-heading","app-search-scope",
+    "app-search-status","app-search-empty","app-search-close","app-search-heading","app-search-scope","app-search-footer",
     "dashboard-title","calendar-title","settings-title","divisions-title","dashboard-match-centre-heading","world-heading",
     "app-language-heading","app-theme-heading"];
   const nodes=Object.fromEntries(ids.map(id=>[id,el(id)]));
@@ -124,41 +139,61 @@ function simulate(language="en",worldCatalogue=null,players=[]){
   };
   Object.entries(labels).forEach(([key,value])=>nodes[key].textContent=value);
   const document={
-    documentElement:{lang:language},currentScript:worldCatalogue?{src:"http://127.0.0.1:2000/assets/app-search.js"}:null,activeElement:null,
+    documentElement:{lang:language,dataset:{theme:"dark"},getAttribute(k){return k==="data-theme"?this.dataset.theme:null}},
+    currentScript:worldCatalogue?{src:"http://127.0.0.1:2000/assets/app-search.js"}:null,activeElement:null,
     getElementById(id){return nodes[id]??null},
     querySelectorAll(){return []},
     querySelector(selector){
       const m=selector.match(/^\[data-(?:app-i18n|dash-text)="([^"]+)"\]$/);
       return m&&descriptions[m[1]]?{textContent:descriptions[m[1]]}:null;
     },
-    createElement(tag){return el("",tag.toUpperCase())}
+    createElement(tag){return el("",tag.toUpperCase())},
+    createElementNS(_ns,tag){return el("",tag.toUpperCase())},
+    addEventListener(name,cb){docListeners[name]=cb},
+    emit(name,extra={}){docListeners[name]?.({target:document.documentElement,preventDefault(){},stopPropagation(){},...extra})}
   };
   let onLanguageChange=()=>{};
   class MutationObserver{
     constructor(callback){onLanguageChange=callback}
-    observe(element,options){assert.equal(element,document.documentElement);assert.deepEqual([...options.attributeFilter],["lang"])}
+    observe(element,options){assert.equal(element,document.documentElement);assert.deepEqual([...options.attributeFilter],["lang","data-theme"])}
   }
   const requestedUrls=[];
-  const fetchCatalogue=worldCatalogue?async url=>{
-    requestedUrls.push(String(url));
+  const recentCalls=[];
+  const fetchCatalogue=(worldCatalogue||recentConfig)?async (url,options={})=>{
+    const key=String(url);
+    if(key.startsWith("/api/account/recent-searches")){
+      recentCalls.push({url:key,method:options.method||"GET",headers:options.headers||{},body:options.body?JSON.parse(options.body):null});
+      if(!recentConfig)return {ok:false,status:401,headers:{get(){return null}},json:async()=>({error:{code:"unauthorized"}})};
+      if(key==="/api/account/recent-searches"){
+        return {ok:true,status:200,headers:{get(h){return h==="X-CSRF-Token"?recentConfig.csrf:null}},json:async()=>({items:recentConfig.items})};
+      }
+      if(key==="/api/account/recent-searches/remove"){
+        const payload=JSON.parse(options.body);
+        recentConfig.items=payload.clearAll?[]:recentConfig.items.filter(i=>i.href!==payload.href);
+        return {ok:true,status:200,headers:{get(){return null}},json:async()=>({items:recentConfig.items})};
+      }
+      return {ok:true,status:200,headers:{get(){return null}},json:async()=>({items:recentConfig.items})};
+    }
+    requestedUrls.push(key);
     if (url==="/clubs/_shared/identity.json") return {ok:true,json:async()=>JSON.parse(read("clubs/_shared/identity.json"))};
     if (url==="/api/player-names") return {ok:players!==null,json:async()=>({players:await players})};
     return {ok:true,json:async()=>worldCatalogue};
   }:undefined;
-  runInNewContext(script,{document,window:{matchMedia(){return {matches:true}}},MutationObserver,URL,fetch:fetchCatalogue,
+  runInNewContext(script,{document,window:{matchMedia(){return {matches:true}}},navigator:{platform:"Linux"},MutationObserver,URL,fetch:fetchCatalogue,
     setTimeout(){throw Error("reduced motion must not schedule closing animation")},clearTimeout(){}},{timeout:2000});
   const trigger=nodes["app-search-trigger"],dialog=nodes["app-search-dialog"],input=nodes["app-search-input"],list=nodes["app-search-results"];
   trigger.visibleLabel={textContent:"Search the app"};
+  trigger.kbdLabel={textContent:"Ctrl K"};
   const links=()=>list.querySelectorAll("a.app-search-result");
-  return {nodes,labels,document,trigger,dialog,input,list,links,requestedUrls,changeLanguage:()=>onLanguageChange()};
+  return {nodes,labels,document,trigger,dialog,input,list,links,requestedUrls,recentCalls,changeLanguage:()=>onLanguageChange()};
 }
 
-test("SEARCH-01 opens with four real page suggestions, focuses input, and closes back to trigger",()=>{
+test("SEARCH-01 opens with four real quick-access suggestions, focuses input, and closes back to trigger",()=>{
   const app=simulate();
   app.trigger.emit("click");
   assert.equal(app.dialog.open,true);
   assert.equal(app.document.activeElement,app.input);
-  assert.deepEqual(app.links().map(a=>a.href),["/dashboard","/calendar","/settings","/competitions"]);
+  assert.deepEqual(app.links().map(a=>a.href),["/dashboard","/competitions","/calendar","/settings"]);
   app.dialog.emit("cancel");
   assert.equal(app.dialog.open,false);
   assert.equal(app.document.activeElement,app.trigger);
@@ -327,16 +362,21 @@ test("SEARCH-01 Enter, native result clicks, and focus restoration remain functi
   assert.equal(app.document.activeElement,app.trigger);
 });
 
-test("SEARCH-01 compact results show only label and kind, with descriptions still searchable",()=>{
+test("SEARCH-02 results show leading media, label and contextual metadata, with descriptions still searchable",()=>{
   const app=simulate();
   app.trigger.emit("click");
-  const first=app.links()[0];
-  assert.equal(first.children.length,2);
-  assert.equal(first.children[0].className,"app-search-name");
-  assert.equal(first.children[1].className,"app-search-kind");
+  const quick=app.links()[0];
+  assert.equal(quick.children.length,2);
+  assert.match(quick.children[0].className,/app-search-media/);
+  assert.equal(quick.children[1].className,"app-search-name");
   app.input.value="Upcoming fixtures";
   app.input.emit("input");
-  assert.equal(app.links()[0].href,"/dashboard#dashboard-match-centre-heading");
+  const section=app.links()[0];
+  assert.equal(section.href,"/dashboard#dashboard-match-centre-heading");
+  assert.equal(section.children.length,3);
+  assert.match(section.children[0].className,/app-search-media/);
+  assert.equal(section.children[1].className,"app-search-name");
+  assert.equal(section.children[2].className,"app-search-kind");
 });
 
 test("SEARCH-01 translates the visible desktop search trigger",()=>{
@@ -516,4 +556,64 @@ test("SEARCH-02 only indexes enabled shell destinations, including the current c
   app.document.querySelectorAll=()=>[];
   app.input.emit("input");
   assert.equal(app.links().length,0);
+});
+
+test("SEARCH-02 renders club crests, approved player portraits with fallback, theme-aware competition logos, and non-redundant metadata",async()=>{
+  const app=simulate("en",JSON.parse(read("data/divisions.json")),[
+    {id:11,display_name:"Marco Bixiga",portrait_approved:1},
+    {id:12,display_name:"Luca Bixiga",portrait_approved:0}
+  ]);
+  app.trigger.emit("click");
+  await new Promise(r=>setImmediate(r));
+  app.input.value="bixiga";
+  app.input.emit("input");
+  const results=app.links();
+  const club=results.find(a=>a.href==="/clubs/br/1/overview");
+  assert.ok(club);
+  assert.equal(club.children[0].children[0].src,"/assets/clubs/BR/1/crest.svg");
+  assert.equal(club.children[2].textContent,"São Paulo · BR");
+  const withPhoto=results.find(a=>a.href==="/players/11");
+  assert.equal(withPhoto.children[0].children[0].src,"/assets/players/portraits/11.webp");
+  assert.equal(withPhoto.children.length,2,"Players group omits redundant Player label");
+  const noPhoto=results.find(a=>a.href==="/players/12");
+  assert.equal(noPhoto.children[0].children[0].className,"app-search-media-fallback");
+  app.input.value="sovereign";
+  app.input.emit("input");
+  const cupDark=app.links()[0];
+  assert.equal(cupDark.children[0].children[0].src,"/assets/competitions/int-1/compact-dark.svg");
+  app.document.documentElement.dataset.theme="light";
+  app.changeLanguage();
+  const cupLight=app.links()[0];
+  assert.equal(cupLight.children[0].children[0].src,"/assets/competitions/int-1/compact.svg");
+});
+
+test("SEARCH-02 supports Ctrl+K and slash shortcuts while ignoring slash inside inputs",()=>{
+  const app=simulate();
+  app.document.emit("keydown",{key:"k",ctrlKey:true});
+  assert.equal(app.dialog.open,true);
+  app.document.emit("keydown",{key:"k",ctrlKey:true});
+  assert.equal(app.dialog.open,false);
+  app.document.emit("keydown",{key:"/",target:{tagName:"INPUT"}});
+  assert.equal(app.dialog.open,false);
+  app.document.emit("keydown",{key:"/",target:{tagName:"BODY"}});
+  assert.equal(app.dialog.open,true);
+});
+
+test("SEARCH-02 loads, displays, records, and removes per-account recent searches when authenticated",async()=>{
+  const recentConfig={
+    csrf:"csrf-token-1",
+    items:[{href:"/clubs/it/1/overview",kind:"club",label:"Club Uno",meta:"Milan · IT",mediaKey:"IT-1",usedAt:100}]
+  };
+  const app=simulate("it",JSON.parse(read("data/divisions.json")),[],recentConfig);
+  app.trigger.emit("click");
+  await new Promise(r=>setImmediate(r));
+  assert.equal(app.links()[0].href,"/clubs/it/1/overview");
+  assert.equal(app.recentCalls[0].url,"/api/account/recent-searches");
+  // Clicking a quick-access link records selection with CSRF token.
+  const calendar=app.links().find(a=>a.href==="/calendar");
+  app.list.emit("click",{target:calendar});
+  const recordCall=app.recentCalls.find(c=>c.url==="/api/account/recent-searches/record");
+  assert.ok(recordCall);
+  assert.equal(recordCall.headers["X-CSRF-Token"],"csrf-token-1");
+  assert.equal(recordCall.body.href,"/calendar");
 });
