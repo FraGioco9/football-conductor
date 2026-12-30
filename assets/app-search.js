@@ -246,16 +246,28 @@
     return {index,score:buckets.findLastIndex(bucket=>bucket.length),items:buckets.reverse().flat().slice(0,6)};
   }
 
-  function countryIdFor(item) {
+  const nationalityFlags = Object.freeze({
+    ESP:"es",ARG:"ar",FRA:"fr",ENG:"gb-eng",POR:"pt",BRA:"br",MAR:"ma",BEL:"be",NED:"nl",MEX:"mx",
+    COL:"co",SUI:"ch",GER:"de",CRO:"hr",ITA:"it",USA:"us",JPN:"jp",SEN:"sn",NOR:"no",URU:"uy",
+    DEN:"dk",AUT:"at",IRN:"ir",ECU:"ec",EGY:"eg",AUS:"au",CAN:"ca",ALG:"dz",CIV:"ci",NGA:"ng",
+    TUR:"tr",KOR:"kr",PAR:"py",SWE:"se",RUS:"ru",UKR:"ua",POL:"pl",HUN:"hu",WAL:"gb-wls",COD:"cd",
+    GRE:"gr",CMR:"cm",SCO:"gb-sct",SRB:"rs",SVK:"sk",PAN:"pa",MLI:"ml",RSA:"za",VEN:"ve",CHI:"cl",
+    BR:"br",DE:"de",ES:"es",FR:"fr",IT:"it",NL:"nl",PT:"pt"
+  });
+  const clubNamesByKey = new Map();
+
+  function flagCodeFor(item) {
+    if (item.kind === "player" && typeof item.nationality === "string") {
+      return Object.hasOwn(nationalityFlags,item.nationality) ? nationalityFlags[item.nationality] : "";
+    }
     if ((item.kind === "club" || item.kind === "division") && typeof item.mediaKey === "string") {
       const match = /^(BR|DE|ENG|ES|FR|IT|NL|PT)-/.exec(item.mediaKey);
-      if (match) return match[1];
+      if (match && Object.hasOwn(nationalityFlags,match[1])) return nationalityFlags[match[1]];
     }
     return "";
   }
 
-  function buildFlag(countryId) {
-    const code = countryId === "ENG" ? "gb-eng" : countryId.toLowerCase();
+  function buildFlag(code) {
     const frame = document.createElement("span");
     frame.className = "app-world-flag-frame app-search-flag";
     frame.setAttribute("aria-hidden","true");
@@ -269,21 +281,34 @@
     return frame;
   }
 
+  function playerMetaParts(item) {
+    const head = [item.position || "", Number.isSafeInteger(item.age) ? String(item.age) : ""].filter(Boolean).join(" · ");
+    const club = item.clubKey ? (clubNamesByKey.get(item.clubKey) || "") : "";
+    return {head,club};
+  }
+
   function trailText(item,strings,isRecent=false) {
     if (item.kind === "club") return item.meta || (isRecent ? strings.club : "");
     if (item.kind === "division") return item.meta || strings.division;
     if (item.kind === "cup") return strings.cup;
-    if (item.kind === "player") return isRecent ? strings.player : "";
+    if (item.kind === "player") {
+      const {head,club} = playerMetaParts(item);
+      const joined = [head,club].filter(Boolean).join(" · ");
+      return joined || item.meta || (isRecent ? strings.player : "");
+    }
     return strings[item.kind] || "";
   }
 
   function recordSelection(item) {
     if (!recentAuth || !recentCsrf || typeof fetch !== "function") return;
+    const savedMeta = item.kind === "player"
+      ? [playerMetaParts(item).head,playerMetaParts(item).club].filter(Boolean).join(" · ") || item.meta || ""
+      : (item.meta || "");
     const payload = {
       href: item.href,
       kind: item.kind,
       label: item.label,
-      meta: item.meta || "",
+      meta: savedMeta,
       mediaKey: item.mediaKey || ""
     };
     recentItems = [
@@ -332,9 +357,32 @@
     const label = document.createElement("strong");
     label.className = "app-search-name";
     label.textContent = item.label;
+    const flagCode = opts.quick ? "" : flagCodeFor(item);
+    if (!opts.quick && item.kind === "player" && !opts.recent) {
+      const {head,club} = playerMetaParts(item);
+      if (head || club || flagCode) {
+        const kind = document.createElement("span");
+        kind.className = "app-search-kind";
+        if (head) {
+          const headSpan = document.createElement("span");
+          headSpan.textContent = head;
+          kind.append(headSpan);
+        }
+        if (club) {
+          const clubSpan = document.createElement("span");
+          clubSpan.className = "app-search-meta-club";
+          clubSpan.textContent = head ? "· " + club : club;
+          kind.append(clubSpan);
+        }
+        if (flagCode) kind.append(buildFlag(flagCode));
+        link.append(media,label,kind);
+      } else {
+        link.append(media,label);
+      }
+      return link;
+    }
     const trailing = opts.quick ? "" : trailText(item,strings,opts.recent);
-    const flagCountry = opts.quick ? "" : countryIdFor(item);
-    if (trailing || flagCountry) {
+    if (trailing || flagCode) {
       const kind = document.createElement("span");
       kind.className = "app-search-kind";
       if (trailing) {
@@ -342,7 +390,7 @@
         text.textContent = trailing;
         kind.append(text);
       }
-      if (flagCountry) kind.append(buildFlag(flagCountry));
+      if (flagCode) kind.append(buildFlag(flagCode));
       link.append(media,label,kind);
     } else {
       link.append(media,label);
@@ -659,18 +707,27 @@
     });
     load("clubs","/clubs/_shared/identity.json",({clubs}) => {
       if (clubs.length !== 320) throw Error("Invalid clubs");
+      clubNamesByKey.clear();
       return clubs.map(({countryId,clubId,primaryName,compactName,fullName,abbr,city,divisionId}) => {
         if (!/^(BR|DE|ENG|ES|FR|IT|NL|PT)$/.test(countryId) ||
             !Number.isInteger(clubId) || clubId<1 || clubId>40) throw Error("Invalid club");
+        const key = countryId + "-" + clubId;
+        clubNamesByKey.set(key, compactName || primaryName);
         const tier = typeof divisionId === "string" && /-(1|2)$/.test(divisionId) ? "D" + divisionId.slice(-1) : "";
         const meta = [city,tier].filter(Boolean).join(" · ");
         return entry("club",primaryName,"/clubs/"+countryId.toLowerCase()+"/"+clubId+"/overview",
-          [compactName,fullName,abbr],city,meta,countryId + "-" + clubId,abbr || countryId);
+          [compactName,fullName,abbr],city,meta,key,abbr || countryId);
       });
     });
-    load("players","/api/player-names",({players}) => players.map(({id,display_name,portrait_approved}) => {
+    load("players","/api/player-names",({players}) => players.map(({id,display_name,position,nationality,age,club_key,portrait_approved}) => {
       if (!Number.isSafeInteger(id) || id<1 || typeof display_name!=="string") throw Error("Invalid player");
-      return entry("player",display_name,"/players/"+id,[],"","",portrait_approved ? String(id) : "");
+      return {
+        ...entry("player",display_name,"/players/"+id,[],"","",portrait_approved ? String(id) : ""),
+        position: typeof position === "string" ? position : "",
+        nationality: typeof nationality === "string" ? nationality : "",
+        age: Number.isSafeInteger(age) ? age : null,
+        clubKey: typeof club_key === "string" ? club_key : ""
+      };
     }));
   }
 })();

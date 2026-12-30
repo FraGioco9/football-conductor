@@ -584,7 +584,9 @@ test('#1252 PLAYERS-FILTERS-02 club, clubCountry, contractStatus, expires and sa
   };
   const names=await worker.fetch(new Request('https://example.invalid/api/player-names'),{DB:db} as Env);
   assert.equal(names.status,200);
-  assert.deepEqual(await names.json(),{players:fixtures.map((f,i)=>({id:ids[i],display_name:f.name,portrait_approved:0}))});
+  assert.deepEqual(await names.json(),{players:fixtures.map((f,i)=>({
+   id:ids[i],display_name:f.name,position:stored.primary_position,nationality:stored.nationality,age:stored.age,club_key:f.club,portrait_approved:0
+  }))});
   const invalid=await worker.fetch(new Request('https://example.invalid/api/player-names?admin=true'),{DB:db} as Env);
   assert.equal(invalid.status,422);
   const contracted=await call('?name=Filter&contractStatus=under_contract&contractSummary=1');

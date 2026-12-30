@@ -265,6 +265,7 @@ html body .app-search-input-row input#app-search-input:is(:focus,:focus-visible)
 }
 @media(max-width:480px){
   .app-search-quick-grid{grid-template-columns:1fr}
+  .app-search-meta-club{display:none}
 }
 @media(max-width:390px){
   .fc-shell-search{flex:0 0 34px}

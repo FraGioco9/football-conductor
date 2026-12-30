@@ -560,8 +560,8 @@ test("SEARCH-02 only indexes enabled shell destinations, including the current c
 
 test("SEARCH-02 renders club crests, approved player portraits with fallback, theme-aware competition logos, and non-redundant metadata",async()=>{
   const app=simulate("en",JSON.parse(read("data/divisions.json")),[
-    {id:11,display_name:"Marco Bixiga",portrait_approved:1},
-    {id:12,display_name:"Luca Bixiga",portrait_approved:0}
+    {id:11,display_name:"Marco Bixiga",position:"CM",nationality:"ITA",age:24,club_key:"BR-1",portrait_approved:1},
+    {id:12,display_name:"Luca Bixiga",position:"ST",nationality:"ENG",age:19,club_key:null,portrait_approved:0}
   ]);
   app.trigger.emit("click");
   await new Promise(r=>setImmediate(r));
@@ -579,9 +579,13 @@ test("SEARCH-02 renders club crests, approved player portraits with fallback, th
   assert.equal(app.list.classList.values.has("is-scrolling"),false);
   const withPhoto=results.find(a=>a.href==="/players/11");
   assert.equal(withPhoto.children[0].children[0].src,"/assets/players/portraits/11.webp");
-  assert.equal(withPhoto.children.length,2,"Players group omits redundant Player label");
+  assert.equal(withPhoto.children[2].children[0].textContent,"CM · 24");
+  assert.match(withPhoto.children[2].children[1].textContent,/Bixiga/);
+  assert.equal(withPhoto.children[2].children[2].children[0].src,"/assets/flags/it.svg");
   const noPhoto=results.find(a=>a.href==="/players/12");
   assert.equal(noPhoto.children[0].children[0].className,"app-search-media-fallback");
+  assert.equal(noPhoto.children[2].children[0].textContent,"ST · 19");
+  assert.equal(noPhoto.children[2].children[1].children[0].src,"/assets/flags/gb-eng.svg");
   app.input.value="sovereign";
   app.input.emit("input");
   const cupDark=app.links()[0];
