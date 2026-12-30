@@ -717,17 +717,40 @@ test('outlined stripe edges use the same positions on the sides and sleeves', ()
   }
 });
 
-test('outlined shoulder extensions do not stretch a partially covered stripe edge', () => {
+test('outlined sides extend a band centre at every count and width', () => {
+  const s = { half: 100, length: 200, unit: 1, sleeves: [{ half: 30 }, { half: 40 }], pit: 100, hemY: 400, U: [0, 150], V: [-310, -310], part: [0, 0], round: [1, 1] };
+  const soft = d => Math.max(0, Math.min(1, d / 1.5 + 0.5)), span = s.half * 2.24, last = span / 2 - 2 * s.unit;
+  for (let stripes = 3; stripes <= 21; stripes += 2) for (let width = 5; width <= 95; width++) {
+    const outlined = patterns.outlined(s, { stripes, width }, soft), unit = span / stripes;
+    for (const v of [-310, -50]) {
+      const end = last + (v < s.pit - s.hemY && stripes > 11 ? Math.max(0, Math.floor((150 - span / 2) / unit)) * unit : 0);
+      const stop = Math.round(end / unit) * unit, expected = Math.round(end / unit) % 2;
+      for (const side of [-1, 1]) {
+        assert.equal(outlined(side * (stop + 2 * s.unit), v, 0), expected, `${stripes}/${width}: solid side`);
+        assert.equal(outlined(side * 1000, v, 0), expected, `${stripes}/${width}: solid shoulder`);
+        const inner = outlined(side * (stop - 0.01 * s.unit), v, 0), outer = outlined(side * (stop + 0.01 * s.unit), v, 0);
+        assert.ok(Math.abs(inner - outer) < 0.02, `${stripes}/${width}: continuous side`);
+      }
+    }
+  }
+});
+
+test('outlined stripes remain bounded, symmetric and aligned on sleeves at every count and width', () => {
   const s = { half: 100, length: 200, unit: 1, sleeves: [{ half: 30 }, { half: 40 }], pit: 100, hemY: 400, U: [], V: [], part: [], round: [] };
-  const soft = d => Math.max(0, Math.min(1, d / 1.5 + 0.5)), edge = s.half * 1.12 - 2 * s.unit;
-  for (const [stripes, width] of [[7, 45], [11, 40], [21, 70]]) {
-    const outlined = patterns.outlined(s, { stripes, width }, soft);
-    for (const side of [-1, 1]) for (const v of [-310, -50]) {
-      const atEdge = outlined(side * edge, v, 0), justBeyond = outlined(side * (edge + 0.5), v, 0);
-      assert.ok(atEdge > 0.1 && atEdge < 0.9, `${stripes}/${width}: partial stripe edge`);
-      assert.ok(Math.abs(justBeyond - atEdge) < 0.34, 'the extension changes smoothly');
-      assert.equal(outlined(side * (edge + 2), v, 0), Number(atEdge >= 0.5));
-      assert.equal(outlined(side * 1000, v, 0), Number(atEdge >= 0.5));
+  const soft = d => Math.max(0, Math.min(1, d / 1.5 + 0.5));
+  for (let stripes = 3; stripes <= 21; stripes += 2) for (let width = 5; width <= 95; width++) {
+    const draw = patterns.outlined(s, { stripes, width }, soft), hard = patterns.outlined(s, { stripes, width }, d => Number(d > 0)), unit = s.half * 2.24 / stripes;
+    const shift = ((stripes - 1) / 2) % 2 ? 0 : 1;
+    for (let x = 0.0313; x < 1; x += 0.1) {
+      const u = x * unit, value = draw(u, -50, 0);
+      assert.ok(Number.isFinite(value) && value >= 0 && value <= 1, `${stripes}/${width}: bounded`);
+      assert.ok(Math.abs(value - draw(-u, -50, 0)) < 1e-8, `${stripes}/${width}: symmetry`);
+      for (const side of [-1, 1]) {
+        const full = s.sleeves[side < 0 ? 0 : 1].half * 2.33;
+        const size = full / Math.max(3, Math.round((full / unit - 1) / 2) * 2 + 1);
+        if (x + shift < Math.round((s.half * 1.12 - 2 * s.unit) / unit))
+          assert.equal(hard(x * size, -50, side), hard((x + shift) * unit, -50, 0), `${stripes}/${width}: sleeve ${side}`);
+      }
     }
   }
 });
