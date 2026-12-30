@@ -1,6 +1,6 @@
-# ECOV2 Phase C — values for owner approval
+# ECOV2 Phase C — approved values
 
-**Status: prepared on 30 Dec 2026, not approved.** Draft/HOLD. This page lists the final Phase B values, so that the owner can approve them in one decision. It changes nothing by itself: the C1 `config.js` is still frozen, and none of this is on main or in the game.
+**Status: approved by the owner on 30 Dec 2026**, with one correction: the game must use the corrected opening cash of section 2, not the simulated one. Phase D has not started. The C1 `config.js` is still frozen, and none of this is on main or in the game.
 
 - Source: calibration engine `forward-calibration.mjs` at `9dc0190b`, default options.
 - Evidence: 50 seasons on the four pinned seeds, [`phase-b-salary-curve.md`](diagnostics/phase-b-salary-curve.md). Each rule has its own page in [`diagnostics/`](diagnostics/).
@@ -30,7 +30,7 @@ The last cup amount is guaranteed to every qualified club.
 
 ## 2. Club tiers, budgets and Academy
 
-All unchanged from C1.
+Unchanged from C1, except the opening cash.
 
 | | Elite | High | Established | Developing | Modest |
 |---|---:|---:|---:|---:|---:|
@@ -40,7 +40,9 @@ All unchanged from C1.
 | Academy suitability | 82–85 | 77–81 | 70–76 | 61–69 | 50–60 |
 
 - One free youngster per club and season, up to four paid ones. A club buys first from the tier above its own when it can afford it, and may use a cheaper tier to complete its squad. The club chooses the department; the exact role is drawn (new).
-- Opening cash is C1's: opening wages, minus C1's guaranteed prize, plus the budget above. It totals about 4.8bn. See decision 2 below.
+- **Opening cash in the game:** opening wages, minus the final guaranteed league prize (7M in D1, 1M in D2), plus the budget above. After the guaranteed prize is credited, every club has exactly its budget free.
+- On the four seeds this gives 5.08bn to 5.13bn in total, no club below zero and every budget exact (PASS 4/4).
+- The Phase B campaign used C1's guaranteed prizes (9M / 1.25M) instead: 288M less, once, at the start. The corrected amount has not been simulated over the seasons yet.
 
 ## 3. Salaries and contracts
 
@@ -121,7 +123,7 @@ Averages over seasons 11–50, four seeds.
 | Clubs under 18 players | 5.1 |
 | Average suitability | 72.12 |
 
-## Known limits, accepted by approving
+## Known limits, accepted
 
 - About 19 clubs per season are still short or unbalanced, mostly in D2, and about 62 cannot fill every formation role.
 - A club whose prizes collapse can stay in debt for a few seasons.
@@ -129,14 +131,11 @@ Averages over seasons 11–50, four seeds.
 - One run per seed, with a neutral match model instead of the certified match adapter.
 - C1 rules the engine does not simulate, such as weekly reviews, loans and registration, still need validation in Phase D.
 
-## Decisions for the owner
+## Owner decisions, 30 Dec 2026
 
-1. **Values:** approve sections 1 to 6 as they are.
-2. **Opening cash:** keep it as simulated (recommended). It still uses C1's guaranteed prizes, 9M / 1.25M, while the first season guarantees 7M / 1M. So a club can spend 2M less in D1, or 0.25M less in D2, than its budget says, before cup money and the relegation-risk rule. Aligning the formula would add 288M of opening cash once, and was not simulated.
-3. **Issuance:** raise the annual limit from 4.72bn to 4.88bn.
-4. **Limits:** accept the list above.
+1. **Values:** sections 1 to 6 approved.
+2. **Opening cash:** corrected as in section 2.
+3. **Issuance:** annual limit raised from 4.72bn to 4.88bn.
+4. **Limits:** the list above is accepted.
 
-## What approval does and does not do
-
-- It fixes these values as the input of Phase D. A later change needs a new owner decision.
-- It does not start Phase D, change `config.js`, certify anything (D07), or touch the game, its accounting (#1231) or the Season 0 salaries (#1233).
+These values are the input of Phase D; a later change needs a new owner decision. The approval does not start Phase D, certify anything (D07), or touch the game, its accounting (#1231) or the Season 0 salaries (#1233). Next: the [Phase D plan](phase-d-plan.md).
