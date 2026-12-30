@@ -580,14 +580,15 @@ test('mirror is available for sashes, diagonal, etched, waves, floral, and lion 
   assert.equal(storedKits(club, legacy).home.mirror, false);
 });
 
-test('maritime waves, Tudor rose, lion head, and halftone fleur-de-lis are shirt-only patterns with plain sleeves', () => {
-  for (const pattern of ['waves', 'floral', 'lion', 'fleur']) {
+test('maritime waves, Tudor rose, lion head, fleur-de-lis, and anchors are shirt-only patterns', () => {
+  for (const pattern of ['waves', 'floral', 'lion', 'fleur', 'anchor']) {
     assert.ok(PATTERNS.includes(pattern), pattern);
     assert.ok(!SHORTS_PATTERNS.includes(pattern), `${pattern} stays shirt-only`);
     const state = createState(club);
     state.change('home', 'pattern', pattern);
-    if (pattern === 'fleur') {
+    if (pattern === 'fleur' || pattern === 'anchor') {
       assert.equal(state.kit('home').stripes, 7, pattern);
+      assert.equal(toRender(state.kit('home')).sleeves, 'pattern', pattern);
       state.change('home', 'stripes', 8);
     } else {
       assert.equal(hasMirror(pattern), true, pattern);

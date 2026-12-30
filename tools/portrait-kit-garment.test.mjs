@@ -1169,12 +1169,15 @@ test('maritime waves, Tudor rose, lion head, and halftone fleur-de-lis render cl
     assert.ok(Math.max(...flankHits) > 0.8, `${name} renders strongly on the lower flank`);
     assert.ok(Math.abs(right(60, sampleY, 0) - left(-60, sampleY, 0)) < 1e-6, `${name} mirrors horizontally`);
   }
-  // All-over staggered fleur-de-lis repeats across both torso and sleeves.
-  const fleur = patterns.fleur(s, { stripes: 7 }, soft), unit = s.half * 2.24 / 7, rowH = unit * 0.92;
-  assert.ok(fleur(0, 0, -1) > 0.8, 'fleur follows onto sleeves');
-  assert.ok(fleur(0, 0, 0) > 0.8, 'fleur fills motif centre on even row');
-  assert.ok(fleur(unit / 2, -rowH, 0) > 0.8, 'fleur staggers motif centre on odd row');
-  assert.ok(fleur(0, -rowH * 6, 0) > 0.8, 'fleur continues into the upper torso');
+  // All-over staggered fleur-de-lis and anchor jacquards repeat across both torso and sleeves.
+  const unit = s.half * 2.24 / 7, rowH = unit * 0.92;
+  for (const name of ['fleur', 'anchor']) {
+    const fn = patterns[name](s, { stripes: 7 }, soft);
+    assert.ok(fn(0, 0, -1) > 0.8, `${name} follows onto sleeves`);
+    assert.ok(fn(0, 0, 0) > 0.8, `${name} fills motif centre on even row`);
+    assert.ok(fn(unit / 2, -rowH, 0) > 0.8, `${name} staggers motif centre on odd row`);
+    assert.ok(fn(0, -rowH * 6, 0) > 0.8, `${name} continues into the upper torso`);
+  }
 });
 
 test('mirror horizontally flips sash, diagonal, and etched patterns', () => {
