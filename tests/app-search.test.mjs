@@ -571,7 +571,7 @@ test("SEARCH-02 renders club crests, approved player portraits with fallback, th
   const club=results.find(a=>a.href==="/clubs/br/1/overview");
   assert.ok(club);
   assert.equal(club.children[0].children[0].src,"/assets/clubs/BR/1/crest.svg");
-  assert.equal(club.children[2].textContent,"São Paulo · BR");
+  assert.equal(club.children[2].textContent,"São Paulo · BR · D1");
   const withPhoto=results.find(a=>a.href==="/players/11");
   assert.equal(withPhoto.children[0].children[0].src,"/assets/players/portraits/11.webp");
   assert.equal(withPhoto.children.length,2,"Players group omits redundant Player label");

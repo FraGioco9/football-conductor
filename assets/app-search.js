@@ -92,34 +92,49 @@
   }
 
   function cloneShellIcon(href) {
-    if (!href || typeof document.querySelector !== "function") return null;
+    if (!href || typeof document.querySelectorAll !== "function") return null;
     const clean = href.split("#")[0];
-    const selector = clean === "/calendar"
-      ? '#app-nav-calendar svg, a.fc-shell-link[href="/calendar"] svg'
-      : 'a.fc-shell-link[href="' + clean + '"] svg';
-    const source = document.querySelector(selector);
-    if (!source || typeof source.cloneNode !== "function") return null;
-    const clone = source.cloneNode(true);
-    clone.setAttribute("width","16");
-    clone.setAttribute("height","16");
-    clone.setAttribute("aria-hidden","true");
-    return clone;
+    const linksInShell = document.querySelectorAll("a.fc-shell-link[href], #app-nav-calendar");
+    for (const node of linksInShell) {
+      if (node.pathname !== clean) continue;
+      const source = node.querySelector?.("svg");
+      if (!source || typeof source.cloneNode !== "function") continue;
+      const clone = source.cloneNode(true);
+      clone.setAttribute("width","16");
+      clone.setAttribute("height","16");
+      clone.setAttribute("aria-hidden","true");
+      return clone;
+    }
+    return null;
   }
 
-  function iconPathFor(item) {
-    if (item.kind === "section") return '<path d="M9 6l6 6-6 6"/>';
-    if (item.href === "/dashboard") return '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>';
-    if (item.href === "/calendar") return '<rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>';
-    if (item.href === "/competitions") return '<path d="M7 4h10v5a5 5 0 0 1-10 0V4Z"/><path d="M7 6H4v2a4 4 0 0 0 4 4M17 6h3v2a4 4 0 0 1-4 4M12 14v4M8 21h8M9 18h6v3H9Z"/>';
-    if (item.href === "/history") return '<rect x="3" y="3" width="18" height="5" rx="1"/><path d="M5 8v12h14V8M10 13h4"/>';
-    if (item.href === "/players") return '<circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/>';
-    if (item.href === "/clubs" || item.href.endsWith("/roster")) return '<path d="m12 2 8 4v6c0 5-3 8-8 10-5-2-8-5-8-10V6z"/>';
-    if (item.href === "/transfers") return '<path d="M3 7h17l-4-4M21 17H4l4 4"/>';
-    if (item.href === "/guide") return '<path d="M12 6Q7 3 3 5v14q5-2 9 1 4-3 9-1V5q-5-2-9 1Zm0 0v14"/>';
-    if (item.href === "/settings") return '<path d="M9.96 4.37 L10.44 2.12 L13.56 2.12 L14.04 4.37 L15.95 5.16 L17.88 3.91 L20.09 6.12 L18.84 8.05 L19.63 9.96 L21.88 10.44 L21.88 13.56 L19.63 14.04 L18.84 15.95 L20.09 17.88 L17.88 20.09 L15.95 18.84 L14.04 19.63 L13.56 21.88 L10.44 21.88 L9.96 19.63 L8.05 18.84 L6.12 20.09 L3.91 17.88 L5.16 15.95 L4.37 14.04 L2.12 13.56 L2.12 10.44 L4.37 9.96 L5.16 8.05 L3.91 6.12 L6.12 3.91 L8.05 5.16 Z"/><circle cx="12" cy="12" r="3.2"/>';
-    if (item.href === "/account" || item.href === "/account/login") return '<circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="9" r="3"/><path d="M5.7 18.8a6.5 6.5 0 0 1 12.6 0"/>';
-    if (item.href === "/inbox") return '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>';
-    return '<circle cx="12" cy="12" r="8"/><path d="M12 8v8M8 12h8"/>';
+  function createIconFor(item) {
+    if (item.href === "/matches") {
+      const svg = createSvg('<path fill="currentColor" fill-rule="evenodd" stroke="none" d="M241,0 240,1 220,2 194,7 153,21 129,33 103,50 75,74 62,88 45,110 33,129 15,168 8,190 2,220 1,240 0,241 0,270 1,271 2,291 7,317 21,358 33,382 50,408 74,436 88,449 110,466 129,478 168,496 190,503 220,509 240,510 241,511 270,511 271,510 291,509 317,504 358,490 382,478 408,461 436,437 449,423 466,401 478,382 496,343 503,321 509,291 510,271 511,270 511,241 506,203 500,180 489,151 475,124 463,106 447,86 425,64 405,48 387,36 360,22 343,15 324,9 297,3 270,0Z M197,355 314,355 319,360 357,411 312,488 295,492 269,495 230,494 205,489 155,411Z M441,215 494,278 489,310 481,337 466,370 455,387 371,400 329,345 353,247 356,243Z M70,215 155,243 158,247 182,345 140,400 56,387 44,368 32,342 21,305 17,278Z M155,38 162,39 243,71 247,74 247,159 163,227 76,199 74,197 57,125 58,120 76,97 96,77 126,54Z M354,37 382,52 415,77 435,97 453,120 454,125 437,197 435,199 351,227 348,227 264,159 264,74 268,71Z"/>',"-48 -48 608 608",16);
+      svg.setAttribute("fill","currentColor");
+      svg.setAttribute("stroke","none");
+      return svg;
+    }
+    if (item.href === "/players") {
+      const svg = createSvg('<path fill="currentColor" fill-rule="evenodd" stroke="none" d="M15,416 14,435 13,436 13,497 17,506 25,511 486,511 494,506 498,497 498,436 497,435 496,416 489,389 475,360 461,341 444,324 431,314 406,300 387,293 369,289 350,288 349,287 162,287 161,288 142,289 115,296 93,306 80,314 67,324 50,341 36,360 26,379 20,395Z M45,425 48,410 53,395 64,374 73,362 93,343 105,335 126,325 145,320 161,319 162,318 349,318 350,319 360,319 385,325 411,338 423,347 437,361 447,374 458,395 465,419 466,435 467,436 467,479 466,480 45,480 44,479Z M245,0 244,1 236,1 222,4 198,13 189,18 171,31 153,50 142,67 135,82 131,94 127,115 127,143 132,167 136,178 144,194 155,210 174,229 188,239 208,249 233,256 261,258 262,257 272,257 273,256 283,255 310,246 332,233 350,217 364,199 377,173 384,143 384,115 380,94 376,82 369,67 353,44 340,31 315,14 289,4 275,1 267,1 266,0Z M246,31 264,31 265,32 272,32 281,34 303,43 320,55 329,64 340,79 348,96 353,117 353,141 350,155 342,175 332,190 317,205 304,214 283,223 269,226 261,226 260,227 241,226 219,220 205,213 194,205 179,190 170,177 164,164 158,141 158,117 161,102 171,79 178,69 190,56 208,43 230,34Z"/>',"-51.2 -51.2 614.4 614.4",16);
+      svg.setAttribute("fill","currentColor");
+      svg.setAttribute("stroke","none");
+      return svg;
+    }
+    if (item.kind === "section") return createSvg('<path d="M9 6l6 6-6 6"/>');
+    if (item.href === "/dashboard") return createSvg('<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>');
+    if (item.href === "/calendar") return createSvg('<rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>');
+    if (item.href === "/competitions") return createSvg('<path d="M7 4h10v5a5 5 0 0 1-10 0V4Z"/><path d="M7 6H4v2a4 4 0 0 0 4 4M17 6h3v2a4 4 0 0 1-4 4M12 14v4M8 21h8M9 18h6v3H9Z"/>');
+    if (item.href === "/history") return createSvg('<rect x="3" y="3" width="18" height="5" rx="1"/><path d="M5 8v12h14V8M10 13h4"/>');
+    if (item.href === "/clubs") return createSvg('<path d="m12 2 8 4v6c0 5-3 8-8 10-5-2-8-5-8-10V6z"/>');
+    if (item.href.endsWith("/roster")) return createSvg('<circle cx="9" cy="7" r="3"/><path d="M3 20v-3a6 6 0 0 1 12 0v3M16 4a3 3 0 0 1 0 6m2 3a5 5 0 0 1 3 5v2"/>');
+    if (item.href === "/transfers") return createSvg('<path d="M3 7h17m-4-4 4 4-4 4M21 17H4m4-4-4 4 4 4"/>');
+    if (item.href === "/guide") return createSvg('<path d="M12 6Q7 3 3 5v14q5-2 9 1 4-3 9-1V5q-5-2-9 1Zm0 0v14"/>');
+    if (item.href === "/settings") return createSvg('<path d="M9.96 4.37 L10.44 2.12 L13.56 2.12 L14.04 4.37 L15.95 5.16 L17.88 3.91 L20.09 6.12 L18.84 8.05 L19.63 9.96 L21.88 10.44 L21.88 13.56 L19.63 14.04 L18.84 15.95 L20.09 17.88 L17.88 20.09 L15.95 18.84 L14.04 19.63 L13.56 21.88 L10.44 21.88 L9.96 19.63 L8.05 18.84 L6.12 20.09 L3.91 17.88 L5.16 15.95 L4.37 14.04 L2.12 13.56 L2.12 10.44 L4.37 9.96 L5.16 8.05 L3.91 6.12 L6.12 3.91 L8.05 5.16 Z"/><circle cx="12" cy="12" r="3.2"/>');
+    if (item.href === "/account") return createSvg('<circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="9" r="3"/><path d="M5.7 18.8a6.5 6.5 0 0 1 12.6 0"/>');
+    if (item.href === "/account/login") return createSvg('<path d="M9 5.5V4.5A2 2 0 0 1 11 2.5H20M9 16.5V17.5A2 2 0 0 0 11 19.5H14M14 5.6Q14 4.7 14.9 4.4L19.6 2.7Q21.5 2 21.5 4V18.5Q21.5 19.5 20.6 19.8L15.6 21.5Q14 22 14 20.3Z M2.5 11H10.5M7.2 7.7 10.5 11 7.2 14.3"/>');
+    if (item.href === "/inbox") return createSvg('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.7 6.3 7 6a2 2 0 0 0 2.6 0l7-6"/>');
+    return createSvg('<circle cx="12" cy="12" r="8"/><path d="M12 8v8M8 12h8"/>');
   }
 
   function initials(label) {
@@ -173,7 +188,7 @@
       return slot;
     }
     const liveIcon = item.kind === "page" ? cloneShellIcon(item.href) : null;
-    slot.append(liveIcon || createSvg(iconPathFor(item)));
+    slot.append(liveIcon || createIconFor(item));
     return slot;
   }
 
@@ -374,6 +389,7 @@
       list.hidden = !count;
       empty.hidden = true;
       const noun = count === 1 ? strings.suggestionSingular : strings.suggestions;
+      status.classList.remove("is-notice");
       status.textContent = count + " " + noun;
       return;
     }
@@ -409,6 +425,8 @@
     const partial = sources.some(source=>source.failed);
     empty.hidden = !!(count || loading || partial);
     const noun = count === 1 ? strings.resultSingular : strings.results;
+    if (loading || partial) status.classList.add("is-notice");
+    else status.classList.remove("is-notice");
     status.textContent = [count + " " + noun,loading ? strings.loading : partial ? strings.partial : ""].filter(Boolean).join(" · ");
   }
 
@@ -609,10 +627,11 @@
     });
     load("clubs","/clubs/_shared/identity.json",({clubs}) => {
       if (clubs.length !== 320) throw Error("Invalid clubs");
-      return clubs.map(({countryId,clubId,primaryName,compactName,fullName,abbr,city}) => {
+      return clubs.map(({countryId,clubId,primaryName,compactName,fullName,abbr,city,divisionId}) => {
         if (!/^(BR|DE|ENG|ES|FR|IT|NL|PT)$/.test(countryId) ||
             !Number.isInteger(clubId) || clubId<1 || clubId>40) throw Error("Invalid club");
-        const meta = city ? city + " · " + countryId : countryId;
+        const tier = typeof divisionId === "string" && /-(1|2)$/.test(divisionId) ? "D" + divisionId.slice(-1) : "";
+        const meta = [city,countryId,tier].filter(Boolean).join(" · ");
         return entry("club",primaryName,"/clubs/"+countryId.toLowerCase()+"/"+clubId+"/overview",
           [compactName,fullName,abbr],city,meta,countryId + "-" + clubId,abbr || countryId);
       });
