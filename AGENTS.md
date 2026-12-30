@@ -27,7 +27,6 @@ node tools/backend-check.mjs --plan            # read-only backend impact & test
 node tools/backend-check.mjs --affected        # local targeted backend validation (contracts, runtime, integrity)
 npm --prefix backend run typecheck             # TypeScript check
 npm --prefix backend run test:contracts        # backend contract tests
-node tools/ci-discovery.mjs                    # test ownership & CI discovery check
 ```
 
 ## Key source files
@@ -195,34 +194,32 @@ An explicit owner instruction in chat to merge a specific PR authorizes these st
 
 ## CI and verification
 
-CI runs on every PR to `main` (`ci-general.yml`) with three logical modes — see [docs/ci/README.md](docs/ci/README.md), [docs/ci/evidence-checklist.md](docs/ci/evidence-checklist.md), and `fc-ci-certification`:
+CI runs on every PR to `main` and every push to `main` via `.github/workflows/ci-general.yml` — see [docs/ci/README.md](docs/ci/README.md), [docs/ci/evidence-checklist.md](docs/ci/evidence-checklist.md), and `fc-ci-certification`:
 
-- **IMPACT (draft PR):** runs only the lanes matching changed files (docs-only PRs skip all lanes).
-- **FULL (pre-merge certification):** runs all lanes plus Economy V2 verification and emits an exact-head `ci-general-certification` artifact (ready PRs, pushes to `main`, or manual dispatch via `gh workflow run ci-general.yml --ref <branch> -f mode=FULL -f pr_number=<N>`).
-- **REUSE (verified exact-head reuse):** skips re-running test lanes on Draft → Ready or duplicate dispatches **only** when a prior passing `FULL` run matches the exact candidate (HEAD, tree, base, merge-base, policy digest, 10 jobs, Economy V2 receipt); any mismatch fails closed to **FULL**. Post-merge pushes to `main` never reuse.
-- **FULL Regression** (`ci-periodic-full.yml`): nightly at 02:17 UTC on `main` (not a PR gate); only the checks PR lanes do not run, such as Safari/WebKit. PRs also run the nightly Chromium suites of the areas they change. Required branch-protection check: **CI Result**.
-
-**Shared agent CI flow:** Draft (`IMPACT`) → check existing runs → request `FULL` when final → wait for exact-head PASS → verify unchanged → mark Ready (`REUSE`) and enable auto-merge only when authorized.
+- **Pull requests:** `Detect changes` runs only the lanes matching changed files (docs-only PRs skip all code lanes).
+- **Push to `main` / manual dispatch:** runs all lanes (`Site checks`, `Backend checks`, `Worker runtime`, `Match engine`, `Browser smoke`).
+- **Required branch-protection check:** **CI Result**.
 
 ### Local verification
 
 ```bash
 node tools/backend-check.mjs --plan            # read-only backend selection plan
-node tools/backend-check.mjs --quick           # fast local backend loop (not full certification)
+node tools/backend-check.mjs --quick           # fast local backend loop
 node tools/backend-check.mjs --affected        # targeted local backend validation (default)
 node tools/backend-check.mjs --integrity       # isolated local SQLite DB & migration safety check
-node tools/ci-general.mjs site                 # all site tests
-npm --prefix backend run test:contracts        # backend contracts
+node tools/ci-general.mjs syntax               # tracked JS syntax check
+node tools/ci-general.mjs site                 # all site tests (auto-discovered)
+node tools/ci-general.mjs backend              # typecheck, general contracts, import graph, migrations
 node tools/ci-general.mjs runtime              # backend runtime (Worker/D1)
 npm --prefix match-engine ci && node tools/ci-general.mjs engine  # match engine
 node tools/generate-app-pages.mjs --check      # generated pages consistency
 ```
 
-Prefer targeted tests and compact outputs while iterating (`node tools/backend-check.mjs`, `node tools/ci-discovery.mjs --summary`, `node tools/compact-check.mjs -- <cmd>`, `--test-reporter=dot`, `node backend/tools/run-contracts.mjs general-backend`); always preserve original exit codes, `PASS`/`FAIL`/`PENDING`/`UNKNOWN` status, separate failure cause classification, and full-log recovery. Never treat truncated output as `PASS`, never treat zero-executed tests or `LOCAL FULL` as a substitute for GitHub Actions `FULL` certification, never weaken assertions/tests to get `PASS`, and stop after the 3rd identical failure without progress (see `fc-github-workflow`).
+Prefer targeted tests and compact outputs while iterating (`node tools/backend-check.mjs`, `node tools/compact-check.mjs -- <cmd>`, `--test-reporter=dot`, `node backend/tools/run-contracts.mjs general-backend`); always preserve original exit codes, `PASS`/`FAIL`/`PENDING`/`UNKNOWN` status, separate failure cause classification, and full-log recovery. Never treat truncated output as `PASS`, never treat zero-executed tests as `PASS`, never weaken assertions/tests to get `PASS`, and stop after the 3rd identical failure without progress (see `fc-github-workflow`).
 
 ### Constrained files and CI traps
 
-- **New or removed tests:** register every file in `tests/` or `backend/tests/` in `tools/ci-test-ownership.json` and `tools/ci-general-tests.json` (or `tools/ci-general-scope.json`), otherwise `node tools/ci-discovery.mjs` fails.
+- **New or removed tests:** `tests/*.test.mjs` and `backend/tests/` are auto-discovered by `tools/ci-general.mjs` — no manual manifest registration needed.
 - **Backend API routes:** keep `backend/src/api-route-inventory.mjs` aligned with Worker handlers.
 - **Calendar model:** `assets/world-calendar-model.js` is checked byte-for-byte by `backend/tools/season-one-candidate.mts` — avoid formatting-only edits.
 - **Support migrations:** `backend/support-migrations/` belongs to the separate support DB — **never apply it to the game database**.

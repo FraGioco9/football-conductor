@@ -146,7 +146,7 @@ test('the crest on the shorts leans with the leg',()=>{
 });
 test('every pattern can go on over both sleeves or leave them plain',()=>{
   // Skip the few pixels next to the shoulder seam, where sleeve and chest are blended on purpose.
-  const crossing=['chevron','sash','sash2','sashLines','fanSash'],oneTone=['gradient','halves','quarters','central','yoke','cross','cross2','sides','twin','graded','stepped','halftone','hive','chestChevron','crestBand','crestChecks'];
+  const crossing=['chevron','sash','sash2','sashLines','fanSash'],oneTone=['gradient','halves','quarters','central','yoke','cross','cross2','sides','twin','graded','stepped','halftone','hive','fishnet','chestChevron','crestBand','crestChecks'];
   const photo=segment(figure()),{ part,seam }=photo.surface,sleeve=i=>part[i]&&photo.shirt[i]>.99&&seam.every(at=>Math.abs(i%w-at(Math.floor(i/w)))>3);
   for(const pattern of Object.keys(patterns).filter(p=>p!=='solid')){
     const tones=sleeves=>{ const out=renderKit(photo,{ ...kit,primary:'#ffffff',secondary:'#000000',pattern,width:crossing.includes(pattern)?85:35,sleeves }),found={ '-1':new Set(),1:new Set() };for(let i=0;i<w*h;i++)if(sleeve(i))found[part[i]].add(out[i*4]>128);return found; };
@@ -1006,4 +1006,24 @@ test('fan sash lines vary subtly along the band while remaining inside it', () =
   for (let ratio = 0.1; ratio < 3.8; ratio += 0.05) if (Math.abs(sample(0.1, ratio) - sample(0.6, ratio)) > 0.05) different++;
   assert.ok(different > 5, 'the line spacing varies along the sash');
   assert.equal(sample(0.5, 5), 0, 'the lines stay inside the sash');
+});
+
+test('fading fishnet draws a symmetric diamond mesh that fades out two thirds up and scales down on shorts', () => {
+  const s = { half: 100, length: 240, unit: 1 }, soft = d => Math.max(0, Math.min(1, d / 1.5 + 0.5));
+  const unit = s.half * 2.24 / 7, shirt = patterns.fishnet(s, { stripes: 7 }, soft), shorts = patterns.fishnet(s, { stripes: 7, isShorts: true }, soft);
+  assert.equal(shirt(0, 0, 0), 0, 'diamond centres stay empty');
+  assert.ok(shirt(unit * 0.5, 0, 0) > 0.9, 'mesh intersections are drawn');
+  assert.ok(shirt(unit * 0.25, -unit * 0.35, 0) > 0.8, 'diagonal strands connect nodes');
+  assert.equal(shirt(unit * 0.25, -unit * 0.35, 0), shirt(-unit * 0.25, -unit * 0.35, 0), 'mesh is left-right symmetric');
+  assert.equal(shirt(unit * 0.5, 0, 1), 0, 'sleeves stay plain');
+  for (const stripes of [5, 9, 21]) {
+    const draw = patterns.fishnet(s, { stripes }, soft);
+    for (let x = -100; x <= 100; x += 2) {
+      assert.equal(draw(x, -s.length * 2 / 3, 0), 0);
+      assert.equal(draw(x, -s.length * 0.8, 0), 0);
+    }
+  }
+  assert.ok(shorts(unit * 0.4, 0, 0) > 0.9, 'shorts use a smaller fishnet grid');
+  assert.equal(shirt(unit * 0.4, 0, 0), 0);
+  assert.equal(shorts(unit * 0.4, -s.length * 0.75, 0), 0);
 });

@@ -58,7 +58,7 @@ test('editor fields become renderer options', () => {
   assert.equal(toRender({ ...kit, pattern: 'vertical' }).sleeves, 'pattern');
   for (const pattern of PATTERNS.filter(p => p !== 'solid')) {
     assert.equal(toRender({ ...kit, pattern, sleevesStyle: 'solid' }).sleeves, '#A52332', pattern);
-    assert.equal(toRender({ ...kit, pattern, sleevesStyle: 'follow' }).sleeves, ['sash', 'sash2', 'sashLines', 'fanSash', 'central', 'chevron', 'cross', 'cross2', 'sides', 'twin', 'graded', 'horizontal', 'band', 'doubleBand', 'halftone', 'hive', 'chestChevron', 'crestBand', 'crestChecks'].includes(pattern) ? '#A52332' : 'pattern', pattern);
+    assert.equal(toRender({ ...kit, pattern, sleevesStyle: 'follow' }).sleeves, ['sash', 'sash2', 'sashLines', 'fanSash', 'central', 'chevron', 'cross', 'cross2', 'sides', 'twin', 'graded', 'horizontal', 'band', 'doubleBand', 'halftone', 'hive', 'fishnet', 'chestChevron', 'crestBand', 'crestChecks'].includes(pattern) ? '#A52332' : 'pattern', pattern);
   }
   // One switch and one colour for every edge of the shirt; the sleeves have their own.
   const edged = hem => { const { sleeves, collar, cuffs, hem: bottom } = toRender({ ...kit, sleeves: '#000000', edges: '#FFFFFF', hem }); return [sleeves, collar, cuffs, bottom]; };
@@ -359,7 +359,7 @@ test('each canonical club gets a stable manufacturer without overwriting saved c
 });
 
 test('only approved patterns are accepted', () => {
-  assert.deepEqual(SHORTS_PATTERNS, ['solid', 'vertical', 'halves', 'gradient', 'stepped', 'hive']);
+  assert.deepEqual(SHORTS_PATTERNS, ['solid', 'vertical', 'halves', 'gradient', 'stepped', 'hive', 'fishnet']);
   assert.deepEqual(PATTERNS.slice(0, 4), ['solid', 'vertical', 'split2', 'split3']);
   assert.ok(!PATTERNS.includes('staggered'));
   assert.ok(!PATTERNS.includes('triangles'));
@@ -495,7 +495,7 @@ test('fan sash has no sleeve style choice and the new shorts patterns can be sav
   assert.equal(hasSleevesChoice('fanSash'), false);
   state.change('home', 'pattern', 'fanSash');
   assert.equal(toRender(state.kit('home')).sleeves, state.kit('home').sleeves);
-  for (const pattern of ['gradient', 'hive', 'stepped']) {
+  for (const pattern of ['gradient', 'hive', 'fishnet', 'stepped']) {
     state.change('home', 'shortsPattern', pattern);
     assert.ok(validateKits(club, state.kits()), pattern);
     assert.equal(storedKits(club, state.kits()).home.shortsPattern, pattern);

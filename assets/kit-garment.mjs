@@ -571,6 +571,16 @@ export const patterns = Object.freeze({
       return soft(Math.max(s.unit * 1.1, unit * 0.04) - distance) * clamp(1 + v / (s.length * 2 / 3));
     };
   },
+  // Equal-size adjoining diamond mesh outlines fade towards the top of the shirt.
+  fishnet: (s, { stripes, isShorts }, soft) => {
+    const unit = s.half * 2.24 / stripes * (isShorts ? 0.8 : 1), tall = unit * 1.4, norm = Math.hypot(1 / unit, 1 / tall);
+    return (u, v, part) => {
+      if (part) return 0;
+      const a = u / unit + v / tall + 0.5, b = u / unit - v / tall + 0.5;
+      const distance = Math.min(Math.abs(a - Math.round(a)), Math.abs(b - Math.round(b))) / norm;
+      return soft(Math.max(s.unit * 1.1, unit * 0.04) - distance) * clamp(1 + v / (s.length * 2 / 3));
+    };
+  },
   // The vertical stripe is centred on the club crest.
   crestBand: (s, { width }, soft) => (u, v, part) => part ? 0 : soft(s.half * width / 100 - Math.abs(u - s.half * 0.52)),
   crestChecks: (s, { width, hem }, soft) => {

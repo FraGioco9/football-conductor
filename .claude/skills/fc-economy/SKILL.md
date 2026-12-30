@@ -18,7 +18,7 @@ description: Work on Football Conductor Economy V2 rules, Conductor Credits ($CC
 - Economy overview and active-vs-implemented status: `docs/economy.md`
 - Contracts and market value behavior: `docs/players-and-contracts.md`
 - Living Economy V2 decision log & parameters: GitHub issue `#1068` (and `#587` for transfers/contracts/loans)
-- Standalone Economy V2 simulator & checks: `tools/economy-v2-standalone/`, `tools/ci-economic-inputs.cjs`
+- Standalone Economy V2 simulator & checks: `tools/economy-v2-standalone/`
 - Market value computation: `backend/src/player-market-value.mjs`
 
 ## Procedure
@@ -27,7 +27,7 @@ description: Work on Football Conductor Economy V2 rules, Conductor Credits ($CC
    - Confirm currency denominations (`$CC`, 1,000 CC per base unit converted once at the public boundary — never double-scaled ×1,000), `NaN`/overflow guards, integer/rounding rules, minimum division salaries, and contract duration rules (1–3 seasons, ending on day 56).
    - Verify balance conservation (`Final = Initial + Inflows - Outflows`), double-entry ledger balance, and duplicate payment/claim rejection with independent expectations (avoid tautological tests).
    - Keep informative market value strictly separate from sporting attributes and never treat it as a forced sale price.
-3. **Preserve Economy V2 CI policies:** check `tools/ci-economic-inputs.cjs` and `docs/ci/README.md` before touching any file pinned by Economy V2 applicability checks.
+3. **Preserve Economy V2 standalone consistency:** keep `tools/economy-v2-standalone/` aligned with approved rules and `docs/ci/README.md`.
 4. **Validate deterministically:** run reproducible seeded simulations and backend invariant/contract tests (`--seed <seed>` for single-case replay); never claim calibration validity without exact-seed evidence.
 
 ## Verification & commands

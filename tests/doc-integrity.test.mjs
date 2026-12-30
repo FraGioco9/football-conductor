@@ -139,7 +139,7 @@ test('shared memory exposes decision statuses, conflict rules, living logs, and 
  const envJson=JSON.parse(read('.agents/environment.json'));
  assert.match(envJson.install,/tools\/dev-env\.mjs/);
  assert.ok(existsSync(join(ROOT,'tools/dev-env.mjs')));
- assert.ok(existsSync(join(ROOT,'tools/ci-general-certification.mjs')));
+ assert.ok(existsSync(join(ROOT,'tools/ci-general.mjs')));
 });
 
 test('canonical Agent Skills follow open standard, uniqueness, boundaries, and size budgets',()=>{
