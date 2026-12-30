@@ -59,5 +59,8 @@ test('shared career values match the current game calculator; page embeds these 
  const rounding=readFileSync(new URL('../../backend/src/player-market-value-rounding.mjs',import.meta.url),'utf8');
  assert.ok(readFileSync(new URL('./player-price.js',import.meta.url),'utf8').includes(rounding.slice(rounding.indexOf('export function')+7).trim()));
  const page=readFileSync(new URL('./index.html',import.meta.url),'utf8');
+ const candidate=JSON.parse(readFileSync(new URL('./manifest.json',import.meta.url),'utf8')).candidate;
+ assert.ok(page.includes('<h1>ECONOMY V2 — '+candidate+'</h1>'));
+ assert.ok(page.includes(readFileSync(new URL('./config.js',import.meta.url),'utf8')));
  for(const file of ['player-price.js','player-price-ui.js'])assert.ok(page.includes(readFileSync(new URL('./'+file,import.meta.url),'utf8')));
 });

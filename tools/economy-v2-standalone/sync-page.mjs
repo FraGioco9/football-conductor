@@ -11,7 +11,8 @@ const end = page.indexOf('const state=ECOV2.readiness();', start);
 if (start < 0 || end < 0) throw Error('Standalone page markers missing');
 const head = page.slice(0, start)
  .replace(/<title>[^<]*<\/title>/, '<title>' + candidate + ' — HOLD</title>')
- .replace(/<h1>ECOV2-[^<]*<\/h1>/, '<h1>' + candidate + '</h1>');
+ .replace(/<h1>ECONOMY V2 — [^<]*<\/h1>/, '<h1>ECONOMY V2 — ' + candidate + '</h1>')
+ .replace('<h2>Configurazione congelata</h2>', '<h2>Configurazione approvata</h2>');
 const sources = ['core.js', 'domain.js', 'lifecycle.js', 'player-price.js', 'player-price-ui.js'];
 const generated = head + '<script>\n' + [config, ...sources.map(read)].join('\n') + '\n' + page.slice(end);
 
