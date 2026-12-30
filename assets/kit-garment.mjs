@@ -743,6 +743,42 @@ export const patterns = Object.freeze({
       return clamp(base + grain);
     };
   },
+  // Three-colour diamond-interlaced chest chevron (Germany '26 style): 3 stacked V-bands crossing onto the shoulders with two centre primary diamonds.
+  chevron3: (s, { width, component = 1 }, soft) => {
+    const B = s.length * (0.042 + 0.08 * width / 100), slope = 0.24 * s.length / s.half, y0 = -s.length * 0.72, k = component - 1;
+    const dR = (u, v) => (v - y0) - slope * u, dL = (u, v) => (v - y0) + slope * u;
+    const armL = beyond(s, 0, dR, 4 * B), armR = beyond(s, 1, dL, 4 * B);
+    return (u, v, part, i) => {
+      if (part) {
+        const val = (part < 0 ? armL : armR)(i % s.w, Math.floor(i / s.w));
+        return soft(Math.min(val - k * B, (k + 1) * B - val) * 0.85);
+      }
+      const r = dR(u, v), l = dL(u, v);
+      const left = Math.min(r - k * B, (k + 1) * B - r, k * B - l);
+      const right = Math.min(l - k * B, (k + 1) * B - l, k * B - r);
+      return soft(Math.max(left, right) * 0.85);
+    };
+  },
+  // Three-colour stepped geometric chevron mosaic across torso and sleeves.
+  mosaic: (s, { stripes, component = 1 }, soft) => {
+    const unit = s.half * 2.24 / stripes, target = component; // 1 = secondary, 2 = tertiary
+    return (u, v, part) => {
+      const cw = part ? unit * 0.9 : unit, bh = cw * 1.32;
+      const ax = part ? Math.abs(u) + cw * 0.5 : Math.abs(u);
+      const col = Math.floor(ax / cw + 0.5);
+      const lx = col === 0 ? ax / cw : (ax / cw - (col - 0.5));
+      const yCol = v / bh - lx * 0.52 + col * 0.55;
+      const band = Math.floor(yCol), ly = yCol - band;
+      const idx = ((band % 3) + 3) % 3;
+      const nextIdx = (((band + 1) % 3) + 3) % 3;
+      const prevIdx = (((band - 1) % 3) + 3) % 3;
+      const edgeY = Math.min(ly, 1 - ly) * bh;
+      if (idx === target) return soft(edgeY);
+      if (ly > 0.5 && nextIdx === target) return soft(-(1 - ly) * bh);
+      if (ly < 0.5 && prevIdx === target) return soft(-ly * bh);
+      return 0;
+    };
+  },
   // Classic British argyle: alternating diamonds (secondary) crossed by thin diagonal stitch lines (tertiary).
   argyle: (s, { stripes, component = 1 }, soft) => {
     const unit = s.half * 2.24 / stripes, tall = unit * 1.55;
@@ -1214,12 +1250,12 @@ export function renderKit(photo, kit) {
   const arms = kit.sleeves === 'pattern' ? null : tint(kit.sleeves, 'sleeves', white), collar = optional(kit.collar), cuffs = optional(kit.cuffs), hem = optional(kit.hem), pantsHem = optional(kit.shortsHem);
   const pants = tint(kit.shorts, 'shorts', white), pants2 = pants && kit.shortsPattern !== 'solid' && tint(kit.shortsSecondary ?? kit.shorts, 'shortsSecondary', pants), { crest, patch, sponsor, manufacturer, number } = kit;
   const { w, h, data, rgb, surface: s } = photo, { cloth, pants: legsAt, body, relief, legs, side, sideBend, seam, hips, paint } = prepare(photo);
-  const out = new Uint8ClampedArray(data), soft = d => clamp(d / (1.5 * s.unit) + 0.5), draw = patterns[kit.pattern](s, kit, soft), bandRow = kit.pattern === 'doubleBand' ? rows(s) : null, multi = ['split2', 'split3', 'cross2', 'fanSash', 'sash2', 'argyle', 'collarRays'].includes(kit.pattern), draw3 = multi ? patterns[kit.pattern](s, { ...kit, component: 2 }, soft) : null, draw4 = kit.pattern === 'split3' ? patterns.split3(s, { ...kit, component: 3 }, soft) : null;
+  const out = new Uint8ClampedArray(data), soft = d => clamp(d / (1.5 * s.unit) + 0.5), draw = patterns[kit.pattern](s, kit, soft), bandRow = kit.pattern === 'doubleBand' ? rows(s) : null, multi = ['split2', 'split3', 'cross2', 'fanSash', 'sash2', 'chevron3', 'mosaic', 'argyle', 'collarRays'].includes(kit.pattern), draw3 = multi ? patterns[kit.pattern](s, { ...kit, component: 2 }, soft) : null, quad = ['split3', 'chevron3'].includes(kit.pattern), draw4 = quad ? patterns[kit.pattern](s, { ...kit, component: 3 }, soft) : null;
   const lay = (i, colour, share) => {
     if (!(share > 0)) return;
     i *= 3; paint[i] += (colour[0] - paint[i]) * share; paint[i + 1] += (colour[1] - paint[i + 1]) * share; paint[i + 2] += (colour[2] - paint[i + 2]) * share;
   };
-  const over = ['chevron', 'sash', 'sash2', 'sashLines', 'fanSash'].includes(kit.pattern); // drawn on top of the plain sleeves, so they cross the seam unbroken
+  const over = ['chevron', 'chevron3', 'sash', 'sash2', 'sashLines', 'fanSash'].includes(kit.pattern); // drawn on top of the plain sleeves, so they cross the seam unbroken
   for (const i of cloth) {
     const part = s.part[i];
     if (part && arms && !over) { lay(i, arms, 1); continue; }
