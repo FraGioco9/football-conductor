@@ -165,7 +165,8 @@ it('reads kits stored before opacity existed as solid colours',async()=>{
  const old=Object.fromEntries(Object.entries(kits).map(([slot,kit])=>[slot,kit&&Object.fromEntries(Object.entries(kit).filter(([key])=>!key.endsWith('Opacity')&&!/^(shorts(Pattern|Secondary|Stripes|Width)|side(Style|Width))$/.test(key)))]));
  expect(old.home).not.toHaveProperty('primaryOpacity');expect(old.home).not.toHaveProperty('shortsPattern');
  await db.prepare("INSERT INTO club_kit_versions(club_key,version,kits_json,actor_id,created_at_ms) VALUES('IT-3',1,?,?,1)").bind(JSON.stringify(old),accountId).run();
- expect((await call('GET','?club=IT-3')).data).toMatchObject({version:1,kits});
+ const restored=Object.fromEntries(Object.entries(kits).map(([slot,kit]:[string,any])=>[slot,kit&&{...kit,sideStyle:'single',sideWidth:20}]));
+ expect((await call('GET','?club=IT-3')).data).toMatchObject({version:1,kits:restored});
  expect((await call('POST','',{clubKey:'IT-3',expectedVersion:1,kits:{...kits,home:{...kits.home,secondaryOpacity:40}}})).data).toMatchObject({version:2,kits:{home:{secondaryOpacity:40,primaryOpacity:100}}});
  expect((await call('POST','',{clubKey:'IT-3',expectedVersion:2,kits:{...kits,home:{...kits.home,secondaryOpacity:4}}})).status).toBe(422);
  // Collar, cuffs and hem are always solid.
@@ -200,7 +201,7 @@ it('stores a shirt sponsor as a new version while retaining previous kits',async
 it('stores a manufacturer, shared sponsor ink and independent shorts hem without changing earlier versions',async()=>{
  const {kits}=(await call('GET','?club=IT-6')).data;
  expect((await call('POST','',{clubKey:'IT-6',expectedVersion:0,kits})).status).toBe(200);
- const changed=Object.fromEntries(Object.entries(kits).map(([slot,kit]:[string,any])=>[slot,kit&&{...kit,manufacturer:'veltra'}]));
+ const changed=Object.fromEntries(Object.entries(kits).map(([slot,kit]:[string,any])=>[slot,kit&&{...kit,manufacturer:'veltra',sponsor:'football-conductor'}]));
  changed.home={...changed.home,sponsor:'football-conductor',sponsorColor:'#000000',edges:'#000000',shortsEdge:true,shortsEdgeColor:'#FFFFFF',pattern:'doubleBand',tertiary:'#000000',tertiaryOpacity:45};
  expect((await call('POST','',{clubKey:'IT-6',expectedVersion:1,kits:changed})).status).toBe(200);
  expect((await call('GET','?club=IT-6')).data.kits.home).toMatchObject({manufacturer:'veltra',sponsorColor:'#000000',edges:'#000000',shortsEdgeColor:'#FFFFFF',pattern:'doubleBand',tertiary:'#000000',tertiaryOpacity:45});
