@@ -599,22 +599,21 @@ const ACANTHUS_VEINS = Object.freeze([
   smoothPoly([[-0.66, 0.50], [-0.94, 0.56], [-1.18, 0.48], [-0.94, 0.50], [-0.68, 0.45]], 1),
   smoothPoly([[-0.22, 0.92], [-0.42, 1.12], [-0.66, 1.22], [-0.46, 1.06], [-0.26, 0.88]], 1),
 ]);
-// Symmetric heraldic fleur-de-lis matching the classic jacquard silhouette (+y up, plump central bulb).
-const FLEUR_CENTER = smoothPoly([[-0.22, 0.62], [0, 1.00], [0.16, 0.82], [0.27, 0.52], [0.25, 0.22], [0.16, -0.02], [0.10, -0.22], [-0.22, -0.22]], 1);
-const FLEUR_SIDE = smoothPoly([[0.12, -0.20], [0.20, 0.10], [0.36, 0.34], [0.58, 0.44], [0.80, 0.34], [0.86, 0.12], [0.74, -0.06], [0.58, -0.04], [0.62, 0.10], [0.54, 0.20], [0.38, 0.14], [0.26, -0.06], [0.24, -0.20]], 1);
-const FLEUR_BAND = Object.freeze([[-0.22, -0.20], [0.52, -0.20], [0.56, -0.27], [0.52, -0.35], [-0.22, -0.35]]);
-const FLEUR_BASE_MID = smoothPoly([[-0.18, -0.34], [0.12, -0.34], [0.16, -0.60], [0, -0.92], [-0.18, -0.60]], 1);
-const FLEUR_BASE_SIDE = smoothPoly([[0.16, -0.34], [0.32, -0.34], [0.46, -0.60], [0.34, -0.76], [0.20, -0.58]], 1);
+// Exact symmetric heraldic fleur-de-lis contour (+y up), mirrored across x = 0 via |x| with negative-x seam clearance.
+const FLEUR_HALF = Object.freeze([
+  [-0.242, 0.517], [0, 0.996], [0.242, 0.517], [0.292, 0.361], [0.281, 0.209], [0.125, -0.119], [0.066, -0.384], [0.09, -0.376],
+  [0.14, -0.162], [0.23, -0.014], [0.351, 0.096], [0.511, 0.166], [0.678, 0.177], [0.815, 0.131], [0.92, 0.025], [0.955, -0.049],
+  [0.971, -0.135], [0.955, -0.232], [0.904, -0.318], [0.823, -0.384], [0.686, -0.439], [0.706, -0.384], [0.702, -0.29], [0.671, -0.224],
+  [0.616, -0.173], [0.55, -0.15], [0.468, -0.154], [0.3, -0.24], [0.234, -0.314], [0.199, -0.384], [0.296, -0.4], [0.324, -0.431],
+  [0.324, -0.458], [0.281, -0.493], [0.191, -0.501], [0.222, -0.575], [0.304, -0.614], [0.374, -0.595], [0.413, -0.536], [0.409, -0.474],
+  [0.378, -0.411], [0.46, -0.411], [0.542, -0.454], [0.581, -0.513], [0.593, -0.559], [0.581, -0.657], [0.534, -0.723], [0.46, -0.766],
+  [0.398, -0.782], [0.277, -0.774], [0.218, -0.75], [0.152, -0.696], [0.109, -0.622], [0.086, -0.501], [0.066, -0.497], [0.07, -0.63],
+  [0.113, -0.68], [0.16, -0.801], [0.195, -0.836], [0.117, -0.828], [0.09, -0.809], [0, -0.988], [-0.09, -0.809], [-0.35, -0.45]
+]);
 function fleurDeLisSdf(x, y) {
   const ax = Math.abs(x);
-  if (ax > 0.96 || Math.abs(y) > 1.05) return -1;
-  return Math.max(
-    sdPoly(ax, y, FLEUR_CENTER),
-    sdPoly(ax, y, FLEUR_SIDE),
-    sdPoly(ax, y, FLEUR_BAND),
-    sdPoly(ax, y, FLEUR_BASE_MID),
-    sdPoly(ax, y, FLEUR_BASE_SIDE)
-  );
+  if (ax > 1.02 || Math.abs(y) > 1.04) return -1;
+  return sdPoly(ax, y, FLEUR_HALF);
 }
 export const patterns = Object.freeze({
   solid: () => () => 0,
@@ -783,15 +782,15 @@ export const patterns = Object.freeze({
       return soft(lionHeadSdf(x, y) * radius);
     };
   },
-  // All-over staggered diamond-grid fleur-de-lis jacquard across the torso; sleeves stay plain.
+  // All-over staggered diamond-grid fleur-de-lis jacquard across torso and sleeves.
   fleur: (s, { stripes }, soft) => {
-    const unit = s.half * 2.24 / stripes, rowHeight = unit * 0.88, scale = unit * 0.42;
+    const unit = s.half * 2.24 / stripes, rowHeight = unit * 0.92;
     return (u, v, part) => {
-      if (part) return 0;
-      const row = Math.round(v / rowHeight);
-      const shift = ((row % 2 + 2) % 2) * unit / 2;
-      const x = u - (Math.round((u - shift) / unit) * unit + shift), y = v - row * rowHeight;
-      if (Math.abs(x) > scale * 1.05 || Math.abs(y) > scale * 1.1) return 0;
+      const w = part ? unit * 0.9 : unit, rh = part ? rowHeight * 0.9 : rowHeight, scale = w * 0.42;
+      const row = Math.round(v / rh);
+      const shift = ((row % 2 + 2) % 2) * w / 2;
+      const x = u - (Math.round((u - shift) / w) * w + shift), y = v - row * rh;
+      if (Math.abs(x) > scale * 1.05 || Math.abs(y) > scale * 1.08) return 0;
       return soft(fleurDeLisSdf(x / scale, -y / scale) * scale);
     };
   },

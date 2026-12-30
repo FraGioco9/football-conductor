@@ -146,7 +146,7 @@ test('the crest on the shorts leans with the leg',()=>{
 });
 test('every pattern can go on over both sleeves or leave them plain',()=>{
   // Skip the few pixels next to the shoulder seam, where sleeve and chest are blended on purpose.
-  const crossing=['chevron','sash','sash2','sashLines','fanSash'],oneTone=['gradient','halves','quarters','central','yoke','cross','cross2','sides','twin','graded','stepped','halftone','fleur','hive','fishnet','waves','floral','lion','chestChevron','crestBand','crestChecks'];
+  const crossing=['chevron','sash','sash2','sashLines','fanSash'],oneTone=['gradient','halves','quarters','central','yoke','cross','cross2','sides','twin','graded','stepped','halftone','hive','fishnet','waves','floral','lion','chestChevron','crestBand','crestChecks'];
   const photo=segment(figure()),{ part,seam }=photo.surface,sleeve=i=>part[i]&&photo.shirt[i]>.99&&seam.every(at=>Math.abs(i%w-at(Math.floor(i/w)))>3);
   for(const pattern of Object.keys(patterns).filter(p=>p!=='solid')){
     const tones=sleeves=>{ const out=renderKit(photo,{ ...kit,primary:'#ffffff',secondary:'#000000',pattern,width:crossing.includes(pattern)?85:35,sleeves }),found={ '-1':new Set(),1:new Set() };for(let i=0;i<w*h;i++)if(sleeve(i))found[part[i]].add(out[i*4]>128);return found; };
@@ -1169,9 +1169,9 @@ test('maritime waves, Tudor rose, lion head, and halftone fleur-de-lis render cl
     assert.ok(Math.max(...flankHits) > 0.8, `${name} renders strongly on the lower flank`);
     assert.ok(Math.abs(right(60, sampleY, 0) - left(-60, sampleY, 0)) < 1e-6, `${name} mirrors horizontally`);
   }
-  // All-over staggered fleur-de-lis stays off sleeves and repeats across both lower and upper torso.
-  const fleur = patterns.fleur(s, { stripes: 7 }, soft), unit = s.half * 2.24 / 7, rowH = unit * 0.88;
-  assert.equal(fleur(0, -40, -1), 0, 'fleur stays off sleeves');
+  // All-over staggered fleur-de-lis repeats across both torso and sleeves.
+  const fleur = patterns.fleur(s, { stripes: 7 }, soft), unit = s.half * 2.24 / 7, rowH = unit * 0.92;
+  assert.ok(fleur(0, 0, -1) > 0.8, 'fleur follows onto sleeves');
   assert.ok(fleur(0, 0, 0) > 0.8, 'fleur fills motif centre on even row');
   assert.ok(fleur(unit / 2, -rowH, 0) > 0.8, 'fleur staggers motif centre on odd row');
   assert.ok(fleur(0, -rowH * 6, 0) > 0.8, 'fleur continues into the upper torso');
