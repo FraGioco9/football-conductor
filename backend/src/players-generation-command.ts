@@ -10,7 +10,8 @@ import {readWorld} from './world-repository.ts';
 import {sessionGuard} from './command-guards.ts';
 import {expiredPlayerPreviewDelete} from './player-preview-retention.ts';
 import {abortUnless} from './atomic-guard.ts';
-import {COUNTRIES,ATTRIBUTES,GENERATED_ATTRIBUTE_MAX,generateTrialWithCatalog,summarize} from './players-generator-core.mjs';
+import {COUNTRIES,ATTRIBUTES,GENERATED_ATTRIBUTE_MAX,MAX_GENERATION_AGE,generateTrialWithCatalog,summarize} from './players-generator-core.mjs';
+import {applyGenerationProgression} from './player-generation-progression.ts';
 import {loadRuntimePlayerCatalog} from './players-catalog.mjs';
 import {buildV44PortraitSnapshotForPlayer} from './player-portrait-v44.mjs';
 import {resolveCatalogueNameOrigins} from './player-portrait-name-origins.mjs';
@@ -34,8 +35,13 @@ function validGeneratedAttributes(candidate:unknown){
  if(!candidate||typeof candidate!=='object'||!isFormationClubId((candidate as Data).formationClubId))return false;
  const attributes=(candidate as Data).attributes;
  if(!attributes||typeof attributes!=='object'||Array.isArray(attributes))return false;
+ const {initial_age:age,growth_slowdown_age:slowdown}=candidate as Data;
+ if(!Number.isSafeInteger(age)||Number(age)<16||Number(age)>MAX_GENERATION_AGE)return false;
+ const older=Number(age)>16;
+ if(older&&(!Number.isSafeInteger(slowdown)||Number(slowdown)<26||Number(slowdown)>29))return false;
+ const cap=older?99:GENERATED_ATTRIBUTE_MAX;
  const values=attributes as Data;
- return Object.keys(values).length===ATTRIBUTES.length&&ATTRIBUTES.every(key=>Number.isSafeInteger(values[key])&&Number(values[key])>=1&&Number(values[key])<=GENERATED_ATTRIBUTE_MAX);
+ return Object.keys(values).length===ATTRIBUTES.length&&ATTRIBUTES.every(key=>Number.isSafeInteger(values[key])&&Number(values[key])>=1&&Number(values[key])<=cap);
 }
 function normalizeOptions(value:unknown){
  if(!value||typeof value!=='object'||Array.isArray(value))throw invalid();
@@ -72,7 +78,7 @@ function normalizeOptions(value:unknown){
    for(const val of Object.values(v))if(!validateRange(val,1,GENERATED_ATTRIBUTE_MAX))throw invalid();
   }
   else if(['age','height','developmentAptitude','primarySuitability'].includes(k)){
-   const bounds=k==='age'?[16,19]:k==='height'?[160,205]:k==='primarySuitability'?[1,90]:[1,99];
+   const bounds=k==='age'?[16,MAX_GENERATION_AGE]:k==='height'?[160,205]:k==='primarySuitability'?[1,90]:[1,99];
    if(!validateRange(v,bounds[0],bounds[1]))throw invalid();
   }
   options[k]=v;
@@ -159,7 +165,10 @@ export async function previewPlayerGeneration(db:Database,session:AdminSession,i
  let trial:ReturnType<typeof generateTrialWithCatalog>;
  try{trial=generateTrialWithCatalog(options,catalog??(catalog=loadRuntimePlayerCatalog()));}
  catch{throw invalid();}
- const candidates=trial.candidates.map(playerRecord);
+ const progressed=await applyGenerationProgression(trial);
+ const candidates=progressed.map(({candidate,growthSlowdownAge})=>({
+  ...playerRecord(candidate),...(growthSlowdownAge===undefined?{}:{growth_slowdown_age:growthSlowdownAge})
+ }));
  const snapshot=JSON.stringify(candidates);
  if(snapshot.length>1700000)throw new ApiError(422,'players_generation_too_large');
  const batchId=crypto.randomUUID(),expiresAt=now+3600;
@@ -174,7 +183,12 @@ export async function previewPlayerGeneration(db:Database,session:AdminSession,i
   ]);
  }catch{throw new ApiError(503,'players_preview_unavailable');}
  return {draftId:batchId,worldGeneration:world.generation,seasonNumber:world.seasonNumber,
-  expiresAt,summary:summarize(trial),replay:requestedReplay(requested),candidates:candidates.map((p,i)=>({...p,marketValueBaseCc:calculatePlayerMarketValueBaseCc(p as MarketValueInput),preview_id:trial.candidates[i].preview_id}))};
+  expiresAt,summary:summarize(trial),replay:requestedReplay(requested),candidates:candidates.map(projectDraftCandidate)};
+}
+
+function projectDraftCandidate(player:Data,index:number){
+ const {growth_slowdown_age,...preview}=player;
+ return {...preview,marketValueBaseCc:calculatePlayerMarketValueBaseCc(preview as unknown as MarketValueInput),preview_id:'trial-'+String(index+1).padStart(4,'0')};
 }
 
 /** Reload a server-owned preview for its original Admin actor. No public access or permanent IDs. */
@@ -192,7 +206,7 @@ export async function readPlayerGenerationDraft(db:Database,session:AdminSession
  if(!Array.isArray(stored)||stored.length!==draft.count)throw new ApiError(503,'players_preview_unavailable');
  if(draft.status==='preview'&&!stored.every(validGeneratedAttributes))throw new ApiError(409,'stale_players_preview');
  // Snapshot intentionally omits ephemeral ids. Reconstruct them for authorized reads.
- const candidates:Data[]=stored.map((player,index)=>({...player,marketValueBaseCc:calculatePlayerMarketValueBaseCc(player as unknown as MarketValueInput),preview_id:'trial-'+String(index+1).padStart(4,'0')}));
+ const candidates:Data[]=stored.map(projectDraftCandidate);
  const countries:Record<string,number>={};
  for(const item of candidates){const code=String(item.nationality??'');countries[code]=(countries[code]??0)+1;}
  return {draftId:draft.id,worldGeneration:draft.world_generation,seasonNumber:draft.season_number,
@@ -276,14 +290,14 @@ export async function commitPlayerGeneration(db:Database,session:AdminSession,in
        SELECT e.key AS field,j.value -> e.fullkey AS raw_value,e.id*3 AS sort_order
        FROM json_each(j.value) AS e WHERE e.key NOT IN ('id','preview_id','retirement_seed','retirement_age','growth_slowdown_age')
        UNION ALL
-       SELECT 'growth_slowdown_age',CAST(CASE abs(random()) % 10
+       SELECT 'growth_slowdown_age',CAST(COALESCE(json_extract(j.value,'$.growth_slowdown_age'),CASE abs(random()) % 10
        WHEN 0 THEN 26 WHEN 1 THEN 26
        WHEN 2 THEN 27 WHEN 3 THEN 27 WHEN 4 THEN 27
        WHEN 5 THEN 28 WHEN 6 THEN 28 WHEN 7 THEN 28
-       ELSE 29 END AS TEXT),e.id*3+1
+       ELSE 29 END) AS TEXT),e.id*3+1
        FROM json_each(j.value) AS e WHERE e.key='age'
        UNION ALL
-       SELECT 'retirement_age',CAST(CASE
+       SELECT 'retirement_age',CAST(MAX(e.value+1,CASE
        WHEN abs(random()) % 100 < 2 THEN 33
        WHEN abs(random()) % 100 < 5 THEN 34
        WHEN abs(random()) % 100 < 12 THEN 35
@@ -291,7 +305,7 @@ export async function commitPlayerGeneration(db:Database,session:AdminSession,in
        WHEN abs(random()) % 100 < 45 THEN 37
        WHEN abs(random()) % 100 < 70 THEN 38
        WHEN abs(random()) % 100 < 90 THEN 39
-       ELSE 40 END AS TEXT),e.id*3+2
+       ELSE 40 END) AS TEXT),e.id*3+2
        FROM json_each(j.value) AS e WHERE e.key='age'
        UNION ALL SELECT 'id',CAST(?+CAST(j.key AS INTEGER)+1 AS TEXT),-1
        ORDER BY sort_order)),?

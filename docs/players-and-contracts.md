@@ -19,8 +19,10 @@ An administrator creates players from `/admin/players`:
 
 A preview expires, and stops being valid if the options or the world change. Each player gets a permanent number that is never reused.
 
-- **Attribute caps:** newly generated sporting attributes are capped at `1–95`; career progression and development aptitude remain `1–99`.
-- **Generation at 16:** a level (primary suitability) is drawn first, then every attribute is drawn around it according to how much it matters for the primary role. Attributes never decline afterwards; older players grow from these values.
+- **Attribute caps:** the age-16 draw and manual attribute overrides use `1–95`. Progression can raise attributes to `99`, including during generation at an older age. Development aptitude uses `1–99`.
+- **Generation at 16:** a level (primary suitability) is drawn first, then every attribute is drawn around it according to how much it matters for the primary role. Attributes never decline afterwards.
+- **Generation age:** the Admin generator defaults to age 16. The age field accepts a fixed age or an inclusive range within `16–39`. The local preview CLI accepts `--age 25` or `--age 20:25`. An explicit range samples uniformly.
+- **Older players:** the same seed and generation options produce the same age-16 profile. Each completed season from 16 to the selected age adds the calibrated XP for natural development, general and primary-role training, and neutral match exposure. A 25-year-old receives nine seasons of progression. This calculation establishes the player's entry attributes without adding historical matches, training sessions or progression events. Pending previews for older players created before this rule require a fresh preview.
 
   | Group | Share of the level | Typical distance from the level | Spread |
   |---|---|---|---|
@@ -34,8 +36,8 @@ A preview expires, and stops being valid if the options or the world change. Eac
 - **Secondary positions:** the attributes a secondary position needs are lifted. About `7%` of secondary positions are better than the primary role (by at least 3 points), `20–25%` are equivalent and the rest are weaker; the level always refers to the primary role.
 - **Height:** taller players tend to be better at heading and slightly stronger; tall goalkeepers are better in the air.
 - **Goalkeepers:** `70%` essential and `30%` support attributes. Their other attributes follow the level loosely; outfield players have goalkeeping attributes between `1` and `15`.
-- **Manual values:** attributes set by an administrator are kept and the others adapt to the requested level.
-- **Record order:** stored players use one field order: ID, names, origin, formation club, career status, ages, body and foot, positions, development aptitude, attributes. Growth-slowdown and retirement ages are added only when the player is saved, never in previews.
+- **Manual values:** attribute overrides apply to the age-16 profile and the other attributes adapt to the requested level. Progression then applies to those starting values.
+- **Record order:** stored players use one field order: ID, names, origin, formation club, career status, ages, body and foot, positions, development aptitude, attributes. The growth-slowdown age used to calculate older previews is retained at approval. Retirement age is assigned at approval and exceeds the entry age. Both ages are private.
 
 ## Progression and training
 
