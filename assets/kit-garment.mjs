@@ -509,19 +509,6 @@ function sdPoly(x, y, pts) {
   }
   return (inside ? 1 : -1) * Math.sqrt(d);
 }
-// Corner-cutting subdivision so organic heraldic curves stay silky smooth.
-function smoothPoly(pts, passes = 2) {
-  let cur = pts;
-  for (let p = 0; p < passes; p++) {
-    const next = [];
-    for (let i = 0; i < cur.length; i++) {
-      const a = cur[i], b = cur[(i + 1) % cur.length];
-      next.push([a[0] * 0.75 + b[0] * 0.25, a[1] * 0.75 + b[1] * 0.25], [a[0] * 0.25 + b[0] * 0.75, a[1] * 0.25 + b[1] * 0.75]);
-    }
-    cur = next;
-  }
-  return Object.freeze(cur);
-}
 // Deterministic 2D value noise and multi-octave fBM for realistic irregular ocean waves.
 function hash2(ix, iy) {
   let h = Math.imul(ix, 374761393) + Math.imul(iy, 668265263);
@@ -545,74 +532,48 @@ function fbm(x, y, octaves = 4) {
   }
   return sum / norm;
 }
-// Realistic roaring lion head in profile (facing -x, +y up) with smooth feline anatomy and flowing mane.
-const LION_PARTS = Object.freeze([
-  // Feline cranium, arched brow, bridge of nose, fleshy muzzle, upper lip & cheek
-  smoothPoly([[-0.42, 0.34], [-0.30, 0.48], [-0.14, 0.55], [0.04, 0.52], [0.16, 0.38], [0.22, 0.14], [0.14, -0.10], [-0.04, -0.18], [-0.22, -0.08], [-0.38, -0.06], [-0.54, -0.11], [-0.67, -0.07], [-0.73, 0.03], [-0.70, 0.15], [-0.58, 0.24], [-0.48, 0.28]], 2),
-  // Rounded feline ear
-  smoothPoly([[-0.08, 0.50], [-0.02, 0.64], [0.10, 0.60], [0.12, 0.46]], 2),
-  // Upper canine fang
-  [[-0.56, -0.08], [-0.52, -0.21], [-0.47, -0.07]],
-  // Lower jaw, chin & muscular throat
-  smoothPoly([[-0.12, -0.14], [0.02, -0.26], [-0.14, -0.46], [-0.38, -0.52], [-0.58, -0.44], [-0.62, -0.32], [-0.48, -0.31], [-0.32, -0.29], [-0.20, -0.20]], 2),
-  // Lower canine fang
-  [[-0.55, -0.33], [-0.50, -0.22], [-0.45, -0.32]],
-  // Roaring curled tongue
-  smoothPoly([[-0.22, -0.22], [-0.38, -0.18], [-0.50, -0.23], [-0.42, -0.29], [-0.26, -0.27]], 1),
-  // Flowing organic S-curved mane locks (crown, back, neck, chest)
-  smoothPoly([[-0.28, 0.52], [-0.12, 0.78], [0.18, 0.94], [0.34, 0.90], [0.16, 0.74], [0.06, 0.56]], 2),
-  smoothPoly([[0.02, 0.60], [0.28, 0.84], [0.64, 0.84], [0.76, 0.74], [0.48, 0.64], [0.22, 0.48]], 2),
-  smoothPoly([[0.18, 0.48], [0.52, 0.64], [0.88, 0.54], [0.96, 0.40], [0.62, 0.36], [0.28, 0.28]], 2),
-  smoothPoly([[0.24, 0.26], [0.62, 0.36], [0.96, 0.18], [1.02, 0.04], [0.66, 0.06], [0.28, 0.04]], 2),
-  smoothPoly([[0.22, 0.02], [0.60, 0.04], [0.92, -0.18], [0.94, -0.32], [0.56, -0.26], [0.20, -0.18]], 2),
-  smoothPoly([[0.14, -0.18], [0.48, -0.28], [0.74, -0.56], [0.70, -0.68], [0.36, -0.52], [0.06, -0.36]], 2),
-  smoothPoly([[0.00, -0.36], [0.24, -0.56], [0.40, -0.86], [0.28, -0.94], [0.06, -0.72], [-0.12, -0.48]], 2),
-  smoothPoly([[-0.16, -0.46], [-0.08, -0.72], [-0.26, -0.90], [-0.36, -0.82], [-0.32, -0.60], [-0.42, -0.50]], 2),
-]);
-const LION_CUTS = Object.freeze([
-  // Almond-shaped fierce eye socket
-  smoothPoly([[-0.48, 0.24], [-0.34, 0.30], [-0.23, 0.24], [-0.36, 0.18]], 1),
-  // Inner ear hollow
-  smoothPoly([[-0.04, 0.52], [0.01, 0.58], [0.07, 0.54], [0.03, 0.49]], 1),
-  // Nostril & muzzle crease
-  smoothPoly([[-0.71, 0.11], [-0.62, 0.14], [-0.63, 0.06]], 1),
-  smoothPoly([[-0.60, 0.03], [-0.42, 0.04], [-0.38, -0.01], [-0.58, -0.02]], 1),
-  // Organic brow & cheekbone fur contours
-  smoothPoly([[-0.22, 0.40], [0.04, 0.34], [0.02, 0.29], [-0.22, 0.35]], 1),
-  smoothPoly([[-0.16, 0.08], [0.08, 0.01], [0.05, -0.04], [-0.18, 0.02]], 1),
-]);
-function lionHeadSdf(x, y) {
-  let d = -Infinity;
-  for (let k = 0; k < LION_PARTS.length; k++) d = Math.max(d, sdPoly(x, y, LION_PARTS[k]));
-  if (d > -0.04) for (let k = 0; k < LION_CUTS.length; k++) d = Math.min(d, -sdPoly(x, y, LION_CUTS[k]));
-  return d;
+// Decode a 1-bit RLE-encoded square motif stencil lazily and sample with bilinear smoothing.
+const STENCIL_SIZE = 192;
+const STENCIL_CACHE = new Map();
+function decodeStencil(key, b64) {
+  let mask = STENCIL_CACHE.get(key);
+  if (mask) return mask;
+  const bin = atob(b64), total = STENCIL_SIZE * STENCIL_SIZE;
+  mask = new Uint8Array(total);
+  let pos = 0, val = 0, idx = 0;
+  while (idx < bin.length && pos < total) {
+    let run = 0, shift = 0, byte;
+    do { byte = bin.charCodeAt(idx++); run |= (byte & 127) << shift; shift += 7; } while (byte & 128);
+    if (val) mask.fill(1, pos, Math.min(total, pos + run));
+    pos += run; val ^= 1;
+  }
+  STENCIL_CACHE.set(key, mask);
+  return mask;
 }
-// Scrolling acanthus leaves framing the Tudor rose on the lower flank.
-const ACANTHUS_LEAVES = Object.freeze([
-  smoothPoly([[-0.78, -0.22], [-1.06, -0.10], [-1.36, -0.26], [-1.52, -0.52], [-1.30, -0.44], [-1.10, -0.56], [-1.24, -0.72], [-0.96, -0.62], [-0.74, -0.42]], 2),
-  smoothPoly([[-0.56, 0.54], [-0.88, 0.72], [-1.18, 0.62], [-1.32, 0.38], [-1.10, 0.44], [-0.96, 0.28], [-0.76, 0.38], [-0.56, 0.42]], 2),
-  smoothPoly([[-0.12, 0.82], [-0.30, 1.14], [-0.58, 1.32], [-0.82, 1.24], [-0.60, 1.12], [-0.56, 0.94], [-0.36, 0.98], [-0.22, 0.78]], 2),
-  smoothPoly([[-0.44, -0.74], [-0.68, -1.04], [-0.96, -1.16], [-1.12, -1.02], [-0.88, -0.94], [-0.78, -0.76], [-0.58, -0.78]], 2),
-]);
-const ACANTHUS_VEINS = Object.freeze([
-  smoothPoly([[-0.84, -0.32], [-1.14, -0.32], [-1.36, -0.44], [-1.12, -0.37], [-0.86, -0.37]], 1),
-  smoothPoly([[-0.66, 0.50], [-0.94, 0.56], [-1.18, 0.48], [-0.94, 0.50], [-0.68, 0.45]], 1),
-  smoothPoly([[-0.22, 0.92], [-0.42, 1.12], [-0.66, 1.22], [-0.46, 1.06], [-0.26, 0.88]], 1),
-]);
-// Exact symmetric heraldic fleur-de-lis contour (+y up), mirrored across x = 0 via |x| with negative-x seam clearance.
+function sampleStencil(mask, lx, ly) {
+  // lx, ly in [-1, 1] (+y up) -> pixel coordinates in [0, STENCIL_SIZE - 1]
+  const gx = (lx * 0.5 + 0.5) * (STENCIL_SIZE - 1), gy = (0.5 - ly * 0.5) * (STENCIL_SIZE - 1);
+  if (gx < 0 || gy < 0 || gx >= STENCIL_SIZE - 1 || gy >= STENCIL_SIZE - 1) return 0;
+  const x0 = gx | 0, y0 = gy | 0, fx = gx - x0, fy = gy - y0, row = y0 * STENCIL_SIZE + x0;
+  const a = mask[row], b = mask[row + 1], c = mask[row + STENCIL_SIZE], d = mask[row + STENCIL_SIZE + 1];
+  return a + (b - a) * fx + (c - a) * fy + (a - b - c + d) * fx * fy;
+}
+const TUDOR_ROSE_RLE = "jggIFAiYAREKEZIBFwIXjgE0iwE2iQE5hgE6hQE8gwEKBSAFCoIBBwwYDAeBAQcDBQcUBwUDB4ABBgIKBw4HCgIGfwYCDQgICA0CBmgDEwYBEBQQAgUTA1IFEQUBFA8TAQURBVIHAwIKBQEWChYBBQsBAwdSCQEDCT0BBAkDAQlSDghCCA5SDwdCBw9TDwECA0IDAgEQUxIDQgMNAQRUBQENAkIDDAEFVAYBDAJCAgwBBlIIAgMBBwMgASACBwEEAQhQCQEDAQcDIAEfAwcBAwEJUQkBAgEIAh8CHwMHAQIBClEJAgEBCAMeAh8CCAEBAglSCgMIAx4CHgMIAQEBBAEFUwYCAgIJAh4CHgIJAwECB1MIBAkDHQMcAwkECFUKAgUBAwIcBBwDCAIKVA0CBAEDAxsEGwMDAQQDDFMMAgQBBAIbBBsDAwEEAgxVDAIDAQQDGgQaAwQBAwINSAgGDAICAQUDGQUZAgUCAQMLBgg5DgUKBQUDDgcDBgMHDgMFBQoFDjQSBAUBBAMHAwkiCQMHAwQCBAQSMRQFBQYHAwcmBwMHBwUEFC8XBAcEBwMFBQwHCwUFAwcEBwQYLAsECgQIAwcDAwQiBAMDBwMIBAsDDCoJBA4ECAMGAwIEJQMCAwcCCAQPAwkpCQISBAcDAwEDBigGBAECAwcEEgIJJwkCFAQHAwIBBAUpBAUBAQMHBBQCCSYIAhYEBwUEBAcDFgMHBAUEBwQWAgkkCAMXBAYEBgIFCRAJBQMFBAcDGAIIJAgCGQMEBgUDBAIGBQoFBgIEAwUHAwMZAgkiCQIaAwUFBAMEAQkGBAYJAgQCBAUFAxoDCCIIAxsDBgQDAgQBDQoNAQQCAwQGAxwCCCIIAh0DBgQCAhUEFQMCAwYEHAIJIAkCHQQGAwICLgMBAwcDHQIJIAkCHgMGBy4HBgMeAgkgCQIfAwYGLgYGAx8CCSAJAh4QLhAeAgoeCgMbEywTHAIKHgoDGgUGCSwJBgYaAgoeCgMYBQsGFgEVBgsFGAMKHgoDFwQOBhQCFAYOBBcDCh4KAxcDEQQUAhQFEAQWAwoeCgMWAwcDCQQTAhMECQMHAxYDCh4KAxUDBwENBBICEwMNAgYDFQMKHgoDFQMGAQ8DEgISBA4BBgMVAwsdCgMUAwYCDwQRAxAEDwIGAxQDCxwLAxQDBgERBA8EDwQRAQYDFAMLHAsDFAIGAhIDDwQPAxICBgIUAwsbDAMTAwYCEwMOBA4DEwIGAxMDDBoLBBMDBgIUAw0EDQQTAgYDEwQMGAwDFAMGAhQECAECBgICCAMUAgYDFAMMFw0DFAIHAhUDBRIFAxUCBwIUBAwWDAQGAwsCBwIWAwMJAwgDAxYCBwILAwcDDBUMBAkIBAIHAhYJAwIEAgMJFgIHAwMICQQMFAwDDAwHAhcHBQEFAQQHFwIHDQsDDBMMBA0LBwIXAwICBQEEAQUCAgMXAgcLDQQMEgsEEAkHAhcCBAEEAwIDBAEEAxYCBwkQBAsSCgQTBwcCFQQFAgEKAgIEBBUCBwcTBAsQCwMWBAgCFAUFBwMHBAUUAggEFgQKEAoDGAMIAhMDAgIDAwMBBAEDAwQBAgMTAggEFwMKEAkEFwMJAhMCBAYEAQQBBAYEAxIDCAMYAwkPCQQYAgkDEgMFBQQBBAEEBgQDEwIJAxcECQ4JAxgDCAMGBQgDBAIEAQMGAwEEAgQDCAUGAwgDGAMJDggDGQIJAgkJAQUDAgQOBAIEBAEJCQIJAxgDCA4IAxgDCAMLEgQFBAUEEgwCCAMZAggOBwMZAwcDDggDBgIGBAYCBgMIDgMIAhkDBw4HAhoCBwMRBQUCAwMEAQQBBAMDAgUFEQMHAxkCBw4HAhkDBwIUAwUBBQIEAgICBAIFAQUDFAMGAxkCBw4HAhkDBgIWAwMCBQIEBgQDBAIDAxYCBgMZAgcOBwIZAwUCFwkDBAMHAgQDCRcCBgIaAQcOBwIZAgYCFgQBCwEEBBABBBYCBgIaAQcPBgIZAgYBFwMEAgMCBAIGAgQCBAEFAhcCBQIZAgcPBgIZAwQCFwIFAQUBBQEGAgQBBQEFAhcCBQIZAgYQBwEZAwQCFwIFAgQBBAIGAgQCBAEFAhgBBQIZAQcRBgIYAwQCFwMDAwMDAgQEBAIEAgMDAxcCBAMYAgYSBwIYAgUBGAoBBQIDAgMCBQEKGAIEAxgBBxMHARgDBAEYAwMCBAMEBgQDBAIDAxgBBQIYAQcVBwIWAwUBFwIFAQUCBAICAgQCBQEFAhcBBQMXAQcXHwMFARYCBQIDAwQBBAEEAwQBBQMVAQUDIBgeBBgFBQMBAgECAgIEAgICAgECAgUFGQMfGh4EFAoCBQQFBAUEBgIJFQMeHRoIEAkBBQIDBAYCBgQDAgUBCRAIGiAUDgsJBQMEAgQBAggCAQQCBAMGCAsOFCYLCwQVCAMFAgIBBAICAgQBAgMFAgkUBAsLPQkQDAIEBgQBBAEEBgQDCxAJTBAKDwMCAgIDBAEEAQQDAgICAw8KETYEBRYKEQYEBAECBAcEBhEKFgQFJRgCAwwUBAURBAUTDAMCGCYXDhcDBAIDCAMCBAMXDhgkDAMKCQIDGQMDAQUBBAEFAgIDGQQCCAsCDCAQAwUIBQMaBwUBBAEFBxoDBQgFAxAdFAwFAxoIBAIEAgQIGgMFDBQbFQcDAgUDGgUBBAEDBAMBBAIEGgMGAQMHFRoIAQkGBwEGAhoEBBIEBBoDBQEHBgkBCRoJAwIGAQIGAQYDGgMGEAYEGQMGAQcBAQYCAwkbDAUFAQ0EAwEVBAwEDQMVAQQEDAEFBgsZCwUGAQsGBAEVAg8CDwMUAQQGCwEHBAwWCQMCAgcBCAkEARQCEAIQAhQBBAkIAgYCAgMKFAgCBQEHAQcHAgIFARMBEQIRAhICBAICBwcBBwEFAwcTDwEHAQYGBQIFARIBEgISARIBBQIFBwUBBwEPEQ8BDQYHAwUBEQESAhMBEAIFAgcGDQEPDxwFCgMFAyICIgMFAwoFDAEPDxkFDQIHBR4CHgUHAwwFGRMVBA8DCAcaAhoHCAMPBBUcDQUQBAoHFwIXBwsDEAUNIgwEEwMOBBYCFgQOAxMEDCIGAgMEFQMPAxUCFQMPAxUEAwIGKgIEFwMPAxQDEwMPBBYEAjcZBA4DEwMSAw8EGDsbBA4CEgQSAg4FGjkdBQ0CEQQRAwwFHTcfBgsDEAQRAgsGHzYhBgoCEAQQAgoGIjQkBgkCDwUOAwgGJDQFAR8GCAMNBg4CCQUmMgUBHwgIAwwGDQIJBx8BBTIFAR8JCAMFAQQIBAEFAwkIHwEFMgUBHgYBBAkGBQgFBgoDAQYeAQYwBgEeBQMEEgoTAwMFHgEGMAYBHQUFBBADAgMBAxAEBQUdAQYwBgEdBAcEDgQCAwEEDgQHBB0BBjAGAhwDCQUKBQMDAgUKBQkEGwIGMAYCGwMMBwMHBAMEBgMHDAMbAgYwBwIaAg8OBQIFDw4DGQIHMQYDGAISDAUCBgsSAhgDBzEHAxcBHAMEBAUCHAIWAwcyCAUTAR0DBAUEAh0BFAQIMwgHLgMDBgQCLgcJMwoJKgIDAQICAgEDAioJCjUMCiYCBgIDAQICJgsMNQ8JJAIGAgYCJAoONxEIIgIGAgYCIggRORMGIQIGAgYDIAYTOxQGHwIGAgYDHwUVPBUEHgMGAgYDHgQVPxUEHQMGAwUDHQQVQRUEHAMFBQQDHAQVRBQEGwMEAQECAQEFAhwDFUYUAxsCBAECAgIBBAIbAxRKEgQaAgMCAgIDAQMDGQQSThEEGAMDAQMCAwEDAxkDEVIQAxgDAgEEAgQBAgMYAxBXDQQXAwcCCAIXBA1bDQMXAggCCAMWAw1dDQMVAwgCCAMVAw1fDQMUAwgCCQIUAw1hDQMSAwgECAMSBAxjDQMKAQYDBwQBAQcDBgEKBAxlDQQGAgYDCAEBAgEBCAMGAgcEDGcNCgcDBwECAgIBBwQGCg1pDwQJBAEBCQEIAQEECQQPaxoHCQEIBxptGAgJAQgIGHAVCRIJFXMSDBELEnYPDRAODnsJEBAQCZgBAQEKAQK0AQm3AQi4AQi5AQa6AQa7AQS9AQK/AQGfCA==";
+const LION_HEAD_RLE = "zwkCDweoAQIJFKABAwYWnwEFBBWhAQUDCAILoQEHAQcDDAYJkAEQAyGJAREDJYQBEgQEAyGAAQoBCAMDBB8CA34GAQMBBwQCBQQCDQMMgAEGAQICBgUCBQIDCwUQeAIDBgECAgUGAQYCAggJAggJdgICBgECAgQSAxwIcwICAwECAQICBDQJbwMCAgECAgECBAICFgULBwYLBQRiAwEDAQIBAgEBAQICAhEMBhAEEGIHAgECAQQBAgIFAQQBBAgFEAIJAw5iBwIBBgIBAgUBAwIDBwQJBQIKFWMGCQICAgQCAgIDBgQDEhtjAgEEBwEBAgECBAICAgIGEgUGF2UCAQQGAQIFBAECAwEFEA8CFWEGAgMGAQEFBAIBAwEFAwIJLVsJAQIEAQIBAQUBAQECAgIBBQIDBTVWBQQCAQIEAQECAQUBAQECAQgCAgkJAipTBwYCAwIBBwEBAQICBwICExsBEVECAwUBAgECAwIBDAEIAQIDAg0fAw5UBAQCAQEDCQEFAQcBAgIDDA0DEwMOUAQEAQIDAx0KDQwQAwcBBU8DBQYDIAMPDhIDBgMDTQMFCAEeDQYHBwQJCwYDAk0CBwcBHA4GBgUJCwkGBAFLCAEUAgEDCgIEBwYGCQgMAwMCBQUBSgYBCQEHAgEHAgEMAwsGCggMBQMBBU4CAQMEDgIBCQwDCwcNBg4ECU0BAgIBAQIFAQUBAhEGAw8EDQgOBAhPBAIFAgQWBAkIBw4CAQMFBgUDCE4EAgQCBBcDDQUNCAMBAgcIAgMITQMCAwQCGAQBBAoFAgIECwMBAgkMB00HBAICARYIDQYBEAIBAgsLB0wFBQUXBw8IAgwCAQINAwIFB0QBBgQEBRsECAMGBQMMAwECDgMDBAdEAQQDBQMdCAYFBBIDAgEIAwYCAwQHPwICAQIDBgIgCQcEAxAEAQIKAwUCBAMIPwECAQECBwELARcICAQCEAMBAgwCBQIGAgg+AQEDBQEJAQQBCAQIDAgEAQ8GDgIaAgE4AwUCCAEEAgoDCgYBAwUCARIHEAEcNAIBAwUDBwMDAQwCDQQCAgUCAREGEgEaNwMFAwgDEQIKBwICBRMFLDkCBgMHBBICCwUKEQUNAR06AgYDCAQRAw0ECg8EEAIYPQIFAwoDAwQKAgwGCw0EEwEXPQIBAQICBQEGAgIIFwYCAQgLAQEDFAIWPAQBAgYCBQIBAx8EAgIICwMVAxY8AgIBBgQDDAYCEAIBBAIBCQoFFAMWOgMKGhEGAgIJAQEGBRICAgMWOAMJBwMHAQoTBQECAwEGAQIEBRQBAgIMAQo2AwcHBgMBAwIGFwQCAgMBCQQDDgIGBQwBCjUFCAMGBAECAgMcBAEDAgIJFQYCBQwBCjIFDAEFBQUCAgMVAgEJAgIJFQICCAwCCTAGEQkBAwIDBwEPAgEJAQMJFQIEBggCAgIJLgMJCQINAgQHAg8MAQMJFQIGAwkFCiwDBAMEDwkDCgIMAQIMAQQIFQIGAwkFCSsDAwINBgoDCwMMAgESAgEFFQIHAQoECSoDAgMKCQMBAwYMAw0CARICAgQVAgcBCQIBAgUBAycEAgIEEQEDFQMNCQEMAgIDFQMRAQIBBQICJQQEAQQBCwkVBA0JAQQBCAECAQECDAEEAQMDEAIHAgIkAwQCEwYWBQ0IAgMCCAEEAQ0BBAEDAxABCAICIgICBQYFBAUDBBQFDgkDAgMLAg0BAwICBA8CBwMBIQICBAcCAgIDCAMDEwUHAQQBAggEAwILAQkBBAEDAgIDEAEHJAICAgkBBAIKAwICEgUFBQMCAQkEAwIKAgkBAwIDAgEEDwEHIwIZBQMBAwIBAQ4FBwUDAQEGAQMFAgICAQcBCgEDAgIHDwIHIQIaBwYCAQELBgcHAggBBAkCAQYBCgMCAQIIDwEHIAIhAwQCAgEMAwkHAQkBAwoCAREDAQICBxABBx8CDwMRAgQCAwIJAgkBAQMBAwEEAQQBBAkBAhEDAQIBCA8BBx4CBwUDBAkBCAEEAgQCEwIBAgEDAQUBAwMDCQECEQICAQIHCAEHAQcdAwMEAgMBBAgCAgIBBAYCBAMQAQEBAQICCAEEAwMLEQMBAgEHCAEPHQgDCAYBAgIJAQUCBQYNAQEBAQEDBwIDBQILEQ4HARAcAgcJBgINCQUGDAEBAQUIAgMSEQcCBAcCEBwCBQkFARECBQIFBg4BBAgDAhIRCAEECAERGwIFCAUCCgQEAQYCHggCAwsBBhEHAgQDAQMBEhsCBAcRAwYCBgIYAQQIAwIDAQgCBBEIAgMDAgICExkDAwUPAwcIHQECAQEJAwIDAgYCBQoBBgcCAwQCAgEVFwMBAQMCCQECAwwEAgYYAgELAwIEAgYCBAsBBQcDAgQCAgIWFAIBBAEDBgECAQ8GCAMWAQILAwEEAwUDAwwBBAcDAgQHFBYBAgYYCAsDEwIBCwMBBQMFAwIMAgQHAwEFBgkhAgIEFQYBBQ8BEQIBBQEFAwIFAwQDAwwCAwcDAQUHCR8DAwMRAgIDBAcfCAEGAwEFBAQDAgwDAgcDAQYHCRwCAQIDAwoBAgICAgcGAwMcCAEDAQIKBAMDAg0CAgcLAgIDCB8CBAIZBgcCEwEGCAICAQIKBAMEAQ0DAgYLAwIDCB4CBAIXCgcCEQIFCAICAQILBAMDAQ0DAgYMAgQCBx0EAwMSCwMCBwIOAQEBAQEDCAICAQIJAQEEAwsBBgMBBg0CBQIGGwIBAgMFEgECBAcCBwENBAEBAggCAgIBCgEBBAILAgUDAQYOAgwbAQMBAgoRBQgBFQUBCAMCAgEKAQEEAgwBBgkPAQ0eAgEPDAoXAQEFAQgDAgwIAQwCBQkdHwwCGxMBAQIBBAEIAgIOBwENAgQJHh4FCQMBGBMBAQEBDQICDgcBDQIECR4gBAUBAgMGFA4UAwIPBgENAwMJCgETIQIBBwEDBRYPEgIDBgEIFQIECAsBEyACAQIBAgEDAQEFFwMBDBACAgcCCBQDAwQBBAYBAwETIQEEAgUCBBgCAgsNAQICAggBCBQDAwQCAwYBBAESIQIDAgUCBBgDAQwMAQECAwgCBxQDAwQCAwcBAwESIgEDAgYCAxkCAgwLAQECAwkBCBMEAgQDAgcCAgIRIgICAgYCAwECEQEFAQINBwECAQECAwkCBwsBCAMCBAMDBwICAREjAQICBwEDAgEOBAUCAQcCAwEBBgECAQECAwUBAwIHCwEIAwIEBAIHAgIBESMCAQIHAgICAgcCAwQHAQIGAwMHAQIBAQIEBAIDAgYLAgcEAQQFAgcCAQIJAQYkBAgCAQICBgMCBAgCAQYFAgYBAgUDBQEDAgcLAQcJBgIHBAkCBSUDCQQDBQMBBAkKBQEGAQIFAwUCAgMGCwEDAQMJBwEHBAoBBSYCCgMDBAMCBAkKDAECBQQFAgEDBgsCAgEDCAkBBwMKAgQzAgMEAwIECgkMAQIGAwUDAQIEAQELAgICAggRBAkDAzgEAwEFAwIFBw4CAgUDBgYDAQELAgICAggSAwkDAzgEAwEFAwIFCQwCAgYDBQYDAQELAgICAggSAwkDAzcEBAEFCwYOAwEHAgUGAw0DAQICCBIDCgMCNwQDAQYKBhACAgYDBQUDDQMBAgICAQYSAgoDATgDBAEGAgEIBBEDAQcDBAUDDQYCAgEGEgIKAwE3AwwCAQcFBwMHBAEHAgQFAwkBAwYBAwEDAQISAgoDAS0CBwQLDAMLAQcLAgQGAgkBAgcBAwEDAQIGAQsCBgEDMQMGAgECCgsDDQEGDAIDBgIIAgIKAgMCAgUBDAEGAQIyBAUBAQQIDAMVDAEEBQEJAQMKAgMDAQUBEwECMgIBAgMCAQIBAQYNBBUMAQQFAQgCAwoCAwMBBQETAQIyAgIGAQIBAwMEAggEFgsCAwUBCAICAwEHAgMEAQQBEwECMwEEBwMIAQkDFwMBCAEDBAIHAwIDAQYDAgoBEwECMwIFBQQRBBIBBAICBwEDBAEIAwEEAQYDAgkCEwECNAEFBQYOBAwBBwEDAwEHAQMEAQcDAgMCBgMCCQISAgE1AgIIBQ4DDgEGAQMDAgoMAwEEAgUEAgkCEgIBNgIBAQMBAgEFDQQPAQUCAgQBCQwEAQMDBQQBCgISOgMGAgMNBBABBQICBAIIDAgDAgEBBQEJAxI6DAEJAQIGEAIEAgIEAggLCAMDAQEFAQkCCQEIOxUBAwYRAQQCAgQDBwsIAwIHAQkDCQEIOgQEDQICBxEBBAMBBAMHCgIBBQQCEQEBAQkBBzsUAQQHEQIDAwEEAwcKAgEEBAIRAQsDBjsRAwQHEgIDAgEFAwQBAQsBAgMFAQYBCwELAwU9FgcTAgMIAwQMAgEEBAEGAQsBDAIGPQICBQMICxECAwYBAQMEDAECAwUBBgEKAQwDBT4CBAMBAREYBwEBAwQMAQIDCwIKAQsEBD8CCQEREgEEBgIBAwQOAwwBCgEMBAQ/AhkUAQMHAgEDAw8CDAEXBQNAARsXBwYDDwILAhYFA0AEFQEEFgcGAhACCwEXBQJBBBUQAQkIBgIQAQsBEwEDBQJBBRMCAQ8BCQcHAQcBCQELARICAkwCAQEPAQIQAQkDAQQGAgcBCQEcAwFOBAIBAwEIAQIQAQkCAgMHAQcBCgEbAwFQBAECAgIHAgECAQ0BCAMBBAYBCAElVQQBAwICAQIDBQENAgcDAQQOAgEBIVgBAQYBBgEFAwwCBwICAw4CAgEYAQdbDQEFAwwCBwICAw4CAQIXAgZeAwEMBAwCBwICAw0FFwIGYAICCAcOAQYCAgINAgEDFgMGZwEBAwcOAQYBAgMMAgICFgQFagIHAwELAQYBAwILAgICFgUFagEJAgEMAQUBAwILAQMCFQYEdQIBFgIKAQQBFQcEdQIBFgIOARUIA3YCAQUBEAIOAQsCCAgDdwECBAEQAhkCCAkDdwECBAERARgDBwoDegQCEAEXBAcKAnwDAhACFQQDAQMMAX0DAhABEwUDAgMMAX0DAw8BEgUDAwINAX4CAxABEQUBBQKNAQIDIAwCjgEBBB4NAZUBBwEPAQUNAZYBBgEPAQQOAZcBBQIOAQSnAQUBDQIEqAEEAgwCA6oBAwIMAwKqAQMDCwMCqgEDBAoEAasBAQYJBAGrAQEHCLkBCLkBB7oBBrsBBrwBBL4BA78BAZsI";
+// Slender symmetric heraldic fleur-de-lis contour (+y up), mirrored across x = 0 via |x| with negative-x seam clearance.
 const FLEUR_HALF = Object.freeze([
-  [-0.242, 0.517], [0, 0.996], [0.242, 0.517], [0.292, 0.361], [0.281, 0.209], [0.125, -0.119], [0.066, -0.384], [0.09, -0.376],
-  [0.14, -0.162], [0.23, -0.014], [0.351, 0.096], [0.511, 0.166], [0.678, 0.177], [0.815, 0.131], [0.92, 0.025], [0.955, -0.049],
-  [0.971, -0.135], [0.955, -0.232], [0.904, -0.318], [0.823, -0.384], [0.686, -0.439], [0.706, -0.384], [0.702, -0.29], [0.671, -0.224],
-  [0.616, -0.173], [0.55, -0.15], [0.468, -0.154], [0.3, -0.24], [0.234, -0.314], [0.199, -0.384], [0.296, -0.4], [0.324, -0.431],
-  [0.324, -0.458], [0.281, -0.493], [0.191, -0.501], [0.222, -0.575], [0.304, -0.614], [0.374, -0.595], [0.413, -0.536], [0.409, -0.474],
-  [0.378, -0.411], [0.46, -0.411], [0.542, -0.454], [0.581, -0.513], [0.593, -0.559], [0.581, -0.657], [0.534, -0.723], [0.46, -0.766],
-  [0.398, -0.782], [0.277, -0.774], [0.218, -0.75], [0.152, -0.696], [0.109, -0.622], [0.086, -0.501], [0.066, -0.497], [0.07, -0.63],
-  [0.113, -0.68], [0.16, -0.801], [0.195, -0.836], [0.117, -0.828], [0.09, -0.809], [0, -0.988], [-0.09, -0.809], [-0.35, -0.45]
+  [-0.174, 0.517], [0, 0.996], [0.174, 0.517], [0.21, 0.361], [0.202, 0.209], [0.09, -0.119], [0.048, -0.384], [0.065, -0.376],
+  [0.101, -0.162], [0.166, -0.014], [0.253, 0.096], [0.368, 0.166], [0.488, 0.177], [0.587, 0.131], [0.662, 0.025], [0.688, -0.049],
+  [0.699, -0.135], [0.688, -0.232], [0.651, -0.318], [0.593, -0.384], [0.494, -0.439], [0.508, -0.384], [0.505, -0.29], [0.483, -0.224],
+  [0.444, -0.173], [0.396, -0.15], [0.337, -0.154], [0.216, -0.24], [0.168, -0.314], [0.143, -0.384], [0.213, -0.4], [0.233, -0.431],
+  [0.233, -0.458], [0.202, -0.493], [0.138, -0.501], [0.16, -0.575], [0.219, -0.614], [0.269, -0.595], [0.297, -0.536], [0.294, -0.474],
+  [0.272, -0.411], [0.331, -0.411], [0.39, -0.454], [0.418, -0.513], [0.427, -0.559], [0.418, -0.657], [0.384, -0.723], [0.331, -0.766],
+  [0.287, -0.782], [0.199, -0.774], [0.157, -0.75], [0.109, -0.696], [0.078, -0.622], [0.062, -0.501], [0.048, -0.497], [0.05, -0.63],
+  [0.081, -0.68], [0.115, -0.801], [0.14, -0.836], [0.084, -0.828], [0.065, -0.809], [0, -0.988], [-0.065, -0.809], [-0.252, -0.45]
 ]);
 function fleurDeLisSdf(x, y) {
   const ax = Math.abs(x);
-  if (ax > 1.02 || Math.abs(y) > 1.04) return -1;
+  if (ax > 0.76 || Math.abs(y) > 1.04) return -1;
   return sdPoly(ax, y, FLEUR_HALF);
 }
 export const patterns = Object.freeze({
@@ -708,78 +669,48 @@ export const patterns = Object.freeze({
       return soft(Math.max(s.unit * 1.1, unit * 0.04) - distance) * clamp(1 + v / (s.length * 2 / 3));
     };
   },
-  // Irregular, realistic breaking ocean waves across the lower two-thirds of the torso; sleeves stay plain.
+  // Dense, highly irregular breaking ocean waves across the lower two-thirds of the torso; sleeves stay plain.
   waves: (s, { width, mirror }, soft) => {
-    const share = clamp(width / 100, 0.15, 0.85), thresh = 0.74 - 0.48 * share, sign = mirror ? -1 : 1;
+    const share = clamp(width / 100, 0.15, 0.85), thresh = 0.72 - 0.44 * share, sign = mirror ? -1 : 1;
     return (u, v, part) => {
       if (part) return 0;
       const nx = sign * u / s.half, ny = v / s.length;
-      const topNoise = fbm(nx * 2.4 + 3.1, 1.7, 3) - 0.5;
-      const topLine = -0.66 + 0.14 * topNoise;
-      const fade = smooth(topLine - 0.09, topLine + 0.11, ny);
+      const topNoise = fbm(nx * 3.2 + 3.1, 1.7, 3) - 0.5;
+      const topLine = -0.66 + 0.16 * topNoise;
+      const fade = smooth(topLine - 0.08, topLine + 0.10, ny);
       if (fade <= 0) return 0;
-      // Anisotropic domain-warped fBM + directional breaking wave ridges (Portugal-jersey style).
-      const sx = nx * 2.6, sy = (ny - 0.18 * nx) * 10.5;
-      const warpX = fbm(sx + 1.3, sy * 0.40 + 4.7, 3) - 0.5;
-      const warpY = fbm(sx + 6.2, sy * 0.48 + 1.9, 3) - 0.5;
-      const wx = sx + 2.1 * warpX, wy = sy + 2.8 * warpY;
-      const swell = 0.5 + 0.5 * Math.sin(wy * 2.1 + 2.6 * fbm(wx * 0.85, wy * 0.45, 3));
-      const detail = fbm(wx * 1.4, wy * 1.1 + 5.2, 4);
-      const spray = 1 - Math.abs(2 * fbm(wx * 2.2 - 1.4, wy * 1.6 + 9.4, 3) - 1);
-      const field = 0.44 * swell + 0.36 * detail + 0.20 * spray * spray;
-      return soft((field - thresh) * s.length * 0.11) * fade;
+      // High-frequency anisotropic domain-warped fBM + layered breaking wave crests & foam streaks.
+      const sx = nx * 3.4, sy = (ny - 0.22 * nx) * 16.5;
+      const warpX = fbm(sx * 1.15 + 1.3, sy * 0.34 + 4.7, 4) - 0.5;
+      const warpY = fbm(sx * 1.25 + 6.2, sy * 0.42 + 1.9, 4) - 0.5;
+      const wx = sx + 2.8 * warpX, wy = sy + 3.6 * warpY;
+      const swell = 0.5 + 0.5 * Math.sin(wy * 2.4 + 3.4 * fbm(wx * 0.95, wy * 0.38, 4));
+      const detail = fbm(wx * 1.75, wy * 1.25 + 5.2, 4);
+      const spray = 1 - Math.abs(2 * fbm(wx * 2.6 - 1.4, wy * 1.9 + 9.4, 3) - 1);
+      const field = 0.40 * swell + 0.38 * detail + 0.22 * spray * spray;
+      return soft((field - thresh) * s.length * 0.12) * fade;
     };
   },
-  // Ornate Tudor rose with heart-notched petals, crosshatched centre and scrolling acanthus leaves on the lower flank.
-  floral: (s, { width, mirror }, soft) => {
-    const sign = mirror ? -1 : 1, cx = sign * s.half * 0.68, cy = -s.length * 0.22;
-    const radius = s.half * (0.48 + 0.55 * width / 100);
-    return (u, v, part) => {
-      if (part) return 0;
-      // Local space: +x toward flank edge, +y up; acanthus leaves extend inward (-x).
-      const x = sign * (u - cx) / radius, y = -(v - cy) / radius;
-      if (x * x + y * y > 3.1) return 0;
-      const r = Math.hypot(x, y), a = Math.atan2(y, x) + 0.18;
-      let d = -Infinity;
-      // Scrolling acanthus leaves framing the rose behind its outer petals.
-      if (r > 0.62) {
-        let leaf = -Infinity;
-        for (let k = 0; k < ACANTHUS_LEAVES.length; k++) leaf = Math.max(leaf, sdPoly(x, y, ACANTHUS_LEAVES[k]));
-        if (leaf > -0.04) for (let k = 0; k < ACANTHUS_VEINS.length; k++) leaf = Math.min(leaf, -sdPoly(x, y, ACANTHUS_VEINS[k]));
-        d = Math.max(d, Math.min(leaf, r - 0.72));
-      }
-      if (r < 1.12) {
-        // 5 heart-notched Tudor outer petals (dimple at the centre of each petal tip).
-        const outerR = 0.84 + 0.13 * Math.cos(5 * a) - 0.085 * Math.cos(10 * a);
-        const outerCleft = Math.abs(Math.sin(2.5 * (a + Math.PI / 5))) * r - 0.026;
-        const outerPetal = Math.min(outerR - r, r - 0.54, outerCleft);
-        // 5 short, wide pointed leaf-like sepals tucked between outer petals.
-        const sAngle = Math.abs(Math.sin(2.5 * (a + Math.PI / 5)));
-        const sepal = Math.min(0.99 - r, r - 0.62, (0.55 * clamp(1.02 - r) - sAngle) * 0.75);
-        // 5 staggered scalloped inner petals.
-        const a2 = a + Math.PI / 5;
-        const innerR = 0.48 + 0.07 * Math.cos(5 * a2) - 0.03 * Math.cos(10 * a2);
-        const innerCleft = Math.abs(Math.sin(2.5 * (a2 + Math.PI / 5))) * r - 0.022;
-        const innerPetal = Math.min(innerR - r, r - 0.25, innerCleft);
-        // Crosshatched circular seed centre (crisp lattice inside a ring).
-        const ring = 0.022 - Math.abs(r - 0.21);
-        const gx = Math.abs(((x * 9.5 + y * 3.0) % 1 + 1.5) % 1 - 0.5) / 9.5;
-        const gy = Math.abs(((y * 9.5 - x * 3.0) % 1 + 1.5) % 1 - 0.5) / 9.5;
-        const hatch = Math.min(0.21 - r, 0.014 - Math.min(gx, gy));
-        d = Math.max(d, outerPetal, sepal, innerPetal, ring, hatch);
-      }
-      return soft(d * radius);
-    };
-  },
-  // Realistic roaring lion head with flowing mane positioned low on the flank, mirrorable left/right.
-  lion: (s, { width, mirror }, soft) => {
-    const sign = mirror ? -1 : 1, cx = sign * s.half * 0.68, cy = -s.length * 0.16;
-    const radius = s.half * (0.56 + 0.62 * width / 100);
+  // Detailed heraldic Tudor rose stencil placed on the lower flank (partially cropped), mirrorable left/right.
+  floral: (s, { width, mirror }) => {
+    const mask = decodeStencil("rose", TUDOR_ROSE_RLE);
+    const sign = mirror ? -1 : 1, cx = sign * s.half * 0.72, cy = -s.length * 0.22;
+    const radius = s.half * (0.55 + 0.65 * width / 100);
     return (u, v, part) => {
       if (part) return 0;
       const x = sign * (u - cx) / radius, y = -(v - cy) / radius;
-      if (x * x + y * y > 1.35) return 0;
-      return soft(lionHeadSdf(x, y) * radius);
+      return sampleStencil(mask, x, y);
+    };
+  },
+  // Realistic roaring lion head stencil positioned low on the flank (partially cropped), mirrorable left/right.
+  lion: (s, { width, mirror }) => {
+    const mask = decodeStencil("lion", LION_HEAD_RLE);
+    const sign = mirror ? -1 : 1, cx = sign * s.half * 0.66, cy = -s.length * 0.14;
+    const radius = s.half * (0.60 + 0.65 * width / 100);
+    return (u, v, part) => {
+      if (part) return 0;
+      const x = sign * (u - cx) / radius, y = -(v - cy) / radius;
+      return sampleStencil(mask, x, y);
     };
   },
   // All-over staggered diamond-grid fleur-de-lis jacquard across torso and sleeves.
