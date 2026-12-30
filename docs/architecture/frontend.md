@@ -48,6 +48,14 @@ Reference and candidate pages are compared on the same commit. Reference images 
 - Scripts found in a fetched page are never executed.
 - On any problem it falls back to a normal page load.
 
+## Global search
+
+The shared top bar opens a keyboard-accessible dialog (also reachable via `Ctrl+K` / `⌘K` or `/` outside editable inputs). Empty searches show up to five per-account recent destinations (when signed in) followed by a compact quick-access grid of available app pages. Typing searches translated pages and sections, club identities, players and competitions. Only public destinations and available navigation links are indexed. Admin and private club actions stay outside search.
+
+Search ignores case and accents. Exact names rank above prefixes, followed by substrings. Each group shows up to six matches with visual group dividers and leading media: club crests, approved player portraits cropped to the face (with neutral silhouette fallback), theme-aware competition logos and sidebar page icons. Clubs display city, D1/D2 tier and country flag; divisions display their country name and flag; players display primary position, age, current club (hidden on narrow mobile) and nationality flag. Arrow keys move focus, Enter follows a result and Escape returns focus to the trigger.
+
+On first open, the dialog reads the division catalogue, the shared club identity file and anonymous `GET /api/player-names` (`id`, `display_name`, `position`, `nationality`, `age`, `club_key` and `portrait_approved` in `players`, subject to the same publication and world consistency checks as the directory). Signed-in accounts also sync up to five recent selections across devices via `GET /api/account/recent-searches`, `POST /api/account/recent-searches/record` and `POST /api/account/recent-searches/remove`. Successful catalogue reads are reused in memory for the document. Failed sources are retried on reopening, while other results remain available.
+
 ## Player filters
 
 `GET /api/players` accepts: `name` (up to 80 characters), `nationality`, `position`, `club` (canonical club keys such as `IT-1`), `clubCountry` (`BR`, `DE`, `ENG`, `ES`, `FR`, `IT`, `NL`, `PT`), `contractStatus` (`under_contract` or `free_agent`), `expiresMin`/`expiresMax` (contract expiry season, 1–999), `salaryMin`/`salaryMax` (seasonal salary in public `$CC`), `ageMin`/`ageMax` (0–120), `heightMin`/`heightMax` (100–250 cm), `valueMin`/`valueMax` (market value in public `$CC`), `foot` (`left`, `right`, `both`), and `attributes` such as `passing_70_x,vision_x_90` (1–99). `nationalityScope=any` and `positionScope=any` also search secondary nationalities and positions. Invalid values return 422.
