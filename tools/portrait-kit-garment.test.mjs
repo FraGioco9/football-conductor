@@ -750,8 +750,8 @@ test('outlined transitions scale with width and remain visible at different stri
   }
 });
 
-test('outlined transitions have two lines that get thinner towards the stripe centre', () => {
-  const s = { half: 1000, length: 2000, unit: 1, sleeves: [{ half: 300 }, { half: 400 }], pit: 1000, hemY: 4000, U: [], V: [], part: [], round: [] };
+test('outlined transitions have three lines that get thinner towards the stripe centre', () => {
+  const s = { half: 2000, length: 4000, unit: 1, sleeves: [{ half: 600 }, { half: 800 }], pit: 2000, hemY: 8000, U: [], V: [], part: [], round: [] };
   const hard = d => Number(d > 0);
   for (const stripes of [3, 9, 21]) for (const width of [5, 25, 50, 75, 95]) {
     const kit = { stripes, width }, outlined = patterns.outlined(s, kit, hard), vertical = patterns.vertical(s, kit, hard);
@@ -763,8 +763,8 @@ test('outlined transitions have two lines that get thinner towards the stripe ce
       if (line && start === null) start = j;
       if (!line && start !== null) { runs.push(j - start); start = null; }
     }
-    assert.equal(runs.length, 2, `count ${stripes}, width ${width}`);
-    assert.ok(runs[0] > runs[1], `count ${stripes}, width ${width}: line thickness decreases`);
+    assert.equal(runs.length, 3, `count ${stripes}, width ${width}`);
+    assert.ok(runs[0] > runs[1] && runs[1] > runs[2], `count ${stripes}, width ${width}: line thickness decreases`);
   }
 });
 

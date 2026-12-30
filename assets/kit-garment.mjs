@@ -507,10 +507,10 @@ export const patterns = Object.freeze({
       const { x: position, size: unit, torsoU } = coords(u, v, part), x = ((position % 2 + 3) % 2) - 1, edge = Math.abs(x), core = base(u, v, part, i);
       const boundary = 1 - share, span = Math.min(share, 1 - share) * 0.96;
       // Avoid packing more lines into the transition than the image can resolve.
-      const count = Math.max(1, Math.min(2, Math.floor(span * s.half * 2.24 / kit.stripes / (2 * s.unit))));
+      const count = Math.max(1, Math.min(3, Math.floor(span * s.half * 2.24 / kit.stripes / (2 * s.unit))));
       let fine = 0;
       for (let k = 0; k < count; k++) {
-        const at = boundary + span * (k + 0.5) / count, reach = span / count * (0.36 - 0.18 * k);
+        const at = boundary + span * (k + 0.5) / count, reach = span / count * (0.36 - 0.09 * k);
         fine = Math.max(fine, soft((reach - Math.abs(edge - at)) * unit));
       }
       const colour = core * (1 - fine) + (1 - core) * fine;
