@@ -78,7 +78,7 @@
     },
     {
       "path": "backend/src/domain/progression",
-      "gitObject": "fc38fdf7d1af510b510074bcbccb29da26821d31",
+      "gitObject": "7b5d036ca40baa0636e466270c9033382fc6e07e",
       "type": "tree"
     },
     {
@@ -88,7 +88,7 @@
     },
     {
       "path": "backend/src/domain/progression/daily-allocation.ts",
-      "gitObject": "88777979b659915abf92bd4f26d817b64cac67b2",
+      "gitObject": "c1672cb917dbd8b9e43b896a2924c600999ac1d7",
       "type": "blob"
     },
     {
@@ -113,17 +113,17 @@
     },
     {
       "path": "backend/src/domain/progression/natural-event-repository.ts",
-      "gitObject": "a5fa9249080c023d1a710a6d95ca167a030fc53c",
+      "gitObject": "ec2f911e9977279acad9089ade8f16e1a7c22766",
       "type": "blob"
     },
     {
       "path": "backend/src/domain/progression/numerical-rules.ts",
-      "gitObject": "a9a10772576da3dfc1e990f411e9b1971c771bd4",
+      "gitObject": "849e0d35fc77a03f81b8bf8c2b1eb6d84d7b6578",
       "type": "blob"
     },
     {
       "path": "backend/src/domain/progression/position-allocation.ts",
-      "gitObject": "74548c45a5322d724e60f19b8ecd8c82e73daab8",
+      "gitObject": "851afe9d9db621a102f38623774c3c5cdda86159",
       "type": "blob"
     },
     {
@@ -333,12 +333,12 @@
     },
     {
       "path": "backend/src/players-generation-command.ts",
-      "gitObject": "d7a4e9872a158fe52c1a839ba9a99b7ade59588b",
+      "gitObject": "4d0ee7e9a03ac588091c21ef48ec2794f53622c5",
       "type": "blob"
     },
     {
       "path": "backend/src/players-generator-core.mjs",
-      "gitObject": "ee1566df084b29c2c85ff2d08da9c0fdf9bb4963",
+      "gitObject": "acb7e43d31443adbbb0d772791c994a8f6f7bbfb",
       "type": "blob"
     },
     {

@@ -1,9 +1,9 @@
 #!/usr/bin/env node
-// PLAYERS-02 role tier VALUE audit: core skills higher, peripheral lower; NOT correlation scaling.
+// Role group audit: essential attributes higher, support in between, additional and unused ones lower.
 // Read-only: no remote calls, persistent IDs, D1 writes or gameplay changes.
 // Node 22: node tools/players-generation-audit.mjs --count 1000
 import assert from 'node:assert/strict';
-import {generateTrial, ATTRIBUTES, calculatePositionSuitability} from './players-generation-trial.mjs';
+import {generateTrial, ATTRIBUTES, ATTRIBUTE_GROUP_RULES, calculatePositionSuitability} from './players-generation-trial.mjs';
 
 const FIELD=ATTRIBUTES.slice(0,16),KEEPER=ATTRIBUTES.slice(16);
 import {playerQaCohort,playerQaCohortFromArgs} from './players-qa-seeds.mjs';
@@ -37,7 +37,6 @@ const SUPPORT={
  GK:'agility positioning decisions composure'
 };
 for(const role of Object.keys(SUPPORT))SUPPORT[role]=SUPPORT[role].split(' ');
-const ORIGINAL_OFFSETS={A:12,B:4,C:-5,D:-13};
 // Deliberately soft, directional role comparisons; no individual has to fit a stereotype.
 // GK vs ST is hard-separated because outfield automatic GK values are capped.
 const CONTRASTS=[
@@ -122,7 +121,6 @@ function aptitudeForRole(player,role){
 }
 function analyzeSecondaryFit(candidates){
  const possible=candidates.filter(p=>p.secondary_positions.length>0);
- const byProfile={};
  const byPrimaryPosition={};
  let secondaryBetter=0,equivalent=0,primaryBetter=0;
  const advantages=[];
@@ -141,13 +139,6 @@ function analyzeSecondaryFit(candidates){
   else if(isEqual)equivalent++;
   else if(isMain)primaryBetter++;
   else throw Error('Unclassified position suitability');
-  const profile=p.trial_role_profile??'legacy';
-  const row=byProfile[profile]??={count:0,secondary_better_by_3:0,
-   equivalent_within_3:0,primary_better_by_3:0};
-  row.count++;
-  if(isBetter)row.secondary_better_by_3++;
-  if(isEqual)row.equivalent_within_3++;
-  if(isMain)row.primary_better_by_3++;
   const role=byPrimaryPosition[p.primary_position]??={count:0,secondary_better_by_3:0,
    equivalent_within_3:0,primary_better_by_3:0};
   role.count++;
@@ -155,14 +146,10 @@ function analyzeSecondaryFit(candidates){
   if(isEqual)role.equivalent_within_3++;
   if(isMain)role.primary_better_by_3++;
  }
- for(const group of [...Object.values(byProfile),...Object.values(byPrimaryPosition)])
+ for(const group of Object.values(byPrimaryPosition))
   group.share=round(group.secondary_better_by_3/group.count);
  return {
   possible:possible.length,
-  specialist:byProfile.specialist?.count??0,
-  versatile:byProfile.versatile?.count??0,
-  versatile_share:possible.length?round((byProfile.versatile?.count??0)/possible.length):null,
-  no_secondary_favored:!Object.hasOwn(byProfile,'secondary_favored'),
   secondary_better_by_3:secondaryBetter,
   secondary_better_share:possible.length?round(secondaryBetter/possible.length):null,
   equivalent_within_3:equivalent,
@@ -170,7 +157,7 @@ function analyzeSecondaryFit(candidates){
   primary_better_by_3:primaryBetter,
   primary_better_share:possible.length?round(primaryBetter/possible.length):null,
   secondary_advantage_distribution:describe(advantages),
-  by_profile:byProfile,by_primary_position:byPrimaryPosition
+  by_primary_position:byPrimaryPosition
  };
 }
 function analyze(candidates){
@@ -248,83 +235,20 @@ function analyze(candidates){
    strength:heightPearson(candidates,'strength')
   }};
 }
-function compareCoreFloors(before,after){
- assert.equal(before.length,after.length);
- const byRole={}, changedIds=new Set();
- let correctedAttributes=0,totalLift=0,maxLift=0;
- for(let i=0;i<before.length;i++){
-  const a=before[i],b=after[i],role=b.primary_position;
-  const essential=SIGNATURES[role];
-  const row=byRole[role]??={players:0,players_changed:0,core_attributes_raised:0,total_lift:0};
-  row.players++;
-  let corrected=false;
-  for(const key of ATTRIBUTES){
-   const lift=b.attributes[key]-a.attributes[key];
-   if(essential.includes(key)){
-    assert.ok(lift>=0,'Core floor must never lower essential skills: '+role+' '+key);
-    if(lift>0){
-     corrected=true;correctedAttributes++;totalLift+=lift;maxLift=Math.max(maxLift,lift);
-     row.core_attributes_raised++;row.total_lift+=lift;
-    }
-   }else assert.equal(lift,0,
-    'Only primary role A-tier values may change under core-relative-floor calibration: '+role+' '+key);
-  }
-  if(corrected){row.players_changed++;changedIds.add(b.preview_id+'@'+i)}
- }
- return {changed_players:changedIds.size,corrected_attributes:correctedAttributes,
-  total_attribute_lift:totalLift,max_attribute_lift:maxLift,
-  by_role:byRole};
-}
 export function audit(count=1000,seeds=SEEDS){
  assert.ok(Number.isInteger(count)&&count>=1&&count<=1000,'Count must be 1..1000');
  assert.ok(Array.isArray(seeds)&&seeds.length>=2&&seeds.length<=10&&
   seeds.every(s=>typeof s==='string'&&s.length>0)&&
   new Set(seeds).size===seeds.length,'2..10 distinct nonempty seeds required');
- const sets={v6:[],prior60:[],previousTiers:[],approved80:[],prior55:[],uncorrected:[],preTarget:[],proposal:[]},perSeed=[];
+ const candidates=[],perSeed=[];
  for(const seed of seeds){
-  const trials={
-   v6:generateTrial({count,seed,experimentalCoherenceMix:.65,
-    experimentalRoleOffsets:ORIGINAL_OFFSETS,experimentalLegacySecondaryModel:true}),
-   prior60:generateTrial({count,seed,
-    experimentalRoleOffsets:ORIGINAL_OFFSETS,experimentalLegacySecondaryModel:true}),
-   previousTiers:generateTrial({count,seed,experimentalLegacySecondaryModel:true}),
-   approved80:generateTrial({count,seed,experimentalVersatileShare:.20,
-    experimentalRoleExpression:false,experimentalRoleCoreFloor:false,
-    experimentalPrimarySuitabilityModel:false}),
-   prior55:generateTrial({count,seed,
-    experimentalRoleExpression:false,experimentalRoleCoreFloor:false,
-    experimentalPrimarySuitabilityModel:false}),
-   uncorrected:generateTrial({count,seed,experimentalRoleCoreFloor:false,
-    experimentalPrimarySuitabilityModel:false}),
-   preTarget:generateTrial({count,seed,experimentalPrimarySuitabilityModel:false}),
-   proposal:generateTrial({count,seed})
-  };
-  for(const trial of Object.values(trials))assert.equal(trial.persisted,false);
-  const idOnly=p=>{
-   const {attributes:unused,trial_role_profile:meta,
-    trial_primary_suitability_target:target,trial_primary_suitability_actual:actual,
-    ...identity}=p;
-   return identity;
-  };
-  for(let i=0;i<count;i++){
-   const expected=idOnly(trials.proposal.candidates[i]);
-   for(const version of ['v6','prior60','previousTiers','approved80','prior55','uncorrected','preTarget'])assert.deepEqual(
-    expected,idOnly(trials[version].candidates[i]),
-    'Trial model may change attributes and trial metadata, not identities');
-  }
-  const item={seed};
-  for(const k of Object.keys(trials)){
-   sets[k].push(...trials[k].candidates);
-   item[k]=analyze(trials[k].candidates);
-  }
-  perSeed.push(item);
+  const trial=generateTrial({count,seed});
+  assert.equal(trial.persisted,false);
+  candidates.push(...trial.candidates);
+  perSeed.push({seed,...analyze(trial.candidates)});
  }
- const baseline=analyze(sets.v6),prior60=analyze(sets.prior60),
-  previousTiers=analyze(sets.previousTiers),approved80=analyze(sets.approved80),
-  prior55=analyze(sets.prior55),uncorrected=analyze(sets.uncorrected),
-  preTarget=analyze(sets.preTarget),pooled=analyze(sets.proposal);
- const coreFloor=compareCoreFloors(sets.uncorrected,sets.preTarget);
- const targetErrors=sets.proposal.map(p=>{
+ const pooled=analyze(candidates);
+ const targetErrors=candidates.map(p=>{
   assert.ok(Number.isInteger(p.trial_primary_suitability_target));
   const actual=calculatePositionSuitability(p.attributes,p.primary_position);
   assert.ok(Math.abs(actual-p.trial_primary_suitability_actual)<.011);
@@ -333,22 +257,17 @@ export function audit(count=1000,seeds=SEEDS){
  const suitabilityGeneration={
   mode:'automatic_target_first',
   maximum_primary_suitability:90,
-  desired:describe(sets.proposal.map(p=>p.trial_primary_suitability_target)),
-  effective:describe(sets.proposal.map(p=>p.trial_primary_suitability_actual)),
+  desired:describe(candidates.map(p=>p.trial_primary_suitability_target)),
+  effective:describe(candidates.map(p=>p.trial_primary_suitability_actual)),
   absolute_error:describe(targetErrors),
   max_absolute_error:Math.max(...targetErrors),
   tolerance:.5,
-  preserved_original_identities:true,
   not_persisted:true
  };
  assert.ok(suitabilityGeneration.max_absolute_error<=.500001,
   'The visible generated attributes must actually realize the selected target');
  assert.ok(suitabilityGeneration.desired.max<=90,
   'No generated target may exceed the approved primary suitability maximum 90');
- assert.ok(coreFloor.changed_players>0,'The role-relative floor must correct some players');
- assert.equal(Object.keys(coreFloor.by_role).length,14);
- assert.ok(Object.values(coreFloor.by_role).every(x=>x.players_changed>0),
-  'Role-relative core floor must correct some automatic core values for all 14 roles');
  const coreContrasts=[];
  for(const [key,value] of Object.entries(pooled.contrasts)){
   if(value.kind==='core'||value.kind==='hard'){
@@ -374,31 +293,12 @@ export function audit(count=1000,seeds=SEEDS){
  }
  const secondary=pooled.secondary_fit;
  assert.ok(secondary.possible>500,'Expected enough players with secondaries');
- assert.ok(secondary.versatile_share>=.49&&secondary.versatile_share<=.64,
-  'Proposed 55% versatile mixture should be represented across pooled seeds');
- assert.ok(approved80.secondary_fit.versatile_share>=.15&&
-   approved80.secondary_fit.versatile_share<=.25,
-  'Replaying the approved 20% versatile mixture should work');
  assert.equal(secondary.secondary_better_by_3+
   secondary.equivalent_within_3+secondary.primary_better_by_3,
   secondary.possible,'Suitability buckets must partition all players with secondaries');
- assert.ok(secondary.no_secondary_favored);
- assert.equal(secondary.specialist+secondary.versatile,secondary.possible);
- for(const p of sets.proposal){
-  assert.ok(p.secondary_positions.length?
-   (['specialist','versatile'].includes(p.trial_role_profile)):
-   (p.trial_role_profile==='primary_only'));
- }
  assert.ok(pooled.spread.mean<50,'Prevent extreme loss of role-profile coherence');
  return {
-  status:'EXPERIMENTAL_POSITIONAL_SKILL_EXPRESSION_THREE_WAY_TARGET',
   read_only:true,persisted:false,seeds,count_per_seed:count,
-  owner_approved_prior_profiles:{specialist:{share:.80,primary:.70,secondaries_total:.30},
-   versatile:{share:.20,primary:.50,secondaries_total:.50},
-   secondary_favored:null},
-  proposed_profiles:{specialist:{share:.45,primary:.70,secondaries_total:.30},
-   versatile:{share:.55,primary:.50,secondaries_total:.50},
-   secondary_favored:null},
   requested_target:{secondary_fit_rate_min:.05,secondary_fit_rate_max:.10,
    equivalent_rate_min:.20,equivalent_rate_max:.25,
    primary_fit_rate_min:.65,primary_fit_rate_max:.75,
@@ -407,39 +307,9 @@ export function audit(count=1000,seeds=SEEDS){
   measured_target_met:secondary.secondary_better_share>=.05&&secondary.secondary_better_share<=.10&&
    secondary.equivalent_share>=.20&&secondary.equivalent_share<=.25&&
    secondary.primary_better_share>=.65&&secondary.primary_better_share<=.75,
-  provisional_position_expression:{mean:15,sd:12,clamp:35,max_skill_change:25},
-  provisional_role_core_floor:{primary_only:6,specialist:10,versatile:12,
-   reference:'median of four essential (A) plus four supporting (B) attributes',
-   height_modifiers_applied_after_core_floor:true,
-   preserves_manual_overrides:true},
-  no_suitability_score_recalibration:true,
-  derived_aptitude:{core_weight:.70,support_weight:.30,secondary_better_margin:3,
-   not_persisted:true},
-  offsets_previous:{...ORIGINAL_OFFSETS},
-  offsets_proposed:{A:15,B:5,C:-8,D:-13},
-  coherence_mix_proposed:.60,
-  baseline,prior60,previousTiers,approved80,prior55,uncorrected,preTarget,pooled,
-  core_floor:coreFloor,suitability_generation:suitabilityGeneration,
-  perSeed,core_role_directions:coreContrasts,
-  role_tiers:roleTiers,
-  comparison:{
-   spread_delta_vs_previous_tiers:round(pooled.spread.mean-previousTiers.spread.mean),
-   spread_delta_vs_v6:round(pooled.spread.mean-baseline.spread.mean),
-   secondary_fit_before:preTarget.secondary_fit,
-   secondary_fit_after:secondary,
-   // Frozen historical #399 comparison, not a V2 cohort statistic.
-    trial_0143_before_after:{
-    shooting_before:generateTrial({count:143,seed:'fa-official-trial-01',
-     experimentalRoleCoreFloor:false,experimentalPrimarySuitabilityModel:false})
-     .candidates[142].attributes.shooting,
-    shooting_after:generateTrial({count:143,seed:'fa-official-trial-01',
-     experimentalPrimarySuitabilityModel:false}).candidates[142].attributes.shooting
-   },
-   per_seed_bucket_comparison:perSeed.map(x=>({
-    seed:x.seed,prior55:x.preTarget.secondary_fit,proposal:x.proposal.secondary_fit}))
-  },
-  interpretation:'Owner-approved A-core identity across all 14 primary roles: automatically generated essential attributes should be among the most relevant high skills for that individual. The experimental relative floor uses the median of A+B rather than a global fixed rating. The original 5-10/20-25/65-75 secondary suitability cohorts remain statistical targets, never forced. The role-relative margin is experimental.'
-
+  attribute_group_rules:ATTRIBUTE_GROUP_RULES,
+  pooled,suitability_generation:suitabilityGeneration,
+  perSeed,core_role_directions:coreContrasts,role_tiers:roleTiers
  };
 }
 function rolesAllContains(roles,role){return Object.hasOwn(roles,role)}
@@ -448,16 +318,10 @@ function selfTest(){
  const result=audit(1000,seeds);
  assert.deepEqual(result,audit(1000,seeds),'Seeded generation/audit must be reproducible');
  assert.equal(result.pooled.n,2000);
- assert.equal(result.baseline.n,2000);
- assert.equal(result.prior60.n,2000);
- assert.equal(result.previousTiers.n,2000);
  assert.equal(Object.keys(result.pooled.roles).length,14);
  assert.equal(result.core_role_directions.length,13);
  assert.ok(result.core_role_directions.every(x=>x.passed));
  assert.ok(result.pooled.outfield_auto_gk_max<=15);
- assert.ok(result.pooled.secondary_fit.no_secondary_favored);
- assert.ok(result.pooled.secondary_fit.versatile_share>=.49);
- assert.ok(result.pooled.secondary_fit.versatile_share<=.64);
  assert.equal(typeof result.measured_target_met,'boolean');
  // Statistical acceptance is checked on 3 seeds / 3000 candidates in CI,
  // not before the audit can emit its diagnostic report on 2 seeds.
@@ -465,29 +329,13 @@ function selfTest(){
   result.pooled.secondary_fit.equivalent_within_3+
   result.pooled.secondary_fit.primary_better_by_3,
   result.pooled.secondary_fit.possible);
- assert.ok(result.approved80.secondary_fit.versatile_share>=.15);
- assert.ok(result.approved80.secondary_fit.versatile_share<=.25);
- assert.equal(result.prior55.n,2000);
- assert.equal(result.uncorrected.n,2000);
- assert.equal(result.preTarget.n,2000);
  assert.equal(result.suitability_generation.mode,'automatic_target_first');
  assert.equal(result.suitability_generation.maximum_primary_suitability,90);
  assert.ok(result.suitability_generation.max_absolute_error<=.500001);
- assert.equal(Object.keys(result.core_floor.by_role).length,14);
- assert.ok(Object.values(result.core_floor.by_role).every(x=>x.players_changed>0));
- assert.ok(result.core_floor.corrected_attributes>0);
- // Removing alias-name draws changes the deterministic sample sequence.
- // Keep the invariant: role core-floor balancing never lowers shooting.
- const shot=result.comparison.trial_0143_before_after;
- assert.ok(Number.isInteger(shot.shooting_before)&&shot.shooting_before>=1&&shot.shooting_before<=95);
- assert.ok(Number.isInteger(shot.shooting_after)&&shot.shooting_after>=shot.shooting_before&&shot.shooting_after<=95);
  assert.ok(result.pooled.contrasts.ST__CB__shooting.pairwise_win_probability<1);
  assert.throws(()=>audit(1001),/Count must be/);
  return {passed:true,count_per_scenario:2000,seed_count:2,
   secondary_fit:result.pooled.secondary_fit,
-  old_secondary_fit:result.approved80.secondary_fit,
-  old_secondary_fit:result.preTarget.secondary_fit,
-  core_floor:result.core_floor,
   suitability_generation:result.suitability_generation,
   meets_3_requested_bands:result.measured_target_met,
   role_tiers:result.role_tiers,no_persistence:true};

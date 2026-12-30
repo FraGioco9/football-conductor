@@ -17,7 +17,7 @@ export function validateProgressionAttributes(attributes:Attributes){
  check(Object.keys(attributes).length===PROGRESSION_ATTRIBUTES.length&&PROGRESSION_ATTRIBUTES.every(a=>own(attributes,a)&&safe(attributes[a],1,99)),'invalid canonical progression attributes');
 }
 function validateWeights(w:PositionWeights){
- check([w.essential,w.support,w.additional,w.other,w.outfieldKeeper].every(n=>safe(n,1,1_000_000))&&w.essential>w.support&&w.support>w.additional&&w.additional>w.other&&w.other>w.outfieldKeeper,'invalid positional weight hierarchy');
+ check([w.essential,w.support,w.additional,w.other,w.outfieldKeeper].every(n=>safe(n,1,1_000_000))&&w.essential>w.support&&w.support>w.additional&&w.additional>=w.other&&w.other>w.outfieldKeeper,'invalid positional weight hierarchy');
 }
 export function createNaturalAllocationRules(weights:PositionWeights,secondaryShareBps:readonly number[]):NaturalAllocationRules{
  validateWeights(weights);
@@ -93,6 +93,15 @@ function recover(grossUnits:number,weights:ExactWeights,attributes:Attributes):S
 /** Natural mix is the same normalized role profile used by later components. */
 export function allocateNaturalExperience(grossUnits:number,attributes:Attributes,primary:string,secondaries:readonly string[],rules:NaturalAllocationRules):SaturationAllocation{
  return recover(grossUnits,mixture(primary,secondaries,rules),attributes);
+}
+/** Natural Development: the role mix, limited to the attributes that develop
+ * naturally. Outfield players never gain goalkeeper skills; goalkeepers gain
+ * only the attributes of their role. Recovery stays inside the same support. */
+export function allocateNaturalDevelopment(grossUnits:number,attributes:Attributes,primary:string,secondaries:readonly string[],rules:NaturalAllocationRules):SaturationAllocation{
+ const mix=mixture(primary,secondaries,rules),p=getPositionAttributeProfile(primary);
+ const keeper=[...p.essential,...p.support,...p.additional];
+ const develops=(a:string)=>primary==='GK'?keeper.includes(a):!a.startsWith('gk_');
+ return recover(grossUnits,Object.fromEntries(PROGRESSION_ATTRIBUTES.map(a=>[a,develops(a)?mix[a]:0n])),attributes);
 }
 export function allocatePositionExperience(grossUnits:number,attributes:Attributes,position:string,w:PositionWeights):SaturationAllocation{
  return recover(grossUnits,Object.fromEntries(Object.entries(roleAllocationWeights(position,w)).map(([a,n])=>[a,BigInt(n)])),attributes);

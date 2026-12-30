@@ -25,7 +25,7 @@ const clubCount=Number(process.env.FC_DAILY_SCALE_CLUBS??'256');
 assert.ok(Number.isSafeInteger(clubCount)&&clubCount>=1&&clubCount<=256,'invalid synthetic club count');
 const expected=clubCount*25,now=1800000000000;
 const core=createProgressionRuleset('isolated-f4-scale-core',Array.from({length:98},(_,i)=>100+(i+1)**2),0);
-const rules=createNaturalNumericalRules({version:'isolated-f4-scale-natural',mode:'isolated-test-only',baseDailyUnits:100000,allocation:createNaturalAllocationRules({essential:150,support:100,additional:65,other:30,outfieldKeeper:3},[0,1500,2500,3200,3600,3800]),aptitudeScale:40,youthDecay:.025,collapseRate:.55});
+const rules=createNaturalNumericalRules({version:'isolated-f4-scale-natural',mode:'isolated-test-only',baseDailyUnits:100000,allocation:createNaturalAllocationRules({essential:150,support:100,additional:40,other:40,outfieldKeeper:3},[0,1500,2500,3200,3600,3800]),aptitudeScale:40,youthDecay:.025,collapseRate:.55});
 const training={version:'isolated-f4-scale-training',mode:'isolated-test-only' as const,baseDailyUnits:100000};
 function instrumentation(db:Database){
  const metrics={calls:0,statements:0,maxBatch:0,maxSqlBytes:0,maxBindCount:0,maxValueBytes:0,maxCallMs:0};

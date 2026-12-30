@@ -35,7 +35,7 @@ export async function setupDailyProgressionFixture(db:Database,calibrated=false,
  await db.prepare('INSERT INTO seasons(season_number,generation,participants_hash,rules_hash,snapshot_json,created_at) VALUES(1,?,?,?,?,?)').bind(initial.generation,snapshot.participantsHash,snapshot.rulesHash,JSON.stringify(snapshot),1800000000).run();
  await db.prepare("UPDATE world_state SET season_number=1,day=7,phase='active',revision=revision+1 WHERE id=1").run();
  const world=await readWorld(db);
- const rules=createNaturalNumericalRules({version:'isolated-f4-plan',mode:'isolated-test-only',baseDailyUnits:100000,allocation:createNaturalAllocationRules({essential:150,support:100,additional:65,other:30,outfieldKeeper:3},[0,1500,2500,3200,3600,3800]),aptitudeScale:40,youthDecay:.025,collapseRate:.55});
+ const rules=createNaturalNumericalRules({version:'isolated-f4-plan',mode:'isolated-test-only',baseDailyUnits:100000,allocation:createNaturalAllocationRules({essential:150,support:100,additional:40,other:40,outfieldKeeper:3},[0,1500,2500,3200,3600,3800]),aptitudeScale:40,youthDecay:.025,collapseRate:.55});
  const training={version:'isolated-f4-training',mode:'isolated-test-only' as const,baseDailyUnits:100000};
  return {world,club,inactive,payload,core,context,rules,training};
 }

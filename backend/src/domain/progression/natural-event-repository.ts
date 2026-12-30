@@ -13,7 +13,7 @@ import {affectedWorldUpdates,dailyProgressionEventId,naturalNumericalRulesHash,p
 import {validateProgressionAttributes} from './position-allocation.ts';
 import {prepareJointDailyDevelopment,type TrainingNumericalRules} from './training-daily.ts';
 import {prepareCalibratedDailyEvent,calibratedDailyRulesHash} from './daily-allocation.ts';
-import {PROGRESSION_RULESET_VERSION} from './numerical-rules.ts';
+import {PROGRESSION_RULESET_VERSION,type GrowthSlowdownAge} from './numerical-rules.ts';
 import {readFrozenTrainingInput,prepareDestinationTrainingInput,prepareDestinationTrainingClub,destinationTrainingMember} from './training-configuration-repository.ts';
 import {prepareNaturalOnlyEligibilityGuards} from './training-authority.ts';
 import {NEXT_MATCH_PLAYER_CONTRACTS_SQL} from '../../effective-player-contracts.mjs';
@@ -32,7 +32,7 @@ const destinationMember=(db:Database,eventId:string,playerId:number)=>db.prepare
 async function destinationRequestHash(domainVersion:DeterministicDomainVersion,eventId:string,revision:number,playerId:number,scopeHash:string,payloadHash:string,contractId:number|null,rulesetHash:string,naturalHash:string,trainingHash:string|null,inputJson:string|null,training:TrainingNumericalRules,beforeHash:string,afterHash:string,historyHash:string,derivedHash:string){
  return progressionDomainDigest('destinationCandidate',domainVersion,[eventId,revision,playerId,scopeHash,payloadHash,contractId,rulesetHash,naturalHash,trainingHash?[trainingHash,inputJson,training.version,training.mode,training.baseDailyUnits]:null,beforeHash,afterHash,historyHash,derivedHash]);
 }
-type CanonicalPlayer=InternalFootballer&{age:number;career_status:string;attributes:Record<string,number>;development_aptitude:number;secondary_positions:string[]};
+type CanonicalPlayer=InternalFootballer&{age:number;career_status:string;attributes:Record<string,number>;development_aptitude:number;growth_slowdown_age?:GrowthSlowdownAge;secondary_positions:string[]};
 const check=(condition:unknown,message:string)=>{if(!condition)throw Error(message);};
 const whole=(n:number,min=0)=>Number.isSafeInteger(n)&&n>=min;
 function xpRows(state:PrivateProgression){
@@ -83,7 +83,7 @@ async function prepareDailyPlan(player:NaturalPlayer,baseline:Attributes,stored:
  return joint?prepareJointDailyDevelopment(player,stored,boundary,context,rules,joint.training,joint.input):prepareNaturalDevelopment(player,stored,boundary,context,rules);
 }
 function naturalPlayer(playerId:number,payload:CanonicalPlayer):NaturalPlayer{
- return {playerId,age:payload.age,careerStatus:payload.career_status,primaryPosition:payload.primary_position,secondaryPositions:payload.secondary_positions,attributes:payload.attributes,developmentAptitude:payload.development_aptitude};
+ return {playerId,age:payload.age,careerStatus:payload.career_status,primaryPosition:payload.primary_position,secondaryPositions:payload.secondary_positions,attributes:payload.attributes,developmentAptitude:payload.development_aptitude,growthSlowdownAge:payload.growth_slowdown_age};
 }
 /** Private, read-only destination plan. Derives eligibility from canonical
  * next-day admission; caller cannot choose Natural-only or a training mode.

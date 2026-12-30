@@ -21,7 +21,7 @@ import {reconcileTrainingConfiguration} from '../src/domain/progression/training
 import {commitIsolatedJointEvent,commitIsolatedNaturalEvent,readAttributeProgressionHistory} from '../src/domain/progression/natural-event-repository.ts';
 const bindings=env as any,db=bindings.DB as Database;
 const core=createProgressionRuleset('isolated-f3-core',Array.from({length:98},(_,i)=>100+(i+1)**2),0);
-const weights=createNaturalAllocationRules({essential:150,support:100,additional:65,other:30,outfieldKeeper:3},[0,1500,2500,3200,3600,3800]);
+const weights=createNaturalAllocationRules({essential:150,support:100,additional:40,other:40,outfieldKeeper:3},[0,1500,2500,3200,3600,3800]);
 const n=createNaturalNumericalRules({version:'isolated-f3-natural',mode:'isolated-test-only',baseDailyUnits:100000,allocation:weights,aptitudeScale:40,youthDecay:.025,collapseRate:.55});
 const t={version:'isolated-f3-training',mode:'isolated-test-only' as const,baseDailyUnits:100000};
 const now=Math.floor(Date.now()/1000);

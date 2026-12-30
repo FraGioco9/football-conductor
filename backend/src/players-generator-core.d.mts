@@ -27,3 +27,8 @@ export function generateOpeningCandidateWithCatalog(slot:OpeningCandidateSlot,po
 export function calculatePositionSuitability(attributes:Readonly<Record<string,number>>,position:string,goalkeeperSuitability?:'70-30'):number;
 
 export function getPositionAttributeProfile(position:string):{essential:string[];support:string[];additional:string[]};
+
+export function seededRandom(seed:string):()=>number;
+export const ATTRIBUTE_GROUP_RULES:Readonly<Record<'essential'|'support'|'additional'|'other',Readonly<{offset:number;spread:number}>>>;
+export const LINKED_ATTRIBUTES:readonly (readonly [string,string,number])[];
+export function drawRoleAttributes(request:{position:string;secondaries?:readonly string[];height:number;level:number;seed:string;overrides?:Readonly<Record<string,unknown>>;goalkeeperSuitability?:'70-30'}):Record<string,number>;

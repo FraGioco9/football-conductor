@@ -95,9 +95,9 @@ export function playerRecord(candidate:any){
   nationality:candidate.nationality,secondary_nationality:candidate.secondary_nationality,
   birthplace:projectFootballerBirthplace(candidate.birthplace),
   formationClubId:candidate.formationClubId,
-  initial_age:candidate.initial_age,age:candidate.initial_age,career_status:candidate.career_status,
+  career_status:candidate.career_status,initial_age:candidate.initial_age,age:candidate.initial_age,
   height_cm:candidate.height_cm,preferred_foot:candidate.preferred_foot,primary_position:candidate.primary_position,
-  secondary_positions:candidate.secondary_positions,attributes:candidate.attributes,development_aptitude:candidate.development_aptitude
+  secondary_positions:candidate.secondary_positions,development_aptitude:candidate.development_aptitude,attributes:candidate.attributes
  };
 }
 let catalog:ReturnType<typeof loadRuntimePlayerCatalog>|null=null;
@@ -273,8 +273,15 @@ export async function commitPlayerGeneration(db:Database,session:AdminSession,in
    db.prepare(`INSERT INTO generated_players(id,batch_id,world_generation,entry_season,payload_json,created_at)
     SELECT ?+CAST(j.key AS INTEGER)+1, ?,?,?,
      (SELECT json_group_object(field,json(raw_value)) FROM (
-       SELECT e.key AS field,j.value -> e.fullkey AS raw_value,e.id*2 AS sort_order
-       FROM json_each(j.value) AS e WHERE e.key NOT IN ('id','preview_id','retirement_seed','retirement_age')
+       SELECT e.key AS field,j.value -> e.fullkey AS raw_value,e.id*3 AS sort_order
+       FROM json_each(j.value) AS e WHERE e.key NOT IN ('id','preview_id','retirement_seed','retirement_age','growth_slowdown_age')
+       UNION ALL
+       SELECT 'growth_slowdown_age',CAST(CASE abs(random()) % 10
+       WHEN 0 THEN 26 WHEN 1 THEN 26
+       WHEN 2 THEN 27 WHEN 3 THEN 27 WHEN 4 THEN 27
+       WHEN 5 THEN 28 WHEN 6 THEN 28 WHEN 7 THEN 28
+       ELSE 29 END AS TEXT),e.id*3+1
+       FROM json_each(j.value) AS e WHERE e.key='age'
        UNION ALL
        SELECT 'retirement_age',CAST(CASE
        WHEN abs(random()) % 100 < 2 THEN 33
@@ -284,9 +291,9 @@ export async function commitPlayerGeneration(db:Database,session:AdminSession,in
        WHEN abs(random()) % 100 < 45 THEN 37
        WHEN abs(random()) % 100 < 70 THEN 38
        WHEN abs(random()) % 100 < 90 THEN 39
-       ELSE 40 END AS TEXT),e.id*2+1
+       ELSE 40 END AS TEXT),e.id*3+2
        FROM json_each(j.value) AS e WHERE e.key='age'
-       UNION ALL SELECT 'id',CAST(?+CAST(j.key AS INTEGER)+1 AS TEXT),9223372036854775807
+       UNION ALL SELECT 'id',CAST(?+CAST(j.key AS INTEGER)+1 AS TEXT),-1
        ORDER BY sort_order)),?
     FROM json_each((SELECT candidates_json FROM player_generation_drafts WHERE id=?)) AS j
     ORDER BY CAST(j.key AS INTEGER)`)
@@ -339,6 +346,7 @@ export async function listGeneratedPlayers(db:Database){
  return {count:count?.n??0,worldGeneration:world.generation,players:rows.results.map(row=>{
   const player=JSON.parse(row.payload_json) as Data;
   delete player.retirement_age;
+  delete player.growth_slowdown_age;
   delete player.retirement_seed; // legacy records during migration cutover
   return player;
  })};
