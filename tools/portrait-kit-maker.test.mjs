@@ -108,7 +108,7 @@ test('the shorts have a pattern of their own, and kits saved before keep plain s
 });
 test('shorts hem has independent controls and old kits keep their appearance', () => {
   const state = createState(club), kit = state.kit('home');
-  assert.deepEqual([kit.sideStyle, kit.sideWidth, toRender(kit).shortsHem], ['single', 25, kit.edges]);
+  assert.deepEqual([kit.sideStyle, kit.sideWidth, toRender(kit).shortsHem], ['single', 20, kit.edges]);
   for (const style of SIDE_STYLES) { state.change('home', 'sideStyle', style); assert.equal(toRender(state.kit('home')).shortsSideStyle, style); assert.ok(validateKits(club, state.kits()), style); assert.ok(languages.every(code => translate(code, style) !== style), style); }
   state.change('home', 'edges', '#000000');
   assert.equal(toRender(state.kit('home')).hem, '#000000');
@@ -541,4 +541,13 @@ test('Estrela Carioca has a distinct light away proposal', () => {
   assert.equal(kits.away.pattern, 'sashLines');
   assert.equal(kits.away.sponsor, 'tucora');
   assert.ok(validateKits(club, kits));
+});
+
+test('shorts side stripes start at width 20 for single, double and triple', () => {
+  const state = createState(club);
+  assert.equal(state.kit('home').sideWidth, 20);
+  for (const [style, expected] of [['double', 20], ['triple', 20], ['wedge', 60], ['single', 20]]) {
+    state.change('home', 'sideStyle', style);
+    assert.equal(state.kit('home').sideWidth, expected, style);
+  }
 });

@@ -124,7 +124,7 @@ const RULES = Object.freeze({
 export const PATTERNS = Object.freeze(['solid', 'vertical', 'split2', 'split3', 'outlined', 'horizontal', 'halves', 'central', 'crestBand', 'crestChecks', 'band', 'doubleBand', 'sash', 'sash2', 'sashLines', 'quarters', 'checks', 'chevron', 'chestChevron', 'cross', 'cross2', 'yoke', 'sides', 'twin', 'diagonal', 'graded', 'stepped', 'gradient', 'halftone', 'hive', 'fishnet', 'diamonds', 'fanSash', 'etched']);
 export const SHORTS_PATTERNS = Object.freeze(['solid', 'vertical', 'halves', 'gradient', 'stepped', 'hive', 'fishnet']);
 // The stripes down the sides of the shorts, each with the width it starts from.
-const SIDE_WIDTHS = Object.freeze({ single: 25, double: 35, triple: 35, wedge: 60 });
+const SIDE_WIDTHS = Object.freeze({ single: 20, double: 20, triple: 20, wedge: 60 });
 export const SIDE_STYLES = Object.freeze(Object.keys(SIDE_WIDTHS));
 const startSize = pattern => ({ stripes: RULES[pattern].count ?? 5, width: RULES[pattern].width ?? 50 });
 export const neutrals = Object.freeze({ '#FFFFFF': 'white', '#C0C0C0': 'silver', '#808080': 'grey', '#333333': 'charcoal', '#000000': 'black' });
@@ -210,35 +210,35 @@ const REVIEW_BATCH = Object.freeze({
 // Reviewable design choices for the clubs in the active review batches.
 const REVIEW_DETAILS = Object.freeze({
   'BR-3': { home: { stripes: 7, width: 60, tertiary: '#000000', side: true, sideColor: '#000000' }, away: { pattern: 'sash', width: 35, side: true } },
-  'BR-4': { home: { width: 40, secondaryOpacity: 90, side: true, sideStyle: 'double', sideWidth: 35 }, away: { pattern: 'vertical', stripes: 7, width: 35, secondaryOpacity: 75 } },
+  'BR-4': { home: { width: 40, secondaryOpacity: 90, side: true, sideStyle: 'double' }, away: { pattern: 'vertical', stripes: 7, width: 35, secondaryOpacity: 75 } },
   'BR-5': { home: { width: 25, secondaryOpacity: 85, side: true }, away: { pattern: 'yoke', width: 40, sleevesStyle: 'follow' } },
-  'BR-6': { home: { secondaryOpacity: 75, side: true, sideStyle: 'double', sideWidth: 35 }, away: { pattern: 'horizontal', stripes: 7, width: 25, secondaryOpacity: 80 } },
+  'BR-6': { home: { secondaryOpacity: 75, side: true, sideStyle: 'double' }, away: { pattern: 'horizontal', stripes: 7, width: 25, secondaryOpacity: 80 } },
   'BR-7': { home: { stripes: 7, secondaryOpacity: 70, side: true }, away: { pattern: 'diagonal', stripes: 9, width: 25, secondaryOpacity: 65 } },
-  'BR-8': { home: { stripes: 9, secondaryOpacity: 70, side: true, sideStyle: 'double', sideWidth: 35 }, away: { pattern: 'vertical', stripes: 9, width: 30, secondaryOpacity: 80 } },
-  'BR-9': { home: { width: 45, side: true, sideStyle: 'double', sideWidth: 35 }, away: { pattern: 'sash', width: 35, secondaryOpacity: 95, side: true } },
-  'BR-10': { home: { width: 35, side: true, sideStyle: 'double', sideWidth: 35 }, away: { pattern: 'crestBand', width: 30, side: true } },
-  'BR-11': { home: { width: 40, side: true, sideStyle: 'double', sideWidth: 35 }, away: { pattern: 'sash2', width: 40, tertiary: '#808080', side: true } },
-  'BR-12': { home: { stripes: 7, width: 45, secondaryOpacity: 90, side: true }, away: { pattern: 'doubleBand', width: 40, tertiary: '#333333', side: true, sideStyle: 'double', sideWidth: 35 } },
-  'BR-13': { home: { width: 45, side: true }, away: { pattern: 'vertical', stripes: 7, width: 40, secondaryOpacity: 85, side: true, sideStyle: 'triple', sideWidth: 35 } },
+  'BR-8': { home: { stripes: 9, secondaryOpacity: 70, side: true, sideStyle: 'double' }, away: { pattern: 'vertical', stripes: 9, width: 30, secondaryOpacity: 80 } },
+  'BR-9': { home: { width: 45, side: true, sideStyle: 'double' }, away: { pattern: 'sash', width: 35, secondaryOpacity: 95, side: true } },
+  'BR-10': { home: { width: 35, side: true, sideStyle: 'double' }, away: { pattern: 'crestBand', width: 30, side: true } },
+  'BR-11': { home: { width: 40, side: true, sideStyle: 'double' }, away: { pattern: 'sash2', width: 40, tertiary: '#808080', side: true } },
+  'BR-12': { home: { stripes: 7, width: 45, secondaryOpacity: 90, side: true }, away: { pattern: 'doubleBand', width: 40, tertiary: '#333333', side: true, sideStyle: 'double' } },
+  'BR-13': { home: { width: 45, side: true }, away: { pattern: 'vertical', stripes: 7, width: 40, secondaryOpacity: 85, side: true, sideStyle: 'triple' } },
   'BR-14': { home: { width: 45, tertiary: '#FFFFFF', side: true }, away: { pattern: 'chevron', width: 45, secondaryOpacity: 90, side: true, sideStyle: 'wedge', sideWidth: 55 } },
-  'BR-15': { home: { stripes: 7, width: 45, side: true }, away: { pattern: 'crestBand', width: 30, side: true, sideStyle: 'double', sideWidth: 35 } },
+  'BR-15': { home: { stripes: 7, width: 45, side: true }, away: { pattern: 'crestBand', width: 30, side: true, sideStyle: 'double' } },
   'BR-16': { home: { stripes: 9, secondaryOpacity: 80, side: true }, away: { pattern: 'sides', width: 45, secondaryOpacity: 90, side: true } },
   'DE-1': { home: { width: 30, side: true }, away: { pattern: 'vertical', stripes: 5, width: 45, secondaryOpacity: 90, side: true } },
-  'DE-2': { home: { stripes: 9, secondaryOpacity: 75, shortsPattern: 'fishnet', shortsStripes: 9, shortsSecondaryOpacity: 70, side: true }, away: { pattern: 'outlined', stripes: 7, width: 40, secondaryOpacity: 90, side: true, sideStyle: 'double', sideWidth: 35 } },
-  'DE-3': { home: { width: 45, sleevesStyle: 'follow', side: true, sideStyle: 'double', sideWidth: 35 }, away: { pattern: 'doubleBand', width: 40, tertiary: '#333333', side: true, sideStyle: 'triple', sideWidth: 35 } },
-  'DE-4': { home: { stripes: 7, secondaryOpacity: 75, side: true, sideStyle: 'double', sideWidth: 35 }, away: { pattern: 'crestChecks', width: 30, side: true } },
-  'DE-5': { home: { stripes: 5, width: 45, side: true, sideStyle: 'triple', sideWidth: 35 }, away: { pattern: 'sashLines', width: 35, side: true } },
+  'DE-2': { home: { stripes: 9, secondaryOpacity: 75, shortsPattern: 'fishnet', shortsStripes: 9, shortsSecondaryOpacity: 70, side: true }, away: { pattern: 'outlined', stripes: 7, width: 40, secondaryOpacity: 90, side: true, sideStyle: 'double' } },
+  'DE-3': { home: { width: 45, sleevesStyle: 'follow', side: true, sideStyle: 'double' }, away: { pattern: 'doubleBand', width: 40, tertiary: '#333333', side: true, sideStyle: 'triple' } },
+  'DE-4': { home: { stripes: 7, secondaryOpacity: 75, side: true, sideStyle: 'double' }, away: { pattern: 'crestChecks', width: 30, side: true } },
+  'DE-5': { home: { stripes: 5, width: 45, side: true, sideStyle: 'triple' }, away: { pattern: 'sashLines', width: 35, side: true } },
   'DE-6': { home: { stripes: 7, secondaryOpacity: 75, side: true }, away: { pattern: 'diagonal', stripes: 7, width: 35, secondaryOpacity: 75, side: true } },
-  'DE-7': { home: { width: 45, side: true, sideStyle: 'double', sideWidth: 35 }, away: { pattern: 'etched', stripes: 5, width: 45, secondaryOpacity: 85, side: true } },
+  'DE-7': { home: { width: 45, side: true, sideStyle: 'double' }, away: { pattern: 'etched', stripes: 5, width: 45, secondaryOpacity: 85, side: true } },
   'DE-8': { home: { width: 35, side: true }, away: { pattern: 'doubleBand', width: 40, tertiary: '#808080', side: true } },
-  'DE-9': { home: { width: 30, tertiary: '#333333', side: true }, away: { pattern: 'crestBand', width: 30, side: true, sideStyle: 'double', sideWidth: 35 } },
+  'DE-9': { home: { width: 30, tertiary: '#333333', side: true }, away: { pattern: 'crestBand', width: 30, side: true, sideStyle: 'double' } },
   'DE-10': { home: { width: 40, side: true }, away: { pattern: 'checks', stripes: 7, secondaryOpacity: 80, side: true } },
-  'DE-11': { home: { width: 40, tertiary: '#808080', side: true, sideStyle: 'double', sideWidth: 35 }, away: { pattern: 'stepped', stripes: 11, secondaryOpacity: 80, side: true } },
+  'DE-11': { home: { width: 40, tertiary: '#808080', side: true, sideStyle: 'double' }, away: { pattern: 'stepped', stripes: 11, secondaryOpacity: 80, side: true } },
   'DE-12': { home: { width: 45, side: true }, away: { pattern: 'horizontal', stripes: 7, width: 35, secondaryOpacity: 85, side: true } },
   'DE-13': { home: { stripes: 5, width: 60, tertiary: '#333333', side: true }, away: { pattern: 'chestChevron', width: 35, secondaryOpacity: 90, side: true, sideStyle: 'wedge', sideWidth: 55 } },
-  'DE-14': { home: { stripes: 7, secondaryOpacity: 80, side: true, sideStyle: 'double', sideWidth: 35 }, away: { pattern: 'sashLines', width: 45, side: true } },
+  'DE-14': { home: { stripes: 7, secondaryOpacity: 80, side: true, sideStyle: 'double' }, away: { pattern: 'sashLines', width: 45, side: true } },
   'DE-15': { home: { stripes: 5, width: 70, tertiary: '#333333', quaternary: '#808080', side: true }, away: { pattern: 'twin', width: 40, secondaryOpacity: 90, side: true } },
-  'DE-16': { home: { width: 45, secondaryOpacity: 90, side: true, sideStyle: 'double', sideWidth: 35 }, away: { pattern: 'fanSash', width: 45, tertiary: '#808080', side: true } }
+  'DE-16': { home: { width: 45, secondaryOpacity: 90, side: true, sideStyle: 'double' }, away: { pattern: 'fanSash', width: 45, tertiary: '#808080', side: true } }
 });
 export const hasReviewKits = club => Object.hasOwn(REVIEW_BATCH, club.clubKey ?? `${club.countryId}-${club.clubId}`);
 export const reviewKits = club => {
