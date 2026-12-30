@@ -20,15 +20,33 @@ An administrator creates players from `/admin/players`:
 A preview expires, and stops being valid if the options or the world change. Each player gets a permanent number that is never reused.
 
 - **Attribute caps:** newly generated sporting attributes are capped at `1–95`; career progression and development aptitude remain `1–99`.
-- **Role-weighted generation offsets:** when conditioning outfield attributes upward toward a target primary suitability, attribute groups scale by role relevance — **essential `100%`**, **support `100%`**, **additional `75%`**, and **non-influential (`other`) `40%`** (using the highest applicable tier across primary and secondary positions). Non-influential attributes are excluded from high-suitability dispersion compression so elite players keep realistic contrast. For goalkeepers (`70/30`), auxiliary and non-influential outfield skills scale at `30%`, while `heading` remains independent.
+- **Generation at 16:** a level (primary suitability) is drawn first, then every attribute is drawn around it according to how much it matters for the primary role. Attributes never decline afterwards; older players grow from these values.
+
+  | Group | Share of the level | Typical distance from the level | Spread |
+  |---|---|---|---|
+  | Essential | `65%` | `+3` | `5.5` |
+  | Support | `25%` | `−3` | `6.8` |
+  | Additional | `10%` | `−18` | `8.5` |
+  | Other | none | `−18` | `8.5` |
+
+  Every attribute rises with the level, whatever its group, and stays within `2.2` spreads of its typical value. The group averages are then adjusted so the primary role matches the drawn level. The essential spread narrows for very strong players, near the `95` cap.
+- **Linked attributes:** speed–agility, tackling–marking and passing–vision tend to be high or low together, without being equal.
+- **Secondary positions:** the attributes a secondary position needs are lifted. About `7%` of secondary positions are better than the primary role (by at least 3 points), `20–25%` are equivalent and the rest are weaker; the level always refers to the primary role.
+- **Height:** taller players tend to be better at heading and slightly stronger; tall goalkeepers are better in the air.
+- **Goalkeepers:** `70%` essential and `30%` support attributes. Their other attributes follow the level loosely; outfield players have goalkeeping attributes between `1` and `15`.
+- **Manual values:** attributes set by an administrator are kept and the others adapt to the requested level.
+- **Record order:** stored players use one field order: ID, names, origin, formation club, career status, ages, body and foot, positions, development aptitude, attributes. Growth-slowdown and retirement ages are added only when the player is saved, never in previews.
 
 ## Progression and training
 
 Attributes grow through experience: natural development, training, and sporting XP from matches.
 
 - There are 23 training programs in fixed and custom groups; each player has one group and one individual target.
+- **XP sources:** each season's personal budget is split into natural development (40%), training (30%), and matches (30%). Natural development covers the outfield attributes (goalkeepers: the attributes of their role).
+- **XP weights by role group:** natural development, training, and matches weigh each essential attribute `150`, support `100`, additional and other `40`. Attributes never decline.
+- **Cost of each point:** one curve for every attribute and role, from `610` XP at the bottom to about `8,400` for `93→94`. From there each step grows by 20% (`94→95` about `11,000`, `98→99` about `27,200`), so `98` is very rare and `99` rarer still. Each player's cost varies by up to ±30%.
 - Training is private to the people allowed to manage that club; the public page shows only published progress.
-- **XP age multipliers (4 sets):** each player has a private **growth-slowdown age** in `26–29`, drawn on a bell distribution (`26`: 20%, `27`: 30%, `28`: 30%, `29`: 20%). Before that age, all sets share the same youth curve; from the player's slowdown age onward, XP multipliers decay steeply over 6 seasons (reaching `0` at age `32`–`35` depending on the set).
+- **XP age multipliers (4 sets):** each player has a private **growth-slowdown age** in `26–29`, drawn on a bell distribution (`26`: 20%, `27`: 30%, `28`: 30%, `29`: 20%), assigned once when the player is created. Before that age, all sets share the same youth curve; from the player's slowdown age onward, XP multipliers decay steeply over 6 seasons (reaching `0` at age `32`–`35` depending on the set).
 - Implementation lives in `backend/src/domain/progression/`; numerical economic coordination remains in [#1068](https://github.com/FraGioco9/football-conductor/issues/1068).
 
 ## Youth Academy supply

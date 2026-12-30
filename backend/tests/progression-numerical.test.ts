@@ -9,15 +9,17 @@ it('keeps the approved global convex thresholds and explicit 30% variation',()=>
  assert.equal(r.variationBps,3000);
  assert.equal((r.referenceThresholds).length,98);
  assert.equal(r.referenceThresholds[0],610*XP_UNITS_PER_XP);
- assert.equal(r.referenceThresholds[97],92200*XP_UNITS_PER_XP);
+ assert.deepEqual([93,94,95,96,97,98].map(v=>Math.round(r.referenceThresholds[v-1]/XP_UNITS_PER_XP)),[8430,10957,13991,17630,21998,27240]);
  for(let i=1;i<98;i++){
   assert.ok(r.referenceThresholds[i]>r.referenceThresholds[i-1]);
   if(i>=2)assert.ok(r.referenceThresholds[i]-r.referenceThresholds[i-1]>=r.referenceThresholds[i-1]-r.referenceThresholds[i-2]);
+  if(i>92)continue;
   const x=i/97;
   assert.ok(Math.abs(r.referenceThresholds[i]/XP_UNITS_PER_XP-(1.22*(500+260*x+1000*x**5+8240*x**18)+80000*x**64))<.0001);
  }
  assert.equal(Math.round(referenceThresholdXP(85)),2241);
- assert.equal(Math.round(referenceThresholdXP(97)),51640);
+ const step=(v:number)=>referenceThresholdXP(v)-referenceThresholdXP(v-1);
+ for(let v=94;v<=98;v++)assert.ok(Math.abs(step(v)/step(v-1)-1.2)<1e-9);
  assert.throws(()=>referenceThresholdXP(99));
 });
 it('interpolates the personal budget and applies age only once across the 4 slowdown sets',()=>{
@@ -90,7 +92,7 @@ it('preserves the neutral sporting split and separates bench attendance from pla
 import {PROGRESSION_ATTRIBUTES,initializeProgression,applyAttributeXP} from '../src/domain/progression/attribute-xp.ts';
 import {planDailyProgressionAllocations,prepareCalibratedJointDailyDevelopment} from '../src/domain/progression/daily-allocation.ts';
 import {TRAINING_PROGRAMS,GENERAL_TRAINING,provisionalDrillWeights} from '../src/domain/progression/training-catalog.ts';
-import {allocateSpecificExperience,allocateNaturalExperience,allocatePositionExperience,createNaturalAllocationRules,type SaturationAllocation} from '../src/domain/progression/position-allocation.ts';
+import {allocateSpecificExperience,allocateNaturalExperience,allocatePositionExperience,createNaturalAllocationRules,roleAllocationWeights,type SaturationAllocation} from '../src/domain/progression/position-allocation.ts';
 import {PROGRESSION_ROLE_WEIGHTS,PROGRESSION_SECONDARY_SHARE_BPS} from '../src/domain/progression/numerical-rules.ts';
 import {createPrivateProgressionContext,requirePrivateProgressionContext} from '../src/domain/progression/private-progression-context.ts';
 import type {StoredProgression} from '../src/domain/progression/private-progression-repository.ts';
@@ -112,7 +114,7 @@ function reconciles(a:SaturationAllocation){
 const keeperNatural='gk_reflexes gk_handling gk_positioning gk_aerial agility positioning decisions composure passing technique vision stamina'.split(' ');
 const naturalSupport=(role:string)=>role==='GK'?keeperNatural:PROGRESSION_ATTRIBUTES.filter(a=>!a.startsWith('gk_'));
 
-it('allocates Natural uniformly over the approved 16 outfield or 12 goalkeeper attributes, including recovery',()=>{
+it('allocates Natural by role weights over the approved 16 outfield or 12 goalkeeper attributes, including recovery',()=>{
  for(const role of roles){
   const support=naturalSupport(role);
   const excluded=PROGRESSION_ATTRIBUTES.filter(a=>!support.includes(a));
@@ -121,7 +123,8 @@ it('allocates Natural uniformly over the approved 16 outfield or 12 goalkeeper a
   assert.equal(Object.keys(a.allocated).length,20);
   assert.equal(values.length,role==='GK'?12:16);
   assert.ok(values.every(n=>n>0));
-  assert.ok(Math.max(...values)-Math.min(...values)<=1);
+  const weights=roleAllocationWeights(role,PROGRESSION_ROLE_WEIGHTS),weight=support.reduce((t,k)=>t+weights[k],0);
+  for(const k of support)assert.ok(Math.abs(a.allocated[k]-a.grossUnits*weights[k]/weight)<=1,role+' '+k);
   assert.ok(excluded.every(k=>a.allocated[k]===0));
   assert.equal(p.components.length,1);
   reconciles(a);
