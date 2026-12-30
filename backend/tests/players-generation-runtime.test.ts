@@ -45,6 +45,44 @@ beforeEach(async()=>{
   .bind(actor,email,'fixture-no-login',now-100).run();
  ({csrf,playerId}=await seedUnifiedAdminHttp(db,actor,email,now,token));
 });
+it('ages the same seeded youth profile before preview and saves the progressed attributes',async()=>{
+ const options={count:1,seed:'generation-age',primaryPosition:'CM',primarySuitability:85,
+  developmentAptitude:99,attributes:{passing:95}};
+ const youth=(await createPreview(options)).candidates[0];
+ const explicit=(await createPreview({...options,age:16})).candidates[0];
+ const adultPreview=await createPreview({...options,age:25});
+ const adult=adultPreview.candidates[0];
+ const seniorPreview=await createPreview({...options,age:39});
+ const senior=seniorPreview.candidates[0];
+ expect(youth.age).toBe(16);
+ expect(explicit).toEqual(youth);
+ expect(adult).toMatchObject({age:25,first_name:youth.first_name,last_name:youth.last_name});
+ expect(adult.attributes.passing).toBeGreaterThan(95);
+ expect(senior.age).toBe(39);
+ for(const key of ATTRIBUTES){
+  expect(adult.attributes[key]).toBeGreaterThanOrEqual(youth.attributes[key]);
+  expect(senior.attributes[key]).toBeGreaterThanOrEqual(adult.attributes[key]);
+  expect(senior.attributes[key]).toBeLessThanOrEqual(99);
+ }
+ const draft=await db.prepare('SELECT candidates_json FROM player_generation_drafts WHERE id=?')
+  .bind(seniorPreview.draftId).first<{candidates_json:string}>();
+ const storedSlowdown=JSON.parse(draft!.candidates_json)[0].growth_slowdown_age;
+ expect([26,27,28,29]).toContain(storedSlowdown);
+ expect(senior).not.toHaveProperty('growth_slowdown_age');
+ const read=await request('/draft',{draftId:seniorPreview.draftId});
+ expect((await read.json() as any).candidates).toEqual([senior]);
+ expect((await request('/commit',{draftId:seniorPreview.draftId,confirmation:'GENERATE PLAYERS'})).status).toBe(200);
+ const player=await db.prepare('SELECT payload_json FROM generated_players').first<{payload_json:string}>();
+ expect(JSON.parse(player!.payload_json)).toMatchObject({
+  age:39,attributes:senior.attributes,growth_slowdown_age:storedSlowdown,retirement_age:40
+ });
+ await db.prepare("UPDATE player_generation_drafts SET candidates_json=json_remove(candidates_json,'$[0].growth_slowdown_age') WHERE id=?")
+  .bind(adultPreview.draftId).run();
+ expect((await request('/draft',{draftId:adultPreview.draftId})).status).toBe(409);
+ expect((await request('/commit',{draftId:adultPreview.draftId,confirmation:'GENERATE PLAYERS'})).status).toBe(409);
+ for(const age of [15,40,[25,24],25.5])
+  expect((await request('/preview',{options:{...options,age}})).status).toBe(422);
+});
 it('shows a server-generated preview but creates zero permanent players until explicit approval',async()=>{
  const oldWorld=await readWorld(db);
  const preview=await createPreview();

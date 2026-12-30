@@ -34,7 +34,7 @@ const snapshot=async()=>Promise.all(['player_generation_drafts','generated_playe
 // rather than the module-load timestamp (the atomic session guard rejects future last_seen_at).
 const seed=async(value='rf04-exact-seed')=>previewPlayerGeneration(db,actor.session,{options:{count:1,seed:value}},Math.floor(Date.now()/1000));
 const read=async(id:string,value:string|null='1')=>handleAdmin(req('/draft',value,JSON.stringify({draftId:id})),service);
-it('R1 version gate, precedence, freeze and unread body leave domain state untouched',async()=>{
+it('version and authorization checks precede preview validation and rejected requests leave domain state untouched',async()=>{
  const expired=await seed('expired-fixture');await db.prepare('UPDATE player_generation_drafts SET created_at=created_at-7200,expires_at=expires_at-7200 WHERE id=?').bind(expired.draftId).run();
  const before=await snapshot(),sql:string[]=[];let batches=0;
  const tracked:Database={prepare(q){sql.push(q);return db.prepare(q)},batch(s){batches++;return db.batch(s)}};
@@ -55,11 +55,8 @@ it('R1 version gate, precedence, freeze and unread body leave domain state untou
    expect((await handleAdmin(req(path,value,'{}',{},'GET'),svc)).status).toBe(405);
   }
  }
- for(const body of ['{}','not-json',JSON.stringify({options:{count:1,seed:'manual'}})]){
-  const request=req('/preview','1',body);
-  await error(await handleAdmin(request,svc),503,'players_replay_temporarily_unavailable');
-  expect(request.bodyUsed).toBe(false);
- }
+ await error(await handleAdmin(req('/preview','1','{}'),svc),422,'invalid_players_generation');
+ await error(await handleAdmin(req('/preview','1','not-json'),svc),400,'invalid_json');
  for(const value of [null,'1']){
   await error(await handleAdmin(req('/preview?unexpected=1',value,'bad'),svc),422,'invalid_admin_query');
   await error(await handleAdmin(req('/draft?unexpected=1',value,'bad'),svc),422,'invalid_players_generation');
@@ -72,7 +69,7 @@ it('R1 version gate, precedence, freeze and unread body leave domain state untou
  expect(await snapshot()).toEqual(before);
  await db.prepare("DELETE FROM account_permissions WHERE account_id=? AND permission='admin.world.write'").bind(actor.playerId).run();
  for(const path of ['/preview','/draft'])for(const value of [null,'1'])expect((await handleAdmin(req(path,value),svc)).status).toBe(403);
- console.log('RF04_SERVER_VERSION_GATE PASS');console.log('RF04_FREEZE_NO_SIDE_EFFECTS PASS');
+ console.log('RF04_SERVER_VERSION_GATE PASS');
 },30000);
 it('R1 reads mixed storage without writes and preserves exact commit and public projection',async()=>{
  const p=await seed('  auto  ');
@@ -142,7 +139,7 @@ it('R1 keeps owner, stale world, pending V0/V1 and commit header boundaries',asy
  expect(await snapshot()).toEqual(unchanged);
  console.log('RF04_OWNER_STALE_COMMIT PASS');
 },30000);
-it('hosted app preserves R1 status and private profile, public host never delegates',async()=>{
+it('hosted app allows authorized preview creation with the replay header and the public host returns 404',async()=>{
  const pool=await db.prepare('SELECT pool FROM account_environment_pool WHERE id=1').first<{pool:string}>();
  if(!pool)await db.prepare("INSERT INTO account_environment_pool VALUES(1,'dev-preview',1)").run();
  else expect(pool.pool).toBe('dev-preview');
@@ -152,11 +149,24 @@ it('hosted app preserves R1 status and private profile, public host never delega
  for(const value of [null,'1']){
   const headers=new Headers({Origin:app,Cookie:'__Host-fc_player='+token,'X-CSRF-Token':actor.csrf,'Content-Type':'application/json','CF-Connecting-IP':'192.0.2.1','X-FC-Expected-Pool':'dev-preview'});
   if(value!==null)headers.set(version,value);
-  const request=new Request(app+prefix+'/preview',{method:'POST',headers,body:'bad'});
-  await error(await hosted.fetch(request,config),value===null?409:503,value===null?'players_replay_upgrade_required':'players_replay_temporarily_unavailable');
-  expect(request.bodyUsed).toBe(false);
-  expect((await hosted.fetch(new Request(site+prefix+'/preview',{method:'POST',headers,body:'bad'}),config)).status).toBe(404);
+  const body=JSON.stringify({options:{count:1,seed:'hosted-rf04',age:25}});
+  const request=new Request(app+prefix+'/preview',{method:'POST',headers,body});
+  const response=await hosted.fetch(request,config);
+  if(value===null){
+   await error(response,409,'players_replay_upgrade_required');
+   expect(request.bodyUsed).toBe(false);
+  }else{
+   expect(response.status).toBe(200);
+   expect(response.headers.get('Cache-Control')).toBe('private, no-store, max-age=0');
+   expect(await response.json()).toMatchObject({
+    summary:{count:1,seed:'hosted-rf04'},candidates:[{age:25}],
+    replay:{version:1,seedMode:'manual'}
+   });
+  }
+  expect((await hosted.fetch(new Request(site+prefix+'/preview',{method:'POST',headers,body}),config)).status).toBe(404);
  }
+ expect(await rows('player_generation_drafts')).toHaveLength(1);
+ expect(await rows('generated_players')).toHaveLength(0);
  expect(assets).toBe(0);
  console.log('RF04_TRANSPORT_SECURITY PASS');
 },30000);

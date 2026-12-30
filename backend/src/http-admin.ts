@@ -56,8 +56,6 @@ import {readPlayerPhotoReview,discardReviewPhoto,photoRequestsStatus} from './pl
 import {DEV_PHOTO_MAX_BYTES} from './dev-operator-wire.mjs';
 import {approvePlayerPhoto,type PortraitArchiveEnv} from './player-portrait-archive.ts';
 import {ADMIN_ROUTE_METHODS,staticRouteMethod,requiresGenericAdminQueryGuard} from './api-route-inventory.mjs';
-// R1 is a fixed source-only rollback floor. No request or environment can unfreeze it.
-const playerReplayCreationFrozen:boolean=true;
 export type DevOperatorHandler=(request:Request,db:Database,session:AdminSession,now:number)=>Promise<unknown>;
 const DEV_TOOL_METHODS:Readonly<Record<string,string>>=Object.freeze({'/api/dev/club-kits':'GET|POST','/api/dev/player-photo':'GET|POST'});
 export async function handleAdmin(request:Request,env:AdminEnv,devOperator?:DevOperatorHandler):Promise<Response>{
@@ -101,8 +99,6 @@ export async function handleAdmin(request:Request,env:AdminEnv,devOperator?:DevO
   if(path==='/api/admin/players/preview'||path==='/api/admin/players/draft'){
    if(request.headers.get('X-FC-Player-Replay-Version')!=='1')
     throw new ApiError(409,'players_replay_upgrade_required');
-   if(path==='/api/admin/players/preview'&&playerReplayCreationFrozen)
-    throw new ApiError(503,'players_replay_temporarily_unavailable');
   }
   if(devOperator&&path==='/api/dev/operator')return json(200,await devOperator(request,db,session,now));
   if(path==='/api/dev/club-kits'){
