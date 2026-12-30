@@ -36,7 +36,7 @@ test('Cloudflare DEV Preview package remains behind an owner-only manual exact-h
  assert.doesNotMatch(workflow,/--remote|d1 execute|wrangler d1|run migrations/i);
 });
 
-const repositoryWorkflows=['manual-cloudflare-dev-preview.yml','manual-debug-manifest-hash.yml'];
+const repositoryWorkflows=['manual-cloudflare-dev-preview.yml'];
 for(const name of repositoryWorkflows){
  test(name+' binds the canonical repository name to the immutable repository ID',()=>{
   const workflow=readFileSync(new URL('../.github/workflows/'+name,import.meta.url),'utf8');
@@ -99,7 +99,7 @@ const general='ci-general.yml', site='landing-checks.yml', browser='int24-browse
 const run=(wf,id,overrides={})=>({id,run_number:id,run_attempt:1,head_sha:sha,event:'push',head_branch:'main',
  path:'.github/workflows/'+wf,repository:identity,head_repository:identity,status:'completed',conclusion:'success',...overrides});
 const g=run(general,10), s=run(site,11), b=run(browser,12);
-const generalNames=['Detect changes','General source and site (1/4)','General source and site (2/4)','General source and site (3/4)','General source and site (4/4)','General backend contracts and migrations','General local Worker and data integrity','General match engine','General desktop browser','CI Result'];
+const generalNames=['Detect changes','Site checks','Backend checks','Worker runtime','Match engine','Browser smoke','CI Result'];
 function jobEvidence(r=g){
  return {total_count:generalNames.length,jobs:generalNames.map((name,i)=>({name,id:100+i,run_id:r.id,
   run_attempt:r.run_attempt,head_sha:r.head_sha,status:'completed',conclusion:'success'}))};
@@ -167,9 +167,9 @@ test('DEV Preview discovery rejects direct mismatch, newly pending attempt and A
   assert.throws(()=>check({direct:[bad]}),/direct run mismatch/);
  assert.throws(()=>check({errorAt:'repos/'+repository+'/actions/runs?per_page=100&page=1'}),/API error/);
 });
-test('DEV Preview requires all ten actual general CI jobs on the exact latest attempt',()=>{
+test('DEV Preview requires all seven actual general CI jobs on the exact latest attempt',()=>{
  const pristine=jobEvidence();
- assert.equal(pristine.total_count,10);
+ assert.equal(pristine.total_count,7);
  assert.equal(check({evidence:pristine}).log.length,1);
  for(const name of generalNames){
   for(const patch of [{conclusion:'failure'},{conclusion:'skipped'},{conclusion:'cancelled'},{status:'in_progress'},{head_sha:'b'.repeat(40)},{run_attempt:2},{run_id:99},{id:0}]){
@@ -185,7 +185,7 @@ test('DEV Preview requires all ten actual general CI jobs on the exact latest at
  assert.throws(()=>check({evidence:{...pristine,jobs:unknown}}),/general job not successful/);
  const extra=[...pristine.jobs,{...pristine.jobs[0],name:'Unexpected job',id:999}];
  assert.throws(()=>check({evidence:{total_count:extra.length,jobs:extra}}),/incomplete general job evidence/);
- assert.throws(()=>check({evidence:{...pristine,total_count:11}}),/incomplete general job evidence/);
+ assert.throws(()=>check({evidence:{...pristine,total_count:8}}),/incomplete general job evidence/);
  assert.throws(()=>check({secondGeneral:{...g,run_attempt:2,status:'in_progress',conclusion:null}}),/direct run changed during job verification/);
  assert.throws(()=>check({errorAt:'repos/'+repository+'/actions/runs/10/attempts/1/jobs?per_page=100'}),/API error/);
 });

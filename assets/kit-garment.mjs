@@ -469,11 +469,10 @@ const slant = (s, lean) => {
 };
 // A coloured band divided lengthwise into adjacent equal-colour strips.
 const splitStripes = parts => (s, { stripes, width, component = 1 }, soft) => {
-  const unit = s.half * 2.24 / stripes, share = width / 100;
-  const arms = s.sleeves.map(k => { const count = Math.max(3, Math.round((k.half * 2.33 / unit - 1) / 2) * 2 + 1); return k.half * 2.33 / count; });
+  const coords = verticalCoordinates(s, { stripes, width }), share = width / 100;
   return (u, v, part) => {
-    const a = part ? arms[part < 0 ? 0 : 1] : unit;
-    const x = ((u / a % 2 + 3) % 2) - 1, step = 2 * share / parts;
+    const { x: position, size: a } = coords(u, v, part);
+    const x = ((position % 2 + 3) % 2) - 1, step = 2 * share / parts;
     const lo = -share + (component - 1) * step, hi = lo + step;
     return soft(Math.min(x - lo, hi - x) * a);
   };
@@ -938,7 +937,7 @@ function alongLeg(s, cloth, part, u0, v0, size, tall, lean = s.lean) {
   const flat = upright(s, cloth, part, u0, v0, size, tall), u = u0 + size / 2, v = v0 + tall / 2, unit = Math.hypot(1, lean);
   return i => { const at = flat(i), x = at.u - u, y = at.v - v; return { u: u + (x - lean * y) / unit, v: v + (y + lean * x) / unit }; };
 }
-const alongOppositeLeg = (s, cloth, part, u0, v0, size, tall) => alongLeg(s, cloth, part, u0, v0, size, tall, s.oppositeLean * 1.7);
+const alongOppositeLeg = (s, cloth, part, u0, v0, size, tall) => alongLeg(s, cloth, part, u0, v0, size, tall, s.oppositeLean);
 // Prints an image (RGBA) on one part of the shirt, centred on (u, v), keeping only the curve and the folds.
 function badge(s, cloth, lay, part, art, u, v, size, wrap = upright) {
   const tall = size * art.height / art.width, u0 = u - size / 2, v0 = v - tall / 2, level = wrap(s, cloth, part, u0, v0, size, tall);
@@ -1011,7 +1010,7 @@ export function renderKit(photo, kit) {
   if (sponsor) {
     const v = -s.length * 0.56, crestBottom = Math.max(crest ? crestV + crestSize * crest.height / crest.width / 2 : -s.length, manufacturer ? crestV + manufacturerSize * manufacturer.height / manufacturer.width / 2 : -s.length);
     const height = Math.min(s.length * 0.18, Math.max(s.length * 0.04, 2 * (v - crestBottom - s.length * 0.02)));
-    const margin = kit.sponsorPatch ? s.length * 0.012 : 0;
+    const margin = kit.sponsorPatch ? s.length * 0.025 : 0;
     const size = Math.min(s.half * 1.5, Math.max(s.unit, height - 2 * margin) * sponsor.width / sponsor.height);
     if (kit.sponsorPatch) {
       const colour = parse(kit.sponsorPatch), tall = size * sponsor.height / sponsor.width;
@@ -1021,11 +1020,10 @@ export function renderKit(photo, kit) {
         left = Math.min(left, x); right = Math.max(right, x + 1); top = Math.min(top, y); bottom = Math.max(bottom, y + 1);
       }
       if (right > left && bottom > top) {
-        const l = u0 + size * left / sponsor.width - margin, r = u0 + size * right / sponsor.width + margin;
         const t = v0 + tall * top / sponsor.height - margin, b = v0 + tall * bottom / sponsor.height + margin;
         for (const i of cloth) {
           if (s.part[i]) continue;
-          const at = level(i), distance = Math.min(at.u - l, r - at.u, at.v - t, b - at.v);
+          const at = level(i), distance = Math.min(at.v - t, b - at.v);
           lay(i, colour, soft(distance));
         }
       }

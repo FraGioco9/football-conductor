@@ -11,12 +11,9 @@ import {tmpdir} from 'node:os';
 import {dirname,join,relative,resolve,sep} from 'node:path';
 import {fileURLToPath,pathToFileURL} from 'node:url';
 import {parseTestCounts,extractDiagnostics} from './compact-check.mjs';
-import {diagnose} from './ci-diagnostics.mjs';
 
 const ROOT=resolve(dirname(fileURLToPath(import.meta.url)),'..');
 const BACKEND_DIR=join(ROOT,'backend');
-const OWNERSHIP_PATH=join(ROOT,'tools','ci-test-ownership.json');
-const GENERAL_SCOPE_PATH=join(ROOT,'tools','ci-general-scope.json');
 
 export const CHECK_STATUSES=Object.freeze(['PASS','FAIL','PENDING','UNKNOWN']);
 export const FAILURE_CAUSES=Object.freeze([
@@ -167,10 +164,20 @@ export function assertLocalIsolation({env=process.env,wranglerTomlPath=join(BACK
 }
 
 export function loadOwnershipManifest(root=ROOT){
- const ownership=JSON.parse(readFileSync(join(root,'tools','ci-test-ownership.json'),'utf8'));
- const scope=JSON.parse(readFileSync(join(root,'tools','ci-general-scope.json'),'utf8'));
+ const tests={};
+ const backendTestsDir=join(root,'backend','tests');
+ if(existsSync(backendTestsDir)){
+  for(const name of readdirSync(backendTestsDir).sort()){
+   const rel='backend/tests/'+name;
+   if(/(?:runtime\.test\.ts|^d1-integration\.test\.ts)$/.test(name))tests[rel]='backend-runtime';
+   else if(/^test_.*migration\.py$/.test(name))tests[rel]='migration';
+   else if(/\.test\.[cm]?[jt]s$/.test(name))tests[rel]='backend-contract';
+  }
+ }
+ const ownership={tests};
+ const scope={excludeFromGeneral:['backend/tests/lineup-season56-e2e-runtime.test.ts']};
  const byOwner={};
- for(const [file,owner] of Object.entries(ownership.tests||{})){
+ for(const [file,owner] of Object.entries(ownership.tests)){
   (byOwner[owner]??=[]).push(file);
  }
  for(const list of Object.values(byOwner))list.sort();
@@ -699,16 +706,15 @@ export function classifyFailureCause({
 
 export function extractFailureDetails(rawOutput,command=[]){
  const text=redactSecrets(rawOutput||'');
- const d=diagnose({text,command,exitCode:1});
- const expected=text.match(/(?:expected|Expected)\s*[:=]\s*([^\r\n]+)/)?.[1]?.trim()??d.expected??null;
- const actual=text.match(/(?:actual|Actual|received|Received)\s*[:=]\s*([^\r\n]+)/)?.[1]?.trim()??d.actual??null;
+ const expected=text.match(/(?:expected|Expected)\s*[:=]\s*([^\r\n]+)/)?.[1]?.trim()??null;
+ const actual=text.match(/(?:actual|Actual|received|Received)\s*[:=]\s*([^\r\n]+)/)?.[1]?.trim()??null;
  const seed=text.match(/\b(?:FC_PROPERTY_SEED|seed)\s*[:=]\s*([A-Za-z0-9_.-]+)/i)?.[1]??null;
  const locMatch=text.match(/((?:backend\/(?:src|tests|tools)|tests|tools|assets)\/[\w./-]+\.(?:[cm]?[jt]s|py)):(\d+)(?::(\d+))?/);
- const file=locMatch?locMatch[1]:(d.file??null);
+ const file=locMatch?locMatch[1]:null;
  const line=locMatch?Number(locMatch[2]):null;
  const reproFromLog=text.match(/reproduce(?:Command)?\s*[:=]\s*([^\r\n]+)/i)?.[1]?.trim()??null;
  const signature=createHash('sha256')
-  .update([file||'',line||'',d.scenario||'',expected||'',actual||''].join('|'))
+  .update([file||'',line||'',expected||'',actual||''].join('|'))
   .digest('hex')
   .slice(0,16);
  return {
@@ -717,8 +723,8 @@ export function extractFailureDetails(rawOutput,command=[]){
   expected,
   actual,
   seed,
-  scenario:d.scenario||null,
-  reproduceCommand:reproFromLog||d.reproduce||null,
+  scenario:null,
+  reproduceCommand:reproFromLog||null,
   signature
  };
 }
@@ -820,17 +826,6 @@ function buildSteps(plan,{seed=null,testName=null,dirty=false}={}){
  if(seed)baseEnv.FC_PROPERTY_SEED=String(seed);
  const pyCmd=process.platform==='win32'?'python':'python3';
 
- if(plan.checks.discovery){
-  steps.push({
-   name:'ci-discovery',
-   cmd:process.execPath,
-   args:['tools/ci-discovery.mjs','--summary'],
-   cwd:ROOT,
-   env:baseEnv,
-   expectTests:false,
-   repro:'node tools/ci-discovery.mjs --summary'
-  });
- }
  if(plan.checks.typecheck){
   steps.push({
    name:'typecheck',
