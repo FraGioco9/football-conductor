@@ -219,7 +219,7 @@ const REVIEW_DETAILS = Object.freeze({
   'BR-8': { home: { stripes: 9, secondaryOpacity: 70, side: true, sideStyle: 'double' }, away: { pattern: 'vertical', stripes: 9, width: 30, secondaryOpacity: 80 } },
   'BR-9': { home: { width: 45, side: true, sideStyle: 'double' }, away: { pattern: 'sash', width: 35, secondaryOpacity: 95, side: true } },
   'BR-10': { home: { width: 35, side: true, sideStyle: 'double' }, away: { pattern: 'crestBand', width: 30, side: true } },
-  'BR-11': { home: { width: 40, side: true, sideStyle: 'double' }, away: { pattern: 'sash2', width: 40, tertiary: '#808080', side: true } },
+  'BR-11': { home: { width: 40, side: true, sideStyle: 'double' }, away: { pattern: 'vertical', stripes: 7, width: 35, secondaryOpacity: 85, side: true } },
   'BR-12': { home: { stripes: 7, width: 45, secondaryOpacity: 90, side: true }, away: { pattern: 'doubleBand', width: 40, tertiary: '#333333', side: true, sideStyle: 'double' } },
   'BR-13': { home: { width: 45, side: true }, away: { pattern: 'vertical', stripes: 7, width: 40, secondaryOpacity: 85, side: true, sideStyle: 'triple' } },
   'BR-14': { home: { width: 45, tertiary: '#FFFFFF', side: true }, away: { pattern: 'chevron', width: 45, secondaryOpacity: 90, side: true, sideStyle: 'wedge', sideWidth: 55 } },
