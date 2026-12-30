@@ -91,14 +91,33 @@
     return svg;
   }
 
+  function cloneShellIcon(href) {
+    if (!href || typeof document.querySelector !== "function") return null;
+    const clean = href.split("#")[0];
+    const selector = clean === "/calendar"
+      ? '#app-nav-calendar svg, a.fc-shell-link[href="/calendar"] svg'
+      : 'a.fc-shell-link[href="' + clean + '"] svg';
+    const source = document.querySelector(selector);
+    if (!source || typeof source.cloneNode !== "function") return null;
+    const clone = source.cloneNode(true);
+    clone.setAttribute("width","16");
+    clone.setAttribute("height","16");
+    clone.setAttribute("aria-hidden","true");
+    return clone;
+  }
+
   function iconPathFor(item) {
     if (item.kind === "section") return '<path d="M9 6l6 6-6 6"/>';
-    if (item.href === "/dashboard") return '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>';
-    if (item.href === "/calendar") return '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/>';
-    if (item.href === "/competitions") return '<path d="M7 4h10v5a5 5 0 0 1-10 0V4Z"/><path d="M7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3M12 14v5M8 20h8"/>';
-    if (item.href === "/players") return '<circle cx="9" cy="8" r="3.5"/><path d="M3 19a6 6 0 0 1 12 0"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.5a4.5 4.5 0 0 1 5 4.5"/>';
-    if (item.href === "/clubs" || item.href.endsWith("/roster")) return '<path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6l7-3Z"/>';
-    if (item.href === "/settings") return '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/>';
+    if (item.href === "/dashboard") return '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>';
+    if (item.href === "/calendar") return '<rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>';
+    if (item.href === "/competitions") return '<path d="M7 4h10v5a5 5 0 0 1-10 0V4Z"/><path d="M7 6H4v2a4 4 0 0 0 4 4M17 6h3v2a4 4 0 0 1-4 4M12 14v4M8 21h8M9 18h6v3H9Z"/>';
+    if (item.href === "/history") return '<rect x="3" y="3" width="18" height="5" rx="1"/><path d="M5 8v12h14V8M10 13h4"/>';
+    if (item.href === "/players") return '<circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/>';
+    if (item.href === "/clubs" || item.href.endsWith("/roster")) return '<path d="m12 2 8 4v6c0 5-3 8-8 10-5-2-8-5-8-10V6z"/>';
+    if (item.href === "/transfers") return '<path d="M3 7h17l-4-4M21 17H4l4 4"/>';
+    if (item.href === "/guide") return '<path d="M12 6Q7 3 3 5v14q5-2 9 1 4-3 9-1V5q-5-2-9 1Zm0 0v14"/>';
+    if (item.href === "/settings") return '<path d="M9.96 4.37 L10.44 2.12 L13.56 2.12 L14.04 4.37 L15.95 5.16 L17.88 3.91 L20.09 6.12 L18.84 8.05 L19.63 9.96 L21.88 10.44 L21.88 13.56 L19.63 14.04 L18.84 15.95 L20.09 17.88 L17.88 20.09 L15.95 18.84 L14.04 19.63 L13.56 21.88 L10.44 21.88 L9.96 19.63 L8.05 18.84 L6.12 20.09 L3.91 17.88 L5.16 15.95 L4.37 14.04 L2.12 13.56 L2.12 10.44 L4.37 9.96 L5.16 8.05 L3.91 6.12 L6.12 3.91 L8.05 5.16 Z"/><circle cx="12" cy="12" r="3.2"/>';
+    if (item.href === "/account" || item.href === "/account/login") return '<circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="9" r="3"/><path d="M5.7 18.8a6.5 6.5 0 0 1 12.6 0"/>';
     if (item.href === "/inbox") return '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>';
     return '<circle cx="12" cy="12" r="8"/><path d="M12 8v8M8 12h8"/>';
   }
@@ -153,7 +172,8 @@
       mountImage("/assets/competitions/" + item.mediaKey + suffix);
       return slot;
     }
-    slot.append(createSvg(iconPathFor(item)));
+    const liveIcon = item.kind === "page" ? cloneShellIcon(item.href) : null;
+    slot.append(liveIcon || createSvg(iconPathFor(item)));
     return slot;
   }
 
