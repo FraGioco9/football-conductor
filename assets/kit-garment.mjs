@@ -479,20 +479,21 @@ const splitStripes = parts => (s, { stripes, width, component = 1 }, soft) => {
 };
 // Shared positioning keeps decorative outlines aligned with every torso and sleeve stripe.
 const verticalCoordinates = (s, { stripes, width }, evenPhase = 1 - width / 100) => {
-    const span = s.half * 2.24, unit = span / stripes, share = width / 100;
-    // Sleeves carry an odd number of similar bands and start with the colour the chest does not end with.
-    const arm = s.sleeves.map(k => { const full = k.half * 2.33, count = Math.max(3, Math.round((full / unit - 1) / 2) * 2 + 1); return full / count; });
+    const span = s.half * 2.24, unit = span / stripes;
+    // Sleeves carry the nearest whole number of similar bands (odd or even, at least 2) and start with the colour the chest does not end with.
+    const arm = s.sleeves.map(k => { const full = k.half * 2.33, count = Math.max(2, Math.round(full / unit)); return { size: full / count, count }; });
     const phase = stripes % 2 ? 0 : evenPhase;
     const shift = ((stripes - 1) / 2) % 2 ? 0 : 1;
     // Even counts meet at the centre, so opposite sides of the chest have opposite colours.
     const armShift = part => stripes % 2 ? shift : (stripes / 2 + (part < 0 ? 1 : 0)) % 2 ? 0 : 1;
-    // At the sides the last band takes what is left. The shoulders are wider: narrow stripes go on up there, a whole band at a time.
-    const last = span / 2 - 2 * s.unit, high = s.pit - s.hemY;
-    let wide = 0; if (stripes > 11) for (let i = 0; i < s.U.length; i++) if (s.round[i] > 0 && !s.part[i] && s.V[i] < high) wide = Math.max(wide, Math.abs(s.U[i]));
-    const top = last + Math.max(0, Math.floor((wide - span / 2) / unit)) * unit;
+    const sleevePhase = (part, count) => {
+      const base = armShift(part);
+      return count % 2 ? base : ((base + count / 2 + (part > 0 ? 1 : 0)) % 2 ? -evenPhase : evenPhase);
+    };
     return (u, v, part) => {
-      const size = part ? arm[part < 0 ? 0 : 1] : unit, end = v < high ? top : last;
-      return { x: (part ? u : clamp(u, -end, end)) / size + (part ? armShift(part) : phase), size, torsoU: clamp(u, -end, end), phase };
+      if (!part) return { x: u / unit + phase, size: unit, torsoU: u, phase };
+      const { size, count } = arm[part < 0 ? 0 : 1];
+      return { x: u / size + sleevePhase(part, count), size, torsoU: u, phase };
     };
 };
 export const patterns = Object.freeze({
@@ -510,8 +511,7 @@ export const patterns = Object.freeze({
     const count = Math.max(1, Math.min(3, Math.floor(span * s.half * 2.24 / kit.stripes / (2 * s.unit))));
     const widths = [0.2, 0.13, 0.06].slice(0, count), gap = (1 - widths.reduce((a, b) => a + b, 0)) / (count + 1);
     return (u, v, part) => {
-      const { x: sleevePosition, size: unit, phase } = coords(u, v, part);
-      const position = part ? sleevePosition : u / unit + phase, x = ((position % 2 + 3) % 2) - 1, edge = Math.abs(x);
+      const { x: position, size: unit } = coords(u, v, part), x = ((position % 2 + 3) % 2) - 1, edge = Math.abs(x);
       const distance = (boundary + span / 2 - edge) / span;
       let colour = soft((edge - boundary - span / 2) * unit), at = gap;
       for (let k = 0; k < count; k++) {

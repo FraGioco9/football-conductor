@@ -319,22 +319,47 @@ test('every even count gives the requested number of alternating vertical and ho
   }
 });
 
-test('even vertical variants align both sleeve phases with the torso at every width', () => {
+test('odd and even sleeve counts align their inner band with the torso and continue to shirt sides', () => {
   const s = { half: 100, length: 240, unit: 1, sleeves: [{ half: 30 }, { half: 40 }], pit: 100, hemY: 400, U: [], V: [], part: [], round: [] };
   const hard = d => Number(d > 0);
-  for (let stripes = 4; stripes <= 20; stripes += 2) for (let width = 5; width <= 95; width++) {
+  let sawEvenSleeve = false, sawOddSleeve = false;
+  for (let stripes = 3; stripes <= 21; stripes++) for (const width of [20, 50, 80]) {
     const unit = s.half * 2.24 / stripes;
-    for (const name of ['vertical', 'outlined', 'etched', 'split2', 'split3']) for (const side of [-1, 1]) {
-      const shift = (stripes / 2 + (side < 0 ? 1 : 0)) % 2 ? 0 : 1;
-      const phase = name.startsWith('split') ? width / 100 : 1 - width / 100;
-      for (const component of name === 'split3' ? [1, 2, 3] : name === 'split2' ? [1, 2] : [1]) {
-        const draw = patterns[name](s, { stripes, width, component }, hard);
+    for (const side of [-1, 1]) {
+      const full = s.sleeves[side < 0 ? 0 : 1].half * 2.33, count = Math.max(2, Math.round(full / unit)), size = full / count;
+      if (count % 2 === 0) sawEvenSleeve = true; else sawOddSleeve = true;
+      const sampleU = count % 2 ? 0 : -side * (count / 2 - 0.5) * size;
+      const shift = stripes % 2 ? (((stripes - 1) / 2) % 2 ? 0 : 1) : ((stripes / 2 + (side < 0 ? 1 : 0)) % 2 ? 0 : 1);
+      for (const name of ['vertical', 'outlined', 'etched', 'split2', 'split3']) {
+        const phase = stripes % 2 ? 0 : (name.startsWith('split') ? width / 100 : 1 - width / 100);
+        const draw = patterns[name](s, { stripes, width, component: 1 }, hard);
         const torso = name === 'etched' ? patterns.vertical(s, { stripes, width }, hard) : draw;
-        assert.equal(draw(0, -100, side), torso((shift - phase) * unit, -100, 0), `${name} ${stripes}/${width}, sleeve ${side}`);
+        if (name === 'vertical' && width === 50) {
+          const bands = Array.from({ length: count }, (_, k) => draw((k + 0.5 - count / 2) * size, -100, side));
+          assert.ok(bands.every((v, k) => k === 0 || v !== bands[k - 1]), `sleeve ${side} ${stripes}/${width}: ${count} alternating bands`);
+        }
+        if (count % 2) assert.equal(draw(sampleU, -100, side), torso((shift - phase) * unit, -100, 0), `${name} ${stripes}/${width}, odd sleeve ${side}`);
+        else if (name === 'vertical') {
+          assert.notEqual(draw(-0.04 * size, -100, side), draw(0.04 * size, -100, side), `vertical ${stripes}/${width}, even sleeve ${side} meets at centre`);
+          if (width === 50) assert.equal(draw(sampleU, -100, side), shift, `vertical ${stripes}/${width}, even sleeve ${side} inner band`);
+        }
       }
     }
-    const vertical = patterns.vertical(s, { stripes, width }, hard);
-    assert.notEqual(vertical(0, -100, -1), vertical(0, -100, 1), `${stripes}/${width}: opposite sleeve phases`);
+    if (stripes % 2 === 0 && width === 50) {
+      const vertical = patterns.vertical(s, { stripes, width }, hard);
+      const uL = Math.max(2, Math.round(s.sleeves[0].half * 2.33 / unit)), uR = Math.max(2, Math.round(s.sleeves[1].half * 2.33 / unit));
+      const sL = s.sleeves[0].half * 2.33 / uL, sR = s.sleeves[1].half * 2.33 / uR;
+      const innerL = uL % 2 ? 0 : (uL / 2 - 0.5) * sL, innerR = uR % 2 ? 0 : -(uR / 2 - 0.5) * sR;
+      assert.notEqual(vertical(innerL, -100, -1), vertical(innerR, -100, 1), `${stripes}/${width}: opposite inner sleeve phases`);
+    }
+  }
+  assert.ok(sawEvenSleeve && sawOddSleeve, 'both even and odd sleeve counts exercised');
+  // Outer/side torso stripes continue alternating past s.half * 1.12 instead of clamping to a solid block.
+  for (const name of ['vertical', 'outlined', 'split2', 'split3']) {
+    const draw = patterns[name](s, { stripes: 5, width: 50, component: 1 }, hard);
+    const unit = s.half * 2.24 / 5;
+    const beyond = [draw(s.half * 1.12 + unit * 0.25, -100, 0), draw(s.half * 1.12 + unit * 1.25, -100, 0)];
+    assert.notEqual(beyond[0], beyond[1], `${name} continues alternating past the shirt side`);
   }
 });
 
