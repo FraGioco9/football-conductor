@@ -117,19 +117,6 @@ it('reads clubs, deterministic defaults and the player who can wear the shirt',a
  finally{await bindings.PORTRAITS.delete(archived)}
 });
 
-it('offers the first review batch only in the editor until the owner saves it',async()=>{
- const draft=await call('GET','?club=BR-1');
- expect(draft.data).toMatchObject({version:0,kits:{home:{pattern:'split3',sponsor:'caiuna'},away:{pattern:'crestBand',sponsor:'caiuna'},goalkeeper:{sponsor:'caiuna'}}});
- const publicBefore=await visit('BR-1');
- expect(publicBefore.data.kits.home.sponsorId).toBe('football-conductor');
- const mismatched=structuredClone(draft.data.kits); mismatched.away.sponsor='tucora';
- expect((await call('POST','',{clubKey:'BR-1',expectedVersion:0,kits:mismatched})).status).toBe(422);
- const saved=await call('POST','',{clubKey:'BR-1',expectedVersion:0,kits:draft.data.kits});
- expect(saved.status).toBe(200);
- expect(saved.data.version).toBe(1);
- expect((await call('GET','?club=BR-1')).data.kits).toEqual(saved.data.kits);
- expect((await visit('BR-1')).data.kits.home.sponsorId).toBe('caiuna');
-});
 
 it('opens a kit version saved before sponsor backgrounds were introduced',async()=>{
  const draft=await call('GET','?club=BR-10');
@@ -223,7 +210,7 @@ it('stores a manufacturer, shared sponsor ink and independent shorts hem without
  expect((await call('POST','',{clubKey:'IT-6',expectedVersion:2,kits:multicolour})).status).toBe(200);
  expect((await call('GET','?club=IT-6')).data.kits.home).toMatchObject({pattern:'split3',quaternary:'#808080',quaternaryOpacity:35,shortsPattern:'hive',shortsStripes:7});
  expect((await visit('IT-6')).data.kits.home).toMatchObject({pattern:'split3',quaternary:'#808080',shortsPattern:'hive',shortsStripes:7,opacity:{quaternary:35}});
- expect((await call('POST','',{clubKey:'IT-6',expectedVersion:3,kits:{...multicolour,home:{...multicolour.home,shortsPattern:'halftone'}}})).status).toBe(422);
+ expect((await call('POST','',{clubKey:'IT-6',expectedVersion:3,kits:{...multicolour,home:{...multicolour.home,shortsPattern:'sash'}}})).status).toBe(422);
  const quarters={...multicolour,home:{...multicolour.home,pattern:'quarters',sleevesStyle:'reversed'}};
  expect((await call('POST','',{clubKey:'IT-6',expectedVersion:3,kits:quarters})).status).toBe(200);
  expect((await call('GET','?club=IT-6')).data.kits.home).toMatchObject({pattern:'quarters',sleevesStyle:'reversed'});

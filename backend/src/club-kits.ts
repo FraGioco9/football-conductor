@@ -1,7 +1,7 @@
 /** Local Kit Editor custody of club kits. Visual only: no gameplay, economy or contract authority. */
 import clubs from '../../data/clubs.json' with {type:'json'};
 import participants from '../catalogues/season-1.participants.json' with {type:'json'};
-import {defaultKits,reviewKits,storedKits,toRender,validateKits} from '../../kit-editor/kit-model.mjs';
+import {defaultKits,storedKits,toRender,validateKits} from '../../kit-editor/kit-model.mjs';
 import {CURRENT_PLAYER_CONTRACTS_SQL} from './effective-player-contracts.mjs';
 import {ApiError} from './errors.ts';
 import type {Database} from './database.ts';
@@ -72,7 +72,7 @@ export async function readClubKits(db:Database,search:string,env:PortraitArchive
  const identity=({id,name}:Candidate)=>({id,name});
  const players=candidates.filter(p=>p.clubKey===key).map(identity);
  const fallbackPlayers=candidates.filter(p=>p.clubKey!==key).map(identity);
- return {clubKey:key,version:row?.version??0,savable,kits:row?kitsOf(club,row):reviewKits(club),signed:players.length>0,players,fallbackPlayers};
+ return {clubKey:key,version:row?.version??0,savable,kits:row?kitsOf(club,row):defaultKits(club),signed:players.length>0,players,fallbackPlayers};
 }
 
 /** Few photos are enough to find one that can wear a kit. */

@@ -30,7 +30,7 @@ export function renderKitsShell(html) {
             <div class="kit-layout">
               <section class="kit-preview app-panel" aria-label="${t('preview')}" data-kit-aria="preview"><p class="kit-player" data-kit="name" aria-live="polite"></p><div class="kit-stage"><canvas data-kit="portrait" width="768" height="1024" role="img"></canvas><p class="admin-licenses-message" data-kit="message" role="status"></p></div><p class="kit-note" data-kit="fallback"></p><p class="admin-licenses-message" data-kit="warning" role="status"></p></section>
               <section class="kit-controls app-panel" aria-label="${t('controls')}" data-kit-aria="controls"><div class="kit-history admin-licenses-actions">${button('undo', 'secondary', ' disabled')}${button('redo', 'secondary', ' disabled')}</div><div class="admin-licenses-actions" data-kit="third-tools" hidden>${button('create')}${button('remove')}</div><div data-kit="sections"></div>
-                <div class="kit-actions admin-licenses-actions"><p class="admin-licenses-message kit-hint" data-kit="status" role="status"></p>${button('loadProposal', 'secondary', ' hidden')}${button('reset')}${button('download')}<button class="app-link app-link-primary" type="button" data-kit="save" disabled>${t('save')}</button></div></section>
+                <div class="kit-actions admin-licenses-actions"><p class="admin-licenses-message kit-hint" data-kit="status" role="status"></p>${button('reset')}${button('download')}<button class="app-link app-link-primary" type="button" data-kit="save" disabled>${t('save')}</button></div></section>
             </div>
           </div>
           <script type="application/json" data-kit="data">${JSON.stringify(kitArtwork())}</script>
