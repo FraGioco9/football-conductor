@@ -144,6 +144,7 @@ new MutationObserver(paint).observe(document.documentElement,{attributes:true,at
           <button id="app-search-trigger" class="app-search-trigger" type="button" aria-label="Search the app" aria-haspopup="dialog" aria-controls="app-search-dialog">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16.2 16.2 4.2 4.2"/></svg>
             <span aria-hidden="true">Search the app</span>
+            <kbd class="app-search-kbd" aria-hidden="true">Ctrl K</kbd>
           </button>
         </div>
         <a id="app-nav-calendar" href="/calendar" class="fc-shell-time" aria-label="Career date and phase" data-app-aria="timeLabel">
@@ -390,15 +391,16 @@ new MutationObserver(paint).observe(document.documentElement,{attributes:true,at
       <h2 id="app-search-heading" class="sr-only">Search the app</h2>
       <div class="app-search-input-row">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16.2 16.2 4.2 4.2"/></svg>
-        <input id="app-search-input" type="search" maxlength="100" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Search the app" placeholder="Find a page or setting…">
+        <input id="app-search-input" type="search" maxlength="100" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Search the app" placeholder="Search pages, clubs, players and competitions…">
         <button id="app-search-close" class="app-search-close" type="button" aria-label="Close search">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
         </button>
       </div>
-      <p id="app-search-scope" class="sr-only">Search available app pages and sections only.</p>
+      <p id="app-search-scope" class="sr-only">Pages and sections, Clubs, Players, Competitions</p>
       <p id="app-search-status" class="app-search-status" role="status" aria-live="polite"></p>
       <ul id="app-search-results" class="app-search-results" aria-label="Search the app"></ul>
-      <p id="app-search-empty" class="app-search-empty" hidden>No matching pages or sections.</p>
+      <p id="app-search-empty" class="app-search-empty" hidden>No results.</p>
+      <footer id="app-search-footer" class="app-search-footer" aria-hidden="true">↑↓ Navigate · ↵ Open · Esc Close</footer>
     </section>
   </dialog>
 

@@ -16,7 +16,7 @@ import {requireDatabase} from './database.ts';
 import {readPublicRosterStats,readPublicSportingSeasonLineupV1 as readPublicSportingSeason,readPublicCalendarDayLineupV1 as readPublicCalendarDay,readPublicClubHistoryLineupV1 as readPublicClubHistory,readPublicClubFixturesLineupV1 as readPublicClubFixtures} from './public-sporting-read-lineup-v1.ts';
 import { projectWorld } from './public-projections.ts';
 import {readPublicWorldHistory} from './public-world-history.ts';
-import {readPublicPlayers,readPublicPlayer} from './public-players-read.ts';
+import {readPublicPlayerNames,readPublicPlayers,readPublicPlayer} from './public-players-read.ts';
 import {readPublicUserProfile} from './public-user-profile.ts';
 import {readPublicPlayerContractHistory} from './public-player-contract-read.ts';
 import {parsePublicProgressionQuery} from './public-progression-contract.ts';
@@ -254,6 +254,15 @@ export default {
     if (url.pathname === '/api/competitions/coefficients') {
       return handlePublicCoefficients(request, url.searchParams, mode =>
         readSportingCoefficients(requireDatabase(env.DB), { mode }));
+    }
+    if(url.pathname==='/api/player-names'){
+      const denied=routeMethod(request,'GET','public',false);if(denied)return denied;
+      if(url.search)return json(422,{error:{code:'invalid_public_request'}});
+      try{return json(200,await readPublicPlayerNames(requireDatabase(env.DB)))}
+      catch(error){
+        if(error instanceof ApiError&&error.code==='stale_world')return json(409,{error:{code:'stale_world'}});
+        return json(503,{error:{code:'players_unavailable'}});
+      }
     }
     if(url.pathname==='/api/players'){
       const denied=routeMethod(request,'GET','public',false);if(denied)return denied;
