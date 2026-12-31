@@ -58,7 +58,7 @@ test('editor fields become renderer options', () => {
   assert.equal(toRender({ ...kit, pattern: 'vertical' }).sleeves, 'pattern');
   for (const pattern of PATTERNS.filter(p => p !== 'solid')) {
     assert.equal(toRender({ ...kit, pattern, sleevesStyle: 'solid' }).sleeves, '#A52332', pattern);
-    assert.equal(toRender({ ...kit, pattern, sleevesStyle: 'follow' }).sleeves, ['sash', 'sash2', 'sashLines', 'fanSash', 'central', 'chevron', 'cross', 'cross2', 'sides', 'twin', 'graded', 'horizontal', 'band', 'doubleBand', 'halftone', 'hive', 'fishnet', 'chestChevron', 'crestBand', 'crestChecks'].includes(pattern) ? '#A52332' : 'pattern', pattern);
+    assert.equal(toRender({ ...kit, pattern, sleevesStyle: 'follow' }).sleeves, ['sash', 'sash2', 'sashLines', 'fanSash', 'central', 'chevron', 'chevron3', 'cross', 'cross2', 'sides', 'twin', 'graded', 'horizontal', 'band', 'doubleBand', 'halftone', 'hive', 'fishnet', 'waves', 'floral', 'lion', 'sunburst', 'collarRays', 'chestChevron', 'crestBand', 'crestChecks'].includes(pattern) ? '#A52332' : 'pattern', pattern);
   }
   // One switch and one colour for every edge of the shirt; the sleeves have their own.
   const edged = hem => { const { sleeves, collar, cuffs, hem: bottom } = toRender({ ...kit, sleeves: '#000000', edges: '#FFFFFF', hem }); return [sleeves, collar, cuffs, bottom]; };
@@ -370,20 +370,20 @@ test('each canonical club gets a stable manufacturer without overwriting saved c
 });
 
 test('only approved patterns are accepted', () => {
-  assert.deepEqual(SHORTS_PATTERNS, ['solid', 'vertical', 'halves', 'gradient', 'stepped', 'hive', 'fishnet']);
+  assert.deepEqual(SHORTS_PATTERNS, ['solid', 'vertical', 'horizontal', 'halves', 'quarters', 'checks', 'diagonal', 'graded', 'stepped', 'gradient', 'halftone', 'fleur', 'anchor', 'hive', 'fishnet', 'tiles', 'prism', 'bricks', 'diamonds', 'diagonalDiamonds']);
   assert.deepEqual(PATTERNS.slice(0, 4), ['solid', 'vertical', 'split2', 'split3']);
   assert.ok(!PATTERNS.includes('staggered'));
   assert.ok(!PATTERNS.includes('triangles'));
   assert.ok(!PATTERNS.includes('geometric'));
-  for (const name of ['waves', 'zigzag', 'saltire', 'diagonalHalves']) {
+  for (const name of ['zigzag', 'saltire', 'diagonalHalves']) {
     assert.ok(!PATTERNS.includes(name));
     const kits = defaultKits(club); kits.home.pattern = name;
     assert.equal(validateKits(club, kits), null); assert.equal(storedKits(club, kits), null);
   }
-  for (const name of ['diamonds', 'diagonal', 'twin', 'gradient', 'outlined']) assert.ok(PATTERNS.includes(name));
-  const kits = defaultKits(club); kits.home.shortsPattern = 'checks';
+  for (const name of ['diamonds', 'diagonal', 'twin', 'gradient', 'outlined', 'waves', 'floral', 'lion', 'fleur']) assert.ok(PATTERNS.includes(name));
+  const kits = defaultKits(club); kits.home.shortsPattern = 'sash';
   assert.equal(validateKits(club, kits), null); assert.equal(storedKits(club, kits), null);
-  kits.home.shortsPattern = 'halftone';
+  kits.home.shortsPattern = 'chevron';
   assert.equal(validateKits(club, kits), null); assert.equal(storedKits(club, kits), null);
 });
 
@@ -563,8 +563,8 @@ test('shorts side stripes start at width 20 for single, double and triple', () =
   }
 });
 
-test('mirror is available for sashes, diagonal, and etched patterns and defaults to false for older kits', () => {
-  const supported = ['sash', 'sash2', 'sashLines', 'fanSash', 'diagonal', 'etched'];
+test('mirror is available for directional patterns and defaults to false for older kits', () => {
+  const supported = ['sash', 'sash2', 'sashLines', 'fanSash', 'diagonal', 'etched', 'diagonalDiamonds', 'waves', 'floral', 'lion', 'sunburst'];
   for (const pattern of PATTERNS) assert.equal(hasMirror(pattern), supported.includes(pattern), pattern);
   const state = createState(club);
   state.change('home', 'pattern', 'sash');
@@ -578,4 +578,23 @@ test('mirror is available for sashes, diagonal, and etched patterns and defaults
   const legacy = structuredClone(defaultKits(club));
   for (const slot of ['home', 'away', 'goalkeeper']) delete legacy[slot].mirror;
   assert.equal(storedKits(club, legacy).home.mirror, false);
+});
+
+test('new motif and retro geometric patterns validate cleanly on shirts and approved shorts', () => {
+  const shortsAllowed = ['fleur', 'anchor', 'tiles', 'prism', 'bricks', 'diagonalDiamonds'];
+  for (const pattern of ['waves', 'floral', 'lion', 'fleur', 'anchor', 'tiles', 'prism', 'chevron3', 'mosaic', 'argyle', 'bricks', 'sunburst', 'collarRays', 'diagonalDiamonds']) {
+    assert.ok(PATTERNS.includes(pattern), pattern);
+    assert.equal(SHORTS_PATTERNS.includes(pattern), shortsAllowed.includes(pattern), pattern);
+    const state = createState(club);
+    state.change('home', 'pattern', pattern);
+    if (['fleur', 'anchor', 'tiles', 'prism', 'mosaic', 'argyle', 'bricks', 'diagonalDiamonds'].includes(pattern)) {
+      assert.equal(toRender(state.kit('home')).sleeves, 'pattern', pattern);
+    }
+    if (['floral', 'lion'].includes(pattern)) {
+      assert.equal(state.kit('home').width, 55, pattern);
+    }
+    if (hasMirror(pattern)) state.change('home', 'mirror', true);
+    if (shortsAllowed.includes(pattern)) state.change('home', 'shortsPattern', pattern);
+    assert.ok(validateKits(club, state.kits()), pattern);
+  }
 });

@@ -146,7 +146,7 @@ test('the crest on the shorts leans with the leg',()=>{
 });
 test('every pattern can go on over both sleeves or leave them plain',()=>{
   // Skip the few pixels next to the shoulder seam, where sleeve and chest are blended on purpose.
-  const crossing=['chevron','sash','sash2','sashLines','fanSash'],oneTone=['gradient','halves','quarters','central','yoke','cross','cross2','sides','twin','graded','stepped','halftone','hive','fishnet','chestChevron','crestBand','crestChecks'];
+  const crossing=['chevron','chevron3','sash','sash2','sashLines','fanSash'],oneTone=['gradient','halves','quarters','central','yoke','cross','cross2','sides','twin','graded','stepped','halftone','hive','fishnet','waves','floral','lion','sunburst','collarRays','chestChevron','crestBand','crestChecks'];
   const photo=segment(figure()),{ part,seam }=photo.surface,sleeve=i=>part[i]&&photo.shirt[i]>.99&&seam.every(at=>Math.abs(i%w-at(Math.floor(i/w)))>3);
   for(const pattern of Object.keys(patterns).filter(p=>p!=='solid')){
     const tones=sleeves=>{ const out=renderKit(photo,{ ...kit,primary:'#ffffff',secondary:'#000000',pattern,width:crossing.includes(pattern)?85:35,sleeves }),found={ '-1':new Set(),1:new Set() };for(let i=0;i<w*h;i++)if(sleeve(i))found[part[i]].add(out[i*4]>128);return found; };
@@ -1147,6 +1147,37 @@ test('toggling sponsor background does not resize the sponsor artwork', () => {
   const a = inkBox(bare), b = inkBox(backed);
   assert.ok(a.maxX > a.minX && a.maxY > a.minY, 'sponsor ink is rendered');
   assert.deepEqual(b, a, 'sponsor ink keeps the exact same position and size with a background');
+});
+
+test('maritime waves, Tudor rose, lion head, and halftone fleur-de-lis render cleanly on the torso only', () => {
+  const s = { half: 100, length: 240, unit: 1, hemBand: 8 }, soft = d => Math.max(0, Math.min(1, d / 1.5 + 0.5));
+  // Irregular maritime waves occupy the lower two-thirds, keep the upper chest clear, and mirror horizontally.
+  const wave = patterns.waves(s, { width: 50, mirror: false }, soft);
+  const waveMirrored = patterns.waves(s, { width: 50, mirror: true }, soft);
+  assert.equal(wave(0, -100, -1), 0, 'waves stay off sleeves');
+  assert.equal(wave(0, -210, 0), 0, 'waves keep upper third clear');
+  const lowerSamples = Array.from({ length: 20 }, (_, k) => wave(-80 + k * 8, -70, 0));
+  assert.ok(Math.min(...lowerSamples) < 0.2 && Math.max(...lowerSamples) > 0.8, 'waves modulate across lower torso');
+  assert.ok(Math.abs(wave(40, -60, 0) - waveMirrored(-40, -60, 0)) < 1e-6, 'waves mirror horizontally');
+  // Tudor rose and low-flank lion head sit on the lower flank and mirror across the torso.
+  for (const [name, sampleY] of [['floral', -55], ['lion', -40]]) {
+    const right = patterns[name](s, { width: 55, mirror: false }, soft);
+    const left = patterns[name](s, { width: 55, mirror: true }, soft);
+    assert.equal(right(50, sampleY, 1), 0, `${name} stays off sleeves`);
+    assert.equal(right(-60, -200, 0), 0, `${name} keeps opposite upper chest clear`);
+    const flankHits = Array.from({ length: 15 }, (_, k) => right(20 + k * 6, sampleY, 0));
+    assert.ok(Math.max(...flankHits) > 0.8, `${name} renders strongly on the lower flank`);
+    assert.ok(Math.abs(right(60, sampleY, 0) - left(-60, sampleY, 0)) < 1e-6, `${name} mirrors horizontally`);
+  }
+  // All-over staggered fleur-de-lis and anchor jacquards repeat across both torso and sleeves.
+  const unit = s.half * 2.24 / 7, rowH = unit * 0.92;
+  for (const name of ['fleur', 'anchor']) {
+    const fn = patterns[name](s, { stripes: 7 }, soft);
+    assert.ok(fn(0, 0, -1) > 0.8, `${name} follows onto sleeves`);
+    assert.ok(fn(0, 0, 0) > 0.8, `${name} fills motif centre on even row`);
+    assert.ok(fn(unit / 2, -rowH, 0) > 0.8, `${name} staggers motif centre on odd row`);
+    assert.ok(fn(0, -rowH * 6, 0) > 0.8, `${name} continues into the upper torso`);
+  }
 });
 
 test('mirror horizontally flips sash, diagonal, and etched patterns', () => {
