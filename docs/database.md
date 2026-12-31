@@ -36,4 +36,32 @@ The world is stored in Cloudflare D1 (SQLite). D1 is the source of truth for the
 - Run `node backend/tools/db-integrity-check.mjs` (or `node tools/backend-check.mjs --integrity`) to verify the full migration chain, empty/populated upgrades, `PRAGMA foreign_key_check`, `PRAGMA integrity_check`, cross-DB separation, and structural/ledger/contract invariants on disposable local SQLite databases under `os.tmpdir()`.
 - Local SQLite checks complement — and do not replace — Miniflare/Worker D1 runtime tests (`node tools/ci-general.mjs runtime`) or GitHub Actions certification.
 
+## Economy V2 accounting preflight
+
+The [D5 preflight query](../backend/tools/economy-v2-accounting-preflight.sql)
+reads a consistent game database snapshot and reports aggregate counts and
+monetary totals for the ledger, holds, payroll and existing player contracts.
+The `*_base` metrics are in thousands of CC. The provisional Season 0
+salary total is already in whole CC. The query also reports staged opening
+work, incomplete payroll, and contracts with existing payroll claims.
+
+The combined migration in [#1231](https://github.com/FraGioco9/football-conductor/issues/1231)
+and [#1233](https://github.com/FraGioco9/football-conductor/pull/1233) requires
+a verified backup and a read-only inventory of the target ledger before
+implementation approval. The existing Season 0 salary migration is held
+for that combined change.
+
+- Preserve legacy transaction amounts, request hashes and stored receipt
+  payloads. Version new accounting evidence in whole CC and reconcile
+  balances, open holds and outstanding payroll in one unit across the cutover.
+- Preserve the value of previously signed salaries. Convert legacy units once.
+  Round the provisional Season 0 amounts on the approved scale once, using
+  the pre-start, payroll claim and staging guards from #1233.
+- Use exact intermediate arithmetic for prorated payroll. Two adjacent
+  installments must add up to the exact entitlement. The public API already
+  uses whole CC, so avoid scaling a whole-CC amount again.
+- Rehearse on an isolated copy with both legacy and provisional contracts,
+  completed and outstanding payroll, and an open hold. Reconcile pre- and
+  post-migration balances before any separately approved remote operation.
+
 What a world reset deletes and keeps is described in [Calendar and world](calendar-and-world.md).
