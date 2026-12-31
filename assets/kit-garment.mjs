@@ -601,9 +601,9 @@ export const patterns = Object.freeze({
   },
   gradient: (s) => { const row = rows(s); return (u, v, part) => clamp(-row(v, part) / s.length); },
   stepped: (s, { stripes }) => { const row = rows(s); return (u, v, part) => 1 - Math.min(stripes - 1, Math.floor(clamp((row(v, part) + s.length) / s.length) * stripes)) / (stripes - 1); },
-  halftone: (s, { stripes, hem }, soft) => {
-    // Keep at least one complete row in short garments at low counts.
-    const unit = Math.min(s.half * 2.24 / stripes, s.length * 0.4);
+  halftone: (s, { stripes, hem, isShorts }, soft) => {
+    // Keep the same multi-row fade and full-size bottom row on shorts as on the shirt.
+    const unit = isShorts ? Math.min(s.half * 2.24 / stripes * 0.65, s.length * 0.22) : Math.min(s.half * 2.24 / stripes, s.length * 0.4);
     return (u, v, part) => {
       if (part) return 0;
       const x = ((u / unit + 0.5) % 1 + 1) % 1 - 0.5;
@@ -991,7 +991,7 @@ function shortsSurface({ w, h, hem, surface: s }, pants, edges) {
     U[i] = Math.asin(clamp((2 * x - a - b) / (b - a), -1, 1) * 0.8) / Math.asin(0.8) * half * 1.12;
     V[i] = y - middle - (waist(at(x)) - middle) * (1 - 0.6 * clamp((y - middle) / length)) - length;
   }
-  return { w, half, length, lean: l(1) - l(0), oppositeLean: r(1) - r(0), unit: s.unit, U, V, FX: U, FY: V, sleeves: [], part: new Int8Array(w * h), round: [], pit: 0, hemY: 0 };
+  return { w, half, length, lean: l(1) - l(0), oppositeLean: r(1) - r(0), unit: s.unit, hemBand: s.hemBand, U, V, FX: U, FY: V, sleeves: [], part: new Int8Array(w * h), round: [], pit: 0, hemY: 0 };
 }
 
 // Mean over a small window, with the border repeated outwards.
@@ -1237,7 +1237,7 @@ export const defaults = Object.freeze({ pattern: 'solid', mirror: false, stripes
 export function renderKit(photo, kit) {
   if (!photo.ok) throw Error('Unsupported portrait: ' + photo.problems.join(', '));
   kit = { ...defaults, secondary: kit.primary, ...kit };
-  const below = { stripes: kit.shortsStripes, width: kit.shortsWidth, isShorts: true };
+  const below = { stripes: kit.shortsStripes, width: kit.shortsWidth, hem: Boolean(kit.shortsHem), isShorts: true };
   if (![kit.pattern, kit.shortsPattern].every(name => Object.hasOwn(patterns, name))) throw Error('Unknown pattern');
   if (!Object.hasOwn(sideStyles, kit.shortsSideStyle)) throw Error('Unknown side stripes');
   if (!(kit.shortsSideWidth >= 5 && kit.shortsSideWidth <= 95)) throw Error('Invalid side stripes size');
