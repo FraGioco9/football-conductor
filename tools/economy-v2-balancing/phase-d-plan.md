@@ -18,6 +18,14 @@
 
 D1 to D4 stay in this Draft/HOLD PR. D5 onwards needs separate PRs from `main`. Remote migrations, deploys, CI runs and activation are always separate approvals.
 
+## D5 accounting migration preparation
+
+Develop and rehearse the combined whole-CC and Season 0 salary migration
+on isolated local databases with synthetic records. By owner decision,
+D5 has no backup requirement. The read-only ledger inventory is a
+pre-application check for the target database. Applying the migration
+remotely requires separate approval.
+
 ## D3 local verification
 
 The standalone suite passed 130/130 tests on `5421443c`. The neutral simulation completed 50 seasons on each of the four approved seeds. Opening balances reconciled for 1,024 clubs across the four worlds. All 200 season closes passed the checks for nonnegative balances, cash and debt conservation, and issuance of 4.880bn CC. The independent five-season replays matched the corresponding prefixes for seeds 1268400334 and 1100082976.
