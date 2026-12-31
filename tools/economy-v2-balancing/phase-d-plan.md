@@ -70,11 +70,40 @@ state unchanged. No seasonal measurement was requested.
 The lineup path remains a local diagnostic. D07 still needs the certified
 match adapter and evidence above. D5 follows D4 under the current plan.
 
-## Decisions still needed
+## Participation reward timing (before D6)
 
-1. **Coach salaries (before D4).** In the game a club can also pay a coach. The simulation has no coach salaries, so their weight on club finances is UNKNOWN.
-2. **When the guaranteed prize is paid (before D6).** The approved rules count it from the first day of the season. The game documentation pays participation on day 28.
-3. **Clubs with a human coach (before D7).** Which rules are limits for everyone, such as signings the club can pay, and which only guide AI clubs, such as squad depth and signing levels.
+| | Economy V2 standalone | Current game reward policy |
+|---|---|---|
+| Guaranteed league prize | 7M CC per D1 club and 1M CC per D2 club, credited in full on day 1 | The draft-5 policy credits half of participation on day 28 and half on day 56 |
+| Cup rewards | Included in the day 56 settlement, including the minimum for qualified clubs | The draft-5 participation split also applies to cups |
+| Results-based rewards | Day 56 settlement | Day 56 settlement |
+
+**Proposal for approval:** credit the full league guarantee on day 1 after
+official league entrants are confirmed and the payment is funded, before the
+first market decisions. Settle the remainder due by league position and cup
+rewards on day 56. This follows the standalone timing and preserves the
+approved opening-cash formula. Each league position award already includes
+the guarantee, so day 56 pays only the balance. Eligibility and funded
+payment must be checked against the new season before crediting the guarantee.
+
+**Day 28 alternative:** with the same opening grant, each club holds 7M CC
+less in D1 or 1M CC less in D2 until the payment posts. For a club with 20M
+CC in annual wages and an 8M CC opening budget, a D1 club starts at 21M CC
+cash. The credit brings it to 28M CC. A verified, funded future guarantee can
+still cover obligations due after it pays, but earlier payments must fit
+the cash available at their own deadlines. A day 28 policy therefore needs
+a first-market liquidity check before adoption.
+
+The decision is pending. When implementing D6, verify the opening cash,
+relegation-risk calculation, same-day ordering, and idempotent credits.
+Check that the full-season reward total remains 4.88bn CC.
+
+## Deferred
+
+Coach roles and salaries are deferred by owner decision. They are outside
+the current Economy V2 scope and are no longer a prerequisite for D4.
+Before D7, decide which market rules apply to all clubs and which guide
+automated club management.
 
 ## Details to keep
 
