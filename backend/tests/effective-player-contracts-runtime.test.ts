@@ -20,17 +20,17 @@ test('#777 signed-term roster projections use effective dates, never affiliation
  for(let i=1;i<=6;i++)await db.prepare('INSERT INTO generated_players(id,batch_id,world_generation,entry_season,payload_json,created_at) VALUES(?,?,?,0,?,?)').bind(i,batch,gen,JSON.stringify({id:i,first_name:'First'+i,last_name:'Last'+i,nationality:'ITA',age:22,retirement_age:40,career_status:i===4?'retired':'active',height_cm:180,preferred_foot:'right',primary_position:'CM',secondary_positions:[],attributes:Object.fromEntries(PUBLIC_FOOTBALLER_ATTRIBUTE_KEYS.map(k=>[k,50]))}),now).run();
  // Full migration chain has removed the legacy storage; unsigned players remain free.
  expect(await db.prepare("SELECT name FROM sqlite_schema WHERE name='player_club_affiliations'").first()).toBeNull();
- async function sign(id:number,club:string,start:number,key:string,reference=100){
+ async function sign(id:number,club:string,start:number,key:string,reference=100000){
   await db.prepare(`INSERT INTO player_signed_contracts(player_id,world_generation,club_key,signed_at_ms,start_tick,duration_seasons,scheduled_end_tick,annual_salary_cc,minimum_cc,reference_cc,maximum_cc,policy_version,ai_demand_cc,signing_key)
-   VALUES(?,?,?,?,?,1,?,?,40,?,?,'contract-draft-v1',?,?)`).bind(id,gen,club,now*1000,start,(Math.floor(start/56)+1)*56,Math.ceil(reference*1.25),reference,reference*2,Math.ceil(reference*1.25),key).run();
+   VALUES(?,?,?,?,?,1,?,?,40000,?,?,'contract-whole-cc-v1',?,?)`).bind(id,gen,club,now*1000,start,(Math.floor(start/56)+1)*56,Math.ceil(reference*1.25),reference,reference*2,Math.ceil(reference*1.25),key).run();
  }
  await sign(1,'IT-1',0,'fixture-1');
- await sign(2,'IT-2',2,'fixture-2',200);
+ await sign(2,'IT-2',2,'fixture-2',200000);
  await sign(3,'IT-1',0,'fixture-3');
  await db.prepare("UPDATE player_signed_contracts SET closed_tick=2,close_reason='transfer' WHERE player_id=3").run();
  await sign(3,'IT-2',2,'fixture-3-new');
  await sign(4,'IT-1',0,'fixture-4');
- await sign(5,'IT-1',56,'fixture-5',80);
+ await sign(5,'IT-1',56,'fixture-5',80000);
  const read=async (sql:string)=>(await db.prepare('SELECT player_id,club_key FROM '+sql+' ORDER BY player_id').all()).results;
  const row=(player_id:number,club_key:string)=>({player_id,club_key});
  expect(await read(CURRENT_PLAYER_CONTRACTS_SQL)).toEqual([row(1,'IT-1'),row(3,'IT-1')]);
@@ -44,7 +44,7 @@ test('#777 signed-term roster projections use effective dates, never affiliation
  const bySalary=await readPublicPlayers(db,1,{contractSummary:true,sort:'currentSeasonalSalaryCc',order:'desc'});
  expect(bySalary.players.map(p=>p.id)).toEqual([2,1,3,5,4,6]);
  expect(bySalary.players[0].clubKey).toBeNull();
- expect(bySalary.players[0].contract).toEqual({status:'signed_pending',expiresSeason:1,currentSeasonalSalaryBaseCc:250});
+ expect(bySalary.players[0].contract).toEqual({status:'signed_pending',expiresSeason:1,currentSeasonalSalaryBaseCc:250000});
  expect(bySalary.players.find(p=>p.id===4)?.contract?.status).toBe('retired');
  expect(bySalary.players.find(p=>p.id===6)?.contract).toEqual({status:'free_agent',expiresSeason:null,currentSeasonalSalaryBaseCc:null});
  expect((await readPublicPlayers(db,1,{contractSummary:true,sort:'expiresSeason',order:'asc'})).players.map(p=>p.id)).toEqual([1,2,3,5,4,6]);

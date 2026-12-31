@@ -42,7 +42,7 @@ it('blocks incomplete Coach and Rewards evidence and independently rejects an un
  const terms:BoundaryTerm[]=[];
  for(let index=0;index<clubs.length;index++){
   const clubKey=clubs[index],coachId='boundary-coach-'+index,presidentId='boundary-president-'+index;
-  const id=crypto.randomUUID(),invitation=crypto.randomUUID(),salary=index===4?60000:2;
+  const id=crypto.randomUUID(),invitation=crypto.randomUUID(),salary=index===4?60000000:2;
   const autoRenew=index!==2&&index!==5?1:0,lastAccess=index===3?now-604800:now-10;
   await account(coachId);await account(presidentId);
   await provisionWallet(db,coachId,opened,access());
@@ -108,11 +108,11 @@ it('blocks incomplete Coach and Rewards evidence and independently rejects an un
  await expect(executeCoachSeasonBoundary(db,admin,{...input(terms[0].id),revision:world.revision-1},now)).rejects.toThrow();
  await expect(prepareCoachBoundariesForArchive(db,admin,world,now)).rejects.toMatchObject({code:'reward_calendar_pending'});
  await expect(prepareCoachSeasonBoundaryGuards(db,world)).rejects.toMatchObject({code:'coach_season_boundary_pending'});
- // The separate trusted renewal funding planner must reject an exact 60000
- // annual extension when only 40000 cash remains. Do not waive the caller's
+ // The separate trusted renewal funding planner must reject an exact 60m CC
+ // annual extension when only 40m CC cash remains. Do not waive the caller's
  // independent Rewards/overall payroll requirements to exercise this branch.
- expect(await q('SELECT available_cc FROM economic_available_balances WHERE id=?','club:'+terms[4].clubKey).first()).toEqual({available_cc:40000});
- await expect(prepareRenewalFunding(db,world,terms[4].clubKey,terms[4].id,1,60000)).rejects.toMatchObject({code:'coach_renewal_funding_unproven'});
+ expect(await q('SELECT available_cc FROM economic_available_balances WHERE id=?','club:'+terms[4].clubKey).first()).toEqual({available_cc:40000000});
+ await expect(prepareRenewalFunding(db,world,terms[4].clubKey,terms[4].id,1,terms[4].salary)).rejects.toMatchObject({code:'coach_renewal_funding_unproven'});
  await db.batch(await prepareRenewalFunding(db,world,terms[0].clubKey,terms[0].id,1,2));
  expect(await state()).toEqual(before);
  expect(await readWorld(db)).toEqual(world);

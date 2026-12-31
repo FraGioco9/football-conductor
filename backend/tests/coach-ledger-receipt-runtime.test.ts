@@ -79,15 +79,23 @@ it('replays the exact CHECK-only graph fixture in one isolated D1 batch',async()
  const now=1000,version='coach-graph-d1-fixture';
  const guards={access:[economicAssert(db,'SELECT 1')]};
  for(const [id,kind,owner] of [['issuance','ISSUANCE_CONTROL','platform'],['reserve','PLATFORM_RESERVE','platform'],
-  ['club:IT-1','CLUB_TREASURY','IT-1'],['club:IT-2','CLUB_TREASURY','IT-2']])
+  ['club:IT-1','CLUB_TREASURY','IT-1'],['club:IT-2','CLUB_TREASURY','IT-2'],['club:IT-6','CLUB_TREASURY','IT-6']])
   await q('INSERT INTO economic_accounts VALUES(?,?,?,?)',id,kind,owner,now).run();
  await q('INSERT INTO economic_policy_versions VALUES(?,?,?,?,?,?,?)',version,now,'fixture',100,200,JSON.stringify({'IT-1':20}),'{}').run();
  await q('INSERT INTO economic_control VALUES(1,?,1)',version).run();
- const post=(key:string,purpose:LedgerIntent['purpose'],from:string,to:string,amountCc:number,extra:Partial<LedgerIntent>={})=>
-  postEconomicOperation(db,{businessKey:key,requestKey:key,purpose,actorKind:'system',actorId:'fixture',
-   configVersion:version,sourceId:key,lines:[{accountId:from,amountCc:-amountCc},{accountId:to,amountCc}],...extra},guards,now);
+ // Write the fixture through the historical SQL guards before applying 0080.
+ const post=async(key:string,purpose:LedgerIntent['purpose'],from:string,to:string,amount:number,extra:Partial<LedgerIntent>={})=>{
+  const id=crypto.randomUUID();
+  const lines=JSON.stringify([from,to].sort().map(accountId=>({accountId,amountArc:accountId===from?-amount:amount})));
+  await q(`INSERT INTO economic_transactions
+   (id,business_key,request_key,request_hash,purpose,actor_kind,actor_id,config_version,source_id,generation,season,day,occurred_at,reversal_of,hold_id,lines_json)
+   VALUES(?,?,?,?,?,'system',?,?,?,?,?,?,?,?,?,?)`,id,key,key,'a'.repeat(64),purpose,extra.actorId??'fixture',version,extra.sourceId??key,
+   extra.generation??null,extra.season??null,extra.day??null,now,extra.reversalOf??null,extra.holdId??null,lines).run();
+  return {id};
+ };
  await post('genesis','GENESIS_RESERVE','issuance','reserve',100);
  await post('opening','CLUB_OPENING','reserve','club:IT-1',20,{sourceId:'IT-1'});
+ await post('historical-payroll-funding','CAPITAL_PURCHASE','reserve','club:IT-6',10);
  const old=await post('capital','CAPITAL_PURCHASE','reserve','club:IT-1',1);
  await post('reverse','REVERSAL','club:IT-1','reserve',1,{reversalOf:old.id});
  await reserveEconomicFunds(db,{id:'hold',accountId:'club:IT-1',purpose:'COMMITMENT',sourceId:'fixture',
@@ -110,17 +118,17 @@ it('replays the exact CHECK-only graph fixture in one isolated D1 batch',async()
     (player_id,world_generation,club_key,signed_at_ms,start_tick,duration_seasons,
      scheduled_end_tick,annual_salary_cc,minimum_cc,reference_cc,maximum_cc,
      policy_version,ai_demand_cc,signing_key)
-    VALUES(193,?,'IT-1',1000,0,2,112,125,40,100,200,'contract-draft-v1',125,'fixture-sign')`,generation),
+    VALUES(193,?,'IT-6',1000,0,2,112,125,40,100,200,'contract-draft-v1',125,'fixture-sign')`,generation),
   q("UPDATE world_state SET season_number=1,day=28,phase='active',revision=1 WHERE id=1")
  ]);
  const contract=(await q('SELECT id FROM player_signed_contracts WHERE player_id=193').first<{id:string}>())!.id;
  await db.batch([
-  q("INSERT INTO payroll_runs VALUES('cc-payroll',?,1,28,'IT-1',1,?,?)",generation,version,'a'.repeat(64)),
+  q("INSERT INTO payroll_runs VALUES('cc-payroll',?,1,28,'IT-6',1,?,?)",generation,version,'a'.repeat(64)),
   q("INSERT INTO payroll_claims VALUES('cc-claim','cc-payroll',?,NULL,'reserve',0,28,125,62)",contract),
   q("INSERT INTO payroll_allocations VALUES('cc-allocation','cc-payroll','cc-claim',10)"),
   q("INSERT INTO payroll_run_milestones VALUES('cc-payroll','sealed',?)",'b'.repeat(64))
  ]);
- const payment=await post('payroll-fixture','PAYROLL_AI','club:IT-1','reserve',10,
+ const payment=await post('payroll-fixture','PAYROLL_AI','club:IT-6','reserve',10,
   {actorId:'payroll-settlement-v1',sourceId:'cc-allocation',generation,season:1,day:28});
  await db.batch([
   q("INSERT INTO payroll_payment_receipts VALUES(?,'cc-allocation')",payment.id),
@@ -143,8 +151,8 @@ it('replays the exact CHECK-only graph fixture in one isolated D1 batch',async()
  ].map(async sql=>(await q(sql).all()).results));
  const schema=async()=>(await q("SELECT type,name,tbl_name,sql FROM sqlite_schema WHERE name NOT LIKE 'sqlite_%' ORDER BY type,name").all()).results;
  const before=await snapshot(),schemaBefore=await schema();
- const audit=await reconcileEconomy(db,guards.access);
- expect(audit.ok).toBe(true);
+ const historicalBalances=async()=>(await q('SELECT * FROM economic_available_balances ORDER BY id').all()).results;
+ const balancesBefore=await historicalBalances();
  // Intentional failure at the end proves the entire graph and its guards
  // roll back as a unit. Do not split this operation into separate batches.
  const prepared=()=>statements.map(sql=>db.prepare(sql));
@@ -153,7 +161,7 @@ it('replays the exact CHECK-only graph fixture in one isolated D1 batch',async()
  expect(await schema()).toEqual(schemaBefore);
  await applyD1Migrations(db,forward);
  expect(await snapshot()).toEqual(before);
- expect(await reconcileEconomy(db,guards.access)).toEqual(audit);
+ expect(await historicalBalances()).toEqual(balancesBefore);
  expect((await q('PRAGMA foreign_key_check').all()).results).toEqual([]);
  const ddl=(await q("SELECT sql FROM sqlite_schema WHERE type='table' AND name='economic_transactions'").first<{sql:string}>())!.sql;
  for(const purpose of ['COACH_PAYROLL','COACH_DISMISSAL','COACH_RESIGNATION'])expect(ddl).toContain(purpose);
@@ -172,12 +180,19 @@ it('replays the exact CHECK-only graph fixture in one isolated D1 batch',async()
  expect(await snapshot()).toEqual(before);
  const next=await post('after','CAPITAL_PURCHASE','reserve','club:IT-1',1);
  await post('after-reverse','REVERSAL','club:IT-1','reserve',1,{reversalOf:next.id});
- expect(await reconcileEconomy(db,guards.access)).toEqual(audit);
+ expect(await historicalBalances()).toEqual(balancesBefore);
 
  // Upgrade the same populated database using the ordinary migration runner.
  const guarded=migrations[index+1];
  expect(guarded?.name).toBe('0055_coach_ledger_source_guards.sql');
- await applyD1Migrations(db,[guarded]);
+ await applyD1Migrations(db,migrations.slice(index+1));
+ expect((await reconcileEconomy(db,guards.access)).ok).toBe(true);
+ const {revision}=(await q('SELECT revision FROM world_state WHERE id=1').first<{revision:number}>())!;
+ await db.batch([
+  q("INSERT INTO payroll_runs VALUES('cc-payroll-1',?,1,28,'IT-1',?,?,?)",generation,revision,version,'a'.repeat(64)),
+  q("INSERT INTO payroll_run_milestones VALUES('cc-payroll-1','sealed',?)",'b'.repeat(64)),
+  q("INSERT INTO payroll_run_milestones VALUES('cc-payroll-1','completed',?)",'c'.repeat(64))
+ ]);
  const invitation='00000000-0000-4000-8000-000000000855';
  const term='00000000-0000-4000-8000-000000000856';
  const receipt='coach-payday:'+generation+':1:28:'+term,seal=receipt+':seal';
@@ -203,7 +218,7 @@ it('replays the exact CHECK-only graph fixture in one isolated D1 batch',async()
   q(`INSERT INTO economic_transactions
    (id,business_key,request_key,request_hash,purpose,actor_kind,actor_id,config_version,source_id,generation,season,day,occurred_at,lines_json)
    VALUES(?,?,?,?,?,?,?,?,?,?,1,28,?,?)`,id,key+':post',key+':post','b'.repeat(64),purpose,actorKind,actor,version,key,generation,at,
-   JSON.stringify([{accountId:'club:IT-1',amountArc:-amount*direction},{accountId:'user:fixture',amountArc:amount*direction}]));
+   JSON.stringify([{accountId:'club:IT-1',amountCc:-amount*direction},{accountId:'user:fixture',amountCc:amount*direction}]));
  const payday=(key=receipt,amount=1)=>money(tx,key,'COACH_PAYROLL','system','system:coach-payroll',amount,103);
  const payReceipt=(key=receipt)=>q(`INSERT INTO club_coach_settlements
    (id,contract_id,event_id,kind,generation,season,day,recipient_account_id,amount_base,activity_cutoff_at,inactive,transaction_id,occurred_at)
@@ -222,7 +237,7 @@ it('replays the exact CHECK-only graph fixture in one isolated D1 batch',async()
   await expect(db.batch(bad)).rejects.toThrow();
   expect(await state()).toEqual(initial);
  }
- // The old generic adapters must never accept Coach purposes, even after 0055.
+ // The generic adapters must never accept Coach purposes.
  const generic={businessKey:receipt+':post',requestKey:receipt+':post',purpose:'COACH_PAYROLL',actorKind:'system',
   actorId:'system:coach-payroll',configVersion:version,sourceId:receipt,generation,season:1,day:28,
   lines:[{accountId:'club:IT-1',amountCc:-1},{accountId:'user:fixture',amountCc:1}]} as unknown as LedgerIntent;
@@ -243,7 +258,7 @@ it('replays the exact CHECK-only graph fixture in one isolated D1 batch',async()
  const journalRow=(await q('SELECT request_hash,lines_json FROM economic_transactions WHERE id=?',tx).first<{request_hash:string;lines_json:string}>())!;
  const bytes=encodeLedgerIntentV1({...generic,generation,season:1,day:28,reversalOf:null,holdId:null});
  const expectedHash=[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(bytes)))].map(x=>x.toString(16).padStart(2,'0')).join('');
- expect(journalRow).toEqual({request_hash:expectedHash,lines_json:JSON.stringify([{accountId:'club:IT-1',amountArc:-1},{accountId:'user:fixture',amountArc:1}])});
+ expect(journalRow).toEqual({request_hash:expectedHash,lines_json:JSON.stringify([{accountId:'club:IT-1',amountCc:-1},{accountId:'user:fixture',amountCc:1}])});
  expect(posted.requestHash).toBe(expectedHash);
  expect((await q('SELECT id,transaction_id FROM club_coach_verified_paydays').all()).results).toEqual([{id:receipt,transaction_id:tx}]);
  const pendingId='00000000-0000-4000-8000-000000000863';
@@ -331,7 +346,7 @@ it('replays the exact CHECK-only graph fixture in one isolated D1 batch',async()
    (id,business_key,request_hash,club_key,contract_id,actor_id,kind,generation,season,day,occurred_at,payload_json)
    VALUES(?,?,?,'IT-2',?,'system:coach-payroll','payday_sealed',?,1,28,107,?)`,
    secondSeal,secondSeal,'d'.repeat(64),second,generation,JSON.stringify({contractVersion:1,lastAccessAt:106,inactive:0,amountBase:1})),
-  q("INSERT INTO payroll_runs VALUES('cc-payroll-2',?,1,28,'IT-2',1,?,?)",generation,version,'d'.repeat(64)),
+  q("INSERT INTO payroll_runs VALUES('cc-payroll-2',?,1,28,'IT-2',?,?,?)",generation,revision,version,'d'.repeat(64)),
   q("INSERT INTO payroll_run_milestones VALUES('cc-payroll-2','sealed',?)",'e'.repeat(64))
  ]);
  const secondDraft=coachJournalDraft({kind:'payday',contractId:second,eventId:secondSeal,clubKey:'IT-2',coachId:'fixture',generation,season:1,day:28,amountBase:1});
@@ -374,7 +389,7 @@ it('replays the exact CHECK-only graph fixture in one isolated D1 batch',async()
    (id,business_key,request_hash,club_key,contract_id,actor_id,kind,generation,season,day,occurred_at,payload_json)
    VALUES(?,?,?,'IT-3',?,'system:coach-payroll','payday_sealed',?,1,28,?,?)`,
    thirdSeal,thirdSeal,'a'.repeat(64),third,generation,cutoff,JSON.stringify({contractVersion:1,lastAccessAt:110,inactive:1,amountBase:0})),
-  q("INSERT INTO payroll_runs VALUES('cc-payroll-3',?,1,28,'IT-3',1,?,?)",generation,version,'a'.repeat(64)),
+  q("INSERT INTO payroll_runs VALUES('cc-payroll-3',?,1,28,'IT-3',?,?,?)",generation,revision,version,'a'.repeat(64)),
   q("INSERT INTO payroll_run_milestones VALUES('cc-payroll-3','sealed',?)",'b'.repeat(64))
  ]);
  const thirdAfter=()=>q(`INSERT INTO club_coach_settlements
@@ -395,7 +410,7 @@ it('replays the exact CHECK-only graph fixture in one isolated D1 batch',async()
  expect(await journal()).toEqual(zeroJournal);
  // A club without any Coach retains the ordinary player-only completion.
  await db.batch([
-  q("INSERT INTO payroll_runs VALUES('cc-payroll-4',?,1,28,'IT-4',1,?,?)",generation,version,'a'.repeat(64)),
+  q("INSERT INTO payroll_runs VALUES('cc-payroll-4',?,1,28,'IT-4',?,?,?)",generation,revision,version,'a'.repeat(64)),
   q("INSERT INTO payroll_run_milestones VALUES('cc-payroll-4','sealed',?)",'b'.repeat(64))
  ]);
  const receiptsBefore=(await q('SELECT * FROM club_coach_settlements ORDER BY id').all()).results;
