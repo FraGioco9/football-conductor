@@ -370,7 +370,7 @@ test('each canonical club gets a stable manufacturer without overwriting saved c
 });
 
 test('only approved patterns are accepted', () => {
-  assert.deepEqual(SHORTS_PATTERNS, ['solid', 'vertical', 'halves', 'gradient', 'stepped', 'fleur', 'anchor', 'hive', 'fishnet', 'tiles', 'prism', 'bricks', 'diagonalDiamonds']);
+  assert.deepEqual(SHORTS_PATTERNS, ['solid', 'vertical', 'horizontal', 'halves', 'quarters', 'checks', 'diagonal', 'graded', 'stepped', 'gradient', 'halftone', 'fleur', 'anchor', 'hive', 'fishnet', 'tiles', 'prism', 'bricks', 'diamonds', 'diagonalDiamonds']);
   assert.deepEqual(PATTERNS.slice(0, 4), ['solid', 'vertical', 'split2', 'split3']);
   assert.ok(!PATTERNS.includes('staggered'));
   assert.ok(!PATTERNS.includes('triangles'));
@@ -381,9 +381,9 @@ test('only approved patterns are accepted', () => {
     assert.equal(validateKits(club, kits), null); assert.equal(storedKits(club, kits), null);
   }
   for (const name of ['diamonds', 'diagonal', 'twin', 'gradient', 'outlined', 'waves', 'floral', 'lion', 'fleur']) assert.ok(PATTERNS.includes(name));
-  const kits = defaultKits(club); kits.home.shortsPattern = 'checks';
+  const kits = defaultKits(club); kits.home.shortsPattern = 'sash';
   assert.equal(validateKits(club, kits), null); assert.equal(storedKits(club, kits), null);
-  kits.home.shortsPattern = 'halftone';
+  kits.home.shortsPattern = 'chevron';
   assert.equal(validateKits(club, kits), null); assert.equal(storedKits(club, kits), null);
 });
 
