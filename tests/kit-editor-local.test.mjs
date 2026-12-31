@@ -36,10 +36,11 @@ test('Kit Editor opens on the local app host, in the Development group beside Ma
   assert.doesNotMatch(other,/data-kit-dev-link aria-current/);
  }
  assert.equal((await get('/dev/kit-editor','app.localhost:2000','HEAD')).body,'');
- for(const path of ['/dev/kit-editor/br/2','/dev/kit-editor/eng/40']) {
+ for(const path of ['/dev/kit-editor/br/2','/dev/kit-editor/eng/40','/dev/kit-editor/es/1','/dev/kit-editor/pt/16']) {
   const result=await get(path); assert.equal(result.status,200,path);
   assert.match(result.headers['cache-control'],/no-store/);
   assert.match(result.body,/data-admin-kits/);
+  assert.match(result.body,/data-kit="loadProposal"[^>]* hidden/);
  }
  for(const path of ['/dev/kit-editor/br/0','/dev/kit-editor/br/41','/dev/kit-editor/xx/2','/dev/kit-editor/BR/2']) assert.equal((await get(path)).status,404,path);
  for(const path of ['/__fc_kit_editor__/players/2267.webp','/__fc_kit_editor__/shell.mjs','/__fc_kit_editor__/../CLAUDE.md','/kit-editor/editor.mjs','/admin/kits'])

@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { manufacturerLogo } from '../assets/kit-images.mjs';
 import { patterns } from '../assets/kit-garment.mjs';
 import { SPONSOR_CATALOG, sponsorById, sponsorLogo } from '../assets/sponsor-catalog.mjs';
-import { MANUFACTURERS, PATTERNS, SHORTS_PATTERNS, SIDE_STYLES, SLEEVES, SLOTS, countLabel, createState, defaultKits, hasMirror, defaultManufacturer, keeperColors, labelRows, languages, neutrals, palette, patchChoices, storedKits, toRender, translate, validateKits } from '../kit-editor/kit-model.mjs';
+import { MANUFACTURERS, PATTERNS, SHORTS_PATTERNS, SIDE_STYLES, SLEEVES, SLOTS, countLabel, createState, defaultKits, hasMirror, hasReviewKits, reviewKits, defaultManufacturer, keeperColors, labelRows, languages, neutrals, palette, patchChoices, storedKits, toRender, translate, validateKits } from '../kit-editor/kit-model.mjs';
 import { kitArtwork } from '../kit-editor/shell.mjs';
 
 test('kits saved before sponsor backgrounds remain readable without changing their appearance', () => {
@@ -523,6 +523,36 @@ test('stepped gradients start with eleven steps on both shirt and shorts', () =>
   assert.ok(validateKits(club, state.kits()));
 });
 
+
+test('review proposals can be loaded as unsaved edits and undone', () => {
+  const clubs = JSON.parse(readFileSync(new URL('../data/clubs.json', import.meta.url), 'utf8'));
+  const reviewed = clubs.filter(hasReviewKits);
+  const countries = ['ES', 'FR', 'IT', 'NL', 'PT'];
+  const expected = countries.flatMap(country => Array.from({ length: 16 }, (_, index) => `${country}-${index + 1}`));
+  assert.deepEqual(reviewed.map(club => `${club.countryId}-${club.clubId}`).sort(), expected.sort());
+  for (const club of reviewed) {
+    const proposal = reviewKits(club);
+    assert.ok(validateKits(club, proposal), club.primaryName);
+    const state = createState(club, defaultKits(club));
+    const before = state.kits();
+    state.loadProposal();
+    assert.deepEqual(state.kits(), proposal);
+    assert.deepEqual(state.similar('home'), [], club.primaryName);
+    assert.deepEqual(state.similar('away'), [], club.primaryName);
+    assert.equal(state.dirty(), true);
+    state.undo();
+    assert.deepEqual(state.kits(), before);
+    assert.equal(state.dirty(), false);
+  }
+});
+
+test('loading a proposal is a no-op for a club outside the batch', () => {
+  const state = createState({ countryId: 'DE', clubId: 1, primaryColor: '#9B2E35', secondaryColor: '#181818' });
+  const before = state.kits();
+  state.loadProposal();
+  assert.deepEqual(state.kits(), before);
+  assert.equal(state.canUndo(), false);
+});
 
 test('shorts side stripes start at width 20 for single, double and triple', () => {
   const state = createState(club);

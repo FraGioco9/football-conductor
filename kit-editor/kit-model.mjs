@@ -13,6 +13,7 @@ const rows = {
   saved: ['Divise salvate.', 'Kits saved.', 'Trikots gespeichert.', 'Tenues enregistrées.', 'Equipaciones guardadas.'],
   unsaved: ['Modifiche non salvate.', 'Unsaved changes.', 'Nicht gespeicherte Änderungen.', 'Modifications non enregistrées.', 'Cambios sin guardar.'],
   defaults: ['Divise iniziali: non ancora salvate per questo club.', 'Starting kits: nothing saved for this club yet.', 'Standardtrikots: für diesen Verein noch nichts gespeichert.', 'Tenues de départ : rien d’enregistré pour ce club.', 'Equipaciones iniciales: aún no hay nada guardado para este club.'],
+  loadProposal: ['Carica proposta', 'Load proposal', 'Vorschlag laden', 'Charger la proposition', 'Cargar propuesta'],
   leave: ['Le modifiche non salvate andranno perse. Continuare?', 'Unsaved changes will be lost. Continue?', 'Nicht gespeicherte Änderungen gehen verloren. Fortfahren?', 'Les modifications non enregistrées seront perdues. Continuer ?', 'Se perderán los cambios sin guardar. ¿Continuar?'],
   conflict: ['Un altro admin ha appena salvato queste divise: ora vedi la versione più recente.', 'Another admin just saved these kits: you now see the latest version.', 'Ein anderer Admin hat diese Trikots gerade gespeichert: Du siehst jetzt die neueste Version.', 'Un autre admin vient d’enregistrer ces tenues : la version la plus récente est affichée.', 'Otro administrador acaba de guardar estas equipaciones: ahora ves la versión más reciente.'],
   saveDenied: ['Il tuo account può vedere le divise ma non salvarle.', 'Your account can view kits but cannot save them.', 'Dein Konto kann Trikots ansehen, aber nicht speichern.', 'Votre compte peut voir les maillots mais pas les enregistrer.', 'Tu cuenta puede ver las equipaciones, pero no guardarlas.'],
@@ -191,6 +192,151 @@ export const defaultKits = club => {
   return { home: { ...initial(club, 'home'), manufacturer }, away: { ...initial(club, 'away'), manufacturer }, third: null, goalkeeper: { ...initial(club, 'goalkeeper'), manufacturer } };
 };
 
+// Temporary review batches. These proposals are shown only in the editor until saved and removed before merge.
+const REVIEW_BATCH = Object.freeze({
+  'ES-1': ['outlined', 'almavia'], 'ES-2': ['vertical', 'lumera'],
+  'ES-3': ['chestChevron', 'solvera'], 'ES-4': ['split2', 'almavia'],
+  'ES-5': ['sash', 'lumera'], 'ES-6': ['vertical', 'solvera'],
+  'ES-7': ['vertical', 'football-conductor'], 'ES-8': ['yoke', 'lumera'],
+  'ES-9': ['twin', 'solvera'], 'ES-10': ['outlined', 'maralto'],
+  'ES-11': ['halves', 'almavia'], 'ES-12': ['band', 'aurivo'],
+  'ES-13': ['vertical', 'almavia'], 'ES-14': ['etched', 'football-conductor'],
+  'ES-15': ['fishnet', 'lumera'], 'ES-16': ['quarters', 'terravo'],
+  'FR-1': ['central', 'aubel'], 'FR-2': ['cross', 'bellune'],
+  'FR-3': ['outlined', 'rochel'], 'FR-4': ['doubleBand', 'aubel'],
+  'FR-5': ['chevron', 'bellune'], 'FR-6': ['sash', 'rochel'],
+  'FR-7': ['vertical', 'aubel'], 'FR-8': ['waves', 'football-conductor'],
+  'FR-9': ['diamonds', 'rochel'], 'FR-10': ['split2', 'aubel'],
+  'FR-11': ['chestChevron', 'bellune'], 'FR-12': ['halves', 'dijken'],
+  'FR-13': ['anchor', 'football-conductor'], 'FR-14': ['hive', 'kernix'],
+  'FR-15': ['solid', 'bellune'], 'FR-16': ['yoke', 'valdora'],
+  'IT-1': ['vertical', 'aurivo'], 'IT-2': ['solid', 'traveno'],
+  'IT-3': ['vertical', 'valdora'], 'IT-4': ['sides', 'aurivo'],
+  'IT-5': ['outlined', 'traveno'], 'IT-6': ['band', 'valdora'],
+  'IT-7': ['etched', 'football-conductor'], 'IT-8': ['twin', 'traveno'],
+  'IT-9': ['vertical', 'valdora'], 'IT-10': ['vertical', 'aurivo'],
+  'IT-11': ['solid', 'bellune'], 'IT-12': ['doubleBand', 'krauft'],
+  'IT-13': ['fishnet', 'aurivo'], 'IT-14': ['cross', 'traveno'],
+  'IT-15': ['central', 'solvera'], 'IT-16': ['fanSash', 'football-conductor'],
+  'NL-1': ['central', 'dijken'], 'NL-2': ['halves', 'veerland'],
+  'NL-3': ['vertical', 'veldam'], 'NL-4': ['outlined', 'dijken'],
+  'NL-5': ['sash', 'veerland'], 'NL-6': ['sash', 'veldam'],
+  'NL-7': ['split2', 'dijken'], 'NL-8': ['vertical', 'veerland'],
+  'NL-9': ['twin', 'veldam'], 'NL-10': ['split3', 'dijken'],
+  'NL-11': ['waves', 'football-conductor'], 'NL-12': ['sash2', 'veldam'],
+  'NL-13': ['band', 'bramwell'], 'NL-14': ['halftone', 'kernix'],
+  'NL-15': ['vertical', 'veerland'], 'NL-16': ['quarters', 'rochel'],
+  'PT-1': ['horizontal', 'lusora'], 'PT-2': ['vertical', 'maralto'],
+  'PT-3': ['solid', 'terravo'], 'PT-4': ['yoke', 'lusora'],
+  'PT-5': ['checks', 'maralto'], 'PT-6': ['outlined', 'terravo'],
+  'PT-7': ['twin', 'lusora'], 'PT-8': ['halves', 'maralto'],
+  'PT-9': ['fanSash', 'terravo'], 'PT-10': ['solid', 'lusora'],
+  'PT-11': ['waves', 'caiuna'], 'PT-12': ['fishnet', 'football-conductor'],
+  'PT-13': ['waves', 'veromar'], 'PT-14': ['sides', 'maralto'],
+  'PT-15': ['quarters', 'almavia'], 'PT-16': ['cross', 'solvera']
+});
+// Reviewable design choices for the clubs in the active review batches.
+const REVIEW_DETAILS = Object.freeze({
+  'ES-1': { home: { stripes: 6, width: 45, secondaryOpacity: 90, side: true }, away: { pattern: 'crestBand', width: 28, side: true, sideStyle: 'double' } },
+  'ES-2': { home: { stripes: 4, width: 50, side: true }, away: { pattern: 'sash', width: 35, mirror: true, side: true } },
+  'ES-3': { home: { width: 38, shortsColor: '#FFFFFF', side: true, sideStyle: 'double' }, away: { pattern: 'diagonal', stripes: 6, width: 35, secondaryOpacity: 80, side: true } },
+  'ES-4': { home: { stripes: 4, width: 64, tertiary: '#333333', side: true }, away: { pattern: 'band', width: 35, side: true, sideStyle: 'double' } },
+  'ES-5': { home: { width: 36, mirror: true, side: true }, away: { pattern: 'doubleBand', width: 35, tertiary: '#333333', side: true } },
+  'ES-6': { home: { stripes: 8, width: 45, side: true, sideStyle: 'double' }, away: { pattern: 'crestChecks', width: 28, side: true } },
+  'ES-7': { home: { stripes: 6, width: 50, shortsColor: '#000000', side: true }, away: { pattern: 'sashLines', width: 35, side: true, sideStyle: 'double' } },
+  'ES-8': { home: { width: 36, sleevesStyle: 'follow', side: true }, away: { pattern: 'tiles', stripes: 7, secondaryOpacity: 75, shortsPattern: 'tiles', shortsStripes: 7, shortsSecondaryOpacity: 50, side: true, sideStyle: 'double' } },
+  'ES-9': { home: { width: 42, side: true }, away: { pattern: 'bricks', stripes: 7, secondaryOpacity: 65, shortsPattern: 'bricks', shortsStripes: 7, shortsSecondaryOpacity: 45, side: true, sideStyle: 'double' } },
+  'ES-10': { home: { stripes: 6, width: 45, secondaryOpacity: 90, side: true }, away: { pattern: 'waves', width: 55, secondaryOpacity: 85, shortsPattern: 'halftone', shortsStripes: 7, shortsSecondaryOpacity: 60, side: true } },
+  'ES-11': { home: { sleevesStyle: 'reversed', shortsPattern: 'halves', side: true, sideStyle: 'double' }, away: { pattern: 'sashLines', width: 35, mirror: true, side: true } },
+  'ES-12': { home: { width: 36, shortsColor: '#F7F6F2', side: true }, away: { pattern: 'anchor', stripes: 7, secondaryOpacity: 65, shortsPattern: 'anchor', shortsStripes: 7, shortsSecondaryOpacity: 50, side: true, sideStyle: 'double' } },
+  'ES-13': { home: { stripes: 6, width: 45, shortsColor: '#173B5E', side: true }, away: { pattern: 'waves', width: 55, mirror: true, secondaryOpacity: 85, side: true } },
+  'ES-14': { home: { stripes: 6, width: 45, mirror: true, secondaryOpacity: 85, side: true }, away: { pattern: 'sash2', width: 35, tertiary: '#161616', side: true, sideStyle: 'double' } },
+  'ES-15': { home: { stripes: 8, secondaryOpacity: 75, shortsPattern: 'fishnet', shortsStripes: 8, shortsSecondaryOpacity: 70, side: true, sideStyle: 'double' }, away: { pattern: 'sunburst', stripes: 11, width: 45, secondaryOpacity: 75, side: true } },
+  'ES-16': { home: { sleevesStyle: 'reversed', shortsPattern: 'quarters', side: true }, away: { pattern: 'tiles', stripes: 7, sleevesStyle: 'solid', secondaryOpacity: 35, shortsPattern: 'tiles', shortsStripes: 7, shortsSecondaryOpacity: 35, side: true, sideStyle: 'double' } },
+  'FR-1': { home: { width: 35, side: true, sideStyle: 'double' }, away: { pattern: 'fleur', stripes: 7, secondaryOpacity: 60, shortsPattern: 'fleur', shortsStripes: 7, shortsSecondaryOpacity: 45, side: true } },
+  'FR-2': { home: { width: 30, side: true }, away: { pattern: 'waves', width: 55, secondaryOpacity: 85, side: true, sideStyle: 'double' } },
+  'FR-3': { home: { stripes: 6, width: 45, secondaryOpacity: 90, side: true }, away: { pattern: 'lion', width: 55, secondaryOpacity: 80, side: true, sideStyle: 'double' } },
+  'FR-4': { home: { width: 35, tertiary: '#333333', side: true }, away: { pattern: 'fleur', stripes: 7, secondaryOpacity: 55, side: true } },
+  'FR-5': { home: { width: 42, side: true, sideStyle: 'double' }, away: { pattern: 'sash', width: 35, mirror: true, side: true } },
+  'FR-6': { home: { width: 55, shortsColor: '#FFFFFF', side: true }, away: { pattern: 'crestBand', width: 28, side: true, sideStyle: 'double' } },
+  'FR-7': { home: { stripes: 6, width: 45, side: true }, away: { pattern: 'sashLines', width: 35, side: true } },
+  'FR-8': { home: { width: 55, secondaryOpacity: 85, shortsPattern: 'halftone', shortsStripes: 7, shortsSecondaryOpacity: 60, side: true, sideStyle: 'double' }, away: { pattern: 'anchor', stripes: 7, secondaryOpacity: 65, shortsPattern: 'anchor', shortsStripes: 7, shortsSecondaryOpacity: 50, side: true } },
+  'FR-9': { home: { stripes: 8, secondaryOpacity: 75, shortsPattern: 'diamonds', shortsStripes: 8, shortsSecondaryOpacity: 50, side: true }, away: { pattern: 'argyle', stripes: 5, sleevesStyle: 'solid', tertiary: '#333333', secondaryOpacity: 30, tertiaryOpacity: 40, side: true, sideStyle: 'double' } },
+  'FR-10': { home: { stripes: 4, width: 64, tertiary: '#333333', side: true }, away: { pattern: 'bricks', stripes: 7, secondaryOpacity: 65, shortsPattern: 'bricks', shortsStripes: 7, shortsSecondaryOpacity: 45, side: true } },
+  'FR-11': { home: { width: 40, side: true, sideStyle: 'double' }, away: { pattern: 'sides', width: 45, side: true } },
+  'FR-12': { home: { sleevesStyle: 'reversed', side: true }, away: { pattern: 'bricks', stripes: 7, secondaryOpacity: 65, side: true, sideStyle: 'double' } },
+  'FR-13': { home: { stripes: 7, secondaryOpacity: 70, shortsPattern: 'anchor', shortsStripes: 7, shortsSecondaryOpacity: 50, side: true }, away: { pattern: 'waves', width: 55, mirror: true, secondaryOpacity: 85, side: true } },
+  'FR-14': { home: { stripes: 8, secondaryOpacity: 80, shortsPattern: 'hive', shortsStripes: 8, shortsSecondaryOpacity: 65, side: true, sideStyle: 'double' }, away: { pattern: 'sunburst', stripes: 11, width: 45, secondaryOpacity: 75, side: true } },
+  'FR-15': { home: { sleeves: '#F1EEE5', shortsColor: '#000000', side: true }, away: { pattern: 'fanSash', width: 40, mirror: true, tertiary: '#808080', side: true, sideStyle: 'double' } },
+  'FR-16': { home: { width: 35, sleevesStyle: 'follow', shortsColor: '#20623C', side: true }, away: { pattern: 'halftone', stripes: 8, secondaryOpacity: 75, shortsPattern: 'halftone', shortsStripes: 8, shortsSecondaryOpacity: 65, side: true } },
+  'IT-1': { home: { stripes: 6, width: 50, shortsColor: '#000000', side: true }, away: { pattern: 'crestBand', width: 28, side: true, sideStyle: 'double' } },
+  'IT-2': { home: { shortsColor: '#FFFFFF', side: true, sideStyle: 'double' }, away: { pattern: 'sunburst', stripes: 11, width: 45, secondaryOpacity: 75, side: true } },
+  'IT-3': { home: { stripes: 6, width: 50, shortsColor: '#000000', side: true }, away: { pattern: 'chestChevron', width: 35, side: true, sideStyle: 'double' } },
+  'IT-4': { home: { width: 35, shortsColor: '#FFFFFF', side: true }, away: { pattern: 'waves', width: 55, secondaryOpacity: 85, side: true, sideStyle: 'double' } },
+  'IT-5': { home: { stripes: 8, width: 45, secondaryOpacity: 90, side: true, sideStyle: 'double' }, away: { pattern: 'doubleBand', width: 35, tertiary: '#333333', side: true } },
+  'IT-6': { home: { width: 36, shortsColor: '#F2EDE4', side: true }, away: { pattern: 'floral', width: 55, secondaryOpacity: 75, side: true } },
+  'IT-7': { home: { stripes: 6, width: 45, mirror: true, secondaryOpacity: 85, side: true }, away: { pattern: 'crestChecks', width: 28, side: true, sideStyle: 'double' } },
+  'IT-8': { home: { width: 40, side: true, sideStyle: 'double' }, away: { pattern: 'collarRays', stripes: 9, width: 50, tertiary: '#333333', secondaryOpacity: 85, side: true } },
+  'IT-9': { home: { stripes: 8, width: 45, shortsColor: '#000000', side: true, sideStyle: 'triple' }, away: { pattern: 'band', width: 35, side: true } },
+  'IT-10': { home: { stripes: 4, width: 50, shortsColor: '#FFFFFF', side: true }, away: { pattern: 'sash2', width: 35, tertiary: '#28639A', side: true, sideStyle: 'double' } },
+  'IT-11': { home: { shortsColor: '#FFFFFF', side: true }, away: { pattern: 'fleur', stripes: 7, secondaryOpacity: 65, shortsPattern: 'fleur', shortsStripes: 7, shortsSecondaryOpacity: 50, side: true, sideStyle: 'double' } },
+  'IT-12': { home: { width: 40, tertiary: '#333333', side: true }, away: { pattern: 'anchor', stripes: 7, secondaryOpacity: 65, shortsPattern: 'anchor', shortsStripes: 7, shortsSecondaryOpacity: 50, side: true, sideStyle: 'double' } },
+  'IT-13': { home: { stripes: 8, secondaryOpacity: 75, shortsPattern: 'fishnet', shortsStripes: 8, shortsSecondaryOpacity: 70, side: true }, away: { pattern: 'waves', width: 55, mirror: true, secondaryOpacity: 80, side: true, sideStyle: 'double' } },
+  'IT-14': { home: { width: 32, side: true, sideStyle: 'double' }, away: { pattern: 'horizontal', stripes: 6, width: 35, secondaryOpacity: 85, shortsPattern: 'horizontal', shortsStripes: 6, shortsWidth: 35, shortsSecondaryOpacity: 65, side: true } },
+  'IT-15': { home: { width: 35, side: true }, away: { pattern: 'bricks', stripes: 7, secondaryOpacity: 65, shortsPattern: 'bricks', shortsStripes: 7, shortsSecondaryOpacity: 45, side: true, sideStyle: 'double' } },
+  'IT-16': { home: { width: 40, tertiary: '#FFFFFF', side: true }, away: { pattern: 'fleur', stripes: 7, secondaryOpacity: 55, side: true, sideStyle: 'double' } },
+  'NL-1': { home: { width: 40, shortsColor: '#F1EEE5', side: true }, away: { pattern: 'anchor', stripes: 7, secondaryOpacity: 65, shortsPattern: 'anchor', shortsStripes: 7, shortsSecondaryOpacity: 50, side: true, sideStyle: 'double' } },
+  'NL-2': { home: { sleevesStyle: 'reversed', shortsColor: '#171717', side: true }, away: { pattern: 'waves', width: 55, secondaryOpacity: 80, side: true, sideStyle: 'double' } },
+  'NL-3': { home: { stripes: 6, width: 50, shortsColor: '#000000', side: true }, away: { pattern: 'tiles', stripes: 7, sleevesStyle: 'solid', secondaryOpacity: 35, shortsPattern: 'tiles', shortsStripes: 7, shortsSecondaryOpacity: 40, side: true } },
+  'NL-4': { home: { stripes: 6, width: 45, secondaryOpacity: 90, side: true, sideStyle: 'double' }, away: { pattern: 'tiles', stripes: 7, sleevesStyle: 'solid', secondaryOpacity: 35, side: true } },
+  'NL-5': { home: { width: 40, mirror: true, side: true }, away: { pattern: 'anchor', stripes: 7, secondaryOpacity: 65, side: true, sideStyle: 'double' } },
+  'NL-6': { home: { width: 45, side: true, sideStyle: 'double' }, away: { pattern: 'bricks', stripes: 7, secondaryOpacity: 65, shortsPattern: 'bricks', shortsStripes: 7, shortsSecondaryOpacity: 45, side: true } },
+  'NL-7': { home: { stripes: 4, width: 64, tertiary: '#FFFFFF', side: true }, away: { pattern: 'chestChevron', width: 35, side: true, sideStyle: 'double' } },
+  'NL-8': { home: { stripes: 8, width: 45, side: true, sideStyle: 'double' }, away: { pattern: 'waves', width: 55, mirror: true, secondaryOpacity: 80, side: true } },
+  'NL-9': { home: { width: 40, side: true }, away: { pattern: 'outlined', stripes: 6, width: 40, secondaryOpacity: 85, side: true, sideStyle: 'double' } },
+  'NL-10': { home: { stripes: 4, width: 72, tertiary: '#333333', quaternary: '#808080', side: true }, away: { pattern: 'argyle', stripes: 5, sleevesStyle: 'solid', tertiary: '#333333', secondaryOpacity: 30, tertiaryOpacity: 40, side: true } },
+  'NL-11': { home: { width: 55, secondaryOpacity: 85, side: true, sideStyle: 'double' }, away: { pattern: 'tiles', stripes: 7, secondaryOpacity: 75, shortsPattern: 'tiles', shortsStripes: 7, shortsSecondaryOpacity: 50, side: true } },
+  'NL-12': { home: { width: 40, tertiary: '#FFFFFF', side: true }, away: { pattern: 'doubleBand', width: 35, tertiary: '#181818', side: true, sideStyle: 'double' } },
+  'NL-13': { home: { width: 40, side: true }, away: { pattern: 'diagonal', stripes: 6, width: 30, mirror: true, secondaryOpacity: 75, shortsPattern: 'diagonal', shortsStripes: 6, shortsWidth: 30, shortsSecondaryOpacity: 55, side: true, sideStyle: 'double' } },
+  'NL-14': { home: { stripes: 8, secondaryOpacity: 80, shortsPattern: 'halftone', shortsStripes: 8, shortsSecondaryOpacity: 70, side: true, sideStyle: 'double' }, away: { pattern: 'diagonalDiamonds', stripes: 7, secondaryOpacity: 65, shortsPattern: 'diagonalDiamonds', shortsStripes: 7, shortsSecondaryOpacity: 50, side: true } },
+  'NL-15': { home: { stripes: 6, width: 45, shortsColor: '#000000', side: true }, away: { pattern: 'prism', stripes: 7, sleevesStyle: 'solid', secondaryOpacity: 35, shortsPattern: 'prism', shortsStripes: 7, shortsSecondaryOpacity: 40, side: true, sideStyle: 'double' } },
+  'NL-16': { home: { sleevesStyle: 'reversed', shortsPattern: 'quarters', side: true }, away: { pattern: 'crestBand', width: 28, side: true, sideStyle: 'double' } },
+  'PT-1': { home: { stripes: 8, width: 45, shortsColor: '#000000', side: true }, away: { pattern: 'waves', width: 55, secondaryOpacity: 85, side: true, sideStyle: 'double' } },
+  'PT-2': { home: { stripes: 6, width: 50, shortsColor: '#81001E', side: true }, away: { pattern: 'tiles', stripes: 7, sleevesStyle: 'solid', secondaryOpacity: 35, shortsPattern: 'tiles', shortsStripes: 7, shortsSecondaryOpacity: 40, side: true, sideStyle: 'double' } },
+  'PT-3': { home: { sleeves: '#FFFFFF', shortsColor: '#FFFFFF', side: true, sideStyle: 'double' }, away: { pattern: 'anchor', stripes: 7, secondaryOpacity: 65, shortsPattern: 'anchor', shortsStripes: 7, shortsSecondaryOpacity: 50, side: true } },
+  'PT-4': { home: { width: 35, sleevesStyle: 'solid', sleeves: '#F1EEE5', shortsColor: '#F1EEE5', side: true }, away: { pattern: 'doubleBand', width: 35, tertiary: '#333333', side: true } },
+  'PT-5': { home: { stripes: 8, secondaryOpacity: 85, shortsColor: '#000000', shortsPattern: 'checks', shortsStripes: 8, shortsSecondaryOpacity: 45, side: true }, away: { pattern: 'crestBand', width: 30, side: true, sideStyle: 'double' } },
+  'PT-6': { home: { stripes: 6, width: 45, secondaryOpacity: 90, side: true, sideStyle: 'double' }, away: { pattern: 'lion', width: 55, secondaryOpacity: 80, side: true } },
+  'PT-7': { home: { width: 40, side: true }, away: { pattern: 'graded', stripes: 8, secondaryOpacity: 80, shortsPattern: 'graded', shortsStripes: 8, shortsSecondaryOpacity: 65, side: true, sideStyle: 'double' } },
+  'PT-8': { home: { sleevesStyle: 'reversed', side: true, sideStyle: 'double' }, away: { pattern: 'chestChevron', width: 35, side: true } },
+  'PT-9': { home: { width: 40, tertiary: '#808080', side: true }, away: { pattern: 'diagonal', stripes: 6, width: 30, secondaryOpacity: 75, side: true, sideStyle: 'double' } },
+  'PT-10': { home: { sleeves: '#922B39', shortsColor: '#922B39', side: true }, away: { pattern: 'crestChecks', width: 28, side: true, sideStyle: 'double' } },
+  'PT-11': { home: { width: 55, secondaryOpacity: 85, side: true }, away: { pattern: 'sunburst', stripes: 11, width: 45, secondaryOpacity: 75, side: true, sideStyle: 'double' } },
+  'PT-12': { home: { stripes: 8, secondaryOpacity: 75, shortsPattern: 'fishnet', shortsStripes: 8, shortsSecondaryOpacity: 70, side: true, sideStyle: 'double' }, away: { pattern: 'anchor', stripes: 7, secondaryOpacity: 65, shortsPattern: 'anchor', shortsStripes: 7, shortsSecondaryOpacity: 50, side: true } },
+  'PT-13': { home: { width: 55, secondaryOpacity: 85, side: true }, away: { pattern: 'tiles', stripes: 7, secondaryOpacity: 75, shortsPattern: 'tiles', shortsStripes: 7, shortsSecondaryOpacity: 50, side: true, sideStyle: 'double' } },
+  'PT-14': { home: { width: 40, shortsColor: '#F7F6F2', side: true }, away: { pattern: 'bricks', stripes: 7, secondaryOpacity: 65, shortsPattern: 'bricks', shortsStripes: 7, shortsSecondaryOpacity: 45, side: true, sideStyle: 'double' } },
+  'PT-15': { home: { sleevesStyle: 'reversed', shortsPattern: 'quarters', side: true, sideStyle: 'double' }, away: { pattern: 'diagonalDiamonds', stripes: 7, sleevesStyle: 'solid', secondaryOpacity: 35, shortsPattern: 'diagonalDiamonds', shortsStripes: 7, shortsSecondaryOpacity: 40, side: true } },
+  'PT-16': { home: { width: 30, side: true }, away: { pattern: 'vertical', stripes: 6, width: 40, secondaryOpacity: 85, side: true, sideStyle: 'double' } }
+});
+const WHITE_AWAY_BASE = new Set(['ES-14', 'ES-16', 'FR-14', 'IT-10', 'NL-2', 'NL-7', 'NL-12', 'NL-14', 'PT-11', 'PT-13']);
+export const hasReviewKits = club => Object.hasOwn(REVIEW_BATCH, club.clubKey ?? `${club.countryId}-${club.clubId}`);
+export const reviewKits = club => {
+  const kits = defaultKits(club);
+  const key = club.clubKey ?? `${club.countryId}-${club.clubId}`;
+  const proposal = REVIEW_BATCH[key];
+  if (proposal) {
+    Object.assign(kits.home, { pattern: proposal[0], ...startSize(proposal[0]) });
+    if (WHITE_AWAY_BASE.has(key)) kits.away = { ...make('#FFFFFF', club.primaryColor.toUpperCase()), manufacturer: kits.home.manufacturer };
+    for (const [slot, details] of Object.entries(REVIEW_DETAILS[key] ?? {})) {
+      if (details.pattern) Object.assign(kits[slot], startSize(details.pattern));
+      Object.assign(kits[slot], details);
+    }
+    if (keeperClashes(kits).length) kits.goalkeeper = { ...initial(club, 'goalkeeper', kits), manufacturer: kits.home.manufacturer };
+    for (const slot of ['home', 'away', 'goalkeeper']) kits[slot].sponsor = proposal[1];
+  }
+  return kits;
+};
+
 const sameKeys = (value, keys) => value !== null && typeof value === 'object' && !Array.isArray(value) && Object.keys(value).length === keys.length && keys.every(k => Object.hasOwn(value, k));
 const step = (value, [min, max, by]) => Number.isInteger(value) && value >= min && value <= max && (value - min) % by === 0;
 // Older versions have no manufacturer field; a deliberate null or an existing choice is retained.
@@ -332,6 +478,7 @@ export function createState(club, stored = null) {
         kits[other].manufacturer = kits[slot].manufacturer;
       }
     }); },
+    loadProposal() { if (hasReviewKits(club)) edit(() => Object.assign(kits, structuredClone(reviewKits(club)))); },
     canUndo: () => past.length > 0, canRedo: () => future.length > 0,
     undo: () => travel(past, future), redo: () => travel(future, past),
     // The other players' kits whose shirt could be mistaken for this one: allowed, but worth a warning.
