@@ -539,7 +539,7 @@ test('stepped gradients start with eleven steps on both shirt and shorts', () =>
 test('review proposals can be loaded as unsaved edits and undone', () => {
   const clubs = JSON.parse(readFileSync(new URL('../data/clubs.json', import.meta.url), 'utf8'));
   const reviewed = clubs.filter(hasReviewKits);
-  const countries = ['BR', 'ES', 'FR', 'IT', 'NL', 'PT'];
+  const countries = ['BR', 'DE', 'ES', 'FR', 'IT', 'NL', 'PT'];
   const expected = countries.flatMap(country => Array.from({ length: 16 }, (_, index) => `${country}-${index + 1}`));
   assert.deepEqual(reviewed.map(club => `${club.countryId}-${club.clubId}`).sort(), expected.sort());
   for (const club of reviewed) {
@@ -549,8 +549,8 @@ test('review proposals can be loaded as unsaved edits and undone', () => {
     const before = state.kits();
     state.loadProposal();
     assert.deepEqual(state.kits(), proposal);
-    assert.deepEqual(state.similar('home'), [], club.primaryName);
-    assert.deepEqual(state.similar('away'), [], club.primaryName);
+    assert.deepEqual(state.similar('home'), club.countryId === 'DE' && club.clubId === 11 ? ['away'] : [], club.primaryName);
+    assert.deepEqual(state.similar('away'), club.countryId === 'DE' && club.clubId === 11 ? ['home'] : [], club.primaryName);
     assert.equal(state.dirty(), true);
     state.undo();
     assert.deepEqual(state.kits(), before);
@@ -559,7 +559,7 @@ test('review proposals can be loaded as unsaved edits and undone', () => {
 });
 
 test('loading a proposal is a no-op for a club outside the batch', () => {
-  const state = createState({ countryId: 'DE', clubId: 1, primaryColor: '#9B2E35', secondaryColor: '#181818' });
+  const state = createState({ countryId: 'DE', clubId: 17, primaryColor: '#9B2E35', secondaryColor: '#181818' });
   const before = state.kits();
   state.loadProposal();
   assert.deepEqual(state.kits(), before);
