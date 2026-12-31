@@ -21,7 +21,8 @@ D1 to D4 stay in this Draft/HOLD PR. D5 onwards needs separate PRs from `main`. 
 ## D5 accounting migration preparation
 
 Develop and rehearse the combined whole-CC and Season 0 salary migration
-on isolated local databases with synthetic records. By owner decision,
+on isolated local databases with synthetic records. Convert existing monetary
+amounts once so the game uses a single denomination after the migration. By owner decision,
 D5 has no backup requirement. The read-only ledger inventory is a
 pre-application check for the target database. Applying the migration
 remotely requires separate approval.
