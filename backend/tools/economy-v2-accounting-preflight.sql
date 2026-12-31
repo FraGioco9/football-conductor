@@ -25,11 +25,9 @@ WITH metrics(metric, value) AS (
  UNION ALL SELECT 'open_hold_amount_base', COALESCE(SUM(remaining_cc),0)
   FROM economic_open_holds WHERE remaining_cc>0
  UNION ALL SELECT 'overreleased_holds', COUNT(*) FROM economic_open_holds WHERE remaining_cc<0
- UNION ALL SELECT 'current_season_rewards_in_flight', COUNT(*)
+ UNION ALL SELECT 'active_season_reward_postings', COUNT(*)
   FROM world_state w JOIN economic_transactions t ON t.generation=w.generation AND t.season=w.season_number
   WHERE w.id=1 AND w.phase='active' AND t.purpose='REWARD'
-  AND NOT EXISTS(SELECT 1 FROM season_admin_events a WHERE a.season_number=w.season_number
-   AND a.event_id='rewards:56' AND a.status='completed')
  UNION ALL SELECT 'payroll_runs', COUNT(*) FROM payroll_runs
  UNION ALL SELECT 'incomplete_payroll_runs', COUNT(*) FROM payroll_runs r
   WHERE NOT EXISTS (SELECT 1 FROM payroll_run_milestones m WHERE m.run_id=r.id AND m.kind='completed')

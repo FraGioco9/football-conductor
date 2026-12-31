@@ -1,4 +1,4 @@
-"""Whole-CC migration draft against an isolated copy of the game schema."""
+"""Whole-CC migration against an isolated copy of the game schema."""
 from pathlib import Path
 import json
 import runpy
@@ -123,6 +123,31 @@ class EconomyV2AccountingRehearsalTest(unittest.TestCase):
         with self.assertRaisesRegex(sqlite3.IntegrityError, 'must_be_true'):
             self.migrate(db)
         self.assertEqual(list(db.iterdump()), before)
+
+    def test_waits_until_season_close_even_if_rewards_are_complete(self):
+        db = self.database()
+        generation = db.execute('SELECT generation FROM world_state WHERE id=1').fetchone()[0]
+        db.execute("INSERT INTO seasons VALUES(1,?,?,?,'{}',1)", (generation, 'a' * 64, 'b' * 64))
+        db.execute("UPDATE world_state SET season_number=1,day=56,phase='active'")
+        # Model the completed-payday markers without running a full season.
+        db.execute('DROP TRIGGER reward_calendar_insert_guard')
+        db.execute("INSERT INTO season_admin_events VALUES(1,'rewards:56','settle-rewards','rewards-56',56,7000,'completed',1,?,1)",
+                   ('c' * 64,))
+        trigger = db.execute("SELECT sql FROM sqlite_schema WHERE name='economic_transaction_no_update'").fetchone()[0]
+        db.execute('DROP TRIGGER economic_transaction_no_update')
+        db.execute("UPDATE economic_transactions SET purpose='REWARD',generation=?,season=1,day=56 WHERE business_key='2'",
+                   (generation,))
+        db.execute(trigger)
+        db.commit()
+
+        before = list(db.iterdump())
+        with self.assertRaisesRegex(sqlite3.IntegrityError, 'must_be_true'):
+            self.migrate(db)
+        self.assertEqual(list(db.iterdump()), before)
+
+        db.execute("UPDATE world_state SET phase='closed'")
+        self.migrate(db)
+        self.assertEqual(db.execute('SELECT id FROM economic_whole_cc_cutover').fetchone(), (1,))
 
     def test_rolls_back_if_a_historical_policy_overflows_the_cc_limit(self):
         db = self.database()

@@ -47,7 +47,8 @@ holds, payroll, policy budgets and market index values in the same migration.
 Run the [read-only preflight](../backend/tools/economy-v2-accounting-preflight.sql)
 on the target database before an authorized application. Its `*_base` metrics
 are in the pre-cutover thousands of CC. The migration rejects staged opening
-work, unfinished payroll and a current season with partly posted rewards.
+work, unfinished payroll and an active season with posted rewards. Finish the
+season close before conversion if reward postings have already begun.
 Historical journal identifiers and original request fingerprints stay linked.
 The Worker compares all normalized intent fields when retrying a journal
 posting.

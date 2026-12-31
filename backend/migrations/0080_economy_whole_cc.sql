@@ -58,14 +58,13 @@ INSERT INTO economic_assertions(must_be_true) SELECT 0 WHERE EXISTS(SELECT 1 FRO
 
 -- In-flight work still has a plan sealed against the old denomination. Finish it
 -- before cutover, so the new Worker only processes whole-CC plans from the start.
+-- Day 56 receipts remain inputs to the close even after rewards are completed.
 INSERT INTO economic_assertions(must_be_true) SELECT 0
 WHERE EXISTS(SELECT 1 FROM payroll_runs r
  WHERE NOT EXISTS(SELECT 1 FROM payroll_run_milestones m WHERE m.run_id=r.id AND m.kind='completed'))
 OR EXISTS(
  SELECT 1 FROM world_state w JOIN economic_transactions t ON t.generation=w.generation AND t.season=w.season_number
  WHERE w.id=1 AND w.phase='active' AND t.purpose='REWARD'
- AND NOT EXISTS(SELECT 1 FROM season_admin_events a WHERE a.season_number=w.season_number
-  AND a.event_id='rewards:56' AND a.status='completed')
 );
 
 -- Signed amounts are immutable: the guard is lifted for this one update and restored unchanged from 0076.
