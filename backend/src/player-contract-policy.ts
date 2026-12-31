@@ -34,7 +34,7 @@ export function contractEnd(start:SportingDate,duration:number):SportingDate {
 /** Cumulative rounding; subtract consecutive cumulative amounts rather than rounding each installment. */
 export function accruedSalary(wage:number,elapsedDays:number):number {
  requireInt(wage,0,LIMIT);requireInt(elapsedDays,0,CONTRACT_POLICY.earningDays);
- return Math.floor(wage*elapsedDays/CONTRACT_POLICY.earningDays);
+ return Number(BigInt(wage)*BigInt(elapsedDays)/BigInt(CONTRACT_POLICY.earningDays));
 }
 export function earnedBetween(wage:number,fromElapsed:number,toElapsed:number):number {
  if(fromElapsed>toElapsed)throw new RangeError('invalid_earning_interval');

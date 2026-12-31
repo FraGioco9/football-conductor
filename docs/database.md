@@ -65,4 +65,18 @@ The existing Season 0 salary migration is held for the combined change.
   completed and outstanding payroll, and an open hold. Reconcile pre- and
   post-migration balances before any separately approved remote operation.
 
+The [D5 SQL draft](../backend/tools/economy-v2-accounting-draft.sql) rehearses
+the data conversion on an isolated database. It projects legacy balances,
+holds, payroll claims and player contracts in whole CC, and applies the
+approved Season 0 salary scale within the same transaction. The rehearsal
+checks that it preserves persisted ledger and payroll evidence, restores
+contract immutability and rolls back if Season 0 repricing is refused.
+
+Run the rehearsal with
+`python3 -B -m unittest discover -s backend/tests -p 'test_economy_v2_accounting_rehearsal_migration.py'`.
+The draft lives outside `backend/migrations/` until the Worker can write,
+read and replay the new evidence version and the database guards validate
+it. Old and new amounts must be reconciled in whole CC before the combined
+migration enters the application chain.
+
 What a world reset deletes and keeps is described in [Calendar and world](calendar-and-world.md).
