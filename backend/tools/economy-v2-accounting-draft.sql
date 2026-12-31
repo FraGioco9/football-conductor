@@ -1,7 +1,13 @@
--- #1068 / #1231: data-side draft for the combined whole-CC migration.
+-- #1068 / #1231: one-time data conversion draft for the combined whole-CC migration.
 -- For an isolated SQLite rehearsal only. Keep this outside the applied migration chain
--- until the ledger and payroll writers support versioned whole-CC evidence.
+-- until the ledger and payroll writers use whole CC and the conversion is complete.
 -- Execute this file in a single transaction. The salary update is carried forward from #1233.
+-- The marker makes a second attempt fail before any amount can be converted twice.
+CREATE TABLE economic_whole_cc_cutover (
+ id INTEGER PRIMARY KEY CHECK(id=1)
+);
+INSERT INTO economic_whole_cc_cutover VALUES(1);
+
 CREATE TABLE season0_salary_scale_steps (
  below_cc INTEGER PRIMARY KEY NOT NULL,
  step_cc INTEGER NOT NULL CHECK(step_cc>0 AND step_cc%2=0)
@@ -57,6 +63,19 @@ UPDATE player_signed_contracts SET (annual_salary_cc,minimum_cc,reference_cc,max
  SELECT t.annual_salary_cc,t.minimum_cc,t.reference_cc,t.maximum_cc,t.ai_demand_cc
  FROM season0_salary_scale_targets t WHERE t.contract_id=player_signed_contracts.id)
 WHERE id IN (SELECT contract_id FROM season0_salary_scale_targets);
+-- The provisional amounts were already in whole CC. Convert every other term
+-- once, including closed terms. The old draft policy had base-unit CHECKs.
+UPDATE player_signed_contracts SET
+ annual_salary_cc=annual_salary_cc*1000,
+ minimum_cc=minimum_cc*1000,
+ reference_cc=reference_cc*1000,
+ maximum_cc=maximum_cc*1000,
+ ai_demand_cc=ai_demand_cc*1000,
+ policy_version=CASE policy_version WHEN 'contract-draft-v1' THEN 'contract-whole-cc-v1' ELSE policy_version END
+WHERE policy_version<>'C1-genesis-provisional';
+UPDATE player_signed_contracts SET policy_version='contract-whole-cc-v1'
+WHERE policy_version='C1-genesis-provisional';
+
 CREATE TRIGGER player_signed_contracts_close_only BEFORE UPDATE ON player_signed_contracts
 BEGIN
  SELECT CASE WHEN NEW.id IS NOT OLD.id OR NEW.player_id IS NOT OLD.player_id
@@ -71,10 +90,6 @@ BEGIN
   THEN RAISE(ABORT,'immutable contract history') END;
 END;
 
--- Concurrent readers and commands compare the revision, so changed salaries must move it.
-UPDATE world_state SET revision=revision+1
-WHERE id=1 AND EXISTS(SELECT 1 FROM season0_salary_scale_targets);
-
 -- Every target must now hold its new amounts.
 INSERT INTO economic_assertions(must_be_true) SELECT 0
 WHERE EXISTS(SELECT 1 FROM season0_salary_scale_targets t LEFT JOIN player_signed_contracts c ON c.id=t.contract_id
@@ -82,26 +97,56 @@ WHERE EXISTS(SELECT 1 FROM season0_salary_scale_targets t LEFT JOIN player_signe
 DROP TABLE season0_salary_scale_targets;
 DROP TABLE season0_salary_scale_steps;
 
--- These projections reconcile the legacy data in whole CC without rewriting
--- the amounts, serialized evidence or hashes that existing receipts cover.
-CREATE VIEW economic_legacy_balances_whole_cc AS
- SELECT id,kind,owner_id,balance_cc*1000 AS balance_cc,
-  reserved_cc*1000 AS reserved_cc,available_cc*1000 AS available_cc
- FROM economic_available_balances;
-CREATE VIEW economic_legacy_holds_whole_cc AS
- SELECT id,account_id,amount_cc*1000 AS amount_cc,remaining_cc*1000 AS remaining_cc
- FROM economic_open_holds;
-CREATE VIEW payroll_legacy_claims_whole_cc AS
- SELECT id,run_id,contract_id,annual_salary_cc*1000 AS annual_salary_cc,
-  due_cc*1000 AS due_cc,outstanding_cc*1000 AS outstanding_cc
- FROM payroll_claim_outstanding;
-CREATE VIEW player_legacy_contracts_whole_cc AS
- WITH terms AS (
-  SELECT *,CASE policy_version WHEN 'C1-genesis-provisional' THEN 1 ELSE 1000 END AS cc_per_unit
-  FROM player_signed_contracts
+-- The draft has no live writer. Keep posting off after converting the data.
+UPDATE economic_control SET posting_enabled=0 WHERE id=1;
+
+DROP TRIGGER economic_policy_no_update;
+DROP TRIGGER economic_transaction_no_update;
+DROP TRIGGER economic_entry_no_update;
+DROP TRIGGER economic_hold_no_update;
+DROP TRIGGER economic_release_no_update;
+DROP TRIGGER payroll_claims_no_update;
+DROP TRIGGER payroll_allocations_no_update;
+
+UPDATE economic_policy_versions SET
+ genesis_reserve_cc=genesis_reserve_cc*1000,
+ issuance_limit_cc=issuance_limit_cc*1000,
+ club_opening_json=(SELECT json_group_object(key,value*1000) FROM json_each(club_opening_json));
+UPDATE economic_policy_versions SET rules_json=json_set(
+ rules_json,'$.annualRewardsArc',json_extract(rules_json,'$.annualRewardsArc')*1000
+) WHERE json_type(rules_json,'$.annualRewardsArc')='integer';
+UPDATE economic_policy_versions SET rules_json=json_set(
+ rules_json,'$.freeReserveArc',json_extract(rules_json,'$.freeReserveArc')*1000
+) WHERE json_type(rules_json,'$.freeReserveArc')='integer';
+UPDATE economic_policy_versions SET rules_json=json_set(
+ rules_json,'$.openingContracts.expectedRewardsByClub',json(
+  (SELECT json_group_object(key,value*1000) FROM json_each(rules_json,'$.openingContracts.expectedRewardsByClub'))
  )
- SELECT id,player_id,world_generation,club_key,policy_version,closed_tick,
-  annual_salary_cc*cc_per_unit AS annual_salary_cc,minimum_cc*cc_per_unit AS minimum_cc,
-  reference_cc*cc_per_unit AS reference_cc,maximum_cc*cc_per_unit AS maximum_cc,
-  ai_demand_cc*cc_per_unit AS ai_demand_cc
- FROM terms;
+) WHERE json_type(rules_json,'$.openingContracts.expectedRewardsByClub')='object';
+
+UPDATE economic_entries SET amount_cc=amount_cc*1000;
+UPDATE economic_transactions SET lines_json=(
+ SELECT json_group_array(json_object('accountId',account_id,'amountCc',amount_cc))
+ FROM (
+  SELECT account_id,amount_cc FROM economic_entries WHERE transaction_id=economic_transactions.id ORDER BY line_no
+ )
+);
+UPDATE economic_holds SET amount_cc=amount_cc*1000;
+UPDATE economic_hold_releases SET amount_cc=amount_cc*1000;
+UPDATE payroll_claims SET annual_salary_cc=annual_salary_cc*1000,due_cc=due_cc*1000;
+UPDATE payroll_allocations SET planned_cc=planned_cc*1000;
+
+-- Receipt identifiers and references are preserved. Recomputing receipt
+-- digests and wiring their whole-CC readers is part of the Worker cutover.
+UPDATE world_state SET revision=revision+1 WHERE id=1;
+
+CREATE TRIGGER economic_policy_no_update BEFORE UPDATE ON economic_policy_versions
+BEGIN SELECT RAISE(ABORT,'economic policy immutable'); END;
+CREATE TRIGGER economic_transaction_no_update BEFORE UPDATE ON economic_transactions
+BEGIN SELECT RAISE(ABORT,'economic transaction immutable'); END;
+CREATE TRIGGER economic_entry_no_update BEFORE UPDATE ON economic_entries
+BEGIN SELECT RAISE(ABORT,'economic entry immutable'); END;
+CREATE TRIGGER economic_hold_no_update BEFORE UPDATE ON economic_holds BEGIN SELECT RAISE(ABORT,'economic hold immutable'); END;
+CREATE TRIGGER economic_release_no_update BEFORE UPDATE ON economic_hold_releases BEGIN SELECT RAISE(ABORT,'economic release immutable'); END;
+CREATE TRIGGER payroll_claims_no_update BEFORE UPDATE ON payroll_claims BEGIN SELECT RAISE(ABORT,'immutable payroll evidence'); END;
+CREATE TRIGGER payroll_allocations_no_update BEFORE UPDATE ON payroll_allocations BEGIN SELECT RAISE(ABORT,'immutable payroll evidence'); END;

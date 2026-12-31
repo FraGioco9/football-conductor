@@ -52,31 +52,25 @@ the D5 plan has no backup requirement. Before a separately approved
 remote application, run the read-only inventory against the target ledger.
 The existing Season 0 salary migration is held for the combined change.
 
-- Preserve legacy transaction amounts, request hashes and stored receipt
-  payloads. Version new accounting evidence in whole CC and reconcile
-  balances, open holds and outstanding payroll in one unit across the cutover.
-- Preserve the value of previously signed salaries. Convert legacy units once.
-  Round the provisional Season 0 amounts on the approved scale once, using
-  the pre-start, payroll claim and staging guards from #1233.
-- Use exact intermediate arithmetic for prorated payroll. Two adjacent
-  installments must add up to the exact entitlement. The public API already
+- Convert stored monetary amounts once to whole CC, including historical
+  balances, ledger legs, holds, payroll and contracts. Keep record identifiers
+  and references. All accounting code after the cutover uses whole CC.
+- Preserve the value of previously signed salaries. The provisional Season 0
+  salaries already use whole CC. Round only the eligible open provisional
+  contracts, with the pre-start, payroll claim and staging guards from #1233.
+- Use exact intermediate arithmetic for prorated payroll. The public API already
   uses whole CC, so avoid scaling a whole-CC amount again.
-- Rehearse on an isolated copy with both legacy and provisional contracts,
-  completed and outstanding payroll, and an open hold. Reconcile pre- and
-  post-migration balances before any separately approved remote operation.
 
-The [D5 SQL draft](../backend/tools/economy-v2-accounting-draft.sql) rehearses
-the data conversion on an isolated database. It projects legacy balances,
-holds, payroll claims and player contracts in whole CC, and applies the
-approved Season 0 salary scale within the same transaction. The rehearsal
-checks that it preserves persisted ledger and payroll evidence, restores
-contract immutability and rolls back if Season 0 repricing is refused.
+The [D5 SQL draft](../backend/tools/economy-v2-accounting-draft.sql) rewrites
+the stored amounts on an isolated database and rebuilds transaction line
+payloads in whole CC. A cutover marker rejects a second conversion. The
+rehearsal checks the resulting balances, payroll claims and contract amounts
+through the regular database tables and views.
 
 Run the rehearsal with
 `python3 -B -m unittest discover -s backend/tests -p 'test_economy_v2_accounting_rehearsal_migration.py'`.
-The draft lives outside `backend/migrations/` until the Worker can write,
-read and replay the new evidence version and the database guards validate
-it. Old and new amounts must be reconciled in whole CC before the combined
-migration enters the application chain.
+The draft lives outside `backend/migrations/`. Posting remains disabled in
+the rehearsal until the Worker, database guards and dependent receipt digests
+are ready for the single whole-CC format.
 
 What a world reset deletes and keeps is described in [Calendar and world](calendar-and-world.md).

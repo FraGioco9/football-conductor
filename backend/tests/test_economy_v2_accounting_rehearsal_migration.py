@@ -1,5 +1,6 @@
 """Whole-CC migration draft against an isolated copy of the game schema."""
 from pathlib import Path
+import json
 import runpy
 import sqlite3
 import unittest
@@ -51,7 +52,7 @@ class EconomyV2AccountingRehearsalTest(unittest.TestCase):
             db.rollback()
             raise
 
-    def test_rounds_open_provisional_terms_once_and_preserves_ledger_evidence(self):
+    def test_converts_stored_amounts_once_and_rounds_only_open_provisional_terms(self):
         db = self.database()
         # One half-up boundary in every band, plus the point just below 25,000 CC.
         pairs = (
@@ -64,41 +65,53 @@ class EconomyV2AccountingRehearsalTest(unittest.TestCase):
         last = 194 + len(pairs)
         db.execute("UPDATE player_signed_contracts SET closed_tick=0,close_reason='release' WHERE player_id=?", (last,))
         db.commit()
-        before = self.history(db)
+        before = self.history_keys(db)
         trigger_sql = self.contract_trigger(db)
         revision = db.execute('SELECT revision FROM world_state').fetchone()[0]
 
         self.migrate(db)
 
-        self.assertEqual(self.history(db), before)
+        self.assertEqual(self.history_keys(db), before)
         self.assertEqual(self.contract_trigger(db), trigger_sql)
         self.assertEqual(db.execute('SELECT revision FROM world_state').fetchone()[0], revision + 1)
         self.assertEqual(db.execute('PRAGMA foreign_key_check').fetchall(), [])
         self.assertEqual(db.execute('PRAGMA integrity_check').fetchall(), [('ok',)])
         self.assertEqual(db.execute("""
             SELECT annual_salary_cc,minimum_cc,reference_cc,maximum_cc,ai_demand_cc
-            FROM player_legacy_contracts_whole_cc ORDER BY player_id
+            FROM player_signed_contracts ORDER BY player_id
         """).fetchall(), [(125000, 40000, 100000, 200000, 125000)]
                          + [(rounded,) * 5 for _, rounded in pairs] + [(20875,) * 5])
         self.assertEqual(db.execute("""
-            SELECT annual_salary_cc FROM player_signed_contracts WHERE player_id=193
-        """).fetchone(), (125,))
-        self.assertEqual(db.execute("""
-            SELECT balance_cc,reserved_cc,available_cc FROM economic_legacy_balances_whole_cc WHERE id='club:IT-1'
+            SELECT balance_cc,reserved_cc,available_cc FROM economic_available_balances WHERE id='club:IT-1'
         """).fetchone(), (20000, 3000, 17000))
         self.assertEqual(db.execute("""
-            SELECT amount_cc,remaining_cc FROM economic_legacy_holds_whole_cc WHERE id='hold'
+            SELECT amount_cc,remaining_cc FROM economic_open_holds WHERE id='hold'
         """).fetchone(), (5000, 3000))
         with self.assertRaisesRegex(sqlite3.IntegrityError, 'immutable contract history'):
             db.execute('UPDATE player_signed_contracts SET reference_cc=reference_cc+1 WHERE player_id=194')
+        self.assertEqual(db.execute('SELECT posting_enabled FROM economic_control WHERE id=1').fetchone(), (0,))
+        self.assertEqual(db.execute('SELECT genesis_reserve_cc,issuance_limit_cc FROM economic_policy_versions').fetchone(),
+                         (100000, 200000))
+        self.assertEqual(json.loads(db.execute('SELECT club_opening_json FROM economic_policy_versions').fetchone()[0]),
+                         {'IT-1': 20000})
+        self.assertEqual([json.loads(row[0]) for row in db.execute(
+            'SELECT lines_json FROM economic_transactions ORDER BY id'
+        )], [
+            [{'accountId': 'issuance', 'amountCc': -100000}, {'accountId': 'reserve', 'amountCc': 100000}],
+            [{'accountId': 'reserve', 'amountCc': -20000}, {'accountId': 'club:IT-1', 'amountCc': 20000}],
+        ])
+        after = list(db.iterdump())
+        with self.assertRaisesRegex(sqlite3.OperationalError, 'already exists'):
+            self.migrate(db)
+        self.assertEqual(list(db.iterdump()), after)
 
-    def test_projects_existing_payroll_without_rewriting_receipts_or_arrears(self):
+    def test_converts_existing_payroll_and_preserves_receipt_links(self):
         db = self.database(with_payroll=True)
-        before = self.history(db)
+        before = self.history_keys(db)
         self.migrate(db)
-        self.assertEqual(self.history(db), before)
+        self.assertEqual(self.history_keys(db), before)
         self.assertEqual(db.execute("""
-            SELECT annual_salary_cc,due_cc,outstanding_cc FROM payroll_legacy_claims_whole_cc WHERE id='cc-claim'
+            SELECT annual_salary_cc,due_cc,outstanding_cc FROM payroll_claim_outstanding WHERE id='cc-claim'
         """).fetchone(), (125000, 62000, 52000))
 
     def test_rejects_repricing_when_the_world_is_already_preparing(self):
@@ -112,8 +125,12 @@ class EconomyV2AccountingRehearsalTest(unittest.TestCase):
         self.assertEqual(list(db.iterdump()), before)
 
     @staticmethod
-    def history(db):
-        return {name: sorted(db.execute(f'SELECT * FROM {name}').fetchall(), key=repr) for name in HISTORY}
+    def history_keys(db):
+        result = {}
+        for name in HISTORY:
+            columns = ','.join(row[1] for row in db.execute(f'PRAGMA table_info({name})') if row[5])
+            result[name] = sorted(db.execute(f'SELECT {columns} FROM {name}').fetchall())
+        return result
 
     @staticmethod
     def contract_trigger(db):
