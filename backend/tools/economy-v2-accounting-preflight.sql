@@ -9,6 +9,10 @@ WITH metrics(metric, value) AS (
  UNION ALL SELECT 'ledger_transactions', COUNT(*) FROM economic_transactions
  UNION ALL SELECT 'ledger_entries', COUNT(*) FROM economic_entries
  UNION ALL SELECT 'ledger_reversals', COUNT(*) FROM economic_transactions WHERE reversal_of IS NOT NULL
+ UNION ALL SELECT 'ledger_policies_above_whole_cc_limit', COUNT(*) FROM economic_policy_versions
+  WHERE issuance_limit_cc>1000000000
+ UNION ALL SELECT 'legacy_player_terms_above_whole_cc_limit', COUNT(*) FROM player_signed_contracts
+  WHERE policy_version<>'C1-genesis-provisional' AND maximum_cc>1000000000
  UNION ALL SELECT 'ledger_invalid_transactions', COUNT(*) FROM (
   SELECT t.id FROM economic_transactions t LEFT JOIN economic_entries e ON e.transaction_id=t.id
   GROUP BY t.id HAVING COUNT(e.transaction_id)<2 OR SUM(e.amount_cc)<>0
@@ -21,6 +25,11 @@ WITH metrics(metric, value) AS (
  UNION ALL SELECT 'open_hold_amount_base', COALESCE(SUM(remaining_cc),0)
   FROM economic_open_holds WHERE remaining_cc>0
  UNION ALL SELECT 'overreleased_holds', COUNT(*) FROM economic_open_holds WHERE remaining_cc<0
+ UNION ALL SELECT 'current_season_rewards_in_flight', COUNT(*)
+  FROM world_state w JOIN economic_transactions t ON t.generation=w.generation AND t.season=w.season_number
+  WHERE w.id=1 AND w.phase='active' AND t.purpose='REWARD'
+  AND NOT EXISTS(SELECT 1 FROM season_admin_events a WHERE a.season_number=w.season_number
+   AND a.event_id='rewards:56' AND a.status='completed')
  UNION ALL SELECT 'payroll_runs', COUNT(*) FROM payroll_runs
  UNION ALL SELECT 'incomplete_payroll_runs', COUNT(*) FROM payroll_runs r
   WHERE NOT EXISTS (SELECT 1 FROM payroll_run_milestones m WHERE m.run_id=r.id AND m.kind='completed')

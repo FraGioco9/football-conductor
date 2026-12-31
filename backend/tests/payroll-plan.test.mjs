@@ -10,7 +10,7 @@ function suite(){
  const alloc=(claims,cash,season=1,day=56)=>allocateClubPayroll(c.clubKey,claims,cash,season,day,c.generation);
  same(planContractClaims(c,1,28,101).map(x=>x.dueBaseCc),[50]);
  same(planContractClaims(c,1,56,101).map(x=>x.dueBaseCc),[51]);
- same([28,56].map(day=>planContractClaims(c,1,day,101).reduce((sum,x)=>sum+baseToCc(x.dueBaseCc),0)),[50000,51000]);
+ same([28,56].map(day=>planContractClaims(c,1,day,101).reduce((sum,x)=>sum+baseToCc(x.dueBaseCc),0)),[50,51]);
  same(planContractClaims({...c,startTick:14},1,28,1000).map(x=>x.dueBaseCc),[250]);
  same(planContractClaims({...c,startTick:14},1,56,1000).map(x=>x.dueBaseCc),[500]);
  same(planContractClaims({...c,endTick:20},1,56,101),[]);
@@ -43,8 +43,8 @@ test('payroll accrual, routing, priority, exact allocation and affordability',su
 test('affordability counts canonical participation only, with both installments and inactive club',()=>{
  const domestic={competitionId:'IT-1',clubIds:Array.from({length:16},(_,i)=>'IT-'+(i+1))};
  const cup={competitionId:'int-1',clubIds:['IT-1',...Array.from({length:23},(_,i)=>'DE-'+(i+1))]};
- same(guaranteedParticipationForClub([domestic,cup],'IT-1',28),5800);
- same(guaranteedParticipationForClub([domestic,cup],'IT-1',56),5800);
+ same(guaranteedParticipationForClub([domestic,cup],'IT-1',28),5800000);
+ same(guaranteedParticipationForClub([domestic,cup],'IT-1',56),5800000);
  same(guaranteedParticipationForClub([domestic,cup],'IT-40',28),0);
  rejects(()=>guaranteedParticipationForClub([domestic,domestic],'IT-1',28));
  rejects(()=>guaranteedParticipationForClub([{...domestic,clubIds:['IT-1']}],'IT-1',28));

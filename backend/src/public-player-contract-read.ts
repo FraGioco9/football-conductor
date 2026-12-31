@@ -73,7 +73,7 @@ export async function readPublicPlayerContractAtWorld(db:Database,playerId:numbe
  return {...base,status:pending?'signed_pending':'under_contract',contract:{
   clubKey:club_key,signedAt:new Date(signed_at_ms).toISOString(),startTick:start_tick,endTick:end_tick,
   durationSeasons:duration_seasons,remainingDays:Math.max(0,end_tick-Math.max(completed,start_tick)),
-  ...publicSalaryFact('signedSalary',signed_salary_cc,policy_version),...publicSalaryFact('currentSeasonalSalary',effective_salary_cc,policy_version),
+  ...publicSalaryFact('signedSalary',signed_salary_cc),...publicSalaryFact('currentSeasonalSalary',effective_salary_cc),
   earnedThisSeasonBaseCc:earnedBaseCc,paidThisSeasonBaseCc:paid_cc
  }};
 }

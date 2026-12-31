@@ -26,7 +26,7 @@ beforeAll(async()=>{
   .bind('economy-fixture','economy-fixture@example.invalid','fixture',now,now,now).run();
  await provisionWallet(db,'economy-fixture',now,access());
  await db.prepare('INSERT INTO economic_policy_versions VALUES(?,?,?,?,?,?,?)')
-  .bind(version,now,'synthetic-fixture',2400000,3000000,JSON.stringify({'IT-1':3000,'IT-2':1500}),JSON.stringify({draft:true})).run();
+  .bind(version,now,'synthetic-fixture',2400000,3000000000,JSON.stringify({'IT-1':3000,'IT-2':1500}),JSON.stringify({draft:true})).run();
 });
 it('seals balanced postings, enforces atomic guards, exact retries, route and stock conservation',async()=>{
  expect((await reconcileEconomy(db,access())).accountCount).toBe(323);
@@ -42,7 +42,7 @@ it('seals balanced postings, enforces atomic guards, exact retries, route and st
  await expect(post(intent('opening-again','CLUB_OPENING','reserve','club:IT-1',3000,'IT-1'))).rejects.toThrow();
  await expect(post(intent('wrong-opening','CLUB_OPENING','reserve','club:IT-2',1400,'IT-2'))).rejects.toThrow();
  await post(intent('opening-2','CLUB_OPENING','reserve','club:IT-2',1500,'IT-2'));
- await expect(post(intent('overmint','ISSUE_RESERVE','issuance','reserve',600001))).rejects.toMatchObject({code:'economic_issuance_limit'});
+ await expect(post(intent('overmint','ISSUE_RESERVE','issuance','reserve',2997600001))).rejects.toMatchObject({code:'economic_issuance_limit'});
  await expect(post(intent('bad-route','YOUTH_PURCHASE','club:IT-1','reserve',10))).rejects.toThrow();
  await expect(postEconomicOperation(db,intent('unauthorized','PAYROLL_AI','club:IT-1','reserve',10),{access:[]},now)).rejects.toMatchObject({code:'economic_authority_required'});
  await expect(postEconomicOperation(db,intent('late-fail','PAYROLL_AI','club:IT-1','reserve',100),{...guards(),effects:[economicAssert(db,'SELECT 1 WHERE 0')]},now)).rejects.toThrow();
@@ -205,11 +205,11 @@ it('checks dedicated live capability, blocks reset after initialization, reconci
 });
 
 // #891: active intents accept CC base amounts only; V1 evidence keeps historical JSON keys.
-it('canonical ledger rejects ARC or mixed input while preserving V1 journal bytes',async()=>{
+it('canonical ledger rejects ARC or mixed input while writing whole-CC journal bytes',async()=>{
  const good=intent('cc-evidence-fixture','PAYROLL_AI','club:IT-1','reserve',1);
  for(const lines of [[{accountId:'club:IT-1',amountArc:-1},{accountId:'reserve',amountArc:1}],good.lines.map(l=>({...l,amountArc:l.amountCc}))]){
   await expect(postEconomicOperation(db,{...good,lines} as unknown as LedgerIntent,guards(),now)).rejects.toMatchObject({code:'economic_invalid_intent'});
  }
  const {encodeLedgerLinesV1}=await import('../src/economic-evidence-codec.mjs');
- expect(encodeLedgerLinesV1(good.lines)).toBe(JSON.stringify([{accountId:'club:IT-1',amountArc:-1},{accountId:'reserve',amountArc:1}]));
+ expect(encodeLedgerLinesV1(good.lines)).toBe(JSON.stringify([{accountId:'club:IT-1',amountCc:-1},{accountId:'reserve',amountCc:1}]));
 });

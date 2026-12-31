@@ -22,7 +22,7 @@ export type LedgerIntent={
  configVersion:string;sourceId:string;generation?:string;season?:number;day?:number;
  reversalOf?:string;holdId?:string;lines:readonly Line[];
 };
-export type LedgerReceipt={id:string;business_key:string;request_key:string;request_hash:string;actor_kind:string;actor_id:string;purpose:Purpose;config_version:string;source_id:string;occurred_at:number;reversal_of:string|null;lines_json:string};
+export type LedgerReceipt={id:string;business_key:string;request_key:string;request_hash:string;actor_kind:string;actor_id:string;purpose:Purpose;config_version:string;source_id:string;occurred_at:number;generation:string|null;season:number|null;day:number|null;reversal_of:string|null;hold_id:string|null;lines_json:string};
 export type LedgerGuards={
  // Access guards must be replay-safe; domain preconditions apply only to a fresh operation.
  access:readonly Statement[];preconditions?:readonly Statement[];effects?:readonly Statement[];
@@ -74,15 +74,22 @@ function normalize(i:LedgerIntent|CoachIntent,domain:'legacy'|'coach'='legacy'){
 function requireAccess(g:LedgerGuards){
  if(!g||!Array.isArray(g.access)||g.access.length===0)throw new ApiError(403,'economic_authority_required');
 }
-async function authorizedReplay(db:Database,i:ReturnType<typeof normalize>,hash:string,g:LedgerGuards):Promise<LedgerReceipt|null>{
+async function authorizedReplay(db:Database,i:ReturnType<typeof normalize>,g:LedgerGuards):Promise<LedgerReceipt|null>{
  const q=db.prepare('SELECT * FROM economic_transactions WHERE business_key=? OR (actor_kind=? AND actor_id=? AND request_key=?)')
   .bind(i.businessKey,i.actorKind,i.actorId,i.requestKey);
  const results=await db.batch([...g.access,q]);
  const rows=results[results.length-1].results as LedgerReceipt[];
  if(!rows.length)return null;
- if(rows.length!==1||rows[0].request_hash!==hash||rows[0].actor_kind!==i.actorKind||rows[0].actor_id!==i.actorId)
+ const [row]=rows;
+ // A denomination cutover changes the request digest. Every field of the
+ // immutable, normalized intent still has to match for a retry to succeed.
+ if(rows.length!==1||row.business_key!==i.businessKey||row.request_key!==i.requestKey||
+  row.purpose!==i.purpose||row.actor_kind!==i.actorKind||row.actor_id!==i.actorId||
+  row.config_version!==i.configVersion||row.source_id!==i.sourceId||row.generation!==i.generation||
+  row.season!==i.season||row.day!==i.day||row.reversal_of!==i.reversalOf||row.hold_id!==i.holdId||
+  row.lines_json!==encodeLedgerLinesV1(i.lines))
   throw new ApiError(409,'economic_idempotency_conflict');
- return rows[0];
+ return row;
 }
 function sealedInsert(db:Database,i:ReturnType<typeof normalize>,hash:string,id:string,now:number){
  return db.prepare('INSERT INTO economic_transactions(id,business_key,request_key,request_hash,purpose,actor_kind,actor_id,config_version,source_id,generation,season,day,occurred_at,reversal_of,hold_id,lines_json) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)')
@@ -175,7 +182,7 @@ export async function postFreshCoachSettlement(db:Database,draft:ReturnType<type
 export async function postEconomicOperation(db:Database,intent:LedgerIntent,guards:LedgerGuards,now:number):Promise<LedgerReceipt>{
  requireAccess(guards);timestamp(now);
  const i=normalize(intent),hash=await digest(encodeLedgerIntentV1(i));
- const existing=await authorizedReplay(db,i,hash,guards);
+ const existing=await authorizedReplay(db,i,guards);
  if(existing)return existing;
  const id=crypto.randomUUID();
  const insert=sealedInsert(db,i,hash,id,now);
@@ -189,7 +196,7 @@ export async function postEconomicOperation(db:Database,intent:LedgerIntent,guar
   return receipt;
  }catch(error){
   // A racing identical request or lost response may already have committed.
-  const replay=await authorizedReplay(db,i,hash,guards);
+  const replay=await authorizedReplay(db,i,guards);
   if(replay)return replay;
   const message=String(error);
   if(error instanceof ApiError&&error.code==='coach_insufficient_funding_proof')throw error;
@@ -294,7 +301,7 @@ export async function releaseEconomicFunds(db:Database,id:string,holdId:string,a
 /** Aggregate audit in one snapshot: no unbounded result set crosses the D1 boundary.
  * SQL still scans indexed history; benchmark at production volume before activation.
  */
-const invalidJournal="SELECT COUNT(*) AS n FROM economic_transactions t WHERE (SELECT COUNT(*)<>json_array_length(t.lines_json) OR COALESCE(SUM(amount_cc),0)<>0 FROM economic_entries e WHERE e.transaction_id=t.id) OR EXISTS(SELECT 1 FROM json_each(t.lines_json) j WHERE NOT EXISTS(SELECT 1 FROM economic_entries e WHERE e.transaction_id=t.id AND e.line_no=j.key AND e.account_id=json_extract(j.value,'$.accountId') AND e.amount_cc=json_extract(j.value,'$.amountArc')))";
+const invalidJournal="SELECT COUNT(*) AS n FROM economic_transactions t WHERE (SELECT COUNT(*)<>json_array_length(t.lines_json) OR COALESCE(SUM(amount_cc),0)<>0 FROM economic_entries e WHERE e.transaction_id=t.id) OR EXISTS(SELECT 1 FROM json_each(t.lines_json) j WHERE NOT EXISTS(SELECT 1 FROM economic_entries e WHERE e.transaction_id=t.id AND e.line_no=j.key AND e.account_id=json_extract(j.value,'$.accountId') AND e.amount_cc=json_extract(j.value,'$.amountCc')))";
 const invalidBalances="SELECT COUNT(*) AS n FROM economic_available_balances WHERE balance_cc NOT BETWEEN CASE WHEN kind='ISSUANCE_CONTROL' THEN -1000000000000 ELSE 0 END AND CASE WHEN kind='ISSUANCE_CONTROL' THEN 0 ELSE 1000000000000 END OR reserved_cc<0 OR (kind<>'ISSUANCE_CONTROL' AND available_cc<0)";
 const invalidHolds="SELECT COUNT(*) AS n FROM economic_open_holds WHERE remaining_cc<0 OR remaining_cc>amount_cc";
 const totals="SELECT COUNT(*) AS account_count,COALESCE(SUM(CASE WHEN kind<>'ISSUANCE_CONTROL' THEN balance_cc ELSE 0 END),0) AS stock,COALESCE(-SUM(CASE WHEN kind='ISSUANCE_CONTROL' THEN balance_cc ELSE 0 END),0) AS issued FROM economic_balances";

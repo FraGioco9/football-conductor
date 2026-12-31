@@ -7,7 +7,7 @@ import unittest
 
 BACKEND = Path(__file__).resolve().parents[1]
 PROBE = runpy.run_path(str(BACKEND / 'tools' / 'rehearse-cc-schema.py'))
-DRAFT = (BACKEND / 'tools' / 'economy-v2-accounting-draft.sql').read_text(encoding='utf-8')
+MIGRATION = BACKEND / 'migrations' / '0080_economy_whole_cc.sql'
 HISTORY = (
     'economic_transactions', 'economic_entries', 'economic_holds', 'economic_hold_releases',
     'payroll_runs', 'payroll_claims', 'payroll_allocations', 'payroll_run_milestones',
@@ -23,7 +23,7 @@ class EconomyV2AccountingRehearsalTest(unittest.TestCase):
         if with_payroll:
             PROBE['seed_payroll'](db)
         for migration in sorted((BACKEND / 'migrations').glob('*.sql')):
-            if int(migration.name[:4]) > PROBE['BASELINE']:
+            if PROBE['BASELINE'] < int(migration.name[:4]) and migration.name < MIGRATION.name:
                 db.executescript(migration.read_text(encoding='utf-8'))
         return db
 
@@ -47,7 +47,7 @@ class EconomyV2AccountingRehearsalTest(unittest.TestCase):
     @staticmethod
     def migrate(db):
         try:
-            db.executescript('BEGIN;\n' + DRAFT + '\nCOMMIT;')
+            db.executescript('BEGIN;\n' + MIGRATION.read_text(encoding='utf-8') + '\nCOMMIT;')
         except sqlite3.Error:
             db.rollback()
             raise
@@ -89,7 +89,7 @@ class EconomyV2AccountingRehearsalTest(unittest.TestCase):
         """).fetchone(), (5000, 3000))
         with self.assertRaisesRegex(sqlite3.IntegrityError, 'immutable contract history'):
             db.execute('UPDATE player_signed_contracts SET reference_cc=reference_cc+1 WHERE player_id=194')
-        self.assertEqual(db.execute('SELECT posting_enabled FROM economic_control WHERE id=1').fetchone(), (0,))
+        self.assertEqual(db.execute('SELECT posting_enabled FROM economic_control WHERE id=1').fetchone(), (1,))
         self.assertEqual(db.execute('SELECT genesis_reserve_cc,issuance_limit_cc FROM economic_policy_versions').fetchone(),
                          (100000, 200000))
         self.assertEqual(json.loads(db.execute('SELECT club_opening_json FROM economic_policy_versions').fetchone()[0]),
@@ -121,6 +121,17 @@ class EconomyV2AccountingRehearsalTest(unittest.TestCase):
         db.commit()
         before = list(db.iterdump())
         with self.assertRaisesRegex(sqlite3.IntegrityError, 'must_be_true'):
+            self.migrate(db)
+        self.assertEqual(list(db.iterdump()), before)
+
+    def test_rolls_back_if_a_historical_policy_overflows_the_cc_limit(self):
+        db = self.database()
+        db.execute(
+            "INSERT INTO economic_policy_versions VALUES('large-legacy',1,'fixture',1,1000000001,'{}','{}')"
+        )
+        self.add_provisional_contracts(db, [20_875])
+        before = list(db.iterdump())
+        with self.assertRaises(sqlite3.IntegrityError):
             self.migrate(db)
         self.assertEqual(list(db.iterdump()), before)
 

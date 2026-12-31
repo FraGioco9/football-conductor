@@ -1,6 +1,6 @@
 /** #777 — inert contract rules; only trusted server adapters may supply reference/authority/funding inputs. */
 export const CONTRACT_POLICY=Object.freeze({
- version:'contract-draft-v1', floors:Object.freeze({1:40,2:20}),
+ version:'contract-whole-cc-v1', floors:Object.freeze({1:40_000,2:20_000}),
  ceilingMultiple:2, aiNumerator:5, aiDenominator:4, earningDays:56,
  offerLifetimeMs:7*24*60*60*1000,
 });
@@ -17,9 +17,9 @@ export function salaryBounds(division:Division,rawReference:number):SalaryBounds
  if(division!==1&&division!==2)throw new RangeError('invalid_division');
  if(!Number.isFinite(rawReference)||rawReference<0||rawReference>LIMIT/2)throw new RangeError('invalid_salary_reference');
  const minimum=CONTRACT_POLICY.floors[division];
- const reference=Math.max(minimum,Math.ceil(rawReference));
+ const reference=Math.max(minimum,Math.ceil(rawReference/1000)*1000);
  return {minimum,reference,maximum:reference*CONTRACT_POLICY.ceilingMultiple,
-  aiDemand:Math.ceil(reference*CONTRACT_POLICY.aiNumerator/CONTRACT_POLICY.aiDenominator)};
+  aiDemand:Math.ceil(reference*CONTRACT_POLICY.aiNumerator/(1000*CONTRACT_POLICY.aiDenominator))*1000};
 }
 export function validAnnualSalary(wage:number,bounds:SalaryBounds):boolean {
  return integer(wage,bounds.minimum,bounds.maximum)&&wage===bounds.aiDemand;
