@@ -77,6 +77,9 @@ doubleBand: ['Doppia fascia orizzontale', 'Double chest band', 'Doppelter Brustr
   clubPrimary: ['Primario club', 'Club primary', 'Vereins-Hauptfarbe', 'Couleur principale du club', 'Principal del club'], clubSecondary: ['Secondario club', 'Club secondary', 'Vereins-Zweitfarbe', 'Couleur secondaire du club', 'Secundario del club'],
   white: ['Bianco', 'White', 'Weiß', 'Blanc', 'Blanco'], silver: ['Argento', 'Silver', 'Silber', 'Argent', 'Plata'], grey: ['Grigio', 'Grey', 'Grau', 'Gris', 'Gris'],
   charcoal: ['Antracite', 'Charcoal', 'Anthrazit', 'Anthracite', 'Antracita'], black: ['Nero', 'Black', 'Schwarz', 'Noir', 'Negro'],
+  antiqueGold: ['Oro antico', 'Antique gold', 'Altgold', 'Or antique', 'Oro antiguo'], champagneGold: ['Oro champagne', 'Champagne gold', 'Champagnergold', 'Or champagne', 'Oro champán'],
+  lightSilver: ['Argento chiaro', 'Light silver', 'Hellsilber', 'Argent clair', 'Plata clara'], pewter: ['Peltro', 'Pewter', 'Zinn', 'Étain', 'Peltre'],
+  warmIvory: ['Avorio caldo', 'Warm ivory', 'Warmes Elfenbein', 'Ivoire chaud', 'Marfil cálido'], warmCharcoal: ['Antracite caldo', 'Warm charcoal', 'Warmes Anthrazit', 'Anthracite chaud', 'Antracita cálida'],
   create: ['Crea terza', 'Create third', 'Drittes erstellen', 'Créer la troisième', 'Crear tercera'], remove: ['Rimuovi terza', 'Remove third', 'Drittes entfernen', 'Retirer la troisième', 'Eliminar tercera'],
   absent: ['Terza divisa non ancora creata', 'Third kit not created yet', 'Drittes Trikot noch nicht erstellt', 'Troisième tenue pas encore créée', 'Tercera equipación aún no creada'],
   reset: ['Ripristina divisa', 'Reset kit', 'Trikot zurücksetzen', 'Réinitialiser', 'Restablecer'], download: ['Scarica immagine', 'Download image', 'Bild herunterladen', 'Télécharger l’image', 'Descargar imagen'],
@@ -129,7 +132,7 @@ export const SHORTS_PATTERNS = Object.freeze(['solid', 'vertical', 'horizontal',
 const SIDE_WIDTHS = Object.freeze({ single: 20, double: 20, triple: 20, wedge: 60 });
 export const SIDE_STYLES = Object.freeze(Object.keys(SIDE_WIDTHS));
 const startSize = pattern => ({ stripes: RULES[pattern].count ?? 5, width: RULES[pattern].width ?? 50 });
-export const neutrals = Object.freeze({ '#FFFFFF': 'white', '#C0C0C0': 'silver', '#808080': 'grey', '#333333': 'charcoal', '#000000': 'black' });
+export const neutrals = Object.freeze({ '#FFFFFF': 'white', '#F2EBDD': 'warmIvory', '#D8C49A': 'champagneGold', '#B08D57': 'antiqueGold', '#D5D9DC': 'lightSilver', '#C0C0C0': 'silver', '#808080': 'grey', '#788087': 'pewter', '#333333': 'charcoal', '#292725': 'warmCharcoal', '#000000': 'black' });
 // The usual colours of goalkeepers, who wear none of the club's on the shirt and shorts.
 export const keeperColors = Object.freeze({ '#E3F01E': 'fluoYellow', '#5FDC3A': 'fluoGreen', '#FF7A1A': 'keeperOrange', '#EC3F8C': 'keeperPink', '#4DB4EA': 'keeperSky', '#14B8A6': 'keeperTurquoise', '#6D3FA8': 'keeperPurple', '#0B8A4B': 'keeperGreen', '#D3262F': 'keeperRed' });
 export const SLEEVES = Object.freeze(['solid', 'follow', 'reversed']);
