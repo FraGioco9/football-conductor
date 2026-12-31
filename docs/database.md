@@ -46,10 +46,11 @@ salary total is already in whole CC. The query also reports staged opening
 work, incomplete payroll, and contracts with existing payroll claims.
 
 The combined migration in [#1231](https://github.com/FraGioco9/football-conductor/issues/1231)
-and [#1233](https://github.com/FraGioco9/football-conductor/pull/1233) requires
-a verified backup and a read-only inventory of the target ledger before
-implementation approval. The existing Season 0 salary migration is held
-for that combined change.
+and [#1233](https://github.com/FraGioco9/football-conductor/pull/1233) can be
+developed and rehearsed locally with synthetic data. By owner decision,
+the D5 plan has no backup requirement. Before a separately approved
+remote application, run the read-only inventory against the target ledger.
+The existing Season 0 salary migration is held for the combined change.
 
 - Preserve legacy transaction amounts, request hashes and stored receipt
   payloads. Version new accounting evidence in whole CC and reconcile
