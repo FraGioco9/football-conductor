@@ -58,6 +58,18 @@ XP, rewards and accounting. Execute the first D07 integration proof once a
 verified match result is available. The diagnostic preflight is complete and
 D07 certification is on hold.
 
+### Temporary lineup XP
+
+The approved local diagnostic gives each of the 22 verified starters a full
+neutral match XP reference in the position fielded. The managed-day check
+records the score and XP together, then advances the calendar and accrues
+wages. It also checks that the day holds before result recording, a reserve
+receives only their usual daily progression, and replay leaves the final
+state unchanged. No seasonal measurement was requested.
+
+The lineup path remains a local diagnostic. D07 still needs the certified
+match adapter and evidence above. D5 follows D4 under the current plan.
+
 ## Decisions still needed
 
 1. **Coach salaries (before D4).** In the game a club can also pay a coach. The simulation has no coach salaries, so their weight on club finances is UNKNOWN.
