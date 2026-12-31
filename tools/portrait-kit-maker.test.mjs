@@ -370,7 +370,7 @@ test('each canonical club gets a stable manufacturer without overwriting saved c
 });
 
 test('only approved patterns are accepted', () => {
-  assert.deepEqual(SHORTS_PATTERNS, ['solid', 'vertical', 'halves', 'gradient', 'stepped', 'hive', 'fishnet']);
+  assert.deepEqual(SHORTS_PATTERNS, ['solid', 'vertical', 'halves', 'gradient', 'stepped', 'fleur', 'anchor', 'hive', 'fishnet', 'tiles', 'prism', 'bricks', 'diagonalDiamonds']);
   assert.deepEqual(PATTERNS.slice(0, 4), ['solid', 'vertical', 'split2', 'split3']);
   assert.ok(!PATTERNS.includes('staggered'));
   assert.ok(!PATTERNS.includes('triangles'));
@@ -580,10 +580,11 @@ test('mirror is available for directional patterns and defaults to false for old
   assert.equal(storedKits(club, legacy).home.mirror, false);
 });
 
-test('new motif and retro geometric patterns are shirt-only and validate cleanly', () => {
+test('new motif and retro geometric patterns validate cleanly on shirts and approved shorts', () => {
+  const shortsAllowed = ['fleur', 'anchor', 'tiles', 'prism', 'bricks', 'diagonalDiamonds'];
   for (const pattern of ['waves', 'floral', 'lion', 'fleur', 'anchor', 'tiles', 'prism', 'chevron3', 'mosaic', 'argyle', 'bricks', 'sunburst', 'collarRays', 'diagonalDiamonds']) {
     assert.ok(PATTERNS.includes(pattern), pattern);
-    assert.ok(!SHORTS_PATTERNS.includes(pattern), `${pattern} stays shirt-only`);
+    assert.equal(SHORTS_PATTERNS.includes(pattern), shortsAllowed.includes(pattern), pattern);
     const state = createState(club);
     state.change('home', 'pattern', pattern);
     if (['fleur', 'anchor', 'tiles', 'prism', 'mosaic', 'argyle', 'bricks', 'diagonalDiamonds'].includes(pattern)) {
@@ -593,6 +594,7 @@ test('new motif and retro geometric patterns are shirt-only and validate cleanly
       assert.equal(state.kit('home').width, 55, pattern);
     }
     if (hasMirror(pattern)) state.change('home', 'mirror', true);
+    if (shortsAllowed.includes(pattern)) state.change('home', 'shortsPattern', pattern);
     assert.ok(validateKits(club, state.kits()), pattern);
   }
 });

@@ -682,8 +682,8 @@ export const patterns = Object.freeze({
     };
   },
   // All-over staggered diamond-grid fleur-de-lis jacquard across torso and sleeves.
-  fleur: (s, { stripes }, soft) => {
-    const unit = s.half * 2.24 / stripes, rowHeight = unit * 0.92;
+  fleur: (s, { stripes, isShorts }, soft) => {
+    const unit = s.half * 2.24 / stripes * (isShorts ? 0.8 : 1), rowHeight = unit * 0.92;
     return (u, v, part) => {
       const w = part ? unit * 0.9 : unit, rh = part ? rowHeight * 0.9 : rowHeight, scale = w * 0.42;
       const row = Math.round(v / rh);
@@ -694,9 +694,9 @@ export const patterns = Object.freeze({
     };
   },
   // All-over staggered diamond-grid nautical anchor jacquard across torso and sleeves.
-  anchor: (s, { stripes }) => {
+  anchor: (s, { stripes, isShorts }) => {
     const mask = decodeStencil("anchor", ANCHOR_RLE, 96, 128);
-    const unit = s.half * 2.24 / stripes, rowHeight = unit * 0.92;
+    const unit = s.half * 2.24 / stripes * (isShorts ? 0.8 : 1), rowHeight = unit * 0.92;
     return (u, v, part) => {
       const w = part ? unit * 0.9 : unit, rh = part ? rowHeight * 0.9 : rowHeight;
       const rx = w * 0.30, ry = rh * 0.44;
