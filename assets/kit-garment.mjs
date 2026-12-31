@@ -602,16 +602,18 @@ export const patterns = Object.freeze({
   gradient: (s) => { const row = rows(s); return (u, v, part) => clamp(-row(v, part) / s.length); },
   stepped: (s, { stripes }) => { const row = rows(s); return (u, v, part) => 1 - Math.min(stripes - 1, Math.floor(clamp((row(v, part) + s.length) / s.length) * stripes)) / (stripes - 1); },
   halftone: (s, { stripes, hem, isShorts }, soft) => {
+    const span = isShorts && s.shortsSpan ? s.shortsSpan : s.length;
     // Keep the same multi-row fade and full-size bottom row on shorts as on the shirt.
-    const unit = isShorts ? Math.min(s.half * 2.24 / stripes * 0.65, s.length * 0.22) : Math.min(s.half * 2.24 / stripes, s.length * 0.4);
-    return (u, v, part) => {
+    const unit = isShorts ? Math.min(s.half * 2.24 / stripes * 0.65, span * 0.22) : Math.min(s.half * 2.24 / stripes, span * 0.4);
+    return (u, v, part, i) => {
       if (part) return 0;
+      const sv = isShorts && s.seam && s.seam[i] > -500 ? s.seam[i] - (s.hemBand ?? 0) : v;
       const x = ((u / unit + 0.5) % 1 + 1) % 1 - 0.5;
-      // Anchor the final complete row just above the shirt hem.
-      const last = -((hem ? s.hemBand ?? 0 : 0) + 0.58 * unit + 0.63 * unit * unit / s.length) / Math.max(0.2, 1 - 0.63 * unit / s.length);
-      const center = last + Math.round((v - last) / unit) * unit, y = (v - center) / unit;
-      if (center < -s.length * 2 / 3 || center > last + s.unit * 0.5) return 0;
-      const radius = 0.42 * clamp(1 + center / (s.length * 2 / 3));
+      // Anchor the final complete row just above the hem.
+      const last = -((hem ? s.hemBand ?? 0 : 0) + 0.58 * unit + 0.63 * unit * unit / span) / Math.max(0.2, 1 - 0.63 * unit / span);
+      const center = last + Math.round((sv - last) / unit) * unit, y = (sv - center) / unit;
+      if (center < -span * 2 / 3 || center > last + s.unit * 0.5) return 0;
+      const radius = 0.42 * clamp(1 + center / (span * 2 / 3));
       return soft((radius - Math.hypot(x, y)) * unit);
     };
   },
@@ -980,18 +982,22 @@ export const patterns = Object.freeze({
 
 // The shorts as a small garment of their own, so they take the patterns of the shirt: u runs around the hips between the two
 // lines of the outline, v from the waist (-length) to the lowest cloth in sight (0).
-function shortsSurface({ w, h, hem, surface: s }, pants, edges) {
+function shortsSurface({ w, h, hem, surface: s }, pants, edges, seam) {
   const [l, r] = edges.map((edge, k) => edge ?? (() => w / 2 + (k ? 1 : -1) * s.half * 1.2)), length = s.half * 1.2, low = s.hemY + length / 2;
   // The waist hangs in one smooth curve, a little flatter further down.
   const at = x => (x - w / 2) / (w / 4), points = []; for (let x = Math.ceil(l(s.hemY)) + 8; x < r(s.hemY) - 8; x++) points.push([at(x), hem[x]]);
   const waist = polynomial(points, 2), middle = waist(0);
   const half = (r(low) - l(low)) / 2 / 1.12, U = new Float32Array(w * h), V = new Float32Array(w * h);
+  const hemBand = HEM_DEPTH * s.unit;
+  let maxDepth = 0;
   for (const i of pants) {
     const x = i % w, y = (i - x) / w, a = l(y), b = r(y);
     U[i] = Math.asin(clamp((2 * x - a - b) / (b - a), -1, 1) * 0.8) / Math.asin(0.8) * half * 1.12;
     V[i] = y - middle - (waist(at(x)) - middle) * (1 - 0.6 * clamp((y - middle) / length)) - length;
+    if (seam && seam[i] > -500) maxDepth = Math.max(maxDepth, -(seam[i] - hemBand));
   }
-  return { w, half, length, lean: l(1) - l(0), oppositeLean: r(1) - r(0), unit: s.unit, hemBand: s.hemBand, U, V, FX: U, FY: V, sleeves: [], part: new Int8Array(w * h), round: [], pit: 0, hemY: 0 };
+  const shortsSpan = maxDepth > length * 0.5 ? maxDepth : length;
+  return { w, half, length, shortsSpan, lean: l(1) - l(0), oppositeLean: r(1) - r(0), unit: s.unit, hemBand, seam, U, V, FX: U, FY: V, sleeves: [], part: new Int8Array(w * h), round: [], pit: 0, hemY: 0 };
 }
 
 // Mean over a small window, with the border repeated outwards.
@@ -1172,7 +1178,8 @@ function prepare(photo) {
     for (const i of pants) { const x = i % w, y = (i - x) / w, d = (edge(y) - x) * out; if (d < side[i]) { side[i] = d; sideBend[i] = bendByRow[y]; } }
     return edge;
   });
-  const result = { cloth: Int32Array.from(cloth), pants: Int32Array.from(pants), body, relief, legs, side, sideBend, seam: shortsHem(photo, pants), hips: shortsSurface(photo, pants, edges), paint: new Float32Array(n * 3) };
+  const seam = shortsHem(photo, pants);
+  const result = { cloth: Int32Array.from(cloth), pants: Int32Array.from(pants), body, relief, legs, side, sideBend, seam, hips: shortsSurface(photo, pants, edges, seam), paint: new Float32Array(n * 3) };
   ready.set(photo, result);
   return result;
 }
