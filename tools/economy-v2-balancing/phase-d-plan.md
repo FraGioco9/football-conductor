@@ -1,6 +1,6 @@
 # ECOV2 Phase D — plan
 
-**Status: D1 and D2 implemented locally.** The active standalone configuration uses the Phase C rules. D3 and later steps need their own owner approval. Input: the [approved Phase C values](phase-c-parameters.md).
+**Status: D1–D3 complete locally.** The active standalone uses the Phase C rules. D4 and later steps need their own owner approval. Input: the [approved Phase C values](phase-c-parameters.md).
 
 ## Steps
 
@@ -18,14 +18,22 @@
 
 D1 to D3 stay in this Draft/HOLD PR and do not touch the game. D5 onwards needs separate PRs from `main`. Remote migrations, deploys, CI runs and activation are always separate approvals.
 
-## D2 local verification
+## D3 local verification
 
-The standalone suite, targeted regression checks and offline build passed. A
-synthetic opening run with seed `52841542` generated 5,888 players across 256
-clubs. Every club had its exact approved free budget after the league guarantee
-and opening wages. Total opening cash was 5,532,129,250 CC, above the historical
-Phase C range of 5.08–5.13bn CC. The historical range is a comparison point for
-D3. The other three seeds and the multi-season runs are pending.
+The standalone suite passed 130/130 tests on `5421443c`. The neutral simulation completed 50 seasons on each of the four approved seeds. Opening balances reconciled for 1,024 clubs across the four worlds. All 200 season closes passed the checks for nonnegative balances, cash and debt conservation, and issuance of 4.880bn CC. The independent five-season replays matched the corresponding prefixes for seeds 1268400334 and 1100082976.
+
+| Seed | Opening cash (bn CC) | S1 cash | S5 cash | S50 cash | S50 debt (M CC) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 52841542 | 5.532 | 5.811 | 7.113 | 7.802 | 0.000 |
+| 3943702941 | 5.557 | 5.858 | 7.605 | 7.821 | 0.000 |
+| 1268400334 | 5.526 | 5.880 | 7.245 | 8.024 | 0.016 |
+| 1100082976 | 5.593 | 5.819 | 7.339 | 7.202 | 0.000 |
+
+Across seasons 11–50, mean cash was 7.704bn CC, mean wages 4.145bn CC, and mean debt 0.804M CC. A world averaged 0.66 clubs with debt, 83.3 transfers, and 5.7 clubs with fewer than 18 players. From season 20 onward, cash ranged from 6.556bn to 8.488bn CC. The highest single-club debt was 10.131M CC. Every club kept at least 11 players and had a goalkeeper at every season close.
+
+Opening cash ranged from 5.526bn to 5.593bn CC. Phase C recorded 5.08–5.13bn CC. Applying the salary modifier a second time to the D3 cohorts gives 5.123–5.193bn CC as a diagnostic comparison. The historical calculation has not been independently recovered.
+
+The [historical Phase B campaign](diagnostics/phase-b-salary-curve.md) averaged 7.74bn CC cash, 4.14bn CC wages, 0.2M CC debt and 85 transfers per world-season in the same window. Its cash range from season 20 was 7.3–8.2bn CC. Its highest single-club debt was 2.4M CC. D07 certification is a separate stage.
 
 ## Decisions still needed
 
