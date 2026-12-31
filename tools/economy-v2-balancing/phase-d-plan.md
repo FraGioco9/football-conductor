@@ -1,6 +1,6 @@
 # ECOV2 Phase D — plan
 
-**Status: D1–D3 complete locally.** The active standalone uses the Phase C rules. D4 and later steps need their own owner approval. Input: the [approved Phase C values](phase-c-parameters.md).
+**Status: D1–D4 complete locally for the temporary lineup-based profile.** The active standalone uses the Phase C rules. D5 and later steps need their own owner approval. Input: the [approved Phase C values](phase-c-parameters.md).
 
 ## Steps
 
@@ -9,14 +9,14 @@
 | D1. Align the branch | Align `economy-v2/balancing` with `main` and preserve the general checks and the four-seed opening audit | — |
 | D2. Rules and configuration | Move the approved values and rules into the standalone model, including corrected opening cash. Replace C1 and remove superseded configurations from active use. Keep historical runs reproducible from their original Git revisions | D1 |
 | D3. Check of the rules | Validate the replacement configuration with an independent opening audit and the standalone suite, then run 1, 5 and 50 seasons on the four seeds with the corrected opening cash (288M more than simulated) | D2 |
-| D4. Certification (D07) | Independent check with real match results instead of the neutral model | D3, #967, #922 |
+| D4. Temporary lineup-based validation | Use a scheduled result and verified starting lineups to check match XP, replay and day advancement in the standalone | D3 |
 | D5. Game accounting | Whole CC in ledger, payroll and contracts, with the Season 0 salaries: one single migration (#1231 part B, #1233) | D4 |
 | D6. Prizes, opening cash, salaries | Replace `draft-5`, credit the full league guarantee on day 28, and integrate the approved opening cash and relegation clause | D5 |
 | D7. Market, Academy and AI clubs | Transfers and loans (#587), Academy (#586), rules for clubs without a coach. Offers do not exist in the game yet | D6 |
 | D8. Pages | Amounts and new screens in five languages | D6, D7 |
-| D9. Acceptance | Full test on an isolated world (#791), backup, then activation | All |
+| D9. Acceptance | Test the full Economy V2 flow with the temporary match engine on an isolated world (#791), back up, then activate with approval | D4–D8 |
 
-D1 to D3 stay in this Draft/HOLD PR and do not touch the game. D5 onwards needs separate PRs from `main`. Remote migrations, deploys, CI runs and activation are always separate approvals.
+D1 to D4 stay in this Draft/HOLD PR. D5 onwards needs separate PRs from `main`. Remote migrations, deploys, CI runs and activation are always separate approvals.
 
 ## D3 local verification
 
@@ -35,72 +35,43 @@ Opening cash ranged from 5.526bn to 5.593bn CC. Phase C recorded 5.08–5.13bn C
 
 The [historical Phase B campaign](diagnostics/phase-b-salary-curve.md) averaged 7.74bn CC cash, 4.14bn CC wages, 0.2M CC debt and 85 transfers per world-season in the same window. Its cash range from season 20 was 7.3–8.2bn CC. Its highest single-club debt was 2.4M CC. D07 certification is a separate stage.
 
-## D4 diagnostic preflight
+## D4 temporary lineup-based validation
 
-The local DEV 11v11 laboratory ran the same fixture twice with two 30-second
-halves. It reached full time at tick 5740 in both runs, with 22 players and a
-provisional score of 0–0. The period and restart records replayed identically.
-The engine code matched `main@b1481248` in the `match-engine/` subtree. The
-clock suite passed 6/6 tests.
+Use the data available from the temporary match engine: a result linked to
+its scheduled fixture and the verified starting XIs, with each player's
+fielded role. Credit each of the 22 starters once with the full neutral
+match XP reference in that role. The rule uses neither minutes nor ratings
+and awards no match XP to the bench.
 
-The laboratory exposes a provisional score and period and restart records.
-Its output contains no official match result or match authority. D07 needs a
-verified result bound to the scheduled fixture and its players, along with
-verified role participation and ratings for sporting XP. These inputs remain
-open in [#919](https://github.com/FraGioco9/football-conductor/issues/919),
+The local managed-day check uses the standalone score-only engine and
+verified lineups. It records result and XP together, advances the calendar,
+and accrues wages. It also checks that the day holds before result recording,
+a reserve receives only ordinary daily progression, and replay leaves the
+final state unchanged. This check is the D4 prerequisite for D5. D9 covers
+the corresponding flow with the game's `temporary-lineup-v1` feed before
+activation. The lineup diagnostic and standalone managed-day suites
+passed 37/37 tests locally.
+
+## Later certification for full match XP
+
+The
+[approved D07 protocol](https://github.com/FraGioco9/football-conductor/issues/1068#issuecomment-7708718520)
+applies when the certified match feed is available. The approved
+[A3 rule](https://github.com/FraGioco9/football-conductor/issues/1068#issuecomment-7746186310)
+requires a certified result, official ratings and complete, non-overlapping
+participation minutes by actual role. Those inputs are tracked in
+[#919](https://github.com/FraGioco9/football-conductor/issues/919),
 [#922](https://github.com/FraGioco9/football-conductor/issues/922) and
 [#967](https://github.com/FraGioco9/football-conductor/issues/967).
-
-The Economy V2 regression suite passed 29/29 tests. An ordinary fixture
-without verified A3 evidence holds both result recording and day advancement.
-The snapshot digest is identical before and after each hold, including results,
-XP, rewards and accounting. Execute the first D07 integration proof once a
-verified match result is available. The diagnostic preflight is complete and
-D07 certification is on hold.
-
-### D07 standalone evidence refresh
+Full match XP and its certification can proceed once those inputs are ready.
+The temporary Economy V2 path proceeds from D4 to D5 in the meantime.
 
 On `2aa6fb67ba0adf577739509e0076325fbca70ab1` the local
 `run-d07-evidence.mjs` report passed 117/117 tests and verified 269 pinned
 sources. All 38 behavioral matrix entries have partial fixture evidence.
 Across the full 68-entry trace, 56 are partial, 1 is blocked (A3) and 11
-are unrun. The fixture links now use the approved rank and cup prizes
-and the current opening and rollover tests. The report remains
-`NOT_CERTIFIED`, with evidence digest
+are unrun. The report remains `NOT_CERTIFIED`, with evidence digest
 `ff2d2359cc2baa14d2073fba58fdcb3d8461fc857c5d13f16a0248ac9111d2cd`.
-
-### First D07 integration proof
-
-The closure of [#1027](https://github.com/FraGioco9/football-conductor/issues/1027)
-certified unification of the development engine. The
-[Match Engine roadmap](https://github.com/FraGioco9/football-conductor/issues/452)
-still lists final engine certification and official match integration as
-outstanding. The game source on `main@bbdb57e7` records results from
-`temporary-lineup-v1` and exposes `test-rating-v1` where available.
-
-Use an isolated match receipt bound to its season, scheduled fixture and
-frozen lineups, with certified result, player participation and official
-ratings. Under
-[the approved A3 rule](https://github.com/FraGioco9/football-conductor/issues/1068#issuecomment-7746186310),
-participation needs complete, non-overlapping minutes by actual role.
-Compute appearance and time XP once per player and distribute the XP by
-role share. Show that recording and replay produce the same result and XP
-without a second credit, that the next day can advance, and that missing or
-inconsistent evidence leaves the prior state intact. This is the first
-integration proof within the
-[approved D07 protocol](https://github.com/FraGioco9/football-conductor/issues/1068#issuecomment-7708718520).
-
-### Temporary lineup XP
-
-The approved local diagnostic gives each of the 22 verified starters a full
-neutral match XP reference in the position fielded. The managed-day check
-records the score and XP together, then advances the calendar and accrues
-wages. It also checks that the day holds before result recording, a reserve
-receives only their usual daily progression, and replay leaves the final
-state unchanged. No seasonal measurement was requested.
-
-The lineup path remains a local diagnostic. D07 still needs the certified
-match adapter and evidence above. D5 follows D4 under the current plan.
 
 ## Participation reward timing (before D6)
 
