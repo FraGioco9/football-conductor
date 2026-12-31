@@ -5,6 +5,7 @@ import {spawnSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 import {createHash} from 'node:crypto';
 import {execFileSync} from 'node:child_process';
+import {openingAgeCounts} from '../economy-v2-balancing/calibration-s0.mjs';
 const [seedArg,revision,output,...extra]=process.argv.slice(2);
 assert.ok(['52841542','3943702941','1268400334','1100082976'].includes(seedArg));
 assert.match(revision??'',/^[a-f0-9]{40}$/);assert.ok(output);assert.equal(extra.length,0);
@@ -131,9 +132,9 @@ for(const [i,x] of q.byStatus.entries()){
 }
 checkGroup(q.total,q.byStatus,256);
 assert.equal(q.total.players,5888);
-const originalAgeCounts=[236,236,236,235,235,448,448,447,447,447,354,353,353,353,353,151,151,147,140,51,39,21,6,1];
-assert.equal(q.total.ageSum,originalAgeCounts.reduce((n,v,i)=>n+v*(16+i),0));
-assert.deepEqual(q.total.ageBands.map(b=>b.players),bands.map(([lo,hi])=>sum(originalAgeCounts.slice(lo-16,hi-15).map(players=>({players})),'players')));
+const approvedAgeCounts=openingAgeCounts(5888);
+assert.equal(q.total.ageSum,approvedAgeCounts.reduce((n,v,i)=>n+v*(16+i),0));
+assert.deepEqual(q.total.ageBands.map(b=>b.players),bands.map(([lo,hi])=>approvedAgeCounts.slice(lo-16,hi-15).reduce((total,players)=>total+players,0)));
 const compact=q.byStatus.map(x=>({status:x.status,clubs:x.clubs,players:x.players,suitabilitySumMicros:x.suitabilitySumMicros,top11Players:x.top11Players,top11SumMicros:x.top11SumMicros,minMicros:x.minMicros,maxMicros:x.maxMicros,ageSum:x.ageSum,ageBands:x.ageBands}));
 console.log('ECOV2_S0_ROSTER_QUALITY '+JSON.stringify({revision:r.revision,seed:r.seed,scale,byStatus:compact,total:q.total,evidenceDigest}));
 
