@@ -11,7 +11,7 @@
 | D3. Check of the rules | Validate the replacement configuration with an independent opening audit and the standalone suite, then run 1, 5 and 50 seasons on the four seeds with the corrected opening cash (288M more than simulated) | D2 |
 | D4. Certification (D07) | Independent check with real match results instead of the neutral model | D3, #967, #922 |
 | D5. Game accounting | Whole CC in ledger, payroll and contracts, with the Season 0 salaries: one single migration (#1231 part B, #1233) | D4 |
-| D6. Prizes, opening cash, salaries | The game still has the older prize schedule (`draft-5`) and no relegation clause | D5 |
+| D6. Prizes, opening cash, salaries | Replace `draft-5`, credit the full league guarantee on day 28, and integrate the approved opening cash and relegation clause | D5 |
 | D7. Market, Academy and AI clubs | Transfers and loans (#587), Academy (#586), rules for clubs without a coach. Offers do not exist in the game yet | D6 |
 | D8. Pages | Amounts and new screens in five languages | D6, D7 |
 | D9. Acceptance | Full test on an isolated world (#791), backup, then activation | All |
@@ -78,25 +78,17 @@ match adapter and evidence above. D5 follows D4 under the current plan.
 | Cup rewards | Included in the day 56 settlement, including the minimum for qualified clubs | The draft-5 participation split also applies to cups |
 | Results-based rewards | Day 56 settlement | Day 56 settlement |
 
-**Proposal for approval:** credit the full league guarantee on day 1 after
-official league entrants are confirmed and the payment is funded, before the
-first market decisions. Settle the remainder due by league position and cup
-rewards on day 56. This follows the standalone timing and preserves the
-approved opening-cash formula. Each league position award already includes
-the guarantee, so day 56 pays only the balance. Eligibility and funded
-payment must be checked against the new season before crediting the guarantee.
+**Approved for D6.** Credit the full league participation guarantee on
+day 28 after official entrants are confirmed and the payment is funded.
+Each D1 club receives 7M CC and each D2 club receives 1M CC. The credit
+precedes the winter market on days 32–34. On day 56, pay the remainder due
+by league position after deducting the guarantee already credited, and
+settle cup rewards. Total annual issuance stays at 4.88bn CC.
 
-**Day 28 alternative:** with the same opening grant, each club holds 7M CC
-less in D1 or 1M CC less in D2 until the payment posts. For a club with 20M
-CC in annual wages and an 8M CC opening budget, a D1 club starts at 21M CC
-cash. The credit brings it to 28M CC. A verified, funded future guarantee can
-still cover obligations due after it pays, but earlier payments must fit
-the cash available at their own deadlines. A day 28 policy therefore needs
-a first-market liquidity check before adoption.
-
-The decision is pending. When implementing D6, verify the opening cash,
-relegation-risk calculation, same-day ordering, and idempotent credits.
-Check that the full-season reward total remains 4.88bn CC.
+Keep the approved opening-cash formula. Follow the normal payroll and
+commitment rules when determining the funds available for the winter
+market. The owner waived the separate first-market liquidity check for
+this decision. This schedule is approved for implementation in D6.
 
 ## Deferred
 
