@@ -58,6 +58,38 @@ XP, rewards and accounting. Execute the first D07 integration proof once a
 verified match result is available. The diagnostic preflight is complete and
 D07 certification is on hold.
 
+### D07 standalone evidence refresh
+
+On `2aa6fb67ba0adf577739509e0076325fbca70ab1` the local
+`run-d07-evidence.mjs` report passed 117/117 tests and verified 269 pinned
+sources. All 38 behavioral matrix entries have partial fixture evidence.
+Across the full 68-entry trace, 56 are partial, 1 is blocked (A3) and 11
+are unrun. The fixture links now use the approved rank and cup prizes
+and the current opening and rollover tests. The report remains
+`NOT_CERTIFIED`, with evidence digest
+`ff2d2359cc2baa14d2073fba58fdcb3d8461fc857c5d13f16a0248ac9111d2cd`.
+
+### First D07 integration proof
+
+The closure of [#1027](https://github.com/FraGioco9/football-conductor/issues/1027)
+certified unification of the development engine. The
+[Match Engine roadmap](https://github.com/FraGioco9/football-conductor/issues/452)
+still lists final engine certification and official match integration as
+outstanding. The game source on `main@bbdb57e7` records results from
+`temporary-lineup-v1` and exposes `test-rating-v1` where available.
+
+Use an isolated match receipt bound to its season, scheduled fixture and
+frozen lineups, with certified result, player participation and official
+ratings. Under
+[the approved A3 rule](https://github.com/FraGioco9/football-conductor/issues/1068#issuecomment-7746186310),
+participation needs complete, non-overlapping minutes by actual role.
+Compute appearance and time XP once per player and distribute the XP by
+role share. Show that recording and replay produce the same result and XP
+without a second credit, that the next day can advance, and that missing or
+inconsistent evidence leaves the prior state intact. This is the first
+integration proof within the
+[approved D07 protocol](https://github.com/FraGioco9/football-conductor/issues/1068#issuecomment-7708718520).
+
 ### Temporary lineup XP
 
 The approved local diagnostic gives each of the 22 verified starters a full
