@@ -906,21 +906,27 @@ test('outlined stripe detail remains visible on both sides of a rendered shirt',
   }
 });
 
+function sleeveStripeGeometry(s, stripes, width, side, split = false) {
+  const full = s.sleeves[side < 0 ? 0 : 1].half * 2.33;
+  const count = Math.max(2, Math.round(full / (s.half * 2.24 / stripes)));
+  const innerColour = stripes % 2 ? Number(stripes % 4 === 1) : Number((stripes / 2 + Number(side < 0)) % 2 === 0);
+  const boundary = split ? width / 100 : 1 - width / 100;
+  const sign = (innerColour + count / 2 + Number(side > 0)) % 2 ? -1 : 1;
+  return { size: full / count, phase: count % 2 ? innerColour : sign * boundary, torsoPhase: stripes % 2 ? 0 : boundary };
+}
+
 test('outlined stripes remain bounded, symmetric and aligned on sleeves at every count and width', () => {
   const s = { half: 100, length: 200, unit: 1, sleeves: [{ half: 30 }, { half: 40 }], pit: 100, hemY: 400, U: [], V: [], part: [], round: [] };
   const soft = d => Math.max(0, Math.min(1, d / 1.5 + 0.5));
   for (let stripes = 3; stripes <= 21; stripes += 2) for (let width = 5; width <= 95; width++) {
     const draw = patterns.outlined(s, { stripes, width }, soft), hard = patterns.outlined(s, { stripes, width }, d => Number(d > 0)), unit = s.half * 2.24 / stripes;
-    const shift = ((stripes - 1) / 2) % 2 ? 0 : 1;
     for (let x = 0.0313; x < 1; x += 0.1) {
       const u = x * unit, value = draw(u, -50, 0);
       assert.ok(Number.isFinite(value) && value >= 0 && value <= 1, `${stripes}/${width}: bounded`);
       assert.ok(Math.abs(value - draw(-u, -50, 0)) < 1e-8, `${stripes}/${width}: symmetry`);
       for (const side of [-1, 1]) {
-        const full = s.sleeves[side < 0 ? 0 : 1].half * 2.33;
-        const size = full / Math.max(3, Math.round((full / unit - 1) / 2) * 2 + 1);
-        if (x + shift < Math.round((s.half * 1.12 - 2 * s.unit) / unit))
-          assert.equal(hard(x * size, -50, side), hard((x + shift) * unit, -50, 0), `${stripes}/${width}: sleeve ${side}`);
+        const { size, phase, torsoPhase } = sleeveStripeGeometry(s, stripes, width, side);
+        assert.equal(hard(x * size, -50, side), hard((x + phase - torsoPhase) * unit, -50, 0), `${stripes}/${width}: sleeve ${side}`);
       }
     }
   }
@@ -964,31 +970,43 @@ test('outlined transitions have three lines that get thinner away from the strip
 
 test('all vertical stripe variants use the matching sleeve phase at every count', () => {
   const s = { half: 100, length: 200, unit: 1, sleeves: [{ half: 30 }, { half: 40 }], pit: 100, hemY: 400, U: [], V: [], part: [], round: [] };
-  const soft = d => Number(d > 0);
-  for (let stripes = 3; stripes <= 21; stripes += 2) for (const width of [25, 50, 75]) for (const side of [-1, 1]) {
-    const unit = s.half * 2.24 / stripes, full = s.sleeves[side < 0 ? 0 : 1].half * 2.33;
-    const arm = full / Math.max(3, Math.round((full / unit - 1) / 2) * 2 + 1);
-    const shift = ((stripes - 1) / 2) % 2 ? 0 : 1;
-    for (const name of ['vertical', 'outlined', 'etched', 'split2', 'split3']) for (const component of (name === 'split3' ? [1, 2, 3] : [1, 2])) {
-      const draw = patterns[name](s, { stripes, width, component }, soft);
-      for (const x of [-0.4, 0, 0.4]) {
-        const u = x * arm, torso = (x + shift) * unit;
+  const hard = d => Number(d > 0);
+  for (let stripes = 3; stripes <= 21; stripes++) for (const width of [25, 50, 75]) for (const side of [-1, 1]) {
+    const unit = s.half * 2.24 / stripes;
+    for (const name of ['vertical', 'outlined', 'etched', 'split2', 'split3']) {
+      const { size, phase, torsoPhase } = sleeveStripeGeometry(s, stripes, width, side, name.startsWith('split'));
+      const components = name === 'split3' ? [1, 2, 3] : name === 'split2' ? [1, 2] : [1];
+      for (const component of components) {
+        const draw = patterns[name](s, { stripes, width, component }, hard);
         // Etched adds artwork only on the torso; compare its plain sleeve to vertical.
-        const reference = name === 'etched' ? patterns.vertical(s, { stripes, width }, soft) : draw;
-        const a = draw(u, -100, side), b = reference(torso, -100, 0);
-        assert.ok(Math.abs(a - b) < 1e-8, `${name}: count ${stripes}, width ${width}, sleeve ${side}`);
+        const reference = name === 'etched' ? patterns.vertical(s, { stripes, width }, hard) : draw;
+        for (const x of [-0.413, 0.031, 0.407]) {
+          assert.equal(draw(x * size, -100, side), reference((x + phase - torsoPhase) * unit, -100, 0),
+            `${name}: count ${stripes}, width ${width}, sleeve ${side}, component ${component}`);
+        }
       }
     }
   }
 });
 
-test('etched side stripes keep their shape at every stripe count', () => {
-  const s = { half: 100, length: 250, unit: 1, sleeves: [{ half: 30 }, { half: 40 }], pit: 100, hemY: 400, U: [], V: [], part: [], round: [] };
-  const soft = d => Math.max(0, Math.min(1, d / 1.5 + 0.5)), edge = s.half * 1.12 - 2;
-  for (let stripes = 5; stripes <= 21; stripes += 2) for (const width of [25, 50, 75]) {
-    const etched = patterns.etched(s, { stripes, width }, soft);
-    for (const sign of [-1, 1]) for (let v = -220; v < 0; v += 5) {
-      assert.equal(etched(sign * 1000, v, 0), etched(sign * edge, v, 0), `count ${stripes}, width ${width}, side ${sign}, row ${v}`);
+test('etched side stripes keep alternating through the former torso cutoff', () => {
+  const s = { half: 100, length: 250, unit: 1, sleeves: [], U: [], V: [], part: [], round: [] };
+  const hard = d => Number(d > 0), edge = s.half * 1.12;
+  for (let stripes = 3; stripes <= 21; stripes++) for (const width of [25, 50, 75]) {
+    const etched = patterns.etched(s, { stripes, width }, hard);
+    const vertical = patterns.vertical(s, { stripes, width }, hard);
+    const unit = s.half * 2.24 / stripes;
+    for (const side of [-1, 1]) {
+      const colours = new Set();
+      for (let k = 0; k < 32; k++) {
+        const u = side * (edge + (k + 0.37) * unit / 16);
+        // Follow the fully inverted portion of the diagonal etching across the side.
+        const v = (0.2 - 0.68 - 0.28 * u / s.half) * s.length;
+        const colour = etched(u, v, 0);
+        colours.add(colour);
+        assert.equal(colour, 1 - vertical(u, v, 0), `count ${stripes}, width ${width}, side ${side}`);
+      }
+      assert.equal(colours.size, 2);
     }
   }
 });
