@@ -8,7 +8,7 @@ import {createPreviewServer} from '../tools/dev-standings-preview.mjs';
 import {renderKitsShell} from '../kit-editor/shell.mjs';
 import {isAllowlistedPublicPath,planPublicFiles} from '../tools/publication-guard.mjs';
 
-const files=['editor.mjs','editor.css','local-tool.mjs','kit-model.mjs'];
+const files=['editor.mjs','editor.css','local-tool.mjs','kit-model.mjs','br-review-proposals.mjs'];
 const paths=['/dev/kit-editor','/dev/kit-editor/br/2',...files.map(file=>'/__fc_kit_editor__/'+file)];
 async function withServer(options,run){
  const server=createPreviewServer(options);server.listen(0,'127.0.0.1');await once(server,'listening');
