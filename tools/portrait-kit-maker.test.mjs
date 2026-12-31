@@ -539,7 +539,7 @@ test('stepped gradients start with eleven steps on both shirt and shorts', () =>
 test('review proposals can be loaded as unsaved edits and undone', () => {
   const clubs = JSON.parse(readFileSync(new URL('../data/clubs.json', import.meta.url), 'utf8'));
   const reviewed = clubs.filter(hasReviewKits);
-  const countries = ['ES', 'FR', 'IT', 'NL', 'PT'];
+  const countries = ['BR', 'ES', 'FR', 'IT', 'NL', 'PT'];
   const expected = countries.flatMap(country => Array.from({ length: 16 }, (_, index) => `${country}-${index + 1}`));
   assert.deepEqual(reviewed.map(club => `${club.countryId}-${club.clubId}`).sort(), expected.sort());
   for (const club of reviewed) {

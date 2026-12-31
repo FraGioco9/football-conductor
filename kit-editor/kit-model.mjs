@@ -1,3 +1,4 @@
+import brReviewProposals from './br-review-proposals.mjs';
 import { SPONSOR_CATALOG } from '../assets/sponsor-catalog.mjs';
 // Club kits: state, rules and labels shared by the admin Kit Editor and the Worker.
 export const languages = Object.freeze(['it', 'en', 'de', 'fr', 'es']);
@@ -322,10 +323,16 @@ const REVIEW_DETAILS = Object.freeze({
   'PT-16': { home: { width: 30, side: true }, away: { pattern: 'vertical', stripes: 6, width: 40, secondaryOpacity: 85, side: true, sideStyle: 'double' } }
 });
 const WHITE_AWAY_BASE = new Set(['ES-14', 'ES-16', 'FR-14', 'IT-10', 'NL-2', 'NL-7', 'NL-12', 'NL-14', 'PT-11', 'PT-13']);
-export const hasReviewKits = club => Object.hasOwn(REVIEW_BATCH, club.clubKey ?? `${club.countryId}-${club.clubId}`);
+export const hasReviewKits = club => Object.hasOwn(REVIEW_BATCH, club.clubKey ?? `${club.countryId}-${club.clubId}`) || Object.hasOwn(brReviewProposals, club.clubKey ?? `${club.countryId}-${club.clubId}`);
 export const reviewKits = club => {
   const kits = defaultKits(club);
   const key = club.clubKey ?? `${club.countryId}-${club.clubId}`;
+  const br = brReviewProposals[key];
+  if (br) {
+    for (const slot of ['home', 'away']) Object.assign(kits[slot], br[slot], { manufacturer: br.manufacturer, sponsor: br.sponsor });
+    kits.goalkeeper = { ...initial(club, 'goalkeeper', kits), manufacturer: br.manufacturer, sponsor: br.sponsor };
+    return kits;
+  }
   const proposal = REVIEW_BATCH[key];
   if (proposal) {
     Object.assign(kits.home, { pattern: proposal[0], ...startSize(proposal[0]) });
