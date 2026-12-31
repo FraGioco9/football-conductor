@@ -458,7 +458,17 @@ test('D07/D07E managed day stops on missing sporting authority and replays lawfu
  assert.match(hold.reason,/calendar marker authority/);
  const played=structuredClone(state);played.fixtures=[{id:'ordinary',scope:state.scope,season:1,day:20,home:'seller',away:'buyer',mode:'regulation'}];
  const roster=played.players.slice(0,11).map((p,i)=>({...structuredClone(p),id:'buyer-'+i,numericId:100+i,owner:'buyer',sportingClub:'buyer'}));played.players.push(...roster);
- const blocked=await recordManagedFixtures(played,at);assert.equal(blocked.status,'BLOCKED');assert.match(blocked.reason,/A3 deferred/);assert.equal(blocked.state.results.length,0);
+ const before=await digest(played);
+ const blocked=await recordManagedFixtures(played,at);
+ assert.equal(blocked.status,'BLOCKED');
+ assert.match(blocked.reason,/ordinary Sporting A3 deferred/);
+ assert.deepEqual(blocked.commands,[]);
+ assert.equal(await digest(blocked.state),before);
+ const day=await advanceManagedDay(played);
+ assert.equal(day.status,'BLOCKED');
+ assert.match(day.reason,/scheduled result evidence incomplete/);
+ assert.deepEqual(day.commands,[]);
+ assert.equal(await digest(day.state),before);
 });
 
 

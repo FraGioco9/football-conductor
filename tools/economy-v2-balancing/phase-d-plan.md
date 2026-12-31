@@ -35,6 +35,29 @@ Opening cash ranged from 5.526bn to 5.593bn CC. Phase C recorded 5.08–5.13bn C
 
 The [historical Phase B campaign](diagnostics/phase-b-salary-curve.md) averaged 7.74bn CC cash, 4.14bn CC wages, 0.2M CC debt and 85 transfers per world-season in the same window. Its cash range from season 20 was 7.3–8.2bn CC. Its highest single-club debt was 2.4M CC. D07 certification is a separate stage.
 
+## D4 diagnostic preflight
+
+The local DEV 11v11 laboratory ran the same fixture twice with two 30-second
+halves. It reached full time at tick 5740 in both runs, with 22 players and a
+provisional score of 0–0. The period and restart records replayed identically.
+The engine code matched `main@b1481248` in the `match-engine/` subtree. The
+clock suite passed 6/6 tests.
+
+The laboratory exposes a provisional score and period and restart records.
+Its output contains no official match result or match authority. D07 needs a
+verified result bound to the scheduled fixture and its players, along with
+verified role participation and ratings for sporting XP. These inputs remain
+open in [#919](https://github.com/FraGioco9/football-conductor/issues/919),
+[#922](https://github.com/FraGioco9/football-conductor/issues/922) and
+[#967](https://github.com/FraGioco9/football-conductor/issues/967).
+
+The Economy V2 regression suite passed 29/29 tests. An ordinary fixture
+without verified A3 evidence holds both result recording and day advancement.
+The snapshot digest is identical before and after each hold, including results,
+XP, rewards and accounting. Execute the first D07 integration proof once a
+verified match result is available. The diagnostic preflight is complete and
+D07 certification is on hold.
+
 ## Decisions still needed
 
 1. **Coach salaries (before D4).** In the game a club can also pay a coach. The simulation has no coach salaries, so their weight on club finances is UNKNOWN.
