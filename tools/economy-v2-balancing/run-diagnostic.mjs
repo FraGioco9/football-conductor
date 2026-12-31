@@ -4,10 +4,13 @@ import {createHash} from 'node:crypto';
 import {resolve,join} from 'node:path';
 import {materializeDiagnosticShadow} from './diagnostic-shadow.mjs';
 import {summarizeAnnualRosters} from './annual-quality.mjs';
-import {MODE,VERSION} from './diagnostic-feed.mjs';
+import {LINEUP_XP_MODE,LINEUP_XP_POLICY,LINEUP_XP_VERSION,MODE,VERSION} from './diagnostic-feed.mjs';
 const [flag,seedText,expected,yearsText,output,...prior]=process.argv.slice(2);
 const seed=Number(seedText),years=Number(yearsText);
-if(flag!=='--diagnostic-no-ordinary-xp'||!['1','5','50'].includes(yearsText)||!/^\d+$/.test(seedText??'')||! /^[a-f0-9]{40}$/.test(expected??'')||!output||prior.length!==(years===1?0:years===5?1:2))throw Error('Usage: node --experimental-strip-types run-diagnostic.mjs --diagnostic-no-ordinary-xp <seed> <exact HEAD> <1|5|50> <new output directory> [successful 1-season report] [successful 5-season report]');
+const lineupXp=flag==='--diagnostic-lineup-xp';
+const mode=lineupXp?LINEUP_XP_MODE:MODE,version=lineupXp?LINEUP_XP_VERSION:VERSION;
+const validDuration=lineupXp?yearsText==='1':flag==='--diagnostic-no-ordinary-xp'&&['1','5','50'].includes(yearsText);
+if(!validDuration||!/^\d+$/.test(seedText??'')||! /^[a-f0-9]{40}$/.test(expected??'')||!output||prior.length!==(years===1?0:years===5?1:2))throw Error('Usage: node --experimental-strip-types run-diagnostic.mjs --diagnostic-no-ordinary-xp <seed> <exact HEAD> <1|5|50> <new output directory> [successful 1-season report] [successful 5-season report], or --diagnostic-lineup-xp <seed> <exact HEAD> 1 <new output directory>');
 // A 5/50-season launch must consume actual completed short diagnostic proofs
 // from this exact revision, seed, scenario and mode, not a skipped/HOLD run.
 const hash=body=>createHash('sha256').update(JSON.stringify(body)).digest('hex');
@@ -20,8 +23,8 @@ for(const [i,path] of prior.entries()){
 }
 const dir=resolve(output);
 await mkdir(dir,{recursive:false}); // refuse to overwrite a run
-const shadow=await materializeDiagnosticShadow(expected);
-let state=null,report={schema:'ecov2-diagnostic-campaign-v1',mode:MODE,version:VERSION,certification:'NOT_CERTIFIED',official:false,seed,requestedSeasons:years,completedSeasons:0,revision:shadow.revision,tree:shadow.tree,baseRevision:shadow.baseRevision,diagnosticSourceSha256:shadow.diagnosticSourceSha256,patchedSourceSha256:shadow.patchedSourceSha256,ordinarySportingXP:'NOT_MODELLED',humanShare:0,parameters:shadow.manifest.economy,status:'PREPARING',annual:[]};
+const shadow=await materializeDiagnosticShadow(expected,{lineupXp});
+let state=null,report={schema:'ecov2-diagnostic-campaign-v1',mode,version,certification:'NOT_CERTIFIED',official:false,seed,requestedSeasons:years,completedSeasons:0,revision:shadow.revision,tree:shadow.tree,baseRevision:shadow.baseRevision,diagnosticSourceSha256:shadow.diagnosticSourceSha256,patchedSourceSha256:shadow.patchedSourceSha256,ordinarySportingXP:lineupXp?LINEUP_XP_POLICY:'NOT_MODELLED',humanShare:0,parameters:shadow.manifest.economy,status:'PREPARING',annual:[]};
 let digest,E,C,W;
 const save=async()=>{
  const tmp=join(dir,'report.tmp');
@@ -43,11 +46,11 @@ try{
  state=await runtime.openGenesis(opening,{humanShare:0});
  async function snapshot(year){
   W.verifyState(state);
-  if(state.version!==VERSION||year>0&&!(state.day===56&&state.accountingClosed&&state.resultsComplete&&state.rewardsComplete))throw Error('Unsettled diagnostic snapshot');
+  if(state.version!==version||year>0&&!(state.day===56&&state.accountingClosed&&state.resultsComplete&&state.rewardsComplete))throw Error('Unsettled diagnostic snapshot');
   const cash=state.clubs.reduce((s,c)=>s+c.cash,0n),held=state.clubs.reduce((s,c)=>s+c.held,0n),debt=state.clubs.reduce((s,c)=>s+c.debt,0n);
   const receipts=state.results.filter(r=>r.fixtureId.startsWith('season:'+state.season+':'));
   return {year,revision:state.revision,stateDigest:await digest(state),cash:String(cash),held:String(held),debt:String(debt),fixtureReceipts:year?receipts.length:0,
-   ordinarySyntheticReceipts:year?receipts.filter(r=>r.diagnosticMode===MODE).length:0,quality:summarizeAnnualRosters(state)};
+   ordinarySyntheticReceipts:year?receipts.filter(r=>r.diagnosticMode===mode).length:0,...(lineupXp?{}:{quality:summarizeAnnualRosters(state)})};
  }
  report.annual.push(await snapshot(0));report.status='RUNNING';await save();
  for(let season=1;season<=years;season++){
