@@ -146,7 +146,7 @@ test('the crest on the shorts leans with the leg',()=>{
 });
 test('every pattern can go on over both sleeves or leave them plain',()=>{
   // Skip the few pixels next to the shoulder seam, where sleeve and chest are blended on purpose.
-  const crossing=['chevron','chevron3','sash','sash2','sashLines','fanSash'],oneTone=['gradient','halves','quarters','central','yoke','cross','cross2','sides','twin','graded','stepped','halftone','hive','fishnet','waves','floral','lion','bear','staircase','redeemer','sunburst','collarRays','chestChevron','crestBand','crestChecks'];
+  const crossing=['chevron','chevron3','sash','sash2','sashLines','fanSash'],oneTone=['gradient','halves','quarters','central','yoke','cross','cross2','sides','twin','graded','stepped','halftone','hive','fishnet','waves','floral','lion','bear','oak','pine','staircase','redeemer','sunburst','collarRays','chestChevron','crestBand','crestChecks'];
   const photo=segment(figure()),{ part,seam }=photo.surface,sleeve=i=>part[i]&&photo.shirt[i]>.99&&seam.every(at=>Math.abs(i%w-at(Math.floor(i/w)))>3);
   for(const pattern of Object.keys(patterns).filter(p=>p!=='solid')){
     const tones=sleeves=>{ const out=renderKit(photo,{ ...kit,primary:'#ffffff',secondary:'#000000',pattern,width:crossing.includes(pattern)?85:35,sleeves }),found={ '-1':new Set(),1:new Set() };for(let i=0;i<w*h;i++)if(sleeve(i))found[part[i]].add(out[i*4]>128);return found; };
@@ -1196,13 +1196,13 @@ test('staircase and Redeemer motifs render on the torso and preserve sleeves', (
   const smallSize = 25, largeSize = 75, smallRadius = s.half * (0.65 + 1.06 * smallSize / 100), largeRadius = s.half * (0.65 + 1.06 * largeSize / 100);
   const small = patterns.redeemer(s, { width: smallSize }), large = patterns.redeemer(s, { width: largeSize });
   for (const [x,y] of [[0.08,-0.2],[0.35,-0.6],[-0.1,-0.85]]) assert.ok(Math.abs(small(x*smallRadius,y*smallRadius-s.length*0.27,0) - large(x*largeRadius,y*largeRadius-s.length*0.27,0)) < 1e-9, `${x},${y}`);
-  for (const pattern of ['staircase', 'bear', 'redeemer']) {
+  for (const pattern of ['staircase', 'bear', 'oak', 'pine', 'redeemer']) {
     const photo=segment(figure()), base=renderKit(photo,{...kit,pattern:'solid',primary:'#ffffff'}), out=renderKit(photo,{...kit,pattern,primary:'#ffffff',secondary:'#000000'});
     assert.ok(out.some((value, i) => i % 4 === 0 && value + 20 < base[i]), pattern);
   }
 });
 
-test('motif size scales waves, staircase, rose, lion and bear in both dimensions', () => {
+test('motif size scales waves, staircase, rose, lion, bear, oak and pine in both dimensions', () => {
   const s = { half: 100, length: 240, unit: 1 }, small = 25, large = 75;
   const cases = [
     ['waves', w => 0.76 + 0.48*w/100, 0, 0],
@@ -1210,6 +1210,8 @@ test('motif size scales waves, staircase, rose, lion and bear in both dimensions
     ['floral', w => (0.82 + 0.80*w/100), s.half*0.72, -s.length*0.14],
     ['lion', w => (0.84 + 0.80*w/100), s.half*0.66, -s.length*0.21],
     ['bear', w => (0.80 + 0.80*w/100), s.half*0.54, -s.length*0.14],
+    ['oak', w => (0.50 + 0.70*w/100), 0, 0],
+    ['pine', w => (0.50 + 0.70*w/100), 0, 0],
   ];
   for (const [name, scale, cx, cy] of cases) {
     const a=patterns[name](s,{width:small}), b=patterns[name](s,{width:large});
