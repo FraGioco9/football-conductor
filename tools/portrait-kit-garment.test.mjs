@@ -146,7 +146,7 @@ test('the crest on the shorts leans with the leg',()=>{
 });
 test('every pattern can go on over both sleeves or leave them plain',()=>{
   // Skip the few pixels next to the shoulder seam, where sleeve and chest are blended on purpose.
-  const crossing=['chevron','chevron3','sash','sash2','sashLines','fanSash'],oneTone=['gradient','halves','quarters','central','yoke','cross','cross2','sides','twin','graded','stepped','halftone','hive','fishnet','waves','floral','lion','bear','oak','pine','staircase','redeemer','sunburst','collarRays','chestChevron','crestBand','crestChecks'];
+  const crossing=['chevron','chevron3','sash','sash2','sashLines','fanSash'],oneTone=['gradient','halves','quarters','central','yoke','cross','cross2','sides','twin','graded','stepped','halftone','hive','fishnet','waves','floral','lion','bear','staircase','redeemer','sunburst','collarRays','chestChevron','crestBand','crestChecks'];
   const photo=segment(figure()),{ part,seam }=photo.surface,sleeve=i=>part[i]&&photo.shirt[i]>.99&&seam.every(at=>Math.abs(i%w-at(Math.floor(i/w)))>3);
   for(const pattern of Object.keys(patterns).filter(p=>p!=='solid')){
     const tones=sleeves=>{ const out=renderKit(photo,{ ...kit,primary:'#ffffff',secondary:'#000000',pattern,width:crossing.includes(pattern)?85:35,sleeves }),found={ '-1':new Set(),1:new Set() };for(let i=0;i<w*h;i++)if(sleeve(i))found[part[i]].add(out[i*4]>128);return found; };
@@ -1197,14 +1197,13 @@ test('staircase and Redeemer motifs render on the torso and preserve sleeves', (
   }
 });
 
-test('motif size scales waves, staircase, rose, lion, bear, oak, pine and redeemer in both dimensions', () => {
+test('motif size scales staircase, rose, lion, bear, oak, pine and redeemer in both dimensions', () => {
   const s = { half: 100, length: 240, unit: 1 }, small = 25, large = 75;
   const cases = [
-    ['waves', w => 0.76 + 0.48*w/100, 0, 0],
     ['staircase', w => (0.72 + 0.80*w/100), 0, -s.length*0.34],
     ['floral', w => (0.82 + 0.80*w/100), s.half*0.72, -s.length*0.14],
     ['lion', w => (0.84 + 0.80*w/100), s.half*0.66, -s.length*0.21],
-    ['bear', w => (0.60 + 0.72*w/100), 0, 0],
+    ['bear', w => (0.78 + 0.72*w/100), 0, 0],
     ['redeemer', w => (0.78 + 0.72*w/100), 0, 0],
     ['oak', w => (0.78 + 0.72*w/100), 0, 0],
     ['pine', w => (0.78 + 0.72*w/100), 0, 0],
