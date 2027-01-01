@@ -691,7 +691,7 @@ export const patterns = Object.freeze({
   // Bold clean heraldic rampant bear stencil positioned on the lower-mid flank, mirrorable left/right.
   bear: (s, { width, mirror }) => {
     const mask = decodeStencil("bear", BEAR_ART_RLE, 256, 256);
-    const sign = mirror ? -1 : 1, cx = sign * s.half * 0.52, cy = -s.length * 0.22;
+    const sign = mirror ? -1 : 1, cx = sign * s.half * 0.58, cy = -s.length * 0.14;
     const radius = s.half * (0.80 + 0.80 * width / 100);
     return (u, v, part) => {
       if (part) return 0;
@@ -712,10 +712,10 @@ export const patterns = Object.freeze({
   // Upper half of the chosen artwork rises from the hem, without the pedestal.
   redeemer: (s, { width }) => {
     const mask = decodeStencil('redeemer', REDEEMER_ART_RLE, 256, 256);
-    const radius = s.half * (0.65 + 1.06 * width / 100);
+    const radius = s.half * (0.65 + 1.06 * width / 100), cy = -s.length * 0.27;
     return (u, v, part) => {
       if (part) return 0;
-      const x = u / radius, y = -0.15 - (v + s.length * 0.20) / radius;
+      const x = u / radius, y = -(v - cy) / radius;
       if (y < -1 || y > 1) return 0;
       return sampleStencil(mask, 256, 256, x, y);
     };
