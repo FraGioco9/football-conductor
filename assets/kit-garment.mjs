@@ -708,7 +708,7 @@ export const patterns = Object.freeze({
   // Bold unclipped roaring lion head anchored on the lower flank with dynamic heraldic rays continuing seamlessly onto both sleeves.
   lion: (s, { width, mirror }, soft) => {
     const mask = decodeStencil('lion', LION_HEAD_RLE, 240, 240);
-    const sign = mirror ? -1 : 1, rx = s.half * (0.45 + 0.60 * width / 100), anchorU = s.half * 1.20, anchorV = s.length * 0.08;
+    const sign = mirror ? -1 : 1, rx = s.half * (0.45 + 0.60 * width / 100), anchorU = s.half * 1.20, anchorV = s.length * 0.025;
     const haloOffsets = [[0.09, 0], [-0.09, 0], [0, 0.09], [0, -0.09], [0.065, 0.065], [-0.065, 0.065], [0.065, -0.065], [-0.065, -0.065]];
     const rays = [
       [46, 1.3], [57, 1.5], [68, 1.7], [79, 1.9], [90, 2.1], [102, 2.4], [114, 2.7], [126, 2.9],
@@ -1373,7 +1373,7 @@ export function renderKit(photo, kit) {
     if (!(share > 0)) return;
     i *= 3; paint[i] += (colour[0] - paint[i]) * share; paint[i + 1] += (colour[1] - paint[i + 1]) * share; paint[i + 2] += (colour[2] - paint[i + 2]) * share;
   };
-  const over = ['chevron', 'chevron3', 'sash', 'sash2', 'sashLines', 'fanSash'].includes(kit.pattern); // drawn on top of the plain sleeves, so they cross the seam unbroken
+  const over = ['chevron', 'chevron3', 'sash', 'sash2', 'sashLines', 'fanSash', 'lion'].includes(kit.pattern); // drawn on top of the plain sleeves, so they cross the seam unbroken
   for (const i of cloth) {
     const part = s.part[i];
     if (part && arms && !over) { lay(i, arms, 1); continue; }
