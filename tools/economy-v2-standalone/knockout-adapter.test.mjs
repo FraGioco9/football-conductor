@@ -69,8 +69,11 @@ test('D07/D04C preserves bye advancement and both finalist rewards without a tit
  const {alloc,unissued}=globalThis.ECOV2.cupRewards(cup.id,cup.rows);
  const finalists=alloc.filter(row=>ties.get(final).opponents.includes(row.id));
  assert.equal(finalists.length,2);
- assert.ok(finalists[0].amount-finalists[1].amount<=1n&&finalists[1].amount-finalists[0].amount<=1n);
- assert.equal(alloc.reduce((total,row)=>total+row.amount,unissued),450000000n);
+ for(const finalist of finalists){
+  const row=cup.rows.find(row=>row.id===finalist.id);
+  assert.equal(finalist.amount,45000000n+1000000n*BigInt(row.leagueWins)+500000n*BigInt(row.leagueDraws));
+ }
+ assert.equal(alloc.reduce((total,row)=>total+row.amount,unissued),360000000n);
 });
 
 test('D07/D04C rejects malformed scores on deciding knockout receipts',async()=>{

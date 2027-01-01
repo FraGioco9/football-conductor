@@ -170,7 +170,7 @@ export async function resolveKnockoutDay(plan,state,seed,throughDay=state.day){
   const final=resolutions.get(id+':final:final');
   need(final,'cup final evidence missing');
   if(final.winner)bands.set(final.winner,0);
-  cups.push({id,titleholder:final.winner,rows:tables.get(id).map(row=>({id:row.clubId,rank:row.rank,band:bands.get(row.clubId)}))});
+  cups.push({id,titleholder:final.winner,rows:tables.get(id).map(row=>({id:row.clubId,rank:row.rank,band:bands.get(row.clubId),leagueWins:row.won,leagueDraws:row.drawn}))});
  }
  return {fixtures,resolvedFixtures,resolutions:[...resolutions],completed,cups};
 }

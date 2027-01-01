@@ -1,19 +1,27 @@
 {
-  "version": "ECOV2-CC-SYN-v1",
-  "candidate": "ECOV2-CC-SYN-01",
+  "version": "ECOV2-CC-SYN-v3",
+  "candidate": "ECOV2-CC-SYN-01-D2",
   "status": "DRAFT/HOLD",
   "scope": "synthetic-CC-only",
-  "parent": "fe89546c6345af44ce63592eec5cda154c129119",
-  "baseTree": "3065ebce32cf1106a5d5bfa8863d18e667b0648f",
+  "parent": "baa87a838d75f3b567450de16d8a20efb312d56a",
+  "baseTree": "d95af47468cea0ee9b7bc4d669a28166127b8179",
   "authorities": [
     "7746287642",
     "7747343476",
-    "7747422304"
+    "7747422304",
+    "7822329642",
+    "7822456656",
+    "7822855240"
   ],
   "pins": [
     {
+      "path": "AGENTS.md",
+      "gitObject": "972142b8b36aa633a012cceaf39e775b91af966a",
+      "type": "blob"
+    },
+    {
       "path": "assets/competition-rewards.mjs",
-      "gitObject": "5befd99c49203af803f22ef63884494dcaa77153",
+      "gitObject": "3dfb555950226383807a4d8b7fa239636bca7e97",
       "type": "blob"
     },
     {
@@ -282,11 +290,6 @@
       "type": "blob"
     },
     {
-      "path": "backend/src/player-portrait-demonyms.mjs",
-      "gitObject": "b1e99c9fad4e79ccf8038f5a84f67481ad5faee5",
-      "type": "blob"
-    },
-    {
       "path": "backend/src/player-portrait-diversity-v41.mjs",
       "gitObject": "cf7af53d2e19a634932d44b0c23793479de7bb3f",
       "type": "blob"
@@ -312,33 +315,18 @@
       "type": "blob"
     },
     {
-      "path": "backend/src/player-portrait-v43-catalog.mjs",
-      "gitObject": "bae8e65f8e28183b3bdd8ebe3a1012d8d8ca4cad",
-      "type": "blob"
-    },
-    {
-      "path": "backend/src/player-portrait-v43.mjs",
-      "gitObject": "561eef1f04bd9d836f0d77f48677b90d39291107",
-      "type": "blob"
-    },
-    {
-      "path": "backend/src/player-portrait-v44.mjs",
-      "gitObject": "c6ed9139b3623d228693ea9f6fd6665efc6d2057",
-      "type": "blob"
-    },
-    {
       "path": "backend/src/players-catalog.mjs",
       "gitObject": "1b9e4c1955f8d8a0ffd34ff887fea5d22b99349f",
       "type": "blob"
     },
     {
       "path": "backend/src/players-generation-command.ts",
-      "gitObject": "4d0ee7e9a03ac588091c21ef48ec2794f53622c5",
+      "gitObject": "952948c0016778a052c6b4a3f2fc9263f89a3817",
       "type": "blob"
     },
     {
       "path": "backend/src/players-generator-core.mjs",
-      "gitObject": "acb7e43d31443adbbb0d772791c994a8f6f7bbfb",
+      "gitObject": "f3a6464c79c2a1259bbdf0810b3d83f82f5a73e6",
       "type": "blob"
     },
     {
@@ -1257,30 +1245,30 @@
       "ST": 3
     },
     "ageCounts": [
-      236,
-      236,
-      236,
-      235,
-      235,
-      448,
-      448,
-      447,
-      447,
-      447,
-      354,
-      353,
-      353,
-      353,
-      353,
-      151,
-      151,
-      147,
-      140,
-      51,
-      39,
-      21,
-      6,
-      1
+      90,
+      195,
+      255,
+      301,
+      301,
+      301,
+      301,
+      301,
+      301,
+      301,
+      301,
+      300,
+      300,
+      300,
+      300,
+      300,
+      300,
+      294,
+      280,
+      246,
+      185,
+      102,
+      30,
+      3
     ],
     "tierCounts": [
       [
@@ -1353,13 +1341,6 @@
     ]
   },
   "economy": {
-    "cashByStatus": [
-      75000000,
-      40000000,
-      20000000,
-      10000000,
-      5000000
-    ],
     "activeStatusCounts": [
       16,
       32,
@@ -1367,14 +1348,13 @@
       96,
       48
     ],
-    "openingCash": 4960000000,
-    "annualEmissionMax": 4120000000,
+    "annualEmissionMax": 4880000000,
     "academyCosts": [
-      25000000,
-      8000000,
-      4000000,
-      1500000,
-      500000
+      20000000,
+      10000000,
+      5000000,
+      2500000,
+      750000
     ],
     "tierBounds": [
       [
@@ -1400,33 +1380,81 @@
     ],
     "domestic": {
       "1": [
-        120000000,
-        120000000,
-        160000000
+        100000000,
+        80000000,
+        65000000,
+        50000000,
+        40000000,
+        30000000,
+        25000000,
+        20000000,
+        15000000,
+        14000000,
+        13000000,
+        12000000,
+        11000000,
+        10000000,
+        8000000,
+        7000000
       ],
       "2": [
-        24000000,
         8000000,
-        8000000
+        7000000,
+        6000000,
+        5000000,
+        4000000,
+        3200000,
+        2700000,
+        2300000,
+        2000000,
+        1800000,
+        1600000,
+        1500000,
+        1400000,
+        1300000,
+        1200000,
+        1000000
       ]
     },
     "cups": {
-      "sovereign": 450000000,
-      "federation": 150000000
+      "sovereign": {
+        "pool": 360000000,
+        "match": 1000000,
+        "bands": [
+          75000000,
+          45000000,
+          30000000,
+          15000000,
+          6000000,
+          2000000
+        ]
+      },
+      "federation": {
+        "pool": 120000000,
+        "match": 300000,
+        "bands": [
+          25000000,
+          15000000,
+          10000000,
+          5000000,
+          2500000,
+          700000
+        ]
+      }
     },
-    "cupWeights": [
-      "21558246717785",
-      "14696938456699",
-      "10843224043318",
-      "7621991222319",
-      "4532063096035",
-      "2279507056955"
-    ],
-    "cupDenominator": "133911935217996",
     "physicalCap": 35,
     "registeredCap": 25,
     "unitsPerCC": 1100,
-    "stressD2": 1500000
+    "freeBudgetByStatus": [
+      30000000,
+      16000000,
+      10000000,
+      8000000,
+      1500000
+    ],
+    "openingCashPolicy": "individual-current-wages-minus-participation-plus-status-budget",
+    "coveragePolicy": "current-season",
+    "relegationSalaryPercent": 70
   },
   "F1": {
     "weights": [

@@ -12,6 +12,8 @@ const sum=a=>a.reduce((s,x)=>s+x,0n);
 const max=(a,b)=>a>b?a:b,min=(a,b)=>a<b?a:b;
 const cmp=(a,b)=>a<b?-1:a>b?1:0;
 const money=x=>{need(typeof x==="bigint"&&x>=0n,"money");return x;};
+// The interface shows a typed offer already rounded; the engine only accepts amounts on the scale.
+const offer=x=>{need(C.onScale(money(x)),"offer scale");return x;};
 const integer=(x,a,b)=>{need(Number.isSafeInteger(x)&&x>=a&&x<=b,"integer");return x;};
 const stable=x=>{need(typeof x==="string"&&x.length>0&&x.length<=256,"identity");return x;};
 const unique=a=>need(new Set(a).size===a.length,"duplicate identity");
@@ -27,10 +29,13 @@ function nextSnapshot(s,t){
 }
 function atOrBefore(a,b){return a.season<b.season||(a.season===b.season&&a.day<=b.day);}
 const seasonEnd=s=>({season:s,day:55});
-function contract(annual,start,term){
+function contract(annual,start,term,relegationClause=false){
  money(annual);need(annual>0n,"positive salary");integer(term,1,5);
- return {annual,startSeason:start.season,startDay:start.day,endSeason:start.season+term-1,term};
+ need(typeof relegationClause==="boolean","relegation clause");
+ return {annual,startSeason:start.season,startDay:start.day,endSeason:start.season+term-1,term,relegationClause};
 }
+const effectiveSalary=(s,ct,ownerId)=>C.contractSalary(ct.annual,ct.relegationClause,club(s,ownerId).division);
+const signingContract=(s,ownerId,annual,start,term)=>contract(annual,start,term,club(s,ownerId).division===1);
 function coveredAt(p,season){return p.contract&&p.contract.startSeason<=season&&p.contract.endSeason>=season;}
 function physical(s,id){return s.players.filter(p=>p.active&&p.sportingClub===id).length;}
 function reservedSlots(s,id){return s.pending.filter(x=>x.club===id&&x.slot===true).length+s.auctions.reduce((n,a)=>n+a.bids.filter(b=>b.club===id).length,0);}
@@ -55,9 +60,10 @@ function obligations(s,id,season){
   const start=Math.max(season===s.season?s.day+Number(s.dayAccrued===true):1,p.contract.startSeason===season?p.contract.startDay:1);
   const days=Math.max(0,56-start);
   if(p.loan&&season===s.season){
-   if(p.owner===id)push(p.id,C.wageUnits(p.contract.annual,days,20-p.loan.share));
-   if(p.sportingClub===id)push(p.id,C.wageUnits(p.contract.annual,days,p.loan.share));
-  }else if(p.owner===id)push(p.id,C.wageUnits(p.contract.annual,days));
+   const annual=effectiveSalary(s,p.contract,p.owner);
+   if(p.owner===id)push(p.id,C.wageUnits(annual,days,20-p.loan.share));
+   if(p.sportingClub===id)push(p.id,C.wageUnits(annual,days,p.loan.share));
+  }else if(p.owner===id)push(p.id,C.wageUnits(effectiveSalary(s,p.contract,p.owner),days));
  }
  for(const p of s.pending){
   if(p.club!==id)continue;
@@ -82,7 +88,7 @@ function coverage(s,id){
   const rights=seasonOffset===0?s.rights.filter(r=>r.club===id&&r.season===season&&r.irrevocable&&
    !r.credited&&rightTime(r)<=close):[];
   // S+1 minimum is a stress input, not a credited right or a prefunding source.
-  const stress=seasonOffset===1&&c.nextActive===true?1500000n:0n;
+  const stress=seasonOffset===1&&c.nextActive===true?C.participation(2):0n;
   const annual=seasonOffset===0&&s.accountingClosed?0n:obligations(s,id,season);
   totals.push({owed:annual+sum(due.map(x=>money(x.amount))),guaranteed:sum(rights.map(x=>money(x.amount)))+stress});
   for(const x of due)rows.push({at:x.dueAt,phase:1,id:x.id,seasonOffset,obligation:x.amount,guaranteed:0n});
@@ -124,17 +130,17 @@ function checkIndividual(s,p,id,at,first=false){
   return {at:next,lastDay:s.day<=12?13:35};
  }
  function remainingDays(at,season){return at.season>season?0:at.season<season?55:56-at.day;}
-function commitment(s,p,ct,at,replaceSameOwner=false){
+function commitment(s,p,ct,at,clubId,replaceSameOwner=false){
  function delta(season){
   if(season<ct.startSeason||season>ct.endSeason)return 0n;
-  const days=remainingDays(at,season),n=C.wageUnits(ct.annual,days);
+  const days=remainingDays(at,season),n=C.wageUnits(effectiveSalary(s,ct,clubId),days);
   if(!replaceSameOwner||!coveredAt(p,season))return n;
-  return max(0n,n-C.wageUnits(p.contract.annual,days));
+  return max(0n,n-C.wageUnits(effectiveSalary(s,p.contract,p.owner),days));
  }
  return {delta0:delta(s.season),delta1:delta(s.season+1)};
 }
 function book(s,e,p,kind,id,at,ct,extra={}){
- const x={id:e.id,kind,player:p.id,club:id,at,contract:ct,binding:true,slot:!["renewal","termination","loan-return"].includes(kind),held:0n,...(ct?commitment(s,p,ct,at,kind==="renewal"):{}),...extra};
+ const x={id:e.id,kind,player:p.id,club:id,at,contract:ct,binding:true,slot:!["renewal","termination","loan-return"].includes(kind),held:0n,...(ct?commitment(s,p,ct,at,id,kind==="renewal"):{}),...extra};
  s.pending.push(x);if(x.held)club(s,id).held+=x.held;return x;
 }
 function release(s,x){if(x.held){const c=club(s,x.club);need(c.held>=x.held,"hold underflow");c.held-=x.held;}s.pending=s.pending.filter(a=>a.id!==x.id);}
@@ -191,14 +197,14 @@ function verifyState(s){
 }
 function publicView(s,id){
  const c=club(s,id);
- return {club:{id:c.id,active:c.active,management:c.management,cash:c.cash,held:c.held,debt:c.debt},players:s.players.filter(p=>p.active).map(p=>({id:p.id,age:p.age,attributes:{...p.attributes},primaryRole:p.primaryRole,secondaryRoles:[...p.secondaryRoles],owner:p.owner,sportingClub:p.sportingClub,registered:p.registered,available:p.available,annual:p.contract?.annual??null,endSeason:p.contract?.endSeason??null})),ownCoverage:coverage(s,id),season:s.season,day:s.day};
+ return {club:{id:c.id,active:c.active,management:c.management,cash:c.cash,held:c.held,debt:c.debt},players:s.players.filter(p=>p.active).map(p=>({id:p.id,age:p.age,attributes:{...p.attributes},primaryRole:p.primaryRole,secondaryRoles:[...p.secondaryRoles],owner:p.owner,sportingClub:p.sportingClub,registered:p.registered,available:p.available,annual:p.contract?effectiveSalary(s,p.contract,p.owner):null,endSeason:p.contract?.endSeason??null})),ownCoverage:coverage(s,id),season:s.season,day:s.day};
 }
 function matureDay(s){
  need(s.day<=55&&!s.dayAccrued,"duplicate daily accrual");
  for(const p of s.players){
   if(!p.active||!coveredAt(p,s.season)||p.contract.startSeason===s.season&&p.contract.startDay>s.day)continue;
   const parts=p.loan?[[p.owner,20-p.loan.share],[p.sportingClub,p.loan.share]]:[[p.owner,20]];
-  for(const [id,k] of parts)if(k)s.accrued.push({id:s.season+":"+s.day+":"+p.id+":"+id,player:p.id,club:id,season:s.season,day:s.day,units:C.wageUnits(p.contract.annual,1,k)});
+  for(const [id,k] of parts)if(k)s.accrued.push({id:s.season+":"+s.day+":"+p.id+":"+id,player:p.id,club:id,season:s.season,day:s.day,units:C.wageUnits(effectiveSalary(s,p.contract,p.owner),1,k)});
  }
  s.dayAccrued=true;
 }
@@ -325,7 +331,6 @@ function settleAnnual(s,e,prepared,fx){
   const members=s.clubs.filter(c=>c.active&&c.country===country&&c.division===Number(division));
   need(members.length===16&&table.rows.every(row=>members.some(c=>c.id===row.id)),"domestic closing membership");
   const rewards=C.domesticRewards(Number(division),table.rows);
-  award(table.id,"points",rewards.points.alloc);
   award(table.id,"placement",rewards.placement.alloc);
  }
  for(const cup of close.cups)award(cup.id,"cup-placement",C.cupRewards(cup.id,cup.rows).alloc);
@@ -369,7 +374,7 @@ function transferEffect(s,p,x,at,fx){
   if(at.day>=x.lastDay){cancelTransfer(s,x,at,fx,reason);return;}
   x.at={season:at.season,day:at.day+1};
   x.contract={...x.contract,startDay:x.at.day};
-  Object.assign(x,commitment(s,p,x.contract,x.at));
+  Object.assign(x,commitment(s,p,x.contract,x.at,x.club));
   transferEvent(fx,x,"SUSPENDED",reason,at);
  }
  function executeDueTransfer(s,p,x,at,fx){
@@ -402,7 +407,7 @@ function applyTermination(s,p,x,at){
  for(const ct of terms)for(let y=Math.max(at.season,ct.startSeason);y<=ct.endSeason;y++){
   const days=remainingDays(at,y);
   s.indemnities.push({id:x.id+":"+y+":"+ct.startSeason,player:p.id,club:x.club,season:y,
-   units:C.indemnityUnits(ct.annual,days)});
+   units:C.indemnityUnits(effectiveSalary(s,ct,x.club),days)});
  }
  if(renewal)release(s,renewal);
  registrationVacancy(s,p,at,"termination");
@@ -521,7 +526,7 @@ function openSeason(s,e,prepared,fx){
   if(p.academy?.exclusiveUntil!=null&&(!club(s,p.academy.originClub).active||
    p.academy.exclusiveUntil<=C.sportIndex(at.season,1)))p.academy.exclusiveUntil=null;
  }
- s.season=at.season;s.day=1;s.dayAccrued=false;
+ s.season=at.season;s.day=1;s.dayAccrued=false;s.accountingClosed=false;
  for(const id of roster.releasedRenewals)release(s,find(s.pending,id));
  for(const id of roster.completedTerminations)release(s,find(s.pending,id));
  s.indemnities.push(...roster.openingIndemnities);
@@ -543,14 +548,14 @@ function openSeason(s,e,prepared,fx){
   n.requests=structuredClone(requests);
  }
  for(const x of s.pending){
-  if(x.contract)Object.assign(x,commitment(s,player(s,x.player),x.contract,x.at,x.kind==="renewal"));
+  if(x.contract)Object.assign(x,commitment(s,player(s,x.player),x.contract,x.at,x.club,x.kind==="renewal"));
   else {x.delta0=x.delta1??0n;x.delta1=0n;}
  }
  need(plan.participation.length===divisions.size,"opening participation coverage");
  unique(plan.participation.map(entry=>entry.club));
  for(const entry of plan.participation){
   const c=active(s,entry.club),id="S"+s.season+":participation:"+c.id;
-  need(entry.amount===(c.division===1?7500000n:1500000n)&&!s.rights.some(r=>r.id===id),"opening participation authority");
+  need(entry.amount===C.participation(c.division)&&!s.rights.some(r=>r.id===id),"opening participation authority");
   const right={id,club:c.id,season:s.season,kind:"participation",amount:money(entry.amount),irrevocable:true,credited:false};
   s.rights.push(right);creditRight(s,right,fx,e.at);
  }
@@ -567,11 +572,14 @@ function openSeason(s,e,prepared,fx){
  s.leagueAuthority={season:at.season,source:plan.digest,bindings:structuredClone(plan.membership.bindings),participantsHash:plan.participantsHash,rulesHash:plan.schedule.rulesHash,calendarHash:plan.calendarHash};
  s.knockoutClose=null;s.nextSeasonProjection=null;s.nextSeasonRoster=null;
  s.resultsComplete=false;s.rewardsComplete=false;s.accountingClosed=false;
+ // A mandatory rollover is not refused for undercoverage; report it and
+ // enforce the new current-season guard on discretionary commitments.
+ fx.openingCoverage=s.clubs.filter(c=>c.active).map(c=>{const v=coverage(s,c.id);return {club:c.id,status:v.status,deficit:v.currentDeficit,spendable:v.currentSpendable,forecastStatus:v.forecastStatus,forecastDeficit:v.forecastDeficit};});
  return {status:"OK"};
 }
 function loanOption(p,terms,season){
  need(terms.currency==="CC"&&p.contract?.endSeason>season,"option currency or contract expiry");
- return {currency:"CC",price:money(terms.price),exercised:false};
+ return {currency:"CC",price:offer(terms.price),exercised:false};
 }
 function settleOpeningOptions(s,at,fx){
  const due=s.pending.filter(x=>x.kind==="option-transfer"&&atOrBefore(x.at,at))
@@ -617,7 +625,7 @@ function closeAuction(s,a,fx,order){
   try{
    need(!bidEligibility(draft,a,bid),"invalid bid");
    active(draft,bid.club);checkIndividual(draft,p,bid.club,bid.at,!p.everContract);checkSlots(draft,bid.club,1);
-   book(draft,{id:a.id},p,"free-sign",bid.club,bid.at,contract(bid.annual,bid.at,bid.term),
+   book(draft,{id:a.id},p,"free-sign",bid.club,bid.at,signingContract(draft,bid.club,bid.annual,bid.at,bid.term),
     {order,cutoffAt:a.deadline});
    guardIngress(draft,bid.club);
   }catch(_){continue;}
@@ -679,6 +687,9 @@ function setManagement(s,e,fx){
 function applyCommand(s,e,prepared){
  const fx=effects(),p=e.player===undefined?null:player(s,e.player);
  const voluntary=!["ADVANCE_DAY","OPEN_SEASON","SETTLE_ANNUAL","SETTLE_DEADLINE","CREDIT_RIGHT","CLOSE_AUCTION","RECORD_RESULT","SET_MANAGEMENT","BEGIN_MANAGEMENT_REVIEW","COMPLETE_MANAGEMENT_REVIEW","COMPLETE_BILATERAL_REVIEW","EXPIRE_NONBINDING"].includes(e.kind);
+ if(s.generation?.startsWith((cfg.generationVersion??cfg.version)+":")&&s.season===1&&s.day===1&&
+   (voluntary||["BEGIN_MANAGEMENT_REVIEW","COMPLETE_MANAGEMENT_REVIEW","COMPLETE_BILATERAL_REVIEW","ADVANCE_DAY"].includes(e.kind)))
+  need(!s.rights.some(r=>r.season===1&&r.kind==="participation"&&r.irrevocable&&!r.credited),"opening participation before discretionary activity");
  if(voluntary){
   const c=club(s,e.club);
   need((c.active||e.kind==="TERMINATE"&&e.actor==="AI")&&e.actor===c.management,"synthetic manager authority");
@@ -744,12 +755,12 @@ function applyCommand(s,e,prepared){
  }
  case "ACADEMY_SIGN":{
   need(isFree(p)&&exclusive(s,p)&&p.academy.originClub===e.club,"academy exclusivity");noConflict(s,p);
-  const annual=frozenRequest(s,e.club,p.id,"academy",3),when=at(),ct=contract(annual,when,3);
+  const annual=frozenRequest(s,e.club,p.id,"academy",3),when=at(),ct=signingContract(s,e.club,annual,when,3);
   checkIndividual(s,p,e.club,when,!p.everContract);checkSlots(s,e.club,1);mark(book(s,e,p,"academy-sign",e.club,when,ct));guardIngress(s,e.club);cancelNonbinding(s,p);break;
  }
  case "RENEW":{
   owner(s,p,e.club);noConflict(s,p);need(p.contract.endSeason===s.season&&p.renewalSeason!==s.season,"renewal window");need(!p.loan?.option,"option loan renewal forbidden");
-  const annual=frozenRequest(s,e.club,p.id,"renewal",e.term),when=p.loan?{season:s.season+1,day:1}:at(),ct=contract(annual,when,e.term);
+  const annual=frozenRequest(s,e.club,p.id,"renewal",e.term),when=p.loan?{season:s.season+1,day:1}:at(),ct=signingContract(s,e.club,annual,when,e.term);
   const x=mark(book(s,e,p,"renewal",e.club,when,ct));x.slot=false;if(p.loan)p.deferredRenewal=ct;p.renewalSeason=s.season;guard(s,e.club);cancelNonbinding(s,p);break;
  }
  case "TERMINATE":{
@@ -762,9 +773,9 @@ function applyCommand(s,e,prepared){
   const x=mark(book(s,e,p,"termination",e.club,when,null));
   const projected=structuredClone(s),q=player(projected,p.id);
   // Preserve the wage from the current pre-cutoff day in the projection.
-  if(!s.dayAccrued)projected.accrued.push({id:"projection:"+e.id,player:q.id,club:e.club,season:s.season,day:s.day,units:C.wageUnits(q.contract.annual,1)});
+  if(!s.dayAccrued)projected.accrued.push({id:"projection:"+e.id,player:q.id,club:e.club,season:s.season,day:s.day,units:C.wageUnits(effectiveSalary(s,q.contract,q.owner),1)});
   applyTermination(projected,q,find(projected.pending,x.id),when);
-  const after=coverage(projected,e.club);need(after.currentDeficit<=before.currentDeficit&&after.deficit<=before.deficit,"termination not financially beneficial");cancelNonbinding(s,p);break;
+  const after=coverage(projected,e.club);need(after.currentDeficit<=before.currentDeficit,"termination not financially beneficial");cancelNonbinding(s,p);break;
  }
  case "REGISTER":{
   need(p.active&&p.sportingClub===e.club,"registration affiliation");noConflict(s,p);
@@ -782,7 +793,7 @@ function applyCommand(s,e,prepared){
  }
  case "TRANSFER_OFFER":{
   need(e.actor==="HUMAN"&&p.owner&&p.owner!==e.club&&club(s,p.owner).management==="HUMAN"&&!p.loan?.option,"human transfer authority");
-  need(!s.pending.some(x=>x.player===p.id&&x.binding),"bound player");money(e.price);
+  need(!s.pending.some(x=>x.player===p.id&&x.binding),"bound player");offer(e.price);
   need(e.price<=coverage(s,e.club).currentSpendable,"nonbinding price guard");
   integer(e.days,1,7);need(!s.offers.some(x=>x.club===e.club&&x.player===p.id),"one active offer");
   const end=C.addSportDays(s.season,s.day,e.days),offset=e.at-C.instant(s.season,s.day);
@@ -803,7 +814,7 @@ function applyCommand(s,e,prepared){
   need(e.actor==="HUMAN"&&active(s,o.seller).management==="HUMAN","new H2H only");
   const window=transferWindow(s,p,e.club,e.at),when=window.at;checkIndividual(s,p,e.club,when);
   need(coveredAt(p,when.season),"seller contract coverage");
-  const ct=contract(frozenRequest(s,e.club,p.id,"transfer",e.term),when,e.term),agent=C.agentFee(ct.annual,remainingDays(when,when.season),ct.term);
+  const ct=signingContract(s,e.club,frozenRequest(s,e.club,p.id,"transfer",e.term),when,e.term),agent=C.agentFee(ct.annual,remainingDays(when,when.season),ct.term);
   checkSlots(s,e.club,1);const x=mark(book(s,e,p,"transfer",e.club,when,ct,{seller:o.seller,price:o.price,held:o.price+agent,academyRate:academyWindow(p,s.season),lastDay:window.lastDay}));
   need(club(s,e.club).cash>=club(s,e.club).held,"cash hold");guardIngress(s,e.club);cancelNonbinding(s,p);break;
  }
@@ -812,15 +823,15 @@ function applyCommand(s,e,prepared){
   need(e.at<C.instant(s.season,35),"auction closed");
   let a=s.auctions.find(x=>x.player===p.id);
   if(!a){need(prepared?.kind==="auction-minimums"&&prepared.eventId===e.id&&prepared.revision===s.revision,"canonical frozen minimums");a={id:e.id,player:p.id,age:p.age,openedAt:e.at,deadline:C.auctionDeadline(s.season,e.at),minimums:{...prepared.requests},bids:[]};s.auctions.push(a);}
-  need(e.at<a.deadline,"exclusive deadline");const minimum=a.minimums[String(e.term)];money(minimum);money(e.annual);need(minimum>0n&&e.annual>=minimum,"bid minimum");
+  need(e.at<a.deadline,"exclusive deadline");const minimum=a.minimums[String(e.term)];money(minimum);offer(e.annual);need(minimum>0n&&e.annual>=minimum,"bid minimum");
   need(e.actor!=="AI"||e.annual===minimum,"AI bids minimum");
   const existing=a.bids.find(b=>b.club===e.club);
   if(existing)need(e.annual*existing.minimum>existing.annual*minimum,"bid must improve score");
   const cutoff=a.deadline===C.instant(s.season,35)?a.deadline-1:a.deadline;const awardDay=epochDay(cutoff);const when=awardDay.day===55?{season:awardDay.season+1,day:1}:{season:awardDay.season,day:awardDay.day+1};
   // Award may be processed at a later day; derive from the deadline itself.
-  const ct=contract(e.annual,when,e.term);
+  const ct=signingContract(s,e.club,e.annual,when,e.term);
   checkIndividual(s,p,e.club,when,!p.everContract);a.bids=a.bids.filter(b=>b.club!==e.club);
-  checkSlots(s,e.club,1);a.bids.push({club:e.club,annual:e.annual,offer:e.annual,minimum,term:e.term,priority:e.order,at:when,...commitment(s,p,ct,when)});guardIngress(s,e.club);break;
+  checkSlots(s,e.club,1);a.bids.push({club:e.club,annual:e.annual,offer:e.annual,minimum,term:e.term,priority:e.order,at:when,...commitment(s,p,ct,when,e.club)});guardIngress(s,e.club);break;
  }
  case "AUCTION_WITHDRAW":{
   const a=find(s.auctions,e.auction);need(e.at<a.deadline&&a.bids.some(b=>b.club===e.club),"withdrawal authority");
@@ -833,7 +844,7 @@ function applyCommand(s,e,prepared){
  }
  case "LOAN_PROPOSAL":{
   need(e.actor==="HUMAN"&&p.owner===e.seller&&active(s,e.seller).management==="HUMAN"&&p.owner!==e.club&&!p.loan&&!s.pending.some(x=>x.player===p.id),"bilateral loan proposal");
-  need(C.window(s.season,e.at),"loan window");integer(e.share,0,20);money(e.fee);
+  need(C.window(s.season,e.at),"loan window");integer(e.share,0,20);offer(e.fee);
   const option=e.option==null?null:loanOption(p,e.option,s.season);
   need(!s.offers.some(x=>x.kind==="loan"&&x.club===e.club&&x.player===p.id),"one loan proposal");
   s.offers.push({id:e.id,kind:"loan",club:e.club,seller:e.seller,player:p.id,share:e.share,fee:e.fee,option,accepted:false,season:s.season,windowEnd:s.day<=12?C.instant(s.season,13):C.instant(s.season,35)});break;
@@ -845,7 +856,7 @@ function applyCommand(s,e,prepared){
   const o=find(s.offers,e.offer);need(o.kind==="loan"&&o.accepted&&o.club===e.club&&o.seller===e.seller&&o.player===p.id&&o.windowEnd>e.at&&o.share===e.share&&o.fee===e.fee,"binding bilateral loan terms");
   owner(s,p,e.seller);need(!p.loan,"already loaned");noConflict(s,p);
   need(e.actor==="HUMAN"&&active(s,e.seller).management==="HUMAN"&&e.seller!==e.club,"new H2H loan");
-  need(C.window(s.season,e.at),"loan window");integer(e.share,0,20);money(e.fee);
+  need(C.window(s.season,e.at),"loan window");integer(e.share,0,20);offer(e.fee);
   const option=o.option??null;
   if(e.option!==undefined)need(E.serialize(e.option===null?null:loanOption(p,e.option,s.season))===E.serialize(option),"immutable option terms");
   if(option)need(p.contract.endSeason>s.season,"option loan at contract expiry");
@@ -854,7 +865,7 @@ function applyCommand(s,e,prepared){
   const pair=s.players.filter(q=>q.loan&&q.owner===e.seller&&q.sportingClub===e.club).length+s.pending.filter(x=>x.kind==="loan-start"&&x.seller===e.seller&&x.club===e.club).length;
   need(outgoing<5&&incoming<5&&pair<2,"loan caps");need(!p.soldBy?.some(x=>x.club===e.club&&x.season===s.season),"same-season loan reacquisition");checkSlots(s,e.club,1);
   const when=at();need(when.season===s.season,"loan effective season");
-  mark(book(s,e,p,"loan-start",e.club,when,null,{seller:e.seller,share:e.share,fee:e.fee,option,held:e.fee,delta0:C.wageUnits(p.contract.annual,remainingDays(when,s.season),e.share),delta1:0n}));
+  mark(book(s,e,p,"loan-start",e.club,when,null,{seller:e.seller,share:e.share,fee:e.fee,option,held:e.fee,delta0:C.wageUnits(effectiveSalary(s,p.contract,p.owner),remainingDays(when,s.season),e.share),delta1:0n}));
   guardIngress(s,e.club);cancelNonbinding(s,p);break;
  }
  case "EXERCISE_OPTION":{
@@ -863,7 +874,7 @@ function applyCommand(s,e,prepared){
   noConflict(s,p);
   const when={season:s.season+1,day:1};
   checkIndividual(s,p,e.club,when);
-  const ct=contract(frozenRequest(s,e.club,p.id,"option",e.term),when,e.term);
+  const ct=signingContract(s,e.club,frozenRequest(s,e.club,p.id,"option",e.term),when,e.term);
   const price=p.loan.option.price,held=price+C.agentFee(ct.annual,55,ct.term);
   // The borrower already occupies the current physical slot; reserve the
   // post-return player only on the next-season physical projection.
@@ -888,7 +899,7 @@ function applyCommand(s,e,prepared){
   need(o.kind==="loan-return"&&o.accepted&&o.player===p.id&&o.club===e.club&&p.loan&&p.owner===e.club&&o.seller===p.sportingClub&&o.season===s.season&&!p.loan.option?.exercised,"consensual return authority");
   need(!s.pending.some(x=>x.player===p.id&&x.binding&&!(x.kind==="renewal"&&p.deferredRenewal&&x.at.season===s.season+1))&&!s.auctions.some(a=>a.player===p.id),"player conflict");
   const when=at();need(when.season===s.season,"return transition authority");
-  mark(book(s,e,p,"loan-return",e.club,when,null,{slot:true,delta0:C.wageUnits(p.contract.annual,remainingDays(when,s.season),p.loan.share),delta1:0n}));guard(s,e.club);cancelNonbinding(s,p);break;
+  mark(book(s,e,p,"loan-return",e.club,when,null,{slot:true,delta0:C.wageUnits(effectiveSalary(s,p.contract,p.owner),remainingDays(when,s.season),p.loan.share),delta1:0n}));guard(s,e.club);cancelNonbinding(s,p);break;
  }
  case "CREDIT_RIGHT":{
   need(e.actor==="SYSTEM"&&!s.otherPaymentDeadlines.some(x=>x.dueAt<e.at),"credit order");

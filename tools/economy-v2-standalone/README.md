@@ -1,3 +1,14 @@
+## C1 balancing candidate — current normative runtime (Draft/HOLD)
+
+The active standalone configuration is `ECOV2-CC-SYN-v3`. It applies the
+[approved Economy V2 rules](../economy-v2-balancing/phase-c-parameters.md),
+including the corrected opening cash, salary curve, relegation clause and
+league and cup prizes. Use the original Git revision to reproduce C1 or any
+earlier configuration. The [neutral forward simulator](forward-simulation.mjs)
+uses the same rules for its seeded market, Academy, squad and cash projections.
+The receipts-based dispatcher keeps its existing authority boundaries.
+
+
 # ECOV2-CC-SYN-01 — standalone CC-only implementation baseline
 
 **Current pre-merge boundary:** General #50150787946 passed 104/104 standalone tests on `282c2964`; all prior checkpoint descriptions below are historical. The merge preflight reuses the same economic rules, verifies the combined main/PR tree and evaluates the four approved S0 seeds for structural integrity and independent financial arithmetic. Financial HOLD is a reported outcome, never permission to open a world. D07 certification, A3, full campaigns, commercial activation and game integration remain separate. No balancing parameters have changed.
@@ -30,6 +41,12 @@ Do not call this complete or certify gates. Remaining non-deferred work includes
 
 The runtime derives administrative knockout fixtures from the canonical calendar and completed league tables. The knockout projection distinguishes incomplete receipts, double elimination, an empty branch and a bye. It seals completed brackets and computes cup reward allocations at G55 before opening the G56 transition. This seal is read-only evidence: it does not issue awards, resolve a final bye title, or open a new season. Ordinary A3 remains deferred. The HTML embeds the updated reducer for source parity and remains a status/report UI.
 
+## Refresh the standalone page
+
+After editing the manifest or an inline runtime source, run
+`node tools/economy-v2-standalone/sync-page.mjs`. Its `--check` mode verifies
+that the page and configuration match the sources.
+
 ## Offline replay bundle
 
 Build with the locked backend esbuild from a checkout at the exact requested commit.
@@ -54,6 +71,17 @@ The local replay viewer accepts canonical JSON with
 `revision`, an admitted `genesis` manifest, `commands` and an `expectedDigest`.
 It runs only on explicit selection and exports a digest-bound JSON report
 without exporting private state. A matched replay does not certify D07.
+
+## Player price calculator (draft)
+
+`player-price.js` prices a player from public inputs only: age and suitability in
+each role covered. It returns a central value, a low-high range, and the versatility
+bonus (up to 10%). Every price is rounded up to two significant digits, the rule the
+game already uses. A 16-year-old costs the C1 Academy cost of the matching tier; the
+price then follows the expected remaining career. Its settings are draft and separate
+from the frozen C1 configuration. `index.html` and the offline bundle show it, and the
+forward engine's trial transfer market closes every sale inside the range. The game
+does not use it yet.
 
 ## S0 feasibility evidence
 
@@ -192,3 +220,7 @@ financial HOLD remains valid evidence, never admission. The four approved
 seeds, all 104 standalone tests, source pins, and existing General lanes
 remain unchanged. The earlier separate preflight workflow is historical
 and is not part of this active workflow inventory.
+
+## Actual opening roster suitability evidence (S0 v4)
+
+The report contains read-only aggregate suitability statistics from canonical current attributes in the primary role, with the same GK 70/30 convention used for opening salaries. The per-player metric is rounded to a micro-point before summation (1e-6 precision). Report by club, status and world: counts, sum, min/max, top 11 by quality (not a role-constrained lineup), age sum, and age bands 16–20/21–25/26–30/31–35/36–39. No individual player IDs, names or attributes are exported. Unverified/partial populations report NOT RUN. The independent preflight checks status/club and age inventories and all aggregate reconciliations, keeps existing wage and cohort digest pins, and emits ECOV2_S0_ROSTER_QUALITY. Mean = sumMicros / players / scale; combine four seeds via sums and counts, never average rounded means. No change to generation, salaries, budget or C1 policy.

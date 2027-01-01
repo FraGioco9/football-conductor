@@ -64,7 +64,7 @@ export function planDailyProgressionAllocations(player:NaturalPlayer,initialSuit
  check(Array.isArray(secondary)&&secondary.length<=5&&!secondary.includes(primary)&&new Set(secondary).size===secondary.length,'invalid natural positions');
  for(const role of secondary)getPositionAttributeProfile(role);
  check(input.kind==='eligible'||input.kind==='ineligible','missing training eligibility');
- const budgets=seasonProgressionBudgets(initialSuitability,player.developmentAptitude,player.age,primary);
+ const budgets=seasonProgressionBudgets(initialSuitability,player.developmentAptitude,player.age,primary,(player as any).growthSlowdownAge);
  const naturalAllocation=allocateNaturalDevelopment(share(budgets.natural,day,55),attrs,primary,secondary,roleRules);
  const components:Component[]=[{source:'Natural Development',allocated:naturalAllocation.allocated}];
  let groupAllocation:SaturationAllocation|null=null,individualAllocation:SaturationAllocation|null=null;

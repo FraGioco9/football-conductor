@@ -24,6 +24,7 @@ One short, current page per topic. Shared agent rules live in [AGENTS.md](../AGE
 | Players, contracts, value, training | [Players and contracts](players-and-contracts.md) |
 | Player photos | [Portraits](portraits.md) |
 | Currency, rewards, salaries | [Economy](economy.md) |
+| Rounding for salaries, offers and prizes | [$CC rounding rule](cc-rounding.md) |
 | Match Engine (lab only) | [Match Engine](../match-engine/README.md) |
 
 ## Living decision logs and roadmap
