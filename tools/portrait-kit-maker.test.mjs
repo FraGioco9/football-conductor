@@ -58,7 +58,7 @@ test('editor fields become renderer options', () => {
   assert.equal(toRender({ ...kit, pattern: 'vertical' }).sleeves, 'pattern');
   for (const pattern of PATTERNS.filter(p => p !== 'solid')) {
     assert.equal(toRender({ ...kit, pattern, sleevesStyle: 'solid' }).sleeves, '#A52332', pattern);
-    assert.equal(toRender({ ...kit, pattern, sleevesStyle: 'follow' }).sleeves, ['sash', 'sash2', 'sashLines', 'fanSash', 'central', 'chevron', 'chevron3', 'cross', 'cross2', 'sides', 'twin', 'graded', 'horizontal', 'band', 'doubleBand', 'halftone', 'hive', 'fishnet', 'waves', 'floral', 'bear', 'staircase', 'redeemer', 'mountains', 'sail', 'railway', 'sunburst', 'collarRays', 'chestChevron', 'crestBand', 'crestChecks'].includes(pattern) ? '#A52332' : 'pattern', pattern);
+    assert.equal(toRender({ ...kit, pattern, sleevesStyle: 'follow' }).sleeves, ['sash', 'sash2', 'sashLines', 'fanSash', 'central', 'chevron', 'chevron3', 'cross', 'cross2', 'sides', 'twin', 'graded', 'horizontal', 'band', 'doubleBand', 'halftone', 'hive', 'fishnet', 'waves', 'floral', 'bear', 'staircase', 'redeemer', 'mountains', 'sail', 'sunburst', 'collarRays', 'chestChevron', 'crestBand', 'crestChecks'].includes(pattern) ? '#A52332' : 'pattern', pattern);
   }
   // One switch and one colour for every edge of the shirt; the sleeves have their own.
   const edged = hem => { const { sleeves, collar, cuffs, hem: bottom } = toRender({ ...kit, sleeves: '#000000', edges: '#FFFFFF', hem }); return [sleeves, collar, cuffs, bottom]; };
@@ -598,12 +598,12 @@ test('new motif and retro geometric patterns validate cleanly on shirts and appr
     assert.ok(PATTERNS.includes(pattern), pattern);
     assert.equal(SHORTS_PATTERNS.includes(pattern), shortsAllowed.includes(pattern), pattern);
     const state = createState(club);
-    if (['lion', 'oak', 'pine', 'river'].includes(pattern)) {
+    if (['lion', 'oak', 'pine', 'railway', 'river'].includes(pattern)) {
       state.change('home', 'pattern', 'vertical');
       state.change('home', 'sleevesStyle', 'solid');
     }
     state.change('home', 'pattern', pattern);
-    if (['lion', 'oak', 'pine', 'river', 'fleur', 'anchor', 'tiles', 'prism', 'mosaic', 'argyle', 'bricks', 'diagonalDiamonds'].includes(pattern)) {
+    if (['lion', 'oak', 'pine', 'railway', 'river', 'fleur', 'anchor', 'tiles', 'prism', 'mosaic', 'argyle', 'bricks', 'diagonalDiamonds'].includes(pattern)) {
       assert.equal(toRender(state.kit('home')).sleeves, 'pattern', pattern);
     }
     if (['floral', 'lion', 'bear', 'oak', 'pine', 'mountains', 'sail', 'railway', 'river'].includes(pattern)) {

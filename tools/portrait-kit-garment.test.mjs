@@ -146,7 +146,7 @@ test('the crest on the shorts leans with the leg',()=>{
 });
 test('every pattern can go on over both sleeves or leave them plain',()=>{
   // Skip the few pixels next to the shoulder seam, where sleeve and chest are blended on purpose.
-  const crossing=['chevron','chevron3','sash','sash2','sashLines','fanSash','lion','staircase','mountains','sail','river'],oneTone=['gradient','halves','quarters','central','yoke','cross','cross2','sides','twin','graded','stepped','halftone','hive','fishnet','waves','floral','bear','redeemer','railway','sunburst','collarRays','chestChevron','crestBand','crestChecks'];
+  const crossing=['chevron','chevron3','sash','sash2','sashLines','fanSash','lion','staircase','mountains','sail','railway','river'],oneTone=['gradient','halves','quarters','central','yoke','cross','cross2','sides','twin','graded','stepped','halftone','hive','fishnet','waves','floral','bear','redeemer','sunburst','collarRays','chestChevron','crestBand','crestChecks'];
   const photo=segment(figure()),{ part,seam }=photo.surface,sleeve=i=>part[i]&&photo.shirt[i]>.99&&seam.every(at=>Math.abs(i%w-at(Math.floor(i/w)))>3);
   for(const pattern of Object.keys(patterns).filter(p=>p!=='solid')){
     const tones=sleeves=>{ const out=renderKit(photo,{ ...kit,primary:'#ffffff',secondary:'#000000',pattern,width:crossing.includes(pattern)?85:35,sleeves }),found={ '-1':new Set(),1:new Set() };for(let i=0;i<w*h;i++)if(sleeve(i))found[part[i]].add(out[i*4]>128);return found; };
@@ -1201,8 +1201,8 @@ test('motif size scales all full-torso motifs proportionally in both dimensions'
   const s = { half: 100, length: 240, unit: 1 }, small = 25, large = 75;
   const fullScale = w => (1.05 + 0.70 * w / 100);
   const scale = w => (0.78 + 0.72 * w / 100);
-  for (const name of ['staircase', 'floral', 'lion', 'bear', 'redeemer', 'oak', 'pine', 'mountains', 'sail', 'river']) {
-    const sc = name === 'lion' ? (w => 0.45 + 0.60 * w / 100) : ['staircase', 'floral', 'mountains', 'sail', 'river'].includes(name) ? fullScale : scale;
+  for (const name of ['staircase', 'floral', 'lion', 'bear', 'redeemer', 'oak', 'pine', 'mountains', 'sail', 'railway', 'river']) {
+    const sc = name === 'lion' ? (w => 0.45 + 0.60 * w / 100) : name === 'railway' ? (w => 0.85 + 0.70 * w / 100) : ['staircase', 'floral', 'mountains', 'sail', 'river'].includes(name) ? fullScale : scale;
     const cx = name === 'lion' ? s.half * 1.40 : 0, cy = name === 'lion' ? s.length * 0.025 : 0;
     const a=patterns[name](s,{width:small}), b=patterns[name](s,{width:large});
     let hits=0;
@@ -1212,12 +1212,12 @@ test('motif size scales all full-torso motifs proportionally in both dimensions'
     }
     assert.ok(hits>0, `${name} has visible artwork`);
   }
-  // Railway runs edge-to-edge diagonally across the full torso at both narrow and wide sizes.
+  // Railway switch network tiles continuously across the full torso at all sizes and mirrors horizontally.
   for (const width of [15, 50, 85]) {
     const rail = patterns.railway(s, { width, mirror: false });
     const railMirrored = patterns.railway(s, { width, mirror: true });
-    assert.ok(Array.from({ length: 21 }, (_, k) => rail(-95 + k * 2, -10, 0)).some(v => v > 0.5), `railway reaches lower-left edge at ${width}`);
-    assert.ok(Array.from({ length: 21 }, (_, k) => rail(55 + k * 2, -230, 0)).some(v => v > 0.5), `railway reaches upper-right edge at ${width}`);
+    assert.ok(Array.from({ length: 41 }, (_, k) => rail(-95 + k * 4, -20, 0)).some(v => v > 0.5), `railway covers lower torso at ${width}`);
+    assert.ok(Array.from({ length: 41 }, (_, k) => rail(-95 + k * 4, -220, 0)).some(v => v > 0.5), `railway covers upper torso at ${width}`);
     assert.equal(rail(20, -90, 0), railMirrored(-20, -90, 0), `railway mirrors at ${width}`);
   }
   // Lion rays extend all the way across the upper opposite torso even at small sizes (width 20).
