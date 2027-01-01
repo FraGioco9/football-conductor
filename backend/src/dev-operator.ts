@@ -13,23 +13,21 @@ import {readAdminEconomySummary,previewAdminReset} from './admin-inspection.ts';
 import {buildOpeningManifest,createOpeningRehearsal,type OpeningPrivatePlan} from './opening-world-operator.ts';
 import {previewRetainedOpeningInventory,type RetainedOpeningInput} from './opening-world-inventory.ts';
 import {captureRetainedOpeningEvidence} from './opening-world-retained.ts';
-import {readEconomicGenesis,prepareEconomicGenesis,stepEconomicGenesis,completeEconomicGenesis,earmarkNextRewardBudget,normalizeOpeningForecast,type GenesisPreparationInput} from './economic-genesis.ts';
+import {readEconomicGenesis,prepareEconomicGenesis,stepEconomicGenesis,completeEconomicGenesis,earmarkNextRewardBudget,type GenesisPreparationInput} from './economic-genesis.ts';
 import {planEconomicGenesis} from './economic-genesis-plan.mjs';
 import {prepareRewardSettlement} from './reward-settlement-evidence.ts';
 import {executeRewardSettlementBatch} from './reward-settlement-command.ts';
 import {ECONOMY_V2_REWARDS,supportsRewardVersion} from './reward-settlement-plan.mjs';
 import {settleNextPayrollBatch,reconcilePayrollPayday} from './payroll-settlement-command.ts';
-import {loadApprovedSnapshot} from './approved-season-one.ts';
 import {loadSeasonSnapshotAuthority} from './season-snapshot-authority.ts';
 import {CURRENT_PLAYER_CONTRACTS_SQL} from './effective-player-contracts.mjs';
-import {MARKET_VALUE_CONFIG} from './player-market-value.mjs';
 import {refreshMarketValueIndexBatch,marketValueIndexVersion,marketValueIndexReadiness} from './player-market-value-index.ts';
 import {manifestDigest,reserveRetainedFirst} from '../../tools/world-bootstrap-791/planner.mjs';
 
 import {DEV_OPERATOR_MAX_BYTES as MAX_BYTES} from './dev-operator-wire.mjs';
 const invalid=()=>new ApiError(422,'dev_operator_invalid');
 const blocked=()=>new ApiError(409,'dev_operator_prerequisites');
-const requiredMigrations=['0042_opening_world_runs.sql','0043_reward_calendar_milestones.sql','0044_payroll_obligations.sql','0045_economic_genesis_guards.sql','0046_player_lifecycle_season_two.sql','0047_zero_inactive_opening_capital.sql','0051_conductor_credits_columns.sql','0081_economy_v2_relegation_salaries.sql'];
+const requiredMigrations=['0042_opening_world_runs.sql','0043_reward_calendar_milestones.sql','0044_payroll_obligations.sql','0045_economic_genesis_guards.sql','0046_player_lifecycle_season_two.sql','0047_zero_inactive_opening_capital.sql','0051_conductor_credits_columns.sql','0081_economy_v2_relegation_salaries.sql','0082_funded_reward_calendar.sql'];
 const requiredObjects=['opening_world_runs','opening_world_staging','economic_genesis_status','payroll_runs','payroll_claim_outstanding','player_contract_promotion_salary','player_contract_salary_adjustments','player_lifecycle_season_two'];
 const readActions=['fit-preview','prepare','fund-preview','roster-check'] as const;
 const writeActions=['rebase','fund','populate','sign','publish','settle','reserve-next','refresh-values'] as const;
@@ -107,31 +105,15 @@ async function status(db:Database,session:AdminSession,now:number,source:string)
   resetBlockers:reset.blockers,licenses,foreignKeyViolations:fk.results.length,
   economy:financeSummary?{status:financeSummary.status,genesis:financeSummary.genesis,rewards:financeSummary.rewards,payroll:financeSummary.payroll}:null};
 }
-async function fundingInput(data:Record<string,unknown>,world:WorldV1,runner:ReturnType<typeof createOpeningRehearsal>):Promise<{input:GenesisPreparationInput;guards:readonly Statement[]}>{
+async function fundingInput(data:Record<string,unknown>,runner:ReturnType<typeof createOpeningRehearsal>):Promise<{input:GenesisPreparationInput;guards:readonly Statement[]}>{
  const raw=jsonValue(data.fundingJson);
- if(!isObject(raw))throw invalid();
- if(raw.rewardVersion===ECONOMY_V2_REWARDS){
-  exact(raw,['version','freeReserveBaseCc','issuanceLimitBaseCc','rewardVersion']);
-  const {capital,openingContracts,guards}=await runner.previewEconomyV2OpeningCapital();
-  const base={version:raw.version,clubs:capital,freeReserveBaseCc:raw.freeReserveBaseCc,
-   issuanceLimitBaseCc:raw.issuanceLimitBaseCc,rewardVersion:ECONOMY_V2_REWARDS} as GenesisPreparationInput;
-  const plan=planEconomicGenesis(base);
-  return {input:{...base,clubs:plan.clubs,openingContracts},guards};
- }
- const explicitRewardVersion=Object.hasOwn(raw,'rewardVersion');
- exact(raw,['version','clubs','freeReserveBaseCc','issuanceLimitBaseCc','expectedRewardsByClub',...(explicitRewardVersion?['rewardVersion']:[])]);
- if(explicitRewardVersion&&!supportsRewardVersion(raw.rewardVersion))throw invalid();
- const snapshot=await loadApprovedSnapshot();
- const base={version:raw.version,clubs:raw.clubs,freeReserveBaseCc:raw.freeReserveBaseCc,issuanceLimitBaseCc:raw.issuanceLimitBaseCc,
-  ...(explicitRewardVersion?{rewardVersion:raw.rewardVersion}:{})} as GenesisPreparationInput;
- // The owner supplies amounts/forecast; the server supplies the canonical version and snapshot pins.
- const normalized=await normalizeOpeningForecast({schema:'opening-contract-forecast-v1',worldGeneration:world.generation,
-  participantsHash:snapshot.participantsHash,rulesHash:snapshot.rulesHash,formulaVersion:MARKET_VALUE_CONFIG.version,
-  expectedRewardsByClub:raw.expectedRewardsByClub as Record<string,number>},world.generation);
- if(!normalized)throw blocked();
+ if(!isObject(raw)||raw.rewardVersion!==ECONOMY_V2_REWARDS)throw invalid();
+ exact(raw,['version','freeReserveBaseCc','issuanceLimitBaseCc','rewardVersion']);
+ const {capital,openingContracts,guards}=await runner.previewEconomyV2OpeningCapital();
+ const base={version:raw.version,clubs:capital,freeReserveBaseCc:raw.freeReserveBaseCc,
+  issuanceLimitBaseCc:raw.issuanceLimitBaseCc,rewardVersion:ECONOMY_V2_REWARDS} as GenesisPreparationInput;
  const plan=planEconomicGenesis(base);
- return {input:{version:plan.version,clubs:plan.clubs,freeReserveBaseCc:plan.freeReserveBaseCc,issuanceLimitBaseCc:plan.issuanceLimitBaseCc,openingContracts:normalized,
-  ...(explicitRewardVersion?{rewardVersion:plan.rewardVersion}:{})},guards:[]};
+ return {input:{...base,clubs:plan.clubs,openingContracts},guards};
 }
 export async function executeDevOperator(request:Request,db:Database,session:AdminSession,now:number,source:string){
  if(new URL(request.url).search)throw invalid();
@@ -222,7 +204,7 @@ export async function executeDevOperator(request:Request,db:Database,session:Adm
   if(world.revision!==0)throw blocked();
   const opening=await runner.validatePrepared();
   if(opening.reused!==150||opening.newPlayers!==6250)throw blocked();
-  const {input,guards}=await fundingInput(data,world,runner),plan=planEconomicGenesis(input);
+  const {input,guards}=await fundingInput(data,runner),plan=planEconomicGenesis(input);
   const approvalHash=manifestDigest({runKey:opening.runKey,input});
   if(action==='fund-preview'){
    await db.batch([...read,guard,...guards]);

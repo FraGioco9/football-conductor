@@ -18,6 +18,7 @@ import {ECONOMY_V2_REWARDS} from './reward-settlement-plan.mjs';
 import {CONTRACT_POLICY,salaryBounds} from './player-contract-policy.ts';
 import {parsePrepareRequest,parseIdempotencyKey} from './command-contract.ts';
 import {CURRENT_PLAYER_CONTRACTS_SQL} from './effective-player-contracts.mjs';
+import {previewPlayerRenewal,signPlayerRenewal} from './player-contract-renewals.ts';
 import {publicSalaryFact} from './public-signed-term-read.ts';
 
 const canonical=new Map(clubs.map(c=>[c.countryId+'-'+c.clubId,c.primaryName] as const));
@@ -125,6 +126,7 @@ export async function readPlayerContracts(db:Database,query:{page:number;playerI
 export async function previewAdminContract(db:Database,input:unknown){
  if(!input||typeof input!=='object'||Array.isArray(input))throw invalid();
  const v=input as Record<string,unknown>;
+ if(Object.hasOwn(v,'renewalOfContractId'))return previewPlayerRenewal(db,v);
  if(Object.keys(v).sort().join(',')!=='clubKey,durationSeasons,expectedGeneration,expectedRevision,playerId'||
   !validId(v.playerId)||typeof v.clubKey!=='string'||!canonical.has(v.clubKey)||
   !Number.isSafeInteger(v.durationSeasons)||Number(v.durationSeasons)<1||Number(v.durationSeasons)>3)throw invalid();
@@ -332,5 +334,6 @@ export async function signAdminContract(db:Database,session:AdminSession,input:u
  if(!input||typeof input!=='object'||Array.isArray(input))throw invalid();
  const {quoteHash,...terms}=input as Record<string,unknown>;
  if(typeof quoteHash!=='string'||!/^[a-f0-9]{64}$/.test(quoteHash))throw invalid();
+ if(Object.hasOwn(terms,'renewalOfContractId'))return signPlayerRenewal(db,session,terms,key,now,quoteHash);
  return signInitialAiContract(db,session,terms,key,now,readOpeningSalaryAuthority,quoteHash);
 }

@@ -39,10 +39,11 @@ that guarantee. Cup round awards and league-phase win and draw awards are
 also paid on day 56. League ranks and cup results come from verified
 sporting receipts. The annual budget is 4.88 billion CC.
 
-The funding policy pins the schedule used by both paydays. Worlds already
-funded under `draft-5` keep their pinned schedule so prior receipts can be
-reconciled. The display is an estimate. Settlement uses the funded schedule
-and authoritative sporting evidence.
+The shared world operator funds new openings with Economy V2. The calendar
+enrolls each payday against the active funding policy and its full annual
+reserve. Existing receipts are reconciled against the policy that funded
+them. The display is an estimate. Settlement uses the funded schedule and
+authoritative sporting evidence.
 
 ## Salaries
 

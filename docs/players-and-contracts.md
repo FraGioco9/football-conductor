@@ -76,6 +76,23 @@ full salary resumes in D1. A D2 signing keeps its agreed rate. Both payroll
 and the displayed current salary use the authoritative membership for that
 season. Signed terms and prior payroll receipts stay intact.
 
+### Admin renewals at season opening
+
+In a local or preview Economy V2 world, an authorized Admin can renew an
+AI-managed club's player during day 0 of season preparation. Use the existing
+contract preview and signing endpoints with `renewalOfContractId`. The current
+season and world revision are checked on both calls. The old term must have
+expired naturally with the same club. The new term starts at that exact tick
+and its rounded salary request is at least the effective wage of the expiring
+season. Signing requires a fresh quote and is idempotent.
+
+The club must have completed prior payroll and have no arrears. First-season
+wages, including existing commitments, must fit in cash plus the funded day-28
+league guarantee. The renewal also has to fit in same-division expected prize
+income plus the available cash spread over the requested term. Until the market
+provides a relegation-risk ranking, D1 clubs use the lower league guarantee for
+funding. Cup awards are outside this first renewal flow.
+
 ## Between two seasons
 
 After day 56 every active player gets one year older, expired contracts close and retiring players leave. This happens once, in the same operation that prepares the new season. Missing players are not replaced automatically.
