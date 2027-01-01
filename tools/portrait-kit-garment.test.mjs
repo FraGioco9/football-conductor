@@ -1202,7 +1202,7 @@ test('motif size scales all full-torso motifs proportionally in both dimensions'
   const scale = w => (0.78 + 0.72 * w / 100);
   for (const name of ['staircase', 'floral', 'lion', 'bear', 'redeemer', 'oak', 'pine', 'mountains', 'sail', 'river']) {
     const sc = name === 'lion' ? (w => 0.45 + 0.60 * w / 100) : scale;
-    const cx = name === 'lion' ? s.half * 1.20 : 0, cy = name === 'lion' ? -s.length * 0.03 : 0;
+    const cx = name === 'lion' ? s.half * 1.20 : 0, cy = name === 'lion' ? s.length * 0.08 : 0;
     const a=patterns[name](s,{width:small}), b=patterns[name](s,{width:large});
     let hits=0;
     for(let x=-70;x<=70;x+=10) for(let y=-100;y<=0;y+=10) {
