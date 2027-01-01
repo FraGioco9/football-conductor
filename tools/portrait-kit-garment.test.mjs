@@ -1183,15 +1183,15 @@ test('staircase and Redeemer motifs render on the torso and preserve sleeves', (
   const statue = patterns.redeemer(s, { width: 50, mirror: false }, soft), statueMirrored = patterns.redeemer(s, { width: 50, mirror: true }, soft);
   assert.equal(stairs(0, -50, 1), 0); assert.equal(statue(0, -50, -1), 0);
   for (const [x,y] of [[15,-50],[-45,-80],[60,-100]]) assert.equal(stairs(x,y,0), mirrored(-x,y,0));
-  assert.ok(statue(0,-32,0) > 0.8, 'upper body');
-  assert.ok(statue(40,-82,0) > 0.8, 'outstretched arm');
+  assert.ok(statue(0,-44,0) > 0.8, 'upper body');
+  assert.ok(statue(40,-94,0) > 0.8, 'outstretched arm');
   assert.ok(statue(0,0,0) > 0.8, 'body continues to hem without pedestal');
   assert.equal(statue(90,-230,0), 0, 'outside figure');
   for (const [x,y] of [[15,-50],[-45,-82],[60,-100]]) assert.equal(statue(x,y,0), statueMirrored(x,y,0));
   // The size control scales both axes by the same factor around the raised anchor.
   const smallSize = 25, largeSize = 75, smallRadius = s.half * (0.65 + 1.06 * smallSize / 100), largeRadius = s.half * (0.65 + 1.06 * largeSize / 100);
   const small = patterns.redeemer(s, { width: smallSize }), large = patterns.redeemer(s, { width: largeSize });
-  for (const [x,y] of [[0.08,-0.2],[0.35,-0.6],[-0.1,-0.85]]) assert.ok(Math.abs(small(x*smallRadius,y*smallRadius-s.length*0.05,0) - large(x*largeRadius,y*largeRadius-s.length*0.05,0)) < 1e-9, `${x},${y}`);
+  for (const [x,y] of [[0.08,-0.2],[0.35,-0.6],[-0.1,-0.85]]) assert.ok(Math.abs(small(x*smallRadius,y*smallRadius-s.length*0.10,0) - large(x*largeRadius,y*largeRadius-s.length*0.10,0)) < 1e-9, `${x},${y}`);
   for (const pattern of ['staircase', 'redeemer']) {
     const photo=segment(figure()), base=renderKit(photo,{...kit,pattern:'solid',primary:'#ffffff'}), out=renderKit(photo,{...kit,pattern,primary:'#ffffff',secondary:'#000000'});
     assert.ok(out.some((value, i) => i % 4 === 0 && value + 20 < base[i]), pattern);
