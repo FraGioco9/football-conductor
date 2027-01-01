@@ -698,7 +698,7 @@ export const patterns = Object.freeze({
     const radius = s.half * (0.65 + 1.06 * width / 100);
     return (u, v, part) => {
       if (part) return 0;
-      const x = u / radius, y = -0.15 - (v + s.length * 0.15) / radius;
+      const x = u / radius, y = -0.15 - (v + s.length * 0.20) / radius;
       if (y < -1 || y > 1) return 0;
       return sampleStencil(mask, 256, 256, x, y);
     };
