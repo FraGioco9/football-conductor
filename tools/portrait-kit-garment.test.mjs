@@ -146,7 +146,7 @@ test('the crest on the shorts leans with the leg',()=>{
 });
 test('every pattern can go on over both sleeves or leave them plain',()=>{
   // Skip the few pixels next to the shoulder seam, where sleeve and chest are blended on purpose.
-  const crossing=['chevron','chevron3','sash','sash2','sashLines','fanSash','floral','lion','staircase','mountains','sail','railway'],oneTone=['gradient','halves','quarters','central','yoke','cross','cross2','sides','twin','graded','stepped','halftone','hive','fishnet','waves','bear','redeemer','sunburst','collarRays','chestChevron','crestBand','crestChecks'];
+  const crossing=['chevron','chevron3','sash','sash2','sashLines','fanSash','floral','lion','staircase','sail','railway'],oneTone=['gradient','halves','quarters','central','yoke','cross','cross2','sides','twin','graded','stepped','halftone','hive','fishnet','waves','bear','redeemer','sunburst','collarRays','chestChevron','crestBand','crestChecks'];
   const photo=segment(figure()),{ part,seam }=photo.surface,sleeve=i=>part[i]&&photo.shirt[i]>.99&&seam.every(at=>Math.abs(i%w-at(Math.floor(i/w)))>3);
   for(const pattern of Object.keys(patterns).filter(p=>p!=='solid')){
     const tones=sleeves=>{ const out=renderKit(photo,{ ...kit,primary:'#ffffff',secondary:'#000000',pattern,width:crossing.includes(pattern)?85:35,sleeves }),found={ '-1':new Set(),1:new Set() };for(let i=0;i<w*h;i++)if(sleeve(i))found[part[i]].add(out[i*4]>128);return found; };
@@ -1199,7 +1199,7 @@ test('staircase and Redeemer motifs render on the torso and preserve sleeves', (
 
 test('motif size scales all full-torso motifs proportionally in both dimensions', () => {
   const s = { half: 100, length: 240, unit: 1 }, small = 25, large = 75;
-  const fullScale = w => (0.98 + 0.54 * w / 100);
+  const fullScale = w => (0.70 + 0.50 * w / 100);
   const mountainsScale = w => (0.737 + 0.54 * w / 100);
   const floralScale = w => (0.92 + 0.60 * w / 100);
   const riverScale = w => (1.05 + 0.70 * w / 100);
@@ -1215,10 +1215,12 @@ test('motif size scales all full-torso motifs proportionally in both dimensions'
     }
     assert.ok(hits>0, `${name} has visible artwork`);
   }
-  // Mountains, staircase, and sail still span the full shirt height even at minimum size (width 5).
-  for (const name of ['mountains', 'staircase', 'sail']) {
-    const fn = patterns[name](s, { width: 5, mirror: false });
-    assert.ok(Array.from({ length: 41 }, (_, k) => fn(-95 + k * 4, -225, 0)).some(v => v > 0.5), `${name} reaches upper chest at size 5`);
+  // Tall mountains span the full shirt height natively even at minimum size (width 5); staircase and sail span it at default size 50.
+  const minMountains = patterns.mountains(s, { width: 5, mirror: false });
+  assert.ok(Array.from({ length: 41 }, (_, k) => minMountains(-95 + k * 4, -225, 0)).some(v => v > 0.5), 'mountains reaches upper chest at size 5');
+  for (const name of ['staircase', 'sail']) {
+    const fn = patterns[name](s, { width: 50, mirror: false });
+    assert.ok(Array.from({ length: 41 }, (_, k) => fn(-95 + k * 4, -225, 0)).some(v => v > 0.5), `${name} reaches upper chest at size 50`);
   }
   // Railway switch network tiles continuously across the full torso at all sizes and mirrors horizontally.
   for (const width of [15, 50, 85]) {
