@@ -1199,10 +1199,11 @@ test('staircase and Redeemer motifs render on the torso and preserve sleeves', (
 
 test('motif size scales all full-torso motifs proportionally in both dimensions', () => {
   const s = { half: 100, length: 240, unit: 1 }, small = 25, large = 75;
-  const fullScale = w => (1.05 + 0.70 * w / 100);
+  const fullScale = w => (0.98 + 0.54 * w / 100);
+  const riverScale = w => (1.05 + 0.70 * w / 100);
   const scale = w => (0.78 + 0.72 * w / 100);
   for (const name of ['staircase', 'floral', 'lion', 'bear', 'redeemer', 'oak', 'pine', 'mountains', 'sail', 'railway', 'river']) {
-    const sc = name === 'lion' ? (w => 0.45 + 0.60 * w / 100) : name === 'railway' ? (w => 0.85 + 0.70 * w / 100) : ['staircase', 'floral', 'mountains', 'sail', 'river'].includes(name) ? fullScale : scale;
+    const sc = name === 'lion' ? (w => 0.45 + 0.60 * w / 100) : name === 'railway' ? (w => 0.85 + 0.70 * w / 100) : name === 'river' ? riverScale : ['staircase', 'floral', 'mountains', 'sail'].includes(name) ? fullScale : scale;
     const cx = name === 'lion' ? s.half * 1.40 : 0, cy = name === 'lion' ? s.length * 0.025 : 0;
     const a=patterns[name](s,{width:small}), b=patterns[name](s,{width:large});
     let hits=0;
@@ -1211,6 +1212,11 @@ test('motif size scales all full-torso motifs proportionally in both dimensions'
       assert.ok(Math.abs(one-two)<1e-8, `${name}: ${x},${y}`); if(one>0.5) hits++;
     }
     assert.ok(hits>0, `${name} has visible artwork`);
+  }
+  // Mountains, staircase, and sail still span the full shirt height even at minimum size (width 5).
+  for (const name of ['mountains', 'staircase', 'sail']) {
+    const fn = patterns[name](s, { width: 5, mirror: false });
+    assert.ok(Array.from({ length: 41 }, (_, k) => fn(-95 + k * 4, -225, 0)).some(v => v > 0.5), `${name} reaches upper chest at size 5`);
   }
   // Railway switch network tiles continuously across the full torso at all sizes and mirrors horizontally.
   for (const width of [15, 50, 85]) {
