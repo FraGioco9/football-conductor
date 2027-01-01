@@ -705,26 +705,27 @@ export const patterns = Object.freeze({
   },
   // Heraldic Tudor rose on the lower flank with spaced smaller Tudor roses continuing 1:1 onto sleeves, mirrorable.
   floral: canopyMotif('rose', TUDOR_ROSE_RLE, { mirrorable: true }),
-  // Bold unclipped roaring lion head anchored on the lower flank with dynamic heraldic rays extending across the entire shirt at all sizes.
+  // Bold unclipped roaring lion head anchored on the lower flank with dynamic heraldic rays continuing seamlessly onto both sleeves.
   lion: (s, { width, mirror }, soft) => {
     const mask = decodeStencil('lion', LION_HEAD_RLE, 240, 240);
-    const sign = mirror ? -1 : 1, rx = s.half * (0.42 + 0.44 * width / 100), anchorU = s.half * 1.24, anchorV = -s.length * 0.03;
+    const sign = mirror ? -1 : 1, rx = s.half * (0.42 + 0.44 * width / 100), anchorU = s.half * 1.42, anchorV = -s.length * 0.03;
     const haloOffsets = [[0.09, 0], [-0.09, 0], [0, 0.09], [0, -0.09], [0.065, 0.065], [-0.065, 0.065], [0.065, -0.065], [-0.065, -0.065]];
     const rays = [
-      [68, 1.3], [79, 1.6], [90, 1.9], [102, 2.3], [114, 2.7], [126, 2.9],
+      [46, 1.3], [57, 1.5], [68, 1.7], [79, 1.9], [90, 2.1], [102, 2.4], [114, 2.7], [126, 2.9],
       [138, 2.9], [150, 2.6], [162, 2.2], [174, 1.8], [186, 1.5], [198, 1.2]
     ];
-    return (u, v, part) => {
-      if (part) return 0;
-      const x = 1 + (sign * u - anchorU) / rx, y = -1 - (v - anchorV) / rx;
-      if (Math.abs(x) <= 1 && Math.abs(y) <= 1) {
+    return (u, v, part, i) => {
+      const fu = part && s.FX && i != null ? s.FX[i] : u;
+      const fv = part && s.FY && i != null ? s.FY[i] : v;
+      const x = 1 + (sign * fu - anchorU) / rx, y = -1 - (fv - anchorV) / rx;
+      if (!part && Math.abs(x) <= 1 && Math.abs(y) <= 1) {
         const head = sampleStencil(mask, 240, 240, x, y);
         if (head > 0.5) return head;
       }
       const r = Math.hypot(x, y);
       if (r < 0.72) return 0;
       // Keep a clean silhouette-hugging halo around the unclipped mane before rays begin.
-      if (r < 1.18 && Math.abs(x) <= 1.12 && Math.abs(y) <= 1.12) {
+      if (!part && r < 1.18 && Math.abs(x) <= 1.12 && Math.abs(y) <= 1.12) {
         for (const [ox, oy] of haloOffsets) {
           const hx = x + ox, hy = y + oy;
           if (Math.abs(hx) <= 1 && Math.abs(hy) <= 1 && sampleStencil(mask, 240, 240, hx, hy) > 0.5) return 0;
