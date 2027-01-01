@@ -728,14 +728,14 @@ export const patterns = Object.freeze({
     return (u, v, part) => {
       if (part) {
         const sx = (((u / rx + part * 0.45) % 2) + 3) % 2 - 1;
-        const sy = 0.36 + (((-v) / ry) % 0.60 + 0.60) % 0.60;
+        const sy = 0.46 + (((-v) / ry) % 0.54 + 0.54) % 0.54;
         return sampleStencil(mask, 192, 256, sx, sy);
       }
       const x = u / rx, y = -1 - (v + base) / ry;
       if (y < -1) return 0;
       if (y > 1) {
         const sx = (((x % 2) + 3) % 2) - 1;
-        const sy = 0.42 + (((y - 1) % 0.54) + 0.54) % 0.54;
+        const sy = 0.46 + (((y - 1) % 0.54) + 0.54) % 0.54;
         return sampleStencil(mask, 192, 256, sx, sy);
       }
       return sampleStencil(mask, 192, 256, x, y);
