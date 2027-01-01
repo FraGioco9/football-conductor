@@ -1109,7 +1109,7 @@ export async function runForward(state0,seasons,{onSeason,...options}={}){
    surplus:{clubs:market.surplus.clubs,available:String(market.surplus.available),idle:market.surplus.idle,bought:market.moves.filter(x=>x.over>0n).length,
     over:String(market.moves.reduce((t,x)=>t+x.over,0n)),wages:String(state.clubs.reduce((t,c)=>{const x=(wageByClub.get(c.id)||0n)-(expectedPrizes(c)??0n);return t+(market.surplus.left.get(c.id)>0n&&x>0n?x:0n);},0n))},
    depth:{must:market.moves.filter(x=>x.depth==='must').length,may:market.moves.filter(x=>x.depth==='may').length,volume:String(market.moves.reduce((t,x)=>t+(x.depth?x.price:0n),0n)),
-    lowerTier,balanced:state.clubs.filter(c=>!missingPlayers(rosters.get(c.id)??[],rosterFloor)).length},
+    lowerTier,balanced:state.clubs.filter(c=>!missingPlayers(rosters.get(c.id)??[],ROSTER_FLOOR)).length},
    cheapFree:{signings:market.low.count,wages:String(market.low.wages)},
    levels:{signedBelow:market.signings.filter(x=>x.suitability<market.levels.get(x.club).min).length,signedAbove:market.signings.filter(x=>x.suitability>market.levels.get(x.club).max).length,
     boughtBelow:market.moves.filter(x=>x.suitability<market.levels.get(x.buyer).min).length,boughtAbove:market.moves.filter(x=>x.suitability>market.levels.get(x.buyer).max).length,
