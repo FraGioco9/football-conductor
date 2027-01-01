@@ -4,7 +4,7 @@ import type {Database,Statement} from './database.ts';
 import {parseWorldV1} from './types.ts';
 import clubs from '../../data/clubs.json' with {type:'json'};
 import {economyReconciliationStatements,parseEconomyReconciliationRows,isEconomicPurpose} from './economic-ledger.ts';
-import {rewardCalendarBudget} from './reward-settlement-plan.mjs';
+import {rewardCalendarBudget,supportsRewardVersion} from './reward-settlement-plan.mjs';
 import {prepareRewardPayrollGuards} from './reward-calendar-gate.ts';
 import {readPayrollPaydayEvidence} from './payroll-settlement-command.ts';
 
@@ -74,7 +74,6 @@ export function parseEconomySummaryQuery(query:URLSearchParams){
  if(view==='periods'&&season===undefined)throw new ApiError(422,'invalid_economy_query');
  return {season,periodsOnly:view==='periods'};
 }
-const rewardBudget=rewardCalendarBudget();
 async function monitoringSchema(db:Database,access:readonly Statement[]){
  const rows=await db.batch([...access,db.prepare("SELECT COUNT(*) AS n FROM sqlite_schema WHERE type='view' AND name IN ('economic_genesis_status','payroll_allocation_paid','payroll_claim_outstanding')")]);
  return rows.at(-1)!.results[0]?.n===3;
@@ -125,8 +124,12 @@ function monitoringStatements(db:Database,first?:number,allHistory=false,include
  ];
 }
 type MonitoringRows=Awaited<ReturnType<Database['batch']>>;
+const economyControlSql=`SELECT c.active_version,c.posting_enabled,json_extract(p.rules_json,'$.rewardVersion') AS reward_version
+   FROM economic_control c JOIN economic_policy_versions p ON p.version=c.active_version WHERE c.id=1`;
 function monitoringData(world:ReturnType<typeof parseWorldV1>,control:Record<string,unknown>|undefined,rows:MonitoringRows,first?:number,allHistory=false,includeGenesis=true){
  const available=rows.length===(includeGenesis?6:5),initialized=!!control;
+ const rewardVersion=control?.reward_version;
+ const rewardBudget=rewardCalendarBudget(supportsRewardVersion(rewardVersion)?rewardVersion:undefined);
  const root=includeGenesis?rows[0]?.results:undefined;
  const [journal,events,coverage,claims,reversals]=rows.slice(includeGenesis?1:0).map(r=>r.results);
  const genesis=root?.[0];
@@ -208,7 +211,7 @@ async function readEconomySummary(db:Database,access:readonly Statement[],first:
  assertAccess(access);
  const monitor=await monitoringSchema(db,access);
  const result=await db.batch([...access,db.prepare(worldSql),db.prepare(snapshotSql),
-  db.prepare('SELECT active_version,posting_enabled FROM economic_control WHERE id=1'),
+  db.prepare(economyControlSql),
   db.prepare('SELECT kind,COUNT(*) AS n,SUM(balance_cc) AS balance,SUM(reserved_cc) AS held,SUM(available_cc) AS available FROM economic_available_balances GROUP BY kind'),
   db.prepare('SELECT COUNT(*) AS n FROM economic_transactions'),...(monitor?[db.prepare(domainSnapshotSql),db.prepare(nextPaydaySql),...monitoringStatements(db,first)]:[])]);
  const [w,snapshot,c,b,t,...domain]=result.slice(access.length);
@@ -231,7 +234,7 @@ export async function readAdminEconomyPeriods(db:Database,access:readonly Statem
  assertAccess(access);
  const monitor=await monitoringSchema(db,access);
  const result=await db.batch([...access,db.prepare(worldSql),db.prepare(snapshotSql),
-  db.prepare('SELECT active_version,posting_enabled FROM economic_control WHERE id=1'),
+  db.prepare(economyControlSql),
   ...(monitor?[db.prepare(domainSnapshotSql),...monitoringStatements(db,first,false,false)]:[])]);
  const [w,snapshot,c,...domain]=result.slice(access.length);
  const world=parseWorldV1(w.results[0]);
@@ -245,7 +248,7 @@ export async function readAdminEconomyReconciliation(db:Database,access:readonly
  // Keep core totals, period evidence and both snapshot tokens in one batch.
  // No second account aggregation or financial mutation is needed.
  const result=await db.batch([...access,db.prepare(worldSql),db.prepare(snapshotSql),
-  db.prepare('SELECT active_version,posting_enabled FROM economic_control WHERE id=1'),
+  db.prepare(economyControlSql),
   ...economyReconciliationStatements(db),...(monitor?[db.prepare(domainSnapshotSql),...monitoringStatements(db,undefined,true)]:[])]);
  const [w,snapshot,c,...rest]=result.slice(access.length);
  const world=parseWorldV1(w.results[0]),control=c.results[0];

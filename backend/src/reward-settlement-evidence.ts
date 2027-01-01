@@ -12,7 +12,7 @@ import {replayLineupSeasonV1} from './lineup-season-replay.ts';
 import {verifyLineupSeasonArchiveV1,type LineupSeasonArchiveProofV1} from './lineup-season-archive-proof.ts';
 import type {Progression,FinalizedSportingMatch} from './knockout-progression.ts';
 import {rankLeagueTable,type LeagueRow} from './league-standings.ts';
-import {planRewardSettlement,type RewardProjection,type RewardPlan} from './reward-settlement-plan.mjs';
+import {planRewardSettlement,supportsRewardVersion,type RewardProjection,type RewardPlan} from './reward-settlement-plan.mjs';
 import {rewardManifestV1} from './economic-evidence-codec.mjs';
 
 const invalid=():never=>{throw new ApiError(422,'reward_evidence_invalid')};
@@ -103,7 +103,7 @@ export async function prepareRewardSettlement(db:Database,pin:RewardVersionPin){
  const world=await readWorld(db);
  if(world.phase!=='active'||(world.day!==28&&world.day!==56)||world.seasonNumber<1)
   throw new ApiError(409,'reward_payday_required');
- if(!pin||pin.rewardVersion!=='draft-5')return invalid();
+ if(!pin||!supportsRewardVersion(pin.rewardVersion))return invalid();
  const day=world.day;
  const proof=day===56?await verifyLineupSeasonArchiveV1(db,world):null;
  const evidence=proof?.evidence??await loadSeasonSportingEvidence(db,world);

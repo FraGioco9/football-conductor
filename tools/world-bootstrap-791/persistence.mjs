@@ -182,9 +182,16 @@ export function inspectOpeningContractHandoff(handoff,rows){
  for(const row of rows){
   const intent=expected.get(row.player_id);
   insist(intent&&!seen.has(row.player_id)&&positiveInt(row.id,1)&&!ids.has(row.id)&&row.world_generation===payload.worldGeneration&&row.club_key===intent.clubKey&&row.duration_seasons===intent.durationSeasons&&row.start_tick===0&&row.scheduled_end_tick===56*intent.durationSeasons&&row.closed_tick===null&&row.close_reason===null&&row.signed_mandate_id===null&&row.signing_key===intent.signingKey&&positiveInt(row.signed_at_ms,1),"unexpected signed opening contract");
-  // Contract schema enforces the approved DRAFT bounds; audit the persisted
-  // policy/version and fixed AI demand, not a replacement salary calculation.
-  insist(row.policy_version==="contract-draft-v1"&&row.minimum_arc===(intent.division===1?40:20)&&positiveInt(row.reference_arc,row.minimum_arc)&&positiveInt(row.maximum_arc,row.reference_arc)&&positiveInt(row.annual_salary_arc,row.minimum_arc)&&row.annual_salary_arc<=row.maximum_arc&&row.ai_demand_arc===row.annual_salary_arc&&row.maximum_arc===2*row.reference_arc&&row.ai_demand_arc===Math.ceil(5*row.reference_arc/4),"invalid signed opening wage snapshot");
+  // The persisted amount and version must agree with the policy that produced the quote.
+  const v2=row.policy_version==='contract-economy-v2-v1';
+  const whole=row.policy_version==='contract-whole-cc-v1';
+  const draft=row.policy_version==='contract-draft-v1';
+  const minimum=v2?row.reference_arc:(intent.division===1?40:20)*(whole?1000:1);
+  const step=whole?1000:1;
+  const demand=v2?row.reference_arc:Math.ceil(5*row.reference_arc/(4*step))*step;
+  insist((v2||whole||draft)&&positiveInt(minimum,1)&&row.minimum_arc===minimum&&
+   positiveInt(row.reference_arc,minimum)&&row.maximum_arc===2*row.reference_arc&&
+   row.annual_salary_arc===demand&&row.ai_demand_arc===demand,'invalid signed opening wage snapshot');
   seen.add(row.player_id);ids.add(row.id);
  }
  const missing=payload.intents.filter(x=>!seen.has(x.playerId));

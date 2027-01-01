@@ -1,5 +1,6 @@
 /** #778 isolated payroll planning. Trusted persistence adapters must certify all inputs. No writes. */
-import {competitionRewards,participationInstallments} from '../../assets/competition-rewards.mjs';
+import {competitionRewards,REWARDS_VERSION} from '../../assets/competition-rewards.mjs';
+import {rewardParticipationAtPayday} from './reward-settlement-plan.mjs';
 import { earnedBetween, canAffordNextPayday, CONTRACT_POLICY } from './player-contract-policy.ts';
 const DAYS=CONTRACT_POLICY.earningDays, LIMIT=1_000_000_000_000;
 function integer(n,min=0,max=LIMIT){if(!Number.isSafeInteger(n)||n<min||n>max)throw new RangeError('invalid_payroll_integer');return n;}
@@ -57,7 +58,7 @@ export function nextPaydayAffordability({uncommittedCash,uncreditedGuaranteedPar
 
 /** Only use with authoritative, confirmed entrants and an independently guarded funded hold.
  * The official Rewards module owns the amounts and split, not payroll. */
-export function guaranteedParticipationForClub(bindings,clubKey,day){
+export function guaranteedParticipationForClub(bindings,clubKey,day,rewardVersion=REWARDS_VERSION){
  if(day!==28&&day!==56)throw new RangeError('invalid_payday');
  const seen=new Set();
  let amount=0;
@@ -66,7 +67,7 @@ export function guaranteedParticipationForClub(bindings,clubKey,day){
   seen.add(b.competitionId);
   const rule=competitionRewards(b.competitionId);
   if(!rule||b.clubIds.length!==rule.capacity||new Set(b.clubIds).size!==b.clubIds.length)throw new Error('invalid_reward_entrants');
-  if(b.clubIds.includes(clubKey))amount+=participationInstallments(rule)[day===28?0:1];
+  if(b.clubIds.includes(clubKey))amount+=rewardParticipationAtPayday(rule.id,day,rewardVersion);
  }
  return integer(amount);
 }

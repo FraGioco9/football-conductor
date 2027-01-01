@@ -5,9 +5,8 @@ import type {WorldV1} from './types.ts';
 import {ApiError} from './errors.ts';
 import {economicAssert,clubTreasuryId,economicReconciliationGuard} from './economic-ledger.ts';
 import {earnedBetween,canAffordNextPayday,payrollAnnualSalarySql,type Affordability} from './player-contract-policy.ts';
-import {annualRewardHoldId} from './reward-calendar-gate.ts';
+import {annualRewardHoldId,readPinnedRewardBudget} from './reward-calendar-gate.ts';
 import {requireEconomicGenesisGuard} from './economic-genesis.ts';
-import {rewardCalendarBudget} from './reward-settlement-plan.mjs';
 import {loadSeasonSnapshotAuthority} from './season-snapshot-authority.ts';
 import {canonicalHash} from './catalogue-snapshot.ts';
 import {guaranteedParticipationForClub} from './payroll-plan.mjs';
@@ -145,7 +144,7 @@ async function preparePayrollAffordabilityForScope(db:Database,world:WorldV1,clu
     if(!row||row.kind!==kind||row.scope!==scope||typeof row.scheduled_day!=='number'||row.scheduled_day<1||row.scheduled_day>12||typeof row.completed_at!=='number'||row.completed_at<=0||row.receipt_hash!==hash)return fail();
     confirmationGuards.push(economicAssert(db,"SELECT 1 FROM season_admin_events WHERE season_number=? AND event_id=? AND kind=? AND scope=? AND status='completed' AND scheduled_day=? AND completed_at=? AND receipt_hash=?",[season,eventId,kind,scope,row.scheduled_day,row.completed_at,hash]));
    }
-   const budget=rewardCalendarBudget(),holdId=annualRewardHoldId(generation,season),remaining=day===28?budget.annual:budget.day56;
+   const budget=await readPinnedRewardBudget(db),holdId=annualRewardHoldId(generation,season,budget.version),remaining=day===28?budget.annual:budget.day56;
    const fundedSql=`SELECT 1 FROM economic_open_holds h JOIN economic_policy_versions p ON p.version=h.config_version
    WHERE h.id=? AND h.source_id=h.id AND h.account_id='reserve' AND h.actor_id='reward-settlement-v1' AND h.purpose='REWARD_BUDGET'
    AND h.config_version=? AND h.amount_cc=? AND h.remaining_cc=? AND json_extract(p.rules_json,'$.rewardVersion')=?
@@ -155,7 +154,7 @@ async function preparePayrollAffordabilityForScope(db:Database,world:WorldV1,clu
    AND NOT EXISTS(SELECT 1 FROM economic_transactions t JOIN economic_transactions v ON v.reversal_of=t.id WHERE t.hold_id=h.id)`;
    const fa=[holdId,balance.active_version,budget.annual,remaining,budget.version,season,'rewards:'+day,day,generation,season,day];
    if(await db.prepare(fundedSql).bind(...fa).first()){
-    guaranteed=guaranteedParticipationForClub(approved.bindings,club,day);
+    guaranteed=guaranteedParticipationForClub(approved.bindings,club,day,budget.version);
     guards.push(...authority.guards,...confirmationGuards,economicAssert(db,fundedSql,fa),
      economicAssert(db,'SELECT 1 FROM seasons WHERE season_number=? AND generation=? AND participants_hash=? AND rules_hash=? AND snapshot_json=?',[season,generation,source.participants_hash,source.rules_hash,source.snapshot_json]));
    }

@@ -67,12 +67,12 @@ export function offerExpiresAt(createdAt:number):number {
  return createdAt+CONTRACT_POLICY.offerLifetimeMs;
 }
 
-/** #779: trusted payroll SQL for the original signed rate or its prospective
- * season-specific promotion floor. The view is derived from immutable approved snapshots.
+/** Trusted payroll SQL for the signed rate or the applicable seasonal adjustment.
+ * The view derives promotions and relegations from immutable approved snapshots.
  * No caller-controlled SQL; contract history and previous payroll receipts stay intact. */
 export function payrollAnnualSalarySql(season:number):string {
  if(!Number.isSafeInteger(season)||season<1)throw new RangeError('invalid_payroll_season');
  return season>=2
-  ? `COALESCE((SELECT annual_salary_cc FROM player_contract_promotion_boundaries WHERE contract_id=player_signed_contracts.id AND effective_season<=${season}),annual_salary_cc)`
+  ? `COALESCE((SELECT annual_salary_cc FROM player_contract_salary_adjustments WHERE contract_id=player_signed_contracts.id AND effective_season<=${season} AND (last_season IS NULL OR last_season=${season})),annual_salary_cc)`
   : 'annual_salary_cc';
 }

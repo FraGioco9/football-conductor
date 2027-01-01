@@ -22,9 +22,27 @@ public amounts use the same unit. The API validates integer amounts, and
 
 The initial allocation (*genesis*) gives every one of the 320 clubs its starting funds. It runs once and survives sporting resets.
 
+Economy V2 computes opening capital from the annual wages of the opening
+roster, minus the league guarantee plus the approved tier budget. The
+funding preview derives those wages from the pinned opening plan using the
+same salary calculation as the signing command. The world publisher
+reconciles the signed annual wages to the approved capital before
+publication.
+
 ## Rewards
 
-Rewards are paid on day 28 (participation) and day 56 (placement and outcome), from certified results only. The figure shown in the interface is an estimate, not a right to payment.
+For a world funded with the Economy V2 rewards policy, the league guarantee
+is the lowest final-rank award in each division's approved prize table. The
+full amount is paid on day 28 from the funded reserve after entrant
+confirmation. On day 56 the league pays each club's final-rank award minus
+that guarantee. Cup round awards and league-phase win and draw awards are
+also paid on day 56. League ranks and cup results come from verified
+sporting receipts. The annual budget is 4.88 billion CC.
+
+The funding policy pins the schedule used by both paydays. Worlds already
+funded under `draft-5` keep their pinned schedule so prior receipts can be
+reconciled. The display is an estimate. Settlement uses the funded schedule
+and authoritative sporting evidence.
 
 ## Salaries
 
@@ -32,4 +50,4 @@ Salaries mature every day and are paid on days 28 and 56, after rewards. The old
 
 ## Status
 
-These parts being in the code does not mean they are active in the shared world. Activating or changing them needs owner approval. Economy V2 ([#1078](https://github.com/FraGioco9/football-conductor/pull/1078)) will replace the values and connect them to the game.
+These parts being in the code does not mean they are active in the shared world. Activating or changing them needs owner approval. The [Economy V2 standalone](https://github.com/FraGioco9/football-conductor/pull/1078) established the approved values. [#1068](https://github.com/FraGioco9/football-conductor/issues/1068) tracks game integration and activation.

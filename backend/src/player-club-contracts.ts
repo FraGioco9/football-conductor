@@ -13,6 +13,8 @@ import type {WorldV1} from './types.ts';
 import {readWorld} from './world-repository.ts';
 import {loadApprovedSnapshot} from './approved-season-one.ts';
 import {loadSeasonSnapshotAuthority} from './season-snapshot-authority.ts';
+import {ECONOMY_V2_SALARY_POLICY,economyV2OpeningSalary} from './economy-v2-salaries.mjs';
+import {ECONOMY_V2_REWARDS} from './reward-settlement-plan.mjs';
 import {CONTRACT_POLICY,salaryBounds} from './player-contract-policy.ts';
 import {parsePrepareRequest,parseIdempotencyKey} from './command-contract.ts';
 import {CURRENT_PLAYER_CONTRACTS_SQL} from './effective-player-contracts.mjs';
@@ -162,20 +164,31 @@ export async function previewAdminContract(db:Database,input:unknown){
  * Scope: initial players at AI-managed clubs, Season 0 only.
  * Cash-only proof is sufficient, never assumes an unpaid guaranteed reward.
  * No human consent, active-season arrears, payroll settlement or opening release bypass. */
-export type OpeningSalaryAuthority=(db:Database,world:WorldV1,clubKey:string)=>Promise<{
- expectedAnnualRewardsBaseCc:number;sourceVersion:string;guards:readonly Statement[];
-}>;
+export type OpeningSalaryAuthority=(db:Database,world:WorldV1,clubKey:string,runKey?:string)=>Promise<{
+ sourceVersion:string;guards:readonly Statement[];
+}&({kind?:'forecast';expectedAnnualRewardsBaseCc:number}|{kind:'economy-v2';runKey:string;expectedAnnualRewardsBaseCc:null})>;
 /** Trusted immutable policy input, not a default forecast. All 256 active club
  * estimates must belong to the exact approved opening snapshot and generation.
  * No policy row is created here; absent approval/configuration means unavailable. */
-export const readOpeningSalaryAuthority:OpeningSalaryAuthority=async(db,world,club)=>{
+export const readOpeningSalaryAuthority:OpeningSalaryAuthority=async(db,world,club,runKey)=>{
  const snapshot=await loadApprovedSnapshot();
  const row=await db.prepare("SELECT p.version,p.rules_json FROM economic_control c JOIN economic_policy_versions p ON p.version=c.active_version WHERE c.id=1 AND c.posting_enabled=1").first<{version:string;rules_json:string}>();
  if(!row)throw new ApiError(503,'salary_reference_unavailable');
- let value:unknown;try{value=JSON.parse(row.rules_json).openingContracts}catch{throw new ApiError(503,'salary_reference_unavailable')}
+ let rules;try{rules=JSON.parse(row.rules_json)}catch{throw new ApiError(503,'salary_reference_unavailable')}
  const fail=()=>new ApiError(503,'salary_reference_unavailable');
+ const value:unknown=rules.openingContracts;
  if(!value||typeof value!=='object'||Array.isArray(value))throw fail();
  const policy=value as Record<string,unknown>;
+ const guards=[abortUnless(db,"SELECT 1 FROM economic_control c JOIN economic_policy_versions p ON p.version=c.active_version WHERE c.id=1 AND c.posting_enabled=1 AND p.version=? AND p.rules_json=?",[row.version,row.rules_json])];
+ if(rules.rewardVersion===ECONOMY_V2_REWARDS){
+  if(Object.keys(policy).sort().join(',')!=='participantsHash,rulesHash,runKey,schema,worldGeneration'||
+   policy.schema!=='opening-contract-schedule-v2'||!runKey||runKey!==policy.runKey||
+   policy.worldGeneration!==world.generation||policy.participantsHash!==snapshot.participantsHash||
+   policy.rulesHash!==snapshot.rulesHash||
+   !snapshot.bindings.some(b=>!b.competitionId.startsWith('int-')&&b.clubIds.includes(club)))throw fail();
+  return {kind:'economy-v2',runKey,expectedAnnualRewardsBaseCc:null,sourceVersion:'opening-forecast:'+await hashText(row.rules_json),guards};
+ }
+
  if(Object.keys(policy).sort().join(',')!=='expectedRewardsByClub,formulaVersion,participantsHash,rulesHash,schema,worldGeneration'||
  policy.schema!=='opening-contract-forecast-v1'||policy.worldGeneration!==world.generation||policy.participantsHash!==snapshot.participantsHash||policy.rulesHash!==snapshot.rulesHash||policy.formulaVersion!==MARKET_VALUE_CONFIG.version)throw fail();
  const entries=policy.expectedRewardsByClub;
@@ -183,7 +196,7 @@ export const readOpeningSalaryAuthority:OpeningSalaryAuthority=async(db,world,cl
  const estimates=entries as Record<string,unknown>;
  const active=snapshot.bindings.filter(x=>!x.competitionId.startsWith('int-')).flatMap(x=>[...x.clubIds]);
  if(active.length!==256||Object.keys(estimates).length!==active.length||active.some(k=>!Object.hasOwn(estimates,k)||typeof estimates[k]!=='number'||!Number.isFinite(estimates[k])||Number(estimates[k])<=0||Number(estimates[k])>1_000_000_000_000)||!Object.hasOwn(estimates,club))throw fail();
- return {expectedAnnualRewardsBaseCc:Number(estimates[club]),sourceVersion:'opening-forecast:'+await hashText(row.rules_json),guards:[abortUnless(db,"SELECT 1 FROM economic_control c JOIN economic_policy_versions p ON p.version=c.active_version WHERE c.id=1 AND c.posting_enabled=1 AND p.version=? AND p.rules_json=?",[row.version,row.rules_json])]};
+ return {expectedAnnualRewardsBaseCc:Number(estimates[club]),sourceVersion:'opening-forecast:'+await hashText(row.rules_json),guards};
 };
 async function openingStageGuard(db:Database,generation:string,club:string,id:number,duration:number,runKey?:string){
  // #797's root is intentionally not a release receipt. If present, ordinary
@@ -225,13 +238,23 @@ async function prepareInitialAiContract(db:Database,parsed:ReturnType<typeof par
  if(!await db.prepare(aiClubSql).bind(club).first())throw new ApiError(409,'contract_human_consent_required');
  const player=await db.prepare(eligibleSql).bind(id,world.generation,id).first<{payload_json:string}>();
  if(!player)throw new ApiError(409,'contract_player_ineligible');
- const forecast=await authority(db,world,club);
+ const forecast=await authority(db,world,club,openingRunKey);
  if(!forecast||typeof forecast.sourceVersion!=='string'||!forecast.sourceVersion.trim()||forecast.sourceVersion.length>100||
  !Array.isArray(forecast.guards)||!forecast.guards.length)throw new ApiError(503,'salary_reference_unavailable');
  const payload=JSON.parse(player.payload_json) as MarketValueInput&{initial_age?:number};
- const raw=rawDestinationSalaryReferenceBaseCc({...payload,age:payload.age??payload.initial_age??0},forecast.expectedAnnualRewardsBaseCc);
- if(raw===null)throw new ApiError(503,'salary_reference_unavailable');
- const bounds=salaryBounds(division,raw),wage=bounds.aiDemand;
+ let bounds:ReturnType<typeof salaryBounds>;
+ const salaryFormulaVersion=forecast.kind==='economy-v2'?ECONOMY_V2_SALARY_POLICY:MARKET_VALUE_CONFIG.version;
+ const salaryPolicyVersion=forecast.kind==='economy-v2'?ECONOMY_V2_SALARY_POLICY:CONTRACT_POLICY.version;
+ if(forecast.kind==='economy-v2'){
+  if(forecast.runKey!==openingRunKey)throw new ApiError(503,'salary_reference_unavailable');
+  const offer=economyV2OpeningSalary(payload,duration,forecast.runKey,id);
+  bounds={minimum:offer,reference:offer,maximum:offer*CONTRACT_POLICY.ceilingMultiple,aiDemand:offer};
+ }else{
+  const raw=rawDestinationSalaryReferenceBaseCc({...payload,age:payload.age??payload.initial_age??0},forecast.expectedAnnualRewardsBaseCc);
+  if(raw===null)throw new ApiError(503,'salary_reference_unavailable');
+  bounds=salaryBounds(division,raw);
+ }
+ const wage=bounds.aiDemand;
  // Keep the explicit #802 readiness error at preflight. #803's returned guards
  // already include #802, reconciliation, the exact world and commitments.
  // Both preview and signing execute that same proof; no second commitment store.
@@ -246,9 +269,9 @@ async function prepareInitialAiContract(db:Database,parsed:ReturnType<typeof par
  const {inputs,financeVersion}=funding;
  const {newDue,committedUncoveredWages:committed,uncommittedCash:availableCc}=inputs;
  const quoteHash=await hashText(encodeOpeningContractQuoteV1({generation:world.generation,revision:world.revision,club,id,duration,
-  playerPayloadHash:await hashText(player.payload_json),salaryFormulaVersion:MARKET_VALUE_CONFIG.version,forecastVersion:forecast.sourceVersion,
+  playerPayloadHash:await hashText(player.payload_json),salaryFormulaVersion,forecastVersion:forecast.sourceVersion,
   expectedAnnualRewardsCc:forecast.expectedAnnualRewardsBaseCc,financeVersion,bounds,newDue,committed,availableCc}));
- return {world,club,id,duration,forecast,player,bounds,wage,funding,coachFundingGuards,stageGuard,aiClubSql,quoteHash};
+ return {world,club,id,duration,forecast,player,bounds,wage,funding,coachFundingGuards,stageGuard,aiClubSql,quoteHash,salaryFormulaVersion,salaryPolicyVersion};
 }
 export async function signInitialAiContract(
  db:Database,session:AdminSession,input:unknown,keyInput:string|null,now:number,authority:OpeningSalaryAuthority,expectedQuoteHash?:string,openingRunKey?:string
@@ -264,12 +287,12 @@ export async function signInitialAiContract(
   const concurrent=await replay(db,session,cmd,key,hash,now);if(concurrent)return concurrent;
   throw error;
  }
- const {world,forecast,player,bounds,wage,funding,coachFundingGuards,stageGuard,aiClubSql,quoteHash}=prepared;
+ const {world,forecast,player,bounds,wage,funding,coachFundingGuards,stageGuard,aiClubSql,quoteHash,salaryFormulaVersion,salaryPolicyVersion}=prepared;
  const {inputs,financeVersion}=funding;
  if(expectedQuoteHash!==undefined&&expectedQuoteHash!==quoteHash)throw new ApiError(409,'contract_quote_changed');
  const operationId=crypto.randomUUID(),result:Outcome={operationId,world:{...world,revision:world.revision+1}};
  const receipt={...result,...(openingRunKey===undefined?{}:{openingRunKey}),contract:{playerId:id,clubKey:club,durationSeasons:duration,annualSalaryCc:wage,referenceCc:bounds.reference,
-  salaryFormulaVersion:MARKET_VALUE_CONFIG.version,forecastVersion:forecast.sourceVersion,expectedAnnualRewardsCc:forecast.expectedAnnualRewardsBaseCc,financeVersion,
+  salaryFormulaVersion,forecastVersion:forecast.sourceVersion,expectedAnnualRewardsCc:forecast.expectedAnnualRewardsBaseCc,financeVersion,
   firstPaydayDueCc:inputs.newDue,existingDueCc:inputs.committedUncoveredWages,availableCc:inputs.uncommittedCash,quoteHash}};
  const audit=db.prepare('INSERT INTO admin_operations(id,generation,idempotency_key,request_hash,account_id,command,expected_revision,resulting_revision,outcome_json,created_at) VALUES(?,?,?,?,?,?,?,?,?,?)')
   .bind(operationId,world.generation,key,hash,session.actor.id,command,world.revision,result.world.revision,JSON.stringify(receipt),now);
@@ -283,7 +306,7 @@ export async function signInitialAiContract(
    ...funding.guards,...coachFundingGuards,
    ...(openingRunKey===undefined?[]:[audit]),
    db.prepare("INSERT INTO player_signed_contracts(player_id,world_generation,club_key,signed_at_ms,start_tick,duration_seasons,scheduled_end_tick,annual_salary_cc,minimum_cc,reference_cc,maximum_cc,policy_version,ai_demand_cc,signing_key) VALUES(?,?,?,?,0,?,?,?,?,?,?,?,?,?)")
-    .bind(id,world.generation,club,now*1000,duration,duration*56,wage,bounds.minimum,bounds.reference,bounds.maximum,CONTRACT_POLICY.version,wage,'initial:'+world.generation+':'+id),
+    .bind(id,world.generation,club,now*1000,duration,duration*56,wage,bounds.minimum,bounds.reference,bounds.maximum,salaryPolicyVersion,wage,'initial:'+world.generation+':'+id),
    db.prepare('UPDATE world_state SET revision=revision+1 WHERE id=1 AND generation=? AND revision=?').bind(world.generation,world.revision),
    ...(openingRunKey===undefined?[audit]:[]),
   ]);
