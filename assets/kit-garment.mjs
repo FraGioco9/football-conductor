@@ -692,13 +692,13 @@ export const patterns = Object.freeze({
     const spanX = s.half * (0.95 + width * 0.008), spanY = s.length * 0.72;
     return (u, v, part) => part ? 0 : sampleStencil(mask, 256, 256, (mirror ? -u : u) / spanX, -(v + s.length * 0.38) / (spanY / 2));
   },
-  // The chosen monochrome artwork rises from the hem, like maritime waves.
+  // Upper half of the chosen artwork rises from the hem, without the pedestal.
   redeemer: (s, { width, mirror }) => {
     const mask = decodeStencil('redeemer', REDEEMER_ART_RLE, 256, 256);
-    const sign = mirror ? -1 : 1, spanY = s.length * (0.76 + 0.48 * width / 100);
+    const sign = mirror ? -1 : 1, spanY = s.length * (0.48 + 0.20 * width / 100);
     return (u, v, part) => {
       if (part) return 0;
-      const x = sign * u / (s.half * 1.18), y = -1 + 2 * (-v / spanY);
+      const x = sign * u / (s.half * 1.18), y = -0.15 + 1.15 * (-v / spanY);
       if (y < -1 || y > 1) return 0;
       return sampleStencil(mask, 256, 256, x, y);
     };

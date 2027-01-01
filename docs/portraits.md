@@ -100,7 +100,7 @@ New kits start with the Football Conductor commercial sponsor in white or charco
 
 ## Kit pattern choices
 
-The shirt editor includes a mirrorable staircase and a mirrorable Christ the Redeemer motif. Both use the secondary colour and stay on the torso. Like maritime waves, the Christ artwork is anchored to the hem and width adjusts its vertical span. The mirror control reverses the vertical direction of the continuous and stepped shirt gradients.
+The shirt editor includes a mirrorable staircase and a mirrorable Christ the Redeemer motif. Both use the secondary colour and stay on the torso. Like maritime waves, the Christ artwork is anchored to the hem and width adjusts its vertical span; the visible upper body continues beyond the hem without the pedestal. The mirror control reverses the vertical direction of the continuous and stepped shirt gradients.
 
 The shared neutral palette also includes antique gold (`#B08D57`), champagne gold (`#D8C49A`), light silver (`#D5D9DC`), pewter (`#788087`), warm ivory (`#F2EBDD`) and warm charcoal (`#292725`). These are selectable for kits and sponsor colours; contrast still depends on the background and pattern.
 

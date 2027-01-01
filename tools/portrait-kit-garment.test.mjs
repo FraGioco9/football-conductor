@@ -1183,8 +1183,9 @@ test('staircase and Redeemer motifs render on the torso and preserve sleeves', (
   const statue = patterns.redeemer(s, { width: 50, mirror: false }, soft), statueMirrored = patterns.redeemer(s, { width: 50, mirror: true }, soft);
   assert.equal(stairs(0, -50, 1), 0); assert.equal(statue(0, -50, -1), 0);
   for (const [x,y] of [[15,-50],[-45,-80],[60,-100]]) assert.equal(stairs(x,y,0), mirrored(-x,y,0));
-  assert.ok(statue(10,-80,0) > 0.9, 'figure centre');
-  assert.ok(statue(40,-170,0) > 0.8, 'outstretched arm');
+  assert.ok(statue(0,-20,0) > 0.8, 'upper body');
+  assert.ok(statue(40,-70,0) > 0.8, 'outstretched arm');
+  assert.ok(statue(0,0,0) > 0.8, 'body continues to hem without pedestal');
   assert.equal(statue(90,-230,0), 0, 'outside figure');
   for (const [x,y] of [[15,-50],[-45,-170],[60,-180]]) assert.equal(statue(x,y,0), statueMirrored(-x,y,0));
   for (const pattern of ['staircase', 'redeemer']) {
