@@ -328,15 +328,15 @@ test('#763 indexed valuation: actual local D1 global ordering, range, parity and
     const cc=await call('/api/players?sort=market_value_cc&order='+order+'&offset='+offset);
     assert.equal(cc.ccDenomination,'cc-denomination-v2');
     assert.equal(cc.count,canonical.count);
-    assert.deepEqual(cc.players,canonical.players.map(({marketValueBaseCc,...rest})=>({...rest,market_value_cc:marketValueBaseCc===null?null:marketValueBaseCc*1000})));
+    assert.deepEqual(cc.players,canonical.players.map(({marketValueBaseCc,...rest})=>({...rest,market_value_cc:marketValueBaseCc})));
    }
   }
   for(const query of ['?denomination=cc2','?denomination=arc2','?sort=market_value_arc','?denomination=cc2&denomination=arc2']){
    assert.equal((await worker.fetch(new Request('https://example.invalid/api/players'+query),{DB:db} as Env)).status,422);
   }
-  const converted=await call('/api/players?valueMin='+bound*1000+'&valueMax='+bound*1000+'&position=CM&sort=market_value_cc');
+  const converted=await call('/api/players?valueMin='+bound+'&valueMax='+bound+'&position=CM&sort=market_value_cc');
   assert.equal(converted.count,exact.count);
-  assert.deepEqual(converted.players,exact.players.map(({marketValueBaseCc,...x})=>({...x,market_value_cc:bound*1000})));
+  assert.deepEqual(converted.players,exact.players.map(({marketValueBaseCc,...x})=>({...x,market_value_cc:bound})));
   const gap=await call('/api/players?valueMin=1&valueMax=999');
   assert.equal(gap.count,0);assert.deepEqual(gap.players,[]);
   const detailResponse=await worker.fetch(new Request('https://example.invalid/api/players/'+id),{DB:db} as Env);
@@ -346,7 +346,7 @@ test('#763 indexed valuation: actual local D1 global ordering, range, parity and
   assert.equal(detailResponse.headers.get('X-FA-ARC-Denomination'),null);
   const httpDetail=await detailResponse.json() as {player:{market_value_cc:number}};
   assert.deepEqual(Object.keys(httpDetail).sort(),['contract','player']);
-  assert.equal(httpDetail.player.market_value_cc,expected[0].value!*1000);
+  assert.equal(httpDetail.player.market_value_cc,expected[0].value!);
   assert.equal(Object.hasOwn(httpDetail.player,'marketValueBaseCc'),false);
   assert.equal(Object.hasOwn(httpDetail.player,'market_value_arc'),false);
   const explicit=await worker.fetch(new Request('https://example.invalid/api/players/'+id+'?denomination=cc2'),{DB:db} as Env);
@@ -480,8 +480,8 @@ test('#763 large-world local Worker/D1 valuation benchmark (synthetic, no remote
     const samples:number[]=[];let responseBytes=0;
     const expectedRows=Array.from({length:population},(_,i)=>({id:start+i+1,p:profiles[i%120],value:expected[i%120]})).filter(x=>
      (!filters.position||filters.position.includes(x.p.primary_position as never))&&
-     (filters.valueMin===undefined||(x.value!==null&&x.value*1000>=filters.valueMin))&&
-     (filters.valueMax===undefined||(x.value!==null&&x.value*1000<=filters.valueMax)));
+     (filters.valueMin===undefined||(x.value!==null&&x.value>=filters.valueMin))&&
+     (filters.valueMax===undefined||(x.value!==null&&x.value<=filters.valueMax)));
     expectedRows.sort((a,b)=>{
      if(filters.sort==='age')return a.p.age-b.p.age||a.id-b.id;
      if(a.value===null||b.value===null)return a.value===b.value?a.id-b.id:a.value===null?1:-1;
@@ -540,9 +540,10 @@ test('#931 contract summary is explicit, globally sortable and does not change l
  assert.doesNotMatch(basePage.sql,/summary_player_id|player_agent_mandates/);
  assert.match(page.sql,/summary_player_id/);assert.doesNotMatch(page.sql,/player_agent_mandates/);
  assert.deepEqual(base.calls.find(c=>c.sql.includes('COUNT(*)'))?.sql,calls.find(c=>c.sql.includes('COUNT(*)'))?.sql);
- // #1159: only the exact provisional policy is already whole public CC, remainder 500 included.
- assert.match(page.sql,/\*CASE c\.policy_version WHEN 'C1-genesis-provisional' THEN 1 ELSE 1000 END AS salary_cc/);
- for(const [policy,expected] of [['C1-genesis-provisional',20500],['contract-draft-v1',20500000]] as const){
+ // Stored whole CC controls the SQL sort and the public salary alike.
+ assert.match(page.sql,/AS salary_cc/);
+ assert.doesNotMatch(page.sql,/C1-genesis-provisional/);
+ for(const [policy,expected] of [['contract-whole-cc-v1',20500],['fixture-new-term',20500]] as const){
   const read=await readPublicPlayers(mockDb('IT-1',{...row,summary_salary_raw:20500,summary_policy_version:policy}).db,1,query.filters);
   const wire=projectCcPlayers(read) as {players:{contract:unknown}[]};
   assert.deepEqual(wire.players[0].contract,{status:'signed_pending',expiresSeason:2,currentSeasonalSalaryCc:expected});
@@ -562,8 +563,8 @@ test('#1252 PLAYERS-FILTERS-02 club, clubCountry, contractStatus, expires and sa
  const batch=crypto.randomUUID(),now=1800000000;
  await db.prepare("INSERT INTO player_generation_drafts(id,world_generation,season_number,account_id,options_json,candidates_json,count,seed,status,created_at,expires_at,committed_at) VALUES(?,?,0,'fixture','{}','[]',4,'fixture','committed',?,?,?)").bind(batch,world.generation,now,now+3600,now).run();
  const fixtures=[
-  {name:'Filter Alpha',club:'IT-1',endTick:56,salary:125,ref:100,policy:'contract-draft-v1',status:'active'},
-  {name:'Filter Beta',club:'ENG-2',endTick:168,salary:250000,ref:250000,policy:'C1-genesis-provisional',status:'active'},
+  {name:'Filter Alpha',club:'IT-1',endTick:56,salary:125000,ref:100000,policy:'contract-whole-cc-v1',status:'active'},
+  {name:'Filter Beta',club:'ENG-2',endTick:168,salary:250000,ref:250000,policy:'contract-whole-cc-v1',status:'active'},
   {name:'Filter Gamma',club:null,endTick:null,salary:null,ref:null,policy:null,status:'active'},
   {name:'Filter Delta',club:null,endTick:null,salary:null,ref:null,policy:null,status:'retired'}
  ];
@@ -573,7 +574,7 @@ test('#1252 PLAYERS-FILTERS-02 club, clubCountry, contractStatus, expires and sa
    const inserted=await db.prepare("INSERT INTO generated_players(world_generation,batch_id,entry_season,payload_json,created_at) VALUES(?,?,0,?,?) RETURNING id").bind(world.generation,batch,JSON.stringify(payload),now+i).first<{id:number}>();
    const id=inserted!.id;ids.push(id);
    if(f.club){
-    await db.prepare("INSERT INTO player_signed_contracts(player_id,world_generation,club_key,signed_at_ms,start_tick,duration_seasons,scheduled_end_tick,annual_salary_cc,minimum_cc,reference_cc,maximum_cc,policy_version,ai_demand_cc,signing_key) VALUES(?,?,?,?,0,?,?,?,40,?,?,?,?,?)").bind(id,world.generation,f.club,now*1000,f.endTick!/56,f.endTick,f.salary,f.ref,f.ref!*2,f.policy,f.salary,'filter-fixture:'+id).run();
+    await db.prepare("INSERT INTO player_signed_contracts(player_id,world_generation,club_key,signed_at_ms,start_tick,duration_seasons,scheduled_end_tick,annual_salary_cc,minimum_cc,reference_cc,maximum_cc,policy_version,ai_demand_cc,signing_key) VALUES(?,?,?,?,0,?,?,?,40000,?,?,?,?,?)").bind(id,world.generation,f.club,now*1000,f.endTick!/56,f.endTick,f.salary,f.ref,f.ref!*2,f.policy,f.salary,'filter-fixture:'+id).run();
    }
   }
   await refreshMarketValueIndexBatch(db);
@@ -603,9 +604,9 @@ test('#1252 PLAYERS-FILTERS-02 club, clubCountry, contractStatus, expires and sa
   const byExpires=await call('?name=Filter&expiresMin=2&expiresMax=3&contractSummary=1');
   assert.deepEqual(byExpires.players.map(p=>p.id),[ids[1]]);
   const bySalary=await call('?name=Filter&salaryMin=120000&salaryMax=130000&contractSummary=1');
-  assert.deepEqual(bySalary.players.map(p=>p.id),[ids[0]],'regular policy 125 base = 125,000 public CC');
+  assert.deepEqual(bySalary.players.map(p=>p.id),[ids[0]],'signed term in whole CC');
   const bySalaryProvisional=await call('?name=Filter&salaryMin=200000&salaryMax=300000&contractSummary=1');
-  assert.deepEqual(bySalaryProvisional.players.map(p=>p.id),[ids[1]],'provisional policy 250,000 = 250,000 public CC');
+  assert.deepEqual(bySalaryProvisional.players.map(p=>p.id),[ids[1]],'migrated opening term in whole CC');
   // Exercise the ranked market_value_cc CTE path with both affiliation and summary filters.
   const rankedCombined=await call('?name=Filter&clubCountry=IT&expiresMin=1&expiresMax=1&salaryMin=50000&valueMin=0&sort=market_value_cc&order=desc&contractSummary=1');
   assert.equal(rankedCombined.count,1);

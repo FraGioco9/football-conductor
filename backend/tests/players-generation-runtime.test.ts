@@ -91,7 +91,7 @@ it('shows a server-generated preview but creates zero permanent players until ex
  expect(preview.candidates[0].nationality).toBe('ITA');
  expect(preview.candidates[0].primary_position).toBe('ST');
  expect(preview.candidates[0].id).toBeUndefined();
- expect(preview.candidates[0].market_value_cc).toBe(calculatePlayerMarketValueBaseCc(preview.candidates[0])!*1000);
+ expect(preview.candidates[0].market_value_cc).toBe(calculatePlayerMarketValueBaseCc(preview.candidates[0]));
  expect(preview.candidates[0].market_value_cc).toBeGreaterThan(0);
  const storedDraft=await db.prepare('SELECT candidates_json FROM player_generation_drafts WHERE id=?').bind(preview.draftId).first<{candidates_json:string}>();
  expect(JSON.parse(storedDraft!.candidates_json)[0]).not.toHaveProperty('marketValueBaseCc');
