@@ -1200,7 +1200,7 @@ test('staircase and Redeemer motifs render on the torso and preserve sleeves', (
 test('motif size scales all full-torso motifs proportionally in both dimensions', () => {
   const s = { half: 100, length: 240, unit: 1 }, small = 25, large = 75;
   const scale = w => (0.78 + 0.72 * w / 100);
-  for (const name of ['staircase', 'floral', 'lion', 'bear', 'redeemer', 'oak', 'pine', 'mountains', 'sail', 'railway', 'river']) {
+  for (const name of ['staircase', 'floral', 'lion', 'bear', 'redeemer', 'oak', 'pine', 'mountains', 'sail', 'river']) {
     const a=patterns[name](s,{width:small}), b=patterns[name](s,{width:large});
     let hits=0;
     for(let x=-70;x<=70;x+=10) for(let y=-100;y<=0;y+=10) {
@@ -1209,6 +1209,17 @@ test('motif size scales all full-torso motifs proportionally in both dimensions'
     }
     assert.ok(hits>0, `${name} has visible artwork`);
   }
+  // Railway runs edge-to-edge diagonally across the full torso at both narrow and wide sizes.
+  for (const width of [15, 50, 85]) {
+    const rail = patterns.railway(s, { width, mirror: false });
+    const railMirrored = patterns.railway(s, { width, mirror: true });
+    assert.ok(Array.from({ length: 21 }, (_, k) => rail(-95 + k * 2, -10, 0)).some(v => v > 0.5), `railway reaches lower-left edge at ${width}`);
+    assert.ok(Array.from({ length: 21 }, (_, k) => rail(55 + k * 2, -230, 0)).some(v => v > 0.5), `railway reaches upper-right edge at ${width}`);
+    assert.equal(rail(20, -90, 0), railMirrored(-20, -90, 0), `railway mirrors at ${width}`);
+  }
+  // Lion rays extend all the way across the upper opposite torso even at small sizes (width 20).
+  const smallLion = patterns.lion(s, { width: 20, mirror: false });
+  assert.ok(Array.from({ length: 41 }, (_, k) => smallLion(-95 + k * 4, -225, 0)).some(v => v > 0.5), 'lion rays reach upper opposite torso at size 20');
 });
 
 test('maritime waves, Tudor rose, lion head, and halftone fleur-de-lis render cleanly', () => {
