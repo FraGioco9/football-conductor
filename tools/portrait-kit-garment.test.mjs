@@ -1180,12 +1180,13 @@ test('mirroring both gradients reverses their vertical direction', () => {
 test('staircase and Redeemer motifs render on the torso and preserve sleeves', () => {
   const s = { half: 100, length: 240, unit: 1 }, soft = d => Math.max(0, Math.min(1, d / 1.5 + 0.5));
   const stairs = patterns.staircase(s, { width: 50, mirror: false }, soft), mirrored = patterns.staircase(s, { width: 50, mirror: true }, soft);
-  const statue = patterns.redeemer(s, { width: 50 }, soft);
+  const statue = patterns.redeemer(s, { width: 50, mirror: false }, soft), statueMirrored = patterns.redeemer(s, { width: 50, mirror: true }, soft);
   assert.equal(stairs(0, -50, 1), 0); assert.equal(statue(0, -50, -1), 0);
   for (const [x,y] of [[15,-50],[-45,-80],[60,-100]]) assert.equal(stairs(x,y,0), mirrored(-x,y,0));
-  assert.ok(statue(10,-90,0) > 0.9, 'figure centre');
-  assert.ok(statue(40,-140,0) > 0.8, 'outstretched arm');
-  assert.equal(statue(90,-180,0), 0, 'outside figure');
+  assert.ok(statue(10,-80,0) > 0.9, 'figure centre');
+  assert.ok(statue(40,-170,0) > 0.8, 'outstretched arm');
+  assert.equal(statue(90,-230,0), 0, 'outside figure');
+  for (const [x,y] of [[15,-50],[-45,-170],[60,-180]]) assert.equal(statue(x,y,0), statueMirrored(-x,y,0));
   for (const pattern of ['staircase', 'redeemer']) {
     const photo=segment(figure()), base=renderKit(photo,{...kit,pattern:'solid',primary:'#ffffff'}), out=renderKit(photo,{...kit,pattern,primary:'#ffffff',secondary:'#000000'});
     assert.ok(out.some((value, i) => i % 4 === 0 && value + 20 < base[i]), pattern);
