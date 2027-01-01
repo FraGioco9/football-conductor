@@ -708,7 +708,7 @@ export const patterns = Object.freeze({
   // Bold unclipped roaring lion head anchored on the lower flank with dynamic heraldic rays continuing seamlessly onto both sleeves.
   lion: (s, { width, mirror }, soft) => {
     const mask = decodeStencil('lion', LION_HEAD_RLE, 240, 240);
-    const sign = mirror ? -1 : 1, rx = s.half * (0.45 + 0.60 * width / 100), anchorU = s.half * 1.20, anchorV = s.length * 0.025;
+    const sign = mirror ? -1 : 1, rx = s.half * (0.45 + 0.60 * width / 100), anchorU = s.half * 1.40, anchorV = s.length * 0.025;
     const haloOffsets = [[0.09, 0], [-0.09, 0], [0, 0.09], [0, -0.09], [0.065, 0.065], [-0.065, 0.065], [0.065, -0.065], [-0.065, -0.065]];
     const rays = [
       [46, 1.3], [57, 1.5], [68, 1.7], [79, 1.9], [90, 2.1], [102, 2.4], [114, 2.7], [126, 2.9],
