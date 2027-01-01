@@ -130,6 +130,18 @@ test('shorts hem has independent controls and old kits keep their appearance', (
   const oldOff = structuredClone(old); oldOff.home.hem = false;
   assert.equal(toRender(storedKits(club, oldOff).home).shortsHem, null);
 });
+test('new neutral colours are labelled and survive kit validation and rendering', () => {
+  for (const colour of ['#B08D57', '#D8C49A', '#D5D9DC', '#788087', '#F2EBDD', '#292725']) {
+    assert.ok(languages.every(code => translate(code, neutrals[colour]) !== neutrals[colour]), colour);
+    const kits = defaultKits(club);
+    kits.home.sponsorColor = colour;
+    kits.home.sponsorPatch = true;
+    kits.home.sponsorPatchColor = colour;
+    assert.ok(validateKits(club, kits), colour);
+    assert.equal(toRender(storedKits(club, kits).home).sponsorColor, colour);
+    assert.equal(toRender(storedKits(club, kits).home).sponsorPatch, colour);
+  }
+});
 test('goalkeepers wear a plain shirt in their own colours, with the club colours on the edges', () => {
   const kits = defaultKits(club), start = kits.goalkeeper, clubs = JSON.parse(readFileSync(new URL('../data/clubs.json', import.meta.url), 'utf8'));
   assert.deepEqual(palette(club, 'goalkeeper'), [...Object.keys(keeperColors), ...Object.keys(neutrals)]);
