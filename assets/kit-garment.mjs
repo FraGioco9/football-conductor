@@ -577,18 +577,19 @@ function hemMotif(key, rle, { mirrorable = false, hemOffset = 0, w = 192, h = 25
   };
 }
 const reflectCoord = t => Math.abs((((t + 1) % 4) + 4) % 4 - 2) - 1;
-function fullShirtMotif(key, rle, { mirrorable = false, hemOffset = 0.5, w = 240, h = 320, reflectX = false, coverSleeves = false, fitMin = true } = {}) {
+function fullShirtMotif(key, rle, { mirrorable = false, hemOffset = 0.5, w = 240, h = 320, reflectX = false, reflectY = false, coverSleeves = false, fitMin = true, scaleBase = 0.98, scaleSlope = 0.54 } = {}) {
   return (s, { width, mirror }) => {
     const mask = decodeStencil(key, rle, w, h);
     const sign = mirrorable && mirror ? -1 : 1;
-    const rx = fitMin ? Math.max(s.half * 1.06, s.length * (w / h) * 0.54) * (0.98 + 0.54 * width / 100) : s.half * (0.92 + 0.60 * width / 100);
+    const rx = fitMin ? Math.max(s.half * 1.06, s.length * (w / h) * 0.54) * (scaleBase + scaleSlope * width / 100) : s.half * (0.92 + 0.60 * width / 100);
     const ry = rx * (h / w), base = (s.hemBand ?? 0) * hemOffset;
     return (u, v, part, i) => {
       if (part && !coverSleeves) return 0;
       const fu = s.FX && i != null ? s.FX[i] : u, fv = s.FY && i != null ? s.FY[i] : v;
-      const rawX = sign * fu / rx, y = -1 - (fv + base) / ry;
-      if (y < -1 || y > 1) return 0;
+      const rawX = sign * fu / rx, rawY = -1 - (fv + base) / ry;
+      if (rawY < -1 || (!reflectY && rawY > 1)) return 0;
       const x = reflectX ? reflectCoord(rawX) : rawX;
+      const y = reflectY && rawY > 1 ? reflectCoord(rawY) : rawY;
       return sampleStencil(mask, w, h, x, y);
     };
   };
@@ -774,7 +775,7 @@ export const patterns = Object.freeze({
   // Stylized graduated pine forest rising from the hem with wind-swept pine sprigs continuing 1:1 proportionally onto sleeves.
   pine: canopyMotif('pine', PINE_ART_RLE),
   // Stylized faceted mountain range with sweeping topographic contour lines extending across the full shirt, mirrorable.
-  mountains: fullShirtMotif('mountains', MOUNTAINS_ART_RLE, { mirrorable: true, hemOffset: 0.5, reflectX: true, coverSleeves: true }),
+  mountains: fullShirtMotif('mountains', MOUNTAINS_ART_RLE, { mirrorable: true, hemOffset: 0.5, reflectX: true, reflectY: true, coverSleeves: true, scaleBase: 0.737 }),
   // Stylized tall billowing sailboat with ocean waves and wind currents extending across the full shirt, mirrorable.
   sail: fullShirtMotif('sail', SAIL_ART_RLE, { mirrorable: true, hemOffset: 0.5, coverSleeves: true }),
   // Seamless all-over railway switch network tiling continuously across torso and both sleeves via unified FX/FY, mirrorable.
