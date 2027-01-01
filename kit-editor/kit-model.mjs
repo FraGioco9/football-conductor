@@ -133,7 +133,7 @@ const RULES = Object.freeze({
   cross: { width: 35, share: 0.8 }, yoke: { width: 50, sleeves: 'follow', share: 0.46, arms: 1 }, sides: { width: 50, share: 0.21 }
 });
 export const PATTERNS = Object.freeze(['solid', 'vertical', 'split2', 'split3', 'outlined', 'horizontal', 'halves', 'central', 'crestBand', 'crestChecks', 'band', 'doubleBand', 'sash', 'sash2', 'sashLines', 'quarters', 'checks', 'chevron', 'chestChevron', 'chevron3', 'cross', 'cross2', 'yoke', 'sides', 'twin', 'diagonal', 'graded', 'stepped', 'gradient', 'halftone', 'fleur', 'anchor', 'hive', 'fishnet', 'waves', 'floral', 'lion', 'bear', 'oak', 'pine', 'staircase', 'redeemer', 'mountains', 'sail', 'railway', 'river', 'tiles', 'prism', 'mosaic', 'argyle', 'bricks', 'sunburst', 'collarRays', 'diamonds', 'diagonalDiamonds', 'fanSash', 'etched']);
-export const SHORTS_PATTERNS = Object.freeze(['solid', 'vertical', 'horizontal', 'halves', 'quarters', 'checks', 'diagonal', 'graded', 'stepped', 'gradient', 'halftone', 'fleur', 'anchor', 'hive', 'fishnet', 'railway', 'river', 'tiles', 'prism', 'bricks', 'diamonds', 'diagonalDiamonds']);
+export const SHORTS_PATTERNS = Object.freeze(['solid', 'vertical', 'horizontal', 'halves', 'quarters', 'checks', 'diagonal', 'graded', 'stepped', 'gradient', 'halftone', 'fleur', 'anchor', 'hive', 'fishnet', 'mountains', 'railway', 'river', 'tiles', 'prism', 'bricks', 'diamonds', 'diagonalDiamonds']);
 // The stripes down the sides of the shorts, each with the width it starts from.
 const SIDE_WIDTHS = Object.freeze({ single: 20, double: 20, triple: 20, wedge: 60 });
 export const SIDE_STYLES = Object.freeze(Object.keys(SIDE_WIDTHS));

@@ -1199,11 +1199,11 @@ test('staircase and Redeemer motifs render on the torso and preserve sleeves', (
 
 test('motif size scales all full-torso motifs proportionally in both dimensions', () => {
   const s = { half: 100, length: 240, unit: 1 }, small = 25, large = 75;
-  const staircaseScale = w => (0.38 + 0.52 * w / 100);
-  const sailScale = w => (0.52 + 0.48 * w / 100);
+  const staircaseScale = w => (0.52 + 0.40 * w / 100);
+  const sailScale = w => (0.56 + 0.44 * w / 100);
   const mountainsScale = w => (0.584 + 0.36 * w / 100);
   const floralScale = w => (0.92 + 0.60 * w / 100);
-  const railwayScale = w => (0.68 + 0.56 * w / 100);
+  const railwayScale = w => (0.50 + 0.44 * w / 100);
   const riverScale = w => (1.05 + 0.70 * w / 100);
   const scale = w => (0.78 + 0.72 * w / 100);
   for (const name of ['staircase', 'floral', 'lion', 'bear', 'redeemer', 'oak', 'pine', 'mountains', 'sail', 'railway', 'river']) {
@@ -1217,11 +1217,15 @@ test('motif size scales all full-torso motifs proportionally in both dimensions'
     }
     assert.ok(hits>0, `${name} has visible artwork`);
   }
-  // Tall mountains (240x500) and tall sail (240x460) span the full shirt height; mountains even at minimum size (width 5).
-  const minMountains = patterns.mountains(s, { width: 5, mirror: false });
-  assert.ok(Array.from({ length: 96 }, (_, k) => minMountains(-95 + k * 2, -225, 0)).some(v => v > 0.5), 'mountains reaches upper chest at size 5');
-  const defSail = patterns.sail(s, { width: 50, mirror: false });
-  assert.ok(Array.from({ length: 41 }, (_, k) => defSail(-95 + k * 4, -225, 0)).some(v => v > 0.5), 'sail reaches upper chest at size 50');
+  // Tall mountains (240x500), sail (240x520), and staircase (240x560) all span the full shirt height even at minimum size (width 5).
+  for (const name of ['mountains', 'sail', 'staircase']) {
+    const fn = patterns[name](s, { width: 5, mirror: false });
+    assert.ok(Array.from({ length: 96 }, (_, k) => fn(-95 + k * 2, -225, 0)).some(v => v > 0.5), `${name} reaches upper chest at size 5`);
+  }
+  // Mountains on shorts renders seamless pure topographic contours (no solid mountain peaks).
+  const shortsMtn = patterns.mountains(s, { width: 50, mirror: false, isShorts: true });
+  const mtnShortsHits = Array.from({ length: 96 }, (_, k) => shortsMtn(-95 + k * 2, -60, 0)).filter(v => v > 0.5).length;
+  assert.ok(mtnShortsHits > 0 && mtnShortsHits < 40, `mountains shorts renders thin topographic contours (${mtnShortsHits})`);
   // Railway switch network tiles continuously across the full torso at all sizes and mirrors horizontally.
   for (const width of [15, 50, 85]) {
     const rail = patterns.railway(s, { width, mirror: false });
