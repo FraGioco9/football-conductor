@@ -656,11 +656,12 @@ export const patterns = Object.freeze({
   // Irregular crashing ocean waves artwork across the lower two-thirds of the torso; sleeves stay plain.
   waves: (s, { width, mirror }) => {
     const mask = decodeStencil("waves", WAVES_RLE, 192, 256);
-    const sign = mirror ? -1 : 1, scale = 0.76 + 0.48 * width / 100, spanY = s.length * scale;
+    const sign = mirror ? -1 : 1, scale = 0.76 + 0.48 * width / 100;
+    const rx = s.half * 0.96 * scale, ry = rx * (256 / 192);
     return (u, v, part) => {
       if (part) return 0;
-      // Anchor waves at the hem (v = 0 -> ly = -1) rising upward into the lower two-thirds.
-      const lx = sign * u / (s.half * 1.18 * scale), ly = -1 + 2 * (-v / spanY);
+      // Anchor waves at the hem (v = 0 -> ly = -1) rising upward proportionally.
+      const lx = sign * u / rx, ly = -1 + (-v / ry);
       if (ly < -1 || ly > 1) return 0;
       return sampleStencil(mask, 192, 256, clamp(lx, -1, 1), ly);
     };
