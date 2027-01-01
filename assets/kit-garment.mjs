@@ -695,10 +695,10 @@ export const patterns = Object.freeze({
   // Upper half of the chosen artwork rises from the hem, without the pedestal.
   redeemer: (s, { width, mirror }) => {
     const mask = decodeStencil('redeemer', REDEEMER_ART_RLE, 256, 256);
-    const sign = mirror ? -1 : 1, spanY = s.length * (0.48 + 0.20 * width / 100);
+    const sign = mirror ? -1 : 1, radius = s.half * (0.65 + 1.06 * width / 100);
     return (u, v, part) => {
       if (part) return 0;
-      const x = sign * u / (s.half * 1.18), y = -0.15 + 1.15 * (-v / spanY);
+      const x = sign * u / radius, y = -0.15 - v / radius;
       if (y < -1 || y > 1) return 0;
       return sampleStencil(mask, 256, 256, x, y);
     };
