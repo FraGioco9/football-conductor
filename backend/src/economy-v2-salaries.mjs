@@ -29,9 +29,16 @@ export function economyV2SalaryRequest(suitability, term, factorPpm, effectivePr
  return Math.max(effectivePreviousSalary??0,rounded);
 }
 
-export function economyV2OpeningSalary(player, term, runKey, playerId) {
+function playerSalary(player,term,seed,previousSalary=null) {
  const suitability = calculatePositionSuitability(player.attributes, player.primary_position, '70-30');
- const draw = seededRandom('opening-salary:'+runKey+':'+playerId)();
- const factorPpm = 850000 + Math.floor(draw*300001);
- return economyV2SalaryRequest(suitability,term,factorPpm);
+ const factorPpm = 850000 + Math.floor(seededRandom(seed)()*300001);
+ return economyV2SalaryRequest(suitability,term,factorPpm,previousSalary);
+}
+
+export function economyV2OpeningSalary(player,term,runKey,playerId) {
+ return playerSalary(player,term,'opening-salary:'+runKey+':'+playerId);
+}
+
+export function economyV2RenewalSalary(player,term,generation,season,playerId,previousSalary) {
+ return playerSalary(player,term,'renewal-salary:'+generation+':'+season+':'+playerId,previousSalary);
 }

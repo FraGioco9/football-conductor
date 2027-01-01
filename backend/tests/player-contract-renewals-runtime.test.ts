@@ -1,0 +1,145 @@
+import {expect,it,vi} from 'vitest';
+import {env} from 'cloudflare:workers';
+import {applyD1Migrations} from 'cloudflare:test';
+import clubs from '../../data/clubs.json' with {type:'json'};
+import {seedUnifiedAdminHttp} from './fixtures/unified-admin-http.ts';
+import {handleAdmin} from '../src/http-admin.ts';
+import type {Database} from '../src/database.ts';
+import type {WorldV1} from '../src/types.ts';
+import type {ApprovedSnapshot} from '../src/catalogue-snapshot.ts';
+import {abortUnless} from '../src/command-guards.ts';
+import {readWorld} from '../src/world-repository.ts';
+import {ATTRIBUTES} from '../src/players-generator-core.mjs';
+import {economicAssert,postEconomicOperation} from '../src/economic-ledger.ts';
+import {prepareEconomicGenesis,stepEconomicGenesis,completeEconomicGenesis,earmarkNextRewardBudget} from '../src/economic-genesis.ts';
+import {annualRewardHoldId} from '../src/reward-calendar-gate.ts';
+import {ECONOMY_V2_REWARDS,rewardCalendarBudget} from '../src/reward-settlement-plan.mjs';
+import {ECONOMY_V2_SALARY_POLICY} from '../src/economy-v2-salaries.mjs';
+import {planContractClaims} from '../src/payroll-plan.mjs';
+
+// The synthetic seasons stand in for archived sporting results. Keep the actual
+// calendar, ledger, signing guards and HTTP authorization in the Worker.
+vi.mock('../src/season-snapshot-authority.ts',async (original)=>{
+ const authority=await original<typeof import('../src/season-snapshot-authority.ts')>();
+ return {...authority,loadSeasonSnapshotAuthority:async(db:Database,world:WorldV1)=>{
+  const sql='SELECT snapshot_json FROM seasons WHERE season_number=? AND generation=?';
+  const args=[world.seasonNumber,world.generation];
+  const row=await db.prepare(sql).bind(...args).first<{snapshot_json:string}>();
+  if(!row)throw new Error('Missing fixture snapshot');
+  return {snapshot:JSON.parse(row.snapshot_json) as ApprovedSnapshot,
+   guards:[abortUnless(db,'SELECT 1 FROM ('+sql+') WHERE snapshot_json=?',[...args,row.snapshot_json])]};
+ }};
+});
+
+it('renews at expiry with the relegated rate, proven funding and a single successor',async()=>{
+ const bindings=env as any,db=bindings.DB as Database;
+ const now=Math.floor(Date.now()/1000),origin='http://app.localhost:2000';
+ const actor='renewal-operator',email='renewals@example.invalid',token='8'.repeat(64);
+ const budget=rewardCalendarBudget(ECONOMY_V2_REWARDS),version='renewal-fixture-v2';
+ const access=()=>[economicAssert(db,'SELECT 1')];
+ await applyD1Migrations(db,bindings.TEST_MIGRATIONS);
+ await db.prepare('INSERT INTO admin_accounts(id,email_normalized,password_verifier,created_at) VALUES(?,?,?,?)')
+  .bind(actor,email,'fixture-no-login',now-100).run();
+ const {csrf,playerId:accountId}=await seedUnifiedAdminHttp(db,actor,email,now,token);
+ const service={DB:db,PLAYER_MODE:'local',PLAYER_ORIGIN:origin};
+ async function call(path:string,payload:unknown,key?:string){
+  const res=await handleAdmin(new Request(origin+'/api/admin/'+path,{
+   method:'POST',headers:{Cookie:'fc_player_local='+token,Origin:origin,'Content-Type':'application/json',
+    'X-CSRF-Token':csrf,...(key?{'Idempotency-Key':key}:{})},body:JSON.stringify(payload)
+  }),service);
+  return {status:res.status,data:await res.json() as any};
+ }
+ const {generation}=await readWorld(db);
+ await prepareEconomicGenesis(db,{version,rewardVersion:budget.version,freeReserveBaseCc:2*budget.annual,
+  issuanceLimitBaseCc:4*budget.annual,clubs:clubs.map(c=>{
+   const clubKey=c.countryId+'-'+c.clubId;
+   return {clubKey,amountBaseCc:clubKey==='IT-1'?3_000_000:1_000};
+  })},'fixture',access(),now);
+ for(let i=0;i<21;i++)await stepEconomicGenesis(db,access(),now);
+ await completeEconomicGenesis(db,access(),now);
+ await earmarkNextRewardBudget(db,access(),now);
+
+ const draft='00000000-0000-4000-8000-000000000031';
+ await db.prepare(`INSERT INTO player_generation_drafts
+  (id,world_generation,season_number,account_id,options_json,candidates_json,count,seed,status,created_at,expires_at,committed_at)
+  VALUES(?,?,0,?,'{}','[]',4,'renewal-fixture','committed',1,2,1)`).bind(draft,generation,accountId).run();
+ for(const [id,club,salary,age] of [[1,'IT-1',2_000_000,18],[2,'IT-2',20_000_000,18],[3,'IT-1',100_000,37],[4,'IT-2',1_000_000,18]] as const){
+  const payload={id,career_status:'active',age,retirement_age:39,primary_position:'CM',secondary_positions:[],
+   attributes:Object.fromEntries(ATTRIBUTES.map(key=>[key,60]))};
+  await db.prepare(`INSERT INTO generated_players(id,batch_id,world_generation,entry_season,payload_json,created_at)
+   VALUES(?,?,?,0,?,1)`).bind(id,draft,generation,JSON.stringify(payload)).run();
+  await db.prepare(`INSERT INTO player_signed_contracts
+   (id,player_id,world_generation,club_key,signed_at_ms,start_tick,duration_seasons,scheduled_end_tick,
+    annual_salary_cc,minimum_cc,reference_cc,maximum_cc,policy_version,ai_demand_cc,signing_key)
+   VALUES(?,?,?,?,?,0,2,112,?,?,?,?,?,?,?)`).bind(id,id,generation,club,now*1000,salary,salary,salary,
+    salary*2,ECONOMY_V2_SALARY_POLICY,salary,'old-term-'+id).run();
+ }
+ for(const season of [1,2,3]){
+  const participantsHash=String(season).repeat(64),rulesHash='a'.repeat(64);
+  const snapshot={season,participantsHash,rulesHash,bindings:[
+   {competitionId:'IT-1',clubIds:season===1?['IT-1','IT-2']:['IT-2']},
+   {competitionId:'IT-2',clubIds:season===1?['IT-17']:['IT-1','IT-17']}
+  ]};
+  await db.prepare('INSERT INTO seasons(season_number,generation,participants_hash,rules_hash,snapshot_json,created_at) VALUES(?,?,?,?,?,?)')
+   .bind(season,generation,participantsHash,rulesHash,JSON.stringify(snapshot),now).run();
+ }
+ for(const season of [1,2]){
+  await db.prepare("UPDATE world_state SET season_number=?,phase='active',day=56,revision=revision+1 WHERE id=1").bind(season).run();
+  const businessKey=`reward:${generation}:${season}:IT-1:placement:IT-5:56`;
+  await postEconomicOperation(db,{businessKey,requestKey:businessKey,purpose:'REWARD',actorKind:'system',
+   actorId:'reward-settlement-v1',configVersion:version,sourceId:'reward-manifest:'+'b'.repeat(64),generation,
+   season,day:56,holdId:annualRewardHoldId(generation,season,budget.version),
+   lines:[{accountId:'club:IT-5',amountCc:budget.annual},{accountId:'reserve',amountCc:-budget.annual}]},
+   {access:access()},now);
+  await db.prepare("UPDATE world_state SET phase='closed',revision=revision+1 WHERE id=1").run();
+  await earmarkNextRewardBudget(db,access(),now);
+ }
+ // Stage the season boundary without generating two full match calendars.
+ await db.prepare("UPDATE player_signed_contracts SET closed_tick=112,close_reason=CASE id WHEN 3 THEN 'retirement' ELSE 'expiry' END").run();
+ await db.prepare("UPDATE generated_players SET payload_json=json_set(payload_json,'$.career_status','retired') WHERE id=3").run();
+ await db.prepare("UPDATE world_state SET season_number=3,revision=revision+1 WHERE id=1").run();
+ await db.prepare("UPDATE world_state SET phase='preparing',day=0,revision=revision+1 WHERE id=1").run();
+ const request=(playerId:number,clubKey:string,expectedRevision:number)=>({playerId,clubKey,durationSeasons:2,
+  renewalOfContractId:playerId,expectedGeneration:generation,expectedRevision});
+ const {revision:preEnrollmentRevision}=await readWorld(db);
+ // An earmark alone is insufficient. Scheduling against the funded V2
+ // policy provides the lower guarantee even with almost no cash.
+ expect(await call('contracts/preview',request(4,'IT-2',preEnrollmentRevision)))
+  .toMatchObject({status:409,data:{error:{code:'contract_insufficient_cash_proof'}}});
+ expect(await call('seasons/events/initialize',{expectedGeneration:generation,expectedRevision:preEnrollmentRevision},
+  'renewal-enrollment-fixture')).toMatchObject({status:200,data:{world:{revision:preEnrollmentRevision+1}}});
+ const calendar=await db.prepare("SELECT event_id FROM season_admin_events WHERE kind='settle-rewards' AND season_number=3 ORDER BY scheduled_day").all();
+ expect(calendar.results).toEqual([{event_id:'rewards:28'},{event_id:'rewards:56'}]);
+ const {revision}=await readWorld(db);
+ const terms=request(1,'IT-1',revision);
+ expect(await call('contracts/preview',request(4,'IT-2',revision))).toMatchObject({
+  status:200,data:{annualSalaryCc:1_000_000,signable:true}});
+ await db.prepare('INSERT INTO club_license_state(club_key,account_id,version,updated_at,updated_by) VALUES(?,?,1,?,?)')
+  .bind('IT-1',accountId,now,actor).run();
+ expect(await call('contracts/preview',terms)).toMatchObject({status:409,data:{error:{code:'contract_human_consent_required'}}});
+ await db.prepare("UPDATE club_license_state SET account_id=NULL,version=2 WHERE club_key='IT-1'").run();
+ const quote=await call('contracts/preview',terms);
+ expect(quote).toMatchObject({status:200,data:{renewalOfContractId:1,startTick:112,endTick:224,
+  minimumCc:1_400_000,annualSalaryCc:1_400_000,signable:true}});
+ expect(await call('contracts/preview',request(2,'IT-2',revision))).toMatchObject({status:409,data:{error:{code:'contract_insufficient_cash_proof'}}});
+ expect(await call('contracts/preview',request(3,'IT-1',revision))).toMatchObject({status:409,data:{error:{code:'contract_player_ineligible'}}});
+ expect(await call('contracts/preview',request(1,'IT-17',revision))).toMatchObject({status:409,data:{error:{code:'contract_player_ineligible'}}});
+ expect(await call('contracts/sign',{...terms,quoteHash:'0'.repeat(64)},'renewal-stale-fixture')).toMatchObject({status:409,data:{error:{code:'contract_quote_changed'}}});
+
+ const signedRequest={...terms,quoteHash:quote.data.quoteHash};
+ const signed=await call('contracts/sign',signedRequest,'renewal-test-fixture');
+ expect(signed).toMatchObject({status:200,data:{world:{revision:revision+1}}});
+ expect(await call('contracts/sign',signedRequest,'renewal-test-fixture')).toEqual(signed);
+ expect(await call('contracts/sign',signedRequest,'renewal-alternate-fixture')).toMatchObject({status:409,data:{error:{code:'stale_world'}}});
+ expect(await call('contracts/preview',request(1,'IT-1',revision+1))).toMatchObject({status:409,data:{error:{code:'contract_player_ineligible'}}});
+
+ const rows=(await db.prepare(`SELECT id,player_id AS playerId,club_key AS clubKey,world_generation AS generation,
+  start_tick AS startTick,COALESCE(closed_tick,scheduled_end_tick) AS endTick,annual_salary_cc AS wage,close_reason
+  FROM player_signed_contracts WHERE player_id=1 ORDER BY id`).all<{
+   id:number;playerId:number;clubKey:string;generation:string;startTick:number;endTick:number;wage:number;close_reason:string|null;
+  }>()).results;
+ expect(rows).toMatchObject([{id:1,startTick:0,endTick:112,wage:2_000_000,close_reason:'expiry'},
+  {startTick:112,endTick:224,wage:1_400_000,close_reason:null}]);
+ expect(planContractClaims(rows[0],3,28,1_400_000)).toEqual([]);
+ expect(planContractClaims(rows[1],3,28,rows[1].wage)).toMatchObject([{fromTick:112,toTick:140,dueBaseCc:700_000}]);
+},120000);
