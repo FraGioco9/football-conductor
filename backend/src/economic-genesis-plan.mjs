@@ -72,6 +72,6 @@ function rewardHold(plan,generation,season){
 }
 const keys=Object.freeze(clubs.map(c=>c.countryId+'-'+c.clubId));
 export function planEconomicGenesis(input){
- return buildPlan(input,keys,rewardCalendarBudget());
+ return buildPlan(input,keys,rewardCalendarBudget(input?.rewardVersion));
 }
 export {inspectReceipts as inspectGenesisReceipts,rewardHold as planGenesisRewardHold};

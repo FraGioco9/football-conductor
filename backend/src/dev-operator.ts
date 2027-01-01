@@ -17,7 +17,7 @@ import {readEconomicGenesis,prepareEconomicGenesis,stepEconomicGenesis,completeE
 import {planEconomicGenesis} from './economic-genesis-plan.mjs';
 import {prepareRewardSettlement} from './reward-settlement-evidence.ts';
 import {executeRewardSettlementBatch} from './reward-settlement-command.ts';
-import {rewardCalendarBudget} from './reward-settlement-plan.mjs';
+import {supportsRewardVersion} from './reward-settlement-plan.mjs';
 import {settleNextPayrollBatch,reconcilePayrollPayday} from './payroll-settlement-command.ts';
 import {loadApprovedSnapshot} from './approved-season-one.ts';
 import {loadSeasonSnapshotAuthority} from './season-snapshot-authority.ts';
@@ -110,16 +110,20 @@ async function status(db:Database,session:AdminSession,now:number,source:string)
 async function fundingInput(data:Record<string,unknown>,world:WorldV1):Promise<GenesisPreparationInput>{
  const raw=jsonValue(data.fundingJson);
  if(!isObject(raw))throw invalid();
- exact(raw,['version','clubs','freeReserveBaseCc','issuanceLimitBaseCc','expectedRewardsByClub']);
+ const explicitRewardVersion=Object.hasOwn(raw,'rewardVersion');
+ exact(raw,['version','clubs','freeReserveBaseCc','issuanceLimitBaseCc','expectedRewardsByClub',...(explicitRewardVersion?['rewardVersion']:[])]);
+ if(explicitRewardVersion&&!supportsRewardVersion(raw.rewardVersion))throw invalid();
  const snapshot=await loadApprovedSnapshot();
- const base={version:raw.version,clubs:raw.clubs,freeReserveBaseCc:raw.freeReserveBaseCc,issuanceLimitBaseCc:raw.issuanceLimitBaseCc} as GenesisPreparationInput;
+ const base={version:raw.version,clubs:raw.clubs,freeReserveBaseCc:raw.freeReserveBaseCc,issuanceLimitBaseCc:raw.issuanceLimitBaseCc,
+  ...(explicitRewardVersion?{rewardVersion:raw.rewardVersion}:{})} as GenesisPreparationInput;
  // The owner supplies amounts/forecast; the server supplies the canonical version and snapshot pins.
  const normalized=await normalizeOpeningForecast({schema:'opening-contract-forecast-v1',worldGeneration:world.generation,
   participantsHash:snapshot.participantsHash,rulesHash:snapshot.rulesHash,formulaVersion:MARKET_VALUE_CONFIG.version,
   expectedRewardsByClub:raw.expectedRewardsByClub as Record<string,number>},world.generation);
  if(!normalized)throw blocked();
  const plan=planEconomicGenesis(base);
- return {version:plan.version,clubs:plan.clubs,freeReserveBaseCc:plan.freeReserveBaseCc,issuanceLimitBaseCc:plan.issuanceLimitBaseCc,openingContracts:normalized};
+ return {version:plan.version,clubs:plan.clubs,freeReserveBaseCc:plan.freeReserveBaseCc,issuanceLimitBaseCc:plan.issuanceLimitBaseCc,openingContracts:normalized,
+  ...(explicitRewardVersion?{rewardVersion:plan.rewardVersion}:{})};
 }
 export async function executeDevOperator(request:Request,db:Database,session:AdminSession,now:number,source:string){
  if(new URL(request.url).search)throw invalid();
@@ -170,10 +174,12 @@ export async function executeDevOperator(request:Request,db:Database,session:Adm
   if(![1,2].includes(world.seasonNumber)||world.phase!=='active'||(world.day!==28&&world.day!==56))throw blocked();
   const post=finance(db,session,now,'read','post');
   const result=await db.batch([...post,guard,db.prepare("SELECT c.active_version,p.rules_json FROM economic_control c JOIN economic_policy_versions p ON p.version=c.active_version WHERE c.id=1 AND c.posting_enabled=1"),db.prepare("SELECT status FROM season_admin_events WHERE season_number=? AND event_id=? AND kind='settle-rewards'").bind(world.seasonNumber,'rewards:'+world.day)]);
-  const policy=result.at(-2)!.results[0],event=result.at(-1)!.results[0],budget=rewardCalendarBudget();
-  if(!policy||typeof policy.active_version!=='string'||typeof policy.rules_json!=='string'||JSON.parse(policy.rules_json).rewardVersion!==budget.version||!event)throw blocked();
+  const policy=result.at(-2)!.results[0],event=result.at(-1)!.results[0];
+  if(!policy||typeof policy.active_version!=='string'||typeof policy.rules_json!=='string'||!event)throw blocked();
+  const rewardVersion=JSON.parse(policy.rules_json).rewardVersion;
+  if(!supportsRewardVersion(rewardVersion))throw blocked();
   if(event.status==='scheduled'){
-   const prepared=await prepareRewardSettlement(db,{rewardVersion:budget.version,configVersion:policy.active_version});
+   const prepared=await prepareRewardSettlement(db,{rewardVersion,configVersion:policy.active_version});
    const p=prepared.manifest.plan;
    if(prepared.worldRevision!==world.revision||p.generation!==world.generation||p.season!==world.seasonNumber||p.day!==world.day)throw blocked();
    const report=await executeRewardSettlementBatch(db,session,prepared,now,true);

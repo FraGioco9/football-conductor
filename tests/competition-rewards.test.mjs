@@ -269,7 +269,7 @@ test('future odd installment is not silently rounded by current shared schedule'
 });
 
 
-import {planRewardSettlement,rewardPostingIntents,reconcileRewardPlan} from '../backend/src/reward-settlement-plan.mjs';
+import {ECONOMY_V2_REWARDS,planRewardSettlement,rewardCalendarBudget,rewardPostingIntents,reconcileRewardPlan} from '../backend/src/reward-settlement-plan.mjs';
 import {encodeLedgerLinesV1} from '../backend/src/economic-evidence-codec.mjs';
 import {participationInstallments} from '../assets/competition-rewards.mjs';
 const rewardFixture=day=>{
@@ -303,6 +303,42 @@ test('#776 full-world inert planner: both paydays, exact component conservation 
  assert.equal(new Set(intents.map(i=>i.businessKey)).size,intents.length);
  assert.ok(intents.every(i=>i.requestKey.length<=160));
  assert.deepEqual(rewardPostingIntents(last,{...rewardBinding,manifestHash:'c'.repeat(64)}).map(i=>i.businessKey),intents.map(i=>i.businessKey));
+});
+test('#1068 derives day-28 league guarantees from rank prizes and settles only the remainder',()=>{
+ const firstInput=rewardFixture(28),lastInput=rewardFixture(56);
+ firstInput.rewardVersion=lastInput.rewardVersion=ECONOMY_V2_REWARDS;
+ for(const cup of lastInput.competitions.filter(c=>c.competitionId.startsWith('int-'))){
+  for(const row of cup.table)Object.assign(row,{won:0,drawn:6});
+  Object.assign(cup.table[0],{won:1,drawn:5,points:8});
+  Object.assign(cup.table.at(-1),{drawn:5,points:5});
+ }
+ const first=planRewardSettlement(firstInput),last=planRewardSettlement(lastInput);
+ const budget=rewardCalendarBudget(ECONOMY_V2_REWARDS);
+ assert.deepEqual(budget,{version:ECONOMY_V2_REWARDS,annual:4_880_000_000,day28:1_024_000_000,day56:3_856_000_000});
+ assert.deepEqual([first.totalBaseCc,first.endingHoldBaseCc,last.startingHoldBaseCc,last.totalBaseCc,last.endingHoldBaseCc],
+  [budget.day28,budget.day56,budget.day56,budget.day56,0]);
+ assert.equal(first.rows.length,256);
+ assert.ok(first.rows.every(r=>r.component==='participation'&&!r.competitionId.startsWith('int-')));
+ const row=(plan,competitionId,clubKey,component)=>plan.rows.find(r=>r.competitionId===competitionId&&r.clubKey===clubKey&&r.component===component)?.amountBaseCc;
+ for(const [id,guarantee,top] of [['IT-1',7_000_000,100_000_000],['IT-2',1_000_000,8_000_000]]){
+  const league=lastInput.competitions.find(c=>c.competitionId===id);
+  const champion=league.table[0].clubId,lastClub=league.table.at(-1).clubId;
+  assert.equal(row(first,id,champion,'participation')+row(last,id,champion,'placement'),top);
+  assert.equal(row(first,id,lastClub,'participation'),guarantee);
+  assert.equal(row(last,id,lastClub,'placement'),0);
+  assert.ok(last.rows.filter(r=>r.competitionId===id).every(r=>r.component==='placement'));
+ }
+ const cup=lastInput.competitions.find(c=>c.competitionId==='int-1');
+ const [winner,draw]=cup.table;
+ assert.equal(row(last,'int-1',winner.clubId,'points'),3_500_000);
+ assert.equal(row(last,'int-1',draw.clubId,'points'),3_000_000);
+ assert.equal(row(last,'int-1',cup.table.at(-1).clubId,'placement'),2_000_000);
+ const intents=rewardPostingIntents(first,rewardBinding);
+ const receipts=intents.map(receiptFor);
+ assert.equal(reconcileRewardPlan(first,rewardBinding,{receipts,reversedIds:[],holdRemainingBaseCc:budget.day56,ledgerOk:true}).status,'complete');
+ assert.equal(reconcileRewardPlan(first,rewardBinding,{receipts:[...receipts,receipts[0]],reversedIds:[],holdRemainingBaseCc:budget.day56,ledgerOk:true}).status,'mismatch');
+ cup.table[0].drawn--;
+ assert.throws(()=>planRewardSettlement(lastInput),/invalid_cup_league_results/);
 });
 test('#776 rejects unsupported scope, incomplete or inconsistent evidence projections',()=>{
  for(const mutate of [

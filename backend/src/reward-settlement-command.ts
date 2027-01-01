@@ -27,7 +27,7 @@ export async function executeRewardSettlementBatch(db:Database,session:AdminSess
  assertPreparedRewardSettlement(db,prepared);
  if(!session?.unified)throw new ApiError(403,'economic_authority_required');
  const operator=session.unified,{manifest,previousManifest}=prepared,{plan}=manifest;
- const {generation,season,day}=plan,holdId=annualRewardHoldId(generation,season);
+ const {generation,season,day}=plan,holdId=annualRewardHoldId(generation,season,plan.rewardVersion);
  const binding:RewardBinding={manifestHash:manifest.manifestHash,configVersion:manifest.configVersion,actorId,holdId};
  const access=()=>[
   financeSessionGuard(db,operator.playerId,operator.sessionDigest,operator.csrfDigest,'read',now),

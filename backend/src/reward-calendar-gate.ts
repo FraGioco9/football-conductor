@@ -8,21 +8,27 @@ import {economicReconciliationGuard} from './economic-ledger.ts';
 import {rewardCalendarBudget} from './reward-settlement-plan.mjs';
 import {canonicalHash} from './catalogue-snapshot.ts';
 import {rewardCompletionV1} from './economic-evidence-codec.mjs';
-const budget=rewardCalendarBudget();
-export function annualRewardHoldId(generation:string,season:number){
- return ['reward-budget',generation,season,budget.version].join(':');
+const defaultBudget=rewardCalendarBudget();
+export function annualRewardHoldId(generation:string,season:number,rewardVersion=defaultBudget.version){
+ return ['reward-budget',generation,season,rewardVersion].join(':');
+}
+export async function readPinnedRewardBudget(db:Database){
+ const policy=await db.prepare(`SELECT json_extract(p.rules_json,'$.rewardVersion') AS version
+  FROM economic_control c JOIN economic_policy_versions p ON p.version=c.active_version WHERE c.id=1`).first<{version:string|null}>();
+ return policy?.version==null?defaultBudget:rewardCalendarBudget(policy.version);
 }
 const annualHold="SELECT 1 FROM economic_holds WHERE id=? AND source_id=? AND account_id='reserve' AND purpose='REWARD_BUDGET' AND amount_cc=? AND actor_id='reward-settlement-v1'";
 /** Explicit annual earmark enrolls the calendar at preparation; no auto funding. */
 export async function rewardCalendarEnrollment(db:Database,world:WorldV1){
- const id=annualRewardHoldId(world.generation,world.seasonNumber);
+ const budget=await readPinnedRewardBudget(db);
+ const id=annualRewardHoldId(world.generation,world.seasonNumber,budget.version);
  const existing=await db.prepare('SELECT id FROM economic_holds WHERE id=?').bind(id).first();
  const guards:Statement[]=[];
  if(existing){
   const valid=await db.prepare(annualHold+" AND config_version IN (SELECT p.version FROM economic_policy_versions p JOIN economic_control c ON c.active_version=p.version WHERE c.id=1 AND c.posting_enabled=1 AND json_extract(p.rules_json,'$.rewardVersion')=?) AND EXISTS(SELECT 1 FROM economic_open_holds WHERE id=? AND remaining_cc=?)").bind(id,id,budget.annual,budget.version,id,budget.annual).first();
   if(!valid)throw new ApiError(409,'reward_budget_invalid');
   guards.push(abortUnless(db,annualHold+" AND config_version IN (SELECT p.version FROM economic_policy_versions p JOIN economic_control c ON c.active_version=p.version WHERE c.id=1 AND c.posting_enabled=1 AND json_extract(p.rules_json,'$.rewardVersion')=?) AND EXISTS(SELECT 1 FROM economic_open_holds WHERE id=? AND remaining_cc=?)",[id,id,budget.annual,budget.version,id,budget.annual]));
- }else guards.push(abortUnless(db,'SELECT 1 WHERE NOT EXISTS(SELECT 1 FROM economic_holds WHERE id=?)',[id]));
+ }else guards.push(abortUnless(db,'SELECT 1 WHERE NOT EXISTS(SELECT 1 FROM economic_holds WHERE id LIKE ?)',[annualRewardHoldId(world.generation,world.seasonNumber,'%')]));
  return {enrolled:!!existing,guards};
 }
 /** Low-level transactional predicates. Consumers MUST use the independently
@@ -30,19 +36,21 @@ export async function rewardCalendarEnrollment(db:Database,world:WorldV1){
  * No caller-supplied money or calendar clock.
  * For enrolled seasons the immutable completed event plus ledger scope, hold,
  * absence of reversals and global reconciliation must still be valid. */
-export function rewardCalendarCompletionGuards(db:Database,world:WorldV1,day:28|56,required=true):Statement[]{
+export function rewardCalendarCompletionGuards(db:Database,world:WorldV1,day:28|56,required=true,budget=defaultBudget):Statement[]{
  if(world.day!==day||world.phase!=='active')throw new ApiError(409,'reward_payday_required');
- const holdId=annualRewardHoldId(world.generation,world.seasonNumber);
+ const holdId=annualRewardHoldId(world.generation,world.seasonNumber,budget.version);
  const eventId='rewards:'+day;
- const enrolled="EXISTS(SELECT 1 FROM season_admin_events WHERE season_number=? AND kind='settle-rewards') OR EXISTS(SELECT 1 FROM economic_holds WHERE id=?)";
+ const holdScope=annualRewardHoldId(world.generation,world.seasonNumber,'%');
+ const enrolled="EXISTS(SELECT 1 FROM season_admin_events WHERE season_number=? AND kind='settle-rewards') OR EXISTS(SELECT 1 FROM economic_holds WHERE id LIKE ?)";
  const complete=`EXISTS(SELECT 1 FROM season_admin_events WHERE season_number=? AND event_id=? AND kind='settle-rewards' AND scope=? AND scheduled_day=? AND event_order=7000 AND status='completed' AND completed_at>0 AND receipt_hash IS NOT NULL)
- AND EXISTS(SELECT 1 FROM economic_open_holds WHERE id=? AND account_id='reserve' AND purpose='REWARD_BUDGET' AND amount_cc=? AND remaining_cc=?)
+ AND EXISTS(SELECT 1 FROM economic_open_holds h JOIN economic_policy_versions p ON p.version=h.config_version
+  WHERE h.id=? AND h.account_id='reserve' AND h.purpose='REWARD_BUDGET' AND h.amount_cc=? AND h.remaining_cc=? AND json_extract(p.rules_json,'$.rewardVersion')=?)
  AND NOT EXISTS(SELECT 1 FROM economic_transactions t JOIN economic_transactions r ON r.reversal_of=t.id WHERE t.hold_id=?)
  AND NOT EXISTS(SELECT 1 FROM economic_hold_releases WHERE hold_id=? AND transaction_id IS NULL)
  AND (SELECT COALESCE(SUM(-e.amount_cc),0) FROM economic_transactions t JOIN economic_entries e ON e.transaction_id=t.id AND e.account_id='reserve' WHERE t.hold_id=? AND t.purpose='REWARD' AND t.generation=? AND t.season=? AND t.day=?)=?`;
- const args=[world.seasonNumber,eventId,'rewards-'+day,day,holdId,budget.annual,day===28?budget.day56:0,holdId,holdId,holdId,world.generation,world.seasonNumber,day,day===28?budget.day28:budget.day56];
- return [abortUnless(db,"SELECT 1 FROM world_state WHERE id=1 AND generation=? AND season_number=? AND day=? AND revision=? AND phase='active'",[world.generation,world.seasonNumber,day,world.revision]),abortUnless(db,'SELECT 1 WHERE '+(required?'':`NOT (${enrolled}) OR `)+`(${complete})`,required?args:[world.seasonNumber,holdId,...args]),
-  economicReconciliationGuard(db,required?undefined:{condition:enrolled,values:[world.seasonNumber,holdId]})];
+ const args=[world.seasonNumber,eventId,'rewards-'+day,day,holdId,budget.annual,day===28?budget.day56:0,budget.version,holdId,holdId,holdId,world.generation,world.seasonNumber,day,day===28?budget.day28:budget.day56];
+ return [abortUnless(db,"SELECT 1 FROM world_state WHERE id=1 AND generation=? AND season_number=? AND day=? AND revision=? AND phase='active'",[world.generation,world.seasonNumber,day,world.revision]),abortUnless(db,'SELECT 1 WHERE '+(required?'':`NOT (${enrolled}) OR `)+`(${complete})`,required?args:[world.seasonNumber,holdScope,...args]),
+  economicReconciliationGuard(db,required?undefined:{condition:enrolled,values:[world.seasonNumber,holdScope]})];
 }
 type DigestReceipt={id:unknown;business_key:unknown;request_hash:unknown};
 export function rewardCompletionDigest(input:{
@@ -66,8 +74,9 @@ const hash64=/^[a-f0-9]{64}$/;
  * Existing sporting-only seasons are bypassed ONLY by the transition caller,
  * never by payroll. */
 export async function prepareRewardPayrollGuards(db:Database,world:WorldV1,day:28|56,required=true):Promise<Statement[]>{
- const base=rewardCalendarCompletionGuards(db,world,day,required);
- const holdId=annualRewardHoldId(world.generation,world.seasonNumber);
+ const budget=await readPinnedRewardBudget(db);
+ const base=rewardCalendarCompletionGuards(db,world,day,required,budget);
+ const holdId=annualRewardHoldId(world.generation,world.seasonNumber,budget.version);
  const receiptsQuery="SELECT id,business_key,request_hash,source_id,config_version,actor_id,actor_kind,purpose,generation,season,day,hold_id,request_key FROM economic_transactions WHERE (purpose='REWARD' AND generation=? AND season=?) OR hold_id=? OR business_key LIKE ? ORDER BY business_key";
  const scopeArgs=[world.generation,world.seasonNumber,holdId,'reward:'+world.generation+':'+world.seasonNumber+':%'];
  try{
