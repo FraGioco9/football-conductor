@@ -1,3 +1,5 @@
+import {projectCcContractQuote} from './cc-read-projection.mjs';
+import {previewPresidentRenewal,signPresidentRenewal} from './player-contract-renewals.ts';
 import {requestPlayerEmailChange} from './player-email-change.ts';
 import {httpJson,httpError,routeMethod,readSessionCookie,readJsonBody} from './http-contract.ts';
 import {resolveAccountConfiguration} from './environment-pool.ts';
@@ -93,6 +95,16 @@ export async function handlePlayer(request:Request,env:PlayerEnv):Promise<Respon
    if(unexpectedQuery)throw new ApiError(400,'invalid_training_request');
    const input=parseTrainingSaveRequest(await readJsonBody(request,TRAINING_SAVE_MAX_BYTES),request.headers.get('Idempotency-Key'));
    return json(200,await savePrivateTraining(db,session,training[1],now,input));
+  }
+  if(path==='/api/account/player-renewals/preview'||path==='/api/account/player-renewals/sign'){
+   if(!['local','preview'].includes(env.PLAYER_MODE??''))throw new ApiError(403,'permission_denied');
+   await playerRequireCsrf(session.csrfDigest,request.headers.get('X-CSRF-Token'));
+   const raw=await readJsonBody(request);
+   if(!raw||typeof raw!=='object'||Array.isArray(raw))throw new ApiError(422,'invalid_player_contract');
+   const body=raw as Record<string,unknown>;
+   if(path==='/api/account/player-renewals/preview')
+    return json(200,projectCcContractQuote(await previewPresidentRenewal(db,session,body,now)));
+   return json(200,await signPresidentRenewal(db,session,body,request.headers.get('Idempotency-Key'),now));
   }
   if(path==='/api/account/club-roles')return json(200,await readClubRoleAccount(db,session,now));
   if(invitation){
