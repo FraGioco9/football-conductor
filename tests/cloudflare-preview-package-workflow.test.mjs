@@ -189,3 +189,16 @@ test('DEV Preview requires all seven actual general CI jobs on the exact latest 
  assert.throws(()=>check({secondGeneral:{...g,run_attempt:2,status:'in_progress',conclusion:null}}),/direct run changed during job verification/);
  assert.throws(()=>check({errorAt:'repos/'+repository+'/actions/runs/10/attempts/1/jobs?per_page=100'}),/API error/);
 });
+
+test('DEV Preview accepts only the completed, skipped PR-only matrix beside the seven main-push jobs',()=>{
+ const pristine=jobEvidence();
+ const matrix={...pristine.jobs[0],name:'Economy V2 S0 (${{ matrix.seed }})',id:999,conclusion:'skipped'};
+ const evidence=jobs=>({total_count:jobs.length,jobs});
+ assert.equal(check({evidence:evidence([...pristine.jobs,matrix])}).log.length,1);
+ for(const patch of [{conclusion:'failure'},{conclusion:'success'},{status:'queued'},{head_sha:'b'.repeat(40)},
+  {run_attempt:2},{run_id:99},{id:0},{name:'Economy V2 S0 (52841542)'}]){
+  assert.throws(()=>check({evidence:evidence([...pristine.jobs,{...matrix,...patch}])}),/unexpected job/);
+ }
+ const failed=pristine.jobs.map(job=>job.name==='CI Result'?{...job,conclusion:'failure'}:job);
+ assert.throws(()=>check({evidence:evidence([...failed,matrix])}),/general job not successful: CI Result/);
+});
