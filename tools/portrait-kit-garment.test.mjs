@@ -1180,7 +1180,7 @@ test('mirroring both gradients reverses their vertical direction', () => {
 test('staircase and Redeemer motifs render on the torso and preserve sleeves', () => {
   const s = { half: 100, length: 240, unit: 1 }, soft = d => Math.max(0, Math.min(1, d / 1.5 + 0.5));
   const stairs = patterns.staircase(s, { width: 50, mirror: false }, soft), mirrored = patterns.staircase(s, { width: 50, mirror: true }, soft);
-  const bear = patterns.bear(s, { width: 55, mirror: false }, soft), bearMirrored = patterns.bear(s, { width: 55, mirror: true }, soft);
+  const bear = patterns.bear(s, { width: 50, mirror: false }, soft), bearMirrored = patterns.bear(s, { width: 50, mirror: true }, soft);
   const statue = patterns.redeemer(s, { width: 50, mirror: false }, soft), statueMirrored = patterns.redeemer(s, { width: 50, mirror: true }, soft);
   assert.equal(stairs(0, -50, 1), 0); assert.equal(bear(0, -50, 1), 0); assert.equal(statue(0, -50, -1), 0);
   for (const [x,y] of [[15,-50],[-45,-80],[60,-100]]) {
@@ -1207,9 +1207,9 @@ test('motif size scales waves, staircase, rose, lion and bear in both dimensions
   const cases = [
     ['waves', w => 0.76 + 0.48*w/100, 0, 0],
     ['staircase', w => (0.72 + 0.80*w/100), 0, -s.length*0.34],
-    ['floral', w => (0.78 + 0.80*w/100), s.half*0.72, -s.length*0.14],
-    ['lion', w => (0.80 + 0.80*w/100), s.half*0.66, -s.length*0.21],
-    ['bear', w => (0.76 + 0.80*w/100), s.half*0.52, -s.length*0.30],
+    ['floral', w => (0.82 + 0.80*w/100), s.half*0.72, -s.length*0.14],
+    ['lion', w => (0.84 + 0.80*w/100), s.half*0.66, -s.length*0.21],
+    ['bear', w => (0.80 + 0.80*w/100), s.half*0.52, -s.length*0.22],
   ];
   for (const [name, scale, cx, cy] of cases) {
     const a=patterns[name](s,{width:small}), b=patterns[name](s,{width:large});

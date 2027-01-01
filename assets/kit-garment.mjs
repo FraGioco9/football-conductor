@@ -669,7 +669,7 @@ export const patterns = Object.freeze({
   floral: (s, { width, mirror }) => {
     const mask = decodeStencil("rose", TUDOR_ROSE_RLE, 192, 192);
     const sign = mirror ? -1 : 1, cx = sign * s.half * 0.72, cy = -s.length * 0.14;
-    const radius = s.half * (0.78 + 0.80 * width / 100);
+    const radius = s.half * (0.82 + 0.80 * width / 100);
     return (u, v, part) => {
       if (part) return 0;
       const x = sign * (u - cx) / radius, y = -(v - cy) / radius;
@@ -680,7 +680,7 @@ export const patterns = Object.freeze({
   lion: (s, { width, mirror }) => {
     const mask = decodeStencil("lion", LION_HEAD_RLE, 192, 192);
     const sign = mirror ? -1 : 1, cx = sign * s.half * 0.66, cy = -s.length * 0.21;
-    const radius = s.half * (0.80 + 0.80 * width / 100);
+    const radius = s.half * (0.84 + 0.80 * width / 100);
     return (u, v, part) => {
       if (part) return 0;
       const x = sign * (u - cx) / radius, y = -(v - cy) / radius;
@@ -690,8 +690,8 @@ export const patterns = Object.freeze({
   // Bold clean heraldic rampant bear stencil positioned on the lower-mid flank, mirrorable left/right.
   bear: (s, { width, mirror }) => {
     const mask = decodeStencil("bear", BEAR_ART_RLE, 256, 256);
-    const sign = mirror ? -1 : 1, cx = sign * s.half * 0.52, cy = -s.length * 0.30;
-    const radius = s.half * (0.76 + 0.80 * width / 100);
+    const sign = mirror ? -1 : 1, cx = sign * s.half * 0.52, cy = -s.length * 0.22;
+    const radius = s.half * (0.80 + 0.80 * width / 100);
     return (u, v, part) => {
       if (part) return 0;
       const x = sign * (u - cx) / radius, y = -(v - cy) / radius;
