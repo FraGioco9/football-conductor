@@ -581,7 +581,7 @@ function fullShirtMotif(key, rle, { mirrorable = false, hemOffset = 0.5, w = 240
   return (s, { width, mirror }) => {
     const mask = decodeStencil(key, rle, w, h);
     const sign = mirrorable && mirror ? -1 : 1;
-    const rx = fitMin ? Math.max(s.half * 1.06, s.length * (w / h) * 0.54) * (0.98 + 0.54 * width / 100) : s.half * (0.62 + 0.60 * width / 100);
+    const rx = fitMin ? Math.max(s.half * 1.06, s.length * (w / h) * 0.54) * (0.98 + 0.54 * width / 100) : s.half * (0.77 + 0.60 * width / 100);
     const ry = rx * (h / w), base = (s.hemBand ?? 0) * hemOffset;
     return (u, v, part, i) => {
       if (part && !coverSleeves) return 0;
