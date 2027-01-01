@@ -146,7 +146,7 @@ test('the crest on the shorts leans with the leg',()=>{
 });
 test('every pattern can go on over both sleeves or leave them plain',()=>{
   // Skip the few pixels next to the shoulder seam, where sleeve and chest are blended on purpose.
-  const crossing=['chevron','chevron3','sash','sash2','sashLines','fanSash','lion','staircase','mountains','sail','railway','river'],oneTone=['gradient','halves','quarters','central','yoke','cross','cross2','sides','twin','graded','stepped','halftone','hive','fishnet','waves','floral','bear','redeemer','sunburst','collarRays','chestChevron','crestBand','crestChecks'];
+  const crossing=['chevron','chevron3','sash','sash2','sashLines','fanSash','floral','lion','staircase','mountains','sail','railway','river'],oneTone=['gradient','halves','quarters','central','yoke','cross','cross2','sides','twin','graded','stepped','halftone','hive','fishnet','waves','bear','redeemer','sunburst','collarRays','chestChevron','crestBand','crestChecks'];
   const photo=segment(figure()),{ part,seam }=photo.surface,sleeve=i=>part[i]&&photo.shirt[i]>.99&&seam.every(at=>Math.abs(i%w-at(Math.floor(i/w)))>3);
   for(const pattern of Object.keys(patterns).filter(p=>p!=='solid')){
     const tones=sleeves=>{ const out=renderKit(photo,{ ...kit,primary:'#ffffff',secondary:'#000000',pattern,width:crossing.includes(pattern)?85:35,sleeves }),found={ '-1':new Set(),1:new Set() };for(let i=0;i<w*h;i++)if(sleeve(i))found[part[i]].add(out[i*4]>128);return found; };
@@ -1242,7 +1242,7 @@ test('maritime waves, Tudor rose, lion head, and halftone fleur-de-lis render cl
   assert.ok(Math.min(...lowerSamples) < 0.2 && Math.max(...lowerSamples) > 0.8, 'waves modulate across lower torso');
   assert.ok(Math.abs(wave(40, -60, 0) - waveMirrored(-40, -60, 0)) < 1e-6, 'waves mirror horizontally');
   // Enriched Tudor rose bouquet, lion head and river map render strongly and mirror horizontally.
-  for (const [name, sampleY, sleeveFollow] of [['floral', -55, false], ['lion', -40, true], ['river', -60, true]]) {
+  for (const [name, sampleY, sleeveFollow] of [['floral', -55, true], ['lion', -40, true], ['river', -60, true]]) {
     const right = patterns[name](s, { width: 50, mirror: false }, soft);
     const left = patterns[name](s, { width: 50, mirror: true }, soft);
     if (!sleeveFollow) assert.equal(right(50, sampleY, 1), 0, `${name} stays off sleeves`);

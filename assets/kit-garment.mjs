@@ -719,8 +719,8 @@ export const patterns = Object.freeze({
       return sampleStencil(mask, 192, 256, clamp(lx, -1, 1), ly);
     };
   },
-  // Organic heraldic Tudor rose bouquet and vine climbing diagonally from lower flank to opposite shoulder, mirrorable.
-  floral: fullShirtMotif('rose', TUDOR_ROSE_RLE, { mirrorable: true, hemOffset: 0.35 }),
+  // Organic heraldic Tudor rose bouquet and vine climbing diagonally across torso and sleeves, mirrorable.
+  floral: fullShirtMotif('rose', TUDOR_ROSE_RLE, { mirrorable: true, hemOffset: 0.35, coverSleeves: true }),
   // Bold unclipped roaring lion head anchored on the lower flank with dynamic heraldic rays continuing seamlessly onto both sleeves.
   lion: (s, { width, mirror }, soft) => {
     const mask = decodeStencil('lion', LION_HEAD_RLE, 240, 240);
@@ -1377,7 +1377,7 @@ export function renderKit(photo, kit) {
     if (!(share > 0)) return;
     i *= 3; paint[i] += (colour[0] - paint[i]) * share; paint[i + 1] += (colour[1] - paint[i + 1]) * share; paint[i + 2] += (colour[2] - paint[i + 2]) * share;
   };
-  const over = ['chevron', 'chevron3', 'sash', 'sash2', 'sashLines', 'fanSash', 'lion', 'staircase', 'mountains', 'sail', 'railway', 'river'].includes(kit.pattern); // drawn on top of the plain sleeves, so they cross the seam unbroken
+  const over = ['chevron', 'chevron3', 'sash', 'sash2', 'sashLines', 'fanSash', 'floral', 'lion', 'staircase', 'mountains', 'sail', 'railway', 'river'].includes(kit.pattern); // drawn on top of the plain sleeves, so they cross the seam unbroken
   for (const i of cloth) {
     const part = s.part[i];
     if (part && arms && !over) { lay(i, arms, 1); continue; }
