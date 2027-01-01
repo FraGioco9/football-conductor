@@ -1209,7 +1209,7 @@ test('motif size scales waves, staircase, rose, lion and bear in both dimensions
     ['staircase', w => (0.72 + 0.80*w/100), 0, -s.length*0.34],
     ['floral', w => (0.82 + 0.80*w/100), s.half*0.72, -s.length*0.14],
     ['lion', w => (0.84 + 0.80*w/100), s.half*0.66, -s.length*0.21],
-    ['bear', w => (0.80 + 0.80*w/100), s.half*0.58, -s.length*0.14],
+    ['bear', w => (0.80 + 0.80*w/100), s.half*0.54, -s.length*0.14],
   ];
   for (const [name, scale, cx, cy] of cases) {
     const a=patterns[name](s,{width:small}), b=patterns[name](s,{width:large});
