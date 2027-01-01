@@ -594,16 +594,20 @@ test('mirror is available for directional patterns and defaults to false for old
 
 test('new motif and retro geometric patterns validate cleanly on shirts and approved shorts', () => {
   const shortsAllowed = ['fleur', 'anchor', 'tiles', 'prism', 'bricks', 'diagonalDiamonds'];
-  for (const pattern of ['waves', 'floral', 'lion', 'fleur', 'anchor', 'tiles', 'prism', 'chevron3', 'mosaic', 'argyle', 'bricks', 'sunburst', 'collarRays', 'diagonalDiamonds']) {
+  for (const pattern of ['waves', 'floral', 'lion', 'bear', 'oak', 'pine', 'fleur', 'anchor', 'tiles', 'prism', 'chevron3', 'mosaic', 'argyle', 'bricks', 'sunburst', 'collarRays', 'diagonalDiamonds']) {
     assert.ok(PATTERNS.includes(pattern), pattern);
     assert.equal(SHORTS_PATTERNS.includes(pattern), shortsAllowed.includes(pattern), pattern);
     const state = createState(club);
+    if (['oak', 'pine'].includes(pattern)) {
+      state.change('home', 'pattern', 'vertical');
+      state.change('home', 'sleevesStyle', 'solid');
+    }
     state.change('home', 'pattern', pattern);
-    if (['fleur', 'anchor', 'tiles', 'prism', 'mosaic', 'argyle', 'bricks', 'diagonalDiamonds'].includes(pattern)) {
+    if (['oak', 'pine', 'fleur', 'anchor', 'tiles', 'prism', 'mosaic', 'argyle', 'bricks', 'diagonalDiamonds'].includes(pattern)) {
       assert.equal(toRender(state.kit('home')).sleeves, 'pattern', pattern);
     }
-    if (['floral', 'lion'].includes(pattern)) {
-      assert.equal(state.kit('home').width, 55, pattern);
+    if (['floral', 'lion', 'bear', 'oak', 'pine'].includes(pattern)) {
+      assert.equal(state.kit('home').width, 50, pattern);
     }
     if (hasMirror(pattern)) state.change('home', 'mirror', true);
     if (shortsAllowed.includes(pattern)) state.change('home', 'shortsPattern', pattern);

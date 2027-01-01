@@ -472,6 +472,7 @@ export function createState(club, stored = null) {
           Object.assign(kit, startSize(value));
           if (!hasMirror(value)) kit.mirror = false;
           if (value !== kit.pattern && ['halves', 'quarters'].includes(value)) kit.sleevesStyle = 'reversed';
+          else if (value !== kit.pattern && ['oak', 'pine'].includes(value)) kit.sleevesStyle = 'follow';
           else if (kit.sleevesStyle === 'reversed' && !sleeveChoices(value).includes('reversed')) kit.sleevesStyle = null;
         }
         if (key === 'shortsPattern') { const { stripes, width } = startSize(value); Object.assign(kit, { shortsStripes: stripes, shortsWidth: width }); }
