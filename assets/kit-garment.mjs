@@ -708,7 +708,7 @@ export const patterns = Object.freeze({
   // Bold roaring lion head on the lower flank with dynamic heraldic rays extending across the entire shirt at all sizes.
   lion: (s, { width, mirror }, soft) => {
     const mask = decodeStencil('lion', LION_HEAD_RLE, 192, 256);
-    const sign = mirror ? -1 : 1, rx = s.half * (0.78 + 0.72 * width / 100), ry = rx * (256 / 192);
+    const sign = mirror ? -1 : 1, rx = s.half * (0.78 + 0.72 * width / 100), ry = rx * (256 / 192), anchorU = s.half * 1.06;
     const cx = 0.505, cy = -0.476, haloOffsets = [[0.06, 0], [-0.06, 0], [0, 0.045], [0, -0.045], [0.042, 0.032], [-0.042, 0.032], [0.042, -0.032], [-0.042, -0.032]];
     const rays = [
       [78, 1.4], [88, 1.7], [99, 2.0], [110, 2.4], [121, 2.7], [132, 2.9],
@@ -716,7 +716,7 @@ export const patterns = Object.freeze({
     ];
     return (u, v, part) => {
       if (part) return 0;
-      const x = sign * u / rx, y = -1 - v / ry;
+      const x = 1 + (sign * u - anchorU) / rx, y = -1 - v / ry;
       if (y >= -1 && y <= 1 && Math.abs(x) <= 1) {
         const head = sampleStencil(mask, 192, 256, x, y);
         if (head > 0.5) return head;
