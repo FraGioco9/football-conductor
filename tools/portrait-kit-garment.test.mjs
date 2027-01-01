@@ -1199,8 +1199,8 @@ test('staircase and Redeemer motifs render on the torso and preserve sleeves', (
 
 test('motif size scales all full-torso motifs proportionally in both dimensions', () => {
   const s = { half: 100, length: 240, unit: 1 }, small = 25, large = 75;
-  const staircaseScale = w => (0.52 + 0.40 * w / 100);
-  const sailScale = w => (0.56 + 0.44 * w / 100);
+  const staircaseScale = w => (0.56 + 0.34 * w / 100);
+  const sailScale = w => (0.56 + 0.32 * w / 100);
   const mountainsScale = w => (0.584 + 0.36 * w / 100);
   const floralScale = w => (0.92 + 0.60 * w / 100);
   const railwayScale = w => (0.50 + 0.44 * w / 100);
