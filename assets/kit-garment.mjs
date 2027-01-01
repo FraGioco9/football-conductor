@@ -790,9 +790,9 @@ export const patterns = Object.freeze({
     };
   },
   // Seamless organic meandering river map flowing continuously across torso and both sleeves via unified FX/FY, mirrorable.
-  river: (s, { width, mirror }) => {
+  river: (s, { width, mirror, isShorts }) => {
     const mask = decodeStencil('river', RIVER_ART_RLE, 240, 320);
-    const sign = mirror ? -1 : 1, rx = s.half * (1.05 + 0.70 * width / 100), ry = rx * (320 / 240);
+    const sign = mirror ? -1 : 1, rx = s.half * (1.05 + 0.70 * width / 100) * (isShorts ? 0.85 : 1), ry = rx * (320 / 240);
     return (u, v, part, i) => {
       const fu = s.FX && i != null ? s.FX[i] : u, fv = s.FY && i != null ? s.FY[i] : v;
       const sx = reflectCoord(sign * fu / rx);
