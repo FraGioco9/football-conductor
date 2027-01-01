@@ -11,6 +11,7 @@ import {openingDigest,readOpeningObservation,beginLocalOpeningRun,commitLocalOpe
 import {buildOpeningManifest,createOpeningRehearsal,type OpeningPrivatePlan} from '../src/opening-world-operator.ts';
 import {economyV2OpeningSalary} from '../src/economy-v2-salaries.mjs';
 import {readLocalOpeningInventory} from '../src/opening-world-inventory.ts';
+import {reserveRetainedFirst} from '../../tools/world-bootstrap-791/planner.mjs';
 import {fundOpeningFixture} from './fixtures/opening-funding.ts';
 import {buildV44PortraitSnapshotForPlayer,V44_PROMPT_VERSION,V44_SCHEMA_VERSION} from '../src/player-portrait-v44.mjs';
 import {resolveCatalogueNameOrigins} from '../src/player-portrait-name-origins.mjs';
@@ -22,7 +23,7 @@ import type {AdminSession} from '../src/auth.ts';
 const bindings=env as any,db=bindings.DB as Database;
 beforeAll(async()=>{await applyD1Migrations(db,bindings.TEST_MIGRATIONS)});
 it('derives opening funding from the same complete, deterministic contract roster that will be signed',async()=>{
- const seed='d6-opening-funding-fixture',source='a'.repeat(64);
+ const seed='d6-opening-funding',source='a'.repeat(64);
  let plan:OpeningPrivatePlan|undefined;
  const runner=createOpeningRehearsal(db,{read:async()=>plan!,save:async value=>{plan=value}},
   (world,inputSeed)=>buildOpeningManifest(world,inputSeed,source));
@@ -30,7 +31,7 @@ it('derives opening funding from the same complete, deterministic contract roste
  const before=await readOpeningObservation(db);
  const preview=await runner.previewEconomyV2OpeningCapital();
  await db.batch(preview.guards);
- const manifest=await buildOpeningManifest(before.world,seed,source);
+ const manifest=reserveRetainedFirst(await buildOpeningManifest(before.world,seed,source),plan!.inventory);
  const catalogue=loadRuntimePlayerCatalog();
  const club='IT-1';
  let wages=0;
