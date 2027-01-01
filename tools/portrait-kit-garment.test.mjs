@@ -146,7 +146,7 @@ test('the crest on the shorts leans with the leg',()=>{
 });
 test('every pattern can go on over both sleeves or leave them plain',()=>{
   // Skip the few pixels next to the shoulder seam, where sleeve and chest are blended on purpose.
-  const crossing=['chevron','chevron3','sash','sash2','sashLines','fanSash'],oneTone=['gradient','halves','quarters','central','yoke','cross','cross2','sides','twin','graded','stepped','halftone','hive','fishnet','waves','floral','lion','bear','staircase','redeemer','sunburst','collarRays','chestChevron','crestBand','crestChecks'];
+  const crossing=['chevron','chevron3','sash','sash2','sashLines','fanSash'],oneTone=['gradient','halves','quarters','central','yoke','cross','cross2','sides','twin','graded','stepped','halftone','hive','fishnet','waves','lion','bear','staircase','redeemer','mountains','sail','railway','sunburst','collarRays','chestChevron','crestBand','crestChecks'];
   const photo=segment(figure()),{ part,seam }=photo.surface,sleeve=i=>part[i]&&photo.shirt[i]>.99&&seam.every(at=>Math.abs(i%w-at(Math.floor(i/w)))>3);
   for(const pattern of Object.keys(patterns).filter(p=>p!=='solid')){
     const tones=sleeves=>{ const out=renderKit(photo,{ ...kit,primary:'#ffffff',secondary:'#000000',pattern,width:crossing.includes(pattern)?85:35,sleeves }),found={ '-1':new Set(),1:new Set() };for(let i=0;i<w*h;i++)if(sleeve(i))found[part[i]].add(out[i*4]>128);return found; };
@@ -1191,35 +1191,27 @@ test('staircase and Redeemer motifs render on the torso and preserve sleeves', (
   assert.ok(Array.from({ length: 41 }, (_, k) => statue(-80 + k * 4, -180, 0)).some(v => v > 0.8), 'radiating rays reach upper torso');
   assert.equal(statue(98,-238,0), 0, 'outside artwork');
   for (const [x,y] of [[15,-50],[-45,-82],[60,-100]]) assert.equal(statue(x,y,0), statueMirrored(x,y,0));
-  for (const pattern of ['staircase', 'bear', 'oak', 'pine', 'redeemer']) {
+  for (const pattern of ['staircase', 'bear', 'oak', 'pine', 'redeemer', 'mountains', 'sail', 'railway', 'river']) {
     const photo=segment(figure()), base=renderKit(photo,{...kit,pattern:'solid',primary:'#ffffff'}), out=renderKit(photo,{...kit,pattern,primary:'#ffffff',secondary:'#000000'});
     assert.ok(out.some((value, i) => i % 4 === 0 && value + 20 < base[i]), pattern);
   }
 });
 
-test('motif size scales staircase, rose, lion, bear, oak, pine and redeemer in both dimensions', () => {
+test('motif size scales all full-torso motifs proportionally in both dimensions', () => {
   const s = { half: 100, length: 240, unit: 1 }, small = 25, large = 75;
-  const cases = [
-    ['staircase', w => (0.72 + 0.80*w/100), 0, -s.length*0.34],
-    ['floral', w => (0.82 + 0.80*w/100), s.half*0.72, -s.length*0.14],
-    ['lion', w => (0.84 + 0.80*w/100), s.half*0.66, -s.length*0.21],
-    ['bear', w => (0.78 + 0.72*w/100), 0, 0],
-    ['redeemer', w => (0.78 + 0.72*w/100), 0, 0],
-    ['oak', w => (0.78 + 0.72*w/100), 0, 0],
-    ['pine', w => (0.78 + 0.72*w/100), 0, 0],
-  ];
-  for (const [name, scale, cx, cy] of cases) {
+  const scale = w => (0.78 + 0.72 * w / 100);
+  for (const name of ['staircase', 'floral', 'lion', 'bear', 'redeemer', 'oak', 'pine', 'mountains', 'sail', 'railway', 'river']) {
     const a=patterns[name](s,{width:small}), b=patterns[name](s,{width:large});
     let hits=0;
     for(let x=-70;x<=70;x+=10) for(let y=-100;y<=0;y+=10) {
-      const one=a(cx+x*scale(small),cy+y*scale(small),0), two=b(cx+x*scale(large),cy+y*scale(large),0);
+      const one=a(x*scale(small),y*scale(small),0), two=b(x*scale(large),y*scale(large),0);
       assert.ok(Math.abs(one-two)<1e-8, `${name}: ${x},${y}`); if(one>0.5) hits++;
     }
     assert.ok(hits>0, `${name} has visible artwork`);
   }
 });
 
-test('maritime waves, Tudor rose, lion head, and halftone fleur-de-lis render cleanly on the torso only', () => {
+test('maritime waves, Tudor rose, lion head, and halftone fleur-de-lis render cleanly', () => {
   const s = { half: 100, length: 240, unit: 1, hemBand: 8 }, soft = d => Math.max(0, Math.min(1, d / 1.5 + 0.5));
   // Irregular maritime waves occupy the lower two-thirds, keep the upper chest clear, and mirror horizontally.
   const wave = patterns.waves(s, { width: 50, mirror: false }, soft);
@@ -1229,12 +1221,11 @@ test('maritime waves, Tudor rose, lion head, and halftone fleur-de-lis render cl
   const lowerSamples = Array.from({ length: 20 }, (_, k) => wave(-80 + k * 8, -70, 0));
   assert.ok(Math.min(...lowerSamples) < 0.2 && Math.max(...lowerSamples) > 0.8, 'waves modulate across lower torso');
   assert.ok(Math.abs(wave(40, -60, 0) - waveMirrored(-40, -60, 0)) < 1e-6, 'waves mirror horizontally');
-  // Tudor rose and low-flank lion head sit on the lower flank and mirror across the torso.
-  for (const [name, sampleY] of [['floral', -55], ['lion', -40]]) {
-    const right = patterns[name](s, { width: 55, mirror: false }, soft);
-    const left = patterns[name](s, { width: 55, mirror: true }, soft);
-    assert.equal(right(50, sampleY, 1), 0, `${name} stays off sleeves`);
-    assert.equal(right(-60, -200, 0), 0, `${name} keeps opposite upper chest clear`);
+  // Enriched Tudor rose and lion head sit on the lower flank, fill the upper torso, and mirror across the torso.
+  for (const [name, sampleY, sleeveFollow] of [['floral', -55, true], ['lion', -40, false], ['river', -60, true]]) {
+    const right = patterns[name](s, { width: 50, mirror: false }, soft);
+    const left = patterns[name](s, { width: 50, mirror: true }, soft);
+    if (!sleeveFollow) assert.equal(right(50, sampleY, 1), 0, `${name} stays off sleeves`);
     const flankHits = Array.from({ length: 15 }, (_, k) => right(20 + k * 6, sampleY, 0));
     assert.ok(Math.max(...flankHits) > 0.8, `${name} renders strongly on the lower flank`);
     assert.ok(Math.abs(right(60, sampleY, 0) - left(-60, sampleY, 0)) < 1e-6, `${name} mirrors horizontally`);
