@@ -1379,7 +1379,7 @@ export function renderKit(photo, kit) {
     if (!(share > 0)) return;
     i *= 3; paint[i] += (colour[0] - paint[i]) * share; paint[i + 1] += (colour[1] - paint[i + 1]) * share; paint[i + 2] += (colour[2] - paint[i + 2]) * share;
   };
-  const over = ['chevron', 'chevron3', 'sash', 'sash2', 'sashLines', 'fanSash', 'floral', 'lion', 'staircase', 'mountains', 'sail', 'railway', 'river'].includes(kit.pattern); // drawn on top of the plain sleeves, so they cross the seam unbroken
+  const over = ['chevron', 'chevron3', 'sash', 'sash2', 'sashLines', 'fanSash', 'floral', 'lion', 'staircase', 'mountains', 'sail'].includes(kit.pattern); // drawn on top of the plain sleeves, so they cross the seam unbroken
   for (const i of cloth) {
     const part = s.part[i];
     if (part && arms && !over) { lay(i, arms, 1); continue; }
@@ -1393,7 +1393,8 @@ export function renderKit(photo, kit) {
     for (let c = 0; c < 3; c++) paint[i * 3 + c] = from[c] + (two[c] - from[c]) * (bandRow ? mix - lower : mix) + (three[c] - from[c]) * lower + (four[c] - from[c]) * fourth;
   }
   // The pattern breaks at the shoulder seam: blend the two sides by how much of the pixel each one covers.
-  if (!over) for (let y = 0; y < s.pit + h * 0.04; y++) for (const seamAt of s.seam) {
+  const seamless = over || (!arms && ['oak', 'pine', 'railway', 'river'].includes(kit.pattern));
+  if (!seamless) for (let y = 0; y < s.pit + h * 0.04; y++) for (const seamAt of s.seam) {
     const line = seamAt(y), x0 = Math.floor(line), row = y * w, a = row + x0 - 2, b = row + x0 + 3;
     if (!photo.shirt[a] || !photo.shirt[b] || s.part[a] === s.part[b]) continue;
     for (let c = 0; c < 3; c++) { const from = paint[a * 3 + c], to = paint[b * 3 + c]; for (let x = x0 - 1; x <= x0 + 2; x++) { const t = smooth(-1.5, 1.5, x - line); paint[(row + x) * 3 + c] = from * (1 - t) + to * t; } }
