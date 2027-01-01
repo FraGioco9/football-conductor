@@ -1183,18 +1183,37 @@ test('staircase and Redeemer motifs render on the torso and preserve sleeves', (
   const statue = patterns.redeemer(s, { width: 50, mirror: false }, soft), statueMirrored = patterns.redeemer(s, { width: 50, mirror: true }, soft);
   assert.equal(stairs(0, -50, 1), 0); assert.equal(statue(0, -50, -1), 0);
   for (const [x,y] of [[15,-50],[-45,-80],[60,-100]]) assert.equal(stairs(x,y,0), mirrored(-x,y,0));
-  assert.ok(statue(0,-20,0) > 0.8, 'upper body');
-  assert.ok(statue(40,-70,0) > 0.8, 'outstretched arm');
+  assert.ok(statue(0,-32,0) > 0.8, 'upper body');
+  assert.ok(statue(40,-82,0) > 0.8, 'outstretched arm');
   assert.ok(statue(0,0,0) > 0.8, 'body continues to hem without pedestal');
   assert.equal(statue(90,-230,0), 0, 'outside figure');
-  for (const [x,y] of [[15,-50],[-45,-170],[60,-180]]) assert.equal(statue(x,y,0), statueMirrored(-x,y,0));
-  // The size control scales both axes by the same factor around the hem.
+  for (const [x,y] of [[15,-50],[-45,-82],[60,-100]]) assert.equal(statue(x,y,0), statueMirrored(x,y,0));
+  // The size control scales both axes by the same factor around the raised anchor.
   const smallSize = 25, largeSize = 75, smallRadius = s.half * (0.65 + 1.06 * smallSize / 100), largeRadius = s.half * (0.65 + 1.06 * largeSize / 100);
   const small = patterns.redeemer(s, { width: smallSize }), large = patterns.redeemer(s, { width: largeSize });
-  for (const [x,y] of [[0.08,-0.2],[0.35,-0.6],[-0.1,-0.85]]) assert.ok(Math.abs(small(x*smallRadius,y*smallRadius,0) - large(x*largeRadius,y*largeRadius,0)) < 1e-9, `${x},${y}`);
+  for (const [x,y] of [[0.08,-0.2],[0.35,-0.6],[-0.1,-0.85]]) assert.ok(Math.abs(small(x*smallRadius,y*smallRadius-s.length*0.05,0) - large(x*largeRadius,y*largeRadius-s.length*0.05,0)) < 1e-9, `${x},${y}`);
   for (const pattern of ['staircase', 'redeemer']) {
     const photo=segment(figure()), base=renderKit(photo,{...kit,pattern:'solid',primary:'#ffffff'}), out=renderKit(photo,{...kit,pattern,primary:'#ffffff',secondary:'#000000'});
     assert.ok(out.some((value, i) => i % 4 === 0 && value + 20 < base[i]), pattern);
+  }
+});
+
+test('motif size scales waves, staircase, rose and lion in both dimensions', () => {
+  const s = { half: 100, length: 240, unit: 1 }, small = 25, large = 75;
+  const cases = [
+    ['waves', w => 0.76 + 0.48*w/100, 0, 0],
+    ['staircase', w => (0.95 + 0.008*w)/1.35, 0, -s.length*0.38],
+    ['floral', w => (0.78 + 0.80*w/100), s.half*0.72, -s.length*0.14],
+    ['lion', w => (0.80 + 0.80*w/100), s.half*0.66, -s.length*0.21],
+  ];
+  for (const [name, scale, cx, cy] of cases) {
+    const a=patterns[name](s,{width:small}), b=patterns[name](s,{width:large});
+    let hits=0;
+    for(let x=-70;x<=70;x+=10) for(let y=-100;y<=0;y+=10) {
+      const one=a(cx+x*scale(small),cy+y*scale(small),0), two=b(cx+x*scale(large),cy+y*scale(large),0);
+      assert.ok(Math.abs(one-two)<1e-8, `${name}: ${x},${y}`); if(one>0.5) hits++;
+    }
+    assert.ok(hits>0, `${name} has visible artwork`);
   }
 });
 

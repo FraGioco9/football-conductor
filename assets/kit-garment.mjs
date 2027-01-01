@@ -655,11 +655,11 @@ export const patterns = Object.freeze({
   // Irregular crashing ocean waves artwork across the lower two-thirds of the torso; sleeves stay plain.
   waves: (s, { width, mirror }) => {
     const mask = decodeStencil("waves", WAVES_RLE, 192, 256);
-    const sign = mirror ? -1 : 1, spanY = s.length * (0.76 + 0.48 * width / 100);
+    const sign = mirror ? -1 : 1, scale = 0.76 + 0.48 * width / 100, spanY = s.length * scale;
     return (u, v, part) => {
       if (part) return 0;
       // Anchor waves at the hem (v = 0 -> ly = -1) rising upward into the lower two-thirds.
-      const lx = sign * u / (s.half * 1.18), ly = -1 + 2 * (-v / spanY);
+      const lx = sign * u / (s.half * 1.18 * scale), ly = -1 + 2 * (-v / spanY);
       if (ly < -1 || ly > 1) return 0;
       return sampleStencil(mask, 192, 256, clamp(lx, -1, 1), ly);
     };
@@ -689,16 +689,16 @@ export const patterns = Object.freeze({
   // Detailed perspective stairway, centred on the lower torso and mirrorable.
   staircase: (s, { width, mirror }) => {
     const mask = decodeStencil('staircase', STAIRCASE_ART_RLE, 256, 256);
-    const spanX = s.half * (0.95 + width * 0.008), spanY = s.length * 0.72;
+    const scale = (0.95 + width * 0.008) / 1.35, spanX = s.half * 1.35 * scale, spanY = s.length * 0.72 * scale;
     return (u, v, part) => part ? 0 : sampleStencil(mask, 256, 256, (mirror ? -u : u) / spanX, -(v + s.length * 0.38) / (spanY / 2));
   },
   // Upper half of the chosen artwork rises from the hem, without the pedestal.
-  redeemer: (s, { width, mirror }) => {
+  redeemer: (s, { width }) => {
     const mask = decodeStencil('redeemer', REDEEMER_ART_RLE, 256, 256);
-    const sign = mirror ? -1 : 1, radius = s.half * (0.65 + 1.06 * width / 100);
+    const radius = s.half * (0.65 + 1.06 * width / 100);
     return (u, v, part) => {
       if (part) return 0;
-      const x = sign * u / radius, y = -0.15 - v / radius;
+      const x = u / radius, y = -0.15 - (v + s.length * 0.05) / radius;
       if (y < -1 || y > 1) return 0;
       return sampleStencil(mask, 256, 256, x, y);
     };

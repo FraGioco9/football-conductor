@@ -576,7 +576,7 @@ test('shorts side stripes start at width 20 for single, double and triple', () =
 });
 
 test('mirror is available for directional patterns and defaults to false for older kits', () => {
-  const supported = ['sash', 'sash2', 'sashLines', 'fanSash', 'diagonal', 'etched', 'diagonalDiamonds', 'waves', 'floral', 'lion', 'staircase', 'redeemer', 'sunburst', 'gradient', 'stepped'];
+  const supported = ['sash', 'sash2', 'sashLines', 'fanSash', 'diagonal', 'etched', 'diagonalDiamonds', 'waves', 'floral', 'lion', 'staircase', 'sunburst', 'gradient', 'stepped'];
   for (const pattern of PATTERNS) assert.equal(hasMirror(pattern), supported.includes(pattern), pattern);
   const state = createState(club);
   state.change('home', 'pattern', 'sash');
