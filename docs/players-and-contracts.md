@@ -70,6 +70,12 @@ position suitability, the signed term and a deterministic seasonal factor.
 The server applies the [approved CC scale](cc-rounding.md) once after those
 adjustments. The funding preview and actual signing use the same calculation.
 
+Economy V2 contracts signed in D1 pay 70% of the original signed salary while
+the club plays in D2. The reduction is rounded half-up to a whole CC and the
+full salary resumes in D1. A D2 signing keeps its agreed rate. Both payroll
+and the displayed current salary use the authoritative membership for that
+season. Signed terms and prior payroll receipts stay intact.
+
 ## Between two seasons
 
 After day 56 every active player gets one year older, expired contracts close and retiring players leave. This happens once, in the same operation that prepares the new season. Missing players are not replaced automatically.

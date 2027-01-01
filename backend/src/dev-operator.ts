@@ -29,8 +29,8 @@ import {manifestDigest,reserveRetainedFirst} from '../../tools/world-bootstrap-7
 import {DEV_OPERATOR_MAX_BYTES as MAX_BYTES} from './dev-operator-wire.mjs';
 const invalid=()=>new ApiError(422,'dev_operator_invalid');
 const blocked=()=>new ApiError(409,'dev_operator_prerequisites');
-const requiredMigrations=['0042_opening_world_runs.sql','0043_reward_calendar_milestones.sql','0044_payroll_obligations.sql','0045_economic_genesis_guards.sql','0046_player_lifecycle_season_two.sql','0047_zero_inactive_opening_capital.sql','0051_conductor_credits_columns.sql'];
-const requiredObjects=['opening_world_runs','opening_world_staging','economic_genesis_status','payroll_runs','payroll_claim_outstanding','player_contract_promotion_salary','player_lifecycle_season_two'];
+const requiredMigrations=['0042_opening_world_runs.sql','0043_reward_calendar_milestones.sql','0044_payroll_obligations.sql','0045_economic_genesis_guards.sql','0046_player_lifecycle_season_two.sql','0047_zero_inactive_opening_capital.sql','0051_conductor_credits_columns.sql','0081_economy_v2_relegation_salaries.sql'];
+const requiredObjects=['opening_world_runs','opening_world_staging','economic_genesis_status','payroll_runs','payroll_claim_outstanding','player_contract_promotion_salary','player_contract_salary_adjustments','player_lifecycle_season_two'];
 const readActions=['fit-preview','prepare','fund-preview','roster-check'] as const;
 const writeActions=['rebase','fund','populate','sign','publish','settle','reserve-next','refresh-values'] as const;
 type Action=typeof readActions[number]|typeof writeActions[number];
