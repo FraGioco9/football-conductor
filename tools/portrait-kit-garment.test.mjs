@@ -1200,10 +1200,11 @@ test('staircase and Redeemer motifs render on the torso and preserve sleeves', (
 test('motif size scales all full-torso motifs proportionally in both dimensions', () => {
   const s = { half: 100, length: 240, unit: 1 }, small = 25, large = 75;
   const fullScale = w => (0.98 + 0.54 * w / 100);
+  const floralScale = w => (0.62 + 0.60 * w / 100);
   const riverScale = w => (1.05 + 0.70 * w / 100);
   const scale = w => (0.78 + 0.72 * w / 100);
   for (const name of ['staircase', 'floral', 'lion', 'bear', 'redeemer', 'oak', 'pine', 'mountains', 'sail', 'railway', 'river']) {
-    const sc = name === 'lion' ? (w => 0.45 + 0.60 * w / 100) : name === 'railway' ? (w => 0.85 + 0.70 * w / 100) : name === 'river' ? riverScale : ['staircase', 'floral', 'mountains', 'sail'].includes(name) ? fullScale : scale;
+    const sc = name === 'lion' ? (w => 0.45 + 0.60 * w / 100) : name === 'floral' ? floralScale : name === 'railway' ? (w => 0.85 + 0.70 * w / 100) : name === 'river' ? riverScale : ['staircase', 'mountains', 'sail'].includes(name) ? fullScale : scale;
     const cx = name === 'lion' ? s.half * 1.40 : 0, cy = name === 'lion' ? s.length * 0.025 : 0;
     const a=patterns[name](s,{width:small}), b=patterns[name](s,{width:large});
     let hits=0;

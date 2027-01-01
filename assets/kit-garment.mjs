@@ -577,10 +577,12 @@ function hemMotif(key, rle, { mirrorable = false, hemOffset = 0, w = 192, h = 25
   };
 }
 const reflectCoord = t => Math.abs((((t + 1) % 4) + 4) % 4 - 2) - 1;
-function fullShirtMotif(key, rle, { mirrorable = false, hemOffset = 0.5, w = 240, h = 320, reflectX = false, coverSleeves = false } = {}) {
+function fullShirtMotif(key, rle, { mirrorable = false, hemOffset = 0.5, w = 240, h = 320, reflectX = false, coverSleeves = false, fitMin = true } = {}) {
   return (s, { width, mirror }) => {
     const mask = decodeStencil(key, rle, w, h);
-    const sign = mirrorable && mirror ? -1 : 1, baseRx = Math.max(s.half * 1.06, s.length * (w / h) * 0.54), rx = baseRx * (0.98 + 0.54 * width / 100), ry = rx * (h / w), base = (s.hemBand ?? 0) * hemOffset;
+    const sign = mirrorable && mirror ? -1 : 1;
+    const rx = fitMin ? Math.max(s.half * 1.06, s.length * (w / h) * 0.54) * (0.98 + 0.54 * width / 100) : s.half * (0.62 + 0.60 * width / 100);
+    const ry = rx * (h / w), base = (s.hemBand ?? 0) * hemOffset;
     return (u, v, part, i) => {
       if (part && !coverSleeves) return 0;
       const fu = s.FX && i != null ? s.FX[i] : u, fv = s.FY && i != null ? s.FY[i] : v;
@@ -720,7 +722,7 @@ export const patterns = Object.freeze({
     };
   },
   // Organic heraldic Tudor rose bouquet and vine climbing diagonally across torso and sleeves, mirrorable.
-  floral: fullShirtMotif('rose', TUDOR_ROSE_RLE, { mirrorable: true, hemOffset: 0.35, coverSleeves: true }),
+  floral: fullShirtMotif('rose', TUDOR_ROSE_RLE, { mirrorable: true, hemOffset: 0.35, coverSleeves: true, fitMin: false }),
   // Bold unclipped roaring lion head anchored on the lower flank with dynamic heraldic rays continuing seamlessly onto both sleeves.
   lion: (s, { width, mirror }, soft) => {
     const mask = decodeStencil('lion', LION_HEAD_RLE, 240, 240);
