@@ -127,7 +127,7 @@ it('#613 finalizes full V2 season (56 days, 4082 receipts, 54 ties), archives an
  expect(emptyEconomy.summary.status).toBe('uninitialized');
  expect(emptyEconomy.summary.rewards.rows.every(r=>r.creditedBaseCc===null)).toBe(true);
  expect(emptyEconomy.summary.payroll.rows.every(r=>r.earnedBaseCc===null&&r.paidBaseCc===null)).toBe(true);
- await prepareEconomicGenesis(db,{version:rewardPin.configVersion,clubs:clubKeys.map(clubKey=>({clubKey,amountBaseCc:capital[clubKey]})),freeReserveBaseCc:freeReserve,issuanceLimitBaseCc:12000000},'fixture',localAccess(),now);
+ await prepareEconomicGenesis(db,{version:rewardPin.configVersion,clubs:clubKeys.map(clubKey=>({clubKey,amountBaseCc:capital[clubKey]})),freeReserveBaseCc:freeReserve,issuanceLimitBaseCc:12000000000},'fixture',localAccess(),now);
  expect((await inspectEconomy()).summary.genesis).toMatchObject({status:'prepared',fundedClubs:0,plannedBaseCc:stockBaseCc,issuedBaseCc:'0',clubCapitalBaseCc:'0'});
  const openingClub=clubKeys.find(k=>active.has(k))!;
  await expect(preparePayrollAffordability(db,world,openingClub,125)).rejects.toThrow();
@@ -406,15 +406,15 @@ it('#613 finalizes full V2 season (56 days, 4082 receipts, 54 ties), archives an
    await expect(readRewardSettlementManifest(corruptConfirmationDb,rewardPin))
     .rejects.toMatchObject({code:'reward_evidence_invalid'});
    const first=await prepareRewardSettlement(db,rewardPin);
-   expect(first.manifest.plan).toMatchObject({day:28,totalBaseCc:676800,endingHoldBaseCc:1723200});
+   expect(first.manifest.plan).toMatchObject({day:28,totalBaseCc:676800000,endingHoldBaseCc:1723200000});
    expect(first.manifest.plan.rows).toHaveLength(304);
    expect(first.manifest.manifestHash).toMatch(/^[a-f0-9]{64}$/);
    expect(await buildRewardManifest(first.manifest.plan,rewardPin.configVersion)).toEqual(first.manifest);
-   // The migrated internal plan must produce exactly the historical V1 digest.
+   // Reward evidence uses the whole-CC amount and stable allocation fields.
    const {annualBudgetBaseCc,startingHoldBaseCc,totalBaseCc,endingHoldBaseCc,rows,...facts}=first.manifest.plan;
-   const historicalPlan={...facts,annualBudgetArc:annualBudgetBaseCc,startingHoldArc:startingHoldBaseCc,totalArc:totalBaseCc,endingHoldArc:endingHoldBaseCc,
-    rows:rows.map(({amountBaseCc,...row})=>({...row,amountArc:amountBaseCc}))};
-   expect(first.manifest.manifestHash).toBe(await canonicalHash({schemaVersion:1,configVersion:rewardPin.configVersion,plan:historicalPlan}));
+   const wholeCcPlan={...facts,annualBudgetCc:annualBudgetBaseCc,startingHoldCc:startingHoldBaseCc,totalCc:totalBaseCc,endingHoldCc:endingHoldBaseCc,
+    rows:rows.map(({amountBaseCc,...row})=>({...row,amountCc:amountBaseCc}))};
+   expect(first.manifest.manifestHash).toBe(await canonicalHash({schemaVersion:1,configVersion:rewardPin.configVersion,plan:wholeCcPlan}));
    expect((await buildRewardManifest(first.manifest.plan,'another-synthetic-version')).manifestHash).not.toBe(first.manifest.manifestHash);
    expect(await readWorld(db)).toEqual(beforeReward);
    expect(await count('economic_transactions')).toBe(initialTransactions);
@@ -434,7 +434,7 @@ it('#613 finalizes full V2 season (56 days, 4082 receipts, 54 ties), archives an
    try{await expect(executeRewardSettlementBatch(db,session,first,now)).rejects.toThrow();}
    finally{await db.prepare('DROP TRIGGER fail_reward_chunk').run()}
    expect(await count('economic_transactions')).toBe(initialTransactions);
-   expect((await db.prepare('SELECT remaining_cc FROM economic_open_holds WHERE id=?').bind(holdId).first()).remaining_cc).toBe(2400000);
+   expect((await db.prepare('SELECT remaining_cc FROM economic_open_holds WHERE id=?').bind(holdId).first()).remaining_cc).toBe(2400000000);
    const paid=await executeRewardSettlementBatch(db,session,first,now);
    expect(paid.status).toBe('pending');
    expect(paid.receiptHash).toBeNull();
@@ -556,7 +556,7 @@ it('#613 finalizes full V2 season (56 days, 4082 receipts, 54 ties), archives an
   rewardVersion:rewardPin.rewardVersion,evidenceHash:expectedEvidenceHash,competitions:finalProjection});
  const finalManifest=await buildRewardManifest(finalPlan,rewardPin.configVersion);
  expect(certifiedFinal.manifest).toEqual(finalManifest);
- expect(finalManifest.plan).toMatchObject({totalBaseCc:1723200,startingHoldBaseCc:1723200,endingHoldBaseCc:0});
+ expect(finalManifest.plan).toMatchObject({totalBaseCc:1723200000,startingHoldBaseCc:1723200000,endingHoldBaseCc:0});
  expect(finalManifest.plan.rows).toHaveLength(912);
  expect(finalProjection.filter(c=>c.competitionId.startsWith('int-')).every(c=>c.outcomes?.length===24)).toBe(true);
  if(!day28Proof)throw Error('Missing Day28 fixture proof');

@@ -1,13 +1,13 @@
 // #766 — informational schedule, never a financial entitlement or settlement.
 export const REWARDS_VERSION = 'draft-5';
 // Fixed awards are the source of truth; shares are derived.
-const domesticPlacement=Object.freeze([4800,4400,4200,3800,3600,3200,3000,2600,2400,2000,1800,1400,1200,800,600,200]);
-const cupAdvancement=Object.freeze([36000,20000,12000,8000,4000,0]);
+const domesticPlacement=Object.freeze([4800000,4400000,4200000,3800000,3600000,3200000,3000000,2600000,2400000,2000000,1800000,1400000,1200000,800000,600000,200000]);
+const cupAdvancement=Object.freeze([36000000,20000000,12000000,8000000,4000000,0]);
 export const REWARDS = Object.freeze({
-  domestic1: Object.freeze({pool:160000,capacity:16,participationPerClub:6000,awards:domesticPlacement}),
-  domestic2: Object.freeze({pool:80000,capacity:16,participationPerClub:3000,awards:Object.freeze(domesticPlacement.map(n=>n/2))}),
-  sovereign: Object.freeze({pool:320000,capacity:24,participationPerClub:5600,awards:cupAdvancement}),
-  federation: Object.freeze({pool:160000,capacity:24,participationPerClub:2800,awards:Object.freeze(cupAdvancement.map(n=>n/2))})
+  domestic1: Object.freeze({pool:160000000,capacity:16,participationPerClub:6000000,awards:domesticPlacement}),
+  domestic2: Object.freeze({pool:80000000,capacity:16,participationPerClub:3000000,awards:Object.freeze(domesticPlacement.map(n=>n/2))}),
+  sovereign: Object.freeze({pool:320000000,capacity:24,participationPerClub:5600000,awards:cupAdvancement}),
+  federation: Object.freeze({pool:160000000,capacity:24,participationPerClub:2800000,awards:Object.freeze(cupAdvancement.map(n=>n/2))})
 });
 export const REWARD_IDS = Object.freeze([
   ...['BR','DE','ENG','ES','FR','IT','NL','PT'].flatMap(c=>[c+'-1',c+'-2']),

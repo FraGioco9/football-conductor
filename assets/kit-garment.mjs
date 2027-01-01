@@ -463,13 +463,13 @@ const lastBand = (end, share, unit, least) => {
   return left * unit < least && left <= band ? edge - band / 2 : end;
 };
 // Distance from the straight line that falls from one shoulder to the opposite hip; `lean` widens it.
-const slant = (s, lean) => {
-  const dx = s.half * lean, dy = s.length, size = Math.hypot(dx, dy);
-  return i => (s.FX[i] * dy - (s.FY[i] + s.length * 0.5) * dx) / size;
+const slant = (s, lean, mirror = false) => {
+  const dx = s.half * lean, dy = s.length, size = Math.hypot(dx, dy), sign = mirror ? -1 : 1;
+  return i => (sign * s.FX[i] * dy - (s.FY[i] + s.length * 0.5) * dx) / size;
 };
 // A coloured band divided lengthwise into adjacent equal-colour strips.
 const splitStripes = parts => (s, { stripes, width, component = 1 }, soft) => {
-  const coords = verticalCoordinates(s, { stripes, width }), share = width / 100;
+  const share = width / 100, coords = verticalCoordinates(s, { stripes, width }, share);
   return (u, v, part) => {
     const { x: position, size: a } = coords(u, v, part);
     const x = ((position % 2 + 3) % 2) - 1, step = 2 * share / parts;
@@ -478,23 +478,85 @@ const splitStripes = parts => (s, { stripes, width, component = 1 }, soft) => {
   };
 };
 // Shared positioning keeps decorative outlines aligned with every torso and sleeve stripe.
-const verticalCoordinates = (s, { stripes, width }) => {
-    const span = s.half * 2.24, unit = span / stripes, share = width / 100;
-    // Sleeves carry an odd number of similar bands and start with the colour the chest does not end with.
-    const arm = s.sleeves.map(k => { const full = k.half * 2.33, count = Math.max(3, Math.round((full / unit - 1) / 2) * 2 + 1); return full / count; });
+const verticalCoordinates = (s, { stripes, width }, evenPhase = 1 - width / 100) => {
+    const span = s.half * 2.24, unit = span / stripes;
+    // Sleeves carry the nearest whole number of similar bands (odd or even, at least 2) and start with the colour the chest does not end with.
+    const arm = s.sleeves.map(k => { const full = k.half * 2.33, count = Math.max(2, Math.round(full / unit)); return { size: full / count, count }; });
+    const phase = stripes % 2 ? 0 : evenPhase;
     const shift = ((stripes - 1) / 2) % 2 ? 0 : 1;
-    // At the sides the last band takes what is left. The shoulders are wider: narrow stripes go on up there, a whole band at a time.
-    const last = span / 2 - 2 * s.unit, high = s.pit - s.hemY;
-    let wide = 0; if (stripes > 11) for (let i = 0; i < s.U.length; i++) if (s.round[i] > 0 && !s.part[i] && s.V[i] < high) wide = Math.max(wide, Math.abs(s.U[i]));
-    const top = last + Math.max(0, Math.floor((wide - span / 2) / unit)) * unit;
+    // Even counts meet at the centre, so opposite sides of the chest have opposite colours.
+    const armShift = part => stripes % 2 ? shift : (stripes / 2 + (part < 0 ? 1 : 0)) % 2 ? 0 : 1;
+    const sleevePhase = (part, count) => {
+      const base = armShift(part);
+      return count % 2 ? base : ((base + count / 2 + (part > 0 ? 1 : 0)) % 2 ? -evenPhase : evenPhase);
+    };
     return (u, v, part) => {
-      const size = part ? arm[part < 0 ? 0 : 1] : unit, end = v < high ? top : last;
-      return { x: (part ? u : clamp(u, -end, end)) / size + (part ? shift : 0), size, torsoU: clamp(u, -end, end) };
+      if (!part) return { x: u / unit + phase, size: unit, torsoU: u, phase };
+      const { size, count } = arm[part < 0 ? 0 : 1];
+      return { x: u / size + sleevePhase(part, count), size, torsoU: u, phase };
     };
 };
+// Signed distance to a closed 2D polygon (> 0 inside, < 0 outside).
+function sdPoly(x, y, pts) {
+  let d = Infinity, inside = false;
+  for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
+    const xi = pts[i][0], yi = pts[i][1], xj = pts[j][0], yj = pts[j][1];
+    const ex = xj - xi, ey = yj - yi, wx = x - xi, wy = y - yi;
+    const t = clamp((wx * ex + wy * ey) / (ex * ex + ey * ey || 1));
+    const bx = wx - ex * t, by = wy - ey * t;
+    d = Math.min(d, bx * bx + by * by);
+    if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) inside = !inside;
+  }
+  return (inside ? 1 : -1) * Math.sqrt(d);
+}
+// Decode a 1-bit RLE-encoded motif stencil lazily and sample with bilinear smoothing.
+const STENCIL_CACHE = new Map();
+function decodeStencil(key, b64, w, h = w) {
+  let mask = STENCIL_CACHE.get(key);
+  if (mask) return mask;
+  const bin = atob(b64), total = w * h;
+  mask = new Uint8Array(total);
+  let pos = 0, val = 0, idx = 0;
+  while (idx < bin.length && pos < total) {
+    let run = 0, shift = 0, byte;
+    do { byte = bin.charCodeAt(idx++); run |= (byte & 127) << shift; shift += 7; } while (byte & 128);
+    if (val) mask.fill(1, pos, Math.min(total, pos + run));
+    pos += run; val ^= 1;
+  }
+  STENCIL_CACHE.set(key, mask);
+  return mask;
+}
+function sampleStencil(mask, w, h, lx, ly) {
+  // lx, ly in [-1, 1] (+y up) -> pixel coordinates in [0, w - 1] x [0, h - 1]
+  const gx = (lx * 0.5 + 0.5) * (w - 1), gy = (0.5 - ly * 0.5) * (h - 1);
+  if (gx < 0 || gy < 0 || gx >= w - 1 || gy >= h - 1) return 0;
+  const x0 = gx | 0, y0 = gy | 0, fx = gx - x0, fy = gy - y0, row = y0 * w + x0;
+  const a = mask[row], b = mask[row + 1], c = mask[row + w], d = mask[row + w + 1];
+  return a + (b - a) * fx + (c - a) * fy + (a - b - c + d) * fx * fy;
+}
+const WAVES_RLE = "tn4BwAEDwAEBwAEBmAEBKgIKAYgBAQgBCwITBQkBAwGNAQUHAQYDCwIBAg0BkAECDAIBBgcCAQINAY0BAQIDCQIIAgEGAgIEAQIBUQEXASMBBQECAQEBBwILAwcDAQaMAQIQAxcDAgECAWsBJQEIBCEBaQMkAgEBAwMNARcCVgMOAh0BAwECAgYCAwILAQwBBAMDAlUBCQEsAQMIGQECAQYBAwFUAggCLgIgAQEEBQEEAQQCRAIHASoCDAISAQQECQQDAgMBSgEBAQ4CIwEGAQIBAgECBBUCCwEEAgECSgMMAgECKQEEAQIDDgEEBwIBAQEGAQEEAQIEAQUBPwIMAgECLgIBAxMIAQMBAgQDAQECAwMCBAE/AQoEAQIZAQECDwEBAgECBwEHAgMBAQoDAQQCBQQBA0MBCgIBAwkCEAEDAgMBCAEBAgEBDAEGAgUIAwICAQgBAQMBBEQCBAECASACAgECAQgDEQEKAQEIAgIDARABRAIDAQIBBgICARgBAgIEAQMDDgQLCgEEAgEPAxoDHwEFAgMCAQEGAgIBFgMFBAEEDAEGAgEDAgIDAgEGAQUCAQMBCgEGAQ8CBgIPAhMBAgIDAQUCEgMOAQMDCAEDAQUJAQMCEAEBBAIBAQIBBAElAQkBEAECAQECBQEDAggFBwUBAgMFAQICAQYDBQECCwEEAw4DAQMBAQEDBSQBAQEZAQEBAQIFAgICFAkBBQIFBgQIEgEPAgIDAgQCAQElAQEBGAMEAQMBAgIKAgkVAgEEAwUBAhYBDAEEAgEEAwEBJgMXAgQBAwUKAQUFARQJAQMCAxUBDQEFCAIBAgICFgICBQMEEgEHAQUBAQEBBw8SDgEBAwEpAwIHAgICFAIBAQUCAgEDAREBAwECAggCAQUPERIBAhQBFAMCCAICARgEAwEFAQwCAgEDAQMCBQEBBBQPBgIJAQEBAQECBAQKAQ0HAgEEAQEFAh8BCAEEAQYBBAECAQQCBQIBAgsXAwEDAhcZCQoDAh8CBwEBAQIBBgICAgECBAIHAgYIBg0DBxgLAQsLAQEBAgMGARYCCQIGAQEBDAECAQoBAgIFAwIBAwIIBgUIFwEBFwoEAgQDAgEBFAIDAQcBCAELAgEBBAIEAQIDAgQGAgIHCgkIBAQCAgIDAQYEAQsJAQICAwMDBR0BAQEBAgMBBAEKAQIBAgUCAQMGBgITCgYBAQIEAgYBAgECAQMKAQYSBAIBAgIOAhIBCQMEAQECBAYFBwIDDxAWAwECBQkBBxMCAQMDASEBCAIDBAECBAYGDgQHAg8GAQQKAgcCAgECAwMBAgEDCwIEAQQDBAEeAgUCAwUBBQQBAQQICgMHBQECBQ0CAwwCBgEEAQEDAgECAgMLAQoDIwEFAwILBAEBBQgSCAETAgIbBAIBAgIDFQIZAQsBBQIECQQBAgQIAQEJAgQMBQ0BAxgBAgEBAgECAQMDDwIEAwgBDgILAQQCBgcFAQEDCgIBDAkBDQIBAQUBAxgBAwMBAgEDAy0BAgEBAQkBAwcNAQIEAQEJCg0CCgICAQkYAgECAQEBAgEDAxQBBwEVAwUDAwgLAQIGFQQSAgMCCRgFAQQBAwMFAhUBGAgCCQoBAgYHAgwBGwUGGQQBBAEDAwUBJAIPAQMJCQoEBQIEBQEDChMEBBgEAQQBBAMJBRoBAwEEBQMCAQEBCQUBAgkFDAQBAwEJAwgBCQECAgcUAwEEAQQDBQIBAh0CAgIBAQkCAQEBCgQBAgkEDwYBBgIFCAQGBQIEFQQBAwIDAQEBBQECARwCAwIBBQEGAQEBCgUBAQIBBgEVBAIGBQEHBAIRFQMBAwIEBQEBAQECARkDAhABAQIJAwEBAQECARwQCgMCAgEIAQgTAwIDAQIBAQEBAgEBBQICARMDAhEBAQILAwQBDgECAQoFCQUIAgICAgMEAgEFAQIJAQkCAgMBAgICAgcBFAQCEgQLAwMCDQQJBQ0HAwEBAgEBAwMGAQUBAgEJAQoCAwIBAgICAgUBAgENCAEFAwYBBAQFAQUDAwIKBwYJDwMHAQcBCAEEAQMBCQEJAgQBAQIDAgIBAQIBBAESBAQGAgQEBQECAQIDAgMHDAIDCQsGAQUDBwEJAQYBCgEKAQQCAQIDAgECAQIBFgEGBQIFAwYBAgECAwIEBQ0PAQIMAwECBQYBEQEBAQkBDwECAgMCAQECAQEcAwMFAwcBAQICAwEEBggCAgsJCgwWAQIBCQEBAQ8CAQMDAgIDAREBDQUDBwMEAgIEAgECCQIBCgUVAwEEFgECBAIBBgEPAQIBBQICAw4GAQcFBQMBAwIFAgIEAgIBBAEEAQIJBBkIGQMCAgMBAQIPAQIBBQICAwMOBAEHBgEEAgIDAQICAgQCBgIDDgMaCAoBAQEJAQIEAQMDAQECBAEKAQgDAgMBAQELAgMEEQMCAgIBEg4DBwETAwMCCwEKAQMIAgEBAw8BCQMCAgMCCBgDAwICAQsCBA8CCQETAwMDCgEOAQEHAgEBAwMBFggCEwUFAwYBAQIKBAIPAwcBFgQEAQYCAgELAQMBAQcDBAMBEwEEBgcBDgYDAgIDAQECCgQCDwMGARYCAgIBAQMBAwEBAgECCAEGAQEIAwQDARQBBgcMBwQDAwMEAwIFAQIBAQ8EAwMZAQMEAgECAwEEDAECAgEJAQUCAhUCCQ8FBAQEAwQCBQECCAICBQYGHAICDQkBAwEBAgIPAQMWAhcFBQUCDAMCBgwBCAQCGAEDDA4EAQIBBAECAQkXAxAECQQCBQEGBQQDECQBBAMBCAkBAwUBAgICAgwYBhUFAwgCAgUCAQIBDgMEDAEVAQMCAwECBAoBAwQCAQcFAgIBAxcFEwYCCAMBCREBDx8BBwQPAQMCCAQCAgICCQEOAw8DAwIDCAIBAwEGIx4CBwQMAQMCAQIIBAMBAwIJAg0IAgEOBAEEAgQHAgEiBwMUAQkCCwIDAwECCAQDAQQBCgMIBRQLAQMIAwIEAhwKAR0DBwEBAQUCAgEKAQUCDwUGBw0FAQMBAwEEBwQCAwEFAwQBCAYFCQEcBwIFBgUJAQYBEAYVBwECAgIBBAMBAgoBBAYCAQ4EBSMOBwUQAg0KEQcCAQMCAQMDAgEFAQQBAwcCAhsfDQkFEQIVBgEGAwsCAgICAwIBBQEEBAEDAgECAgIBFxoBBwIGBAoBAgISAhcGBQMDBQYDAgICBAIEBAcDAgIhGQEHBAoBAgMSAwsQAgMDBQMBBAEBAQEDAQIBAgIEBAEEAQIDAQQCBAEBAQUCDQIBEwECAgEBBwQKAQIEAQIQAg8JAgIEBgECBAMBBwECAgMBAgEBBwIBAwUDAQECBAQEBwITAQIFCQQOBwgCHwIDBwICBA4BBgECBgYJAQEBAQcBBgcCDAIDCQkDEgILBBkDAgcCAQIEAQoBAgIGAQEHBQsBAQQCCgcBDAMDCQkCIwQUDAIBAwMBCgECAgYIBAUCCAMCDhMDAwUDAgoCGwQFBQ0MAwEEAQEMAQICBAoBCgEHAgECAQ8DAQIBCwsDAgoCHAUGAwkHAgMDAQMCAQEBCwEEAQQfAQIKAgkCAQsIAQIEAQQBAgECAxwIBAIEBwQCBAEDAwEBAQgBAgICAgQJAQwDBwYBCAMGAgEMBgEDBAIEBAIDExMEBwUBBAEDAQIBAQcBAgICAgECAgwBCwEBGgIGEAYCAgQCAwUCBBEBAQ0ECAoCAwIEBgIIAwIbGwEGEAUEAwMCAwUCBQ0BBgYEBAIDCwEDBAEIAQEBBgUCCwEOCQEIBQYBCgsCAQMEBQEDBAQDBgsFBwMFAgsBAwYCBgEFAQIHAQwBDAgBAwMCCgwCAQoDAQQDCwMZBQMHAgsCAggCCwICBgEOAQoGBAEGBgQBAgUBBAMBCwICAwEBAgECCAMMGAIKAwMJAwIBBwECFwEIBAECAwEHCAICAgUBBA8CBgIBAgIECAkVAgsDAwcBAgQCAQQBBQIBAgMZAQMBChABBQEFBwEFCgECBgMgAgsEAwgBAQYCAQMBAgEDAQEHAgkBAwEHAgMBCAQHCAEFAQEBBAoOAQMhAwwEAwoIAgECAQICAwsBCQEDAQYBDAEMCAEHAQEBBwIPAggWBBAEAQkBAgkCAQIBAQECAQIMARIBGwMBAwIEAQEBAwEPAgYBBAIWFA4CAgoCAQIBAwIBDgEBAQYBAwEEARsEAQMCBAIFAgUEBAIFAhYWDwMBCwQBAQECBAEQAQ8BGwQBAgIHAwUCBAIGAgMDEgUGCg4BAg4GAwEFAg8BBgEMARQIAQIFAgQFBQgEAwEFAhANEAIBDwQBAQEEHQEDAQgBGAQJAgUCBQEEAwICAgICAQICEQ8DCBQBAwMBAxgBBgELAQUBDAEGBAkBBgEFAQUBBAIBAgIBAx0FCBoDAQEBARgBBgIKAQUBDAEHAxABCwIFAQECAQEBAQEYBgkdAwcBFQIEAggBAQIZAw8CCwIFBAICBwsJCCEBAQMBARoCBAIIAQECGQMcAgYEAgIWCiUCAQISAgYCBAIIBAEBBgEQAxcBDAgCAQoWIgICAREEBQIEAwQBAgQBAQUCEAMHAg4BDQgJExkBDgITAgICBAIEAwQBAgQBAQQDEAMQAQYBDQgLBxEDDAERARQBCQIEAwQBAQUBAQMCEgMXAgwDAgQOERABKQQFAgQCBQEBBwMCAwINAQEBBAEIAQoBDQEEBA4FAQIUAg4BBwEUBgQCBAIECgMCAwIIAQQBAQEUAQMBDQIEBQoGAQIIDRgCDwMBBAEBAwMEAgQKAwIDAggBBgEFARICFAUMAwECARQnBwEBAQEBAQECBQIDCwICAwMGAQEBBQIFAg4BAwEVAgEDDQMBESgHAQMDAQECAgEBAwIMAgIDAgcBAQEFAgYBDgEDAgcBDgEBBAoFAgsqBAQFAgECAgIBAQQBBQEGAgIDAgMBAwEBAQIBAgIHAQMBCgEDAQgCDQEBDwEDAgYqAgEDAggDAQEDAQECAgEKAQIDAgICBAEEAgIBAQMMAQkBAwIBAQUDDQECBQgFAwIsAwEGAgQCAgECAgEBCgECAgICAgMCCQECAQIDDAEKAQMBBgEBAwQBCAECBAsEAwEiAQgCAQQBAgICBAEBAwEBAgkCAwEBAwICAgQBAwEBAQIBAgMNAQkCAgIBAQYDAgQHAQIEDAQjAwYCAgEBAQMEBAIBBQEDAQUCBgICAwIJAgEBAgIBAQ4CCAEDBAcBAwQIAQIDDQQhCgECBQMDAQIBAQYBCAMGAgEEAQoBAgEBAwEBDwIGAwMDDAQIAQIEDQQeBgUBBgIDAgICAQUBAwEFAgYCAgMBCwEBAgECAQIQAgYDAwMMBAwGAwQEBRoCAQICAg4CAgIBBQEDAQUDAQIDAgEFAQwBAgIBAhECAQICBQIDDAUMBQQFAwYrBAICAQkCAgUGFQICAQEDEgUCBgEDDgEBAQ0FBAUDCSQFAgICCAICAgMBBgMBAwEIAQQBAwEBAxMNAQMgBQMEBBEYBgMBAggDAgEGBgECAgEBDAEFBBQEAQgBAyIKBxERAwICBAECCAMDBQIBAwIBBAQJAQYCAQEIAQYDAQUDAwEIFAEOCwYLEAEBAwIDAwICBQECAwMHAgICBwUNAgECCQEHCAQCAgcUAw4LBxMEAwkCAgUBAgMDBQcBAgYDDgMBAgoCBwUBAgQBAwYFARACBQIBAwQKCAsFBAsCAgQCAgMEBQMCAQEBAQIFAw0DAQMLAggDCQEEBQUBEAIGFQ8GDQICAwMCAwQFAwIBAQICAgQDDAQBAw0CCAMIAQUFBAIQAwcJAhcPAgIEAwICBQUCBAEBAQMKCgQBBA4DEwEFBgIDCwERAwsJFAICAwQCAQYFAgYBBAgBAgcDAQECAQECEAMTAQYFAgQLAiYDDQIDAwQJBQIGAgEIAQMCCQECAQECAhIDEwEHBQEEDAYCBQMJBgUPAgMDBAoFAgYCBQUDAwYCAQIBAgEDFAQRAgkOCxUWAgIEAwoHAQwBAgQBAQECBAMBBgEEFwQHBgIECREuAgIEAwUBCBEBBAMBAgEBAgEDBgMEGQMBAgMEAQoKGx4DAQYBBQIDBAERAQUGAwoFAh4BAQIDAggGDQ4iEQMDAgISAQUOAQQFAh4BAgQCAiETBwMKDAMCAwcCBA0BBgsCBAYCAgECAg8CDQclGQUEAwUFAQQIAgURCwIFBgIDAgIECgIUBCoLCgMFBAsEAgECCA8FAQQDBQQBAgIDBA0CAwMUASYBEgQFBAwEBwkNBQECAQEEBAMCAgIDAgMDBwUBAgIBCQIBAQICKAUNBAYDDQUCEAcJAgEBAgEEAQcBAwMBCwkEAgICAgQgBAkKEAUMBgEBAwMECgIKAgEBBwMLAwEVBQEIHgcGDwoLBAoFAwkQAgoBAQILAwETCwEEHEQCAwQCAg8DAgEFAgICAgMGAQECARUIAQEBAxoXBSEBCAECBAMCAQUFBQoBAgMCBQQECwkMAgQWFAcDARMDCwEIAQEBAgIDBgECFwIBBwICAQIZBQsRDAYEAgECBAIBAQYBHAEDBgEBBQcIAw0JAQYCAxUFDgkLDQ0CAgMKAwUGAwICBAEFBgQBAgYCCgMCEAIJEwMMARAGBgYMBAYFAQUDEQIFBQUBAgUCAQEKAQEBAQIBDQEQBAkIAxEGAQQFAQEEFA0CEQIFBgEBAgECBQQEAggLAQQCHQ4CCQ8DAQIECwQEDgEGAgkCBQYBAQMBAQUDBQIBBQIKAwQBAgEeEhwJCAIOAgQDCAMEBwEBAwECBAIHAQEGAgoCBQECAxQXBAMYBxkCBAYFDgUBAQ0CAgMBAwEJAwQBAgIBBA8UBgQYBSIIAw0FAgEMBQEHAQgDBQECAioFGgIlBgQNBggEBAQBCQEHAgUBAgIBASIFKgETAQQHBg0GBwgCDwQEAggBGA4rAhkEBgkEAQcHCgEYAQIBVQQgCgUDBAkCARQBCwECATMFGwYTAQsKAwYDCQIBJAEyBwkBDQkTAREEAgcBAwQEAgERAQsBEwEjFgkJFAESAwIECwQBAhIBCgETBBwSAQQOBBYDEQMEAQwEAQISAQoCEgEBDAkKCgYTAxgCEQQQBSACEgEEFBEFEwQNAQoCBQMKBA8FIQMEAQwBAgEkAxUGDAIJBAQBCwQNBwQBHQMEAQwBAgIhAxYGCAIBAwoDDgECAwoKBAEeAwUBCwECAx4EFQgFCAsBDwECAwkKBQEGAhcEBAELAgEECgcNAxMJBwUbAgIDBgwOARgEBAELAgIEHQQPCgkDHAICAgUMEAIXBQQBAwIGAgIFGgQPCgoBHgEDEhEDFwUEAQMCBgICBhgEDQspAQQRBAIMAw8BCAUIAgUDAgc=";
+const ANCHOR_RLE = "iwQKVA5QEk0USxZJCQYJSAcKB0cHDAdGBg4GRgYOBkUGEAZEBhAGRAYQBkQGEAZFBg4GRgYGAgYGRgcDBgMHRwcBCAEHSBhJFksUTRJQDlQKVwhYCFgIWAhDARQIFAEsBg4ODgYpOCc6JjomOiY6JzgoBwwSDAYsAhMIEwJDCFgIVwpWClYKVgpWClYKVgpWClYKVgpWClYKVgpWClYKVgpWClYKVgpWClYKVgpWClYKVgpWClYKVgpWClYKVgpWCjECIgwiAgwCIgwiAgsEIQwhBAoFIAwgBQkGIAwgBggHHwwfBwgIHgweCAgJHQwdCQgKHAwcCgcMGwwbDAYNGgwaDQYOGQwZDgYPGAwYDwYRFgwWEQYRFgwWEQYLHAwcCwcLGwwbCwgEAQcaDBoMCAQCBxkMGQcCBAgDAwgYDBgIAwMJAQUIFwwXCAUBEAkVDhUJFwoTDhMKGQoREBEKGwsOEg4LHA4KFAoOHRICGwESH0AhPSU6JzgpNiwyMC40KjgmPCJBHEcWTBJQDlQKVwhZBlsEXQKPBA==";
+const TUDOR_ROSE_RLE = "jggIFAiYAREKEZIBFwIXjgE0iwE2iQE5hgE6hQE8gwEKBSAFCoIBBwwYDAeBAQcDBQcUBwUDB4ABBgIKBw4HCgIGfwYCDQgICA0CBmgDEwYBEBQQAgUTA1IFEQUBFA8TAQURBVIHAwIKBQEWChYBBQsBAwdSCQEDCT0BBAkDAQlSDghCCA5SDwdCBw9TDwECA0IDAgEQUxIDQgMNAQRUBQENAkIDDAEFVAYBDAJCAgwBBlIIAgMBBwMgASACBwEEAQhQCQEDAQcDIAEfAwcBAwEJUQkBAgEIAh8CHwMHAQIBClEJAgEBCAMeAh8CCAEBAglSCgMIAx4CHgMIAQEBBAEFUwYCAgIJAh4CHgIJAwECB1MIBAkDHQMcAwkECFUKAgUBAwIcBBwDCAIKVA0CBAEDAxsEGwMDAQQDDFMMAgQBBAIbBBsDAwEEAgxVDAIDAQQDGgQaAwQBAwINSAgGDAICAQUDGQUZAgUCAQMLBgg5DgUKBQUDDgcDBgMHDgMFBQoFDjQSBAUBBAMHAwkiCQMHAwQCBAQSMRQFBQYHAwcmBwMHBwUEFC8XBAcEBwMFBQwHCwUFAwcEBwQYLAsECgQIAwcDAwQiBAMDBwMIBAsDDCoJBA4ECAMGAwIEJQMCAwcCCAQPAwkpCQISBAcDAwEDBigGBAECAwcEEgIJJwkCFAQHAwIBBAUpBAUBAQMHBBQCCSYIAhYEBwUEBAcDFgMHBAUEBwQWAgkkCAMXBAYEBgIFCRAJBQMFBAcDGAIIJAgCGQMEBgUDBAIGBQoFBgIEAwUHAwMZAgkiCQIaAwUFBAMEAQkGBAYJAgQCBAUFAxoDCCIIAxsDBgQDAgQBDQoNAQQCAwQGAxwCCCIIAh0DBgQCAhUEFQMCAwYEHAIJIAkCHQQGAwICLgMBAwcDHQIJIAkCHgMGBy4HBgMeAgkgCQIfAwYGLgYGAx8CCSAJAh4QLhAeAgoeCgMbEywTHAIKHgoDGgUGCSwJBgYaAgoeCgMYBQsGFgEVBgsFGAMKHgoDFwQOBhQCFAYOBBcDCh4KAxcDEQQUAhQFEAQWAwoeCgMWAwcDCQQTAhMECQMHAxYDCh4KAxUDBwENBBICEwMNAgYDFQMKHgoDFQMGAQ8DEgISBA4BBgMVAwsdCgMUAwYCDwQRAxAEDwIGAxQDCxwLAxQDBgERBA8EDwQRAQYDFAMLHAsDFAIGAhIDDwQPAxICBgIUAwsbDAMTAwYCEwMOBA4DEwIGAxMDDBoLBBMDBgIUAw0EDQQTAgYDEwQMGAwDFAMGAhQECAECBgICCAMUAgYDFAMMFw0DFAIHAhUDBRIFAxUCBwIUBAwWDAQGAwsCBwIWAwMJAwgDAxYCBwILAwcDDBUMBAkIBAIHAhYJAwIEAgMJFgIHAwMICQQMFAwDDAwHAhcHBQEFAQQHFwIHDQsDDBMMBA0LBwIXAwICBQEEAQUCAgMXAgcLDQQMEgsEEAkHAhcCBAEEAwIDBAEEAxYCBwkQBAsSCgQTBwcCFQQFAgEKAgIEBBUCBwcTBAsQCwMWBAgCFAUFBwMHBAUUAggEFgQKEAoDGAMIAhMDAgIDAwMBBAEDAwQBAgMTAggEFwMKEAkEFwMJAhMCBAYEAQQBBAYEAxIDCAMYAwkPCQQYAgkDEgMFBQQBBAEEBgQDEwIJAxcECQ4JAxgDCAMGBQgDBAIEAQMGAwEEAgQDCAUGAwgDGAMJDggDGQIJAgkJAQUDAgQOBAIEBAEJCQIJAxgDCA4IAxgDCAMLEgQFBAUEEgwCCAMZAggOBwMZAwcDDggDBgIGBAYCBgMIDgMIAhkDBw4HAhoCBwMRBQUCAwMEAQQBBAMDAgUFEQMHAxkCBw4HAhkDBwIUAwUBBQIEAgICBAIFAQUDFAMGAxkCBw4HAhkDBgIWAwMCBQIEBgQDBAIDAxYCBgMZAgcOBwIZAwUCFwkDBAMHAgQDCRcCBgIaAQcOBwIZAgYCFgQBCwEEBBABBBYCBgIaAQcPBgIZAgYBFwMEAgMCBAIGAgQCBAEFAhcCBQIZAgcPBgIZAwQCFwIFAQUBBQEGAgQBBQEFAhcCBQIZAgYQBwEZAwQCFwIFAgQBBAIGAgQCBAEFAhgBBQIZAQcRBgIYAwQCFwMDAwMDAgQEBAIEAgMDAxcCBAMYAgYSBwIYAgUBGAoBBQIDAgMCBQEKGAIEAxgBBxMHARgDBAEYAwMCBAMEBgQDBAIDAxgBBQIYAQcVBwIWAwUBFwIFAQUCBAICAgQCBQEFAhcBBQMXAQcXHwMFARYCBQIDAwQBBAEEAwQBBQMVAQUDIBgeBBgFBQMBAgECAgIEAgICAgECAgUFGQMfGh4EFAoCBQQFBAUEBgIJFQMeHRoIEAkBBQIDBAYCBgQDAgUBCRAIGiAUDgsJBQMEAgQBAggCAQQCBAMGCAsOFCYLCwQVCAMFAgIBBAICAgQBAgMFAgkUBAsLPQkQDAIEBgQBBAEEBgQDCxAJTBAKDwMCAgIDBAEEAQQDAgICAw8KETYEBRYKEQYEBAECBAcEBhEKFgQFJRgCAwwUBAURBAUTDAMCGCYXDhcDBAIDCAMCBAMXDhgkDAMKCQIDGQMDAQUBBAEFAgIDGQQCCAsCDCAQAwUIBQMaBwUBBAEFBxoDBQgFAxAdFAwFAxoIBAIEAgQIGgMFDBQbFQcDAgUDGgUBBAEDBAMBBAIEGgMGAQMHFRoIAQkGBwEGAhoEBBIEBBoDBQEHBgkBCRoJAwIGAQIGAQYDGgMGEAYEGQMGAQcBAQYCAwkbDAUFAQ0EAwEVBAwEDQMVAQQEDAEFBgsZCwUGAQsGBAEVAg8CDwMUAQQGCwEHBAwWCQMCAgcBCAkEARQCEAIQAhQBBAkIAgYCAgMKFAgCBQEHAQcHAgIFARMBEQIRAhICBAICBwcBBwEFAwcTDwEHAQYGBQIFARIBEgISARIBBQIFBwUBBwEPEQ8BDQYHAwUBEQESAhMBEAIFAgcGDQEPDxwFCgMFAyICIgMFAwoFDAEPDxkFDQIHBR4CHgUHAwwFGRMVBA8DCAcaAhoHCAMPBBUcDQUQBAoHFwIXBwsDEAUNIgwEEwMOBBYCFgQOAxMEDCIGAgMEFQMPAxUCFQMPAxUEAwIGKgIEFwMPAxQDEwMPBBYEAjcZBA4DEwMSAw8EGDsbBA4CEgQSAg4FGjkdBQ0CEQQRAwwFHTcfBgsDEAQRAgsGHzYhBgoCEAQQAgoGIjQkBgkCDwUOAwgGJDQFAR8GCAMNBg4CCQUmMgUBHwgIAwwGDQIJBx8BBTIFAR8JCAMFAQQIBAEFAwkIHwEFMgUBHgYBBAkGBQgFBgoDAQYeAQYwBgEeBQMEEgoTAwMFHgEGMAYBHQUFBBADAgMBAxAEBQUdAQYwBgEdBAcEDgQCAwEEDgQHBB0BBjAGAhwDCQUKBQMDAgUKBQkEGwIGMAYCGwMMBwMHBAMEBgMHDAMbAgYwBwIaAg8OBQIFDw4DGQIHMQYDGAISDAUCBgsSAhgDBzEHAxcBHAMEBAUCHAIWAwcyCAUTAR0DBAUEAh0BFAQIMwgHLgMDBgQCLgcJMwoJKgIDAQICAgEDAioJCjUMCiYCBgIDAQICJgsMNQ8JJAIGAgYCJAoONxEIIgIGAgYCIggRORMGIQIGAgYDIAYTOxQGHwIGAgYDHwUVPBUEHgMGAgYDHgQVPxUEHQMGAwUDHQQVQRUEHAMFBQQDHAQVRBQEGwMEAQECAQEFAhwDFUYUAxsCBAECAgIBBAIbAxRKEgQaAgMCAgIDAQMDGQQSThEEGAMDAQMCAwEDAxkDEVIQAxgDAgEEAgQBAgMYAxBXDQQXAwcCCAIXBA1bDQMXAggCCAMWAw1dDQMVAwgCCAMVAw1fDQMUAwgCCQIUAw1hDQMSAwgECAMSBAxjDQMKAQYDBwQBAQcDBgEKBAxlDQQGAgYDCAEBAgEBCAMGAgcEDGcNCgcDBwECAgIBBwQGCg1pDwQJBAEBCQEIAQEECQQPaxoHCQEIBxptGAgJAQgIGHAVCRIJFXMSDBELEnYPDRAODnsJEBAQCZgBAQEKAQK0AQm3AQi4AQi5AQa6AQa7AQS9AQK/AQGfCA==";
+const LION_HEAD_RLE = "pAgJsAEYpQEbogEdoQEdoQEeoAEfoAEfnwEfoAEcowEapQEZnQEDBhgPEX0EBhcNGHcGBhYMHnMHBRULI28IBhQKJ2wJBRMKKmoJBRMJLmcJBhIJMGUKBREJNGILBRAJNmALBRAIOV8LBQ8IO10LBQ8IPlsLBQ4IQFoLBA4HQ1kKBQ0HRlYLBQ0GIQYhVQsFDAYaFxpTCwQMBhYgGFELBAsHEycXTgoWES0XSwoWDzEYSAkaChoHFBZJBh4GDwcGDRASSwQNBw4CDA0GEQ0PTAILDxYPBhQMC1gVEBMFFwsGWBoMFQYYZR0KFgYaYR4JGAYcXR4KGgUeWR8MCgYJBSBVHxAGBgsFIVImDQIHDAUjTiwRDAYkSzAODQYlSTMMDQYmRzYJDgUoRTgIDgYoQw8BKggMCiZCDgIsBgwNJEENAiIIAwcKECM/DQMiEwgUID8MBCUQCAYBDx8+CwQoDwYHBA4eOw4QHQ0FBwgNHDkQECALAggLDBw3EgwkCgEIDwsaNRMMJxASCxkyFAsrDRUKGDAVCy0LFwoYLhULMAkZChYsFgM6CRoJFSsWAT8IGgkVKFkIGwgUJ1sIGwgTJV4IGwkSI2AIGwkRImIHHAgRIUwBFwcdBxAgTQMWBx0HEB8QAT0EFQcdBw8eDwI+BRUIHAcOHwULDgEvBxMJHAcNLhACLgcTCRsHDiwRAy0IEwoaBw0rEwItChELGgcMKRUDLQoRCxoGDSYYAi0LEAwaBgwlGQItDBAMGQcLHgEGGQMsDQ8NGQYMHQIEGQQtDQ4OGQYLHQMDGQQtDg4NGQYMHAQCGQMuBQIIDQYBBxkGCxwEAhgELgUDBw0GAgcYBgwbBAMXBC4GAwcNBQMHGAYLGwUCFgUuBgQHDAUDBxkHChsEAhUHLQYECAsFBAcYCQkaBAMTCSwGBQcLBgQHFwsHGwQCEQwrBgYHCgYFBhgOBBoEBgsPKgYHBwkGBQcXLQIMBBIpBggGCQYGBxdRIAEHBggHCAYHBhczAR4fAgYGCQYIBgcHFjMGGh4DBQYKBgcGCAYXMggYHgMFBgoGBwYIBxYyCBkeAwQGCwYGBgkGFjMHGh0EAwYLBgYGCQYXMgcaHQQCBg0GBQYKBhYzBhscBQEGDQYFBgoGFjQFGxwMDQYEBwsGFTQFHBsMDgYDBgwGFTUEHBsMDgYDBgwGFTYDFwEEGwsPBgMGDQUWNgMUBAQaCxAGAQcNBhU4ARMFBBkMEAYBBw0GFUoHBBkLEQ0PBRVKBwQZCxENDwUVSQgDGgoSDQ8GFEgIBBkLEg0PBhRICAQZCxMLEAYUSAcEFgIBCxQLEAYURwgEEhEVChIFFDwBCgcEERMUCxIFEz0CCAgEEBMVCxIFEz0DBggEDxUVChMFEz0EBQcFDhUWChMFEz0GBAUFDhYWCRQFEz0HBAMGDRYXCRQFEz0ICw0KAQsXCRUFEj8ICQ0JBAoXCRUFEj8FDA0HBgkYCBYFEk8NBwgIFwgWBhFODgYKBxgIFgYRRhUGCwcXCBcFEkIZBQwGGAcYBRFCGQYMBhcIGAURQRkGDQYXBxgGEEMYBQ4FFwcZBhBDFwYOBRYIGQUQRRUIDQUWBxkGEEUVCA0EFgcaBg9HFAgMBRUIGQYQRxMJDAUVBxoGD0kSCQwFFAcaBhBKEQkMBRQGGwYPTBAJDAQUBxoIDU8OCQwEEwcbCAxSDAkMBBMHGgkMVAoJDAQSBxoKC1wBCg0EEgcZCwpoDQQRBxoLCWkNBBEGGgwIag0EEAcZDQhqDQQQBxgNCGsOAxAGGA4HbA4DDwcXDwZtDgMPBhYRBW4PAg8GFRIDcA8CDgcUEwJxDwIOBhQTAnMPAQ4GE4kBDwINBhGLARABDQYQjQEcBw+OARwHDpABGwYNkgEbBgyUARoGC5YBGQYKlwEZBgmZARgGCZoBFwYInAEWBgeeARUHBaABFAcEogETBwSjARIHA6UBEgYCpwERBgKoARCyAQ6zAQ21AQy2AQq3AQm5AQe8AQW9AQO/AQGdCA==";
+// Slender symmetric heraldic fleur-de-lis contour (+y up), mirrored across x = 0 via |x| with negative-x seam clearance.
+const FLEUR_HALF = Object.freeze([
+  [-0.174, 0.517], [0, 0.996], [0.174, 0.517], [0.21, 0.361], [0.202, 0.209], [0.09, -0.119], [0.048, -0.384], [0.065, -0.376],
+  [0.101, -0.162], [0.166, -0.014], [0.253, 0.096], [0.368, 0.166], [0.488, 0.177], [0.587, 0.131], [0.662, 0.025], [0.688, -0.049],
+  [0.699, -0.135], [0.688, -0.232], [0.651, -0.318], [0.593, -0.384], [0.494, -0.439], [0.508, -0.384], [0.505, -0.29], [0.483, -0.224],
+  [0.444, -0.173], [0.396, -0.15], [0.337, -0.154], [0.216, -0.24], [0.168, -0.314], [0.143, -0.384], [0.213, -0.4], [0.233, -0.431],
+  [0.233, -0.458], [0.202, -0.493], [0.138, -0.501], [0.16, -0.575], [0.219, -0.614], [0.269, -0.595], [0.297, -0.536], [0.294, -0.474],
+  [0.272, -0.411], [0.331, -0.411], [0.39, -0.454], [0.418, -0.513], [0.427, -0.559], [0.418, -0.657], [0.384, -0.723], [0.331, -0.766],
+  [0.287, -0.782], [0.199, -0.774], [0.157, -0.75], [0.109, -0.696], [0.078, -0.622], [0.062, -0.501], [0.048, -0.497], [0.05, -0.63],
+  [0.081, -0.68], [0.115, -0.801], [0.14, -0.836], [0.084, -0.828], [0.065, -0.809], [0, -0.988], [-0.065, -0.809], [-0.252, -0.45]
+]);
+function fleurDeLisSdf(x, y) {
+  const ax = Math.abs(x);
+  if (ax > 0.76 || Math.abs(y) > 1.04) return -1;
+  return sdPoly(ax, y, FLEUR_HALF);
+}
 export const patterns = Object.freeze({
   solid: () => () => 0,
-  // The middle band always has the first colour, so the shirt stays symmetric.
+  // Odd counts centre a band; even counts centre the meeting of two bands.
   vertical: (s, kit, soft) => {
     const coords = verticalCoordinates(s, kit), share = kit.width / 100;
     return (u, v, part) => { const { x, size } = coords(u, v, part); return soft(alternate(x, share) * size); };
@@ -502,16 +564,19 @@ export const patterns = Object.freeze({
   split2: splitStripes(2),
   split3: splitStripes(3),
   outlined: (s, kit, soft) => {
-    const base = patterns.vertical(s, kit, soft), coords = verticalCoordinates(s, kit), share = kit.width / 100;
-    return (u, v, part, i) => {
-      const { x: position, size: unit } = coords(u, v, part), x = ((position % 2 + 3) % 2) - 1, edge = Math.abs(x), core = base(u, v, part, i);
-      const boundary = 1 - share, span = Math.min(share, 1 - share) * 0.9;
-      let fine = 0;
-      for (let k = 0; k < 4; k++) {
-        const at = boundary + span * (k + 0.5) / 4, reach = span * (0.10 - k * 0.02);
-        fine = Math.max(fine, soft((reach - Math.abs(edge - at)) * unit));
+    const coords = verticalCoordinates(s, kit), share = kit.width / 100, boundary = 1 - share, span = Math.min(share, 1 - share) * 0.96;
+    // Avoid packing more lines into the transition than the image can resolve.
+    const count = Math.max(1, Math.min(3, Math.floor(span * s.half * 2.24 / kit.stripes / (2 * s.unit))));
+    const widths = [0.2, 0.13, 0.06].slice(0, count), gap = (1 - widths.reduce((a, b) => a + b, 0)) / (count + 1);
+    return (u, v, part) => {
+      const { x: position, size: unit } = coords(u, v, part), x = ((position % 2 + 3) % 2) - 1, edge = Math.abs(x);
+      const distance = (boundary + span / 2 - edge) / span;
+      let colour = soft((edge - boundary - span / 2) * unit), at = gap;
+      for (let k = 0; k < count; k++) {
+        colour = Math.max(colour, soft(Math.min(distance - at, at + widths[k] - distance) * span * unit));
+        at += widths[k] + gap;
       }
-      return core * (1 - fine) + (1 - core) * fine;
+      return colour;
     };
   },
   // Evenly spaced diagonal lines progressively exchange the two stripe colours, then restore them.
@@ -520,7 +585,7 @@ export const patterns = Object.freeze({
     return (u, v, part, i) => {
       const colour = base(u, v, part, i);
       if (part) return colour;
-      const diagonal = v / s.length + 0.68 + 0.28 * coords(u, v, part).torsoU / s.half;
+      const diagonal = v / s.length + 0.68 + 0.28 * (kit.mirror ? -1 : 1) * coords(u, v, part).torsoU / s.half;
       const amount = clamp((diagonal + 0.09) / transition) * clamp((0.49 - diagonal) / transition);
       const line = ((((diagonal + 0.09) / lineWidth) % 1) + 1) % 1;
       const flip = amount <= 0 ? 0 : amount >= 1 ? 1 : soft((amount - line) * lineWidth * s.length);
@@ -530,22 +595,25 @@ export const patterns = Object.freeze({
   // The sleeves carry on the bands of the chest, down to the cuff.
   horizontal: (s, { stripes, width }, soft) => {
     const unit = s.length / stripes, share = width / 100, row = rows(s), phase = v => (v + s.length / 2) / unit, stop = end => lastBand(end, share, unit, sliver(s, unit));
-    const ends = stop(stripes / 2), cuffs = [-1, 1].map(part => stop(phase(row.cuff(part))));
-    return (u, v, part) => soft(alternate(clamp(phase(row(v, part)), -ends, part ? cuffs[part < 0 ? 0 : 1] : ends), share) * unit);
+    const offset = stripes % 2 ? 0 : 1 - share;
+    const lower = -stop(stripes / 2 - offset), upper = stop(stripes / 2 + offset), cuffs = [-1, 1].map(part => stop(phase(row.cuff(part)) + offset));
+    return (u, v, part) => soft(alternate(clamp(phase(row(v, part)) + offset, lower, part ? cuffs[part < 0 ? 0 : 1] : upper), share) * unit);
   },
   gradient: (s) => { const row = rows(s); return (u, v, part) => clamp(-row(v, part) / s.length); },
   stepped: (s, { stripes }) => { const row = rows(s); return (u, v, part) => 1 - Math.min(stripes - 1, Math.floor(clamp((row(v, part) + s.length) / s.length) * stripes)) / (stripes - 1); },
-  halftone: (s, { stripes, hem }, soft) => {
-    // Keep at least one complete row in short garments at low counts.
-    const unit = Math.min(s.half * 2.24 / stripes, s.length * 0.4);
-    return (u, v, part) => {
+  halftone: (s, { stripes, hem, isShorts }, soft) => {
+    const span = isShorts && s.shortsSpan ? s.shortsSpan : s.length;
+    // Keep the same multi-row fade and full-size bottom row on shorts as on the shirt.
+    const unit = isShorts ? Math.min(s.half * 2.24 / stripes * 0.65, span * 0.22) : Math.min(s.half * 2.24 / stripes, span * 0.4);
+    return (u, v, part, i) => {
       if (part) return 0;
+      const sv = isShorts && s.seam && s.seam[i] > -500 ? s.seam[i] - (s.hemBand ?? 0) : v;
       const x = ((u / unit + 0.5) % 1 + 1) % 1 - 0.5;
-      // Anchor the final complete row just above the shirt hem.
-      const last = -((hem ? s.hemBand ?? 0 : 0) + 0.58 * unit + 0.63 * unit * unit / s.length) / Math.max(0.2, 1 - 0.63 * unit / s.length);
-      const center = last + Math.round((v - last) / unit) * unit, y = (v - center) / unit;
-      if (center < -s.length * 2 / 3 || center > last + s.unit * 0.5) return 0;
-      const radius = 0.42 * clamp(1 + center / (s.length * 2 / 3));
+      // Anchor the final complete row just above the hem.
+      const last = -((hem ? s.hemBand ?? 0 : 0) + 0.58 * unit + 0.63 * unit * unit / span) / Math.max(0.2, 1 - 0.63 * unit / span);
+      const center = last + Math.round((sv - last) / unit) * unit, y = (sv - center) / unit;
+      if (center < -span * 2 / 3 || center > last + s.unit * 0.5) return 0;
+      const radius = 0.42 * clamp(1 + center / (span * 2 / 3));
       return soft((radius - Math.hypot(x, y)) * unit);
     };
   },
@@ -581,6 +649,194 @@ export const patterns = Object.freeze({
       return soft(Math.max(s.unit * 1.1, unit * 0.04) - distance) * clamp(1 + v / (s.length * 2 / 3));
     };
   },
+  // Irregular crashing ocean waves artwork across the lower two-thirds of the torso; sleeves stay plain.
+  waves: (s, { width, mirror }) => {
+    const mask = decodeStencil("waves", WAVES_RLE, 192, 256);
+    const sign = mirror ? -1 : 1, spanY = s.length * (0.76 + 0.48 * width / 100);
+    return (u, v, part) => {
+      if (part) return 0;
+      // Anchor waves at the hem (v = 0 -> ly = -1) rising upward into the lower two-thirds.
+      const lx = sign * u / (s.half * 1.18), ly = -1 + 2 * (-v / spanY);
+      if (ly < -1 || ly > 1) return 0;
+      return sampleStencil(mask, 192, 256, clamp(lx, -1, 1), ly);
+    };
+  },
+  // Detailed heraldic Tudor rose stencil placed low on the flank (partially cropped), mirrorable left/right.
+  floral: (s, { width, mirror }) => {
+    const mask = decodeStencil("rose", TUDOR_ROSE_RLE, 192, 192);
+    const sign = mirror ? -1 : 1, cx = sign * s.half * 0.72, cy = -s.length * 0.14;
+    const radius = s.half * (0.78 + 0.80 * width / 100);
+    return (u, v, part) => {
+      if (part) return 0;
+      const x = sign * (u - cx) / radius, y = -(v - cy) / radius;
+      return sampleStencil(mask, 192, 192, x, y);
+    };
+  },
+  // Bold clean roaring lion head stencil positioned on the lower-mid flank (partially cropped), mirrorable left/right.
+  lion: (s, { width, mirror }) => {
+    const mask = decodeStencil("lion", LION_HEAD_RLE, 192, 192);
+    const sign = mirror ? -1 : 1, cx = sign * s.half * 0.66, cy = -s.length * 0.21;
+    const radius = s.half * (0.80 + 0.80 * width / 100);
+    return (u, v, part) => {
+      if (part) return 0;
+      const x = sign * (u - cx) / radius, y = -(v - cy) / radius;
+      return sampleStencil(mask, 192, 192, x, y);
+    };
+  },
+  // All-over staggered diamond-grid fleur-de-lis jacquard across torso and sleeves.
+  fleur: (s, { stripes, isShorts }, soft) => {
+    const unit = s.half * 2.24 / stripes * (isShorts ? 0.8 : 1), rowHeight = unit * 0.92;
+    return (u, v, part) => {
+      const w = part ? unit * 0.9 : unit, rh = part ? rowHeight * 0.9 : rowHeight, scale = w * 0.42;
+      const row = Math.round(v / rh);
+      const shift = ((row % 2 + 2) % 2) * w / 2;
+      const x = u - (Math.round((u - shift) / w) * w + shift), y = v - row * rh;
+      if (Math.abs(x) > scale * 1.05 || Math.abs(y) > scale * 1.08) return 0;
+      return soft(fleurDeLisSdf(x / scale, -y / scale) * scale);
+    };
+  },
+  // All-over staggered diamond-grid nautical anchor jacquard across torso and sleeves.
+  anchor: (s, { stripes, isShorts }) => {
+    const mask = decodeStencil("anchor", ANCHOR_RLE, 96, 128);
+    const unit = s.half * 2.24 / stripes * (isShorts ? 0.8 : 1), rowHeight = unit * 0.92;
+    return (u, v, part) => {
+      const w = part ? unit * 0.9 : unit, rh = part ? rowHeight * 0.9 : rowHeight;
+      const rx = w * 0.30, ry = rh * 0.44;
+      const row = Math.round(v / rh);
+      const shift = ((row % 2 + 2) % 2) * w / 2;
+      const x = u - (Math.round((u - shift) / w) * w + shift), y = v - row * rh;
+      if (Math.abs(x) > rx || Math.abs(y) > ry) return 0;
+      return sampleStencil(mask, 96, 128, x / rx, -y / ry);
+    };
+  },
+  // Retro '88 shaded geometric tiles mirrored down the centre spine across torso and sleeves.
+  tiles: (s, { stripes }) => {
+    const unit = s.half * 2.24 / stripes;
+    return (u, v, part) => {
+      const cw = part ? unit * 0.9 : unit, ch = cw * 0.86;
+      const ax = part ? Math.abs(u) + cw * 0.5 : Math.abs(u);
+      const col = Math.floor(ax / cw), lx = (ax / cw) - col;
+      // Slanted parallelogram rows rise outward from the centre spine, alternating slope per row-band.
+      const slope = col % 2 === 0 ? 0.55 : -0.55;
+      const sy = v / ch - slope * lx + (col % 2 === 0 ? 0 : 0.55);
+      const ly = ((sy % 1) + 1) % 1;
+      // Smooth 3D facet gradient inside each parallelogram tile, alternating light direction across columns.
+      const grad = col % 2 === 0 ? 0.12 + 0.88 * (0.62 * ly + 0.38 * (1 - lx)) : 0.12 + 0.88 * (0.62 * (1 - ly) + 0.38 * lx);
+      return clamp(grad * grad * 1.15);
+    };
+  },
+  // Retro '88 Germany-style shaded chevron prisms: unbroken 45-degree diagonals with stepped horizontal triangle facets and fine woven stipple.
+  prism: (s, { stripes }) => {
+    const unit = s.half * 2.24 / stripes;
+    return (u, v, part) => {
+      const cw = part ? unit * 0.9 : unit, ch = cw * 1.04;
+      const ax = part ? Math.abs(u) + cw * 0.5 : Math.abs(u);
+      const col = Math.floor(ax / cw), lx = (ax / cw) - col;
+      // Each column shifts down by 1 unit over a 2-unit period so diagonals continue unbroken across columns while horizontal seams step down.
+      const sy = (v / ch - col) * 0.5;
+      const ly = (((sy % 1) + 1) % 1) * 2;
+      let t;
+      if (ly < lx) t = ly / Math.max(lx, 1e-4);
+      else if (ly < lx + 1) t = ly - lx;
+      else t = (ly - lx - 1) / Math.max(1 - lx, 1e-4);
+      const base = Math.pow(clamp(t), 1.55) * 0.86;
+      const h = Math.sin(Math.floor(u * 0.9) * 12.9898 + Math.floor(v * 0.9) * 78.233) * 43758.5453;
+      const grain = (h - Math.floor(h) - 0.5) * 0.2 * t;
+      return clamp(base + grain);
+    };
+  },
+  // Three-colour diamond-interlaced chest chevron (Germany '26 style): 3 stacked V-bands crossing onto the shoulders with two centre primary diamonds.
+  chevron3: (s, { width, component = 1 }, soft) => {
+    const B = s.length * (0.042 + 0.08 * width / 100), slope = 0.24 * s.length / s.half, y0 = -s.length * 0.72, k = component - 1;
+    const dR = (u, v) => (v - y0) - slope * u, dL = (u, v) => (v - y0) + slope * u;
+    const armL = beyond(s, 0, dR, 4 * B), armR = beyond(s, 1, dL, 4 * B);
+    return (u, v, part, i) => {
+      if (part) {
+        const val = (part < 0 ? armL : armR)(i % s.w, Math.floor(i / s.w));
+        return soft(Math.min(val - k * B, (k + 1) * B - val) * 0.85);
+      }
+      const r = dR(u, v), l = dL(u, v);
+      const left = Math.min(r - k * B, (k + 1) * B - r, k * B - l);
+      const right = Math.min(l - k * B, (k + 1) * B - l, k * B - r);
+      return soft(Math.max(left, right) * 0.85);
+    };
+  },
+  // Three-colour stepped geometric chevron mosaic across torso and sleeves.
+  mosaic: (s, { stripes, component = 1 }, soft) => {
+    const unit = s.half * 2.24 / stripes, target = component; // 1 = secondary, 2 = tertiary
+    return (u, v, part) => {
+      const cw = part ? unit * 0.9 : unit, bh = cw * 1.32;
+      const ax = part ? Math.abs(u) + cw * 0.5 : Math.abs(u);
+      const col = Math.floor(ax / cw + 0.5);
+      const lx = col === 0 ? ax / cw : (ax / cw - (col - 0.5));
+      const yCol = v / bh - lx * 0.52 + col * 0.55;
+      const band = Math.floor(yCol), ly = yCol - band;
+      const idx = ((band % 3) + 3) % 3;
+      const nextIdx = (((band + 1) % 3) + 3) % 3;
+      const prevIdx = (((band - 1) % 3) + 3) % 3;
+      const edgeY = Math.min(ly, 1 - ly) * bh;
+      if (idx === target) return soft(edgeY);
+      if (ly > 0.5 && nextIdx === target) return soft(-(1 - ly) * bh);
+      if (ly < 0.5 && prevIdx === target) return soft(-ly * bh);
+      return 0;
+    };
+  },
+  // Classic British argyle: alternating diamonds (secondary) crossed by thin diagonal stitch lines (tertiary).
+  argyle: (s, { stripes, component = 1 }, soft) => {
+    const unit = s.half * 2.24 / stripes, tall = unit * 1.55;
+    return (u, v, part) => {
+      const w = part ? unit * 0.9 : unit, x = u / w, y = (v + (part ? 0 : s.length / 2)) / tall;
+      const a = x + y + 0.5, b = x - y + 0.5;
+      const p = alternate(a, 0.5), q = alternate(b, 0.5), k = w * 0.86 / (1.5 * s.unit);
+      const diamond = 0.5 - 2 * clamp(p * k, -0.5, 0.5) * clamp(q * k, -0.5, 0.5);
+      // Thin diagonal over-check lines passing cleanly through diamond centres.
+      const norm = Math.hypot(1 / w, 1 / tall);
+      const dist = Math.min(Math.abs(a - Math.round(a)), Math.abs(b - Math.round(b))) / norm;
+      const stitch = soft(Math.max(s.unit * 1.15, w * 0.036) - dist);
+      return component === 1 ? diamond * (1 - stitch) : stitch;
+    };
+  },
+  // Running-bond brickwork mortar pattern across torso and sleeves.
+  bricks: (s, { stripes }, soft) => {
+    const unit = s.half * 2.24 / stripes, rowHeight = unit * 0.48;
+    return (u, v, part) => {
+      const w = part ? unit * 0.9 : unit, rh = part ? rowHeight * 0.9 : rowHeight;
+      const mortar = Math.max(s.unit * 1.15, w * 0.042);
+      const row = Math.floor(v / rh);
+      const shift = ((row % 2 + 2) % 2) * w * 0.5;
+      const fy = v - row * rh;
+      const fx = (((u - shift) % w) + w) % w;
+      const distY = Math.min(fy, rh - fy);
+      const distX = Math.min(fx, w - fx);
+      return soft(mortar - Math.min(distX, distY));
+    };
+  },
+  // Geometric sunburst rays radiating from the club crest across the torso; sleeves stay plain.
+  sunburst: (s, { stripes, width, mirror }, soft) => {
+    const sign = mirror ? -1 : 1, cx = sign * s.half * 0.52, cy = -s.length * 0.74;
+    const rays = Math.max(5, stripes * 2), share = width / 100;
+    return (u, v, part) => {
+      if (part) return 0;
+      const dx = u - cx, dy = v - cy, r = Math.hypot(dx, dy);
+      if (r < s.unit * 2) return 0;
+      const angle = Math.atan2(dy, dx) / Math.PI * rays;
+      return soft(alternate(angle, share) * Math.min(r * Math.PI / rays, s.half * 0.25));
+    };
+  },
+  // Two-colour split rays radiating symmetrically from the collar across the torso (Argentina-style); sleeves stay plain.
+  collarRays: (s, { stripes, width, component = 1 }, soft) => {
+    const cy = -s.length * 1.12, rays = Math.max(5, stripes * 2), share = width / 100;
+    return (u, v, part) => {
+      if (part) return 0;
+      const dy = v - cy, r = Math.hypot(u, dy);
+      if (r < s.unit * 2) return 0;
+      // Angle centred on straight down (+y -> 0), symmetric left/right of centre.
+      const pos = Math.atan2(u, dy) / Math.PI * rays + 0.5;
+      const x = ((pos % 2 + 3) % 2) - 1;
+      const lo = component === 1 ? -share : 0, hi = component === 1 ? 0 : share;
+      return soft(Math.min(x - lo, hi - x) * Math.min(r * Math.PI / rays, s.half * 0.28));
+    };
+  },
   // The vertical stripe is centred on the club crest.
   crestBand: (s, { width }, soft) => (u, v, part) => part ? 0 : soft(s.half * width / 100 - Math.abs(u - s.half * 0.52)),
   crestChecks: (s, { width, hem }, soft) => {
@@ -603,38 +859,38 @@ export const patterns = Object.freeze({
     };
   },
   halves: (s, { reverseSleeves }, soft) => (u, v, part) => part ? (part > 0 ? +!reverseSleeves : +!!reverseSleeves) : soft(u),
-  quarters: (s, kit, soft) => (u, v, part) => {
-    if (part) return part < 0 ? 1 : 0;
+  quarters: (s, { reverseSleeves }, soft) => (u, v, part) => {
+    if (part) return part < 0 ? +!reverseSleeves : +!!reverseSleeves;
     const right = soft(u), low = soft(v + s.length * 0.47);
     return right * low + (1 - right) * (1 - low);
   },
-  sash: (s, { width }, soft) => {
+  sash: (s, { width, mirror }, soft) => {
     // Straight from the shoulder to the opposite hip, through the middle of the chest.
-    const line = slant(s, 2.35), reach = s.half * width / 200;
+    const line = slant(s, 2.35, mirror), reach = s.half * width / 200;
     return (u, v, part, i) => soft(reach - Math.abs(line(i)));
   },
   // Two adjacent colours split the same shoulder-to-hip sash lengthwise.
-  sash2: (s, { width, component = 1 }, soft) => {
-    const line = slant(s, 2.35), reach = s.half * width / 200;
+  sash2: (s, { width, mirror, component = 1 }, soft) => {
+    const line = slant(s, 2.35, mirror), reach = s.half * width / 200;
     return (u, v, part, i) => {
       const d = line(i), edge = soft(reach - Math.abs(d));
       return edge * soft(component === 1 ? -d : d);
     };
   },
   // Five fine parallel lines make up the sash, with the shirt visible between them.
-  sashLines: (s, { width }, soft) => {
-    const line = slant(s, 2.35), reach = s.half * width / 200, step = reach / 2;
+  sashLines: (s, { width, mirror }, soft) => {
+    const line = slant(s, 2.35, mirror), reach = s.half * width / 200, step = reach / 2;
     const thickness = Math.min(step * 0.18, Math.max(s.unit * 1.15, reach * 0.06));
     return (u, v, part, i) => {
       const d = line(i), k = Math.round(d / step);
       return Math.abs(k) > 2 ? 0 : soft(thickness - Math.abs(d - k * step));
     };
   },
-  fanSash: (s, { width, component = 1 }, soft) => {
+  fanSash: (s, { width, mirror, component = 1 }, soft) => {
     return (u, v, part, i) => {
       const t = clamp((s.FY[i] + s.length) / s.length);
       const center = s.half * (1.20 - 2.40 * t + 0.10 * Math.sin(Math.PI * t));
-      const reach = s.half * width / 100 * (1.0 - 0.35 * t), x = s.FX[i] - center;
+      const reach = s.half * width / 100 * (1.0 - 0.35 * t), x = (mirror ? -s.FX[i] : s.FX[i]) - center;
       const lo = component === 1 ? -reach : 0, hi = component === 1 ? 0 : reach;
       const step = Math.max(s.unit * 3, reach / 4), phase = x / step + 0.11 * Math.sin(t * Math.PI * 3 + x / step * 0.7), stripe = ((phase % 1) + 1) % 1;
       return soft(Math.min(x - lo, hi - x)) * soft((0.82 - stripe) * s.unit);
@@ -661,9 +917,10 @@ export const patterns = Object.freeze({
     const row = rows(s), half = s.length * width * 0.0014, middle = -s.length * 0.56;
     return (u, v, part) => soft(half - Math.abs(row(v, part) - middle));
   },
-  diagonal: (s, { stripes, width }, soft) => {
-    const line = slant(s, 1.72), unit = s.half * 2 / stripes * 0.92, share = width / 100;
-    return (u, v, part, i) => soft(alternate(line(i) / unit, share) * unit);
+  diagonal: (s, { stripes, width, mirror }, soft) => {
+    const line = slant(s, 1.72, mirror), unit = s.half * 2 / stripes * 0.92, share = width / 100;
+    const offset = stripes % 2 ? 0 : 1 - share;
+    return (u, v, part, i) => soft(alternate(line(i) / unit + offset, share) * unit);
   },
   checks: (s, { stripes, hem }, soft) => {
     const unit = s.half * 2.24 / stripes, row = rows(s), edge = 1.5 * s.unit;
@@ -681,7 +938,7 @@ export const patterns = Object.freeze({
     const arm = s.sleeves.length ? [0, 1].map(side => beyond(s, side, u => u, Infinity)) : [];
     return (u, v, part, i) => {
       const column = part ? arm[part < 0 ? 0 : 1](i % s.w, Math.floor(i / s.w)) : u;
-      const p = clamp(alternate(column / unit + 1, 0.5) * unit / edge, -0.5, 0.5);
+      const p = clamp(alternate(column / unit + (stripes % 2 ? 1 : 0.5), 0.5) * unit / edge, -0.5, 0.5);
       const q = clamp(alternate(part ? Math.min(level(row(v, part)), cuffs[part < 0 ? 0 : 1]) : clamp(level(v), 0.5 - count + 1e-6, 0.5 - 1e-6), 0.5) * tall / edge, -0.5, 0.5);
       return 0.5 - 2 * p * q;
     };
@@ -690,6 +947,15 @@ export const patterns = Object.freeze({
     const unit = s.half * 2.24 / stripes, tall = unit * 1.7;
     return (u, v, part) => {
       const w = part ? unit * 0.9 : unit, x = u / w, y = (v + (part ? 0 : s.length / 2)) / tall, p = alternate(x + y + 0.5, 0.5), q = alternate(x - y + 0.5, 0.5), k = w * 0.86 / (1.5 * s.unit);
+      return 0.5 - 2 * clamp(p * k, -0.5, 0.5) * clamp(q * k, -0.5, 0.5);
+    };
+  },
+  diagonalDiamonds: (s, { stripes, mirror }) => {
+    const unit = s.half * 2.24 / stripes, tall = unit * 1.7, sign = mirror ? -1 : 1, c = Math.SQRT1_2;
+    return (u, v, part) => {
+      const w = part ? unit * 0.9 : unit, su = sign * u;
+      const ru = (su + v) * c, rv = (-su + v) * c;
+      const x = ru / w, y = (rv + (part ? 0 : s.length / 2)) / tall, p = alternate(x + y + 0.5, 0.5), q = alternate(x - y + 0.5, 0.5), k = w * 0.86 / (1.5 * s.unit);
       return 0.5 - 2 * clamp(p * k, -0.5, 0.5) * clamp(q * k, -0.5, 0.5);
     };
   },
@@ -716,18 +982,22 @@ export const patterns = Object.freeze({
 
 // The shorts as a small garment of their own, so they take the patterns of the shirt: u runs around the hips between the two
 // lines of the outline, v from the waist (-length) to the lowest cloth in sight (0).
-function shortsSurface({ w, h, hem, surface: s }, pants, edges) {
+function shortsSurface({ w, h, hem, surface: s }, pants, edges, seam) {
   const [l, r] = edges.map((edge, k) => edge ?? (() => w / 2 + (k ? 1 : -1) * s.half * 1.2)), length = s.half * 1.2, low = s.hemY + length / 2;
   // The waist hangs in one smooth curve, a little flatter further down.
   const at = x => (x - w / 2) / (w / 4), points = []; for (let x = Math.ceil(l(s.hemY)) + 8; x < r(s.hemY) - 8; x++) points.push([at(x), hem[x]]);
   const waist = polynomial(points, 2), middle = waist(0);
   const half = (r(low) - l(low)) / 2 / 1.12, U = new Float32Array(w * h), V = new Float32Array(w * h);
+  const hemBand = HEM_DEPTH * s.unit;
+  let maxDepth = 0;
   for (const i of pants) {
     const x = i % w, y = (i - x) / w, a = l(y), b = r(y);
     U[i] = Math.asin(clamp((2 * x - a - b) / (b - a), -1, 1) * 0.8) / Math.asin(0.8) * half * 1.12;
     V[i] = y - middle - (waist(at(x)) - middle) * (1 - 0.6 * clamp((y - middle) / length)) - length;
+    if (seam && seam[i] > -500) maxDepth = Math.max(maxDepth, -(seam[i] - hemBand));
   }
-  return { w, half, length, lean: l(1) - l(0), oppositeLean: r(1) - r(0), unit: s.unit, U, V, FX: U, FY: V, sleeves: [], part: new Int8Array(w * h), round: [], pit: 0, hemY: 0 };
+  const shortsSpan = maxDepth > length * 0.5 ? maxDepth : length;
+  return { w, half, length, shortsSpan, lean: l(1) - l(0), oppositeLean: r(1) - r(0), unit: s.unit, hemBand, seam, U, V, FX: U, FY: V, sleeves: [], part: new Int8Array(w * h), round: [], pit: 0, hemY: 0 };
 }
 
 // Mean over a small window, with the border repeated outwards.
@@ -908,7 +1178,8 @@ function prepare(photo) {
     for (const i of pants) { const x = i % w, y = (i - x) / w, d = (edge(y) - x) * out; if (d < side[i]) { side[i] = d; sideBend[i] = bendByRow[y]; } }
     return edge;
   });
-  const result = { cloth: Int32Array.from(cloth), pants: Int32Array.from(pants), body, relief, legs, side, sideBend, seam: shortsHem(photo, pants), hips: shortsSurface(photo, pants, edges), paint: new Float32Array(n * 3) };
+  const seam = shortsHem(photo, pants);
+  const result = { cloth: Int32Array.from(cloth), pants: Int32Array.from(pants), body, relief, legs, side, sideBend, seam, hips: shortsSurface(photo, pants, edges, seam), paint: new Float32Array(n * 3) };
   ready.set(photo, result);
   return result;
 }
@@ -967,17 +1238,17 @@ function badge(s, cloth, lay, part, art, u, v, size, wrap = upright) {
 // How opaque each colour is, in per cent: the shirt, solid sleeves and shorts lie on white cloth, the rest on what is below.
 // The collar, the cuffs and the two hems are always solid.
 export const opaque = Object.freeze({ primary: 100, secondary: 100, tertiary: 100, quaternary: 100, sleeves: 100, shorts: 100, shortsSecondary: 100, shortsSide: 100 });
-export const defaults = Object.freeze({ pattern: 'solid', stripes: 5, width: 50, sleeves: 'pattern', collar: null, cuffs: null, hem: null, shorts: null, shortsPattern: 'solid', shortsSecondary: null, shortsStripes: 5, shortsWidth: 50, shortsSide: null, shortsSideStyle: 'single', shortsSideWidth: 25, shortsHem: null, crest: null, patch: null, sponsor: null, sponsorPatch: null });
+export const defaults = Object.freeze({ pattern: 'solid', mirror: false, stripes: 5, width: 50, sleeves: 'pattern', collar: null, cuffs: null, hem: null, shorts: null, shortsPattern: 'solid', shortsSecondary: null, shortsStripes: 5, shortsWidth: 50, shortsSide: null, shortsSideStyle: 'single', shortsSideWidth: 25, shortsHem: null, crest: null, patch: null, sponsor: null, sponsorPatch: null });
 // kit.crest is an image { data, width, height } (RGBA) printed on the wearer's left chest and, smaller, on the right leg of the shorts;
 // kit.patch is the competition badge, the same kind of image, on the wearer's right sleeve.
 export function renderKit(photo, kit) {
   if (!photo.ok) throw Error('Unsupported portrait: ' + photo.problems.join(', '));
   kit = { ...defaults, secondary: kit.primary, ...kit };
-  const below = { stripes: kit.shortsStripes, width: kit.shortsWidth, isShorts: true };
+  const below = { stripes: kit.shortsStripes, width: kit.shortsWidth, hem: Boolean(kit.shortsHem), isShorts: true };
   if (![kit.pattern, kit.shortsPattern].every(name => Object.hasOwn(patterns, name))) throw Error('Unknown pattern');
   if (!Object.hasOwn(sideStyles, kit.shortsSideStyle)) throw Error('Unknown side stripes');
   if (!(kit.shortsSideWidth >= 5 && kit.shortsSideWidth <= 95)) throw Error('Invalid side stripes size');
-  if (![kit, below].every(({ stripes, width }) => stripes % 2 === 1 && stripes >= 3 && stripes <= 21 && width >= 5 && width <= 95)) throw Error('Invalid pattern size');
+  if (![kit, below].every(({ stripes, width }) => Number.isInteger(stripes) && stripes >= 3 && stripes <= 21 && width >= 5 && width <= 95)) throw Error('Invalid pattern size');
   const strength = { ...opaque, ...kit.opacity };
   if (!Object.values(strength).every(v => v >= 0 && v <= 100)) throw Error('Invalid opacity');
   const optional = value => value && parse(value), white = [255, 255, 255];
@@ -986,12 +1257,12 @@ export function renderKit(photo, kit) {
   const arms = kit.sleeves === 'pattern' ? null : tint(kit.sleeves, 'sleeves', white), collar = optional(kit.collar), cuffs = optional(kit.cuffs), hem = optional(kit.hem), pantsHem = optional(kit.shortsHem);
   const pants = tint(kit.shorts, 'shorts', white), pants2 = pants && kit.shortsPattern !== 'solid' && tint(kit.shortsSecondary ?? kit.shorts, 'shortsSecondary', pants), { crest, patch, sponsor, manufacturer, number } = kit;
   const { w, h, data, rgb, surface: s } = photo, { cloth, pants: legsAt, body, relief, legs, side, sideBend, seam, hips, paint } = prepare(photo);
-  const out = new Uint8ClampedArray(data), soft = d => clamp(d / (1.5 * s.unit) + 0.5), draw = patterns[kit.pattern](s, kit, soft), bandRow = kit.pattern === 'doubleBand' ? rows(s) : null, multi = ['split2', 'split3', 'cross2', 'fanSash', 'sash2'].includes(kit.pattern), draw3 = multi ? patterns[kit.pattern](s, { ...kit, component: 2 }, soft) : null, draw4 = kit.pattern === 'split3' ? patterns.split3(s, { ...kit, component: 3 }, soft) : null;
+  const out = new Uint8ClampedArray(data), soft = d => clamp(d / (1.5 * s.unit) + 0.5), draw = patterns[kit.pattern](s, kit, soft), bandRow = kit.pattern === 'doubleBand' ? rows(s) : null, multi = ['split2', 'split3', 'cross2', 'fanSash', 'sash2', 'chevron3', 'mosaic', 'argyle', 'collarRays'].includes(kit.pattern), draw3 = multi ? patterns[kit.pattern](s, { ...kit, component: 2 }, soft) : null, quad = ['split3', 'chevron3'].includes(kit.pattern), draw4 = quad ? patterns[kit.pattern](s, { ...kit, component: 3 }, soft) : null;
   const lay = (i, colour, share) => {
     if (!(share > 0)) return;
     i *= 3; paint[i] += (colour[0] - paint[i]) * share; paint[i + 1] += (colour[1] - paint[i + 1]) * share; paint[i + 2] += (colour[2] - paint[i + 2]) * share;
   };
-  const over = ['chevron', 'sash', 'sash2', 'sashLines', 'fanSash'].includes(kit.pattern); // drawn on top of the plain sleeves, so they cross the seam unbroken
+  const over = ['chevron', 'chevron3', 'sash', 'sash2', 'sashLines', 'fanSash'].includes(kit.pattern); // drawn on top of the plain sleeves, so they cross the seam unbroken
   for (const i of cloth) {
     const part = s.part[i];
     if (part && arms && !over) { lay(i, arms, 1); continue; }
@@ -1020,9 +1291,9 @@ export function renderKit(photo, kit) {
   if (sponsor) {
     const v = -s.length * 0.56, crestBottom = Math.max(crest ? crestV + crestSize * crest.height / crest.width / 2 : -s.length, manufacturer ? crestV + manufacturerSize * manufacturer.height / manufacturer.width / 2 : -s.length);
     const height = Math.min(s.length * 0.18, Math.max(s.length * 0.04, 2 * (v - crestBottom - s.length * 0.02)));
-    const margin = kit.sponsorPatch ? s.length * 0.025 : 0;
-    const size = Math.min(s.half * 1.5, Math.max(s.unit, height - 2 * margin) * sponsor.width / sponsor.height);
+    const size = Math.min(s.half * 1.5, Math.max(s.unit, height) * sponsor.width / sponsor.height);
     if (kit.sponsorPatch) {
+      const margin = s.length * 0.025;
       const colour = parse(kit.sponsorPatch), tall = size * sponsor.height / sponsor.width;
       const u0 = -size / 2, v0 = v - tall / 2, level = upright(s, cloth, 0, u0, v0, size, tall);
       let left = sponsor.width, right = -1, top = sponsor.height, bottom = -1;

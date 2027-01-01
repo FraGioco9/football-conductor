@@ -21,8 +21,8 @@ test('all canonical competitions, no fabricated competition',()=>{
  assert.equal(competitionRewards(null),null);
 });
 test('approved totals and participation references',()=>{
- assert.deepEqual(rewardTotals(),{pool:2400000,participation:1353600,points:374400,placement:672000});
- for(const [id,pool,reference] of [['IT-1',160000,6000],['IT-2',80000,3000],['int-1',320000,5600],['int-2',160000,2800]]){
+ assert.deepEqual(rewardTotals(),{pool:2400000000,participation:1353600000,points:374400000,placement:672000000});
+ for(const [id,pool,reference] of [['IT-1',160000000,6000000],['IT-2',80000000,3000000],['int-1',320000000,5600000],['int-2',160000000,2800000]]){
   const row=competitionRewards(id);
   assert.equal(row.pool,pool);
   assert.equal(row.participationReference,reference);
@@ -57,8 +57,8 @@ test('reference tables and timing conserve each component',()=>{
   if(!r.international)assert.ok(schedule.every((x,i)=>i===0||x.amount<schedule[i-1].amount));
  }
  assert.deepEqual(CREDIT_MILESTONES.participation,[28,56]);
- assert.equal(placementReference(competitionRewards('int-1'))[0].amount,36000);
- assert.equal(placementReference(competitionRewards('int-2'))[1].amount,10000);
+ assert.equal(placementReference(competitionRewards('int-1'))[0].amount,36000000);
+ assert.equal(placementReference(competitionRewards('int-2'))[1].amount,10000000);
 });
 
 test('public rewards exposes only pool and season club table; admin retains schedule',async()=>{
@@ -127,11 +127,11 @@ test('current and historical season reward estimates use season-specific clubs a
  const context={selectedSeason:1,definition:{id:'IT-1'},seasonData:{season:1,seasonState:{phase:'closed',day:56},provenance:{kind:'authoritative'},participants,statistics:{standings:participants.map((club,i)=>({club,played:30,pts:60-i}))}}};
  const model=seasonRewardReference('IT-1',context);
  assert.equal(model.rows.length,16);assert.equal(model.pending,false);
- assert.equal(model.rows.reduce((n,r)=>n+r.amount,0),160000);
+ assert.equal(model.rows.reduce((n,r)=>n+r.amount,0),160000000);
  assert.ok(model.rows.every(r=>Number.isSafeInteger(r.amount)));
  assert.equal(model.rows[0].id,'IT-1');
  context.seasonData.seasonState={phase:'active',day:28};
- assert.ok(seasonRewardReference('IT-1',context).rows.every(r=>r.amount===3000));
+ assert.ok(seasonRewardReference('IT-1',context).rows.every(r=>r.amount===3000000));
  context.seasonData.seasonState.day=27;
  assert.ok(seasonRewardReference('IT-1',context).rows.every(r=>r.amount===0));
  context.seasonData.seasonState.day=56;context.seasonData.statistics.standings[0].played=29;
@@ -184,7 +184,7 @@ test('two configured payment dates conserve all pools without settlement claims'
   assert.equal(second.points,r.points);assert.equal(second.placement,r.placement);
   assert.equal(first.total+second.total,r.pool);
  }
- assert.deepEqual(plannedRewardInstallments(rewardTotals()).map(x=>x.total),[676800,1723200]);
+ assert.deepEqual(plannedRewardInstallments(rewardTotals()).map(x=>x.total),[676800000,1723200000]);
 });
 
 test('season read lifecycle is shared with Rewards and independent of world readiness',()=>{
@@ -218,8 +218,8 @@ test('international participation reference is integer, deterministic and conser
  const participants=Array.from({length:24},(_,i)=>({countryId:'IT',clubId:i+1,primaryName:'Club '+(i+1)}));
  const context={selectedSeason:2,definition:{id:'int-1'},seasonData:{season:2,seasonState:{phase:'active',day:28},provenance:{kind:'authoritative'},participants}};
  const a=seasonRewardReference('int-1',context);
- assert.equal(a.rows.reduce((sum,r)=>sum+r.amount,0),67200);
- assert.ok(a.rows.every(r=>r.amount===2800));
+ assert.equal(a.rows.reduce((sum,r)=>sum+r.amount,0),67200000);
+ assert.ok(a.rows.every(r=>r.amount===2800000));
  context.seasonData.participants=[...participants].reverse();
  assert.deepEqual(seasonRewardReference('int-1',context),a);
 });
@@ -243,7 +243,7 @@ test('settlement reference conserves each of the 18 competitions and both payday
   assert.equal(days[0].total+days[1].total,rule.pool);
   world[0]+=days[0].total;world[1]+=days[1].total;
  }
- assert.deepEqual(world,[676800,1723200]);
+ assert.deepEqual(world,[676800000,1723200000]);
 });
 test('settlement calculation refuses incomplete, zero and unresolved remainder inputs',()=>{
  const rule=competitionRewards('IT-1');
@@ -293,8 +293,8 @@ const receiptFor=(i,n)=>({id:'tx-'+n,business_key:i.businessKey,request_key:i.re
 test('#776 full-world inert planner: both paydays, exact component conservation and stable permutations',()=>{
  const first=planRewardSettlement(rewardFixture(28)),last=planRewardSettlement(rewardFixture(56));
  assert.equal(first.rows.length,304);assert.equal(last.rows.length,912);
- assert.deepEqual([first.totalBaseCc,last.totalBaseCc,first.annualBudgetBaseCc],[676800,1723200,2400000]);
- assert.deepEqual([first.startingHoldBaseCc,first.endingHoldBaseCc,last.startingHoldBaseCc,last.endingHoldBaseCc],[2400000,1723200,1723200,0]);
+ assert.deepEqual([first.totalBaseCc,last.totalBaseCc,first.annualBudgetBaseCc],[676800000,1723200000,2400000000]);
+ assert.deepEqual([first.startingHoldBaseCc,first.endingHoldBaseCc,last.startingHoldBaseCc,last.endingHoldBaseCc],[2400000000,1723200000,1723200000,0]);
  const input=rewardFixture(56);
  input.competitions.reverse().forEach(c=>{c.entrants.reverse();c.table.reverse();c.outcomes?.reverse()});
  assert.deepEqual(planRewardSettlement(input),last);
@@ -324,9 +324,9 @@ test('#776 rank wins equal remainder, independent of club identity or input orde
  const expected=pointsReference(competitionRewards('int-1'),cup.table.map(t=>({id:t.clubId,weight:t.points})),cup.table.map(t=>t.clubId));
  assert.deepEqual(Object.fromEntries(pointRows.map(r=>[r.clubKey,r.amountBaseCc])),Object.fromEntries([...expected.allocations].sort((a,b)=>a.id<b.id?-1:1).map(r=>[r.id,r.amount])));
  const byClub=new Map(pointRows.map(r=>[r.clubKey,r.amountBaseCc]));
- assert.equal(byClub.get(cup.table[1].clubId),2384);
- assert.equal(byClub.get(cup.table[10].clubId),2384);
- assert.equal(byClub.get(cup.table[11].clubId),2383);
+ assert.equal(byClub.get(cup.table[1].clubId),2383449);
+ assert.equal(byClub.get(cup.table[6].clubId),2383449);
+ assert.equal(byClub.get(cup.table[7].clubId),2383448);
  assert.equal(largestRemainder(1,[{id:'z',weight:1},{id:'a',weight:1}],['z','a']).allocations[0].amount,1);
 });
 test('#776 future odd award splits per club, never by rounding the aggregate',()=>{
@@ -361,28 +361,28 @@ test('#776 canonical aggregate schedule matches per-competition installments and
   for(const key of ['participation','points','placement','total'])
    assert.equal(schedule[i][key],expected.reduce((s,row)=>s+row[key],0));
  }
- assert.deepEqual(schedule.map(x=>x.total),[676800,1723200]);
+ assert.deepEqual(schedule.map(x=>x.total),[676800000,1723200000]);
  assert.throws(()=>plannedRewardInstallments({...totals,participation:totals.participation+1}));
  assert.throws(()=>plannedRewardInstallments({...totals,capacity:304}));
  const {renderAdminRewards}=await import('../tools/render-competition-rewards.mjs');
  const html=renderAdminRewards([],String);
- assert.match(html,/data-reward-amount="676800"/);
- assert.match(html,/data-reward-amount="1723200"/);
+ assert.match(html,/data-reward-amount="676800000"/);
+ assert.match(html,/data-reward-amount="1723200000"/);
 });
 
 
-test('#830 Rewards presentation scales only completed base calculations and preserves canonical settlement',async()=>{
+test('#830 Rewards presentation formats completed whole-CC calculations and preserves canonical settlement',async()=>{
  const {rewardBaseToPublicCc,formatRewardBaseAmount}=await import('../assets/reward-cc-presentation.mjs');
  const {renderRewardCard,renderCompetitionRewards,renderAdminRewards,refreshRewardAmounts}=await import('../tools/render-competition-rewards.mjs');
  const {isAllowlistedPublicPath}=await import('../tools/publication-guard.mjs');
- assert.equal(rewardTotals().pool,2400000);
+ assert.equal(rewardTotals().pool,2400000000);
  assert.equal(rewardBaseToPublicCc(rewardTotals().pool),2400000000);
  assert.deepEqual(plannedRewardInstallments(rewardTotals()).map(x=>rewardBaseToPublicCc(x.total)),[676800000,1723200000]);
- for(const [locale,expected] of Object.entries({en:'2.4B',it:'2,4 mld',de:'2,4 Mrd.',es:'2,4 mil M',fr:'2,4 Md'}))assert.equal(formatRewardBaseAmount(2400000,locale),expected+' $CC');
- assert.equal(formatRewardBaseAmount(1723200,'en',{exact:true}),'1,723,200,000 $CC');
- assert.equal(formatRewardBaseAmount(133333.333,'en',{average:true,exact:true}),'≈ 133,333,000 $CC');
+ for(const [locale,expected] of Object.entries({en:'2.4B',it:'2,4 mld',de:'2,4 Mrd.',es:'2,4 mil M',fr:'2,4 Md'}))assert.equal(formatRewardBaseAmount(2400000000,locale),expected+' $CC');
+ assert.equal(formatRewardBaseAmount(1723200000,'en',{exact:true}),'1,723,200,000 $CC');
+ assert.equal(formatRewardBaseAmount(133333000.333,'en',{average:true,exact:true}),'≈ 133,333,000 $CC');
  assert.equal(formatRewardBaseAmount(0),'0 $CC');
- for(const invalid of [null,undefined,NaN,Infinity,-1,1.5,Number.MAX_SAFE_INTEGER])assert.equal(formatRewardBaseAmount(invalid),'—');
+ for(const invalid of [null,undefined,NaN,Infinity,-1,1.5,Number.MAX_SAFE_INTEGER+1])assert.equal(formatRewardBaseAmount(invalid),'—');
  for(const id of REWARD_IDS){
   const rule=competitionRewards(id),installments=plannedRewardInstallments(rule);
   assert.equal(installments.reduce((n,x)=>n+rewardBaseToPublicCc(x.total),0),rewardBaseToPublicCc(rule.pool));
@@ -396,13 +396,13 @@ test('#830 Rewards presentation scales only completed base calculations and pres
   const generated=readFileSync(new URL('../'+path,import.meta.url),'utf8');
   assert.equal(refreshRewardAmounts(generated),generated,path+' first paint parity');
  }
- assert.match(renderAdminRewards([],String),/data-reward-amount="2400000">2\.4B \$CC/);
+ assert.match(renderAdminRewards([],String),/data-reward-amount="2400000000">2\.4B \$CC/);
  const legacyStatus='<p class="admin-rewards-message" role="status" aria-live="polite" data-admin-rewards-status data-app-i18n="rewardChecking">Checking access…</p>';
  const pendingStatus='<p class="admin-rewards-message" role="status" aria-live="polite" data-admin-rewards-status hidden></p>';
  assert.equal(refreshRewardAmounts(legacyStatus),pendingStatus);
  assert.equal(refreshRewardAmounts(pendingStatus),pendingStatus);
- const original='<span data-reward-amount="160000">160,000 $CC</span>';
- assert.equal(refreshRewardAmounts(original),'<span data-reward-amount="160000">160M $CC</span>');
+ const original='<span data-reward-amount="160000000">160,000 $CC</span>';
+ assert.equal(refreshRewardAmounts(original),'<span data-reward-amount="160000000">160M $CC</span>');
  assert.equal(refreshRewardAmounts(refreshRewardAmounts(original)),refreshRewardAmounts(original));
  for(const day of [28,56]){
   const plan=planRewardSettlement(rewardFixture(day));

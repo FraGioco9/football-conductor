@@ -17,7 +17,7 @@ export function refusal(error) {
 }
 /** Keeps the tab title and heading right when shared scripts or a language change rewrite them. */
 export const pageTitle = (host, root, path, t) => () => {
-  if (!root.isConnected || location.pathname !== path) return;
+  if (!root.isConnected || (location.pathname !== path && !(path === '/dev/kit-editor' && /^\/dev\/kit-editor\/(br|de|eng|es|fr|it|nl|pt)\/([1-9]|[1-3][0-9]|40)$/.test(location.pathname)))) return;
   const title = t('title') + ' — Football Conductor';
   if (document.title !== title) document.title = title;
   const heading = host.querySelector('#admin-title');

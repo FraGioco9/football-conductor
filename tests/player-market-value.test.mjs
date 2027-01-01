@@ -11,7 +11,7 @@ test('DRAFT #769 benchmark reproduces research age and skill fixtures',()=>{
  assert.equal(MARKET_VALUE_CONFIG.version,'remaining-agent-salary-draft-v5-769');
  for(const [age,skill,raw,rounded] of [[16,50,159.329115122,160],[16,60,1091.534745799,1100],[16,70,3831.523755708,3900],[16,80,10110.472433112,11000],[24,50,71.869795179,72],[24,60,412.712498491,420],[24,70,1627.773770483,1700],[24,80,4773.905230856,4800],[32,50,38.654145957,39],[32,60,118.366321112,120],[32,70,502.384455769,510],[32,80,1501.566971357,1600],[39,50,8.455123898,9],[39,60,25.732988384,26],[39,70,107.130660978,110],[39,80,316.666431323,320]]){
   assert.ok(Math.abs(rawPlayerMarketValueBaseCc(player(age,skill))-raw)<.000001);
-  assert.equal(value(player(age,skill)),rounded);
+  assert.equal(value(player(age,skill)),rounded*1000);
  }
 });
 test('hidden data never affects the public estimate; duplicate roles do not add value',()=>{

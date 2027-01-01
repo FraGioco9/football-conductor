@@ -142,7 +142,7 @@ test('negative fixture (Scenario 11): rejects duplicate business_key and detects
   db.prepare(`INSERT INTO economic_control VALUES(1,'v1',1)`).run();
   const tx1='11111111-1111-4111-8111-111111111111';
   const tx2='22222222-2222-4222-8222-222222222222';
-  const validLines=JSON.stringify([{accountId:'issuance',amountArc:-1000},{accountId:'reserve',amountArc:1000}]);
+  const validLines=JSON.stringify([{accountId:'issuance',amountCc:-1000},{accountId:'reserve',amountCc:1000}]);
   db.prepare(`
    INSERT INTO economic_transactions(id,business_key,request_key,request_hash,purpose,actor_kind,actor_id,config_version,source_id,occurred_at,lines_json)
    VALUES(?,'dup-key','req-1','${'a'.repeat(64)}','GENESIS_RESERVE','system','test','v1','src-1',10,?)

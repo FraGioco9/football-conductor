@@ -9,7 +9,7 @@ import {renderKitsShell} from '../kit-editor/shell.mjs';
 import {isAllowlistedPublicPath,planPublicFiles} from '../tools/publication-guard.mjs';
 
 const files=['editor.mjs','editor.css','local-tool.mjs','kit-model.mjs'];
-const paths=['/dev/kit-editor',...files.map(file=>'/__fc_kit_editor__/'+file)];
+const paths=['/dev/kit-editor','/dev/kit-editor/br/2',...files.map(file=>'/__fc_kit_editor__/'+file)];
 async function withServer(options,run){
  const server=createPreviewServer(options);server.listen(0,'127.0.0.1');await once(server,'listening');
  const get=(path,host='app.localhost:2000',method='GET')=>new Promise((resolve,reject)=>{
@@ -36,6 +36,12 @@ test('Kit Editor opens on the local app host, in the Development group beside Ma
   assert.doesNotMatch(other,/data-kit-dev-link aria-current/);
  }
  assert.equal((await get('/dev/kit-editor','app.localhost:2000','HEAD')).body,'');
+ for(const path of ['/dev/kit-editor/br/2','/dev/kit-editor/eng/40']) {
+  const result=await get(path); assert.equal(result.status,200,path);
+  assert.match(result.headers['cache-control'],/no-store/);
+  assert.match(result.body,/data-admin-kits/);
+ }
+ for(const path of ['/dev/kit-editor/br/0','/dev/kit-editor/br/41','/dev/kit-editor/xx/2','/dev/kit-editor/BR/2']) assert.equal((await get(path)).status,404,path);
  for(const path of ['/__fc_kit_editor__/players/2267.webp','/__fc_kit_editor__/shell.mjs','/__fc_kit_editor__/../CLAUDE.md','/kit-editor/editor.mjs','/admin/kits'])
   assert.ok([400,403,404].includes((await get(path)).status),path);
 }));
@@ -52,6 +58,8 @@ test('Kit Editor is served in shared DEV on loopback only; Match Engine and debu
   const result=await get(path);assert.equal(result.status,200,path);
   assert.match(result.headers['cache-control'],/no-store/);
  }
+ assert.equal((await get('/dev/kit-editor/br/2')).status,200);
+ assert.ok([403,404].includes((await get('/dev/kit-editor/br/2','localhost:2000')).status));
  for(const page of ['/dashboard','/dev/kit-editor','/404.html']){
   const {body}=await get(page);
   assert.match(body,/href="\/dev\/kit-editor" data-kit-dev-link/);

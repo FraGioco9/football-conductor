@@ -72,7 +72,7 @@ export async function readClubKits(db:Database,search:string,env:PortraitArchive
  const identity=({id,name}:Candidate)=>({id,name});
  const players=candidates.filter(p=>p.clubKey===key).map(identity);
  const fallbackPlayers=candidates.filter(p=>p.clubKey!==key).map(identity);
- return {clubKey:key,version:row?.version??0,savable,kits:kitsOf(club,row),signed:players.length>0,players,fallbackPlayers};
+ return {clubKey:key,version:row?.version??0,savable,kits:row?kitsOf(club,row):defaultKits(club),signed:players.length>0,players,fallbackPlayers};
 }
 
 /** Few photos are enough to find one that can wear a kit. */

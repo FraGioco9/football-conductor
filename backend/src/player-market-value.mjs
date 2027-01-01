@@ -46,7 +46,7 @@ export function rawDestinationSalaryReferenceBaseCc(input,expectedAnnualRewardsB
  const profile=salaryProfile(input);
  if(!profile||!Number.isFinite(expectedAnnualRewardsBaseCc)||expectedAnnualRewardsBaseCc<=0)return null;
  const c=MARKET_VALUE_CONFIG;
- const value=c.salaryScale*c.salaryMultiplier**((profile.skill-60)/10)*(1+profile.bonus)*Math.sqrt(expectedAnnualRewardsBaseCc/c.rewardBenchmark);
+ const value=c.salaryScale*c.salaryMultiplier**((profile.skill-60)/10)*(1+profile.bonus)*Math.sqrt(expectedAnnualRewardsBaseCc/(c.rewardBenchmark*1000))*1000;
  return Number.isFinite(value)&&value>0?value:null;
 }
 
@@ -69,5 +69,6 @@ export function rawPlayerMarketValueBaseCc(input){
  return Number.isFinite(value)&&value>=0?value:null;
 }
 export function calculatePlayerMarketValueBaseCc(input){
- return roundPlayerMarketValueBaseCc(rawPlayerMarketValueBaseCc(input));
+ const rounded=roundPlayerMarketValueBaseCc(rawPlayerMarketValueBaseCc(input));
+ return rounded===null?null:rounded*1000;
 }

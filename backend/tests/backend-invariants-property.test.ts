@@ -304,26 +304,26 @@ test('property-based: player generation respects 1..95 initial cap, valid positi
 });
 
 // ============================================================================
-// 4. Economic & Monetary Invariants (×1,000 Guard, Conservation, Duplicate Payment — Scenarios 4 & 11)
+// 4. Economic & Monetary Invariants (Whole CC, Conservation, Duplicate Payment — Scenarios 4 & 11)
 // ============================================================================
-test('monetary denomination boundary & Scenario 4: independent ×1,000 expectations and double-conversion rejection',()=>{
+test('monetary denomination boundary & Scenario 4: whole CC expectations and double-conversion rejection',()=>{
  // Independent reference table (NOT computed from baseToCc):
  const knownCases:Array<[number,number]>=[
   [0,0],
-  [20,20000],     // Division 2 minimum salary
-  [40,40000],     // Division 1 minimum salary
-  [101,101000],
-  [2400000,2400000000],
-  [-4320000,-4320000000]
+  [20000,20000],     // Division 2 minimum salary
+  [40000,40000],     // Division 1 minimum salary
+  [101000,101000],
+  [2400000000,2400000000],
+  [-4320000000,-4320000000]
  ];
- assert.equal(CC_DENOMINATION.ccPerBase,1000);
+ assert.equal(CC_DENOMINATION.ccPerBase,1);
  for(const [base,expectedCc] of knownCases){
   assert.equal(baseToCc(base),expectedCc,`baseToCc(${base}) must equal ${expectedCc}`);
   assert.equal(ccToBaseExact(expectedCc),base,`ccToBaseExact(${expectedCc}) must round-trip to ${base}`);
  }
 
  // Scenario 4: double-converting a contract salary produces a ×1,000 error; public projection must reject already-scaled payloads
- const baseContract={player:{id:1,marketValueBaseCc:100},contract:{status:'signed',salaryPerSeasonBaseCc:40,paidThisSeasonBaseCc:20}};
+ const baseContract={player:{id:1,marketValueBaseCc:100},contract:{status:'signed',salaryPerSeasonBaseCc:40000,paidThisSeasonBaseCc:20000}};
  const projected=projectCcDetail(baseContract) as {contract:{salaryPerSeasonCc:number}};
  assert.equal(projected.contract.salaryPerSeasonCc,40000);
  assert.notEqual(projected.contract.salaryPerSeasonCc,40000000,'Must never scale by 1,000 twice');
@@ -337,7 +337,7 @@ test('monetary denomination boundary & Scenario 4: independent ×1,000 expectati
  for(const invalid of [NaN,Infinity,-Infinity,1.5,MAX_BASE_FOR_PUBLIC_CC+1,-MAX_BASE_FOR_PUBLIC_CC-1]){
   assert.throws(()=>baseToCc(invalid),RangeError,`baseToCc must reject ${String(invalid)}`);
  }
- assert.throws(()=>ccToBaseExact(1001),/cc_precision_not_supported/);
+ assert.equal(ccToBaseExact(1001),1001);
  assert.throws(()=>projectCcEconomyLedger({rows:[{amountBaseCc:'NaN'}]}));
  assert.throws(()=>projectCcEconomyReconciliation({report:{stockBaseCc:'1.5',netIssuedBaseCc:'1.5'}}));
 });

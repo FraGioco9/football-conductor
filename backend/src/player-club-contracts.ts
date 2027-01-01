@@ -46,7 +46,7 @@ const presentation=(r:Row)=>{
   ...(r.preferred_foot==='left'||r.preferred_foot==='right'||r.preferred_foot==='both'?{preferred_foot:r.preferred_foot}:{}),
   ...(typeof r.primary_position==='string'?{primary_position:r.primary_position}:{}),
   secondary_positions:secondary,
-  contract:r.contract_id===null?null:{id:r.contract_id,...(r.annual_salary_cc===null?{annualSalaryBaseCc:null}:publicSalaryFact('annualSalary',r.annual_salary_cc,r.policy_version)),durationSeasons:r.duration_seasons,startTick:r.start_tick,endTick:r.end_tick,signedAt:new Date(r.signed_at_ms!).toISOString()}};
+  contract:r.contract_id===null?null:{id:r.contract_id,...(r.annual_salary_cc===null?{annualSalaryBaseCc:null}:publicSalaryFact('annualSalary',r.annual_salary_cc)),durationSeasons:r.duration_seasons,startTick:r.start_tick,endTick:r.end_tick,signedAt:new Date(r.signed_at_ms!).toISOString()}};
 
 };
 /** Report a missing forward-only local/DEV schema without leaking SQL or D1 details. */
@@ -268,9 +268,9 @@ export async function signInitialAiContract(
  const {inputs,financeVersion}=funding;
  if(expectedQuoteHash!==undefined&&expectedQuoteHash!==quoteHash)throw new ApiError(409,'contract_quote_changed');
  const operationId=crypto.randomUUID(),result:Outcome={operationId,world:{...world,revision:world.revision+1}};
- const receipt={...result,...(openingRunKey===undefined?{}:{openingRunKey}),contract:{playerId:id,clubKey:club,durationSeasons:duration,annualSalaryArc:wage,referenceArc:bounds.reference,
-  salaryFormulaVersion:MARKET_VALUE_CONFIG.version,forecastVersion:forecast.sourceVersion,expectedAnnualRewardsArc:forecast.expectedAnnualRewardsBaseCc,financeVersion,
-  firstPaydayDueArc:inputs.newDue,existingDueArc:inputs.committedUncoveredWages,availableArc:inputs.uncommittedCash,quoteHash}};
+ const receipt={...result,...(openingRunKey===undefined?{}:{openingRunKey}),contract:{playerId:id,clubKey:club,durationSeasons:duration,annualSalaryCc:wage,referenceCc:bounds.reference,
+  salaryFormulaVersion:MARKET_VALUE_CONFIG.version,forecastVersion:forecast.sourceVersion,expectedAnnualRewardsCc:forecast.expectedAnnualRewardsBaseCc,financeVersion,
+  firstPaydayDueCc:inputs.newDue,existingDueCc:inputs.committedUncoveredWages,availableCc:inputs.uncommittedCash,quoteHash}};
  const audit=db.prepare('INSERT INTO admin_operations(id,generation,idempotency_key,request_hash,account_id,command,expected_revision,resulting_revision,outcome_json,created_at) VALUES(?,?,?,?,?,?,?,?,?,?)')
   .bind(operationId,world.generation,key,hash,session.actor.id,command,world.revision,result.world.revision,JSON.stringify(receipt),now);
  try{

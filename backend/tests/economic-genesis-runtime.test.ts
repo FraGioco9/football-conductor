@@ -12,12 +12,12 @@ import {planEconomicGenesis,planGenesisRewardHold} from '../src/economic-genesis
 import {prepareEconomicGenesis,stepEconomicGenesis,completeEconomicGenesis,earmarkNextRewardBudget,readGenesisClubFunding,requireEconomicGenesisGuard,type OpeningContractForecast} from '../src/economic-genesis.ts';
 const binding=env as any,db=binding.DB as Database,now=1770000000;
 const access=()=>[economicAssert(db,'SELECT 1')];
-const input={version:'synthetic-genesis-775',clubs:clubs.map((c,i)=>({clubKey:c.countryId+'-'+c.clubId,amountBaseCc:i+1})),freeReserveBaseCc:1000,issuanceLimitBaseCc:3000000};
+const input={version:'synthetic-genesis-775',clubs:clubs.map((c,i)=>({clubKey:c.countryId+'-'+c.clubId,amountBaseCc:i+1})),freeReserveBaseCc:1000,issuanceLimitBaseCc:3000000000};
 const plan=planEconomicGenesis(input);
 beforeAll(async()=>{await applyD1Migrations(db,binding.TEST_MIGRATIONS);});
 it('validates canonical complete deterministic plan',()=>{
- expect(plan.clubs).toHaveLength(320);expect(plan.grossGenesisBaseCc).toBe(2452360);
- expect(plan.policy.rulesJson).toBe(JSON.stringify({draft:true,genesisProtocol:1,rewardVersion:rewardCalendarBudget().version,annualRewardsArc:2400000,freeReserveArc:1000}));
+ expect(plan.clubs).toHaveLength(320);expect(plan.grossGenesisBaseCc).toBe(2400052360);
+ expect(plan.policy.rulesJson).toBe(JSON.stringify({draft:true,genesisProtocol:1,rewardVersion:rewardCalendarBudget().version,annualRewardsCc:2400000000,freeReserveCc:1000}));
  expect(plan.policy.clubOpeningJson).toBe(JSON.stringify(Object.fromEntries(plan.clubs.map(c=>[c.clubKey,c.amountBaseCc]))));
  expect(()=>planEconomicGenesis({...input,freeReserveArc:1000} as any)).toThrow();
  expect(()=>planEconomicGenesis({...input,clubs:input.clubs.map(c=>({...c,amountArc:c.amountBaseCc}))} as any)).toThrow();
@@ -26,7 +26,7 @@ it('validates canonical complete deterministic plan',()=>{
  expect(()=>planEconomicGenesis({...input,clubs:input.clubs.slice(1)})).toThrow();
  expect(()=>planEconomicGenesis({...input,clubs:[...input.clubs.slice(1),input.clubs[1]]})).toThrow();
  expect(()=>planEconomicGenesis({...input,clubs:input.clubs.map((c,i)=>i===0?{...c,amountBaseCc:0}:c)})).toThrow();
- expect(()=>planEconomicGenesis({...input,issuanceLimitBaseCc:2400000})).toThrow();
+ expect(()=>planEconomicGenesis({...input,issuanceLimitBaseCc:2400000000})).toThrow();
 });
 it('funds only the local fixture, resumes and seals via full annual hold',async()=>{
  await db.prepare("INSERT INTO player_accounts(id,email_normalized,password_verifier,email_verified_at,status,created_at,updated_at) VALUES(?,?,?,?,'active',?,?)").bind('genesis-fixture','genesis-fixture@example.invalid','fixture',now,now,now).run();
@@ -56,12 +56,12 @@ it('funds only the local fixture, resumes and seals via full annual hold',async(
  expect(await completeEconomicGenesis(db,access(),now)).toMatchObject({completed:1});
  await db.batch([requireEconomicGenesisGuard(db,world.generation)]);
  await expect(prepareEconomicGenesis(db,input,'fixture',access(),now)).rejects.toThrow();
- expect(await earmarkNextRewardBudget(db,access(),now)).toMatchObject({remaining_cc:2400000});
- expect(await readEconomicBalance(db,'reserve',access())).toMatchObject({balance_cc:2401000,reserved_cc:2400000,available_cc:1000});
+ expect(await earmarkNextRewardBudget(db,access(),now)).toMatchObject({remaining_cc:2400000000});
+ expect(await readEconomicBalance(db,'reserve',access())).toMatchObject({balance_cc:2400001000,reserved_cc:2400000000,available_cc:1000});
  expect(await readGenesisClubFunding(db,plan.clubs[0].clubKey,world.generation,access())).toMatchObject({balance_cc:plan.clubs[0].amountBaseCc});
  const balances=(await db.prepare("SELECT owner_id,balance_cc FROM economic_balances WHERE kind='CLUB_TREASURY' ORDER BY owner_id").all()).results;
  expect(balances).toEqual(plan.clubs.map(c=>({owner_id:c.clubKey,balance_cc:c.amountBaseCc})));
- expect(await reconcileEconomy(db,access())).toMatchObject({ok:true,stockBaseCc:'2452360',netIssuedBaseCc:'2452360',accountCount:323});
+ expect(await reconcileEconomy(db,access())).toMatchObject({ok:true,stockBaseCc:'2400052360',netIssuedBaseCc:'2400052360',accountCount:323});
  expect(await db.prepare('SELECT COUNT(*) AS n FROM economic_transactions').first()).toMatchObject({n:321});
  await db.prepare("UPDATE world_state SET season_number=1,phase='preparing',revision=1 WHERE id=1").run();
  const enrollment=await rewardCalendarEnrollment(db,await readWorld(db));

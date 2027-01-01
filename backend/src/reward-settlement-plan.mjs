@@ -114,7 +114,7 @@ export function reconcileRewardPlan(plan,binding,{receipts,reversedIds,holdRemai
      r.season!==i.season||r.day!==i.day||r.hold_id!==i.holdId)return mismatch();
   let lines;try{lines=JSON.parse(r.lines_json)}catch{return mismatch()}
   if(!Array.isArray(lines)||lines.length!==i.lines.length||
-     i.lines.some(l=>!lines.some(x=>x?.accountId===l.accountId&&x.amountArc===l.amountCc)))return mismatch();
+     i.lines.some(l=>!lines.some(x=>x?.accountId===l.accountId&&x.amountCc===l.amountCc)))return mismatch();
   seen.add(i.businessKey);ids.add(r.id);
   paidBaseCc+=i.lines.find(l=>l.amountCc>0).amountCc;
  }

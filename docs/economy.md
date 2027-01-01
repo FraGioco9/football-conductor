@@ -6,7 +6,9 @@ Balance values and open decisions are in [issue #1068](https://github.com/FraGio
 
 The only currency is **Conductor Credits**, written `$CC` or CC. It has no real-money value.
 
-Amounts are stored in an internal unit worth 1,000 CC. `assets/cc-denomination.mjs` converts them and `assets/cc-amount-format.mjs` formats them. Convert once, at the public boundary: never twice, and never rewrite stored amounts. Public addresses always answer in CC.
+Migration 0080 converts the accounting unit to one whole CC. Stored and
+public amounts use the same unit. The API validates integer amounts, and
+`assets/cc-amount-format.mjs` formats them for display.
 
 ## Ledger
 

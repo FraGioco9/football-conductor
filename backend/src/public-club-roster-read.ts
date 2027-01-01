@@ -53,7 +53,7 @@ export async function readPublicClubRosterContracts(db:Database,clubKey:string){
   if(index>0&&row.id<=rows[index-1].id)throw new ApiError(503,'roster_unavailable');
   const stored=JSON.parse(row.payload_json) as StoredPlayer;
   return {...projectPublicFootballerDirectoryRecord(stored,{publicId:row.id,currentAge:stored.age}),
-   contract:publicRosterContractFacts(row.start_tick,row.end_tick,row.effective_salary_cc,row.policy_version)};
+   contract:publicRosterContractFacts(row.start_tick,row.end_tick,row.effective_salary_cc)};
  });
  return {clubKey,count:players.length,players};
 }

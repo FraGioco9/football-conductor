@@ -1,12 +1,6 @@
-/** #891: persisted V1 economic evidence format.
- *
- * ARC keys in this file are historical wire literals, not current currency
- * names. Existing SQL guards and stored digests depend on these exact bytes.
- * All inputs are canonical BASE integers (no public denomination conversion).
- * A new evidence version requires separate guards and explicit replay support.
- */
+/** Stable evidence serialization. Persisted monetary amounts are whole CC. */
 export function ledgerLinesV1(lines){
- return lines.map(({accountId,amountCc})=>({accountId,amountArc:amountCc}));
+ return lines.map(({accountId,amountCc})=>({accountId,amountCc}));
 }
 export function encodeLedgerLinesV1(lines){
  return JSON.stringify(ledgerLinesV1(lines));
@@ -19,26 +13,25 @@ export function encodeLedgerIntentV1(i){
 }
 export function payrollCompletionV1({runId,seal,plannedCc,paidCc,arrearsCc,receipts}){
  // Caller applies the existing sorted-key canonicalHash.
- return {runId,seal,plannedArc:plannedCc,paidArc:paidCc,arrearsArc:arrearsCc,receipts};
+ return {runId,seal,plannedCc,paidCc,arrearsCc,receipts};
 }
 export function encodeOpeningContractQuoteV1(q){
- // Quote V1 is hashed as ordered JSON; keep historical keys and nested bounds.
+ // Quote evidence is hashed as ordered JSON.
  return JSON.stringify({kind:'opening-contract-quote-v1',generation:q.generation,revision:q.revision,club:q.club,id:q.id,duration:q.duration,
   playerPayloadHash:q.playerPayloadHash,salaryFormulaVersion:q.salaryFormulaVersion,forecastVersion:q.forecastVersion,
-  expectedAnnualRewardsArc:q.expectedAnnualRewardsCc,financeVersion:q.financeVersion,bounds:q.bounds,newDue:q.newDue,committed:q.committed,availableArc:q.availableCc});
+  expectedAnnualRewardsCc:q.expectedAnnualRewardsCc,financeVersion:q.financeVersion,bounds:q.bounds,newDue:q.newDue,committed:q.committed,availableCc:q.availableCc});
 }
 
-// Rewards V1 digest preimages deliberately keep their original field names.
-// Neither the canonical plan nor the returned manifest exposes those names.
+// Reward digest preimages use the same whole-CC denomination as the ledger.
 export function rewardManifestV1(configVersion,p){
  return {schemaVersion:1,configVersion,plan:{
   generation:p.generation,season:p.season,day:p.day,rewardVersion:p.rewardVersion,evidenceHash:p.evidenceHash,
-  annualBudgetArc:p.annualBudgetBaseCc,startingHoldArc:p.startingHoldBaseCc,totalArc:p.totalBaseCc,endingHoldArc:p.endingHoldBaseCc,
-  rows:p.rows.map(r=>({businessKey:r.businessKey,competitionId:r.competitionId,clubKey:r.clubKey,component:r.component,amountArc:r.amountBaseCc}))
+  annualBudgetCc:p.annualBudgetBaseCc,startingHoldCc:p.startingHoldBaseCc,totalCc:p.totalBaseCc,endingHoldCc:p.endingHoldBaseCc,
+  rows:p.rows.map(r=>({businessKey:r.businessKey,competitionId:r.competitionId,clubKey:r.clubKey,component:r.component,amountCc:r.amountBaseCc}))
  }};
 }
 export function rewardCompletionV1(i){
  return {schemaVersion:1,generation:i.generation,season:i.season,day:i.day,manifestHash:i.manifestHash,
-  priorManifestHash:i.priorManifestHash,holdId:i.holdId,holdRemainingArc:i.holdRemainingBaseCc,paidArc:i.paidBaseCc,
+  priorManifestHash:i.priorManifestHash,holdId:i.holdId,holdRemainingCc:i.holdRemainingBaseCc,paidCc:i.paidBaseCc,
   receipts:i.receipts.map(row=>({id:row.id,businessKey:row.business_key,requestHash:row.request_hash}))};
 }
