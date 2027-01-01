@@ -102,7 +102,7 @@ doubleBand: ['Doppia fascia orizzontale', 'Double chest band', 'Doppelter Brustr
   NL: ['Paesi Bassi', 'Netherlands', 'Niederlande', 'Pays-Bas', 'Países Bajos'], PT: ['Portogallo', 'Portugal', 'Portugal', 'Portugal', 'Portugal']
 };
 // The shorts have fields of their own with the same names as those of the shirt.
-for (const [key, same] of Object.entries({ shortsPattern: 'pattern', shortsSecondary: 'secondary', shortsWidth: 'width', sideWidth: 'width' })) rows[key] = rows[same];
+for (const [key, same] of Object.entries({ shortsPattern: 'pattern', shortsSecondary: 'secondary', shortsWidth: 'width', shortsMirror: 'mirror', sideWidth: 'width' })) rows[key] = rows[same];
 export const labelRows = Object.freeze(rows);
 export const translate = (lang, key) => rows[key]?.[languages.indexOf(lang)] ?? key;
 
@@ -148,13 +148,14 @@ export const sleevesStyle = kit => !hasSleevesChoice(kit.pattern) ? 'solid' : ki
 export const hasCount = pattern => Boolean(RULES[pattern].count);
 export const hasWidth = pattern => Boolean(RULES[pattern].width);
 export const hasMirror = pattern => Boolean(RULES[pattern].mirror);
+export const hasShortsMirror = pattern => pattern === 'diagonalDiamonds';
 export const countLabel = pattern => RULES[pattern].counts ?? 'stripes';
 // A goalkeeper's edges and side stripes take the club's colours, like everything the players wear.
 const TRIMS = ['edges', 'shortsEdgeColor', 'sideColor', 'sponsorColor', 'sponsorPatchColor'];
 export const palette = (club, slot, field = 'primary') => [...new Set([...slot === 'goalkeeper' && !TRIMS.includes(field) ? Object.keys(keeperColors) : [club.primaryColor.toUpperCase(), club.secondaryColor.toUpperCase()], ...Object.keys(neutrals)])];
 // A goalkeeper wears one plain colour from the shoulders to the shorts: only the edges and the side stripes can differ.
 export const isPlain = slot => slot === 'goalkeeper';
-const plain = kit => ({ ...kit, pattern: 'solid', mirror: false, sleeves: kit.primary, sleevesOpacity: kit.primaryOpacity, shortsPattern: 'solid', shortsColor: kit.primary, shortsColorOpacity: kit.primaryOpacity });
+const plain = kit => ({ ...kit, pattern: 'solid', mirror: false, sleeves: kit.primary, sleevesOpacity: kit.primaryOpacity, shortsPattern: 'solid', shortsMirror: false, shortsColor: kit.primary, shortsColorOpacity: kit.primaryOpacity });
 
 const COLORS = ['primary', 'secondary', 'tertiary', 'quaternary', 'sleeves', 'edges', 'shortsEdgeColor', 'shortsColor', 'shortsSecondary', 'sideColor'];
 // The collar, the cuffs and the two hems are always solid.
@@ -166,7 +167,7 @@ export const RANGES = Object.freeze({ stripes: COUNT, width: SHARE, shortsStripe
 export const opacityOf = color => color + 'Opacity';
 // Kits saved before opacity, patterned shorts or side stripe styles existed have no such fields: they keep the look they had.
 const solid = Object.freeze(Object.fromEntries(SHEER.map(k => [opacityOf(k), 100])));
-const plainShorts = second => ({ shortsPattern: 'solid', shortsSecondary: second, shortsStripes: 5, shortsWidth: 50, sideStyle: 'single', sideWidth: SIDE_WIDTHS.single });
+const plainShorts = second => ({ shortsPattern: 'solid', shortsMirror: false, shortsSecondary: second, shortsStripes: 5, shortsWidth: 50, sideStyle: 'single', sideWidth: SIDE_WIDTHS.single });
 // Earlier builds ignored old shortsHem fields; preserve their visible appearance while adding separate controls.
 const complete = kit => {
   if (kit === null || typeof kit !== 'object' || Array.isArray(kit)) return kit;
@@ -364,7 +365,7 @@ const withDefaultManufacturer = (club, kits) => {
 };
 const validKit = (club, kit, slot) => sameKeys(kit, KIT_KEYS) && SPONSORS.includes(kit.sponsor) && palette(club, slot, 'sponsorColor').includes(kit.sponsorColor) && palette(club, slot, 'sponsorPatchColor').includes(kit.sponsorPatchColor) && PATTERNS.includes(kit.pattern) && (!isPlain(slot) || Object.entries(plain(kit)).every(([k, v]) => kit[k] === v)) && SHORTS_PATTERNS.includes(kit.shortsPattern) && COLORS.every(k => palette(club, slot, k).includes(kit[k]))
   && ['stripes', 'width', 'shortsStripes', 'shortsWidth', 'sideWidth'].every(k => step(kit[k], RANGES[k])) && SHEER.every(k => step(kit[opacityOf(k)], RANGES.opacity)) && (kit.sleevesStyle === null || sleeveChoices(kit.pattern).includes(kit.sleevesStyle))
-  && (kit.manufacturer === null || Object.hasOwn(MANUFACTURERS, kit.manufacturer)) && SIDE_STYLES.includes(kit.sideStyle) && ['hem', 'shortsEdge', 'side', 'sponsorPatch', 'mirror'].every(k => typeof kit[k] === 'boolean');
+  && (kit.manufacturer === null || Object.hasOwn(MANUFACTURERS, kit.manufacturer)) && SIDE_STYLES.includes(kit.sideStyle) && ['hem', 'shortsEdge', 'side', 'sponsorPatch', 'mirror', 'shortsMirror'].every(k => typeof kit[k] === 'boolean');
 // Returns a clean copy with a fixed key order, or null when a field is outside the editor's rules.
 function cleanKits(club, kits) {
   if (!sameKeys(kits, SLOTS)) return null;
@@ -476,7 +477,7 @@ export function createState(club, stored = null) {
           else if (value !== kit.pattern && ['lion', 'oak', 'pine', 'railway', 'river'].includes(value)) kit.sleevesStyle = 'follow';
           else if (kit.sleevesStyle === 'reversed' && !sleeveChoices(value).includes('reversed')) kit.sleevesStyle = null;
         }
-        if (key === 'shortsPattern') { const { stripes, width } = startSize(value); Object.assign(kit, { shortsStripes: stripes, shortsWidth: width }); }
+        if (key === 'shortsPattern') { const { stripes, width } = startSize(value); Object.assign(kit, { shortsStripes: stripes, shortsWidth: width }); if (!hasShortsMirror(value)) kit.shortsMirror = false; }
         if (key === 'sideStyle') kit.sideWidth = SIDE_WIDTHS[value];
         kit[key] = value;
         if (key === 'manufacturer' || key === 'sponsor') for (const other of SLOTS) if (kits[other]) kits[other][key] = value;
@@ -511,7 +512,7 @@ export const toRender = kit => ({
   pattern: kit.pattern, mirror: Boolean(kit.mirror), primary: kit.primary, secondary: kit.secondary, tertiary: kit.tertiary, quaternary: kit.quaternary, stripes: kit.stripes, width: kit.width,
   sleeves: sleevesStyle(kit) !== 'solid' ? 'pattern' : kit.sleeves, reverseSleeves: sleevesStyle(kit) === 'reversed', ...Object.fromEntries(['collar', 'cuffs', 'hem'].map(k => [k, kit.hem ? kit.edges : null])), shortsHem: kit.shortsEdge ? kit.shortsEdgeColor : null,
   shorts: kit.shortsColor,
-  shortsPattern: kit.shortsPattern, shortsSecondary: kit.shortsSecondary, shortsStripes: kit.shortsStripes, shortsWidth: kit.shortsWidth, shortsSide: kit.side ? kit.sideColor : null,
+  shortsPattern: kit.shortsPattern, shortsMirror: Boolean(kit.shortsMirror), shortsSecondary: kit.shortsSecondary, shortsStripes: kit.shortsStripes, shortsWidth: kit.shortsWidth, shortsSide: kit.side ? kit.sideColor : null,
   shortsSideStyle: kit.sideStyle, shortsSideWidth: kit.sideWidth,
   opacity: { primary: kit.primaryOpacity, secondary: kit.secondaryOpacity, tertiary: kit.tertiaryOpacity, quaternary: kit.quaternaryOpacity, sleeves: kit.sleevesOpacity, shorts: kit.shortsColorOpacity, shortsSecondary: kit.shortsSecondaryOpacity, shortsSide: kit.sideColorOpacity }
 });

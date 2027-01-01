@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { manufacturerLogo } from '../assets/kit-images.mjs';
 import { patterns } from '../assets/kit-garment.mjs';
 import { SPONSOR_CATALOG, sponsorById, sponsorLogo } from '../assets/sponsor-catalog.mjs';
-import { MANUFACTURERS, PATTERNS, SHORTS_PATTERNS, SIDE_STYLES, SLEEVES, SLOTS, countLabel, createState, defaultKits, hasMirror, hasReviewKits, reviewKits, defaultManufacturer, keeperColors, labelRows, languages, neutrals, palette, patchChoices, storedKits, toRender, translate, validateKits } from '../kit-editor/kit-model.mjs';
+import { MANUFACTURERS, PATTERNS, SHORTS_PATTERNS, SIDE_STYLES, SLEEVES, SLOTS, countLabel, createState, defaultKits, hasMirror, hasShortsMirror, hasReviewKits, reviewKits, defaultManufacturer, keeperColors, labelRows, languages, neutrals, palette, patchChoices, storedKits, toRender, translate, validateKits } from '../kit-editor/kit-model.mjs';
 import { kitArtwork } from '../kit-editor/shell.mjs';
 
 test('kits saved before sponsor backgrounds remain readable without changing their appearance', () => {
@@ -588,8 +588,19 @@ test('mirror is available for directional patterns and defaults to false for old
   state.change('home', 'pattern', 'vertical');
   assert.equal(state.kit('home').mirror, false);
   const legacy = structuredClone(defaultKits(club));
-  for (const slot of ['home', 'away', 'goalkeeper']) delete legacy[slot].mirror;
+  for (const slot of ['home', 'away', 'goalkeeper']) { delete legacy[slot].mirror; delete legacy[slot].shortsMirror; }
   assert.equal(storedKits(club, legacy).home.mirror, false);
+  assert.equal(storedKits(club, legacy).home.shortsMirror, false);
+  for (const pattern of SHORTS_PATTERNS) assert.equal(hasShortsMirror(pattern), pattern === 'diagonalDiamonds', pattern);
+  state.change('home', 'shortsPattern', 'diagonalDiamonds');
+  assert.equal(state.kit('home').shortsMirror, false);
+  assert.equal(toRender(state.kit('home')).shortsMirror, false);
+  state.change('home', 'shortsMirror', true);
+  assert.equal(toRender(state.kit('home')).shortsMirror, true);
+  assert.ok(validateKits(club, state.kits()));
+  assert.ok(!validateKits(club, { ...state.kits(), home: { ...state.kit('home'), shortsMirror: 'yes' } }));
+  state.change('home', 'shortsPattern', 'solid');
+  assert.equal(state.kit('home').shortsMirror, false);
 });
 
 test('new motif and retro geometric patterns validate cleanly on shirts and approved shorts', () => {

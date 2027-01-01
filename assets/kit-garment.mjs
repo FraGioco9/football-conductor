@@ -1067,8 +1067,8 @@ export const patterns = Object.freeze({
       return 0.5 - 2 * clamp(p * k, -0.5, 0.5) * clamp(q * k, -0.5, 0.5);
     };
   },
-  diagonalDiamonds: (s, { stripes, mirror }) => {
-    const unit = s.half * 2.24 / stripes, tall = unit * 1.7, sign = mirror ? -1 : 1, c = Math.SQRT1_2;
+  diagonalDiamonds: (s, { stripes, mirror, isShorts }) => {
+    const unit = s.half * 2.24 / stripes, tall = unit * 1.7, sign = (isShorts ? !mirror : mirror) ? -1 : 1, c = Math.SQRT1_2;
     return (u, v, part) => {
       const w = part ? unit * 0.9 : unit, su = sign * u;
       const ru = (su + v) * c, rv = (-su + v) * c;
@@ -1355,13 +1355,13 @@ function badge(s, cloth, lay, part, art, u, v, size, wrap = upright) {
 // How opaque each colour is, in per cent: the shirt, solid sleeves and shorts lie on white cloth, the rest on what is below.
 // The collar, the cuffs and the two hems are always solid.
 export const opaque = Object.freeze({ primary: 100, secondary: 100, tertiary: 100, quaternary: 100, sleeves: 100, shorts: 100, shortsSecondary: 100, shortsSide: 100 });
-export const defaults = Object.freeze({ pattern: 'solid', mirror: false, stripes: 5, width: 50, sleeves: 'pattern', collar: null, cuffs: null, hem: null, shorts: null, shortsPattern: 'solid', shortsSecondary: null, shortsStripes: 5, shortsWidth: 50, shortsSide: null, shortsSideStyle: 'single', shortsSideWidth: 25, shortsHem: null, crest: null, patch: null, sponsor: null, sponsorPatch: null });
+export const defaults = Object.freeze({ pattern: 'solid', mirror: false, stripes: 5, width: 50, sleeves: 'pattern', collar: null, cuffs: null, hem: null, shorts: null, shortsPattern: 'solid', shortsMirror: false, shortsSecondary: null, shortsStripes: 5, shortsWidth: 50, shortsSide: null, shortsSideStyle: 'single', shortsSideWidth: 25, shortsHem: null, crest: null, patch: null, sponsor: null, sponsorPatch: null });
 // kit.crest is an image { data, width, height } (RGBA) printed on the wearer's left chest and, smaller, on the right leg of the shorts;
 // kit.patch is the competition badge, the same kind of image, on the wearer's right sleeve.
 export function renderKit(photo, kit) {
   if (!photo.ok) throw Error('Unsupported portrait: ' + photo.problems.join(', '));
   kit = { ...defaults, secondary: kit.primary, ...kit };
-  const below = { stripes: kit.shortsStripes, width: kit.shortsWidth, hem: Boolean(kit.shortsHem), isShorts: true };
+  const below = { stripes: kit.shortsStripes, width: kit.shortsWidth, mirror: Boolean(kit.shortsMirror), hem: Boolean(kit.shortsHem), isShorts: true };
   if (![kit.pattern, kit.shortsPattern].every(name => Object.hasOwn(patterns, name))) throw Error('Unknown pattern');
   if (!Object.hasOwn(sideStyles, kit.shortsSideStyle)) throw Error('Unknown side stripes');
   if (!(kit.shortsSideWidth >= 5 && kit.shortsSideWidth <= 95)) throw Error('Invalid side stripes size');

@@ -1,6 +1,6 @@
 import { sponsorById, sponsorLogo } from '/assets/sponsor-catalog.mjs';
 /** Admin Kit Editor: choose a club, edit its kits on a real player photo and save them. */
-import { MANUFACTURERS, SPONSORS, PATTERNS, RANGES, SHORTS_PATTERNS, SIDE_STYLES, sleeveChoices, createState, countLabel, hasCount, hasMirror, hasOpacity, hasReviewKits, hasSleevesChoice, hasWidth, isPlain, keeperColors, languages, neutrals, opacityOf, palette, patchChoices, sleevesStyle, toRender, translate } from './kit-model.mjs';
+import { MANUFACTURERS, SPONSORS, PATTERNS, RANGES, SHORTS_PATTERNS, SIDE_STYLES, sleeveChoices, createState, countLabel, hasCount, hasMirror, hasOpacity, hasReviewKits, hasShortsMirror, hasSleevesChoice, hasWidth, isPlain, keeperColors, languages, neutrals, opacityOf, palette, patchChoices, sleevesStyle, toRender, translate } from './kit-model.mjs';
 import { engineLoop } from '/assets/kit-worker.mjs';
 import { segment } from '/assets/kit-garment.mjs';
 import { manufacturerLogo, logoPixels, photoPixels } from '/assets/kit-images.mjs';
@@ -324,6 +324,7 @@ function buildFields() {
     shorts(box) {
       if (!isPlain(slot)) { field(box, 'shortsPattern', 'select'); field(box, 'shortsColor', 'color'); }
       if (kit.shortsPattern !== 'solid') field(box, 'shortsSecondary', 'color');
+      if (hasShortsMirror(kit.shortsPattern)) field(box, 'shortsMirror', 'boolean');
       if (hasCount(kit.shortsPattern)) field(box, 'shortsStripes', 'range');
       if (hasWidth(kit.shortsPattern)) field(box, 'shortsWidth', 'range');
       field(box, 'side', 'boolean');

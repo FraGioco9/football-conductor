@@ -1227,6 +1227,12 @@ test('motif size scales all full-torso motifs proportionally in both dimensions'
     assert.ok(Array.from({ length: 41 }, (_, k) => rail(-95 + k * 4, -220, 0)).some(v => v > 0.5), `railway covers upper torso at ${width}`);
     assert.equal(rail(20, -90, 0), railMirrored(-20, -90, 0), `railway mirrors at ${width}`);
   }
+  // Diagonal diamonds on shorts default mirrored relative to the shirt and flip back when mirror is true.
+  const shirtDD = patterns.diagonalDiamonds(s, { stripes: 7, mirror: false });
+  const shortsDD = patterns.diagonalDiamonds(s, { stripes: 7, mirror: false, isShorts: true });
+  const shortsDDMirrored = patterns.diagonalDiamonds(s, { stripes: 7, mirror: true, isShorts: true });
+  assert.equal(shortsDD(35, -75, 0), shirtDD(-35, -75, 0), 'shorts diagonalDiamonds defaults mirrored');
+  assert.equal(shortsDDMirrored(35, -75, 0), shirtDD(35, -75, 0), 'shorts diagonalDiamonds mirror flips back');
   // Lion rays extend all the way across the upper opposite torso even at small sizes (width 20).
   const smallLion = patterns.lion(s, { width: 20, mirror: false });
   assert.ok(Array.from({ length: 41 }, (_, k) => smallLion(-95 + k * 4, -225, 0)).some(v => v > 0.5), 'lion rays reach upper opposite torso at size 20');
