@@ -8,6 +8,8 @@ import {loadRuntimePlayerCatalog} from '../src/players-catalog.mjs';
 import {previewPlayerGeneration,commitPlayerGeneration} from '../src/players-generation-command.ts';
 import {handleAdmin} from '../src/http-admin.ts';
 import {openingDigest,readOpeningObservation,beginLocalOpeningRun,commitLocalOpeningBatch,readLocalOpeningJournal} from '../src/opening-world-store.ts';
+import {buildOpeningManifest,createOpeningRehearsal,type OpeningPrivatePlan} from '../src/opening-world-operator.ts';
+import {economyV2OpeningSalary} from '../src/economy-v2-salaries.mjs';
 import {readLocalOpeningInventory} from '../src/opening-world-inventory.ts';
 import {fundOpeningFixture} from './fixtures/opening-funding.ts';
 import {buildV44PortraitSnapshotForPlayer,V44_PROMPT_VERSION,V44_SCHEMA_VERSION} from '../src/player-portrait-v44.mjs';
@@ -19,6 +21,26 @@ import type {Database} from '../src/database.ts';
 import type {AdminSession} from '../src/auth.ts';
 const bindings=env as any,db=bindings.DB as Database;
 beforeAll(async()=>{await applyD1Migrations(db,bindings.TEST_MIGRATIONS)});
+it('derives opening funding from the same complete, deterministic contract roster that will be signed',async()=>{
+ const seed='d6-opening-funding-fixture',source='a'.repeat(64);
+ let plan:OpeningPrivatePlan|undefined;
+ const runner=createOpeningRehearsal(db,{read:async()=>plan!,save:async value=>{plan=value}},
+  (world,inputSeed)=>buildOpeningManifest(world,inputSeed,source));
+ await runner.prepare(seed);
+ const before=await readOpeningObservation(db);
+ const preview=await runner.previewEconomyV2OpeningCapital();
+ await db.batch(preview.guards);
+ const manifest=await buildOpeningManifest(before.world,seed,source);
+ const catalogue=loadRuntimePlayerCatalog();
+ const club='IT-1';
+ let wages=0;
+ for(const [index,slot] of manifest.slots.entries())if(slot.clubKey===club)
+  wages+=economyV2OpeningSalary(generateOpeningCandidateWithCatalog(slot,catalogue),
+   slot.intendedTermSeasons,preview.openingContracts.runKey,before.idHighWater+index+1);
+ expect(preview.capital.find(row=>row.clubKey===club)?.amountBaseCc).toBe(wages+30_000_000-7_000_000);
+ expect(preview.capital.filter(row=>row.amountBaseCc>0)).toHaveLength(256);
+ expect(await readOpeningObservation(db)).toEqual(before);
+},120000);
 it('local opening journal preserves existing player, atomically rolls back and retries one mixed batch',async()=>{
  const now=Math.floor(Date.now()/1000),actor='opening-fixture',email='opening@example.invalid',token='b'.repeat(64);
  await db.prepare('INSERT INTO admin_accounts(id,email_normalized,password_verifier,created_at) VALUES(?,?,?,?)').bind(actor,email,'fixture',now-100).run();

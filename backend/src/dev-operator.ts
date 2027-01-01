@@ -17,7 +17,7 @@ import {readEconomicGenesis,prepareEconomicGenesis,stepEconomicGenesis,completeE
 import {planEconomicGenesis} from './economic-genesis-plan.mjs';
 import {prepareRewardSettlement} from './reward-settlement-evidence.ts';
 import {executeRewardSettlementBatch} from './reward-settlement-command.ts';
-import {supportsRewardVersion} from './reward-settlement-plan.mjs';
+import {ECONOMY_V2_REWARDS,supportsRewardVersion} from './reward-settlement-plan.mjs';
 import {settleNextPayrollBatch,reconcilePayrollPayday} from './payroll-settlement-command.ts';
 import {loadApprovedSnapshot} from './approved-season-one.ts';
 import {loadSeasonSnapshotAuthority} from './season-snapshot-authority.ts';
@@ -107,9 +107,17 @@ async function status(db:Database,session:AdminSession,now:number,source:string)
   resetBlockers:reset.blockers,licenses,foreignKeyViolations:fk.results.length,
   economy:financeSummary?{status:financeSummary.status,genesis:financeSummary.genesis,rewards:financeSummary.rewards,payroll:financeSummary.payroll}:null};
 }
-async function fundingInput(data:Record<string,unknown>,world:WorldV1):Promise<GenesisPreparationInput>{
+async function fundingInput(data:Record<string,unknown>,world:WorldV1,runner:ReturnType<typeof createOpeningRehearsal>):Promise<{input:GenesisPreparationInput;guards:readonly Statement[]}>{
  const raw=jsonValue(data.fundingJson);
  if(!isObject(raw))throw invalid();
+ if(raw.rewardVersion===ECONOMY_V2_REWARDS){
+  exact(raw,['version','freeReserveBaseCc','issuanceLimitBaseCc','rewardVersion']);
+  const {capital,openingContracts,guards}=await runner.previewEconomyV2OpeningCapital();
+  const base={version:raw.version,clubs:capital,freeReserveBaseCc:raw.freeReserveBaseCc,
+   issuanceLimitBaseCc:raw.issuanceLimitBaseCc,rewardVersion:ECONOMY_V2_REWARDS} as GenesisPreparationInput;
+  const plan=planEconomicGenesis(base);
+  return {input:{...base,clubs:plan.clubs,openingContracts},guards};
+ }
  const explicitRewardVersion=Object.hasOwn(raw,'rewardVersion');
  exact(raw,['version','clubs','freeReserveBaseCc','issuanceLimitBaseCc','expectedRewardsByClub',...(explicitRewardVersion?['rewardVersion']:[])]);
  if(explicitRewardVersion&&!supportsRewardVersion(raw.rewardVersion))throw invalid();
@@ -122,8 +130,8 @@ async function fundingInput(data:Record<string,unknown>,world:WorldV1):Promise<G
   expectedRewardsByClub:raw.expectedRewardsByClub as Record<string,number>},world.generation);
  if(!normalized)throw blocked();
  const plan=planEconomicGenesis(base);
- return {version:plan.version,clubs:plan.clubs,freeReserveBaseCc:plan.freeReserveBaseCc,issuanceLimitBaseCc:plan.issuanceLimitBaseCc,openingContracts:normalized,
-  ...(explicitRewardVersion?{rewardVersion:plan.rewardVersion}:{})};
+ return {input:{version:plan.version,clubs:plan.clubs,freeReserveBaseCc:plan.freeReserveBaseCc,issuanceLimitBaseCc:plan.issuanceLimitBaseCc,openingContracts:normalized,
+  ...(explicitRewardVersion?{rewardVersion:plan.rewardVersion}:{})},guards:[]};
 }
 export async function executeDevOperator(request:Request,db:Database,session:AdminSession,now:number,source:string){
  if(new URL(request.url).search)throw invalid();
@@ -214,12 +222,15 @@ export async function executeDevOperator(request:Request,db:Database,session:Adm
   if(world.revision!==0)throw blocked();
   const opening=await runner.validatePrepared();
   if(opening.reused!==150||opening.newPlayers!==6250)throw blocked();
-  const input=await fundingInput(data,world),plan=planEconomicGenesis(input);
+  const {input,guards}=await fundingInput(data,world,runner),plan=planEconomicGenesis(input);
   const approvalHash=manifestDigest({runKey:opening.runKey,input});
-  if(action==='fund-preview')return {approvalHash,version:plan.version,clubCapitalBaseCc:plan.clubCapitalBaseCc,clubs:plan.clubs,
+  if(action==='fund-preview'){
+   await db.batch([...read,guard,...guards]);
+   return {approvalHash,version:plan.version,clubCapitalBaseCc:plan.clubCapitalBaseCc,clubs:plan.clubs,
     freeReserveBaseCc:plan.freeReserveBaseCc,annualRewardsBaseCc:plan.annualRewardsBaseCc,grossGenesisBaseCc:plan.grossGenesisBaseCc,issuanceLimitBaseCc:plan.issuanceLimitBaseCc,forecast:input.openingContracts};
+  }
   if(data.approvalHash!==approvalHash)throw blocked();
-  const access=[sessionGuard(db,session,now),...finance(db,session,now,'read','fund','reserve'),guard];
+  const access=[sessionGuard(db,session,now),...finance(db,session,now,'read','fund','reserve'),guard,...guards];
   const prior=await readEconomicGenesis(db,access);
   let result=await prepareEconomicGenesis(db,input,session.unified!.playerId,access,now);
   if(prior&&result?.completed!==1)result=result && result.funded_clubs===result.expected_funded_clubs?await completeEconomicGenesis(db,access,now):await stepEconomicGenesis(db,access,now);

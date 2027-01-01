@@ -22,6 +22,13 @@ public amounts use the same unit. The API validates integer amounts, and
 
 The initial allocation (*genesis*) gives every one of the 320 clubs its starting funds. It runs once and survives sporting resets.
 
+Economy V2 computes opening capital from the annual wages of the opening
+roster, minus the league guarantee plus the approved tier budget. The
+funding preview derives those wages from the pinned opening plan using the
+same salary calculation as the signing command. The world publisher
+reconciles the signed annual wages to the approved capital before
+publication.
+
 ## Rewards
 
 For a world funded with the Economy V2 rewards policy, the league guarantee

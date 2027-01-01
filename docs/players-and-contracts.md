@@ -65,7 +65,10 @@ A signed contract is the **only** link between a player and a club. No contract 
 - Contract terms are public on the player page. Negotiations and unpaid salaries are private.
 - Transfers and contract negotiation between users are not available yet.
 
-Economy V2 may change these values: see [Economy](economy.md).
+For an Economy V2 opening, the initial wage uses the player's primary
+position suitability, the signed term and a deterministic seasonal factor.
+The server applies the [approved CC scale](cc-rounding.md) once after those
+adjustments. The funding preview and actual signing use the same calculation.
 
 ## Between two seasons
 

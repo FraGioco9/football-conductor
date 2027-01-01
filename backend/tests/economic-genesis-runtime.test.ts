@@ -2,6 +2,7 @@ import {beforeAll,expect,it} from 'vitest';
 import {env} from 'cloudflare:workers';
 import {applyD1Migrations} from 'cloudflare:test';
 import clubs from '../../data/clubs.json' with {type:'json'};
+import {economyV2OpeningCapital} from '../src/economy-v2-opening-cash.ts';
 import type {Database} from '../src/database.ts';
 import {loadApprovedSnapshot} from '../src/approved-season-one.ts';
 import {annualRewardHoldId,rewardCalendarEnrollment} from '../src/reward-calendar-gate.ts';
@@ -27,6 +28,17 @@ it('validates canonical complete deterministic plan',()=>{
  expect(()=>planEconomicGenesis({...input,clubs:[...input.clubs.slice(1),input.clubs[1]]})).toThrow();
  expect(()=>planEconomicGenesis({...input,clubs:input.clubs.map((c,i)=>i===0?{...c,amountBaseCc:0}:c)})).toThrow();
  expect(()=>planEconomicGenesis({...input,issuanceLimitBaseCc:2400000000})).toThrow();
+});
+it('uses signed wage totals minus the derived division guarantee plus the approved club tier budget',async()=>{
+ const snapshot=await loadApprovedSnapshot();
+ const wages=new Map(snapshot.bindings.filter(b=>!b.competitionId.startsWith('int-')).flatMap(b=>b.clubIds.map(id=>[id,20_000_000] as const)));
+ const grants=economyV2OpeningCapital(clubs.map(c=>c.countryId+'-'+c.clubId),snapshot,wages);
+ const amounts=new Map(grants.map(row=>[row.clubKey,row.amountBaseCc]));
+ expect([amounts.get('IT-1'),amounts.get('IT-16'),amounts.get('IT-17'),amounts.get('IT-32'),amounts.get('IT-33')])
+  .toEqual([43_000_000,21_000_000,27_000_000,20_500_000,0]);
+ expect(grants.filter(row=>row.amountBaseCc>0)).toHaveLength(256);
+ wages.delete('IT-1');
+ expect(()=>economyV2OpeningCapital(clubs.map(c=>c.countryId+'-'+c.clubId),snapshot,wages)).toThrow('opening league wage coverage mismatch');
 });
 it('funds the Economy V2 fixture, resumes and seals its annual hold',async()=>{
  const rewardVersion=ECONOMY_V2_REWARDS,expectedAnnual=4_880_000_000;

@@ -22,7 +22,10 @@ export type OpeningContractForecast=Readonly<{
  schema:'opening-contract-forecast-v1';worldGeneration:string;participantsHash:string;rulesHash:string;
  formulaVersion:string;expectedRewardsByClub:Readonly<Record<string,number>>;
 }>;
-export type GenesisPreparationInput=GenesisInput&{openingContracts?:OpeningContractForecast};
+type OpeningContractSchedule=Readonly<{
+ schema:'opening-contract-schedule-v2';worldGeneration:string;participantsHash:string;rulesHash:string;runKey:string;
+}>;
+export type GenesisPreparationInput=GenesisInput&{openingContracts?:OpeningContractForecast|OpeningContractSchedule};
 export async function normalizeOpeningForecast(value:OpeningContractForecast|undefined,generation:string):Promise<OpeningContractForecast|undefined>{
  if(value===undefined)return undefined;
  if(!value||typeof value!=='object'||Array.isArray(value)||Object.keys(value).sort().join(',')!=='expectedRewardsByClub,formulaVersion,participantsHash,rulesHash,schema,worldGeneration'||
@@ -64,7 +67,7 @@ export async function readEconomicGenesis(db:Database,access:readonly Statement[
  const root=await readRoot(db,access);
  return root?{...root,status:root.completed===1?'funded':root.funded_clubs?'funding':'prepared'}:null;
 }
-const pinnedRules=(plan:GenesisPlan,generation:string,openingContracts?:OpeningContractForecast)=>JSON.stringify({...JSON.parse(plan.policy.rulesJson),genesisGeneration:generation,...(openingContracts===undefined?{}:{openingContracts})});
+const pinnedRules=(plan:GenesisPlan,generation:string,openingContracts?:GenesisPreparationInput['openingContracts'])=>JSON.stringify({...JSON.parse(plan.policy.rulesJson),genesisGeneration:generation,...(openingContracts===undefined?{}:{openingContracts})});
 function canonicalHold(plan:GenesisPlan,generation:string,season:number){
  const budget=rewardCalendarBudget(plan.rewardVersion);
  const hold=planGenesisRewardHold(plan,generation,season);
@@ -76,7 +79,7 @@ async function loadPlan(db:Database,access:readonly Statement[]){
  const r=await db.batch([...access,db.prepare('SELECT version,approved_by,genesis_reserve_cc,issuance_limit_cc,club_opening_json,rules_json FROM economic_policy_versions WHERE version=?').bind(root.version)]);
  const p=r.at(-1)!.results[0] as Policy|undefined;if(!p)throw fail();
  const plan=planEconomicGenesis({version:p.version,rewardVersion:root.reward_version,clubs:Object.entries(JSON.parse(p.club_opening_json)).map(([clubKey,amountBaseCc])=>({clubKey,amountBaseCc:amountBaseCc as number})),freeReserveBaseCc:root.free_reserve_cc,issuanceLimitBaseCc:p.issuance_limit_cc});
- const openingContracts=JSON.parse(p.rules_json).openingContracts as OpeningContractForecast|undefined;
+ const openingContracts=JSON.parse(p.rules_json).openingContracts as GenesisPreparationInput['openingContracts'];
  if(p.genesis_reserve_cc!==plan.grossGenesisBaseCc||p.club_opening_json!==plan.policy.clubOpeningJson||p.rules_json!==pinnedRules(plan,root.generation,openingContracts))throw fail();
  return {root,plan,policy:p};
 }
@@ -86,7 +89,14 @@ export async function prepareEconomicGenesis(db:Database,input:GenesisPreparatio
  authorized(access);
  if(!approvedBy||approvedBy.length>160||!Number.isSafeInteger(now)||now<1)throw fail();
  const plan=planEconomicGenesis(input),world=await readWorld(db);
- const openingContracts=await normalizeOpeningForecast(input.openingContracts,world.generation);
+ const inputPolicy=input.openingContracts;
+ let openingContracts:GenesisPreparationInput['openingContracts'];
+ if(inputPolicy?.schema==='opening-contract-schedule-v2'){
+  const {runKey,participantsHash,rulesHash}=inputPolicy,snapshot=await loadApprovedSnapshot();
+  if(plan.rewardVersion!==ECONOMY_V2_REWARDS||inputPolicy.worldGeneration!==world.generation||
+   participantsHash!==snapshot.participantsHash||rulesHash!==snapshot.rulesHash||!/^[a-f0-9]{64}$/.test(runKey))throw fail();
+  openingContracts={schema:inputPolicy.schema,worldGeneration:world.generation,participantsHash,rulesHash,runKey};
+ }else openingContracts=await normalizeOpeningForecast(inputPolicy,world.generation);
  const existing=await readRoot(db,access);
  if(existing){
   const old=await loadPlan(db,access);
