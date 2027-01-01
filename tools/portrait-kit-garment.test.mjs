@@ -146,7 +146,7 @@ test('the crest on the shorts leans with the leg',()=>{
 });
 test('every pattern can go on over both sleeves or leave them plain',()=>{
   // Skip the few pixels next to the shoulder seam, where sleeve and chest are blended on purpose.
-  const crossing=['chevron','chevron3','sash','sash2','sashLines','fanSash'],oneTone=['gradient','halves','quarters','central','yoke','cross','cross2','sides','twin','graded','stepped','halftone','hive','fishnet','waves','floral','lion','sunburst','collarRays','chestChevron','crestBand','crestChecks'];
+  const crossing=['chevron','chevron3','sash','sash2','sashLines','fanSash'],oneTone=['gradient','halves','quarters','central','yoke','cross','cross2','sides','twin','graded','stepped','halftone','hive','fishnet','waves','floral','lion','staircase','redeemer','sunburst','collarRays','chestChevron','crestBand','crestChecks'];
   const photo=segment(figure()),{ part,seam }=photo.surface,sleeve=i=>part[i]&&photo.shirt[i]>.99&&seam.every(at=>Math.abs(i%w-at(Math.floor(i/w)))>3);
   for(const pattern of Object.keys(patterns).filter(p=>p!=='solid')){
     const tones=sleeves=>{ const out=renderKit(photo,{ ...kit,primary:'#ffffff',secondary:'#000000',pattern,width:crossing.includes(pattern)?85:35,sleeves }),found={ '-1':new Set(),1:new Set() };for(let i=0;i<w*h;i++)if(sleeve(i))found[part[i]].add(out[i*4]>128);return found; };
@@ -1165,6 +1165,31 @@ test('toggling sponsor background does not resize the sponsor artwork', () => {
   const a = inkBox(bare), b = inkBox(backed);
   assert.ok(a.maxX > a.minX && a.maxY > a.minY, 'sponsor ink is rendered');
   assert.deepEqual(b, a, 'sponsor ink keeps the exact same position and size with a background');
+});
+
+test('mirroring both gradients reverses their vertical direction', () => {
+  const s = { half: 100, length: 240, unit: 1, sleeves: [] }, opts = { stripes: 7 };
+  for (const name of ['gradient', 'stepped']) {
+    const normal = patterns[name](s, opts), reverse = patterns[name](s, { ...opts, mirror: true });
+    for (const y of [-220, -120, -20]) assert.ok(Math.abs(normal(0,y,0) + reverse(0,y,0) - 1) < 1e-9, `${name}: ${y}`);
+    assert.ok(normal(0,-220,0) > normal(0,-20,0));
+    assert.ok(reverse(0,-220,0) < reverse(0,-20,0));
+  }
+});
+
+test('staircase and Redeemer motifs render on the torso and preserve sleeves', () => {
+  const s = { half: 100, length: 240, unit: 1 }, soft = d => Math.max(0, Math.min(1, d / 1.5 + 0.5));
+  const stairs = patterns.staircase(s, { width: 50, mirror: false }, soft), mirrored = patterns.staircase(s, { width: 50, mirror: true }, soft);
+  const statue = patterns.redeemer(s, { width: 50 }, soft);
+  assert.equal(stairs(0, -50, 1), 0); assert.equal(statue(0, -50, -1), 0);
+  for (const [x,y] of [[15,-50],[-45,-80],[60,-100]]) assert.equal(stairs(x,y,0), mirrored(-x,y,0));
+  assert.ok(statue(0,-72,0) > 0.9, 'figure centre');
+  assert.ok(statue(45,-110,0) > 0.9, 'outstretched arm');
+  assert.equal(statue(90,-180,0), 0, 'outside figure');
+  for (const pattern of ['staircase', 'redeemer']) {
+    const photo=segment(figure()), base=renderKit(photo,{...kit,pattern:'solid',primary:'#ffffff'}), out=renderKit(photo,{...kit,pattern,primary:'#ffffff',secondary:'#000000'});
+    assert.ok(out.some((value, i) => i % 4 === 0 && value + 20 < base[i]), pattern);
+  }
 });
 
 test('maritime waves, Tudor rose, lion head, and halftone fleur-de-lis render cleanly on the torso only', () => {

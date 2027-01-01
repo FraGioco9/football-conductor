@@ -599,8 +599,8 @@ export const patterns = Object.freeze({
     const lower = -stop(stripes / 2 - offset), upper = stop(stripes / 2 + offset), cuffs = [-1, 1].map(part => stop(phase(row.cuff(part)) + offset));
     return (u, v, part) => soft(alternate(clamp(phase(row(v, part)) + offset, lower, part ? cuffs[part < 0 ? 0 : 1] : upper), share) * unit);
   },
-  gradient: (s) => { const row = rows(s); return (u, v, part) => clamp(-row(v, part) / s.length); },
-  stepped: (s, { stripes }) => { const row = rows(s); return (u, v, part) => 1 - Math.min(stripes - 1, Math.floor(clamp((row(v, part) + s.length) / s.length) * stripes)) / (stripes - 1); },
+  gradient: (s, { mirror = false } = {}) => { const row = rows(s); return (u, v, part) => { const value = clamp(-row(v, part) / s.length); return mirror ? 1 - value : value; }; },
+  stepped: (s, { stripes, mirror = false }) => { const row = rows(s); return (u, v, part) => { const value = 1 - Math.min(stripes - 1, Math.floor(clamp((row(v, part) + s.length) / s.length) * stripes)) / (stripes - 1); return mirror ? 1 - value : value; }; },
   halftone: (s, { stripes, hem, isShorts }, soft) => {
     const span = isShorts && s.shortsSpan ? s.shortsSpan : s.length;
     // Keep the same multi-row fade and full-size bottom row on shorts as on the shirt.
@@ -682,6 +682,26 @@ export const patterns = Object.freeze({
       const x = sign * (u - cx) / radius, y = -(v - cy) / radius;
       return sampleStencil(mask, 192, 192, x, y);
     };
+  },
+  // A repeated staircase rising from the lower left to the upper right of the torso.
+  staircase: (s, { width, mirror }, soft) => {
+    const sign = mirror ? -1 : 1, stepX = s.half * 0.30, stepY = s.length * 0.075;
+    const thickness = s.length * (0.008 + width * 0.00015);
+    return (u, v, part) => {
+      if (part || v < -s.length * 0.78) return 0;
+      const stair = Math.floor(sign * u / stepX) * stepY;
+      const phase = ((v - stair) % (stepY * 4) + stepY * 4) % (stepY * 4);
+      const horizontal = Math.min(phase, stepY * 4 - phase);
+      const vertical = Math.abs(sign * u / stepX - Math.round(sign * u / stepX)) * stepX;
+      return soft(thickness - Math.min(horizontal, phase < stepY ? vertical : Infinity));
+    };
+  },
+  // Stylised frontal silhouette with outstretched arms and pedestal, centred on the lower torso.
+  redeemer: (s, { width }, soft) => {
+    const scale = s.half * (0.72 + width * 0.009), cx = 0, cy = -s.length * 0.30;
+    const figure = [[-0.09,0.64],[-0.12,0.57],[-0.1,0.48],[-0.2,0.4],[-0.9,0.38],[-0.9,0.28],[-0.32,0.24],[-0.24,0.11],[-0.28,-0.5],[0.28,-0.5],[0.24,0.11],[0.32,0.24],[0.9,0.28],[0.9,0.38],[0.2,0.4],[0.1,0.48],[0.12,0.57],[0.09,0.64]];
+    const base = [[-0.4,-0.5],[0.4,-0.5],[0.4,-0.65],[-0.4,-0.65]];
+    return (u, v, part) => part ? 0 : soft(Math.max(sdPoly((u-cx)/scale,(cy-v)/scale,figure),sdPoly((u-cx)/scale,(cy-v)/scale,base))*scale);
   },
   // All-over staggered diamond-grid fleur-de-lis jacquard across torso and sleeves.
   fleur: (s, { stripes, isShorts }, soft) => {
