@@ -1067,8 +1067,8 @@ export const patterns = Object.freeze({
       return 0.5 - 2 * clamp(p * k, -0.5, 0.5) * clamp(q * k, -0.5, 0.5);
     };
   },
-  diagonalDiamonds: (s, { stripes, mirror, isShorts }) => {
-    const unit = s.half * 2.24 / stripes, tall = unit * 1.7, sign = (isShorts ? !mirror : mirror) ? -1 : 1, c = Math.SQRT1_2;
+  diagonalDiamonds: (s, { stripes, mirror }) => {
+    const unit = s.half * 2.24 / stripes, tall = unit * 1.7, sign = mirror ? 1 : -1, c = Math.SQRT1_2;
     return (u, v, part) => {
       const w = part ? unit * 0.9 : unit, su = sign * u;
       const ru = (su + v) * c, rv = (-su + v) * c;
