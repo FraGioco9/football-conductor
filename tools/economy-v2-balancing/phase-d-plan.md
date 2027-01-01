@@ -1,31 +1,22 @@
 # ECOV2 Phase D — plan
 
-**Status: D1–D4 complete locally for the temporary lineup-based profile.** The active standalone uses the Phase C rules. D5 and later steps need their own owner approval. Input: the [approved Phase C values](phase-c-parameters.md).
+**D1–D4 are complete for the temporary lineup-based profile. D5 is complete in DEV through [#1273](https://github.com/FraGioco9/football-conductor/pull/1273).** The standalone uses the [approved Phase C values](phase-c-parameters.md).
 
 ## Steps
 
 | Step | What it does | Depends on |
 |---|---|---|
 | D1. Align the branch | Align `economy-v2/balancing` with `main` and preserve the general checks and the four-seed opening audit | — |
-| D2. Rules and configuration | Move the approved values and rules into the standalone model, including corrected opening cash. Replace C1 and remove superseded configurations from active use. Keep historical runs reproducible from their original Git revisions | D1 |
-| D3. Check of the rules | Validate the replacement configuration with an independent opening audit and the standalone suite, then run 1, 5 and 50 seasons on the four seeds with the corrected opening cash (288M more than simulated) | D2 |
+| D2. Rules and configuration | Move the approved values and rules into the standalone model, including corrected opening cash. Use the approved Phase C configuration | D1 |
+| D3. Check of the rules | Validate the replacement configuration with an independent opening audit and the standalone suite, then run 1, 5 and 50 seasons on the four seeds with the approved opening cash | D2 |
 | D4. Temporary lineup-based validation | Use a scheduled result and verified starting lineups to check match XP, replay and day advancement in the standalone | D3 |
 | D5. Game accounting | Whole CC in ledger, payroll and contracts, with the Season 0 salaries: one single migration (#1231 part B, #1233) | D4 |
 | D6. Prizes, opening cash, salaries | Replace `draft-5`, credit the full league guarantee on day 28, and integrate the approved opening cash and relegation clause | D5 |
-| D7. Market, Academy and AI clubs | Transfers and loans (#587), Academy (#586), rules for clubs without a coach. Offers do not exist in the game yet | D6 |
+| D7. Market, Academy and AI clubs | Transfers and loans (#587), Academy (#586), and automated club market rules | D6 |
 | D8. Pages | Amounts and new screens in five languages | D6, D7 |
-| D9. Acceptance | Test the full Economy V2 flow with the temporary match engine on an isolated world (#791), back up, then activate with approval | D4–D8 |
+| D9. Acceptance | Test the full Economy V2 flow with the temporary match engine on an isolated world (#791), then activate with approval | D4–D8 |
 
-D1 to D4 stay in this Draft/HOLD PR. D5 onwards needs separate PRs from `main`. Remote migrations, deploys, CI runs and activation are always separate approvals.
-
-## D5 accounting migration preparation
-
-Develop and rehearse the combined whole-CC and Season 0 salary migration
-on isolated local databases with synthetic records. Convert existing monetary
-amounts once so the game uses a single denomination after the migration. By owner decision,
-D5 has no backup requirement. The read-only ledger inventory is a
-pre-application check for the target database. Applying the migration
-remotely requires separate approval.
+D1–D4 are delivered in [#1078](https://github.com/FraGioco9/football-conductor/pull/1078). [#1068](https://github.com/FraGioco9/football-conductor/issues/1068) tracks the remaining stages.
 
 ## D3 local verification
 
@@ -40,9 +31,7 @@ The standalone suite passed 130/130 tests on `5421443c`. The neutral simulation 
 
 Across seasons 11–50, mean cash was 7.704bn CC, mean wages 4.145bn CC, and mean debt 0.804M CC. A world averaged 0.66 clubs with debt, 83.3 transfers, and 5.7 clubs with fewer than 18 players. From season 20 onward, cash ranged from 6.556bn to 8.488bn CC. The highest single-club debt was 10.131M CC. Every club kept at least 11 players and had a goalkeeper at every season close.
 
-Opening cash ranged from 5.526bn to 5.593bn CC. Phase C recorded 5.08–5.13bn CC. Applying the salary modifier a second time to the D3 cohorts gives 5.123–5.193bn CC as a diagnostic comparison. The historical calculation has not been independently recovered.
-
-The [historical Phase B campaign](diagnostics/phase-b-salary-curve.md) averaged 7.74bn CC cash, 4.14bn CC wages, 0.2M CC debt and 85 transfers per world-season in the same window. Its cash range from season 20 was 7.3–8.2bn CC. Its highest single-club debt was 2.4M CC. D07 certification is a separate stage.
+D07 certification is a separate stage.
 
 ## D4 temporary lineup-based validation
 
@@ -73,7 +62,6 @@ participation minutes by actual role. Those inputs are tracked in
 [#922](https://github.com/FraGioco9/football-conductor/issues/922) and
 [#967](https://github.com/FraGioco9/football-conductor/issues/967).
 Full match XP and its certification can proceed once those inputs are ready.
-The temporary Economy V2 path proceeds from D4 to D5 in the meantime.
 
 On `2aa6fb67ba0adf577739509e0076325fbca70ab1` the local
 `run-d07-evidence.mjs` report passed 117/117 tests and verified 269 pinned
@@ -104,10 +92,7 @@ this decision. This schedule is approved for implementation in D6.
 
 ## Deferred
 
-Coach roles and salaries are deferred by owner decision. They are outside
-the current Economy V2 scope and are no longer a prerequisite for D4.
-Before D7, decide which market rules apply to all clubs and which guide
-automated club management.
+Club coaches are deferred. Before D7, decide which market rules apply to all clubs and which guide automated clubs.
 
 ## Details to keep
 

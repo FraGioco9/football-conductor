@@ -1,11 +1,11 @@
-/* ECOV2 player price calculator — draft/HOLD, not part of the frozen C1 parameters.
+/* ECOV2 standalone player price calculator.
  * Pure and deterministic: public inputs only (age, role suitabilities), no I/O. */
 (function(root){
 "use strict";
-// Draft calibration. Change only here; the page, the forward engine and the tests read it.
+// Shared by the standalone page, the forward engine and the tests.
 const PRICE=Object.freeze({
  version:"player-price-draft-2",
- // Price (CC) of a 16-year-old by best-role suitability: the C1 Academy cost at each
+ // Price (CC) of a 16-year-old by best-role suitability: the Academy cost at each
  // tier's middle suitability. Geometric between points and beyond the two ends.
  anchors:Object.freeze([[55,750000],[65,2500000],[73,5000000],[79,10000000],[83.5,20000000]].map(Object.freeze)),
  // Weight of each following season against the previous one.

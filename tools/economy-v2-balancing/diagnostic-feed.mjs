@@ -1,9 +1,7 @@
-// Synthetic results and an optional lineup-based progression rule.
+// Synthetic results and lineup-based progression rule.
 import {applyAttributeXP} from '../../backend/src/domain/progression/attribute-xp.ts';
 import {createNumericalProgressionRuleset,seasonProgressionBudgets,PROGRESSION_ROLE_WEIGHTS} from '../../backend/src/domain/progression/numerical-rules.ts';
 import {allocatePositionExperience} from '../../backend/src/domain/progression/position-allocation.ts';
-export const MODE='C1-DIAGNOSTIC-NO-ORDINARY-SPORTING-XP';
-export const VERSION='ECOV2-CC-SYN-v3-DIAGNOSTIC-NO-ORDINARY-SPORTING-XP';
 export const LINEUP_XP_MODE='LINEUP-DIAGNOSTIC-NEUTRAL-STARTER-XP';
 export const LINEUP_XP_VERSION='ECOV2-CC-SYN-v3-DIAGNOSTIC-NEUTRAL-STARTER-XP';
 export const LINEUP_XP_POLICY='NEUTRAL_STARTERS';
@@ -40,13 +38,13 @@ function resolve(f,r){
  need(r.winner===winner&&(!deciding||winner!==null),'winner reconciliation');
  return {advance:deciding?winner:null,doubleElimination:false};
 }
-export function tagDiagnosticOutcome(f,r,lineupXp=false){
+export function tagDiagnosticOutcome(f,r){
  const v=resolve(f,r);
- return {...r,...v,diagnosticMode:lineupXp?LINEUP_XP_MODE:MODE,ordinarySportingXP:lineupXp?LINEUP_XP_POLICY:'NOT_MODELLED',administrative:false,individualAppearances:null,playedMinutes:null};
+ return {...r,...v,diagnosticMode:LINEUP_XP_MODE,ordinarySportingXP:LINEUP_XP_POLICY,administrative:false,individualAppearances:null,playedMinutes:null};
 }
-export function validateDiagnosticOutcome(f,r,lineupXp=false){
+export function validateDiagnosticOutcome(f,r){
  const v=resolve(f,r);
- need(r.diagnosticMode===(lineupXp?LINEUP_XP_MODE:MODE)&&r.ordinarySportingXP===(lineupXp?LINEUP_XP_POLICY:'NOT_MODELLED')&&r.administrative===false&&r.individualAppearances===null&&r.playedMinutes===null,'diagnostic isolation');
+ need(r.diagnosticMode===LINEUP_XP_MODE&&r.ordinarySportingXP===LINEUP_XP_POLICY&&r.administrative===false&&r.individualAppearances===null&&r.playedMinutes===null,'diagnostic isolation');
  need(r.advance===v.advance&&r.doubleElimination===false,'advance reconciliation');
  return v;
 }

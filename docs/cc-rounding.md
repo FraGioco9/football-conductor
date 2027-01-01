@@ -2,7 +2,7 @@
 
 One rounding scale for **salaries, offers and prizes**. Every other $CC amount is not rounded with it, and percentages are always exact. Decided by the owner on 27 December 2026 in [#1231](https://github.com/FraGioco9/football-conductor/issues/1231).
 
-**Status:** applied in the calibration engine (`tools/economy-v2-standalone/core.js`, `roundCc`) on 27 December 2026 and run on the four usual seeds ([results](../tools/economy-v2-balancing/diagnostics/phase-b-rounding-scale.md)); it is part of the calibration baseline by owner decision of the same day. **Not yet applied in the game**, which needs separate approval.
+The scale is active in the calibration engine (`tools/economy-v2-standalone/core.js`, `roundCc`). Whole-CC accounting and the provisional Season 0 salary migration are complete in DEV through [#1273](https://github.com/FraGioco9/football-conductor/pull/1273). [#1068](https://github.com/FraGioco9/football-conductor/issues/1068) tracks adoption of the scale in the game. [Four-seed calibration results](https://github.com/FraGioco9/football-conductor/blob/1e334d3cb2e8188a7b69abd3e84330c43901e4ae/tools/economy-v2-balancing/diagnostics/phase-b-rounding-scale.md).
 
 ## What is rounded
 
@@ -45,14 +45,10 @@ Round half-up to the nearest multiple:
 
 ## Existing contracts
 
-Signed contracts keep their salary until renewal. No stored salary is recalculated because of this rule, with one exception: the provisional Season 0 salaries, stored before the season starts. Their migration is in [PR #1233](https://github.com/FraGioco9/football-conductor/pull/1233) and has not been applied to any remote database.
+Signed contracts keep their salary until renewal. The provisional Season 0 contracts were migrated once as part of D5.
 
 ## Special cases
 
 - **Higher old salary:** when a player keeps the old salary at renewal or transfer because it is higher, it stays exactly as it is, even if it is not on the scale.
 - **No amount fits:** when no amount on the scale lies between the seller's and the buyer's limits, there is no sale.
 - **Typed offers:** when a person types an offer that is not on the scale, the game shows the rounded amount before they confirm.
-
-## Needed before the game can use it
-
-The game ledger and payroll store multiples of 1,000 CC only, so they can hold neither the steps of 250, 500 and 2,500 nor exact percentages. They must store whole CC first; [#1068](https://github.com/FraGioco9/football-conductor/issues/1068) tracks it.

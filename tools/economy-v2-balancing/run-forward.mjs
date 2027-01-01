@@ -13,8 +13,7 @@
 //
 // <s0-state.json> is a year-0 world state with bigints serialized as {"$cc":"…"}.
 // The current baseline uses the states made by ./calibration-s0.mjs (opening ages of
-// the game); campaigns before 28 Dec 2026 used the certified C1 states. They are large
-// and NOT committed: point this runner at a local copy. The path may also be given via the
+// the game). Point this runner at a local state file. The path may also be given via the
 // ECOV2_S0 environment variable.
 //
 // Metric units: upgrades = paid Academy players of the tier above; academy/issuance/wages/paid/unpaid/totCash/totDebt in CC billions

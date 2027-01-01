@@ -5,7 +5,7 @@ import {fileURLToPath,pathToFileURL} from 'node:url';
 import {createHash} from 'node:crypto';
 import {execFileSync} from 'node:child_process';
 import {verifyEvidenceCheckout} from '../economy-v2-standalone/verify-evidence-checkout.mjs';
-import {LINEUP_XP_MODE,LINEUP_XP_POLICY,LINEUP_XP_VERSION,MODE,VERSION} from './diagnostic-feed.mjs';
+import {LINEUP_XP_MODE,LINEUP_XP_POLICY,LINEUP_XP_VERSION} from './diagnostic-feed.mjs';
 const toolsDir=fileURLToPath(new URL('../',import.meta.url));
 const canonical=join(toolsDir,'economy-v2-standalone');
 const workspace=join(toolsDir,'..'),diagnostics='tools/economy-v2-balancing';
@@ -15,18 +15,18 @@ function exact(s,old,replacement){
  if(s.split(old).length!==2)throw Error('Missing/ambiguous diagnostic patch: '+old.slice(0,100));
  return s.replace(old,replacement);
 }
-export function patchRuntime(s,lineupXp=false){
- const version=lineupXp?LINEUP_XP_VERSION:VERSION;
+export function patchRuntime(s){
+ const version=LINEUP_XP_VERSION;
  s="import {prepareLineupXp,tagDiagnosticOutcome} from '../economy-v2-balancing/diagnostic-feed.mjs';\n"+s;
  s=exact(s,"if(r.kind==='played-outcome-only')return {status:'BLOCKED',reason:'ordinary Sporting A3 deferred; outcome-only evidence is not integrated advancement'};",
  `if(r.kind==='played-outcome-only'){
   need(C.config.version==='${version}','diagnostic version');
-  const result=tagDiagnosticOutcome(f,r,${lineupXp});
+  const result=tagDiagnosticOutcome(f,r);
   const fixture={id:f.id,scope,winnerXI:[],winnerBench:[],digest:seal.sealDigest};
   const players=[];
-  ${lineupXp?`fixture.starters=[...h.xi.map(x=>({...x,club:f.home})),...a.xi.map(x=>({...x,club:f.away}))];
+  fixture.starters=[...h.xi.map(x=>({...x,club:f.home})),...a.xi.map(x=>({...x,club:f.away}))];
   const draw=syntheticDraw(s.seed,'progression-state');
-  for(const x of fixture.starters)players.push(await prepareLineupXp(find(s.players,x.id),x.role,draw));`:''}
+  for(const x of fixture.starters)players.push(await prepareLineupXp(find(s.players,x.id),x.role,draw));
   return stamp(s,e,'fixture-result',{fixture,result,players,scheduled:f});
  }`);
  // Deterministic-equivalent speedup: dispatchSynthetic attaches a per-event
@@ -73,10 +73,10 @@ export function patchDomain(s){
  return exact(s,'for(const p of s.players){need(p.owner===null||s.clubs.some(c=>c.id===p.owner),"owner");need(p.sportingClub===null||s.clubs.some(c=>c.id===p.sportingClub),"affiliation");need(!p.registered||p.sportingClub!==null,"registration");}',
   'const __clubIds=new Set(s.clubs.map(c=>c.id));for(const p of s.players){need(p.owner===null||__clubIds.has(p.owner),"owner");need(p.sportingClub===null||__clubIds.has(p.sportingClub),"affiliation");need(!p.registered||p.sportingClub!==null,"registration");}');
 }
-export function patchLifecycle(s,lineupXp=false){
- const version=lineupXp?LINEUP_XP_VERSION:VERSION;
- const mode=lineupXp?LINEUP_XP_MODE:MODE;
- const xpPolicy=lineupXp?LINEUP_XP_POLICY:'NOT_MODELLED';
+export function patchLifecycle(s){
+ const version=LINEUP_XP_VERSION;
+ const mode=LINEUP_XP_MODE;
+ const xpPolicy=LINEUP_XP_POLICY;
  s=exact(s,` const draft=structuredClone(state);draft.lastAt=event.at;draft.lastOrder=event.order;
  // Use the closed reducer, never a caller-provided function or claimed cash effect.
  const result=E.transact(state,event,work=>{
@@ -90,7 +90,7 @@ export function patchLifecycle(s,lineupXp=false){
  return exact(s,'if(r.kind==="played-outcome-only")return hold("ordinary Sporting A3 absent; no compliant integrated result advancement");',
  `if(r.kind==="played-outcome-only"){
    need(cfg.version==='${version}'&&r.diagnosticMode==='${mode}'&&r.ordinarySportingXP==='${xpPolicy}'&&r.ordinarySporting?.status==='BLOCKED'&&r.administrative===false&&r.individualAppearances===null&&r.playedMinutes===null,"diagnostic result only");
-   ${lineupXp?`const starters=f.starters;
+   const starters=f.starters;
    need(Array.isArray(starters)&&starters.length===22&&starters.filter(x=>x.club===scheduled.home).length===11&&starters.filter(x=>x.club===scheduled.away).length===11,"diagnostic lineup coverage");
    unique(starters.map(x=>x.id));
    need(E.serialize(starters.map(x=>x.id).sort(cmp))===E.serialize(prepared.players.map(x=>x.id).sort(cmp)),"diagnostic XP recipient coverage");
@@ -101,36 +101,36 @@ export function patchLifecycle(s,lineupXp=false){
      [q.primaryRole,...q.secondaryRoles].includes(starter.role),"diagnostic starter identity");
     for(const [a,v] of Object.entries(q.attributes))need(Number.isInteger(x.attributes[a])&&x.attributes[a]>=v&&x.attributes[a]<=99,"diagnostic attribute decline/cap");
     q.attributes=x.attributes;q.privateProgression=x.privateProgression;
-   }`:'need(prepared.players.length===0,"diagnostic result only");'}
+   }
    s.results.push({...r,fixtureDigest:f.digest});break;
   }`);
 }
-export function patchKnockout(s,lineupXp=false){
- const version=lineupXp?LINEUP_XP_VERSION:VERSION;
+export function patchKnockout(s){
+ const version=LINEUP_XP_VERSION;
  s="import {validateDiagnosticOutcome} from '../economy-v2-balancing/diagnostic-feed.mjs';\n"+s;
  s=exact(s,"const doubleForfeit=receipt.kind==='double-forfeit';",
  `if(receipt.kind==='played-outcome-only'){
   need(globalThis.ECOV2.config.version==='${version}'&&fixture.mode==='regulation','diagnostic league mode');
-  validateDiagnosticOutcome(fixture,receipt,${lineupXp});
+  validateDiagnosticOutcome(fixture,receipt);
   return {homeGoals,awayGoals,doubleForfeit:false};
  }
  const doubleForfeit=receipt.kind==='double-forfeit';`);
  return exact(s,"need(receipt.kind==='home-forfeit'||receipt.kind==='away-forfeit','ordinary Sporting A3 remains deferred');",
  `if(receipt.kind==='played-outcome-only'){
      need(globalThis.ECOV2.config.version==='${version}','diagnostic bracket mode');
-     const result=validateDiagnosticOutcome(fixture,receipt,${lineupXp});
+     const result=validateDiagnosticOutcome(fixture,receipt);
      if(deciding){need(result.advance!==null,'diagnostic deciding winner');outcome={kind:'DECIDED',winner:result.advance};}
      else first=receipt;
      continue;
     }
     need(receipt.kind==='home-forfeit'||receipt.kind==='away-forfeit','ordinary Sporting A3 remains deferred');`);
 }
-export async function materializeDiagnosticShadow(expected,{lineupXp=false}={}){
+export async function materializeDiagnosticShadow(expected){
  if(globalThis.ECOV2||globalThis.ECOV2_WORLD)throw Error('Fresh process required; do not load canonical and diagnostic runtimes together');
  const evidence=await verifyEvidenceCheckout(expected);
  if(git('status','--porcelain','--',diagnostics))throw Error('Require the approved runtime and clean diagnostics checkout');
  const diagnosticSourceSha256={};
- for(const name of ['annual-quality.mjs','diagnostic-feed.mjs','diagnostic-shadow.mjs','run-diagnostic.mjs']){
+ for(const name of ['diagnostic-feed.mjs','diagnostic-shadow.mjs','run-diagnostic.mjs']){
   const path=diagnostics+'/'+name;
   const bytes=await readFile(join(workspace,path));
   const blob=createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex');
@@ -141,11 +141,11 @@ export async function materializeDiagnosticShadow(expected,{lineupXp=false}={}){
  const root=await mkdtemp(join(toolsDir,'.ecov2-diagnostic-'));
  try{
   await cp(canonical,root,{recursive:true});
-  const manifest={...evidence.manifest,generationVersion:evidence.manifest.version,version:lineupXp?LINEUP_XP_VERSION:VERSION,candidate:lineupXp?LINEUP_XP_MODE:MODE,status:'DIAGNOSTIC_ONLY/HOLD'};
+  const manifest={...evidence.manifest,generationVersion:evidence.manifest.version,version:LINEUP_XP_VERSION,candidate:LINEUP_XP_MODE,status:'DIAGNOSTIC_ONLY/HOLD'};
   const json=JSON.stringify(manifest,null,2)+'\n';
   const patches={'manifest.json':json,'config.js':'globalThis.ECOV2_CONFIG_JSON = '+JSON.stringify(json)+';\n'};
   for(const [name,fn] of Object.entries({'core.js':patchCore,'domain.js':patchDomain,'runtime.mjs':patchRuntime,'lifecycle.js':patchLifecycle,'knockout-adapter.mjs':patchKnockout})){
-   patches[name]=fn(await readFile(join(root,name),'utf8'),lineupXp);
+   patches[name]=fn(await readFile(join(root,name),'utf8'));
   }
   const sources={};
   for(const [name,value] of Object.entries(patches)){
