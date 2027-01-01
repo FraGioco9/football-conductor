@@ -1210,8 +1210,8 @@ test('motif size scales waves, staircase, rose, lion, bear, oak and pine in both
     ['floral', w => (0.82 + 0.80*w/100), s.half*0.72, -s.length*0.14],
     ['lion', w => (0.84 + 0.80*w/100), s.half*0.66, -s.length*0.21],
     ['bear', w => (0.80 + 0.80*w/100), s.half*0.54, -s.length*0.14],
-    ['oak', w => (0.50 + 0.70*w/100), 0, 0],
-    ['pine', w => (0.50 + 0.70*w/100), 0, 0],
+    ['oak', w => (0.675 + 0.70*w/100), 0, 0],
+    ['pine', w => (0.675 + 0.70*w/100), 0, 0],
   ];
   for (const [name, scale, cx, cy] of cases) {
     const a=patterns[name](s,{width:small}), b=patterns[name](s,{width:large});

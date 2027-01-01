@@ -725,7 +725,7 @@ export const patterns = Object.freeze({
   // Stylized ancient oak tree centred on the lower torso rising proportionally from the hem.
   oak: (s, { width }) => {
     const mask = decodeStencil('oak', OAK_ART_RLE, 256, 256);
-    const radius = s.half * (0.50 + 0.70 * width / 100);
+    const radius = s.half * (0.675 + 0.70 * width / 100);
     return (u, v, part) => {
       if (part) return 0;
       const x = u / radius, y = -1 - v / radius;
@@ -736,7 +736,7 @@ export const patterns = Object.freeze({
   // Stylized evergreen pine tree centred on the lower torso rising proportionally from the hem.
   pine: (s, { width }) => {
     const mask = decodeStencil('pine', PINE_ART_RLE, 256, 256);
-    const radius = s.half * (0.50 + 0.70 * width / 100);
+    const radius = s.half * (0.675 + 0.70 * width / 100);
     return (u, v, part) => {
       if (part) return 0;
       const x = u / radius, y = -1 - v / radius;
