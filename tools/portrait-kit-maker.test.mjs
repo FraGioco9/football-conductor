@@ -560,7 +560,7 @@ test('mirror is available for directional patterns and defaults to false for old
   for (const slot of ['home', 'away', 'goalkeeper']) { delete legacy[slot].mirror; delete legacy[slot].shortsMirror; }
   assert.equal(storedKits(club, legacy).home.mirror, false);
   assert.equal(storedKits(club, legacy).home.shortsMirror, false);
-  for (const pattern of SHORTS_PATTERNS) assert.equal(hasShortsMirror(pattern), ['diagonal', 'diagonalDiamonds', 'gradient', 'stepped', 'ropes'].includes(pattern), pattern);
+  for (const pattern of SHORTS_PATTERNS) assert.equal(hasShortsMirror(pattern), ['diagonal', 'diagonalDiamonds', 'gradient', 'stepped', 'river', 'ropes'].includes(pattern), pattern);
   state.change('home', 'shortsPattern', 'diagonalDiamonds');
   assert.equal(state.kit('home').shortsMirror, false);
   assert.equal(toRender(state.kit('home')).shortsMirror, false);
