@@ -1200,7 +1200,7 @@ test('staircase and Redeemer motifs render on the torso and preserve sleeves', (
 test('motif size scales all full-torso motifs proportionally in both dimensions', () => {
   const s = { half: 100, length: 240, unit: 1 }, small = 25, large = 75;
   const fullScale = w => (1.08 + 0.36 * w / 100);
-  const nauticalScale = w => (0.80 + 0.92 * w / 100);
+  const nauticalScale = w => (0.98 + 1.12 * w / 100);
   const mountainsScale = w => (0.584 + 0.36 * w / 100);
   const floralScale = w => (0.92 + 0.60 * w / 100);
   const railwayScale = w => (0.50 + 0.44 * w / 100);
@@ -1209,7 +1209,8 @@ test('motif size scales all full-torso motifs proportionally in both dimensions'
   const scale = w => (0.78 + 0.72 * w / 100);
   for (const name of ['staircase', 'floral', 'lion', 'bear', 'redeemer', 'oak', 'pine', 'mountains', 'compass', 'helm', 'railway', 'river', 'steelwork', 'millwheel']) {
     const sc = name === 'lion' ? (w => 0.45 + 0.60 * w / 100) : name === 'floral' ? floralScale : name === 'mountains' ? mountainsScale : ['compass', 'helm'].includes(name) ? nauticalScale : ['staircase', 'millwheel'].includes(name) ? fullScale : name === 'railway' ? railwayScale : name === 'river' ? riverScale : name === 'steelwork' ? tileScale : scale;
-    const cx = name === 'lion' ? s.half * 1.40 : 0, cy = name === 'lion' ? s.length * 0.025 : 0;
+    const cx = name === 'lion' ? s.half * 1.40 : ['compass', 'helm'].includes(name) ? s.half * 0.62 : 0;
+    const cy = name === 'lion' ? s.length * 0.025 : ['compass', 'helm'].includes(name) ? -s.length * 0.14 : 0;
     const a=patterns[name](s,{width:small}), b=patterns[name](s,{width:large});
     let hits=0;
     for(let x=-70;x<=70;x+=10) for(let y=-100;y<=0;y+=10) {
