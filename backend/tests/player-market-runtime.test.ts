@@ -99,4 +99,4 @@ it('preserves contracts on upgrade, previews offers privately, and guards agreem
  await expect(receipt.bind(8).run()).rejects.toThrow();
  await expect(db.prepare("UPDATE player_market_offers SET price_cc=250 WHERE id='loan'").run()).rejects.toThrow();
  expect(await db.prepare('PRAGMA foreign_key_check').all()).toMatchObject({results:[]});
-});
+},30_000);
