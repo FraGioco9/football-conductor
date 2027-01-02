@@ -1,6 +1,6 @@
 import { sponsorById, sponsorLogo } from '/assets/sponsor-catalog.mjs';
 /** Admin Kit Editor: choose a club, edit its kits on a real player photo and save them. */
-import { MANUFACTURERS, SPONSORS, PATTERNS, RANGES, SHORTS_PATTERNS, SIDE_STYLES, sleeveChoices, createState, countLabel, hasCount, hasMirror, hasOpacity, hasSleevesChoice, hasWidth, isPlain, keeperColors, languages, neutrals, opacityOf, palette, patchChoices, sleevesStyle, toRender, translate } from './kit-model.mjs';
+import { MANUFACTURERS, SPONSORS, PATTERNS, RANGES, SHORTS_PATTERNS, SIDE_STYLES, sleeveChoices, createState, countLabel, hasCount, hasMirror, hasOpacity, hasShortsMirror, hasSleevesChoice, hasWidth, isPlain, keeperColors, languages, neutrals, opacityOf, palette, patchChoices, sleevesStyle, toRender, translate } from './kit-model.mjs';
 import { engineLoop } from '/assets/kit-worker.mjs';
 import { segment } from '/assets/kit-garment.mjs';
 import { manufacturerLogo, logoPixels, photoPixels } from '/assets/kit-images.mjs';
@@ -282,7 +282,7 @@ function buildFields() {
   };
   const field = (parent, key, type) => {
     const id = 'kit-field-' + key, labelId = id + '-label', row = element('div', { class: 'kit-field admin-licenses-field' }), native = type === 'range' || type === 'boolean';
-    row.append(element(native ? 'label' : 'span', native ? { id: labelId, for: id } : { id: labelId, class: 'admin-licenses-caption' }, t(key === 'primary' && isPlain(slot) ? 'keeperColor' : key === 'stripes' ? countLabel(kit.pattern) : key === 'shortsStripes' ? countLabel(kit.shortsPattern) : key)));
+    row.append(element(native ? 'label' : 'span', native ? { id: labelId, for: id } : { id: labelId, class: 'admin-licenses-caption' }, t(key === 'primary' && isPlain(slot) ? 'keeperColor' : key === 'stripes' ? countLabel(kit.pattern) : key === 'shortsStripes' ? countLabel(kit.shortsPattern) : key === 'width' && ['waves', 'band', 'doubleBand', 'yoke', 'horizontal'].includes(kit.pattern) ? 'height' : (key === 'width' && ['floral', 'lion', 'bear', 'oak', 'pine', 'staircase', 'redeemer', 'mountains', 'sail', 'railway', 'river'].includes(kit.pattern)) || (key === 'shortsWidth' && ['mountains', 'railway', 'river'].includes(kit.shortsPattern)) ? 'motifSize' : key)));
     const change = v => {
       state.change(slot, key, v); edited();
       if (['pattern', 'hem', 'shortsPattern', 'side', 'sideStyle', 'sleevesStyle', 'primary', 'sponsor', 'sponsorPatch', 'manufacturer', 'shortsEdge'].includes(key)) { const at = document.activeElement?.getAttribute('aria-label'); buildFields(); const node = document.getElementById(id); (type === 'color' ? [...node.children].find(b => b.getAttribute('aria-label') === at) : node?.trigger ?? node)?.focus({ preventScroll: true }); }
@@ -324,6 +324,7 @@ function buildFields() {
     shorts(box) {
       if (!isPlain(slot)) { field(box, 'shortsPattern', 'select'); field(box, 'shortsColor', 'color'); }
       if (kit.shortsPattern !== 'solid') field(box, 'shortsSecondary', 'color');
+      if (hasShortsMirror(kit.shortsPattern)) field(box, 'shortsMirror', 'boolean');
       if (hasCount(kit.shortsPattern)) field(box, 'shortsStripes', 'range');
       if (hasWidth(kit.shortsPattern)) field(box, 'shortsWidth', 'range');
       field(box, 'side', 'boolean');

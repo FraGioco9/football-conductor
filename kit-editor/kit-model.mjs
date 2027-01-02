@@ -32,6 +32,8 @@ const rows = {
   columns: ['Numero colonne', 'Column count', 'Spaltenanzahl', 'Nombre de colonnes', 'Número de columnas'], points: ['Numero punte', 'Point count', 'Zackenanzahl', 'Nombre de pointes', 'Número de puntas'],
   stripes: ['Numero strisce', 'Stripe count', 'Streifenanzahl', 'Nombre de bandes', 'Número de rayas'], opacity: ['Opacità (%)', 'Opacity (%)', 'Deckkraft (%)', 'Opacité (%)', 'Opacidad (%)'],
   width: ['Larghezza (%)', 'Width (%)', 'Breite (%)', 'Largeur (%)', 'Anchura (%)'],
+  height: ['Altezza (%)', 'Height (%)', 'Höhe (%)', 'Hauteur (%)', 'Altura (%)'],
+  motifSize: ['Dimensione (%)', 'Size (%)', 'Größe (%)', 'Taille (%)', 'Tamaño (%)'],
   mirror: ['Specchia', 'Mirror', 'Spiegeln', 'Miroir', 'Invertir'],
   sponsors: ['Sponsor', 'Sponsors', 'Sponsoren', 'Sponsors', 'Patrocinadores'],
   sponsor: ['Sponsor commerciale', 'Shirt sponsor', 'Trikotsponsor', 'Sponsor du maillot', 'Patrocinador de la camiseta'],
@@ -57,7 +59,9 @@ doubleBand: ['Doppia fascia orizzontale', 'Double chest band', 'Doppelter Brustr
   outlined: ['Strisce contornate', 'Outlined stripes', 'Umrandete Streifen', 'Rayures bordées', 'Rayas perfiladas'], fanSash: ['Banda a ventaglio', 'Fan sash', 'Fächer-Schärpe', 'Bande en éventail', 'Banda en abanico'], etched: ['Strisce con incisioni diagonali', 'Diagonally etched stripes', 'Diagonal schraffierte Streifen', 'Rayures hachurées en diagonale', 'Rayas con trazos diagonales'],
   crestBand: ['Banda sullo stemma', 'Crest stripe', 'Wappenstreifen', 'Bande sur le blason', 'Franja del escudo'], crestChecks: ['Banda a scacchi sullo stemma', 'Checked crest stripe', 'Karierter Wappenstreifen', 'Bande à carreaux sur le blason', 'Franja ajedrezada del escudo'],
   chestChevron: ['Chevron sul petto', 'Chest chevron', 'Brust-Chevron', 'Chevron poitrine', 'Chevrón en el pecho'], hive: ['Esagoni sfumati', 'Fading hexagons', 'Verlaufende Sechsecke', 'Hexagones dégradés', 'Hexágonos degradados'], fishnet: ['Rete sfumata', 'Fading fishnet', 'Verlaufendes Netz', 'Filet dégradé', 'Red degradada'],
-  waves: ['Onde marittime', 'Maritime waves', 'Meereswellen', 'Vagues maritimes', 'Olas marítimas'], floral: ['Rosa Tudor', 'Tudor rose', 'Tudor-Rose', 'Rose Tudor', 'Rosa Tudor'], lion: ['Testa di leone', 'Lion head', 'Löwenkopf', 'Tête de lion', 'Cabeza de león'], fleur: ['Gigli', 'Fleur-de-lis', 'Lilien', 'Fleurs de lys', 'Flores de lis'], anchor: ['Ancore', 'Anchors', 'Anker', 'Ancres', 'Anclas'],
+  staircase: ['Scalinata', 'Staircase', 'Treppe', 'Escalier', 'Escalinata'], redeemer: ['Cristo Redentore', 'Christ the Redeemer', 'Christus der Erlöser', 'Christ Rédempteur', 'Cristo Redentor'], oak: ['Quercia', 'Oak', 'Eiche', 'Chêne', 'Roble'], pine: ['Pino', 'Pine', 'Kiefer', 'Pin', 'Pino'],
+  mountains: ['Montagne', 'Mountains', 'Berge', 'Montagnes', 'Montañas'], sail: ['Vela', 'Sail', 'Segel', 'Voile', 'Vela'], railway: ['Binari', 'Railway tracks', 'Gleise', 'Voies ferrées', 'Vías férreas'], river: ['Linee fluviali', 'River lines', 'Flusslinien', 'Lignes fluviales', 'Líneas fluviales'],
+  waves: ['Onde marittime', 'Maritime waves', 'Meereswellen', 'Vagues maritimes', 'Olas marítimas'], floral: ['Rosa Tudor', 'Tudor rose', 'Tudor-Rose', 'Rose Tudor', 'Rosa Tudor'], lion: ['Testa di leone', 'Lion head', 'Löwenkopf', 'Tête de lion', 'Cabeza de león'], bear: ['Orso', 'Bear', 'Bär', 'Ours', 'Oso'], fleur: ['Gigli', 'Fleur-de-lis', 'Lilien', 'Fleurs de lys', 'Flores de lis'], anchor: ['Ancore', 'Anchors', 'Anker', 'Ancres', 'Anclas'],
   tiles: ['Tessere sfumate', 'Shaded tiles', 'Schattierte Kacheln', 'Tuiles dégradées', 'Teselas degradadas'], prism: ['Prismi sfumati', 'Shaded prisms', 'Schattierte Prismen', 'Prismes dégradés', 'Prismas degradados'], chevron3: ['Chevron tricolore a rombi', 'Three-colour diamond chevron', 'Dreifarbiger Rauten-Chevron', 'Chevron losange tricolore', 'Chevrón romboidal tricolor'], mosaic: ['Mosaico chevron tricolore', 'Three-colour chevron mosaic', 'Dreifarbiges Chevron-Mosaik', 'Mosaïque chevron tricolore', 'Mosaico chevrón tricolor'], argyle: ['Argyle', 'Argyle', 'Argyle-Rauten', 'Argyle', 'Argyle'], bricks: ['Mattoni', 'Bricks', 'Ziegelsteine', 'Briques', 'Ladrillos'], sunburst: ['Raggi geometrici', 'Sunburst rays', 'Strahlenmuster', 'Rayons géométriques', 'Rayos geométricos'], collarRays: ['Raggi dal colletto bicolori', 'Two-colour collar rays', 'Zweifarbige Kragenstrahlen', 'Rayons bicolores du col', 'Rayos bicolores del cuello'],
   stepped: ['Sfumatura a gradini', 'Stepped gradient', 'Stufenverlauf', 'Dégradé en paliers', 'Degradado escalonado'], halftone: ['Cerchi a mezzatinta', 'Halftone circles', 'Halbtonkreise', 'Cercles en trame', 'Círculos de semitono'],
   gradient: ['Sfumatura', 'Gradient', 'Farbverlauf', 'Dégradé', 'Degradado'],
@@ -96,7 +100,7 @@ doubleBand: ['Doppia fascia orizzontale', 'Double chest band', 'Doppelter Brustr
   NL: ['Paesi Bassi', 'Netherlands', 'Niederlande', 'Pays-Bas', 'Países Bajos'], PT: ['Portogallo', 'Portugal', 'Portugal', 'Portugal', 'Portugal']
 };
 // The shorts have fields of their own with the same names as those of the shirt.
-for (const [key, same] of Object.entries({ shortsPattern: 'pattern', shortsSecondary: 'secondary', shortsWidth: 'width', sideWidth: 'width' })) rows[key] = rows[same];
+for (const [key, same] of Object.entries({ shortsPattern: 'pattern', shortsSecondary: 'secondary', shortsWidth: 'width', shortsMirror: 'mirror', sideWidth: 'width' })) rows[key] = rows[same];
 export const labelRows = Object.freeze(rows);
 export const translate = (lang, key) => rows[key]?.[languages.indexOf(lang)] ?? key;
 
@@ -118,7 +122,7 @@ const PLAYERS = SLOTS.filter(slot => slot !== 'goalkeeper');
 // `share` is how much of the chest takes the second colour (at full width, where the width can be set), measured on the
 // photos; `arms` is the same for sleeves that follow the shirt but do not look like the chest.
 const RULES = Object.freeze({
-  solid: { share: 0 }, crestBand: { width: 30, share: 0.3 }, crestChecks: { width: 30, share: 0.15 }, chestChevron: { width: 40, share: 0.3 }, hive: { count: 7, share: 0.2 }, fishnet: { count: 7, share: 0.2 }, waves: { width: 50, share: 0.35, mirror: true }, floral: { width: 55, share: 0.28, mirror: true }, lion: { width: 55, share: 0.28, mirror: true }, fleur: { count: 7, sleeves: 'follow', counts: 'columns', share: 0.3 }, anchor: { count: 7, sleeves: 'follow', counts: 'columns', share: 0.3 }, tiles: { count: 7, sleeves: 'follow', counts: 'columns', share: 0.45 }, prism: { count: 7, sleeves: 'follow', counts: 'columns', share: 0.45 }, chevron3: { width: 50, share: 0.42 }, mosaic: { count: 5, sleeves: 'follow', counts: 'columns', share: 0.67 }, argyle: { count: 5, sleeves: 'follow', counts: 'columns', share: 0.5 }, bricks: { count: 7, sleeves: 'follow', counts: 'columns', share: 0.18 }, sunburst: { count: 11, width: 45, share: 0.42, mirror: true }, collarRays: { count: 9, width: 67, share: 0.5 }, split2: { count: 5, width: 67, sleeves: 'follow', share: 1 }, split3: { count: 5, width: 75, sleeves: 'follow', share: 1 }, cross2: { width: 35, share: 0.8 }, outlined: { count: 9, width: 50, sleeves: 'follow', share: 1 }, fanSash: { width: 50, share: 0.35, mirror: true }, etched: { count: 5, width: 50, sleeves: 'follow', share: 1, mirror: true }, stepped: { count: 11, sleeves: 'follow', share: 0.5 }, halftone: { count: 7, share: 0.25 }, doubleBand: { width: 50, share: 0.28 }, gradient: { sleeves: 'follow', share: 0.5 },
+  solid: { share: 0 }, staircase: { width: 50, share: 0.24, mirror: true }, redeemer: { width: 50, share: 0.18 }, mountains: { width: 50, sleeves: 'follow', share: 0.32, mirror: true }, sail: { width: 50, share: 0.24, mirror: true }, railway: { width: 50, share: 0.26, mirror: true }, river: { width: 50, sleeves: 'follow', share: 0.34, mirror: true }, crestBand: { width: 30, share: 0.3 }, crestChecks: { width: 30, share: 0.15 }, chestChevron: { width: 40, share: 0.3 }, hive: { count: 7, share: 0.2 }, fishnet: { count: 7, share: 0.2 }, waves: { width: 50, share: 0.35, mirror: true }, floral: { width: 50, share: 0.28, mirror: true }, lion: { width: 50, sleeves: 'follow', share: 0.28, mirror: true }, bear: { width: 50, share: 0.28, mirror: true }, oak: { width: 50, sleeves: 'follow', share: 0.24 }, pine: { width: 50, sleeves: 'follow', share: 0.16 }, fleur: { count: 7, sleeves: 'follow', counts: 'columns', share: 0.3 }, anchor: { count: 7, sleeves: 'follow', counts: 'columns', share: 0.3 }, tiles: { count: 7, sleeves: 'follow', counts: 'columns', share: 0.45 }, prism: { count: 7, sleeves: 'follow', counts: 'columns', share: 0.45 }, chevron3: { width: 50, share: 0.42 }, mosaic: { count: 5, sleeves: 'follow', counts: 'columns', share: 0.67 }, argyle: { count: 5, sleeves: 'follow', counts: 'columns', share: 0.5 }, bricks: { count: 7, sleeves: 'follow', counts: 'columns', share: 0.18 }, sunburst: { count: 11, width: 45, share: 0.42, mirror: true }, collarRays: { count: 9, width: 67, share: 0.5 }, split2: { count: 5, width: 67, sleeves: 'follow', share: 1 }, split3: { count: 5, width: 75, sleeves: 'follow', share: 1 }, cross2: { width: 35, share: 0.8 }, outlined: { count: 9, width: 50, sleeves: 'follow', share: 1 }, fanSash: { width: 50, share: 0.35, mirror: true }, etched: { count: 5, width: 50, sleeves: 'follow', share: 1, mirror: true }, stepped: { count: 11, sleeves: 'follow', share: 0.5, mirror: true }, halftone: { count: 7, share: 0.25 }, doubleBand: { width: 50, share: 0.28 }, gradient: { sleeves: 'follow', share: 0.5, mirror: true },
   vertical: { count: 5, width: 50, sleeves: 'follow', share: 1 }, horizontal: { count: 5, width: 50, share: 1 }, diagonal: { count: 5, width: 50, sleeves: 'follow', share: 1, mirror: true },
   graded: { count: 9, share: 0.45 },
   checks: { count: 7, sleeves: 'follow', counts: 'columns', share: 0.5 }, diamonds: { count: 7, sleeves: 'follow', counts: 'columns', share: 0.5 }, diagonalDiamonds: { count: 7, sleeves: 'follow', counts: 'columns', share: 0.5, mirror: true },
@@ -126,8 +130,8 @@ const RULES = Object.freeze({
   sash: { width: 50, share: 0.5, mirror: true }, sash2: { width: 50, share: 0.5, mirror: true }, sashLines: { width: 50, share: 0.13, mirror: true }, central: { width: 35, share: 1 }, twin: { width: 45, share: 0.46 }, band: { width: 50, share: 0.5 }, chevron: { width: 50, share: 0.35 },
   cross: { width: 35, share: 0.8 }, yoke: { width: 50, sleeves: 'follow', share: 0.46, arms: 1 }, sides: { width: 50, share: 0.21 }
 });
-export const PATTERNS = Object.freeze(['solid', 'vertical', 'split2', 'split3', 'outlined', 'horizontal', 'halves', 'central', 'crestBand', 'crestChecks', 'band', 'doubleBand', 'sash', 'sash2', 'sashLines', 'quarters', 'checks', 'chevron', 'chestChevron', 'chevron3', 'cross', 'cross2', 'yoke', 'sides', 'twin', 'diagonal', 'graded', 'stepped', 'gradient', 'halftone', 'fleur', 'anchor', 'hive', 'fishnet', 'waves', 'floral', 'lion', 'tiles', 'prism', 'mosaic', 'argyle', 'bricks', 'sunburst', 'collarRays', 'diamonds', 'diagonalDiamonds', 'fanSash', 'etched']);
-export const SHORTS_PATTERNS = Object.freeze(['solid', 'vertical', 'horizontal', 'halves', 'quarters', 'checks', 'diagonal', 'graded', 'stepped', 'gradient', 'halftone', 'fleur', 'anchor', 'hive', 'fishnet', 'tiles', 'prism', 'bricks', 'diamonds', 'diagonalDiamonds']);
+export const PATTERNS = Object.freeze(['solid', 'vertical', 'split2', 'split3', 'outlined', 'horizontal', 'halves', 'central', 'crestBand', 'crestChecks', 'band', 'doubleBand', 'sash', 'sash2', 'sashLines', 'quarters', 'checks', 'chevron', 'chestChevron', 'chevron3', 'cross', 'cross2', 'yoke', 'sides', 'twin', 'diagonal', 'graded', 'stepped', 'gradient', 'halftone', 'fleur', 'anchor', 'hive', 'fishnet', 'waves', 'floral', 'lion', 'bear', 'oak', 'pine', 'staircase', 'redeemer', 'mountains', 'sail', 'railway', 'river', 'tiles', 'prism', 'mosaic', 'argyle', 'bricks', 'sunburst', 'collarRays', 'diamonds', 'diagonalDiamonds', 'fanSash', 'etched']);
+export const SHORTS_PATTERNS = Object.freeze(['solid', 'vertical', 'horizontal', 'halves', 'quarters', 'checks', 'diagonal', 'graded', 'stepped', 'gradient', 'halftone', 'fleur', 'anchor', 'hive', 'fishnet', 'mountains', 'railway', 'river', 'tiles', 'prism', 'bricks', 'diamonds', 'diagonalDiamonds']);
 // The stripes down the sides of the shorts, each with the width it starts from.
 const SIDE_WIDTHS = Object.freeze({ single: 20, double: 20, triple: 20, wedge: 60 });
 export const SIDE_STYLES = Object.freeze(Object.keys(SIDE_WIDTHS));
@@ -142,13 +146,14 @@ export const sleevesStyle = kit => !hasSleevesChoice(kit.pattern) ? 'solid' : ki
 export const hasCount = pattern => Boolean(RULES[pattern].count);
 export const hasWidth = pattern => Boolean(RULES[pattern].width);
 export const hasMirror = pattern => Boolean(RULES[pattern].mirror);
+export const hasShortsMirror = pattern => pattern === 'diagonalDiamonds';
 export const countLabel = pattern => RULES[pattern].counts ?? 'stripes';
 // A goalkeeper's edges and side stripes take the club's colours, like everything the players wear.
 const TRIMS = ['edges', 'shortsEdgeColor', 'sideColor', 'sponsorColor', 'sponsorPatchColor'];
 export const palette = (club, slot, field = 'primary') => [...new Set([...slot === 'goalkeeper' && !TRIMS.includes(field) ? Object.keys(keeperColors) : [club.primaryColor.toUpperCase(), club.secondaryColor.toUpperCase()], ...Object.keys(neutrals)])];
 // A goalkeeper wears one plain colour from the shoulders to the shorts: only the edges and the side stripes can differ.
 export const isPlain = slot => slot === 'goalkeeper';
-const plain = kit => ({ ...kit, pattern: 'solid', mirror: false, sleeves: kit.primary, sleevesOpacity: kit.primaryOpacity, shortsPattern: 'solid', shortsColor: kit.primary, shortsColorOpacity: kit.primaryOpacity });
+const plain = kit => ({ ...kit, pattern: 'solid', mirror: false, sleeves: kit.primary, sleevesOpacity: kit.primaryOpacity, shortsPattern: 'solid', shortsMirror: false, shortsColor: kit.primary, shortsColorOpacity: kit.primaryOpacity });
 
 const COLORS = ['primary', 'secondary', 'tertiary', 'quaternary', 'sleeves', 'edges', 'shortsEdgeColor', 'shortsColor', 'shortsSecondary', 'sideColor'];
 // The collar, the cuffs and the two hems are always solid.
@@ -160,7 +165,7 @@ export const RANGES = Object.freeze({ stripes: COUNT, width: SHARE, shortsStripe
 export const opacityOf = color => color + 'Opacity';
 // Kits saved before opacity, patterned shorts or side stripe styles existed have no such fields: they keep the look they had.
 const solid = Object.freeze(Object.fromEntries(SHEER.map(k => [opacityOf(k), 100])));
-const plainShorts = second => ({ shortsPattern: 'solid', shortsSecondary: second, shortsStripes: 5, shortsWidth: 50, sideStyle: 'single', sideWidth: SIDE_WIDTHS.single });
+const plainShorts = second => ({ shortsPattern: 'solid', shortsMirror: false, shortsSecondary: second, shortsStripes: 5, shortsWidth: 50, sideStyle: 'single', sideWidth: SIDE_WIDTHS.single });
 // Earlier builds ignored old shortsHem fields; preserve their visible appearance while adding separate controls.
 const complete = kit => {
   if (kit === null || typeof kit !== 'object' || Array.isArray(kit)) return kit;
@@ -207,7 +212,7 @@ const withDefaultManufacturer = (club, kits) => {
 };
 const validKit = (club, kit, slot) => sameKeys(kit, KIT_KEYS) && SPONSORS.includes(kit.sponsor) && palette(club, slot, 'sponsorColor').includes(kit.sponsorColor) && palette(club, slot, 'sponsorPatchColor').includes(kit.sponsorPatchColor) && PATTERNS.includes(kit.pattern) && (!isPlain(slot) || Object.entries(plain(kit)).every(([k, v]) => kit[k] === v)) && SHORTS_PATTERNS.includes(kit.shortsPattern) && COLORS.every(k => palette(club, slot, k).includes(kit[k]))
   && ['stripes', 'width', 'shortsStripes', 'shortsWidth', 'sideWidth'].every(k => step(kit[k], RANGES[k])) && SHEER.every(k => step(kit[opacityOf(k)], RANGES.opacity)) && (kit.sleevesStyle === null || sleeveChoices(kit.pattern).includes(kit.sleevesStyle))
-  && (kit.manufacturer === null || Object.hasOwn(MANUFACTURERS, kit.manufacturer)) && SIDE_STYLES.includes(kit.sideStyle) && ['hem', 'shortsEdge', 'side', 'sponsorPatch', 'mirror'].every(k => typeof kit[k] === 'boolean');
+  && (kit.manufacturer === null || Object.hasOwn(MANUFACTURERS, kit.manufacturer)) && SIDE_STYLES.includes(kit.sideStyle) && ['hem', 'shortsEdge', 'side', 'sponsorPatch', 'mirror', 'shortsMirror'].every(k => typeof kit[k] === 'boolean');
 // Returns a clean copy with a fixed key order, or null when a field is outside the editor's rules.
 function cleanKits(club, kits) {
   if (!sameKeys(kits, SLOTS)) return null;
@@ -316,9 +321,10 @@ export function createState(club, stored = null) {
           Object.assign(kit, startSize(value));
           if (!hasMirror(value)) kit.mirror = false;
           if (value !== kit.pattern && ['halves', 'quarters'].includes(value)) kit.sleevesStyle = 'reversed';
+          else if (value !== kit.pattern && ['lion', 'oak', 'pine', 'mountains', 'river'].includes(value)) kit.sleevesStyle = 'follow';
           else if (kit.sleevesStyle === 'reversed' && !sleeveChoices(value).includes('reversed')) kit.sleevesStyle = null;
         }
-        if (key === 'shortsPattern') { const { stripes, width } = startSize(value); Object.assign(kit, { shortsStripes: stripes, shortsWidth: width }); }
+        if (key === 'shortsPattern') { const { stripes, width } = startSize(value); Object.assign(kit, { shortsStripes: stripes, shortsWidth: width }); if (!hasShortsMirror(value)) kit.shortsMirror = false; }
         if (key === 'sideStyle') kit.sideWidth = SIDE_WIDTHS[value];
         kit[key] = value;
         if (key === 'manufacturer' || key === 'sponsor') for (const other of SLOTS) if (kits[other]) kits[other][key] = value;
@@ -352,7 +358,7 @@ export const toRender = kit => ({
   pattern: kit.pattern, mirror: Boolean(kit.mirror), primary: kit.primary, secondary: kit.secondary, tertiary: kit.tertiary, quaternary: kit.quaternary, stripes: kit.stripes, width: kit.width,
   sleeves: sleevesStyle(kit) !== 'solid' ? 'pattern' : kit.sleeves, reverseSleeves: sleevesStyle(kit) === 'reversed', ...Object.fromEntries(['collar', 'cuffs', 'hem'].map(k => [k, kit.hem ? kit.edges : null])), shortsHem: kit.shortsEdge ? kit.shortsEdgeColor : null,
   shorts: kit.shortsColor,
-  shortsPattern: kit.shortsPattern, shortsSecondary: kit.shortsSecondary, shortsStripes: kit.shortsStripes, shortsWidth: kit.shortsWidth, shortsSide: kit.side ? kit.sideColor : null,
+  shortsPattern: kit.shortsPattern, shortsMirror: Boolean(kit.shortsMirror), shortsSecondary: kit.shortsSecondary, shortsStripes: kit.shortsStripes, shortsWidth: kit.shortsWidth, shortsSide: kit.side ? kit.sideColor : null,
   shortsSideStyle: kit.sideStyle, shortsSideWidth: kit.sideWidth,
   opacity: { primary: kit.primaryOpacity, secondary: kit.secondaryOpacity, tertiary: kit.tertiaryOpacity, quaternary: kit.quaternaryOpacity, sleeves: kit.sleevesOpacity, shorts: kit.shortsColorOpacity, shortsSecondary: kit.shortsSecondaryOpacity, shortsSide: kit.sideColorOpacity }
 });
