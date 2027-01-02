@@ -164,16 +164,23 @@ agreement. The loan is scheduled for the next sporting snapshot.
 ### Loan execution
 
 A confirmed loan is executed on the day it was agreed, before the next day's
-lineups and Training are frozen. An internal command, with no public route or
-schedule, handles one due loan at a time. It pays the reserved fee to the
-seller, registers the player with the buyer until day 56 and saves a receipt,
-all in one transaction. If any part fails, nothing changes. Repeating the
-command never pays or registers twice. The seller's signed contract is unchanged.
+lineups and Training are frozen. The DEV operator starts it with the
+`execute-loan` action, one due loan at a time and the oldest first; there is no
+public route or schedule. The action pays the reserved fee to the seller,
+registers the player with the buyer until day 56 and saves a receipt, all in one
+transaction. If any part fails, nothing changes. Repeating the action never pays
+or registers twice. The seller's signed contract is unchanged.
 
 The calendar cannot move to the next day while an agreement is still waiting.
-A loan whose day has passed is refused, because a registration cannot be
-backdated. The operator action that starts the command, cancellation, the
-buyer's wage share, early return and purchase options are tracked in #1068.
+A loan whose day has passed cannot start, because a registration cannot be
+backdated. The `cancel-loan` action closes a due loan only when it can no longer
+start: its day has passed, or the contract, the clubs or another registration no
+longer allow it. The buyer gets the whole reserved fee back, the player stays
+with the seller and the calendar can move on. A loan that can still start is
+refused, so this is not a way to withdraw from a confirmed agreement.
+
+The buyer's wage share, loan expiry, early return and purchase options are
+tracked in #1068.
 
 ## Between two seasons
 

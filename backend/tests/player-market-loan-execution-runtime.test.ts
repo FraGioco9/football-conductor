@@ -4,7 +4,8 @@ import type {Database} from '../src/database.ts';
 import {economicAssert,postEconomicOperation,provisionClubAccounts,readEconomicBalance,reconcileEconomy,reserveEconomicFunds,type LedgerIntent} from '../src/economic-ledger.ts';
 import {NEXT_SPORTING_ROSTER_SQL} from '../src/effective-player-contracts.mjs';
 import {prepareMarketCalendarGuards} from '../src/player-market-calendar-guards.ts';
-import {executeNextMarketLoan} from '../src/player-market-loan-execution.ts';
+import {executeDevOperator} from '../src/dev-operator.ts';
+import {cancelNextMarketLoan,executeNextMarketLoan} from '../src/player-market-loan-execution.ts';
 import {readWorld} from '../src/world-repository.ts';
 import {setupPlayerMarketFixture} from './fixtures/player-market.ts';
 import {seedUnifiedOperator} from './fixtures/unified-operator.ts';
@@ -52,6 +53,18 @@ async function setup(){
  };
  return {...fixture,session,access,setDay,terms,rows,balances,agree};
 }
+/** Loses the answer of the batch that first commits a receipt. */
+const losingAnswer=(f:Awaited<ReturnType<typeof setup>>)=>{
+ const state={lost:false};
+ return {state,db:{prepare:(sql:string)=>f.db.prepare(sql),batch:async(statements:any[])=>{
+  const result=await f.db.batch(statements);
+  if(!state.lost&&(await f.rows('player_market_receipts')).length){state.lost=true;throw Error('connection lost')}
+  return result;
+ }} as unknown as Database};
+};
+/** Another sporting registration of the same term, which makes its loan impossible. */
+const registerElsewhere=(db:Database,offerId:string,startTick:number)=>db.prepare(`INSERT INTO player_sporting_registrations(contract_id,club_key,start_tick,end_tick)
+ SELECT seller_contract_id,buyer_club,?,56 FROM player_market_offers WHERE id=?`).bind(startTick,offerId).run();
 const rosterClub=(db:Database,playerId:number)=>db.prepare(`SELECT club_key,registration_id FROM ${NEXT_SPORTING_ROSTER_SQL} r WHERE r.player_id=?`)
  .bind(playerId).first<{club_key:string;registration_id:number|null}>();
 
@@ -78,14 +91,9 @@ it('commits the held fee, sporting registration and receipt together on the agre
  expect(await readWorld(db)).toEqual(world);
 
  // Committed, but the answer is lost: the same call still reports the one execution.
- let lost=false;
- const unreliable={prepare:(sql:string)=>db.prepare(sql),batch:async(statements:any[])=>{
-  const result=await db.batch(statements);
-  if(!lost&&(await f.rows('player_market_receipts')).length){lost=true;throw Error('connection lost')}
-  return result;
- }} as unknown as Database;
- const executed=await executeNextMarketLoan(unreliable,session,now,world);
- expect(lost).toBe(true);
+ const unreliable=losingAnswer(f);
+ const executed=await executeNextMarketLoan(unreliable.db,session,now,world);
+ expect(unreliable.state.lost).toBe(true);
  expect(executed).toMatchObject({offerId:'paid',playerId:1,buyerClub:f.buyerClub,sellerClub:f.sellerClub,feeCc:250,startTick:9,endTick:56,committedAt:now});
  expect(await f.rows('player_sporting_registrations')).toMatchObject([{contract_id:contractId,club_key:f.buyerClub,start_tick:9,end_tick:56}]);
  expect(await f.rows('player_market_receipts')).toEqual([{offer_id:'paid',step_key:'execution',effective_tick:9,committed_at:now,
@@ -142,10 +150,104 @@ it('fails closed without authority, after the agreed day, or when the term chang
  await f.agree('late',6,0,11);
  await expect(db.batch(planned)).rejects.toThrow();
  await expect(executeNextMarketLoan(db,session,now)).rejects.toMatchObject({status:409,code:'market_loan_overdue'});
- await db.prepare("INSERT INTO player_market_receipts VALUES('late','execution',12,?,'cancelled',NULL)").bind(now).run();
- // Another sporting registration of the same term makes the agreement impossible.
- await db.prepare('INSERT INTO player_sporting_registrations(contract_id,club_key,start_tick,end_tick) SELECT seller_contract_id,buyer_club,13,56 FROM player_market_offers WHERE id=?').bind('paid').run();
+ expect(await cancelNextMarketLoan(db,session,now)).toMatchObject({offerId:'late'});
+ await registerElsewhere(db,'paid',13);
  await expect(executeNextMarketLoan(db,session,now)).rejects.toMatchObject({status:409});
  await untouched();
  await expect(prepareMarketCalendarGuards(db,await readWorld(db))).rejects.toMatchObject({code:'market_execution_pending'});
+},60_000);
+
+it('cancels an overdue loan once, returning the whole reserved fee',async()=>{
+ const f=await setup(),{db,session}=f;
+ await f.setDay(12);
+ const before=await f.terms();
+ await f.agree('late-paid',1,250,10);
+ await f.agree('late-free',6,0,11);
+ const world=await readWorld(db),journals=await f.rows('economic_transactions');
+ await expect(cancelNextMarketLoan(db,{...session,unified:undefined},now)).rejects.toMatchObject({status:403});
+ await expect(cancelNextMarketLoan(db,session,now,{...world,revision:world.revision-1})).rejects.toMatchObject({code:'stale_world'});
+
+ // Interrupted after the release, before the receipt: the fee stays reserved.
+ await db.prepare("CREATE TRIGGER fail_receipt BEFORE INSERT ON player_market_receipts BEGIN SELECT RAISE(ABORT,'interrupted'); END").run();
+ await expect(cancelNextMarketLoan(db,session,now)).rejects.toMatchObject({status:409});
+ await db.prepare('DROP TRIGGER fail_receipt').run();
+ expect(await f.balances()).toEqual([[1000,250,750],[0,0,0]]);
+ expect(await f.rows('player_market_receipts')).toEqual([]);
+ expect(await readWorld(db)).toEqual(world);
+
+ // Oldest first, and a lost answer still reports the one cancellation.
+ const unreliable=losingAnswer(f);
+ expect(await cancelNextMarketLoan(unreliable.db,session,now)).toEqual({offerId:'late-paid',playerId:1,buyerClub:f.buyerClub,
+  sellerClub:f.sellerClub,feeCc:250,cancelledTick:12,committedAt:now});
+ expect(unreliable.state.lost).toBe(true);
+ expect(await f.balances()).toEqual([[1000,0,1000],[0,0,0]]);
+ await expect(prepareMarketCalendarGuards(db,await readWorld(db))).rejects.toMatchObject({code:'market_execution_pending'});
+
+ const both=await Promise.allSettled([cancelNextMarketLoan(db,session,now),cancelNextMarketLoan(db,session,now)]);
+ expect(both.some(result=>result.status==='fulfilled')).toBe(true);
+ expect(await cancelNextMarketLoan(db,session,now)).toBeNull();
+ expect(await executeNextMarketLoan(db,session,now)).toBeNull();
+ const receipt={step_key:'execution',effective_tick:12,committed_at:now,outcome:'cancelled',journal_id:null};
+ expect((await f.rows('player_market_receipts')).sort((a,b)=>a.offer_id<b.offer_id?-1:1))
+  .toEqual([{offer_id:'late-free',...receipt},{offer_id:'late-paid',...receipt}]);
+
+ // No money moved, nobody changed club and the calendar may advance again.
+ expect(await f.rows('economic_transactions')).toEqual(journals);
+ expect(await f.rows('player_sporting_registrations')).toEqual([]);
+ expect(await f.terms()).toEqual(before);
+ expect(await rosterClub(db,1)).toMatchObject({club_key:f.sellerClub});
+ expect((await reconcileEconomy(db,f.access)).ok).toBe(true);
+ await db.batch(await prepareMarketCalendarGuards(db,await readWorld(db)));
+},60_000);
+
+it('cancels a loan due today only when it can no longer start',async()=>{
+ const f=await setup(),{db,session}=f;
+ await f.setDay(12);
+ await f.agree('paid',1,250,12);
+ await expect(cancelNextMarketLoan(db,session,now)).rejects.toMatchObject({status:409,code:'market_loan_executable'});
+ expect(await f.balances()).toEqual([[1000,250,750],[0,0,0]]);
+ await registerElsewhere(db,'paid',13);
+ await expect(executeNextMarketLoan(db,session,now)).rejects.toMatchObject({status:409});
+ expect(await cancelNextMarketLoan(db,session,now)).toMatchObject({offerId:'paid',cancelledTick:12});
+ expect(await f.balances()).toEqual([[1000,0,1000],[0,0,0]]);
+ expect((await reconcileEconomy(db,f.access)).ok).toBe(true);
+ await db.batch(await prepareMarketCalendarGuards(db,await readWorld(db)));
+},60_000);
+
+it('runs both loan actions through the DEV operator, one bounded command per request',async()=>{
+ const f=await setup(),{db,session}=f;
+ await f.setDay(12);
+ const url='http://app.localhost:2000/api/dev/operator';
+ const operate=async(action:string,data={},confirmed=action)=>{
+  const world=await readWorld(db),scope=world.generation+' '+world.seasonNumber+':'+world.day;
+  return executeDevOperator(new Request(url,{method:'POST',headers:{'Content-Type':'application/json'},
+   body:JSON.stringify({action,expectedGeneration:world.generation,expectedSeason:world.seasonNumber,expectedDay:world.day,
+    confirmation:'DEV '+confirmed+' '+scope,data})}),db,session,now,'a'.repeat(40)) as Promise<any>;
+ };
+ const nextDue=async()=>(await executeDevOperator(new Request(url),db,session,now,'a'.repeat(40)) as any).dueLoan;
+ expect(await nextDue()).toBeNull();
+ expect(await operate('execute-loan')).toEqual({done:true,loan:null});
+ expect(await operate('cancel-loan')).toEqual({done:true,loan:null});
+
+ await f.agree('late',6,0,11);
+ await f.agree('paid',1,250,12);
+ expect(await nextDue()).toEqual({offerId:'late',playerId:6,buyerClub:f.buyerClub,sellerClub:f.sellerClub,feeCc:0,executionTick:11,executable:false});
+ await expect(operate('cancel-loan',{},'execute-loan')).rejects.toMatchObject({status:422});
+ await expect(operate('cancel-loan',{offerId:'paid'})).rejects.toMatchObject({status:422});
+ await expect(operate('execute-loan')).rejects.toMatchObject({code:'market_loan_overdue'});
+ expect(await operate('cancel-loan')).toMatchObject({done:true,loan:{offerId:'late'}});
+ expect(await nextDue()).toMatchObject({offerId:'paid',feeCc:250,executionTick:12,executable:true});
+ await expect(operate('cancel-loan')).rejects.toMatchObject({code:'market_loan_executable'});
+ expect(await operate('execute-loan')).toMatchObject({done:false,loan:{offerId:'paid',startTick:12}});
+ expect(await operate('execute-loan')).toEqual({done:true,loan:null});
+ expect(await f.balances()).toEqual([[750,0,750],[250,0,250]]);
+
+ // Outside an active season, or before the market migration, nothing may run.
+ const {day}=await readWorld(db);
+ await db.prepare("UPDATE world_state SET phase='preparing',day=0 WHERE id=1").run();
+ for(const action of ['execute-loan','cancel-loan'])await expect(operate(action)).rejects.toMatchObject({code:'dev_operator_prerequisites'});
+ await db.prepare("UPDATE world_state SET phase='active',day=? WHERE id=1").bind(day).run();
+ await db.prepare("DELETE FROM d1_migrations WHERE name='0085_player_market.sql'").run();
+ expect(await nextDue()).toBeNull();
+ await expect(operate('execute-loan')).rejects.toMatchObject({code:'dev_operator_schema_not_ready'});
 },60_000);

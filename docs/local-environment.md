@@ -171,10 +171,11 @@ An hourly job removes uncommitted player previews (`backend/src/player-preview-r
 
 ## Shared world operator (#791)
 
-`tools/dev-operator.ps1` prepares the shared DEV world in separate phases: `start`, `status`, `fit-preview`, `rebase`, `prepare`, `fund-preview`, `fund`, `populate`, `sign`, `publish`, `settle`, `reserve-next`, `refresh-values`, `roster-check`.
+`tools/dev-operator.ps1` prepares the shared DEV world in separate phases: `start`, `status`, `fit-preview`, `rebase`, `prepare`, `fund-preview`, `fund`, `populate`, `sign`, `publish`, `settle`, `reserve-next`, `refresh-values`, `execute-loan`, `cancel-loan`, `roster-check`.
 
 - **Every phase that writes needs its own owner approval** and a fresh backup.
 - It is off unless `FC_DEV_OPERATOR_SOURCE` holds the exact 40-character commit, and it only answers on loopback against the `dev-preview` database. It can be used while `--lan` is on, but only from this PC.
 - New opening funding uses `rewardVersion: "economy-v2-v1"`. Provide the funding policy version, free reserve and issuance limit. The server calculates the club funding amounts.
+- `status` shows the next due loan and whether it can still start. `execute-loan` starts every loan due today; `cancel-loan` closes only that next loan, and only when it can no longer start. See [loan execution](players-and-contracts.md#loan-execution).
 - After a timeout run `status` and resume. Never run two operations together.
 - Rules for the resulting world are in [players and contracts](players-and-contracts.md).

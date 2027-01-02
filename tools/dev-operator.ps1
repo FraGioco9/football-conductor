@@ -1,7 +1,7 @@
 #requires -Version 7.0
 [CmdletBinding()]
 param(
- [Parameter(Mandatory)][ValidateSet('start','status','fit-preview','rebase','prepare','fund-preview','fund','populate','sign','publish','settle','reserve-next','refresh-values','roster-check')][string]$Action,
+ [Parameter(Mandatory)][ValidateSet('start','status','fit-preview','rebase','prepare','fund-preview','fund','populate','sign','publish','settle','reserve-next','refresh-values','execute-loan','cancel-loan','roster-check')][string]$Action,
  [string]$ApprovedCommit,[string]$Seed,[string]$PlanPath,[string]$EvidencePath,[string]$ResetReceiptPath,
  [string]$FundingPath,[string]$ApprovalHash,
  [ValidateRange(1,2000)][int]$MaxRequests=400,
@@ -86,7 +86,7 @@ if(-not $readOnly){
  if((Read-Host "Type exactly: $confirmation") -cne $confirmation){throw 'Not authorized.'}
 }
 $body=@{action=$Action;expectedGeneration=$w.generation;expectedSeason=$w.seasonNumber;expectedDay=$w.day;confirmation=$confirmation;data=$data}|ConvertTo-Json -Depth 100 -Compress
-$loop=$Action -in @('fund','populate','sign','settle','refresh-values')
+$loop=$Action -in @('fund','populate','sign','settle','refresh-values','execute-loan')
 for($i=1;$i -le $(if($loop){$MaxRequests}else{1});$i++){
  # No automatic replay after transport error: resume the same phase explicitly from durable receipts.
  $result=Invoke-RestMethod -Uri $Endpoint -Method Post -ContentType 'application/json' -Body $body -WebSession $Session -Headers $headers -MaximumRedirection 0 -TimeoutSec 310
