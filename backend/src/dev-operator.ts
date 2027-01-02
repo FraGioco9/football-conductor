@@ -20,14 +20,14 @@ import {executeRewardSettlementBatch} from './reward-settlement-command.ts';
 import {ECONOMY_V2_REWARDS,supportsRewardVersion} from './reward-settlement-plan.mjs';
 import {settleNextPayrollBatch,reconcilePayrollPayday} from './payroll-settlement-command.ts';
 import {loadSeasonSnapshotAuthority} from './season-snapshot-authority.ts';
-import {CURRENT_PLAYER_CONTRACTS_SQL} from './effective-player-contracts.mjs';
+import {CURRENT_SPORTING_ROSTER_SQL} from './effective-player-contracts.mjs';
 import {refreshMarketValueIndexBatch,marketValueIndexVersion,marketValueIndexReadiness} from './player-market-value-index.ts';
 import {manifestDigest,reserveRetainedFirst} from '../../tools/world-bootstrap-791/planner.mjs';
 
 import {DEV_OPERATOR_MAX_BYTES as MAX_BYTES} from './dev-operator-wire.mjs';
 const invalid=()=>new ApiError(422,'dev_operator_invalid');
 const blocked=()=>new ApiError(409,'dev_operator_prerequisites');
-const requiredMigrations=['0042_opening_world_runs.sql','0043_reward_calendar_milestones.sql','0044_payroll_obligations.sql','0045_economic_genesis_guards.sql','0046_player_lifecycle_season_two.sql','0047_zero_inactive_opening_capital.sql','0051_conductor_credits_columns.sql','0081_economy_v2_relegation_salaries.sql','0082_funded_reward_calendar.sql'];
+const requiredMigrations=['0042_opening_world_runs.sql','0043_reward_calendar_milestones.sql','0044_payroll_obligations.sql','0045_economic_genesis_guards.sql','0046_player_lifecycle_season_two.sql','0047_zero_inactive_opening_capital.sql','0051_conductor_credits_columns.sql','0081_economy_v2_relegation_salaries.sql','0082_funded_reward_calendar.sql','0084_player_sporting_registrations.sql'];
 const requiredObjects=['opening_world_runs','opening_world_staging','economic_genesis_status','payroll_runs','payroll_claim_outstanding','player_contract_promotion_salary','player_contract_salary_adjustments','player_lifecycle_season_two'];
 const readActions=['fit-preview','prepare','fund-preview','roster-check'] as const;
 const writeActions=['rebase','fund','populate','sign','publish','settle','reserve-next','refresh-values'] as const;
@@ -142,7 +142,7 @@ export async function executeDevOperator(request:Request,db:Database,session:Adm
   if(clubs.length!==256||new Set(clubs).size!==256)throw blocked();
   const rows=(await db.batch([...read,guard,...authority.guards,db.prepare(`SELECT a.club_key,COUNT(*) AS players,
    SUM(CASE WHEN json_extract(p.payload_json,'$.primary_position')='GK' THEN 1 ELSE 0 END) AS goalkeepers
-   FROM ${CURRENT_PLAYER_CONTRACTS_SQL} a JOIN generated_players p ON p.id=a.player_id GROUP BY a.club_key`)] )).at(-1)!.results;
+   FROM ${CURRENT_SPORTING_ROSTER_SQL} a JOIN generated_players p ON p.id=a.player_id GROUP BY a.club_key`)] )).at(-1)!.results;
   const byClub=new Map(rows.map(r=>[String(r.club_key),r]));
   const rosters=clubs.map(clubKey=>({clubKey,players:Number(byClub.get(clubKey)?.players??0),goalkeepers:Number(byClub.get(clubKey)?.goalkeepers??0)}));
   const shortages=rosters.filter(r=>r.players<11||r.goalkeepers<1);
