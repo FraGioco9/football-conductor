@@ -58,7 +58,7 @@ test('ME-01 lab is accessible on local DEV app host with strict headers and asse
   assert.match(page.body,/Development<\/h2>/);
   assert.match(page.body,/>Match Engine<\/span>/);
   assert.doesNotMatch(page.body,/>Match Engine Lab<\/span>/);
-  assert.match(page.body,/id="nav01-children"/);
+  assert.match(page.body,/id="app-nav-world-history"/);
   assert.match(page.body,/id="app-nav-profile"/);
   assert.match(page.body,/data-nav01-clubs/);
   assert.match(page.body,/data-nav01-guide/);
@@ -105,12 +105,12 @@ test('ME-01 lab is accessible on local DEV app host with strict headers and asse
   }
   const bootstrap = await fetchLocal(server,'/__fc_match_engine__/sidebar-first-paint.js');
   assert.match(bootstrap.body,/path==='\/dev\/match-engine'/);
-  assert.match(bootstrap.body,/fc-nav01-expanded/);
+  assert.match(bootstrap.body,/data-nav01-history/);
   const app = await fetchLocal(server,'/dashboard');
   assert.equal(app.status,200);
   assert.match(app.body,/data-me-dev-link/);
   assert.equal((app.body.match(/data-me-dev-link/g) || []).length,1);
-  assert.match(app.body,/id="nav01-children"/);
+  assert.match(app.body,/id="app-nav-world-history"/);
   assert.match(app.body,/data-nav01-guide/);
   assert.match(app.body,/id="app-nav-profile"/);
   const siteHost = await fetchLocal(server,'/dashboard',{host:'localhost:2000'});
@@ -161,7 +161,7 @@ test('Lab sidebar preserves every canonical section and link, adding only Develo
   assert.match(lab,/src="\/__fc_match_engine__\/sidebar-first-paint\.js"/);
   assert.match(lab,/id="app-nav-profile"/);
   assert.match(lab,/data-nav01-guide/);
-  assert.match(lab,/id="nav01-children"/);
+  assert.match(lab,/id="app-nav-world-history"/);
   assert.match(lab,/class="app-brand" href="http:\/\/localhost:2000\/"/);
   assert.match(lab,/href="http:\/\/localhost:2000\/guide" data-nav01-guide/);
   assert.throws(()=>renderMatchEngineLab(template,'not a dashboard'),/sidebar/);

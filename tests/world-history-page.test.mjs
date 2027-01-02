@@ -47,9 +47,10 @@ test('#581: hosting and source never expose an active season as closed history',
 test('#581: World History is a full-size World sidebar link and uses shared site dropdowns',()=>{
  const html=read('history/index.html');
  const nav=html.slice(html.indexOf('<nav class="fc-shell-nav"'),html.indexOf('</nav>'));
- const submenu=nav.indexOf('id="nav01-children"'),submenuEnd=nav.indexOf('</div>',submenu);
+ const competitions=nav.indexOf('id="app-nav-divisions"'),competitionsEnd=nav.indexOf('</a>',competitions);
  const link=nav.indexOf('id="app-nav-world-history"'),explore=nav.indexOf('data-nav01="3"');
- assert.ok(submenu>0&&link>submenuEnd&&link<explore,'History is a World sibling, not a hidden nested submenu item');
+ assert.ok(competitions>0&&link>competitionsEnd&&link<explore,'History is a World sibling immediately after Competitions');
+ assert.doesNotMatch(nav,/nav01-children|nav01-expand|nav01-row/,'Competitions has no nested Domestic/International submenu');
  assert.match(nav,/id="app-nav-world-history" href="\/history" data-nav01-history aria-current="page"><svg class="fc-icon" width="18" height="18"/);
  assert.equal((nav.match(/id="app-nav-world-history"/g)||[]).length,1,'one History item in initial HTML');
  assert.equal((nav.match(/aria-current="page"/g)||[]).length,1,'History is the unique active item before JavaScript runs');
@@ -67,7 +68,7 @@ test('#581: World History is a full-size World sidebar link and uses shared site
  assert.match(runtime,/window\.fcBindCompetitionMenu\(/);
  assert.match(runtime,/syncFilters\(\)/);
  assert.match(runtime,/fitViewport:true/);
- assert.match(sidebar,/historyChildren\.insertAdjacentElement\('afterend',historyLink\)/);
+ assert.match(sidebar,/competitionsLink\.insertAdjacentElement\('afterend',historyLink\)/);
  assert.match(sidebar,/width=\\"18\\" height=\\"18\\"/);
  assert.doesNotThrow(()=>new Function(runtime),'History view script parses');
  assert.doesNotThrow(()=>new Function(sidebar),'Sidebar script parses');
