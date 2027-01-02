@@ -790,26 +790,22 @@ export const patterns = Object.freeze({
       return sampleStencil(mask, 240, 500, sx, sy);
     };
   },
-  // Nautical compass rose anchored permanently in the lower-right corner (position stays fixed as size scales), mirrorable.
-  compass: (s, { width, mirror }) => {
-    const mask = decodeStencil('compass', COMPASS_ART_RLE, 440, 620);
-    const sign = mirror ? -1 : 1, rx = s.half * (1.644 + 1.60 * width / 100), ry = rx * (620 / 440);
-    const ax = s.half * 0.82, ay = -s.length * 0.14;
-    return (u, v, part, i) => {
-      const fu = s.FX && i != null ? s.FX[i] : u, fv = s.FY && i != null ? s.FY[i] : v;
-      return sampleStencil(mask, 440, 620, (sign * fu - ax) / rx + 0.2392, (ay - fv) / ry - 0.6478);
+  // Nautical compass rose and ship's helm anchored permanently in the lower-right corner (tilted 15° clockwise, position stays fixed as size scales), mirrorable.
+  ...(() => {
+    const angle = 15 * Math.PI / 180, cos = Math.cos(angle), sin = Math.sin(angle);
+    const nauticalMotif = (name, rle) => (s, { width, mirror }) => {
+      const mask = decodeStencil(name, rle, 440, 620);
+      const sign = mirror ? -1 : 1, rx = s.half * (1.644 + 1.60 * width / 100), ry = rx * (620 / 440);
+      const ax = s.half * 0.82, ay = -s.length * 0.14;
+      return (u, v, part, i) => {
+        const fu = s.FX && i != null ? s.FX[i] : u, fv = s.FY && i != null ? s.FY[i] : v;
+        const dx = sign * fu - ax, dy = fv - ay;
+        const rdx = dx * cos + dy * sin, rdy = -dx * sin + dy * cos;
+        return sampleStencil(mask, 440, 620, rdx / rx + 0.2392, -rdy / ry - 0.6478);
+      };
     };
-  },
-  // Stylized ship's helm anchored permanently in the lower-right corner (position stays fixed as size scales), mirrorable.
-  helm: (s, { width, mirror }) => {
-    const mask = decodeStencil('helm', HELM_ART_RLE, 440, 620);
-    const sign = mirror ? -1 : 1, rx = s.half * (1.644 + 1.60 * width / 100), ry = rx * (620 / 440);
-    const ax = s.half * 0.82, ay = -s.length * 0.14;
-    return (u, v, part, i) => {
-      const fu = s.FX && i != null ? s.FX[i] : u, fv = s.FY && i != null ? s.FY[i] : v;
-      return sampleStencil(mask, 440, 620, (sign * fu - ax) / rx + 0.2392, (ay - fv) / ry - 0.6478);
-    };
-  },
+    return { compass: nauticalMotif('compass', COMPASS_ART_RLE), helm: nauticalMotif('helm', HELM_ART_RLE) };
+  })(),
   // Seamless irregular railway switch network tiling continuously across torso, sleeves, and shorts via unified FX/FY, mirrorable.
   railway: (s, { width, mirror, isShorts }) => {
     const mask = decodeStencil('railway', RAILWAY_ART_RLE, 240, 320);
