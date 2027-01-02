@@ -1,3 +1,4 @@
+import {acceptMarketLoan,proposeMarketLoan} from './player-market-loan-negotiation.ts';
 import {previewMarketOffer} from './player-market-preview.ts';
 import {projectCcContractQuote} from './cc-read-projection.mjs';
 import {previewPresidentRenewal,signPresidentRenewal} from './player-contract-renewals.ts';
@@ -101,6 +102,14 @@ export async function handlePlayer(request:Request,env:PlayerEnv):Promise<Respon
    if(!['local','preview'].includes(env.PLAYER_MODE??''))throw new ApiError(403,'permission_denied');
    await playerRequireCsrf(session.csrfDigest,request.headers.get('X-CSRF-Token'));
    return json(200,await previewMarketOffer(db,session,await readJsonBody(request),now,env.PLAYER_MARKET_CLOCK));
+  }
+  if(path==='/api/account/player-market/loan/propose'||path==='/api/account/player-market/loan/accept'){
+   if(!['local','preview'].includes(env.PLAYER_MODE??''))throw new ApiError(403,'permission_denied');
+   await playerRequireCsrf(session.csrfDigest,request.headers.get('X-CSRF-Token'));
+   const raw=await readJsonBody(request);
+   if(path==='/api/account/player-market/loan/propose')
+    return json(200,await proposeMarketLoan(db,session,raw,request.headers.get('Idempotency-Key'),now,env.PLAYER_MARKET_CLOCK));
+   return json(200,await acceptMarketLoan(db,session,raw,now,env.PLAYER_MARKET_CLOCK));
   }
   if(path==='/api/account/player-renewals/preview'||path==='/api/account/player-renewals/sign'){
    if(!['local','preview'].includes(env.PLAYER_MODE??''))throw new ApiError(403,'permission_denied');

@@ -68,8 +68,57 @@ it('preserves contracts on upgrade, previews offers privately, and guards agreem
  expect(await call({buyerClub:sellerClub})).toMatchObject({status:403,body:{error:{code:'club_role_forbidden'}}});
  expect(await call({expectedRevision:0})).toMatchObject({status:409,body:{error:{code:'stale_world'}}});
  expect(await call({offerCc:-1})).toMatchObject({status:422});
+ expect(await db.prepare('SELECT count(*) AS n FROM player_market_offers').first()).toEqual({n:0});
+
+ const sellerToken='7'.repeat(64),sellerCsrf=await playerCsrfFor(sellerToken);
+ await db.prepare(`INSERT INTO player_accounts(
+  id,email_normalized,password_verifier,credential_version,email_verified_at,status,created_at,updated_at)
+  VALUES('market-seller','seller@example.invalid','fixture-no-login',1,?,'active',?,?)`).bind(now,now,now).run();
+ await db.prepare(`INSERT INTO player_sessions(
+  token_digest,account_id,credential_version,csrf_digest,created_at,last_seen_at,expires_at)
+  VALUES(?,'market-seller',1,?,?,?,?)`).bind(await digestOpaqueToken(sellerToken),
+   await digestOpaqueToken(sellerCsrf),now,now,now+3600).run();
+ await db.prepare(`INSERT INTO club_license_state(club_key,account_id,version,updated_at,updated_by)
+  VALUES(?,'market-seller',1,?,'fixture')`).bind(sellerClub,now).run();
+
+ async function loanCall(action:'propose'|'accept',payload:Record<string,unknown>,asSeller=false,key='loan-proposal-fixture',clock?:string){
+  const revision=(await readWorld(db)).revision;
+  const request=new Request(origin+'/api/account/player-market/loan/'+action,{
+   method:'POST',headers:{Cookie:'fc_player_local='+(asSeller?sellerToken:token),Origin:origin,
+    'Content-Type':'application/json','X-CSRF-Token':asSeller?sellerCsrf:csrf,'Idempotency-Key':key},
+   body:JSON.stringify({expectedGeneration:generation,expectedRevision:revision,...payload})
+  });
+  const result=await handlePlayer(request,{DB:db,PLAYER_MODE:'local',PLAYER_ORIGIN:origin,PLAYER_MARKET_CLOCK:clock});
+  return {status:result.status,body:await result.json() as {offerId:string}};
+ }
+ const offerTerms={buyerClub,sellerClub,playerId:1,feeCc:125,wageTwentieths:7,optionPriceCc:null};
+ const propose=(terms=offerTerms,key='loan-proposal-fixture')=>loanCall('propose',terms,false,key,clockConfig);
+ expect(await loanCall('propose',offerTerms)).toMatchObject({status:409,body:{error:{code:'market_clock_unavailable'}}});
+ const [first,repeat]=await Promise.all([propose(),propose()]);
+ expect(first).toMatchObject({status:200,body:{playerId:1,buyerClub,sellerClub,feeCc:250,wageTwentieths:7,
+  optionPriceCc:null,expiresAt:midnight+86_400,acceptedAt:null}});
+ expect(repeat).toEqual(first);
+ expect(await propose({...offerTerms,feeCc:500})).toMatchObject({status:409,body:{error:{code:'idempotency_conflict'}}});
+ expect(await propose(offerTerms,'different-loan-proposal')).toMatchObject({status:409});
+ const acceptance={offerId:first.body.offerId,sellerClub};
+ expect(await loanCall('accept',acceptance,false,undefined,clockConfig)).toMatchObject({status:403});
+ const accept=()=>loanCall('accept',acceptance,true,undefined,clockConfig);
+ const [accepted,reaccepted]=await Promise.all([accept(),accept()]);
+ expect(accepted).toMatchObject({status:200,body:{offerId:first.body.offerId,acceptedAt:expect.any(Number)}});
+ expect(reaccepted).toEqual(accepted);
+ expect(await propose()).toEqual(first);
+ expect(await db.prepare('SELECT count(*) AS n FROM player_market_agreements').first()).toEqual({n:0});
+ expect(await db.prepare('SELECT count(*) AS n FROM economic_holds').first()).toEqual({n:0});
+ await db.prepare('UPDATE club_license_state SET version=version+1 WHERE club_key=?').bind(buyerClub).run();
+ expect(await accept()).toMatchObject({status:409,body:{error:{code:'market_loan_changed'}}});
+
  await setDay(13);
  expect(await call({},csrf,clockConfig)).toMatchObject({status:200,body:{window:null,clock:{status:'out_of_sync'}}});
+ const closedClockConfig=JSON.stringify({
+  worldGeneration:generation,seasonOneDayOneUtc:utc(midnight-12*86_400).replace('.000Z','Z')
+ });
+ expect(await loanCall('propose',offerTerms,false,'late-loan-proposal',closedClockConfig))
+  .toMatchObject({status:409,body:{error:{code:'market_window_closed'}}});
  await setDay(32);
  expect(await call({kind:'loan',offerCc:125})).toMatchObject({status:200,body:{
   availability:'candidate',offerCc:250,window:{opensOnDay:32,closesOnDay:35}}});
@@ -84,19 +133,20 @@ it('preserves contracts on upgrade, previews offers privately, and guards agreem
  expect(loan.body).not.toHaveProperty('contractId');
  await setDay(35);
  expect(await call()).toMatchObject({status:200,body:{window:null}});
- expect(await db.prepare('SELECT count(*) AS n FROM player_market_offers').first()).toEqual({n:0});
+ expect(await db.prepare('SELECT count(*) AS n FROM player_market_offers').first()).toEqual({n:1});
  expect(await db.prepare('SELECT count(*) AS n FROM economic_transactions').first()).toEqual({n:0});
 
  const insertOffer=db.prepare(`INSERT INTO player_market_offers(id,generation,player_id,seller_contract_id,
-  buyer_club,seller_club,kind,price_cc,created_at,expires_at) VALUES(?,?,?,?,?,?,'loan',?,10,20)`);
+  buyer_club,seller_club,kind,price_cc,buyer_license_version,seller_license_version,loan_wage_twentieths,created_at,expires_at)
+  VALUES(?,?,?,?,?,?,'loan',?,1,1,0,10,20)`);
  await expect(insertOffer.bind('wrong',generation,6,term!.id,buyerClub,sellerClub,0).run()).rejects.toThrow();
  await insertOffer.bind('loan',generation,1,term!.id,buyerClub,sellerClub,0).run();
  await insertOffer.bind('paid',generation,1,term!.id,buyerClub,sellerClub,250).run();
- const accept=db.prepare(`INSERT INTO player_market_offer_acceptances(offer_id,accepted_at,confirm_by)
+ const insertAcceptance=db.prepare(`INSERT INTO player_market_offer_acceptances(offer_id,accepted_at,confirm_by)
   VALUES(?,?,20)`);
- await expect(accept.bind('loan',20).run()).rejects.toThrow();
- await accept.bind('loan',11).run();
- await accept.bind('paid',11).run();
+ await expect(insertAcceptance.bind('loan',20).run()).rejects.toThrow();
+ await insertAcceptance.bind('loan',11).run();
+ await insertAcceptance.bind('paid',11).run();
  const agreement=db.prepare(`INSERT INTO player_market_agreements(
   offer_id,confirmed_at,execution_tick,agreed_terms_json) VALUES(?,?,8,'{}')`);
  await expect(agreement.bind('loan',20).run()).rejects.toThrow();

@@ -173,7 +173,8 @@ it('renews at expiry for AI clubs and authorized Presidents with proven funding 
  const hold={id:'hold:'+offerId,accountId:'club:IT-2',purpose:'COMMITMENT' as const,
   sourceId:offerId,configVersion:version,amountCc:250,actorId:'fixture'};
  await db.prepare(`INSERT INTO player_market_offers(id,generation,player_id,seller_contract_id,
-  buyer_club,seller_club,kind,price_cc,created_at,expires_at) VALUES(?,?,1,?,'IT-2','IT-1','transfer',250,?,?)`)
+  buyer_club,seller_club,kind,price_cc,buyer_license_version,seller_license_version,created_at,expires_at)
+  VALUES(?,?,1,?,'IT-2','IT-1','transfer',250,1,1,?,?)`)
   .bind(offerId,generation,rows[1].id,now-30,now+3600).run();
  await db.prepare('INSERT INTO player_market_offer_acceptances VALUES(?,?,?)').bind(offerId,now-20,now+3600).run();
  await reserveEconomicFunds(db,hold,{access:access()},now);

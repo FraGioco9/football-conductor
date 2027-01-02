@@ -136,6 +136,23 @@ disagreement between UTC and the current sporting day yields no UTC deadline.
 The preview is read-only. Binding commands still need bilateral consent,
 an atomic deadline check, funding and settlement.
 
+### Loan negotiation
+
+In a local or preview world with a verified UTC clock, the buyer's president
+can call `POST /api/account/player-market/loan/propose` with `buyerClub`,
+`sellerClub`, `playerId`, `feeCc`, `wageTwentieths`, `optionPriceCc` (or
+`null`), `expectedGeneration` and `expectedRevision`. Both clubs need a
+verified president. The server rounds the CC amounts and stores the offer,
+which expires at the exclusive close of that market window. The same
+`Idempotency-Key` can recover the original proposal.
+
+The seller's president can call `POST /api/account/player-market/loan/accept`
+with `offerId`, `sellerClub`, `expectedGeneration` and `expectedRevision`.
+Both calls require an authenticated session and CSRF token. A license change
+invalidates the offer. Acceptance records the seller's consent. The clubs
+can complete the loan once the binding confirmation and settlement commands
+are available.
+
 ## Between two seasons
 
 After day 56 every active player gets one year older, expired contracts close and retiring players leave. This happens once, in the same operation that prepares the new season. Missing players are not replaced automatically.

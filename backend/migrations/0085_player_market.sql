@@ -8,8 +8,14 @@ CREATE TABLE player_market_offers (
  seller_club TEXT NOT NULL CHECK(length(seller_club) BETWEEN 4 AND 6 AND seller_club<>buyer_club),
  kind TEXT NOT NULL CHECK(kind IN ('transfer','loan')),
  price_cc INTEGER NOT NULL CHECK(price_cc BETWEEN 0 AND 1000000000000),
+ buyer_license_version INTEGER NOT NULL CHECK(buyer_license_version>0),
+ seller_license_version INTEGER NOT NULL CHECK(seller_license_version>0),
+ loan_wage_twentieths INTEGER CHECK(loan_wage_twentieths BETWEEN 0 AND 20),
+ loan_option_cc INTEGER CHECK(loan_option_cc BETWEEN 0 AND 1000000000000),
  created_at INTEGER NOT NULL CHECK(created_at>0),
- expires_at INTEGER NOT NULL CHECK(expires_at>created_at)
+ expires_at INTEGER NOT NULL CHECK(expires_at>created_at),
+ CHECK((kind='loan' AND loan_wage_twentieths IS NOT NULL)
+   OR (kind='transfer' AND loan_wage_twentieths IS NULL AND loan_option_cc IS NULL))
 ) STRICT;
 
 CREATE INDEX player_market_offers_buyer ON player_market_offers(generation,buyer_club,expires_at);
