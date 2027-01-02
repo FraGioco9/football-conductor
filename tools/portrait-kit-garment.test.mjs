@@ -1201,7 +1201,7 @@ test('staircase and Redeemer motifs render on the torso and preserve sleeves', (
 
 test('motif size scales all full-torso motifs proportionally in both dimensions', () => {
   const s = { half: 100, length: 240, unit: 1 }, small = 25, large = 75;
-  const fullScale = w => (1.02 + 0.88 * w / 100);
+  const fullScale = w => (0.624 + 0.88 * w / 100);
   const staircaseScale = w => (0.90 + 0.72 * w / 100);
   const lionScale = w => (1.24 + 0.72 * w / 100);
   const oakScale = w => (0.88 + 0.72 * w / 100);

@@ -853,7 +853,7 @@ export const patterns = Object.freeze({
   // Compact riverside watermill building and 12-spoke wheel locked at a fixed lower-right anchor as size scales (2x scale power), with organic woodcut water currents across torso and sleeves, mirrorable.
   millwheel: (s, { width, mirror }) => {
     const mask = decodeStencil('millwheel', MILLWHEEL_ART_RLE, 360, 520);
-    const sign = mirror ? -1 : 1, rx = s.half * (1.02 + 0.88 * width / 100), ry = rx * (520 / 360);
+    const sign = mirror ? -1 : 1, rx = s.half * (0.624 + 0.88 * width / 100), ry = rx * (520 / 360);
     const ax = s.half * 0.44, ay = -s.length * 0.24;
     const triBand = (val, lo, hi) => {
       const span = hi - lo, p = (((val - lo) / span) % 2 + 2) % 2;
