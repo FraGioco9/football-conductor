@@ -66,7 +66,7 @@ club for matches and Training as of its first tick. At the end tick, the
 player returns to the contract club if the term is still effective. All
 existing signed terms work without a separate registration row. The roster
 and Training use the sporting club. Contract and payroll reads retain the
-signed term. Loan offers, payment and execution commands are tracked in #1068.
+signed term. See **Loan negotiation** and **Loan execution** below.
 
 - A contract lasts 1 to 3 seasons and always ends on day 56.
 - The minimum annual salary is 40,000 CC in the first division and 20,000 CC in the second. A promotion raises lower salaries to the new minimum from then on, never backwards.
@@ -114,6 +114,73 @@ with the returned `quoteHash` and an `Idempotency-Key` header. Both calls
 require an authenticated session and CSRF token. A change to the club
 license invalidates the quote. Repeating the same successful confirmation
 returns the original signed contract while the caller still has club authority.
+
+### Market offer preview
+
+In a local or preview world, the current verified president can call
+`POST /api/account/player-market/preview` with `buyerClub`, `playerId`, `kind`
+(`transfer` or `loan`), `offerCc`, `expectedGeneration` and `expectedRevision`.
+The private read requires an authenticated session and CSRF token. It shows
+the CC offer rounded once using the approved scale and the player's current
+affiliation status. An active world reports the current sporting-day window,
+with exclusive closing days 13 and 35. It also reports whether the UTC clock
+is verified. With a verified clock, an open window includes its UTC opening
+and exclusive closing timestamps.
+
+The Worker reads the approved clock from `PLAYER_MARKET_CLOCK`, a JSON object
+with `worldGeneration` and `seasonOneDayOneUtc` in
+`YYYY-MM-DDT00:00:00Z` form. Leave it unset until the owner approves an
+official UTC start for that world generation. A different generation or a
+disagreement between UTC and the current sporting day yields no UTC deadline.
+
+The preview is read-only. Binding commands still need bilateral consent,
+an atomic deadline check, funding and settlement.
+
+### Loan negotiation
+
+In a local or preview world with a verified UTC clock, the buyer's president
+can call `POST /api/account/player-market/loan/propose` with `buyerClub`,
+`sellerClub`, `playerId`, `feeCc`, `wageTwentieths`, `optionPriceCc` (or
+`null`), `expectedGeneration` and `expectedRevision`. Both clubs need a
+verified president. The server rounds the CC amounts and stores the offer,
+which expires at the exclusive close of that market window. The same
+`Idempotency-Key` can recover the original proposal.
+
+The seller's president can call `POST /api/account/player-market/loan/accept`
+with `offerId`, `sellerClub`, `expectedGeneration` and `expectedRevision`.
+Both calls require an authenticated session and CSRF token. A license change
+invalidates the offer. Acceptance records the seller's consent.
+
+The buyer's president then calls `POST /api/account/player-market/loan/confirm`
+with `offerId`, `buyerClub`, `expectedGeneration` and `expectedRevision`.
+The server checks the two clubs' authority, ownership, the exclusive
+deadline, loan limits, current and next-season roster capacity, and current
+season funding. It uses the approved lower league amount for D1 funding
+until the opening risk ranking is available. The fee is reserved in the same
+transaction as the agreement. The buyer's wage share is recorded in exact
+units for future settlement. Repeating confirmation returns the existing
+agreement. The loan is scheduled for the next sporting snapshot.
+
+### Loan execution
+
+A confirmed loan is executed on the day it was agreed, before the next day's
+lineups and Training are frozen. The DEV operator starts it with the
+`execute-loan` action, one due loan at a time and the oldest first; there is no
+public route or schedule. The action pays the reserved fee to the seller,
+registers the player with the buyer until day 56 and saves a receipt, all in one
+transaction. If any part fails, nothing changes. Repeating the action never pays
+or registers twice. The seller's signed contract is unchanged.
+
+The calendar cannot move to the next day while an agreement is still waiting.
+A loan whose day has passed cannot start, because a registration cannot be
+backdated. The `cancel-loan` action closes a due loan only when it can no longer
+start: its day has passed, or the contract, the clubs or another registration no
+longer allow it. The buyer gets the whole reserved fee back, the player stays
+with the seller and the calendar can move on. A loan that can still start is
+refused, so this is not a way to withdraw from a confirmed agreement.
+
+The buyer's wage share, loan expiry, early return and purchase options are
+tracked in #1068.
 
 ## Between two seasons
 

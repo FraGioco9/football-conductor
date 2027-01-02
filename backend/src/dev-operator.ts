@@ -20,6 +20,7 @@ import {executeRewardSettlementBatch} from './reward-settlement-command.ts';
 import {ECONOMY_V2_REWARDS,supportsRewardVersion} from './reward-settlement-plan.mjs';
 import {settleNextPayrollBatch,reconcilePayrollPayday} from './payroll-settlement-command.ts';
 import {loadSeasonSnapshotAuthority} from './season-snapshot-authority.ts';
+import {cancelNextMarketLoan,executeNextMarketLoan,readNextDueLoan} from './player-market-loan-execution.ts';
 import {CURRENT_SPORTING_ROSTER_SQL} from './effective-player-contracts.mjs';
 import {refreshMarketValueIndexBatch,marketValueIndexVersion,marketValueIndexReadiness} from './player-market-value-index.ts';
 import {manifestDigest,reserveRetainedFirst} from '../../tools/world-bootstrap-791/planner.mjs';
@@ -27,16 +28,18 @@ import {manifestDigest,reserveRetainedFirst} from '../../tools/world-bootstrap-7
 import {DEV_OPERATOR_MAX_BYTES as MAX_BYTES} from './dev-operator-wire.mjs';
 const invalid=()=>new ApiError(422,'dev_operator_invalid');
 const blocked=()=>new ApiError(409,'dev_operator_prerequisites');
-const requiredMigrations=['0042_opening_world_runs.sql','0043_reward_calendar_milestones.sql','0044_payroll_obligations.sql','0045_economic_genesis_guards.sql','0046_player_lifecycle_season_two.sql','0047_zero_inactive_opening_capital.sql','0051_conductor_credits_columns.sql','0081_economy_v2_relegation_salaries.sql','0082_funded_reward_calendar.sql','0084_player_sporting_registrations.sql'];
+const requiredMigrations=['0042_opening_world_runs.sql','0043_reward_calendar_milestones.sql','0044_payroll_obligations.sql','0045_economic_genesis_guards.sql','0046_player_lifecycle_season_two.sql','0047_zero_inactive_opening_capital.sql','0051_conductor_credits_columns.sql','0081_economy_v2_relegation_salaries.sql','0082_funded_reward_calendar.sql','0084_player_sporting_registrations.sql','0085_player_market.sql'];
 const requiredObjects=['opening_world_runs','opening_world_staging','economic_genesis_status','payroll_runs','payroll_claim_outstanding','player_contract_promotion_salary','player_contract_salary_adjustments','player_lifecycle_season_two'];
+// Checked only by the loan actions: the other phases must work without it.
+const MARKET_MIGRATION='0085_player_market.sql';
 const readActions=['fit-preview','prepare','fund-preview','roster-check'] as const;
-const writeActions=['rebase','fund','populate','sign','publish','settle','reserve-next','refresh-values'] as const;
+const writeActions=['rebase','fund','populate','sign','publish','settle','reserve-next','refresh-values','execute-loan','cancel-loan'] as const;
 type Action=typeof readActions[number]|typeof writeActions[number];
 const actionFields:Record<Action,readonly string[]>={
  'fit-preview':['seed'],prepare:['seed','evidenceJson','resetReceiptJson'],'fund-preview':['planJson','fundingJson'],
  rebase:['evidenceJson','resetReceiptJson'],fund:['planJson','fundingJson','approvalHash'],
  populate:['planJson'],sign:['planJson'],publish:['planJson'],settle:[],
- 'reserve-next':[],'refresh-values':[],'roster-check':[]
+ 'reserve-next':[],'refresh-values':[],'roster-check':[],'execute-loan':[],'cancel-loan':[]
 };
 const isObject=(x:unknown):x is Record<string,unknown>=>!!x&&typeof x==='object'&&!Array.isArray(x);
 const same=(a:unknown,b:unknown)=>JSON.stringify(a)===JSON.stringify(b);
@@ -99,11 +102,12 @@ async function status(db:Database,session:AdminSession,now:number,source:string)
  const reset=await previewAdminReset(db,access,['sporting']);
  const licenses=(await db.batch([...access,db.prepare('SELECT club_key FROM club_license_state WHERE account_id IS NOT NULL ORDER BY club_key')])).at(-1)!.results.map(x=>x.club_key);
  const financeSummary=schema.ready?await readAdminEconomySummary(db,access):null;
+ const dueLoan=schema.ready&&schema.appliedMigrations.includes(MARKET_MIGRATION)?await readNextDueLoan(db,access,world):null;
  const fk=await db.prepare('PRAGMA foreign_key_check').all();
  await db.batch([...access,worldGuard(db,world)]);
  return {pool:'dev-preview',database:'football-conductor-dev',source,world,schema,counts:reset.counts,
   resetBlockers:reset.blockers,licenses,foreignKeyViolations:fk.results.length,
-  economy:financeSummary?{status:financeSummary.status,genesis:financeSummary.genesis,rewards:financeSummary.rewards,payroll:financeSummary.payroll}:null};
+  economy:financeSummary?{status:financeSummary.status,genesis:financeSummary.genesis,rewards:financeSummary.rewards,payroll:financeSummary.payroll}:null,dueLoan};
 }
 async function fundingInput(data:Record<string,unknown>,runner:ReturnType<typeof createOpeningRehearsal>):Promise<{input:GenesisPreparationInput;guards:readonly Statement[]}>{
  const raw=jsonValue(data.fundingJson);
@@ -183,6 +187,16 @@ export async function executeDevOperator(request:Request,db:Database,session:Adm
   const report=await reconcilePayrollPayday(db,session,now);
   if(report.generation!==world.generation||report.season!==world.seasonNumber||report.day!==world.day||report.status!=='complete'||report.clubsComplete!==320||report.pendingBaseCc!==0||!(await reconcileEconomy(db,[...read,guard])).ok)throw blocked();
   return {stage:'reconciled',done:true,report};
+ }
+ if(action==='execute-loan'||action==='cancel-loan'){
+  if(!schema.appliedMigrations.includes(MARKET_MIGRATION))throw new ApiError(409,'dev_operator_schema_not_ready');
+  if(world.phase!=='active')throw blocked();
+  if(action==='execute-loan'){
+   const loan=await executeNextMarketLoan(db,session,now,world);
+   return {done:loan===null,loan};
+  }
+  // One loan per approval: a cancellation never continues to the next one.
+  return {done:true,loan:await cancelNextMarketLoan(db,session,now,world)};
  }
  // Opening phases may never be redirected to a started season.
  if(world.seasonNumber!==0||world.phase!=='unstarted'||world.day!==0)throw blocked();

@@ -1,3 +1,5 @@
+import {acceptMarketLoan,confirmMarketLoan,proposeMarketLoan} from './player-market-loan-negotiation.ts';
+import {previewMarketOffer} from './player-market-preview.ts';
 import {projectCcContractQuote} from './cc-read-projection.mjs';
 import {previewPresidentRenewal,signPresidentRenewal} from './player-contract-renewals.ts';
 import {requestPlayerEmailChange} from './player-email-change.ts';
@@ -25,7 +27,7 @@ import {requireMutationOrigin} from './origin-policy.ts';
 import {playerLogin,playerAuthenticate,playerRequireCsrf,playerCsrfForSession} from './player-auth.ts';
 import {inboxRoute,listInbox,getInboxMessage,setInboxRead,sessionInboxCount,inboxSchemaMissing} from './inbox.ts';
 import {readAccountRecentSearches,recordAccountRecentSearch,removeAccountRecentSearch,recentSearchesSchemaMissing} from './account-recent-searches.ts';
-export interface PlayerEnv {DB?:unknown;PLAYER_MODE?:string;PLAYER_ORIGIN?:string;PLAYER_LAN_ORIGIN?:string;PLAYER_TRUSTED_SOURCE?:string;PLAYER_VERIFICATION_DELIVERY?:VerificationDelivery;PLAYER_RESET_DELIVERY?:VerificationDelivery}
+export interface PlayerEnv {DB?:unknown;PLAYER_MODE?:string;PLAYER_ORIGIN?:string;PLAYER_LAN_ORIGIN?:string;PLAYER_TRUSTED_SOURCE?:string;PLAYER_MARKET_CLOCK?:string;PLAYER_VERIFICATION_DELIVERY?:VerificationDelivery;PLAYER_RESET_DELIVERY?:VerificationDelivery}
 const json=(status:number,body:unknown,extra:Record<string,string>={})=>httpJson('account',status,body,extra);
 export async function handlePlayer(request:Request,env:PlayerEnv):Promise<Response>{
  const url=new URL(request.url);
@@ -95,6 +97,21 @@ export async function handlePlayer(request:Request,env:PlayerEnv):Promise<Respon
    if(unexpectedQuery)throw new ApiError(400,'invalid_training_request');
    const input=parseTrainingSaveRequest(await readJsonBody(request,TRAINING_SAVE_MAX_BYTES),request.headers.get('Idempotency-Key'));
    return json(200,await savePrivateTraining(db,session,training[1],now,input));
+  }
+  if(path==='/api/account/player-market/preview'){
+   if(!['local','preview'].includes(env.PLAYER_MODE??''))throw new ApiError(403,'permission_denied');
+   await playerRequireCsrf(session.csrfDigest,request.headers.get('X-CSRF-Token'));
+   return json(200,await previewMarketOffer(db,session,await readJsonBody(request),now,env.PLAYER_MARKET_CLOCK));
+  }
+  if(path==='/api/account/player-market/loan/propose'||path==='/api/account/player-market/loan/accept'||path==='/api/account/player-market/loan/confirm'){
+   if(!['local','preview'].includes(env.PLAYER_MODE??''))throw new ApiError(403,'permission_denied');
+   await playerRequireCsrf(session.csrfDigest,request.headers.get('X-CSRF-Token'));
+   const raw=await readJsonBody(request);
+   if(path==='/api/account/player-market/loan/propose')
+    return json(200,await proposeMarketLoan(db,session,raw,request.headers.get('Idempotency-Key'),now,env.PLAYER_MARKET_CLOCK));
+   if(path==='/api/account/player-market/loan/accept')
+    return json(200,await acceptMarketLoan(db,session,raw,now,env.PLAYER_MARKET_CLOCK));
+   return json(200,await confirmMarketLoan(db,session,raw,now,env.PLAYER_MARKET_CLOCK));
   }
   if(path==='/api/account/player-renewals/preview'||path==='/api/account/player-renewals/sign'){
    if(!['local','preview'].includes(env.PLAYER_MODE??''))throw new ApiError(403,'permission_denied');

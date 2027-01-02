@@ -13,6 +13,7 @@ import {guaranteedParticipationForClub} from './payroll-plan.mjs';
 import {ECONOMY_V2_REWARDS,rewardCalendarBudget,rewardParticipationAtPayday} from './reward-settlement-plan.mjs';
 import {prepareClubCoachCutoff} from './club-coach-cutoff.ts';
 import {coachAdmissionPeriod,type CoachCutoff} from './club-coach-cutoff-policy.ts';
+import {PLAYER_PAYROLL_TREASURY_SQL} from './player-payroll-treasury.ts';
 
 export type PayrollAffordabilityProof={inputs:Affordability;financeVersion:string;guards:readonly Statement[]};
 const fail=(code='payroll_affordability_unavailable'):never=>{throw new ApiError(409,code)};
@@ -22,13 +23,13 @@ const snapshot=(value:unknown):Contract[]=>{
  return JSON.parse(value) as Contract[];
 };
 
-function affordabilityScope(world:WorldV1,club:string,cutoff:CoachCutoff|null=null,renewal=false){
+function affordabilityScope(world:WorldV1,club:string,cutoff:CoachCutoff|null=null,renewal=false,throughSeason=false){
  const opening=world.phase==='unstarted'&&world.seasonNumber===0&&world.day===0;
  if(renewal&&(world.phase!=='preparing'||world.seasonNumber<2||world.day!==0||cutoff!==null))return fail();
  if(!opening&&!renewal&&(world.phase!=='active'||world.seasonNumber<1||world.day<1||world.day>56||([28,56].includes(world.day)!==(cutoff!==null))))return fail();
  if(opening&&cutoff!==null)return fail();
  const period=coachAdmissionPeriod(opening?1:world.seasonNumber,Math.max(1,world.day),cutoff);
- const {season,day}=period.next,base=(season-1)*56,lo=renewal?base:base+day-28,hi=base+(renewal?56:day);
+ const {season,day}=period.next,base=(season-1)*56,lo=renewal?base:base+day-28,hi=base+(renewal||throughSeason?56:day);
  const newStart=season>world.seasonNumber&&!opening?base:base+world.day,treasury=clubTreasuryId(club),generation=world.generation;
  const worldSql="SELECT 1 FROM world_state WHERE id=1 AND generation=? AND season_number=? AND day=? AND phase=? AND revision=?";
  const worldArgs=[generation,world.seasonNumber,world.day,world.phase,world.revision];
@@ -36,7 +37,8 @@ function affordabilityScope(world:WorldV1,club:string,cutoff:CoachCutoff|null=nu
  FROM (SELECT id,start_tick,COALESCE(closed_tick,scheduled_end_tick) AS end_tick,${payrollAnnualSalarySql(season)} AS annual_salary_cc
  FROM player_signed_contracts WHERE world_generation=? AND club_key=? AND start_tick<? AND COALESCE(closed_tick,scheduled_end_tick)>? ORDER BY id)`;
  const ca=[generation,club,hi,lo];
- const balanceSql="SELECT b.available_cc,b.reserved_cc,c.active_version FROM economic_available_balances b JOIN economic_control c ON c.id=1 AND c.posting_enabled=1 WHERE b.id=? AND b.kind='CLUB_TREASURY'";
+ const balanceSql=`SELECT b.*,c.active_version FROM (${PLAYER_PAYROLL_TREASURY_SQL}) b
+  JOIN economic_control c ON c.id=1 AND c.posting_enabled=1`;
  const arrearsSql=`SELECT COALESCE(SUM(c.outstanding_cc),0) FROM payroll_claim_outstanding c JOIN payroll_runs r ON r.id=c.run_id WHERE r.generation=? AND r.club_key=?`;
  // Every earlier payday for this generation must be completed, even when no
  // wages were due. Missing history cannot be treated as zero arrears.
@@ -60,7 +62,7 @@ function clubAffordabilityGuards(db:Database,scope:ReturnType<typeof affordabili
  return [economicAssert(db,scope.historySql,scope.ha),...(scope.opening?[economicAssert(db,scope.openingSql,[club,scope.generation])]:[])];
 }
 function affordabilityReads(db:Database,scope:ReturnType<typeof affordabilityScope>){
- return [db.prepare(scope.contractsSql).bind(...scope.ca),db.prepare(scope.balanceSql).bind(scope.treasury),
+ return [db.prepare(scope.contractsSql).bind(...scope.ca),db.prepare(scope.balanceSql).bind(scope.generation,scope.treasury),
   db.prepare('SELECT ('+scope.arrearsSql+') AS arrears').bind(scope.generation,scope.club)];
 }
 
@@ -68,9 +70,7 @@ function calculateAffordability(scope:ReturnType<typeof affordabilityScope>,wage
  const {base,lo,hi,newStart}=scope;
  const [cs,bs,ar]=read.slice(-3),bytes=cs.results[0]?.snapshot,rows=snapshot(bytes),balance=bs.results[0],arrears=ar.results[0]?.arrears;
  if(!balance||typeof balance.available_cc!=='number'||typeof balance.active_version!=='string'||typeof arrears!=='number'||arrears<0)return fail();
- // Until #801 and #802 pin a common hold ownership convention, fail closed on
- // existing reserves instead of counting an unidentified hold as wage funding.
- if(balance.reserved_cc!==0)return fail('payroll_commitment_hold_unavailable');
+ if(balance.holds_supported!==1)return fail('payroll_commitment_hold_unavailable');
  const committed=rows.reduce((sum,[,start,end,rate])=>{
   const origin=Math.max(base,start),from=Math.max(lo,origin),to=Math.min(hi,end);
   return sum+(from<to?earnedBetween(rate,from-origin,to-origin):0);
@@ -165,8 +165,17 @@ export async function prepareCoachAdmissionPayrollAffordability(db:Database,worl
  const proof=await preparePayrollAffordabilityForScope(db,world,club,0,cutoff,evidence?.guards??[]);
  return {...proof,...period,cutoff};
 }
-async function preparePayrollAffordabilityForScope(db:Database,world:WorldV1,club:string,wage:number,cutoff:CoachCutoff|null,cutoffGuards:readonly Statement[],renewal?:{competitionId:string;duration:number}):Promise<PayrollAffordabilityProof>{
- const scope=affordabilityScope(world,club,cutoff,!!renewal);
+/** Use the verified unpaid period through year-end for binding market coverage. */
+export function prepareMarketPayrollAffordability(db:Database,world:WorldV1,club:string){
+ const economyV2=economicAssert(db,`SELECT 1 FROM economic_control c
+  JOIN economic_policy_versions p ON p.version=c.active_version
+  WHERE c.id=1 AND c.posting_enabled=1 AND json_extract(p.rules_json,'$.rewardVersion')=?`,[ECONOMY_V2_REWARDS]);
+ return preparePayrollAffordabilityForScope(db,world,club,0,null,[economyV2],undefined,true);
+}
+
+async function preparePayrollAffordabilityForScope(db:Database,world:WorldV1,club:string,wage:number,cutoff:CoachCutoff|null,cutoffGuards:readonly Statement[],renewal?:{competitionId:string;duration:number},throughSeason=false):Promise<PayrollAffordabilityProof>{
+ const scope=affordabilityScope(world,club,cutoff,!!renewal,throughSeason);
+ if(throughSeason&&(scope.opening||scope.season!==world.seasonNumber))return fail();
  const {opening,season,day,treasury,generation,contractsSql,ca,balanceSql,arrearsSql}=scope;
  const baseGuards=[...cutoffGuards,...sharedAffordabilityGuards(db,scope),...clubAffordabilityGuards(db,scope,club)];
  const read=await db.batch([...baseGuards,...affordabilityReads(db,scope)]);
@@ -174,7 +183,7 @@ async function preparePayrollAffordabilityForScope(db:Database,world:WorldV1,clu
  const guards:Statement[]=[...baseGuards,
   economicAssert(db,'SELECT 1 WHERE ('+contractsSql.replace(' AS snapshot','')+')=?',[...ca,bytes]),
   economicAssert(db,'SELECT 1 WHERE ('+arrearsSql+')=?',[generation,club,arrears]),
-  economicAssert(db,'SELECT 1 FROM ('+balanceSql+') WHERE available_cc=? AND reserved_cc=0 AND active_version=?',[treasury,balance.available_cc,balance.active_version])];
+  economicAssert(db,'SELECT 1 FROM ('+balanceSql+') WHERE available_cc=? AND holds_supported=1 AND active_version=?',[generation,treasury,balance.available_cc,balance.active_version])];
  let guaranteed=0;
  // No projected performance income. Count participation only after official
  // entrant confirmations and only if the whole upcoming installment is funded
@@ -212,6 +221,11 @@ async function preparePayrollAffordabilityForScope(db:Database,world:WorldV1,clu
    const fa=[holdId,balance.active_version,budget.annual,remaining,budget.version,season,'rewards:'+day,day,generation,season,day];
    if(await db.prepare(fundedSql).bind(...fa).first()){
     guaranteed=guaranteedParticipationForClub(approved.bindings,club,day,budget.version);
+    // Until the opening ranking is certified, only credit the guaranteed
+    // lower league amount for a D1 market commitment.
+    const topLeague=throughSeason?approved.bindings.find(b=>/^[A-Z]{2,3}-1$/.test(b.competitionId)&&b.clubIds.includes(club)):null;
+    if(topLeague)guaranteed-=rewardParticipationAtPayday(topLeague.competitionId,day,budget.version)-
+      rewardParticipationAtPayday(topLeague.competitionId.replace(/-1$/,'-2'),day,budget.version);
     guards.push(...authority.guards,...confirmationGuards,economicAssert(db,fundedSql,fa),
      economicAssert(db,'SELECT 1 FROM seasons WHERE season_number=? AND generation=? AND participants_hash=? AND rules_hash=? AND snapshot_json=?',[season,generation,source.participants_hash,source.rules_hash,source.snapshot_json]));
    }

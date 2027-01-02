@@ -1,9 +1,7 @@
+import {roundEconomyCc} from './economy-v2-cc-rounding.mjs';
 import {calculatePositionSuitability, seededRandom} from './players-generator-core.mjs';
 
 export const ECONOMY_V2_SALARY_POLICY = 'contract-economy-v2-v1';
-const scales = [[25000n,250n],[50000n,500n],[100000n,1000n],[250000n,2500n],
- [500000n,5000n],[1000000n,10000n],[5000000n,50000n],[10000000n,100000n],
- [25000000n,250000n],[50000000n,500000n],[1000000000n,1000000n]];
 
 /** Phase C salary curve, with the term and seasonal factor before half-up rounding. */
 export function economyV2SalaryRequest(suitability, term, factorPpm, effectivePreviousSalary=null) {
@@ -24,8 +22,7 @@ export function economyV2SalaryRequest(suitability, term, factorPpm, effectivePr
   amount*=9n;
   denominator*=10n;
  }
- const step = scales.find(([upper]) => amount < upper*denominator)?.[1] ?? 10000000n;
- const rounded=Number(((2n*amount + denominator*step)/(2n*denominator*step))*step);
+ const rounded = Number(roundEconomyCc(amount,denominator));
  return Math.max(effectivePreviousSalary??0,rounded);
 }
 

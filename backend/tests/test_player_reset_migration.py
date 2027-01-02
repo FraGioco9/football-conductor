@@ -87,7 +87,8 @@ class PlayerResetMigrationTest(unittest.TestCase):
                '0076_retire_player_agents.sql','0077_portrait_v42_v43_compatibility.sql','0078_portrait_v44_compatibility.sql',
                '0079_account_recent_searches.sql','0080_economy_whole_cc.sql',
                '0081_economy_v2_relegation_salaries.sql','0082_funded_reward_calendar.sql',
-               '0083_migrate_sail_kit_pattern.sql','0084_player_sporting_registrations.sql']
+               '0083_migrate_sail_kit_pattern.sql','0084_player_sporting_registrations.sql',
+               '0085_player_market.sql']
         sql=(source/name).read_bytes()
         self.assertEqual(hashlib.sha1(b'blob '+str(len(sql)).encode()+b'\0'+sql).hexdigest(),
                          '84551af1f16ceaf00039d2fea2929e3cc871a0e3')

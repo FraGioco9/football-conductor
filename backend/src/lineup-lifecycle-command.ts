@@ -17,6 +17,7 @@ import {replayLineupSeasonV1,type LineupSeasonReplayV1} from './lineup-season-re
 import {planLineupSportingDayV1,type StagedLineupDayV1} from './lineup-sporting-day-plan.ts';
 import {tieKey} from './knockout-progression.ts';
 import {preparePayrollCalendarGuards} from './payroll-settlement-command.ts';
+import {prepareMarketCalendarGuards} from './player-market-calendar-guards.ts';
 import {prepareCoachPaydayCalendarGuards} from './club-coach-calendar-guards.ts';
 import {activePlayerReadPrefixWrite} from './active-player-read-prefix.ts';
 
@@ -169,6 +170,7 @@ export async function executeLineupLifecycleV1(
   const history=await replayLineupSeasonV1(db,world,evidence,world.day);
   const prefixGuards=await storedPrefixGuards(db,world,evidence,history);
   if(world.day===28)prefixGuards.push(...await preparePayrollCalendarGuards(db,world,28),...await prepareCoachPaydayCalendarGuards(db,world,28));
+  prefixGuards.push(...await prepareMarketCalendarGuards(db,world));
   const proposal=proposeLifecycleTransition(world,action,{
    calendarComplete:true,drawsComplete:true,dueActivitiesComplete:true,
    resultsComplete:false,archiveComplete:false,nextSeasonSnapshotApproved:false

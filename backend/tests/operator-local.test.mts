@@ -154,6 +154,11 @@ test('#791 DEV operator requires explicit exact scope, action confirmation and n
  const request={action:'settle',expectedGeneration:generation,expectedSeason:1,expectedDay:28,confirmation:'DEV settle '+generation+' 1:28',data:{}};
  assert.equal(parseDevOperatorRequest(request).action,'settle');
  for(const altered of [{...request,confirmation:''},{...request,expectedDay:56},{...request,data:{cursor:'1'}},{...request,action:'reset'},{...request,expectedSeason:'1'}])assert.throws(()=>parseDevOperatorRequest(altered));
+ for(const action of ['execute-loan','cancel-loan']){
+  const loan={...request,action,expectedDay:12,confirmation:'DEV '+action+' '+generation+' 1:12'};
+  assert.equal(parseDevOperatorRequest(loan).action,action);
+  for(const altered of [{...loan,confirmation:request.confirmation},{...loan,data:{offerId:'chosen'}}])assert.throws(()=>parseDevOperatorRequest(altered));
+ }
  const dir=await mkdtemp(join(tmpdir(),'fc-dev-operator-schema-'));
  let h:Awaited<ReturnType<typeof openLocalDatabase>>|undefined;
  try{

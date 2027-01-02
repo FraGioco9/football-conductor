@@ -13,7 +13,7 @@ import type {ApprovedSnapshot} from '../src/catalogue-snapshot.ts';
 import {abortUnless} from '../src/command-guards.ts';
 import {readWorld} from '../src/world-repository.ts';
 import {ATTRIBUTES} from '../src/players-generator-core.mjs';
-import {economicAssert,postEconomicOperation} from '../src/economic-ledger.ts';
+import {economicAssert,postEconomicOperation,reserveEconomicFunds} from '../src/economic-ledger.ts';
 import {prepareEconomicGenesis,stepEconomicGenesis,completeEconomicGenesis,earmarkNextRewardBudget} from '../src/economic-genesis.ts';
 import {annualRewardHoldId} from '../src/reward-calendar-gate.ts';
 import {ECONOMY_V2_REWARDS,rewardCalendarBudget} from '../src/reward-settlement-plan.mjs';
@@ -169,6 +169,19 @@ it('renews at expiry for AI clubs and authorized Presidents with proven funding 
  expect(await presidentCall('preview',presidentTerms,undefined,'bad')).toMatchObject({status:403});
  expect(await presidentCall('preview',{...presidentTerms,playerId:2}))
   .toMatchObject({status:409,data:{error:{code:'contract_insufficient_cash_proof'}}});
+ const offerId='market-renewal-fixture';
+ const hold={id:'hold:'+offerId,accountId:'club:IT-2',purpose:'COMMITMENT' as const,
+  sourceId:offerId,configVersion:version,amountCc:250,actorId:'fixture'};
+ await db.prepare(`INSERT INTO player_market_offers(id,generation,player_id,seller_contract_id,
+  buyer_club,seller_club,kind,price_cc,buyer_license_version,seller_license_version,created_at,expires_at)
+  VALUES(?,?,1,?,'IT-2','IT-1','transfer',250,1,1,?,?)`)
+  .bind(offerId,generation,rows[1].id,now-30,now+3600).run();
+ await db.prepare('INSERT INTO player_market_offer_acceptances VALUES(?,?,?)').bind(offerId,now-20,now+3600).run();
+ await reserveEconomicFunds(db,hold,{access:access()},now);
+ expect(await presidentCall('preview',presidentTerms))
+  .toMatchObject({status:409,data:{error:{code:'payroll_commitment_hold_unavailable'}}});
+ await db.prepare(`INSERT INTO player_market_agreements(offer_id,confirmed_at,execution_tick,hold_id,agreed_terms_json)
+  VALUES(?,?,112,?,'{}')`).bind(offerId,now,hold.id).run();
  const formerQuote=await presidentCall('preview',presidentTerms);
  expect(formerQuote).toMatchObject({status:200,data:{renewalOfContractId:4,minimumCc:1_000_000,annualSalaryCc:1_000_000,signable:true}});
  const formerRequest={...presidentTerms,quoteHash:formerQuote.data.quoteHash};
@@ -190,5 +203,46 @@ it('renews at expiry for AI clubs and authorized Presidents with proven funding 
   .toMatchObject({status:409,data:{error:{code:'idempotency_conflict'}}});
  expect(await readWorld(db)).toMatchObject({revision:revision+2});
  expect(await db.prepare('SELECT COUNT(*) AS n FROM player_signed_contracts WHERE player_id=4').first()).toEqual({n:2});
+ expect(await db.prepare('SELECT remaining_cc FROM economic_open_holds WHERE id=?').bind(hold.id).first()).toEqual({remaining_cc:250});
+
+ // Bind a loan against the real season-three finance state and two verified
+ // President sessions. The mutation must leave sporting execution pending.
+ await db.prepare(licenseSql).bind(accountId,3,'IT-1').run();
+ await db.prepare("UPDATE world_state SET day=12,phase='active',revision=revision+1 WHERE id=1").run();
+ const midnight=Math.floor(now/86400)*86400;
+ const PLAYER_MARKET_CLOCK=JSON.stringify({worldGeneration:generation,
+  seasonOneDayOneUtc:new Date((midnight-123*86400)*1000).toISOString().replace('.000Z','Z')});
+ async function loan(action:string,payload:Record<string,unknown>,seller=false,key='loan-confirm-fixture'){
+  const world=await readWorld(db);
+  const response=await handlePlayer(new Request(origin+'/api/account/player-market/loan/'+action,{
+   method:'POST',headers:{Cookie:'fc_player_local='+(seller?presidentToken:token),Origin:origin,
+    'X-CSRF-Token':seller?presidentCsrf:csrf,'Content-Type':'application/json','Idempotency-Key':key},
+   body:JSON.stringify({expectedGeneration:generation,expectedRevision:world.revision,...payload})
+  }),{...service,PLAYER_MARKET_CLOCK});
+  return {status:response.status,body:await response.json() as {offerId:string}};
+ }
+ const offerTerms={buyerClub:'IT-1',sellerClub:'IT-2',playerId:4,wageTwentieths:7,optionPriceCc:null};
+ const expensive=await loan('propose',{...offerTerms,feeCc:2_000_000});
+ expect(expensive.status).toBe(200);
+ expect(await loan('confirm',{buyerClub:'IT-1',offerId:expensive.body.offerId})).toMatchObject({status:409});
+ expect((await loan('accept',{sellerClub:'IT-2',offerId:expensive.body.offerId},true)).status).toBe(200);
+ expect(await loan('confirm',{buyerClub:'IT-1',offerId:expensive.body.offerId})).toMatchObject({
+  status:409,body:{error:{code:'market_loan_insufficient_coverage'}}
+ });
+ expect(await db.prepare('SELECT id FROM economic_holds WHERE source_id=?').bind(expensive.body.offerId).first()).toBeNull();
+ await db.prepare(licenseSql).bind(null,4,'IT-1').run();
+ await db.prepare(licenseSql).bind(accountId,5,'IT-1').run();
+ const offered=await loan('propose',{...offerTerms,feeCc:250},false,'loan-replacement-fixture');
+ expect(offered.status).toBe(200);
+ expect((await loan('accept',{sellerClub:'IT-2',offerId:offered.body.offerId},true)).status).toBe(200);
+ const confirmation={buyerClub:'IT-1',offerId:offered.body.offerId};
+ const [confirmed,repeat]=await Promise.all([loan('confirm',confirmation),loan('confirm',confirmation)]);
+ expect(confirmed).toMatchObject({status:200,body:{offerId:offered.body.offerId,executionTick:124,reservedFeeCc:250}});
+ expect(repeat).toEqual(confirmed);
+ expect(await db.prepare(`SELECT h.remaining_cc,json_extract(a.agreed_terms_json,'$.buyerWageUnits') AS wage_units
+  FROM player_market_agreements a JOIN economic_open_holds h ON h.id=a.hold_id WHERE a.offer_id=?`)
+  .bind(offered.body.offerId).first()).toEqual({remaining_cc:250,wage_units:'301000000'});
+ expect(await db.prepare('SELECT COUNT(*) AS n FROM player_sporting_registrations').first()).toEqual({n:0});
+ expect(await db.prepare('SELECT COUNT(*) AS n FROM economic_transactions WHERE source_id=?').bind(offered.body.offerId).first()).toEqual({n:0});
 
 },120000);

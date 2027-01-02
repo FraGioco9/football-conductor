@@ -306,7 +306,11 @@ it('executes authenticated financial exits in a genuinely funded opening world',
  await expect(reserveEconomicFunds(db,hold,access,now+23)).rejects.toThrow();
  expect(await snapshot()).toEqual(protectedState);
  expect(await q('SELECT COUNT(*) AS n FROM economic_holds WHERE id=?',hold.id).first()).toEqual({n:0});
- await postEconomicOperation(db,transfer('coach-debit-safe',cashBefore-2),access,now+23);
+ await postEconomicOperation(db,transfer('coach-debit-safe',1),access,now+23);
+ // Held cash proved Coach cover when it was reserved; spending it must not be counted again.
+ const safeHold={...hold,id:'coach-hold-safe',sourceId:'coach-debit-held',amountCc:cashBefore-3};
+ await reserveEconomicFunds(db,safeHold,access,now+23);
+ await postEconomicOperation(db,{...transfer('coach-debit-held',cashBefore-3),holdId:safeHold.id},access,now+23);
  expect(await balance('club:IT-1')).toBe(2);
  await expect(prepareExistingCoachCommitments(db,'IT-1',0,proposal,opening)).rejects.toMatchObject({code:'coach_insufficient_funding_proof'});
  // The proof acquired before the outgoing journal must not authorize a
