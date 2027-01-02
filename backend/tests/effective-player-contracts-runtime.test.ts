@@ -5,7 +5,10 @@ import type {Database} from '../src/database.ts';
 import {readPublicPlayer,readPublicPlayers} from '../src/public-players-read.ts';
 import {readPublicClubRoster} from '../src/public-club-roster-read.ts';
 import {PUBLIC_FOOTBALLER_ATTRIBUTE_KEYS} from '../src/footballer-public-projection.ts';
-import {CURRENT_PLAYER_CONTRACTS_SQL,NEXT_MATCH_PLAYER_CONTRACTS_SQL} from '../src/effective-player-contracts.mjs';
+import {readFrozenMatchRostersV1} from '../src/match-lineup-snapshot-v1.mjs';
+import {TRAINING_ROSTER_SQL} from '../src/domain/progression/training-authority.ts';
+import {readWorld} from '../src/world-repository.ts';
+import {CURRENT_PLAYER_CONTRACTS_SQL,NEXT_MATCH_PLAYER_CONTRACTS_SQL,CURRENT_SPORTING_ROSTER_SQL,NEXT_SPORTING_ROSTER_SQL} from '../src/effective-player-contracts.mjs';
 import {loadApprovedSnapshot} from '../src/approved-season-one.ts';
 import {refreshMarketValueIndexBatch} from '../src/player-market-value-index.ts';
 import worker,{type Env} from '../src/index.ts';
@@ -72,14 +75,45 @@ test('#777 signed-term roster projections use effective dates, never affiliation
  await db.prepare("UPDATE world_state SET day=2,phase='active',revision=2 WHERE id=1").run();
  expect(await read(CURRENT_PLAYER_CONTRACTS_SQL)).toEqual([row(1,'IT-1'),row(3,'IT-1')]);
  expect(await read(NEXT_MATCH_PLAYER_CONTRACTS_SQL)).toEqual([row(1,'IT-1'),row(2,'IT-2'),row(3,'IT-2')]);
+ const {id:contract}=(await db.prepare("SELECT id FROM player_signed_contracts WHERE player_id=1").first<{id:number}>())!;
+ const register=(club:string,start:number,end:number)=>db.prepare(
+  'INSERT INTO player_sporting_registrations(id,contract_id,club_key,start_tick,end_tick) VALUES(1,?,?,?,?)'
+ ).bind(contract,club,start,end).run();
+ await expect(register('IT-40',2,4)).rejects.toThrow('invalid sporting registration interval');
+ await expect(register('IT-1',2,4)).rejects.toThrow('invalid sporting registration interval');
+ await expect(register('IT-2',1,4)).rejects.toThrow('invalid sporting registration interval');
+ await expect(register('IT-2',2,57)).rejects.toThrow('invalid sporting registration interval');
+ await register('IT-2',2,4);
+ await expect(db.prepare("INSERT INTO player_sporting_registrations(contract_id,club_key,start_tick,end_tick) VALUES(?,'IT-3',3,5)").bind(contract).run())
+  .rejects.toThrow('invalid sporting registration interval');
+ await expect(db.prepare("INSERT OR REPLACE INTO player_sporting_registrations(id,contract_id,club_key,start_tick,end_tick) VALUES(1,?,'IT-3',4,5)").bind(contract).run())
+  .rejects.toThrow('invalid sporting registration interval');
+ await expect(db.prepare('UPDATE player_sporting_registrations SET end_tick=5 WHERE id=1').run())
+  .rejects.toThrow('immutable sporting registration');
+ expect(await read(CURRENT_SPORTING_ROSTER_SQL)).toEqual([row(1,'IT-1'),row(3,'IT-1')]);
+ expect(await read(NEXT_SPORTING_ROSTER_SQL)).toEqual([row(1,'IT-2'),row(2,'IT-2'),row(3,'IT-2')]);
+ const snapshotRosters=await readFrozenMatchRostersV1(db,{homeClubId:'IT-1',awayClubId:'IT-2',world:{...await readWorld(db),phase:'active'}});
+ expect(snapshotRosters.homeRoster).toEqual([]);
+ expect(snapshotRosters.awayRoster.map(p=>p.id)).toEqual([1,2,3]);
+ await db.batch(snapshotRosters.guards);
  await db.prepare("UPDATE world_state SET day=3,revision=3 WHERE id=1").run();
  expect(await read(CURRENT_PLAYER_CONTRACTS_SQL)).toEqual([row(1,'IT-1'),row(2,'IT-2'),row(3,'IT-2')]);
- await db.prepare("UPDATE world_state SET day=56,phase='closed',revision=4 WHERE id=1").run();
+ expect((await readPublicClubRoster(db,'IT-2')).players.map(p=>p.id)).toEqual([1,2,3]);
+ expect((await db.prepare(TRAINING_ROSTER_SQL).bind('IT-2').all()).results[0])
+  .toMatchObject({player_id:1,contract_id:contract,episode_id:'registration:1'});
+ expect((await db.prepare('SELECT club_key,annual_salary_cc FROM player_signed_contracts WHERE id=?').bind(contract).first()))
+  .toEqual({club_key:'IT-1',annual_salary_cc:125000});
+ await db.prepare("UPDATE world_state SET day=4,revision=4 WHERE id=1").run();
+ expect(await read(CURRENT_SPORTING_ROSTER_SQL)).toContainEqual(row(1,'IT-2'));
+ expect(await read(NEXT_SPORTING_ROSTER_SQL)).toContainEqual(row(1,'IT-1'));
+ await db.prepare("UPDATE world_state SET day=5,revision=5 WHERE id=1").run();
+ expect(await read(CURRENT_SPORTING_ROSTER_SQL)).toEqual(await read(CURRENT_PLAYER_CONTRACTS_SQL));
+ await db.prepare("UPDATE world_state SET day=56,phase='closed',revision=6 WHERE id=1").run();
  expect(await read(NEXT_MATCH_PLAYER_CONTRACTS_SQL)).toEqual([]);
  // The Lifecycle guard requires the persisted next snapshot, and rejects
  // missing or invalid source data. Keep this atomic test transition valid.
- await expect(db.prepare("UPDATE world_state SET season_number=2,day=0,phase='preparing',revision=5 WHERE id=1").run()).rejects.toThrow('invalid player lifecycle source');
- await db.batch([insertSnapshot(2),db.prepare("UPDATE world_state SET season_number=2,day=0,phase='preparing',revision=5 WHERE id=1")]);
+ await expect(db.prepare("UPDATE world_state SET season_number=2,day=0,phase='preparing',revision=7 WHERE id=1").run()).rejects.toThrow('invalid player lifecycle source');
+ await db.batch([insertSnapshot(2),db.prepare("UPDATE world_state SET season_number=2,day=0,phase='preparing',revision=7 WHERE id=1")]);
  expect((await db.prepare("SELECT json_extract(payload_json,'$.age') AS age FROM generated_players ORDER BY id").all<{age:number}>()).results.map(r=>r.age)).toEqual([23,23,23,22,23,23]);
  expect(await read(CURRENT_PLAYER_CONTRACTS_SQL)).toEqual([row(5,'IT-1')]);
  expect(await read(NEXT_MATCH_PLAYER_CONTRACTS_SQL)).toEqual([row(5,'IT-1')]);

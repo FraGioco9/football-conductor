@@ -4,7 +4,7 @@ import {ApiError} from './errors.ts';
 import type {Database} from './database.ts';
 import {readWorld} from './world-repository.ts';
 import {assertOpeningPublished} from './opening-world-publication.ts';
-import {CURRENT_PLAYER_CONTRACTS_SQL} from './effective-player-contracts.mjs';
+import {CURRENT_PLAYER_CONTRACTS_SQL,CURRENT_SPORTING_ROSTER_SQL} from './effective-player-contracts.mjs';
 import {PUBLIC_EFFECTIVE_SALARY_SQL,PUBLIC_EFFECTIVE_END_SQL,publicRosterContractFacts} from './public-signed-term-read.ts';
 import {projectPublicFootballerCard,projectPublicFootballerDirectoryRecord,type InternalFootballer} from './footballer-public-projection.ts';
 
@@ -21,7 +21,7 @@ interface StoredPlayer extends InternalFootballer {age?:number}
 export async function readPublicClubRoster(db:Database,clubKey:string){
  if(!clubKeys.has(clubKey))throw new ApiError(404,'club_not_found');
  const before=await readWorld(db);await assertOpeningPublished(db);
- const rows=(await db.prepare(`SELECT p.id,p.payload_json FROM ${CURRENT_PLAYER_CONTRACTS_SQL} a
+ const rows=(await db.prepare(`SELECT p.id,p.payload_json FROM ${CURRENT_SPORTING_ROSTER_SQL} a
   INNER JOIN generated_players p ON p.id=a.player_id
   INNER JOIN world_state w ON w.id=1
   WHERE a.club_key=? ORDER BY p.id ASC`).bind(clubKey).all<RosterRow>()).results;
@@ -67,7 +67,7 @@ export async function readDevMatchPlayerSlots(db:Database,simulation=false){
   CASE WHEN portrait.status='approved' AND ((portrait.schema_version='player-portraits-v5' AND portrait.prompt_version='player-portrait-v4.2')
      OR (portrait.schema_version='player-portraits-v6' AND portrait.prompt_version='player-portrait-v4.3')
      OR (portrait.schema_version='player-portraits-v7' AND portrait.prompt_version='player-portrait-v4.4')) AND portrait.asset_key=('assets/players/portraits/' || p.id || '.webp') THEN 1 ELSE 0 END AS portrait_approved
-  FROM ${CURRENT_PLAYER_CONTRACTS_SQL} a
+  FROM ${CURRENT_SPORTING_ROSTER_SQL} a
   INNER JOIN generated_players p ON p.id=a.player_id
   LEFT JOIN player_portrait_profiles portrait ON portrait.player_id=p.id
   ORDER BY a.club_key ASC,p.id ASC`).all<RosterRow&{club_key:string;portrait_approved:number}>()).results;

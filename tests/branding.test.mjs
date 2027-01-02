@@ -499,7 +499,7 @@ if(process.env.GITHUB_ACTIONS==='true')test('BRAND-CLEANUP-01 exact checkout nam
   ["backend/tests/training-persistence-runtime.test.ts","Phase 4 authenticated Training persistence fixtures",[["~L_player_local",7]]],
   ["backend/tests/worker-runtime.test.ts","Phase 4 security or preview transport",[["~L_player_local",1]]],
   ["match-engine/tests/core.test.mjs","Phase 3 operator or deterministic seed review",[]],
-  ["match-engine/tests/lab-route.test.mjs","Phase 3 protected route or storage compatibility",[["__~L_match_engine__",4],["~L-nav01-expanded",1]]]
+  ["match-engine/tests/lab-route.test.mjs","Phase 3 protected route or storage compatibility",[["__~L_match_engine__",4]]]
  ];
  const phase2bFrontend=path=>path.startsWith('assets/')||path.startsWith('templates/')||(!path.startsWith('tests/')&&!path.startsWith('docs/')&&path.endsWith('.html'));
  assertReviewedScope(symbols,reviewedOtherCodeRecords,path=>!phase2bFrontend(path)&&!path.startsWith('tests/')&&!path.startsWith('tools/'),'remaining code');

@@ -186,15 +186,15 @@ if(document.getElementById('shell-menu')){
  }
 
 }
-const historyChildren=nav.querySelector('#nav01-children');
+const competitionsLink=nav.querySelector('#app-nav-divisions');
 let historyLink=nav.querySelector('[data-nav01-history]');
 // The normal generated shell already contains History. Only repair legacy shells;
 // moving an existing item after DOMContentLoaded causes sidebar layout shifts.
-if(historyChildren&&!historyLink){
+if(competitionsLink&&!historyLink){
  const wrapper=document.createElement('div');
  wrapper.innerHTML="<a class=\"fc-shell-link\" id=\"app-nav-world-history\" href=\"/history\" data-nav01-history><svg class=\"fc-icon\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"3\" y=\"3\" width=\"18\" height=\"5\" rx=\"1\"/><path d=\"M5 8v12h14V8M10 13h4\"/></svg><span data-nav01=\"9\">History</span></a>";
  historyLink=wrapper.firstElementChild;
- historyChildren.insertAdjacentElement('afterend',historyLink);
+ competitionsLink.insertAdjacentElement('afterend',historyLink);
 }
 const historyLabels={en:'History',de:'Geschichte',es:'Historia',fr:'Histoire',it:'Storia'};
 function syncHistoryNav(){
@@ -295,43 +295,11 @@ syncHistoryNav();
 })();
 
 if(nav.dataset.nav01Bound==='true'){
- // The first-paint inline bootstrap has already bound an immediate click handler.
- // Capture user input before it reaches that handler, while preserving its static DOM.
- const button=nav.querySelector('.nav01-expand'),submenu=nav.querySelector('#nav01-children');
- if(button&&submenu&&!button.dataset.nav01Animated){
-  button.dataset.nav01Animated='true';
-  let motion=null;
-  const toggle=()=>{
-   const opening=button.getAttribute('aria-expanded')!=='true';
-   const from=submenu.hidden?0:submenu.getBoundingClientRect().height;
-   if(motion){motion.cancel();motion=null;submenu.classList.remove('nav01-is-animating');}
-   button.setAttribute('aria-expanded',String(opening));
-   const reduced=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-   if(reduced||!submenu.animate){submenu.hidden=!opening;submenu.classList.remove('nav01-is-animating');}
-   else{
-    submenu.hidden=false;
-    const to=opening?submenu.scrollHeight:0;
-    submenu.classList.add('nav01-is-animating');
-    motion=submenu.animate([{height:from+'px',opacity:opening?0:1},{height:to+'px',opacity:opening?1:0}],{duration:320,easing:'cubic-bezier(.2,.75,.25,1)'});
-    const current=motion;
-    current.onfinish=()=>{if(motion!==current)return;submenu.hidden=!opening;submenu.classList.remove('nav01-is-animating');motion=null;};
-   }
-   try{sessionStorage.setItem('fc-nav01-expanded',String(opening));}catch{}
-   window.fcSidebarPaint?.();
-  };
-  button.addEventListener('click',event=>{event.stopImmediatePropagation();toggle();},true);
-  // The inline first-paint handler intercepts Enter; capture it here to preserve animation.
-  // Preventing default avoids a second synthetic native click after this toggle.
-  button.addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();event.stopImmediatePropagation();toggle();}},true);
- }
  for(const link of nav.querySelectorAll('a[href]'))if(window.fcAppHref)link.href=window.fcAppHref(link.getAttribute('href'));
  window.fcSidebarPaint?.();syncHistoryNav();return;
 }
 const lang={en:['World','Domestic','International','Explore','Clubs','Guide','Competitions','Players','Matches','History'],de:['Welt','National','International','Entdecken','Vereine','Handbuch','Wettbewerbe','Spieler','Spiele','Geschichte'],es:['Mundo','Nacionales','Internacionales','Explorar','Clubes','Guía','Competiciones','Jugadores','Partidos','Historia'],fr:['Monde','Nationales','Internationales','Explorer','Clubs','Guide','Compétitions','Joueurs','Matchs','Histoire'],it:['Mondo','Nazionali','Internazionali','Esplora','Club','Guida','Competizioni','Giocatori','Partite','Storia']};
 const baseLabels={en:['Home','Dashboard','Calendar','Settings','Career pages'],de:['Start','Dashboard','Kalender','Einstellungen','Karriereseiten'],es:['Inicio','Panel','Calendario','Ajustes','Páginas de carrera'],fr:['Accueil','Tableau de bord','Calendrier','Paramètres','Pages de carrière'],it:['Inizio','Dashboard','Calendario','Impostazioni','Pagine della carriera']};
-const expandLabels={en:'Expand world navigation',de:'Weltnavigation aufklappen',es:'Expandir navegación del mundo',fr:'Développer la navigation du monde',it:'Espandi navigazione del mondo'};
-const collapseLabels={en:'Collapse world navigation',de:'Weltnavigation zuklappen',es:'Contraer navegación del mundo',fr:'Réduire la navigation du monde',it:'Comprimi navigazione del mondo'};
-const button=nav.querySelector('.nav01-expand'),submenu=nav.querySelector('#nav01-children');
 try{const canonical=localStorage.getItem('football-conductor:language'),saved=canonical;if(Object.hasOwn(lang,saved))document.documentElement.lang=saved;}catch{}
 function paint(){
  const locale=Object.hasOwn(lang,document.documentElement.lang)?document.documentElement.lang:'en';
@@ -343,7 +311,6 @@ function paint(){
  ['navHome','dashboard','calendar','settings'].forEach((key,i)=>nav.querySelectorAll('[data-app-i18n="'+key+'"]').forEach(el=>el.textContent=labels[i]));
  ['dashboard','calendar','settings'].forEach((key,i)=>nav.querySelector('[data-app-aria="'+key+'"]')?.setAttribute('aria-label',labels[i+1]));
  nav.setAttribute('aria-label',labels[4]);nav.querySelector('#app-nav-divisions').setAttribute('aria-label',lang[locale][6]);
- button.setAttribute('aria-label',(button.getAttribute('aria-expanded')==='true'?collapseLabels:expandLabels)[locale]);
 }
 const path=location.pathname.replace(/^\/app(?=\/)/,'').replace(/\/+$/,'');
 const onCompetition=path==='/competitions'||path.startsWith('/competitions/');
@@ -351,32 +318,6 @@ const onClubs=path==='/clubs';
 const onPlayers=path==='/players'||/^\/players\/[1-9][0-9]*$/.test(path);
 const selected=path==='/transfers'?nav.querySelector('[data-shell-word="transfers"]'):path==='/history'?nav.querySelector('[data-nav01-history]'):onPlayers?nav.querySelector('[data-nav01-players]'):path==='/matches'?nav.querySelector('[data-nav01-matches]'):onClubs?nav.querySelector('[data-nav01-clubs]'):nav.querySelector('#app-nav-'+(onCompetition?'divisions':path==='/settings'?'settings':(path==='/admin'||path.startsWith('/admin/'))?'admin':path==='/dashboard'?'dashboard':''));
 for(const link of nav.querySelectorAll('.fc-shell-link')){const active=link===selected;link.classList.toggle('is-active',active);if(active)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current');}
-let opened=false;try{opened=sessionStorage.getItem('fc-nav01-expanded')==='true';}catch{}
-let submenuMotion=null;
-function expand(state,animate=false){
- const from=submenu.hidden?0:submenu.getBoundingClientRect().height;
- if(submenuMotion){submenuMotion.cancel();submenuMotion=null;submenu.classList.remove('nav01-is-animating');}
- button.setAttribute('aria-expanded',String(state));
- const reduced=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
- if(!animate||reduced||!submenu.animate){
-  submenu.hidden=!state;
- }else{
-  submenu.hidden=false;
-  const to=state?submenu.scrollHeight:0;
-  submenu.classList.add('nav01-is-animating');
-  submenuMotion=submenu.animate([
-   {height:from+'px',opacity:state?0:1},
-   {height:to+'px',opacity:state?1:0}
-  ],{duration:260,easing:'cubic-bezier(.2,.75,.25,1)'});
-  const current=submenuMotion;
-  current.onfinish=()=>{if(submenuMotion!==current)return;submenu.hidden=!state;submenu.classList.remove('nav01-is-animating');submenuMotion=null;};
- }
- try{sessionStorage.setItem('fc-nav01-expanded',String(state));}catch{}
- paint();
-}
-button.addEventListener('click',()=>expand(button.getAttribute('aria-expanded')!=='true',true));
-button.addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();expand(button.getAttribute('aria-expanded')!=='true',true);}});
-expand(opened);
 const brand=document.querySelector('.fc-shell-sidebar .app-brand-symbol');if(brand){const source=brand.getAttribute('src');if(source)brand.setAttribute('src',source.replace(/-(?:dark|light)\.svg$/,'-'+(document.documentElement.dataset.theme==='light'?'light':'dark')+'.svg'));}
 // Fragment targets live in the central scroll pane, not in the document viewport.
 let fragmentFrame=0;
