@@ -123,9 +123,18 @@ In a local or preview world, the current verified president can call
 The private read requires an authenticated session and CSRF token. It shows
 the CC offer rounded once using the approved scale and the player's current
 affiliation status. An active world reports the current sporting-day window,
-with exclusive closing days 13 and 35. The preview does not create an offer,
-reserve cash or certify that a transaction can execute. Binding commands still
-need UTC cutoff enforcement, bilateral consent, funding and settlement.
+with exclusive closing days 13 and 35. It also reports whether the UTC clock
+is verified. With a verified clock, an open window includes its UTC opening
+and exclusive closing timestamps.
+
+The Worker reads the approved clock from `PLAYER_MARKET_CLOCK`, a JSON object
+with `worldGeneration` and `seasonOneDayOneUtc` in
+`YYYY-MM-DDT00:00:00Z` form. Leave it unset until the owner approves an
+official UTC start for that world generation. A different generation or a
+disagreement between UTC and the current sporting day yields no UTC deadline.
+
+The preview is read-only. Binding commands still need bilateral consent,
+an atomic deadline check, funding and settlement.
 
 ## Between two seasons
 

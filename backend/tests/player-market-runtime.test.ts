@@ -39,27 +39,35 @@ it('preserves contracts on upgrade, previews offers privately, and guards agreem
  await db.prepare(`INSERT INTO club_license_state(club_key,account_id,version,updated_at,updated_by)
   VALUES(?,'market-president',1,?,'fixture')`).bind(buyerClub,now).run();
 
- async function call(overrides:Record<string,unknown>={},csrfToken=csrf){
+ async function call(overrides:Record<string,unknown>={},csrfToken=csrf,clockConfig?:string){
   const world=await readWorld(db);
   const request=new Request(origin+'/api/account/player-market/preview',{
    method:'POST',headers:{Cookie:'fc_player_local='+token,Origin:origin,'Content-Type':'application/json','X-CSRF-Token':csrfToken},
    body:JSON.stringify({playerId:1,buyerClub,kind:'transfer',offerCc:31_250,
     expectedGeneration:generation,expectedRevision:world.revision,...overrides})
   });
-  const result=await handlePlayer(request,{DB:db,PLAYER_MODE:'local',PLAYER_ORIGIN:origin});
+  const result=await handlePlayer(request,{DB:db,PLAYER_MODE:'local',PLAYER_ORIGIN:origin,PLAYER_MARKET_CLOCK:clockConfig});
   return {status:result.status,cache:result.headers.get('Cache-Control'),body:await result.json()};
  }
  const setDay=(day:number)=>db.prepare("UPDATE world_state SET day=?,revision=revision+1 WHERE id=1").bind(day).run();
  await setDay(12);
  expect(await call()).toMatchObject({status:200,cache:expect.stringContaining('no-store'),body:{
-  availability:'candidate',ownerClub:sellerClub,sportingClub:sellerClub,offerCc:31_500,currency:'CC',
+  availability:'candidate',ownerClub:sellerClub,sportingClub:sellerClub,offerCc:31_500,currency:'CC',clock:{status:'unconfigured'},
   window:{opensOnDay:1,closesOnDay:13}}});
+ const midnight=Math.floor(now/86_400)*86_400;
+ const utc=(seconds:number)=>new Date(seconds*1000).toISOString();
+ const clockConfig=JSON.stringify({
+  worldGeneration:generation,seasonOneDayOneUtc:utc(midnight-11*86_400).replace('.000Z','Z')
+ });
+ expect(await call({},csrf,clockConfig)).toMatchObject({status:200,body:{clock:{
+  status:'verified',window:{opensAtUtc:utc(midnight-11*86_400),closesAtUtc:utc(midnight+86_400)}
+ }}});
  expect(await call({},'invalid')).toMatchObject({status:403});
  expect(await call({buyerClub:sellerClub})).toMatchObject({status:403,body:{error:{code:'club_role_forbidden'}}});
  expect(await call({expectedRevision:0})).toMatchObject({status:409,body:{error:{code:'stale_world'}}});
  expect(await call({offerCc:-1})).toMatchObject({status:422});
  await setDay(13);
- expect(await call()).toMatchObject({status:200,body:{window:null}});
+ expect(await call({},csrf,clockConfig)).toMatchObject({status:200,body:{window:null,clock:{status:'out_of_sync'}}});
  await setDay(32);
  expect(await call({kind:'loan',offerCc:125})).toMatchObject({status:200,body:{
   availability:'candidate',offerCc:250,window:{opensOnDay:32,closesOnDay:35}}});
