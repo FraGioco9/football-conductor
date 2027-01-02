@@ -13,7 +13,7 @@ import type {ApprovedSnapshot} from '../src/catalogue-snapshot.ts';
 import {abortUnless} from '../src/command-guards.ts';
 import {readWorld} from '../src/world-repository.ts';
 import {ATTRIBUTES} from '../src/players-generator-core.mjs';
-import {economicAssert,postEconomicOperation} from '../src/economic-ledger.ts';
+import {economicAssert,postEconomicOperation,reserveEconomicFunds} from '../src/economic-ledger.ts';
 import {prepareEconomicGenesis,stepEconomicGenesis,completeEconomicGenesis,earmarkNextRewardBudget} from '../src/economic-genesis.ts';
 import {annualRewardHoldId} from '../src/reward-calendar-gate.ts';
 import {ECONOMY_V2_REWARDS,rewardCalendarBudget} from '../src/reward-settlement-plan.mjs';
@@ -169,6 +169,18 @@ it('renews at expiry for AI clubs and authorized Presidents with proven funding 
  expect(await presidentCall('preview',presidentTerms,undefined,'bad')).toMatchObject({status:403});
  expect(await presidentCall('preview',{...presidentTerms,playerId:2}))
   .toMatchObject({status:409,data:{error:{code:'contract_insufficient_cash_proof'}}});
+ const offerId='market-renewal-fixture';
+ const hold={id:'hold:'+offerId,accountId:'club:IT-2',purpose:'COMMITMENT' as const,
+  sourceId:offerId,configVersion:version,amountCc:250,actorId:'fixture'};
+ await db.prepare(`INSERT INTO player_market_offers(id,generation,player_id,seller_contract_id,
+  buyer_club,seller_club,kind,price_cc,created_at,expires_at) VALUES(?,?,1,?,'IT-2','IT-1','transfer',250,?,?)`)
+  .bind(offerId,generation,rows[1].id,now-30,now+3600).run();
+ await db.prepare('INSERT INTO player_market_offer_acceptances VALUES(?,?,?)').bind(offerId,now-20,now+3600).run();
+ await reserveEconomicFunds(db,hold,{access:access()},now);
+ expect(await presidentCall('preview',presidentTerms))
+  .toMatchObject({status:409,data:{error:{code:'payroll_commitment_hold_unavailable'}}});
+ await db.prepare(`INSERT INTO player_market_agreements(offer_id,confirmed_at,execution_tick,hold_id,agreed_terms_json)
+  VALUES(?,?,112,?,'{}')`).bind(offerId,now,hold.id).run();
  const formerQuote=await presidentCall('preview',presidentTerms);
  expect(formerQuote).toMatchObject({status:200,data:{renewalOfContractId:4,minimumCc:1_000_000,annualSalaryCc:1_000_000,signable:true}});
  const formerRequest={...presidentTerms,quoteHash:formerQuote.data.quoteHash};
@@ -190,5 +202,6 @@ it('renews at expiry for AI clubs and authorized Presidents with proven funding 
   .toMatchObject({status:409,data:{error:{code:'idempotency_conflict'}}});
  expect(await readWorld(db)).toMatchObject({revision:revision+2});
  expect(await db.prepare('SELECT COUNT(*) AS n FROM player_signed_contracts WHERE player_id=4').first()).toEqual({n:2});
+ expect(await db.prepare('SELECT remaining_cc FROM economic_open_holds WHERE id=?').bind(hold.id).first()).toEqual({remaining_cc:250});
 
 },120000);

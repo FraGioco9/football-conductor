@@ -49,6 +49,12 @@ authoritative sporting evidence.
 
 Salaries mature every day and are paid on days 28 and 56, after rewards. The oldest debt is paid first; if the money is not enough it is divided proportionally and the rest stays owed.
 
+Player payroll and signing coverage use the cash available after market
+reservations. A reservation is recognized only if it belongs to a binding
+agreement for the buyer under the active economy policy and current world
+generation. Unrecognized open reservations still prevent payroll and new
+signings until their purpose can be verified.
+
 ## Status
 
 These parts being in the code does not mean they are active in the shared world. Activating or changing them needs owner approval. The [Economy V2 standalone](https://github.com/FraGioco9/football-conductor/pull/1078) established the approved values. [#1068](https://github.com/FraGioco9/football-conductor/issues/1068) tracks game integration and activation.

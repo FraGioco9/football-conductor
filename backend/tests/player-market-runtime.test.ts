@@ -7,6 +7,8 @@ import {handlePlayer} from '../src/http-player.ts';
 import {playerCsrfFor} from '../src/player-auth.ts';
 import {digestOpaqueToken} from '../src/session-tokens.ts';
 import {readWorld} from '../src/world-repository.ts';
+import {economicAssert,postEconomicOperation,provisionClubAccounts,releaseEconomicFunds,reserveEconomicFunds,type LedgerIntent} from '../src/economic-ledger.ts';
+import {PLAYER_PAYROLL_TREASURY_SQL} from '../src/player-payroll-treasury.ts';
 import {setupDailyProgressionFixture} from './fixtures/daily-progression.ts';
 
 async function setup(){
@@ -106,5 +108,34 @@ it('preserves contracts on upgrade, previews offers privately, and guards agreem
  await receipt.bind(8).run();
  await expect(receipt.bind(8).run()).rejects.toThrow();
  await expect(db.prepare("UPDATE player_market_offers SET price_cc=250 WHERE id='loan'").run()).rejects.toThrow();
+ // Seed the actual ledger on the disposable database. Unlinked holds suspend
+ // payroll, and linking the market hold still leaves its cash unavailable.
+ const version='market-fixture';
+ const treasury='club:'+buyerClub;
+ const guards={access:[economicAssert(db,'SELECT 1')]};
+ await provisionClubAccounts(db,now,guards.access);
+ await db.prepare('INSERT INTO economic_policy_versions VALUES(?,?,?,?,?,?,?)')
+  .bind(version,now,'fixture',5000,5000,JSON.stringify({[buyerClub]:1000}),'{}').run();
+ await db.prepare('INSERT INTO economic_control VALUES(1,?,1)').bind(version).run();
+ const posting=(key:string,purpose:LedgerIntent['purpose'],sourceId:string,from:string,to:string,amountCc:number)=>
+  postEconomicOperation(db,{businessKey:key,requestKey:key,purpose,actorKind:'system',actorId:'fixture',
+   configVersion:version,sourceId,lines:[{accountId:from,amountCc:-amountCc},{accountId:to,amountCc}]},guards,now);
+ await posting('market-genesis','GENESIS_RESERVE','market-genesis','issuance','reserve',5000);
+ await posting('market-opening','CLUB_OPENING',buyerClub,'reserve',treasury,1000);
+ const payrollCash=(worldGeneration=generation)=>db.prepare(PLAYER_PAYROLL_TREASURY_SQL).bind(worldGeneration,treasury).first();
+ expect(await payrollCash()).toEqual({available_cc:1000,reserved_cc:0,holds_supported:1});
+ const hold={id:'market-paid',accountId:treasury,purpose:'COMMITMENT' as const,sourceId:'paid',
+  configVersion:version,amountCc:250,actorId:'fixture'};
+ await reserveEconomicFunds(db,hold,guards,now);
+ expect(await payrollCash()).toEqual({available_cc:750,reserved_cc:250,holds_supported:0});
+ await db.prepare(`INSERT INTO player_market_agreements(
+  offer_id,confirmed_at,execution_tick,hold_id,agreed_terms_json) VALUES('paid',12,8,?,'{}')`).bind(hold.id).run();
+ expect(await payrollCash()).toEqual({available_cc:750,reserved_cc:250,holds_supported:1});
+ expect(await payrollCash('different-world')).toMatchObject({holds_supported:0});
+ await expect(posting('market-overdraw','PAYROLL_AI','market-overdraw',treasury,'reserve',751)).rejects.toThrow();
+ await posting('market-payday','PAYROLL_AI','market-payday',treasury,'reserve',750);
+ expect(await payrollCash()).toEqual({available_cc:0,reserved_cc:250,holds_supported:1});
+ await releaseEconomicFunds(db,'market-release-paid',hold.id,250,'fixture',guards,now);
+ expect(await payrollCash()).toEqual({available_cc:250,reserved_cc:0,holds_supported:1});
  expect(await db.prepare('PRAGMA foreign_key_check').all()).toMatchObject({results:[]});
 },30_000);
