@@ -146,7 +146,7 @@ export const sleevesStyle = kit => !hasSleevesChoice(kit.pattern) ? 'solid' : ki
 export const hasCount = pattern => Boolean(RULES[pattern].count);
 export const hasWidth = pattern => Boolean(RULES[pattern].width);
 export const hasMirror = pattern => Boolean(RULES[pattern].mirror);
-export const hasShortsMirror = pattern => pattern === 'diagonalDiamonds';
+export const hasShortsMirror = pattern => ['diagonalDiamonds', 'gradient', 'stepped'].includes(pattern);
 export const countLabel = pattern => RULES[pattern].counts ?? 'stripes';
 // A goalkeeper's edges and side stripes take the club's colours, like everything the players wear.
 const TRIMS = ['edges', 'shortsEdgeColor', 'sideColor', 'sponsorColor', 'sponsorPatchColor'];

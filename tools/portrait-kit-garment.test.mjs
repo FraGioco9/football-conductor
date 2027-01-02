@@ -1169,11 +1169,13 @@ test('toggling sponsor background does not resize the sponsor artwork', () => {
 
 test('mirroring both gradients reverses their vertical direction', () => {
   const s = { half: 100, length: 240, unit: 1, sleeves: [] }, opts = { stripes: 7 };
-  for (const name of ['gradient', 'stepped']) {
-    const normal = patterns[name](s, opts), reverse = patterns[name](s, { ...opts, mirror: true });
-    for (const y of [-220, -120, -20]) assert.ok(Math.abs(normal(0,y,0) + reverse(0,y,0) - 1) < 1e-9, `${name}: ${y}`);
-    assert.ok(normal(0,-220,0) > normal(0,-20,0));
-    assert.ok(reverse(0,-220,0) < reverse(0,-20,0));
+  for (const isShorts of [false, true]) {
+    for (const name of ['gradient', 'stepped']) {
+      const normal = patterns[name](s, { ...opts, isShorts }), reverse = patterns[name](s, { ...opts, isShorts, mirror: true });
+      for (const y of [-220, -120, -20]) assert.ok(Math.abs(normal(0,y,0) + reverse(0,y,0) - 1) < 1e-9, `${name}(shorts=${isShorts}): ${y}`);
+      assert.ok(normal(0,-220,0) > normal(0,-20,0));
+      assert.ok(reverse(0,-220,0) < reverse(0,-20,0));
+    }
   }
 });
 
