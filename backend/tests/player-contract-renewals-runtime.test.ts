@@ -205,4 +205,44 @@ it('renews at expiry for AI clubs and authorized Presidents with proven funding 
  expect(await db.prepare('SELECT COUNT(*) AS n FROM player_signed_contracts WHERE player_id=4').first()).toEqual({n:2});
  expect(await db.prepare('SELECT remaining_cc FROM economic_open_holds WHERE id=?').bind(hold.id).first()).toEqual({remaining_cc:250});
 
+ // Bind a loan against the real season-three finance state and two verified
+ // President sessions. The mutation must leave sporting execution pending.
+ await db.prepare(licenseSql).bind(accountId,3,'IT-1').run();
+ await db.prepare("UPDATE world_state SET day=12,phase='active',revision=revision+1 WHERE id=1").run();
+ const midnight=Math.floor(now/86400)*86400;
+ const PLAYER_MARKET_CLOCK=JSON.stringify({worldGeneration:generation,
+  seasonOneDayOneUtc:new Date((midnight-123*86400)*1000).toISOString().replace('.000Z','Z')});
+ async function loan(action:string,payload:Record<string,unknown>,seller=false,key='loan-confirm-fixture'){
+  const world=await readWorld(db);
+  const response=await handlePlayer(new Request(origin+'/api/account/player-market/loan/'+action,{
+   method:'POST',headers:{Cookie:'fc_player_local='+(seller?presidentToken:token),Origin:origin,
+    'X-CSRF-Token':seller?presidentCsrf:csrf,'Content-Type':'application/json','Idempotency-Key':key},
+   body:JSON.stringify({expectedGeneration:generation,expectedRevision:world.revision,...payload})
+  }),{...service,PLAYER_MARKET_CLOCK});
+  return {status:response.status,body:await response.json() as {offerId:string}};
+ }
+ const offerTerms={buyerClub:'IT-1',sellerClub:'IT-2',playerId:4,wageTwentieths:7,optionPriceCc:null};
+ const expensive=await loan('propose',{...offerTerms,feeCc:2_000_000});
+ expect(expensive.status).toBe(200);
+ expect(await loan('confirm',{buyerClub:'IT-1',offerId:expensive.body.offerId})).toMatchObject({status:409});
+ expect((await loan('accept',{sellerClub:'IT-2',offerId:expensive.body.offerId},true)).status).toBe(200);
+ expect(await loan('confirm',{buyerClub:'IT-1',offerId:expensive.body.offerId})).toMatchObject({
+  status:409,body:{error:{code:'market_loan_insufficient_coverage'}}
+ });
+ expect(await db.prepare('SELECT id FROM economic_holds WHERE source_id=?').bind(expensive.body.offerId).first()).toBeNull();
+ await db.prepare(licenseSql).bind(null,4,'IT-1').run();
+ await db.prepare(licenseSql).bind(accountId,5,'IT-1').run();
+ const offered=await loan('propose',{...offerTerms,feeCc:250},false,'loan-replacement-fixture');
+ expect(offered.status).toBe(200);
+ expect((await loan('accept',{sellerClub:'IT-2',offerId:offered.body.offerId},true)).status).toBe(200);
+ const confirmation={buyerClub:'IT-1',offerId:offered.body.offerId};
+ const [confirmed,repeat]=await Promise.all([loan('confirm',confirmation),loan('confirm',confirmation)]);
+ expect(confirmed).toMatchObject({status:200,body:{offerId:offered.body.offerId,executionTick:124,reservedFeeCc:250}});
+ expect(repeat).toEqual(confirmed);
+ expect(await db.prepare(`SELECT h.remaining_cc,json_extract(a.agreed_terms_json,'$.buyerWageUnits') AS wage_units
+  FROM player_market_agreements a JOIN economic_open_holds h ON h.id=a.hold_id WHERE a.offer_id=?`)
+  .bind(offered.body.offerId).first()).toEqual({remaining_cc:250,wage_units:'301000000'});
+ expect(await db.prepare('SELECT COUNT(*) AS n FROM player_sporting_registrations').first()).toEqual({n:0});
+ expect(await db.prepare('SELECT COUNT(*) AS n FROM economic_transactions WHERE source_id=?').bind(offered.body.offerId).first()).toEqual({n:0});
+
 },120000);

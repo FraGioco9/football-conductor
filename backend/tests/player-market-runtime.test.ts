@@ -9,6 +9,7 @@ import {digestOpaqueToken} from '../src/session-tokens.ts';
 import {readWorld} from '../src/world-repository.ts';
 import {economicAssert,postEconomicOperation,provisionClubAccounts,releaseEconomicFunds,reserveEconomicFunds,type LedgerIntent} from '../src/economic-ledger.ts';
 import {PLAYER_PAYROLL_TREASURY_SQL} from '../src/player-payroll-treasury.ts';
+import {LOAN_CAPACITY_SQL} from '../src/player-market-loan-capacity.ts';
 import {setupDailyProgressionFixture} from './fixtures/daily-progression.ts';
 
 async function setup(){
@@ -187,5 +188,12 @@ it('preserves contracts on upgrade, previews offers privately, and guards agreem
  expect(await payrollCash()).toEqual({available_cc:0,reserved_cc:250,holds_supported:1});
  await releaseEconomicFunds(db,'market-release-paid',hold.id,250,'fixture',guards,now);
  expect(await payrollCash()).toEqual({available_cc:250,reserved_cc:0,holds_supported:1});
+ const pairRoom=()=>db.prepare(LOAN_CAPACITY_SQL).bind(generation,buyerClub,sellerClub,56,6).first();
+ expect(await pairRoom()).not.toBeNull();
+ const otherTerm=await db.prepare('SELECT id FROM player_signed_contracts WHERE player_id=6').first<{id:number}>();
+ await insertOffer.bind('pair-second',generation,6,otherTerm!.id,buyerClub,sellerClub,0).run();
+ await insertAcceptance.bind('pair-second',11).run();
+ await agreement.bind('pair-second',12).run();
+ expect(await pairRoom()).toBeNull();
  expect(await db.prepare('PRAGMA foreign_key_check').all()).toMatchObject({results:[]});
 },30_000);

@@ -149,9 +149,18 @@ which expires at the exclusive close of that market window. The same
 The seller's president can call `POST /api/account/player-market/loan/accept`
 with `offerId`, `sellerClub`, `expectedGeneration` and `expectedRevision`.
 Both calls require an authenticated session and CSRF token. A license change
-invalidates the offer. Acceptance records the seller's consent. The clubs
-can complete the loan once the binding confirmation and settlement commands
-are available.
+invalidates the offer. Acceptance records the seller's consent.
+
+The buyer's president then calls `POST /api/account/player-market/loan/confirm`
+with `offerId`, `buyerClub`, `expectedGeneration` and `expectedRevision`.
+The server checks the two clubs' authority, ownership, the exclusive
+deadline, loan limits, current and next-season roster capacity, and current
+season funding. It uses the approved lower league amount for D1 funding
+until the opening risk ranking is available. The fee is reserved in the same
+transaction as the agreement. The buyer's wage share is recorded in exact
+units for future settlement. Repeating confirmation returns the existing
+agreement. The loan is scheduled for the next sporting snapshot. Execution,
+sporting registration and salary settlement are separate D7 work.
 
 ## Between two seasons
 

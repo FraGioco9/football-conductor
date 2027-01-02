@@ -23,13 +23,13 @@ const snapshot=(value:unknown):Contract[]=>{
  return JSON.parse(value) as Contract[];
 };
 
-function affordabilityScope(world:WorldV1,club:string,cutoff:CoachCutoff|null=null,renewal=false){
+function affordabilityScope(world:WorldV1,club:string,cutoff:CoachCutoff|null=null,renewal=false,throughSeason=false){
  const opening=world.phase==='unstarted'&&world.seasonNumber===0&&world.day===0;
  if(renewal&&(world.phase!=='preparing'||world.seasonNumber<2||world.day!==0||cutoff!==null))return fail();
  if(!opening&&!renewal&&(world.phase!=='active'||world.seasonNumber<1||world.day<1||world.day>56||([28,56].includes(world.day)!==(cutoff!==null))))return fail();
  if(opening&&cutoff!==null)return fail();
  const period=coachAdmissionPeriod(opening?1:world.seasonNumber,Math.max(1,world.day),cutoff);
- const {season,day}=period.next,base=(season-1)*56,lo=renewal?base:base+day-28,hi=base+(renewal?56:day);
+ const {season,day}=period.next,base=(season-1)*56,lo=renewal?base:base+day-28,hi=base+(renewal||throughSeason?56:day);
  const newStart=season>world.seasonNumber&&!opening?base:base+world.day,treasury=clubTreasuryId(club),generation=world.generation;
  const worldSql="SELECT 1 FROM world_state WHERE id=1 AND generation=? AND season_number=? AND day=? AND phase=? AND revision=?";
  const worldArgs=[generation,world.seasonNumber,world.day,world.phase,world.revision];
@@ -165,8 +165,17 @@ export async function prepareCoachAdmissionPayrollAffordability(db:Database,worl
  const proof=await preparePayrollAffordabilityForScope(db,world,club,0,cutoff,evidence?.guards??[]);
  return {...proof,...period,cutoff};
 }
-async function preparePayrollAffordabilityForScope(db:Database,world:WorldV1,club:string,wage:number,cutoff:CoachCutoff|null,cutoffGuards:readonly Statement[],renewal?:{competitionId:string;duration:number}):Promise<PayrollAffordabilityProof>{
- const scope=affordabilityScope(world,club,cutoff,!!renewal);
+/** Use the verified unpaid period through year-end for binding market coverage. */
+export function prepareMarketPayrollAffordability(db:Database,world:WorldV1,club:string){
+ const economyV2=economicAssert(db,`SELECT 1 FROM economic_control c
+  JOIN economic_policy_versions p ON p.version=c.active_version
+  WHERE c.id=1 AND c.posting_enabled=1 AND json_extract(p.rules_json,'$.rewardVersion')=?`,[ECONOMY_V2_REWARDS]);
+ return preparePayrollAffordabilityForScope(db,world,club,0,null,[economyV2],undefined,true);
+}
+
+async function preparePayrollAffordabilityForScope(db:Database,world:WorldV1,club:string,wage:number,cutoff:CoachCutoff|null,cutoffGuards:readonly Statement[],renewal?:{competitionId:string;duration:number},throughSeason=false):Promise<PayrollAffordabilityProof>{
+ const scope=affordabilityScope(world,club,cutoff,!!renewal,throughSeason);
+ if(throughSeason&&(scope.opening||scope.season!==world.seasonNumber))return fail();
  const {opening,season,day,treasury,generation,contractsSql,ca,balanceSql,arrearsSql}=scope;
  const baseGuards=[...cutoffGuards,...sharedAffordabilityGuards(db,scope),...clubAffordabilityGuards(db,scope,club)];
  const read=await db.batch([...baseGuards,...affordabilityReads(db,scope)]);
@@ -212,6 +221,11 @@ async function preparePayrollAffordabilityForScope(db:Database,world:WorldV1,clu
    const fa=[holdId,balance.active_version,budget.annual,remaining,budget.version,season,'rewards:'+day,day,generation,season,day];
    if(await db.prepare(fundedSql).bind(...fa).first()){
     guaranteed=guaranteedParticipationForClub(approved.bindings,club,day,budget.version);
+    // Until the opening ranking is certified, only credit the guaranteed
+    // lower league amount for a D1 market commitment.
+    const topLeague=throughSeason?approved.bindings.find(b=>/^[A-Z]{2,3}-1$/.test(b.competitionId)&&b.clubIds.includes(club)):null;
+    if(topLeague)guaranteed-=rewardParticipationAtPayday(topLeague.competitionId,day,budget.version)-
+      rewardParticipationAtPayday(topLeague.competitionId.replace(/-1$/,'-2'),day,budget.version);
     guards.push(...authority.guards,...confirmationGuards,economicAssert(db,fundedSql,fa),
      economicAssert(db,'SELECT 1 FROM seasons WHERE season_number=? AND generation=? AND participants_hash=? AND rules_hash=? AND snapshot_json=?',[season,generation,source.participants_hash,source.rules_hash,source.snapshot_json]));
    }

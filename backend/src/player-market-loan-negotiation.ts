@@ -3,10 +3,13 @@ import {hashText} from './auth.ts';
 import {exactEvidenceGuard,prepareClubCapabilityGuard,readClubAuthority,type ClubSessionIdentity} from './club-role-authority.ts';
 import {parseIdempotencyKey,parsePrepareRequest,type PrepareRequest} from './command-contract.ts';
 import type {Database} from './database.ts';
-import {CC_LIMIT} from './economic-ledger.ts';
+import {CC_LIMIT,clubTreasuryId,reserveEconomicFunds} from './economic-ledger.ts';
 import {roundEconomyCc} from './economy-v2-cc-rounding.mjs';
 import {CURRENT_SPORTING_ROSTER_SQL} from './effective-player-contracts.mjs';
 import {ApiError} from './errors.ts';
+import {prepareMarketPayrollAffordability} from './payroll-affordability.ts';
+import {payrollAnnualSalarySql} from './player-contract-policy.ts';
+import {LOAN_CAPACITY_SQL} from './player-market-loan-capacity.ts';
 import {readPlayerMarketClock} from './player-market-clock.ts';
 import type {WorldV1} from './types.ts';
 
@@ -149,6 +152,92 @@ export async function acceptMarketLoan(db:Database,session:ClubSessionIdentity,r
  }catch{
   const winner=await replay();
   if(winner)return winner;
+  throw changed();
+ }
+}
+
+export async function confirmMarketLoan(db:Database,session:ClubSessionIdentity,raw:unknown,now:number,config?:string){
+ const body=fields(raw,'buyerClub,expectedGeneration,expectedRevision,offerId');
+ const {offerId,buyerClub,expectedGeneration,expectedRevision}=body;
+ if(typeof offerId!=='string'||!/^[a-f0-9]{64}$/.test(offerId)||!clubKey(buyerClub))throw invalid();
+ const expected=parsePrepareRequest({expectedGeneration,expectedRevision});
+ const buyer=await prepareClubCapabilityGuard(db,session,buyerClub,'club-contracts',now);
+ if(buyer.world.generation!==expected.expectedGeneration)throw changed();
+ const offer=await db.prepare(`SELECT * FROM (${offerSql}) WHERE buyer_club=?`)
+  .bind(offerId,buyer.world.generation,buyerClub).first<LoanOffer>();
+ if(!offer)throw notFound();
+ type Agreement={confirmed_at:number;execution_tick:number};
+ const agreement=()=>db.prepare('SELECT confirmed_at,execution_tick FROM player_market_agreements WHERE offer_id=?').bind(offer.id);
+ const receipt=(row:Agreement)=>({...loanReceipt(offer),confirmedAt:row.confirmed_at,executionTick:row.execution_tick,
+  reservedFeeCc:offer.price_cc});
+ const replay=async()=>{
+  const results=await db.batch([...buyer.guards,agreement()]);
+  const row=results.at(-1)?.results[0] as Agreement|undefined;
+  return row?receipt(row):null;
+ };
+ const previous=await replay();
+ if(previous)return previous;
+ try{
+  const {world,actorVersion,otherVersion,guards}=await parties(db,session,buyerClub,offer.seller_club,expected,now);
+  if(offer.accepted_at===null||actorVersion!==offer.buyer_license_version||otherVersion!==offer.seller_license_version||
+     world.revision!==expected.expectedRevision)throw changed();
+  if(loanDeadline(world,now,config)!==offer.expires_at||now>=offer.expires_at)throw changed();
+
+  const endTick=world.seasonNumber*56;
+  const executionTick=endTick-56+world.day;
+  const slotArgs=[world.generation,buyerClub,offer.seller_club,endTick,offer.player_id];
+  if(!await db.prepare(LOAN_CAPACITY_SQL).bind(...slotArgs).first())throw new ApiError(409,'market_loan_capacity');
+  const args=termArgs(world,offer.player_id,offer.seller_club,offer.loan_option_cc);
+  const wageSql=`SELECT ${payrollAnnualSalarySql(world.seasonNumber)} AS wage FROM player_signed_contracts WHERE id=?`;
+  const wage=await db.prepare(wageSql).bind(offer.seller_contract_id).first<{wage:number}>();
+  if(!wage||!whole(wage.wage,1,CC_LIMIT))throw changed();
+  // G56 is the transition. Store exact wage units (1/1100 CC) and
+  // ceil only for the coverage guard, never for a payment instruction.
+  const units=BigInt(wage.wage)*BigInt(endTick-1-executionTick)*BigInt(offer.loan_wage_twentieths);
+  const commitmentsSql=`SELECT a.agreed_terms_json FROM player_market_agreements a
+   JOIN player_market_offers o ON o.id=a.offer_id
+   WHERE o.generation=? AND o.buyer_club=? AND a.execution_tick>=? AND a.execution_tick<?
+    AND NOT EXISTS(SELECT 1 FROM player_market_receipts r WHERE r.offer_id=a.offer_id AND r.outcome='cancelled')
+   ORDER BY a.offer_id`;
+  const commitmentsArgs=[world.generation,buyerClub,endTick-56,endTick];
+  const snapshotSql=`SELECT json_group_array(agreed_terms_json) AS snapshot FROM (${commitmentsSql})`;
+  const commitments=await db.prepare(snapshotSql).bind(...commitmentsArgs).first<{snapshot:string}>();
+  if(!commitments)throw changed();
+  let loanWages=(units+1099n)/1100n;
+  for(const terms of JSON.parse(commitments.snapshot) as string[]){
+   const saved=JSON.parse(terms) as {buyerWageUnits?:unknown};
+   if(typeof saved.buyerWageUnits!=='string'||!/^\d{1,16}$/.test(saved.buyerWageUnits))
+    throw new ApiError(409,'market_commitment_proof_unavailable');
+   loanWages+=(BigInt(saved.buyerWageUnits)+1099n)/1100n;
+  }
+  const {inputs,financeVersion,guards:fundingGuards}=await prepareMarketPayrollAffordability(db,world,buyerClub);
+  if(inputs.uncommittedCash<offer.price_cc||
+     BigInt(inputs.uncommittedCash-offer.price_cc)+BigInt(inputs.uncreditedGuaranteedParticipation)<
+     BigInt(inputs.committedUncoveredWages)+loanWages)throw new ApiError(409,'market_loan_insufficient_coverage');
+
+  const holdId=offer.price_cc===0?null:'market-loan:'+offer.id;
+  const preconditions=[...fundingGuards,openGuard(db,now,offer.expires_at),
+   abortUnless(db,`SELECT 1 FROM (${loanTermSql}) WHERE contract_id=?`,[...args,offer.seller_contract_id]),
+   abortUnless(db,`SELECT 1 FROM (${wageSql}) WHERE wage=?`,[offer.seller_contract_id,wage.wage]),
+   abortUnless(db,`SELECT 1 WHERE ${pendingSql}`,[world.generation,offer.player_id]),
+   abortUnless(db,LOAN_CAPACITY_SQL,slotArgs),
+   abortUnless(db,`SELECT 1 FROM (${snapshotSql}) WHERE snapshot=?`,[...commitmentsArgs,commitments.snapshot])];
+  const insert=db.prepare(`INSERT INTO player_market_agreements
+   (offer_id,confirmed_at,execution_tick,hold_id,agreed_terms_json) VALUES(?,?,?,?,?)`)
+   .bind(offer.id,now,executionTick,holdId,JSON.stringify({kind:'loan',endTick,annualWageCc:wage.wage,
+    buyerWageUnits:units.toString()}));
+   if(holdId){
+    await reserveEconomicFunds(db,{id:holdId,accountId:clubTreasuryId(buyerClub),purpose:'COMMITMENT',
+     sourceId:offer.id,configVersion:financeVersion,amountCc:offer.price_cc,actorId:session.actor.id},
+    {access:guards,preconditions,effects:[insert]},now);
+   }else await db.batch([...guards,...preconditions,insert]);
+  const result=await replay();
+  if(!result)throw changed();
+  return result;
+ }catch(error){
+  const winner=await replay();
+  if(winner)return winner;
+  if(error instanceof ApiError)throw error;
   throw changed();
  }
 }

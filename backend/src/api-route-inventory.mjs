@@ -65,6 +65,7 @@ export const ACCOUNT_ROUTE_METHODS=Object.freeze({
   "/api/account/player-market/preview": "POST",
   "/api/account/player-market/loan/propose": "POST",
   "/api/account/player-market/loan/accept": "POST",
+  "/api/account/player-market/loan/confirm": "POST",
   "/api/account/player-renewals/preview": "POST",
   "/api/account/player-renewals/sign": "POST",
   "/api/account/recent-searches": "GET",
@@ -323,6 +324,13 @@ export const API_ROUTE_INVENTORY=Object.freeze([
   {
     "path": "/api/account/player-market/loan/accept",
     "example": "/api/account/player-market/loan/accept",
+    "method": "POST",
+    "access": "account",
+    "query": "none"
+  },
+  {
+    "path": "/api/account/player-market/loan/confirm",
+    "example": "/api/account/player-market/loan/confirm",
     "method": "POST",
     "access": "account",
     "query": "none"
