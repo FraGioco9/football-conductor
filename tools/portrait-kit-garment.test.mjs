@@ -146,7 +146,7 @@ test('the crest on the shorts leans with the leg',()=>{
 });
 test('every pattern can go on over both sleeves or leave them plain',()=>{
   // Skip the few pixels next to the shoulder seam, where sleeve and chest are blended on purpose.
-  const crossing=['chevron','chevron3','sash','sash2','sashLines','fanSash','floral','lion','staircase','sail','railway'],oneTone=['gradient','halves','quarters','central','yoke','cross','cross2','sides','twin','graded','stepped','halftone','hive','fishnet','waves','bear','redeemer','sunburst','collarRays','chestChevron','crestBand','crestChecks'];
+  const crossing=['chevron','chevron3','sash','sash2','sashLines','fanSash','floral','lion','staircase','railway'],oneTone=['gradient','halves','quarters','central','yoke','cross','cross2','sides','twin','graded','stepped','halftone','hive','fishnet','waves','bear','redeemer','sunburst','collarRays','chestChevron','crestBand','crestChecks'];
   const photo=segment(figure()),{ part,seam }=photo.surface,sleeve=i=>part[i]&&photo.shirt[i]>.99&&seam.every(at=>Math.abs(i%w-at(Math.floor(i/w)))>3);
   for(const pattern of Object.keys(patterns).filter(p=>p!=='solid')){
     const tones=sleeves=>{ const out=renderKit(photo,{ ...kit,primary:'#ffffff',secondary:'#000000',pattern,width:crossing.includes(pattern)?85:35,sleeves }),found={ '-1':new Set(),1:new Set() };for(let i=0;i<w*h;i++)if(sleeve(i))found[part[i]].add(out[i*4]>128);return found; };
@@ -1191,7 +1191,7 @@ test('staircase and Redeemer motifs render on the torso and preserve sleeves', (
   assert.ok(Array.from({ length: 41 }, (_, k) => statue(-80 + k * 4, -180, 0)).some(v => v > 0.8), 'radiating rays reach upper torso');
   assert.equal(statue(98,-238,0), 0, 'outside artwork');
   for (const [x,y] of [[15,-50],[-45,-82],[60,-100]]) assert.equal(statue(x,y,0), statueMirrored(x,y,0));
-  for (const pattern of ['staircase', 'bear', 'oak', 'pine', 'redeemer', 'mountains', 'sail', 'railway', 'river', 'steelwork', 'millwheel']) {
+  for (const pattern of ['staircase', 'bear', 'oak', 'pine', 'redeemer', 'mountains', 'compass', 'helm', 'railway', 'river', 'steelwork', 'millwheel']) {
     const photo=segment(figure()), base=renderKit(photo,{...kit,pattern:'solid',primary:'#ffffff'}), out=renderKit(photo,{...kit,pattern,primary:'#ffffff',secondary:'#000000'});
     assert.ok(out.some((value, i) => i % 4 === 0 && value + 20 < base[i]), pattern);
   }
@@ -1199,15 +1199,15 @@ test('staircase and Redeemer motifs render on the torso and preserve sleeves', (
 
 test('motif size scales all full-torso motifs proportionally in both dimensions', () => {
   const s = { half: 100, length: 240, unit: 1 }, small = 25, large = 75;
-  const sailScale = w => (1.08 + 0.36 * w / 100);
+  const fullScale = w => (1.08 + 0.36 * w / 100);
   const mountainsScale = w => (0.584 + 0.36 * w / 100);
   const floralScale = w => (0.92 + 0.60 * w / 100);
   const railwayScale = w => (0.50 + 0.44 * w / 100);
   const riverScale = w => (1.05 + 0.70 * w / 100);
   const tileScale = w => (0.55 + 0.50 * w / 100);
   const scale = w => (0.78 + 0.72 * w / 100);
-  for (const name of ['staircase', 'floral', 'lion', 'bear', 'redeemer', 'oak', 'pine', 'mountains', 'sail', 'railway', 'river', 'steelwork', 'millwheel']) {
-    const sc = name === 'lion' ? (w => 0.45 + 0.60 * w / 100) : name === 'floral' ? floralScale : name === 'mountains' ? mountainsScale : ['sail', 'staircase', 'millwheel'].includes(name) ? sailScale : name === 'railway' ? railwayScale : name === 'river' ? riverScale : name === 'steelwork' ? tileScale : scale;
+  for (const name of ['staircase', 'floral', 'lion', 'bear', 'redeemer', 'oak', 'pine', 'mountains', 'compass', 'helm', 'railway', 'river', 'steelwork', 'millwheel']) {
+    const sc = name === 'lion' ? (w => 0.45 + 0.60 * w / 100) : name === 'floral' ? floralScale : name === 'mountains' ? mountainsScale : ['compass', 'helm', 'staircase', 'millwheel'].includes(name) ? fullScale : name === 'railway' ? railwayScale : name === 'river' ? riverScale : name === 'steelwork' ? tileScale : scale;
     const cx = name === 'lion' ? s.half * 1.40 : 0, cy = name === 'lion' ? s.length * 0.025 : 0;
     const a=patterns[name](s,{width:small}), b=patterns[name](s,{width:large});
     let hits=0;
@@ -1217,8 +1217,8 @@ test('motif size scales all full-torso motifs proportionally in both dimensions'
     }
     assert.ok(hits>0, `${name} has visible artwork`);
   }
-  // Tall mountains (240x500), sail (240x520), and staircase (240x560) all span the full shirt height even at minimum size (width 5).
-  for (const name of ['mountains', 'sail', 'staircase']) {
+  // Tall mountains (240x500), compass, helm, and staircase (360x520) all span the full shirt height even at minimum size (width 5).
+  for (const name of ['mountains', 'compass', 'helm', 'staircase']) {
     const fn = patterns[name](s, { width: 5, mirror: false });
     assert.ok(Array.from({ length: 96 }, (_, k) => fn(-95 + k * 2, -225, 0)).some(v => v > 0.5), `${name} reaches upper chest at size 5`);
   }
