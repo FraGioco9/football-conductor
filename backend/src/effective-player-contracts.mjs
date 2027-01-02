@@ -3,8 +3,7 @@
  * No persistent mirror and no legacy affiliation fallback.
  */
 const effectiveRelation=(tick,phaseCondition,sporting=false)=>`(
- SELECT c.player_id,${sporting?'COALESCE(r.club_key,c.club_key)':'c.club_key'} AS club_key,c.id AS contract_id
- ${sporting?',r.id AS registration_id':''}
+ SELECT c.player_id,${sporting?'COALESCE(r.club_key,c.club_key) AS club_key':'c.club_key'},c.id AS contract_id${sporting?',r.id AS registration_id':''}
  FROM player_signed_contracts c
  JOIN world_state w ON w.id=1 AND w.generation=c.world_generation
  JOIN generated_players g ON g.id=c.player_id
