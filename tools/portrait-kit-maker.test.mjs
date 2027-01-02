@@ -382,7 +382,7 @@ test('each canonical club gets a stable manufacturer without overwriting saved c
 });
 
 test('only approved patterns are accepted', () => {
-  assert.deepEqual(SHORTS_PATTERNS, ['solid', 'vertical', 'horizontal', 'halves', 'quarters', 'checks', 'diagonal', 'graded', 'stepped', 'gradient', 'halftone', 'fleur', 'anchor', 'hive', 'fishnet', 'mountains', 'railway', 'river', 'steelwork', 'tiles', 'prism', 'bricks', 'diamonds', 'diagonalDiamonds']);
+  assert.deepEqual(SHORTS_PATTERNS, ['solid', 'vertical', 'horizontal', 'halves', 'quarters', 'checks', 'diagonal', 'graded', 'stepped', 'gradient', 'halftone', 'fleur', 'hive', 'fishnet', 'oak', 'pine', 'mountains', 'railway', 'river', 'steelwork', 'ropes', 'tiles', 'prism', 'bricks', 'diamonds', 'diagonalDiamonds']);
   assert.deepEqual(PATTERNS.slice(0, 4), ['solid', 'vertical', 'split2', 'split3']);
   assert.ok(!PATTERNS.includes('staggered'));
   assert.ok(!PATTERNS.includes('triangles'));
@@ -545,7 +545,7 @@ test('shorts side stripes start at width 20 for single, double and triple', () =
 });
 
 test('mirror is available for directional patterns and defaults to false for older kits', () => {
-  const supported = ['sash', 'sash2', 'sashLines', 'fanSash', 'diagonal', 'etched', 'diagonalDiamonds', 'waves', 'floral', 'lion', 'bear', 'staircase', 'mountains', 'compass', 'helm', 'railway', 'river', 'millwheel', 'sunburst', 'gradient', 'stepped'];
+  const supported = ['sash', 'sash2', 'sashLines', 'fanSash', 'diagonal', 'etched', 'diagonalDiamonds', 'waves', 'floral', 'lion', 'bear', 'staircase', 'mountains', 'compass', 'helm', 'railway', 'river', 'millwheel', 'bridge', 'ropes', 'sunburst', 'gradient', 'stepped'];
   for (const pattern of PATTERNS) assert.equal(hasMirror(pattern), supported.includes(pattern), pattern);
   const state = createState(club);
   state.change('home', 'pattern', 'sash');
@@ -560,7 +560,7 @@ test('mirror is available for directional patterns and defaults to false for old
   for (const slot of ['home', 'away', 'goalkeeper']) { delete legacy[slot].mirror; delete legacy[slot].shortsMirror; }
   assert.equal(storedKits(club, legacy).home.mirror, false);
   assert.equal(storedKits(club, legacy).home.shortsMirror, false);
-  for (const pattern of SHORTS_PATTERNS) assert.equal(hasShortsMirror(pattern), pattern === 'diagonalDiamonds', pattern);
+  for (const pattern of SHORTS_PATTERNS) assert.equal(hasShortsMirror(pattern), ['diagonal', 'diagonalDiamonds', 'gradient', 'stepped', 'river', 'ropes'].includes(pattern), pattern);
   state.change('home', 'shortsPattern', 'diagonalDiamonds');
   assert.equal(state.kit('home').shortsMirror, false);
   assert.equal(toRender(state.kit('home')).shortsMirror, false);
@@ -573,20 +573,20 @@ test('mirror is available for directional patterns and defaults to false for old
 });
 
 test('new motif and retro geometric patterns validate cleanly on shirts and approved shorts', () => {
-  const shortsAllowed = ['fleur', 'anchor', 'mountains', 'railway', 'river', 'steelwork', 'tiles', 'prism', 'bricks', 'diagonalDiamonds'];
-  for (const pattern of ['waves', 'floral', 'lion', 'bear', 'oak', 'pine', 'mountains', 'compass', 'helm', 'railway', 'river', 'steelwork', 'millwheel', 'fleur', 'anchor', 'tiles', 'prism', 'chevron3', 'mosaic', 'argyle', 'bricks', 'sunburst', 'collarRays', 'diagonalDiamonds']) {
+  const shortsAllowed = ['fleur', 'oak', 'pine', 'mountains', 'railway', 'river', 'steelwork', 'ropes', 'tiles', 'prism', 'bricks', 'diagonalDiamonds'];
+  for (const pattern of ['waves', 'floral', 'lion', 'bear', 'oak', 'pine', 'mountains', 'compass', 'helm', 'railway', 'river', 'steelwork', 'millwheel', 'bridge', 'ropes', 'fleur', 'tiles', 'prism', 'chevron3', 'mosaic', 'argyle', 'bricks', 'sunburst', 'collarRays', 'diagonalDiamonds']) {
     assert.ok(PATTERNS.includes(pattern), pattern);
     assert.equal(SHORTS_PATTERNS.includes(pattern), shortsAllowed.includes(pattern), pattern);
     const state = createState(club);
-    if (['lion', 'oak', 'pine', 'mountains', 'compass', 'helm', 'river', 'steelwork', 'millwheel'].includes(pattern)) {
+    if (['lion', 'oak', 'pine', 'mountains', 'compass', 'helm', 'river', 'steelwork', 'millwheel', 'bridge', 'ropes'].includes(pattern)) {
       state.change('home', 'pattern', 'vertical');
       state.change('home', 'sleevesStyle', 'solid');
     }
     state.change('home', 'pattern', pattern);
-    if (['lion', 'oak', 'pine', 'mountains', 'compass', 'helm', 'river', 'steelwork', 'millwheel', 'fleur', 'anchor', 'tiles', 'prism', 'mosaic', 'argyle', 'bricks', 'diagonalDiamonds'].includes(pattern)) {
+    if (['lion', 'oak', 'pine', 'mountains', 'compass', 'helm', 'river', 'steelwork', 'millwheel', 'bridge', 'ropes', 'fleur', 'tiles', 'prism', 'mosaic', 'argyle', 'bricks', 'diagonalDiamonds'].includes(pattern)) {
       assert.equal(toRender(state.kit('home')).sleeves, 'pattern', pattern);
     }
-    if (['floral', 'lion', 'bear', 'oak', 'pine', 'mountains', 'compass', 'helm', 'railway', 'river', 'steelwork', 'millwheel'].includes(pattern)) {
+    if (['floral', 'lion', 'bear', 'oak', 'pine', 'mountains', 'compass', 'helm', 'railway', 'river', 'steelwork', 'millwheel', 'bridge'].includes(pattern)) {
       assert.equal(state.kit('home').width, 50, pattern);
     }
     if (hasMirror(pattern)) state.change('home', 'mirror', true);

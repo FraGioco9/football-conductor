@@ -1169,11 +1169,13 @@ test('toggling sponsor background does not resize the sponsor artwork', () => {
 
 test('mirroring both gradients reverses their vertical direction', () => {
   const s = { half: 100, length: 240, unit: 1, sleeves: [] }, opts = { stripes: 7 };
-  for (const name of ['gradient', 'stepped']) {
-    const normal = patterns[name](s, opts), reverse = patterns[name](s, { ...opts, mirror: true });
-    for (const y of [-220, -120, -20]) assert.ok(Math.abs(normal(0,y,0) + reverse(0,y,0) - 1) < 1e-9, `${name}: ${y}`);
-    assert.ok(normal(0,-220,0) > normal(0,-20,0));
-    assert.ok(reverse(0,-220,0) < reverse(0,-20,0));
+  for (const isShorts of [false, true]) {
+    for (const name of ['gradient', 'stepped']) {
+      const normal = patterns[name](s, { ...opts, isShorts }), reverse = patterns[name](s, { ...opts, isShorts, mirror: true });
+      for (const y of [-220, -120, -20]) assert.ok(Math.abs(normal(0,y,0) + reverse(0,y,0) - 1) < 1e-9, `${name}(shorts=${isShorts}): ${y}`);
+      assert.ok(normal(0,-220,0) > normal(0,-20,0));
+      assert.ok(reverse(0,-220,0) < reverse(0,-20,0));
+    }
   }
 });
 
@@ -1191,7 +1193,7 @@ test('staircase and Redeemer motifs render on the torso and preserve sleeves', (
   assert.ok(Array.from({ length: 41 }, (_, k) => statue(-80 + k * 4, -180, 0)).some(v => v > 0.8), 'radiating rays reach upper torso');
   assert.equal(statue(98,-238,0), 0, 'outside artwork');
   for (const [x,y] of [[15,-50],[-45,-82],[60,-100]]) assert.equal(statue(x,y,0), statueMirrored(x,y,0));
-  for (const pattern of ['staircase', 'bear', 'oak', 'pine', 'redeemer', 'mountains', 'compass', 'helm', 'railway', 'river', 'steelwork', 'millwheel']) {
+  for (const pattern of ['staircase', 'bear', 'oak', 'pine', 'redeemer', 'mountains', 'compass', 'helm', 'railway', 'river', 'steelwork', 'millwheel', 'bridge', 'ropes']) {
     const photo=segment(figure()), base=renderKit(photo,{...kit,pattern:'solid',primary:'#ffffff'}), out=renderKit(photo,{...kit,pattern,primary:'#ffffff',secondary:'#000000'});
     assert.ok(out.some((value, i) => i % 4 === 0 && value + 20 < base[i]), pattern);
   }
@@ -1199,8 +1201,12 @@ test('staircase and Redeemer motifs render on the torso and preserve sleeves', (
 
 test('motif size scales all full-torso motifs proportionally in both dimensions', () => {
   const s = { half: 100, length: 240, unit: 1 }, small = 25, large = 75;
-  const fullScale = w => (1.08 + 0.36 * w / 100);
+  const fullScale = w => (0.96 + 0.72 * w / 100);
   const staircaseScale = w => (0.90 + 0.72 * w / 100);
+  const lionScale = w => (1.24 + 0.72 * w / 100);
+  const oakScale = w => (0.596 + 0.64 * w / 100);
+  const pineScale = w => (0.88 + 0.72 * w / 100);
+  const bridgeScale = w => (1.04 + 0.72 * w / 100);
   const nauticalScale = w => (1.644 + 1.60 * w / 100);
   const mountainsScale = w => (0.584 + 0.36 * w / 100);
   const floralScale = w => (0.92 + 0.60 * w / 100);
@@ -1208,10 +1214,10 @@ test('motif size scales all full-torso motifs proportionally in both dimensions'
   const riverScale = w => (1.05 + 0.70 * w / 100);
   const tileScale = w => (0.55 + 0.50 * w / 100);
   const scale = w => (0.78 + 0.72 * w / 100);
-  for (const name of ['staircase', 'floral', 'lion', 'bear', 'redeemer', 'oak', 'pine', 'mountains', 'compass', 'helm', 'railway', 'river', 'steelwork', 'millwheel']) {
-    const sc = name === 'lion' ? (w => 0.45 + 0.60 * w / 100) : name === 'floral' ? floralScale : name === 'mountains' ? mountainsScale : ['compass', 'helm'].includes(name) ? nauticalScale : name === 'staircase' ? staircaseScale : name === 'millwheel' ? fullScale : name === 'railway' ? railwayScale : name === 'river' ? riverScale : name === 'steelwork' ? tileScale : scale;
-    const cx = name === 'lion' ? s.half * 1.40 : ['compass', 'helm'].includes(name) ? s.half * 0.82 : 0;
-    const cy = name === 'lion' ? s.length * 0.025 : ['compass', 'helm'].includes(name) ? -s.length * 0.14 : 0;
+  for (const name of ['staircase', 'floral', 'lion', 'bear', 'redeemer', 'oak', 'pine', 'mountains', 'compass', 'helm', 'railway', 'river', 'steelwork', 'millwheel', 'bridge']) {
+    const sc = name === 'floral' ? floralScale : name === 'mountains' ? mountainsScale : ['compass', 'helm'].includes(name) ? nauticalScale : name === 'staircase' ? staircaseScale : name === 'lion' ? lionScale : name === 'oak' ? oakScale : name === 'pine' ? pineScale : name === 'bridge' ? bridgeScale : name === 'millwheel' ? fullScale : name === 'railway' ? railwayScale : name === 'river' ? riverScale : name === 'steelwork' ? tileScale : scale;
+    const cx = name === 'lion' ? s.half * 0.80 : name === 'millwheel' ? s.half * 0.44 : ['compass', 'helm'].includes(name) ? s.half * 0.82 : 0;
+    const cy = name === 'lion' ? -s.length * 0.06 : ['compass', 'helm'].includes(name) ? -s.length * 0.14 : 0;
     const a=patterns[name](s,{width:small}), b=patterns[name](s,{width:large});
     let hits=0;
     for(let x=-70;x<=70;x+=10) for(let y=-100;y<=0;y+=10) {
@@ -1269,9 +1275,9 @@ test('maritime waves, Tudor rose, lion head, and halftone fleur-de-lis render cl
     assert.ok(Math.max(...flankHits) > 0.8, `${name} renders strongly on the lower flank`);
     assert.ok(Math.abs(right(60, sampleY, 0) - left(-60, sampleY, 0)) < 1e-6, `${name} mirrors horizontally`);
   }
-  // All-over staggered fleur-de-lis and anchor jacquards repeat across both torso and sleeves.
+  // All-over staggered fleur-de-lis jacquard repeats across both torso and sleeves.
   const unit = s.half * 2.24 / 7, rowH = unit * 0.92;
-  for (const name of ['fleur', 'anchor']) {
+  for (const name of ['fleur']) {
     const fn = patterns[name](s, { stripes: 7 }, soft);
     assert.ok(fn(0, 0, -1) > 0.8, `${name} follows onto sleeves`);
     assert.ok(fn(0, 0, 0) > 0.8, `${name} fills motif centre on even row`);
