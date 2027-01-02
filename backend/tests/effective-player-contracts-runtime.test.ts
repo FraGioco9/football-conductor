@@ -86,6 +86,8 @@ test('#777 signed-term roster projections use effective dates, never affiliation
  await register('IT-2',2,4);
  await expect(db.prepare("INSERT INTO player_sporting_registrations(contract_id,club_key,start_tick,end_tick) VALUES(?,'IT-3',3,5)").bind(contract).run())
   .rejects.toThrow('invalid sporting registration interval');
+ await expect(db.prepare("INSERT OR REPLACE INTO player_sporting_registrations(id,contract_id,club_key,start_tick,end_tick) VALUES(1,?,'IT-3',4,5)").bind(contract).run())
+  .rejects.toThrow('invalid sporting registration interval');
  await expect(db.prepare('UPDATE player_sporting_registrations SET end_tick=5 WHERE id=1').run())
   .rejects.toThrow('immutable sporting registration');
  expect(await read(CURRENT_SPORTING_ROSTER_SQL)).toEqual([row(1,'IT-1'),row(3,'IT-1')]);

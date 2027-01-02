@@ -23,8 +23,9 @@ WHEN NOT EXISTS (
       WHERE json_extract(b.value,'$.competitionId') NOT LIKE 'int-%'
       AND j.value IN (c.club_key,NEW.club_key))=2
 ) OR EXISTS (
- SELECT 1 FROM player_sporting_registrations r WHERE r.contract_id=NEW.contract_id
- AND r.start_tick<NEW.end_tick AND NEW.start_tick<r.end_tick
+ SELECT 1 FROM player_sporting_registrations r
+ WHERE r.id=NEW.id OR (r.contract_id=NEW.contract_id
+ AND r.start_tick<NEW.end_tick AND NEW.start_tick<r.end_tick)
 )
 BEGIN SELECT RAISE(ABORT,'invalid sporting registration interval'); END;
 CREATE TRIGGER player_sporting_registration_no_update BEFORE UPDATE ON player_sporting_registrations
