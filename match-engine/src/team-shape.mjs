@@ -28,6 +28,9 @@ const BLOCK=freeze({
  attacking:freeze({rearM:-19,follow:0.5,lengthM:37,halfWidthM:21,shift:0.3}),
  defending:freeze({rearM:-20,follow:0.45,lengthM:31,halfWidthM:15.5,shift:0.45})
 });
+// Ball wide near the opponents' goal: the forwards away from the ball leave
+// their block places and attack the goal area, one near post, one far post.
+const BOX=freeze({fromM:22,wideM:16,nearPostM:3,farPostM:-6});
 const REAR_LIMIT_M=-43,FRONT_LIMIT_M=44,DEFENDING_FRONT_LIMIT_M=34,SIDE_LIMIT_M=31;
 export function planBlock(layout,{ballU,ballV,attacking,frontLimit=Infinity}){
  const depths=layout.map(s=>s[0]),back=Math.min(...depths),span=Math.max(1,Math.max(...depths)-back);
@@ -35,7 +38,15 @@ export function planBlock(layout,{ballU,ballV,attacking,frontLimit=Infinity}){
  const rear=bounded(b.rearM+b.follow*ballU,REAR_LIMIT_M,FRONT_LIMIT_M);
  const front=Math.max(rear,Math.min(rear+b.lengthM,attacking?FRONT_LIMIT_M:DEFENDING_FRONT_LIMIT_M,frontLimit));
  const centre=bounded(b.shift*ballV,-(SIDE_LIMIT_M-b.halfWidthM),SIDE_LIMIT_M-b.halfWidthM);
- return freeze(layout.map(([depth,width])=>freeze({u:rear+(front-rear)*(depth-back)/span,v:centre+b.halfWidthM*width/wide,lastLine:depth-back<3})));
+ const places=layout.map(([depth,width])=>({u:rear+(front-rear)*(depth-back)/span,v:centre+b.halfWidthM*width/wide,lastLine:depth-back<3}));
+ const side=Math.sign(ballV);
+ if(attacking&&ballU>=BOX.fromM&&Math.abs(ballV)>=BOX.wideM){
+  // Shirts of the front line, from the ball side to the far side. A winger on
+  // the ball side stays out to give the cross; the last two go in.
+  const forwards=layout.flatMap(([depth],i)=>depth-back===span?[i]:[]).sort((a,b)=>side*(places[b].v-places[a].v));
+  forwards.slice(-2).forEach((i,n)=>{places[i].u=Math.max(rear,Math.min(FRONT_LIMIT_M,frontLimit));places[i].v=side*(n?BOX.farPostM:BOX.nearPostM);});
+ }
+ return freeze(places.map(freeze));
 }
 
 // The same staged players, each outfielder standing in his kick-off place.

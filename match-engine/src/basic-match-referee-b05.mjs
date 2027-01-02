@@ -9,7 +9,7 @@ import {PLAYER_PITCH,INITIAL_PLAYERS} from './player-movement.mjs';
 import {FOOT_SOLVER_EVIDENCE_VERSION} from './player-foot-contact-solver.mjs';
 import {isOffsideOffence,judgeOffside,offsideExemptRestart} from './offside.mjs';
 import {validateAttackPolarity,teamAttackingEnd,oppositeTeam} from './match-directions.mjs';
-import {UNDECIDED_TOUCH_SOURCE,advanceBackPass,advanceRestartPhase,beginRestartPhase,directGoalCounts,indirectFreeKick,isSecondTouch,undecidedTouchTeam} from './rules-of-play.mjs';
+import {UNDECIDED_TOUCH_SOURCE,advanceBackPass,advanceKeeperHands,advanceRestartPhase,beginRestartPhase,directGoalCounts,indirectFreeKick,isSecondTouch,undecidedTouchTeam} from './rules-of-play.mjs';
 // Both referee callers consume the same native keeper evidence; no
 // keeper identity is inferred when more than one new glove contact exists.
 export function nativeRefereeKeeperEvidence(states){
@@ -190,7 +190,7 @@ export function createBasicMatchRefereeB05({attackPolarity=1,allowedFundamentals
  validateAttackPolarity(attackPolarity);
  const mask=createNativeFundamentalMask(allowedFundamentals);
  let priorKeeperHold=null;
- let openingPlaced=false,periodSwitched=false,tick=-1,last=null,previous=null,lastTouch=null,sharedContact=null,restartPhase=null,backPass=null,offside=null,scene=null,
+ let openingPlaced=false,periodSwitched=false,tick=-1,last=null,previous=null,lastTouch=null,sharedContact=null,restartPhase=null,backPass=null,keeperHands=null,offside=null,scene=null,
   event=null,restarted=false,cancelledEventTick=null,score={home:0,away:0};
  function snapshot(){
   return freeze({version:B05_REFEREE_VERSION,tick,
@@ -261,8 +261,8 @@ export function createBasicMatchRefereeB05({attackPolarity=1,allowedFundamentals
    throw new TypeError('B05 keeper glove touch requires same-tick native evidence');
   const d=keeperDive?.distribution;
   const canonicalKeeper=keeperDive?.tick===next&&keeperDive.version==='me-628-native-keeper-dive-v1'&&keeperDive.source==='native-rapier-solver-manifold'&&playerFrame.players.some(p=>p.id===keeperDive.keeperId&&p.role==='goalkeeper');
-  const keeperRelease=canonicalKeeper&&d?.keeperId===keeperDive.keeperId&&keeperDive.catchState?.active===false&&keeperDive.catchState.released===true&&nativeKeeperDistributionAllowed(mask,d,{tick:next,priorHold:priorKeeperHold,players:playerFrame.players,activeIds:playerFrame.players.map(p=>p.id)})?d:null;
-  const touch=resolveNativeRefereeTouch({tick:next,foot,aerialEvidence,aerialConflict,bodyStarts,bodyActive,keeperDive,keeperContactConflict,keeperRelease});
+  const keeperDistribution=canonicalKeeper&&d?.keeperId===keeperDive.keeperId&&keeperDive.catchState?.active===false&&keeperDive.catchState.released===true&&nativeKeeperDistributionAllowed(mask,d,{tick:next,priorHold:priorKeeperHold,players:playerFrame.players,activeIds:playerFrame.players.map(p=>p.id)})?d:null;
+  const touch=resolveNativeRefereeTouch({tick:next,foot,aerialEvidence,aerialConflict,bodyStarts,bodyActive,keeperDive,keeperContactConflict,keeperRelease:keeperDistribution});
   priorKeeperHold=!keeperContactConflict&&canonicalKeeper&&keeperDive.catchState?.active===true&&Number.isSafeInteger(keeperDive.catchState.confirmedTick)&&keeperDive.catchState.confirmedTick<=next?{keeperId:keeperDive.keeperId,confirmedTick:keeperDive.catchState.confirmedTick}:null;
   if(touch!==undefined)lastTouch=touch;
   if(sharedContactEvidence){
@@ -273,12 +273,12 @@ export function createBasicMatchRefereeB05({attackPolarity=1,allowedFundamentals
   // independent phase. Unresolved dead balls cannot create repeated
   // phantom exits or goals.
   const live=!event||restarted||cancelledEventTick===event.tick;
-  const offence=sharedContactEvidence&&live?observeRulesOfPlay({next,ball,touch,action,playerFrame,foot,bodyStarts,bodyActive,aerialEvidence,keeperDive,gloveStart}):null;
+  const offence=sharedContactEvidence&&live?observeRulesOfPlay({next,ball,touch,action,playerFrame,foot,bodyStarts,bodyActive,aerialEvidence,keeperDive,gloveStart,keeperContactConflict}):null;
   if(previous&&live){
    const crossing=offence?null:detectFirstFullyOutBallB05(previous,ball.position);
    if(offence||crossing){
     restarted=false;
-    const phase=restartPhase;restartPhase=null;backPass=null;offside=null;
+    const phase=restartPhase;restartPhase=null;backPass=null;keeperHands=null;offside=null;
     const goalEnd=crossing?.edge==='goal'?teamAttackingEnd(crossing.side,attackPolarity):null;
     const disallowed=goalEnd!==null&&phase!==null&&!directGoalCounts(phase,goalEnd);
     const scoringTeam=disallowed?null:goalEnd;
@@ -306,7 +306,7 @@ export function createBasicMatchRefereeB05({attackPolarity=1,allowedFundamentals
   tick=next;return snapshot();
  }
  // Second touch by the taker, or hands on a ball a team-mate sent on purpose.
- function observeRulesOfPlay({next,ball,touch,action,playerFrame,foot,bodyStarts,bodyActive,aerialEvidence,keeperDive,gloveStart}){
+ function observeRulesOfPlay({next,ball,touch,action,playerFrame,foot,bodyStarts,bodyActive,aerialEvidence,keeperDive,gloveStart,keeperContactConflict}){
   const touchingIds=[...foot.started,...foot.active,...bodyStarts,...bodyActive,
    ...(aerialEvidence??[]).filter(s=>s.contact||s.contactStarted).map(s=>s.actorId),
    ...(keeperDive?.contact===true||keeperDive?.contactStarted===true?[keeperDive.keeperId]:[])];
@@ -322,6 +322,9 @@ export function createBasicMatchRefereeB05({attackPolarity=1,allowedFundamentals
   backPass=advanceBackPass(backPass,{sent,touchingIds});
   if(backPass&&backPass.tick<next&&gloveStart&&touch?.playerId===backPass.keeperId)
    return freeze({rule:'keeper-handled-back-pass',playerId:touch.playerId,team:touch.team,passerId:backPass.passerId,passTick:backPass.tick});
+  if(keeperHands&&keeperHands.releaseTick!==null&&gloveStart&&touch?.playerId===keeperHands.keeperId)
+   return freeze({rule:'keeper-second-handling',playerId:touch.playerId,team:touch.team,releaseTick:keeperHands.releaseTick});
+  keeperHands=advanceKeeperHands(keeperHands,{tick:next,holderId:priorKeeperHold?.keeperId??(keeperContactConflict?undefined:null),touchingIds});
   return offsideRule?observeOffside({next,ball,touch,action,playerFrame}):null;
  }
  // An offence needs a touch by somebody judged offside when the ball was last
@@ -342,7 +345,7 @@ export function createBasicMatchRefereeB05({attackPolarity=1,allowedFundamentals
      typeof take.type!=='string'||take.physicalImpulseApplied!==true)
    throw new TypeError('B05 requires the current original restart take');
   restartPhase=beginRestartPhase(take);
-  backPass=take.type==='throw-in'?freeze({tick,passerId:take.actorId,keeperId:keeperIdOf(take.team)}):null;
+  backPass=take.type==='throw-in'?freeze({tick,passerId:take.actorId,keeperId:keeperIdOf(take.team)}):backPass?.tick===tick?backPass:null;
   if(offsideRule)offside=scene===null||offsideExemptRestart(take.type)?null:judgeOffside(take.actorId,take.team,tick,scene);
   return snapshot();
  }
@@ -352,7 +355,7 @@ export function createBasicMatchRefereeB05({attackPolarity=1,allowedFundamentals
    throw new TypeError('B05 cannot restart without original scored/out event and verified restart team');
   restarted=true;
   // Previous-phase last touch cannot be reused for a new throw/corner.
-  lastTouch=null;sharedContact=null;priorKeeperHold=null;restartPhase=null;backPass=null;offside=null;
+  lastTouch=null;sharedContact=null;priorKeeperHold=null;restartPhase=null;backPass=null;keeperHands=null;offside=null;
   return snapshot();
  }
  // A period-end cancellation preserves the original boundary and score.
@@ -360,7 +363,7 @@ export function createBasicMatchRefereeB05({attackPolarity=1,allowedFundamentals
  function cancelForDiagnosticPeriodEnd(receipt,currentTick,{validateOnly=false}={}){
   if(!diagnosticPeriodAuthority||diagnosticPeriodAuthority().endReceipt!==receipt||receipt?.tick!==tick||receipt?.boundaryEvent!==event||!event||currentTick!==tick||cancelledEventTick===event.tick||event.restart.type==='penalty')
    throw new TypeError('B05 requires exact original ordinary boundary for cancellation');
-  if(!validateOnly){cancelledEventTick=event.tick;lastTouch=null;sharedContact=null;priorKeeperHold=null;restartPhase=null;backPass=null;offside=null;}
+  if(!validateOnly){cancelledEventTick=event.tick;lastTouch=null;sharedContact=null;priorKeeperHold=null;restartPhase=null;backPass=null;keeperHands=null;offside=null;}
   return snapshot();
  }
  // Tick-zero placement rebases the original ball centre without inventing a crossing.
@@ -369,14 +372,14 @@ export function createBasicMatchRefereeB05({attackPolarity=1,allowedFundamentals
      !centre||!['x','y','z'].every(k=>finite(centre[k]))||
      Math.hypot(centre.x,centre.y)>1e-8||Math.abs(centre.z-BALL_RADIUS)>1e-6)
    throw new TypeError('B05 opening reset requires original tick-zero centre placement');
-  openingPlaced=true;lastTouch=null;sharedContact=null;priorKeeperHold=null;restartPhase=null;backPass=null;offside=null;previous=freeze({...centre});
+  openingPlaced=true;lastTouch=null;sharedContact=null;priorKeeperHold=null;restartPhase=null;backPass=null;keeperHands=null;offside=null;previous=freeze({...centre});
   return snapshot();
  }
  function clearTouchForPeriod(currentTick,nextPolarity,centre){
   if(currentTick!==tick||tick<1||event&&!restarted&&cancelledEventTick!==event.tick||periodSwitched||attackPolarity!==1||
      nextPolarity!==-1||!centre||Math.hypot(centre.x,centre.y)>1e-8||Math.abs(centre.z-BALL_RADIUS)>1e-6)
    throw new TypeError('B05 period reset requires current resolved boundary and original centre placement');
-  lastTouch=null;sharedContact=null;priorKeeperHold=null;restartPhase=null;backPass=null;offside=null;previous=freeze({...centre});attackPolarity=nextPolarity;periodSwitched=true;
+  lastTouch=null;sharedContact=null;priorKeeperHold=null;restartPhase=null;backPass=null;keeperHands=null;offside=null;previous=freeze({...centre});attackPolarity=nextPolarity;periodSwitched=true;
   return snapshot();
  }
  function recordNativeThrowIn(take){
@@ -391,7 +394,9 @@ export function createBasicMatchRefereeB05({attackPolarity=1,allowedFundamentals
  }
  return freeze({observe,snapshot,acknowledgeRestart,recordNativeThrowIn,recordRestartTake,clearTouchForOpening,clearTouchForPeriod,
   // Who may not play the ball now; null when the rule is not in force.
+  // Goalkeepers whose hands would be an offence on the ball as it is now.
+  handsBarredIds:()=>freeze([...new Set([backPass?.keeperId,keeperHands?.releaseTick!==null?keeperHands?.keeperId:null].filter(Boolean))]),
   offsideIds:()=>offsideRule?offside?.ids??NOBODY:null,
-  canonicalFutureStateSnapshot:()=>structuredClone({attackPolarity,priorKeeperHold,openingPlaced,periodSwitched,tick,last,previous,lastTouch,...(sharedContactEvidence?{sharedContact,restartPhase,backPass}:{}),...(offsideRule?{offside}:{}),
+  canonicalFutureStateSnapshot:()=>structuredClone({attackPolarity,priorKeeperHold,openingPlaced,periodSwitched,tick,last,previous,lastTouch,...(sharedContactEvidence?{sharedContact,restartPhase,backPass,keeperHands}:{}),...(offsideRule?{offside}:{}),
    event,restarted,cancelledEventTick,score}),...(diagnosticPeriodAuthority?{cancelForDiagnosticPeriodEnd}:{})});
 }

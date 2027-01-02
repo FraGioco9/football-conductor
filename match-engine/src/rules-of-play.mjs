@@ -6,7 +6,7 @@ import {teamAttackingEnd,oppositeTeam} from './match-directions.mjs';
 // nothing here moves the ball or a player.
 export const INDIRECT_FREE_KICK='indirect-free-kick';
 export const UNDECIDED_TOUCH_SOURCE='undecided-last-touch-to-defenders';
-export const OFFENCE_RULES=Object.freeze(['second-touch','keeper-handled-back-pass','offside']);
+export const OFFENCE_RULES=Object.freeze(['second-touch','keeper-handled-back-pass','keeper-second-handling','offside']);
 const BALL_LEFT_M=1,SPOT_MAX=Object.freeze({x:50.5,y:33}),GOAL_AREA=Object.freeze({x:47,y:9.16});
 const clamp=(v,limit)=>Math.max(-limit,Math.min(limit,v));
 
@@ -28,6 +28,16 @@ export function isSecondTouch(phase,touch){
 export function advanceBackPass(backPass,{sent=null,touchingIds}){
  if(sent)return Object.freeze({...sent});
  return backPass&&touchingIds.every(id=>id===backPass.passerId||id===backPass.keeperId)?backPass:null;
+}
+
+// A goalkeeper who let go of the ball may not take it in the hands again until
+// somebody else has touched it. `holderId` is undefined on a tick whose glove
+// contact cannot be read: that is neither a hold nor a release.
+export function advanceKeeperHands(hands,{tick,holderId,touchingIds}){
+ if(holderId)return Object.freeze({keeperId:holderId,releaseTick:null});
+ if(!hands||hands.releaseTick===null&&holderId===undefined)return hands;
+ if(!touchingIds.every(id=>id===hands.keeperId))return null;
+ return hands.releaseTick===null?Object.freeze({...hands,releaseTick:tick}):hands;
 }
 
 // Free kicks are taken where the offence happened. Inside the offender's own

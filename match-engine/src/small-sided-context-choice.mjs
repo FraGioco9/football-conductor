@@ -18,7 +18,7 @@ function deterministicFraction(key){
  return h/4294967296;
 }
 // A ball still touching its own goal line is in play, a radius beyond the pitch.
-const MAX_GOAL_DISTANCE_M=105.11+1e-6;
+export const MAX_GOAL_DISTANCE_M=105.11+1e-6;
 // UME-02: pure shared scoring, no fixture metadata, actor identity or count.
 function scoreFootballAffordances({
  goalDistanceM,nearestOpponentM,shotLaneClearanceM=null,passLaneClearanceM=null,minimumShotLaneClearanceM=2.4,

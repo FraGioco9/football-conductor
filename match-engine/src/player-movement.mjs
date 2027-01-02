@@ -6,7 +6,7 @@ import {openReceivingFacingPoint} from './oriented-first-touch.mjs';
 import {observeNativeDeliveryMovement,planFirstTimeStrikeStance} from './native-delivery-movement.mjs';
 import {selectNativeMovementReceiptKind,resolveNativeCarryReceiptPhase} from './native-movement-receipts.mjs';
 import {planNativeFootballMovement,resolveNativeCollectiveKeeperIntent} from './native-team-movement.mjs';
-import {hasRoomBesideBall,isRestingGroundBall} from './native-team-movement.mjs';
+import {hasRoomBesideBall,isRestingGroundBall,nativeBallRollsHomeward,nativeGoalSideBallTarget} from './native-team-movement.mjs';
 import {nativeShieldingWaypointWitness,resolveNativeDuelPriorityIntent,resolveNativeDuelChaseIntent,planNativeOpposedCarryMotion,resolveDuelActors,resolveNativeDuelActors,isDuelGettingUp,planShoulderBalanceRecovery,isShoulderCollecting,isSlideCollecting,routeDuelAroundOpponent,planDuelRecoveryApproach,planLooseDuelApproaches,planDuelPostContactAlignment,planDribbleContactRelease,dribbleReleaseApproach,planNativeDefensiveIntervention,isNativeRecoveryLocked} from './isolated-dribble-touches.mjs';
 import {CANONICAL_BEHAVIOR_PROFILE,createNativeFundamentalMask,nativeDefensiveInterventionAllowed,resolveNativeMovementPolicy,nativeKeeperCloseChallengeAllowed} from './native-fundamental-mask.mjs';
 import {nativePlayerObjective,objectiveTakesOpponentOn} from './player-objectives.mjs';
@@ -16,7 +16,7 @@ import {advanceSlidingTackle,planSlidingTackle,SLIDE_MAX_SPEED_MPS,SLIDE_ACCEL_M
 // Research LAB only. No Rapier bodies, ball contact, official world or club data.
 import {advanceFreePlayerKinematics,advancePlayerOrientation,advanceContextPlayerOrientation,findActivePlayerBlocker,slideAlongPlayerContact,activePhysicalPair,resolvePlayerDestinationIntent,observeActiveMovementParticipants,selectLiveMovementDestination} from './individual-kinematics.mjs';
 import {runningLabIntent,validateRunningDestinationIntent,resolveRunningKinematicLimits,ordinaryOffBallRunningIntensity,referenceRunningCapacity,historicalRunningCapacity,createPlayerDutyKinematicResolver} from './running-capacity.mjs';
-import {isNativeFirstPushOpen,validateCarryMovementIntent,resolveNativeCarryIntentActor,resolveDirectionalCarryRequest,advanceSoloCarryPhase,SOLO_CARRY_PHASES,planNativeOpenCarryMotion,nativeReferenceCarryKinematics,nearestNativeCarryOpponent,nativeLooseBallCarryIntent,nativeLooseCarryContinuation,planExplicitCarryLooseApproach,planNativeLooseBallFollow,nativeCarryMotionHasPriority,selectNativeOpenCarryPhase,previousNativeCarryPhase} from './solo-carry-phases.mjs';
+import {keepUpWithCarriedBall,isNativeFirstPushOpen,validateCarryMovementIntent,resolveNativeCarryIntentActor,resolveDirectionalCarryRequest,advanceSoloCarryPhase,SOLO_CARRY_PHASES,planNativeOpenCarryMotion,nativeReferenceCarryKinematics,nearestNativeCarryOpponent,nativeLooseBallCarryIntent,nativeLooseCarryContinuation,planExplicitCarryLooseApproach,planNativeLooseBallFollow,nativeCarryMotionHasPriority,selectNativeOpenCarryPhase,previousNativeCarryPhase} from './solo-carry-phases.mjs';
 import {NATIVE_WITNESSED_CARRY_SPEED_MPS} from './native-open-carry-cycle.mjs';
 import {nativeCarryActionWitnessTick} from './native-carry-contact-events.mjs';
 import {proposeNativeSoleBrakeEntry,advanceNativeSoleBrakeTrial} from './native-sole-brake-policy.mjs';
@@ -2417,6 +2417,9 @@ export function createPlayerMovement(options={},sessionBinding=undefined,evidenc
    const planned=pacedCarry(p.id);
    if(planned&&modernBehavior&&isRestingGroundBall(ball,realBallVelocity)&&
       !hasRoomBesideBall(planned.cycle?.target??planned.target,ball)){delete openCarryMotion[p.id];delete opposedCarryMotion[p.id];}
+   if(formationShape)for(const motions of [openCarryMotion,opposedCarryMotion])
+    if(motions[p.id])motions[p.id]=keepUpWithCarriedBall(motions[p.id],{player:p,ball,velocity:realBallVelocity,
+     tick,previousCycle,witnessTick:collectiveControl?.playerId===p.id?collectiveControl.sourceTick:null});
   };
   if(sprintPursuitRunner&&!collectiveApproaches&&!modernBehavior){
    // Same proposal as an unopposed collective carrier. Explicit research
@@ -2460,7 +2463,9 @@ export function createPlayerMovement(options={},sessionBinding=undefined,evidenc
     const priority={restartPlacement,recoveryLocked:isNativeRecoveryLocked(collectiveControl,p.id,tick+1),
      balance:nativeBalance[p.id]??shoulderBalance[p.id],slide:nativeSlides[p.id]??(modernBehavior&&duelSlide?.actorId===p.id?duelSlide:null),
      shoulder:nativeShoulders[p.id]??(modernBehavior&&duelShoulder?.actorId===p.id?duelShoulder:null),deliveryPlan:nativeDeliveryPlans[p.id]};
-    if(nativeCarryMotionHasPriority({movementKind:acquire?'carry-ball':kind,...priority})){
+    // In the full match a ball running away homewards is not merely followed.
+    const homeward=formationShape&&realBallVelocity&&nativeBallRollsHomeward(p,ballPosition,realBallVelocity,attackDirection(p.team,attackPolarity));
+    if(!homeward&&nativeCarryMotionHasPriority({movementKind:acquire?'carry-ball':kind,...priority})){
      planSharedCarryMotion(p,approach.previousCycle);
     }else if(continuation&&Math.hypot(realBallVelocity.x,realBallVelocity.y)>NATIVE_WITNESSED_CARRY_SPEED_MPS&&
        nativeCarryMotionHasPriority({movementKind:'carry-ball',...priority})){
@@ -2471,7 +2476,9 @@ export function createPlayerMovement(options={},sessionBinding=undefined,evidenc
      if(recovery)explicitLooseRecovery[p.id]=recovery;
     }else if(kind==='approach-ball'&&!request&&
        nativeCarryMotionHasPriority({movementKind:'carry-ball',...priority})){
-     const follow=planNativeLooseBallFollow(approach);
+     // In the full match nobody escorts a ball rolling towards his own goal.
+     const towardsOwnGoal=formationShape&&realBallVelocity.x*attackDirection(p.team,attackPolarity)<-0.2;
+     const follow=towardsOwnGoal?null:planNativeLooseBallFollow(approach);
      if(follow)looseBallFollow[p.id]=follow;
     }
    }
@@ -2623,11 +2630,21 @@ export function createPlayerMovement(options={},sessionBinding=undefined,evidenc
      interceptionTarget:duelInterception?.target,
      recover:()=>planDuelRecoveryApproach(p,ball,realBallVelocity),
      strikeStance:()=>{firstTimeStrikers.add(p.id);return planFirstTimeStrikeStance(p,ball,realBallVelocity??{x:0,y:0});}}));
+    // In the full match an intercepted ball still rolling towards his own goal
+    // is met from his own side, not escorted there from behind.
+    if(formationShape&&nativeDeliveryPlans[p.id]?.kind==='interception'&&realBallVelocity&&
+       realBallVelocity.x*attackDirection(p.team,attackPolarity)<-0.2){
+     const goalSide=nativeGoalSideBallTarget(p,{...ball,z:ballPosition.z},realBallVelocity,attackDirection(p.team,attackPolarity));
+     if(goalSide)return goalSide;
+    }
     if(requestedDestination!==null)return requestedDestination;
+    // A keeper who has just taken a goal kick keeps clear of it like anybody else.
+    if(formationShape&&p.role==='goalkeeper'&&p.id===restartTakerId&&!restartPlacement&&Math.hypot(ball.x-p.x,ball.y-p.y)<2.5)
+     return planReleasedTaker({taker:p,ball,velocity:realBallVelocity??{x:0,y:0},base:{x:attackPolarity*p.baseX,y:p.baseY}});
     const keeperContext={control:collectiveControl,players,activeIds:smallActive,
      ball,ballPosition,velocity:realBallVelocity,attackPolarity,baseline:goalkeeperPosition,allowedFundamentals:defensiveMask};
     const keeperDestination=resolvePlayerDestinationIntent(p,collectiveApproaches&&p.role==='goalkeeper'?
-     resolveNativeCollectiveKeeperIntent(p,{...keeperContext,...(modernBehavior?{closeDownAllowed:nativeKeeperCloseChallengeAllowed(defensiveMask)}: {})}):
+     resolveNativeCollectiveKeeperIntent(p,{...keeperContext,...(modernBehavior?{closeDownAllowed:nativeKeeperCloseChallengeAllowed(defensiveMask),...(formationShape?{fullField:true,mayTouch:p.id!==restartTakerId}:{})}: {})}):
      movementSession.keeperDestination(p,{...keeperContext,collective:collectiveApproaches,closeDown:keeperCloseDown}));
     if(keeperDestination!==null)return keeperDestination;
     if(collectiveApproaches?.[p.id]){

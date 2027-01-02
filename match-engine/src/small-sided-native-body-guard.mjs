@@ -469,6 +469,15 @@ export function planNativeKeeperHighClaim(keeper,ball,attackPolarity=1){
  return freeze({kind:'high-claim',start:freeze(start),target:freeze({x:start.x+dx*scale,y:start.y+dy*scale,z:start.z+dz*scale}),
   intended,eta:forecast.eta,reachTicks,limited:scale<1});
 }
+const LOOSE_DANGER_TICKS=360;
+// A dropping ball comes slowly enough to keep moving under it: the hands leave
+// only when they still have just the time to get there.
+export function planKeeperReachForDroppingBall(keeper,ball,attackPolarity=1){
+ const plan=planNativeKeeperDive(keeper,ball,attackPolarity);
+ if(!plan)return null;
+ const gap=Math.hypot(plan.intended.y-plan.start.y,plan.intended.z-plan.start.z);
+ return plan.eta>Math.min(gap,DIVE_REACH_M)/DIVE_SPEED_MPS+0.08?null:plan;
+}
 // Shared bounds for every deliberate hand action: how fast a ball two hands
 // can absorb, and how much extra impulse a hold or a push can add.
 const HAND_HOLD_MAX_BALL_MPS=22,HAND_HOLD_MAX_RELATIVE_MPS=23,HAND_HOLD_MAX_IMPULSE_NS=6,HAND_PUSH_MAX_IMPULSE_NS=8;
@@ -600,6 +609,38 @@ export function planNativeKeeperDistribution(keeper,position,players,attackPolar
  return freeze({kind:recipient?'pass':'clearance',recipientId:recipient?.player.id??null,
   desiredVelocity:freeze({x:dx/length*speed,y:dy/length*speed,z:-0.5}),decisionOnly:true,officialPossession:false});
 }
+// On the whole pitch a goalkeeper has time: he plays it to a team-mate nobody
+// is marking, waits a moment when there is none, and then kicks it long.
+export const FULL_FIELD_KEEPER_PLAY=Object.freeze({patienceTicks:240,maxHoldTicks:330,minPassM:9,maxPassM:32,freeMateM:6,laneM:3,roomM:2.5,
+ longKickMps:Object.freeze({x:19,z:11.5}),longKickMaxImpulseNs:11});
+export function planFullFieldKeeperDistribution(keeper,position,players,attackPolarity=1,allowedFundamentals=null,{heldTicks=0}={}){
+ const mask=createNativeFundamentalMask(allowedFundamentals),P=FULL_FIELD_KEEPER_PLAY;
+ validateAttackPolarity(attackPolarity);
+ if(!keeper||keeper.role!=='goalkeeper'||![keeper.x,keeper.y,position?.x,position?.y,position?.z].every(finite)||!Array.isArray(players))return null;
+ const dir=attackDirection(keeper.team,attackPolarity),rivals=players.filter(p=>p.team!==keeper.team);
+ if(-dir*position.x<36||-dir*position.x>=52.39||Math.abs(position.y)>20.16||position.z<0.09||position.z>2.2)return null;
+ const near=q=>Math.min(150,...rivals.map(r=>Math.hypot(r.x-q.x,r.y-q.y)));
+ // How close an opponent stands to the ball's way out, over its first dx,dy.
+ const lane=(dx,dy)=>Math.min(150,...rivals.map(r=>{
+  const along=Math.max(0,Math.min(1,((r.x-position.x)*dx+(r.y-position.y)*dy)/(dx*dx+dy*dy)));
+  return Math.hypot(position.x+dx*along-r.x,position.y+dy*along-r.y);}));
+ const mate=nativeFundamentalAllowed(mask,'pass')?players.filter(p=>p.team===keeper.team&&p.id!==keeper.id&&p.role!=='goalkeeper').map(p=>{
+  const dx=p.x-position.x,dy=p.y-position.y,distanceM=Math.hypot(dx,dy);
+  return {player:p,dx,dy,distanceM,freeM:near(p),laneM:lane(dx,dy)};
+ }).filter(p=>p.distanceM>=P.minPassM&&p.distanceM<=P.maxPassM&&p.freeM>=P.freeMateM&&p.laneM>=P.laneM&&dir*p.dx>0)
+  .sort((a,b)=>Math.min(b.freeM,12)-Math.min(a.freeM,12)||a.distanceM-b.distanceM||a.player.id.localeCompare(b.player.id))[0]:null;
+ if(mate){
+  const speed=Math.max(8,Math.min(13,5+mate.distanceM*0.28));
+  return freeze({kind:'pass',recipientId:mate.player.id,desiredVelocity:freeze({x:mate.dx/mate.distanceM*speed,y:mate.dy/mate.distanceM*speed,z:-0.5}),
+   maxImpulseNs:6,decisionOnly:true,officialPossession:false});
+ }
+ if(!nativeFundamentalAllowed(mask,'clearance')||heldTicks<P.patienceTicks)return null;
+ // Long and high, on the side where nobody stands right in front of him.
+ const angle=[0,0.2,-0.2,0.4,-0.4,0.6,-0.6].map(a=>({a,room:Math.min(P.roomM,lane(dir*Math.cos(a)*4,Math.sin(a)*4))}))
+  .sort((a,b)=>b.room-a.room||Math.abs(a.a)-Math.abs(b.a)||position.y*(a.a-b.a))[0].a;
+ return freeze({kind:'clearance',recipientId:null,desiredVelocity:freeze({x:dir*Math.cos(angle)*P.longKickMps.x,y:Math.sin(angle)*P.longKickMps.x,z:P.longKickMps.z}),
+  maxImpulseNs:P.longKickMaxImpulseNs,decisionOnly:true,officialPossession:false});
+}
 export function createNativeKeeperGrip(R,world,hand,ballBody,team,allowedFundamentals=null,offsideRule=false){
  const mask=createNativeFundamentalMask(allowedFundamentals);
  let joint=null,anchor=null,heldSince=null,confirmedTick=null,latest=null,lastObservedTick=null,gripPolarity=1;
@@ -649,12 +690,13 @@ export function createNativeKeeperGrip(R,world,hand,ballBody,team,allowedFundame
  }
  function distribute(tick,keeper,players){
   if(!joint||confirmedTick===null||lastObservedTick!==tick||tick-confirmedTick<NATIVE_KEEPER_DISTRIBUTION_DELAY_TICKS||keeper?.team!==team)return null;
-  const plan=planNativeKeeperDistribution(keeper,ballBody.translation(),players,gripPolarity,mask,offsideRule);
+  const plan=players?.length===22?planFullFieldKeeperDistribution(keeper,ballBody.translation(),players,gripPolarity,mask,{heldTicks:tick-confirmedTick}):
+   planNativeKeeperDistribution(keeper,ballBody.translation(),players,gripPolarity,mask,offsideRule);
   if(!plan)return null;
   const before=freeze({...ballBody.linvel()}),origin=freeze({...ballBody.translation()}),mass=ballBody.mass();
   if(!finite(mass)||mass<=0)return null;
   const delta={x:mass*(plan.desiredVelocity.x-before.x),y:mass*(plan.desiredVelocity.y-before.y),z:mass*(plan.desiredVelocity.z-before.z)};
-  const magnitude=Math.hypot(delta.x,delta.y,delta.z),scale=magnitude>6?6/magnitude:1;
+  const magnitude=Math.hypot(delta.x,delta.y,delta.z),maximum=plan.maxImpulseNs??6,scale=magnitude>maximum?maximum/magnitude:1;
   const impulse=freeze({x:delta.x*scale,y:delta.y*scale,z:delta.z*scale});
   if(!Object.values(impulse).every(finite)||magnitude<0.025)return null;
   const confirmed=confirmedTick;
@@ -664,8 +706,9 @@ export function createNativeKeeperGrip(R,world,hand,ballBody,team,allowedFundame
    origin,before,after:freeze({...ballBody.linvel()}),impulseNs:impulse,nativeGripReleased:true,
    appliedByRapier:true,actualPhysicsImpulseApplied:true,officialPossession:false,officialSave:false});
  }
- function releaseIfDue(tick,distributionEnabled){
-  if(!joint||lastObservedTick!==tick||!nativeKeeperHoldReleaseDue({tick,confirmedTick,distributionEnabled,allowedFundamentals:mask}))return null;
+ function releaseIfDue(tick,distributionEnabled,fullField=false){
+  if(!joint||lastObservedTick!==tick||!nativeKeeperHoldReleaseDue({tick,confirmedTick,distributionEnabled,allowedFundamentals:mask})||
+     fullField&&tick-confirmedTick<FULL_FIELD_KEEPER_PLAY.maxHoldTicks)return null;
   const origin=freeze({...ballBody.translation()}),velocity=freeze({...ballBody.linvel()}),confirmedGripTick=confirmedTick;
   release();
   latest=freeze({...latest,active:false,heldSince:null,confirmedTick:null,released:true,releaseReason:'bounded-hold'});
@@ -676,12 +719,12 @@ export function createNativeKeeperGrip(R,world,hand,ballBody,team,allowedFundame
 }
 // Nearby keeper challenge: only a reachable, slow, live ball near an
 // opponent inside the penalty area. The solver decides contact and grip.
-export function planNativeKeeperChallenge(keeper,attacker,ball,attackPolarity=1){
+export function planNativeKeeperChallenge(keeper,attacker,ball,attackPolarity=1,{unopposed=false}={}){
  const dir=attackDirection(keeper.team,attackPolarity),p=ball.position,v=ball.velocity;
  if(!attacker||attacker.team===keeper.team||
     ![keeper.x,keeper.y,attacker.x,attacker.y,p.x,p.y,p.z,v.x,v.y,v.z].every(finite)||
     -dir*p.x<36||-dir*p.x>=52.39||Math.abs(p.y)>20.16||p.z<0.09||p.z>0.5||
-    Math.hypot(v.x,v.y,v.z)>6||Math.hypot(attacker.x-p.x,attacker.y-p.y)>2.2||
+    Math.hypot(v.x,v.y,v.z)>6||!unopposed&&Math.hypot(attacker.x-p.x,attacker.y-p.y)>2.2||
     Math.hypot(keeper.x-p.x,keeper.y-p.y)>1.75||dir*(p.x-keeper.x)<-0.2)return null;
  const start={x:keeper.x+dir*0.35,y:keeper.y,z:0.85};
  const eta=0.20,reachTicks=Math.round(eta/PLAYER_DT);
@@ -716,14 +759,14 @@ export function createNativeKeeperDive(R,world,ballCollider,keeper,ballBody=null
  const glove=world.createCollider(R.ColliderDesc.ball(DIVE_GLOVE_RADIUS_M)
   .setFriction(0.35).setRestitution(0.05).setCollisionGroups(0),body);
  const grip=ballBody?createNativeKeeperGrip(R,world,body,ballBody,keeper.team,mask,offsideRule):null;
- let plan=null,shotTick=null,usedShot=null,crossTick=null,usedCross=null,startTick=null,active=false,priorHit=false,lastChallengeTick=-60;
+ let plan=null,shotTick=null,usedShot=null,crossTick=null,usedCross=null,dangerTick=null,usedDanger=null,startTick=null,active=false,priorHit=false,lastChallengeTick=-60;
  let highGripSettling=null;
  let latest=freeze({version:KEEPER_DIVE_VERSION,tick:0,keeperId:keeper.id,
   phase:'ready',glove:null,started:false,contact:false,contactStarted:false,
   officialSave:false});
  const lerp=(a,b,u)=>({x:a.x+(b.x-a.x)*u,y:a.y+(b.y-a.y)*u,z:a.z+(b.z-a.z)*u});
  let prepared=null;
- function prepare(frame,tick,ball,lastAction,deadBall=false,nextPolarity=1){
+ function prepare(frame,tick,ball,lastAction,deadBall=false,nextPolarity=1,handsBarredIds=null){
   validateAttackPolarity(nextPolarity);
   if(nextPolarity!==attackPolarity){
    if(nativeOpenPlayIds?.length!==22||!deadBall||plan||active||grip?.active()||prepared!==null)
@@ -738,6 +781,13 @@ export function createNativeKeeperDive(R,world,ballCollider,keeper,ballBody=null
   if(nativeOpenPlay&&lastAction?.tick===tick-1&&lastAction.team!==keeper.team&&
      (lastAction.action==='cross'||lastAction.passTarget?.deliveryProfile==='lofted')&&lastAction.appliedByRapier===true&&lastAction.actualPhysicsImpulseApplied===true)crossTick=lastAction.tick;
   else if(deadBall||crossTick!==null&&(tick-crossTick>180||lastAction?.tick===tick-1))crossTick=null;
+  // In the full match any ball an opponent sends may drop into the goal, not
+  // only a shot. A team-mate's kick ends it: his ball is not for the hands.
+  if(nativeOpenPlayIds?.length===22){
+   if(deadBall||dangerTick!==null&&tick-dangerTick>LOOSE_DANGER_TICKS)dangerTick=null;
+   if(!deadBall&&lastAction?.tick===tick-1&&lastAction.appliedByRapier===true)
+    dangerTick=lastAction.team!==keeper.team&&!['shot','carry'].includes(lastAction.action)?lastAction.tick:null;
+  }
   if(keeperSequence!==null){
    if(deadBall||sequenceDelivery&&tick-sequenceDelivery.tick>180)sequenceDelivery=null;
    if(!deadBall&&nativeKeeperSequenceDeliveryAllowed(keeperSequence,lastAction,tick))sequenceDelivery={tick:lastAction.tick,airborne:false};
@@ -746,17 +796,23 @@ export function createNativeKeeperDive(R,world,ballCollider,keeper,ballBody=null
   const sequenceEligible=nativeKeeperSequenceClaimAllowed(keeperSequence,keeper.id,sequenceDelivery,tick);
   const physicalPlayers=nativeOpenPlay?frame.players.filter(p=>nativeOpenPlayIds.includes(p.id)):null;
   let started=false,phase='ready',target=rest(actor);
-  if(canSave&&!deadBall&&!grip?.active()&&!plan){
+  // A ball the keeper may not handle is left to his feet.
+  if(canSave&&!deadBall&&!grip?.active()&&!plan&&!handsBarredIds?.includes(keeper.id)){
    const shotCandidate=keeperSequence===null&&shotTick!==null&&shotTick!==usedShot?planNativeKeeperDive(actor,ball,attackPolarity):null;
    const attacker=nativeOpenPlay?physicalPlayers.filter(p=>p.team!==keeper.team).sort((a,b)=>Math.hypot(a.x-ball.position.x,a.y-ball.position.y)-Math.hypot(b.x-ball.position.x,b.y-ball.position.y)||a.id.localeCompare(b.id))[0]:frame.players.find(p=>p.team!==keeper.team&&p.id.endsWith('-10'));
    const challenge=keeperSequence===null&&challengeAllowed&&shotTick===null&&tick-lastChallengeTick>=60?
-    planNativeKeeperChallenge(actor,attacker,ball,attackPolarity):null;
+    // In the full match a ball lying loose in his area is his to pick up,
+    // unless a team-mate is already on it.
+    planNativeKeeperChallenge(actor,attacker,ball,attackPolarity,{unopposed:nativeOpenPlayIds?.length===22&&
+     !physicalPlayers.some(p=>p.team===keeper.team&&p.id!==keeper.id&&Math.hypot(p.x-ball.position.x,p.y-ball.position.y)<1.75)}):null;
    const highCandidate=sequenceEligible&&crossTick!==null&&crossTick!==usedCross?planNativeKeeperHighClaim(actor,ball,attackPolarity):null;
-   const candidate=shotCandidate?freeze({...shotCandidate,kind:'shot'}):highCandidate??challenge;
+   const danger=!shotCandidate&&!highCandidate&&dangerTick!==null&&dangerTick!==usedDanger?planKeeperReachForDroppingBall(actor,ball,attackPolarity):null;
+   const candidate=shotCandidate??danger?freeze({...(shotCandidate??danger),kind:'shot'}):highCandidate??challenge;
    if(candidate){
     plan=candidate;startTick=tick;started=true;
     if(candidate.kind==='challenge')lastChallengeTick=tick;
     else if(candidate.kind==='high-claim')usedCross=crossTick;
+    else if(danger)usedDanger=dangerTick;
     else usedShot=shotTick;
     // Inactive glove is brought to the original player's actual ready hand
     // before enabling collision. Every active extension is kinematic.
@@ -868,9 +924,9 @@ export function createNativeKeeperDive(R,world,ballCollider,keeper,ballBody=null
   // Try normal authorized distribution first, even on the final tick.
   // If it is unavailable, detach the actual joint without a kick, a
   // position/velocity setter or a fabricated distribution event.
-  const boundedRelease=!distribution&&catchState?.active?grip.releaseIfDue(tick,nativeOpenPlay):null;
+  const boundedRelease=!distribution&&catchState?.active?grip.releaseIfDue(tick,nativeOpenPlay,prepared.physicalPlayers?.length===22):null;
   if(distribution||boundedRelease){
-   catchState=grip.snapshot();shotTick=null;crossTick=null;lastChallengeTick=tick;glove.setCollisionGroups(0);
+   catchState=grip.snapshot();shotTick=null;crossTick=null;dangerTick=null;lastChallengeTick=tick;glove.setCollisionGroups(0);
   }
   if(catchState?.released){active=false;plan=null;highGripSettling=null;}
   latest=freeze({version:KEEPER_DIVE_VERSION,tick,keeperId:keeper.id,
@@ -888,7 +944,7 @@ export function createNativeKeeperDive(R,world,ballCollider,keeper,ballBody=null
   if(!nativeOpenPlay||latest.tick!==tick||tick<1||prepared!==null)throw new TypeError('Current native keeper tick required for dead ball');
   sequenceDelivery=null;
   grip?.release();const catchState=grip?.observe(tick)??null;
-  plan=null;shotTick=null;usedShot=null;crossTick=null;usedCross=null;startTick=null;active=false;priorHit=false;lastChallengeTick=tick;highGripSettling=null;
+  plan=null;shotTick=null;usedShot=null;crossTick=null;usedCross=null;dangerTick=null;usedDanger=null;startTick=null;active=false;priorHit=false;lastChallengeTick=tick;highGripSettling=null;
   glove.setCollisionGroups(0);
   latest=freeze({version:KEEPER_DIVE_VERSION,tick,keeperId:keeper.id,phase:'ready',
    glove:null,started:false,contact:false,contactStarted:false,catchState,
@@ -896,7 +952,7 @@ export function createNativeKeeperDive(R,world,ballCollider,keeper,ballBody=null
   return latest;
  }
  return freeze({prepare,contactEvidence,observe,clearForDeadBall,snapshot:()=>latest,
-  canonicalFutureStateSnapshot:()=>structuredClone({sequenceDelivery,attackPolarity,plan,shotTick,usedShot,crossTick,usedCross,
+  canonicalFutureStateSnapshot:()=>structuredClone({sequenceDelivery,attackPolarity,plan,shotTick,usedShot,crossTick,usedCross,...(dangerTick!==null||usedDanger!==null?{dangerTick,usedDanger}:{}),
    startTick,active,priorHit,lastChallengeTick,highGripSettling,latest,prepared,grip:grip?.canonicalFutureStateSnapshot()??null})});
 }
 

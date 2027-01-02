@@ -807,6 +807,50 @@ export function slowDownWithBall({configuration,player,ball,velocity,unit}){
  const maxSpeedMps=Math.max(configuration.maxSpeedMps,Math.min(forward+closing,runner/SHARED_CARRY_GEOMETRY.cruiseFraction));
  return maxSpeedMps===configuration.maxSpeedMps?configuration:Object.freeze({...configuration,maxSpeedMps});
 }
+// Full match only. The pace of a carry says how fast its owner wants to run,
+// not how quickly he can turn or start: he keeps his whole acceleration and
+// braking at every pace. When the ball rolls out of reach he runs with it and
+// closes in. Movement intent only; the ball is never touched here.
+const KEEP_UP=Object.freeze({gapM:.5,farM:.85,settleM:.4,ballMaximumMps:9});
+// A ball that keeps rolling just ahead of him, untouched for a while, is played
+// again: he quickens his stride to reach it. Level with it there is no room for
+// the boot, so he eases off until the ball is in front of his foot, stepping in
+// behind it when it rolls along beside him.
+const NEXT_TOUCH=Object.freeze({afterTicks:30,minimumRollMps:1,reachM:1.2,strandedTicks:60,levelTicks:40,levelGapM:.42,easeMps:1,besideM:.25});
+const onPitch=({x,y})=>Object.freeze({x:Math.min(51.99,Math.max(-51.99,x)),y:Math.min(33.49,Math.max(-33.49,y))});
+export function keepUpWithCarriedBall(motion,{player,ball,velocity,tick=null,previousCycle=null,witnessTick=null}={}){
+ if(!motion?.configuration||!motion.target||!player||!ball||!velocity)return motion;
+ const roll=Math.hypot(velocity.x,velocity.y),lastTouch=witnessTick??previousCycle?.witnessTick??null;
+ const untouched=lastTouch===null||tick===null?null:tick-lastTouch;
+ if((motion.cycle||untouched>=NEXT_TOUCH.strandedTicks)&&tick!==null&&roll>NEXT_TOUCH.minimumRollMps&&
+    Math.hypot(ball.x-player.x,ball.y-player.y)<NEXT_TOUCH.reachM&&(untouched===null||untouched>=NEXT_TOUCH.afterTicks)){
+  const unit={x:velocity.x/roll,y:velocity.y/roll},configuration=Object.freeze({...motion.configuration,...referenceRunningCapacity('sprint')});
+  const cycle=planOpenCarryCycle({phase:motion.phase,configuration,player,ball,velocity,unit,previous:previousCycle,witnessTick,opposed:true,tick});
+  const dx=ball.x-player.x,dy=ball.y-player.y,beside=dy*unit.x-dx*unit.y;
+  const level=untouched>=NEXT_TOUCH.levelTicks&&dx*unit.x+dy*unit.y<NEXT_TOUCH.levelGapM;
+  const eased=Math.max(0,roll-NEXT_TOUCH.easeMps),stride=eased*eased/(2*configuration.brakingMps2);
+  const across=Math.abs(beside)>NEXT_TOUCH.besideM?beside:0;
+  return Object.freeze({...motion,configuration,cycle:untouched>=NEXT_TOUCH.levelTicks?Object.freeze({...cycle,rollMps:velocity}):cycle,target:onPitch(level?
+   {x:player.x+unit.x*stride-unit.y*across,y:player.y+unit.y*stride+unit.x*across}:cycle.target)});
+ }
+ const quick=referenceRunningCapacity('sprint'),pace=motion.configuration;
+ const configuration={...pace,accelerationMps2:Math.max(pace.accelerationMps2,quick.accelerationMps2),
+  brakingMps2:Math.max(pace.brakingMps2,quick.brakingMps2)};
+ const dx=ball.x-player.x,dy=ball.y-player.y,gap=Math.hypot(dx,dy);
+ const ux=gap>1e-6?dx/gap:0,uy=gap>1e-6?dy/gap:0;
+ const escaping=(velocity.x-player.vx)*ux+(velocity.y-player.vy)*uy;
+ if(gap>KEEP_UP.gapM&&(escaping>0||gap>KEEP_UP.farM)&&Math.hypot(velocity.x,velocity.y)<=KEEP_UP.ballMaximumMps){
+  const closing=Math.sqrt(2*configuration.brakingMps2*Math.max(0,gap-KEEP_UP.settleM));
+  const wx=velocity.x+ux*closing,wy=velocity.y+uy*closing,speed=Math.min(quick.maxSpeedMps,Math.hypot(wx,wy));
+  const heading=Math.atan2(wy,wx),distance=speed**2/(2*configuration.brakingMps2);
+  return Object.freeze({...motion,configuration:Object.freeze({...configuration,maxSpeedMps:Math.max(pace.maxSpeedMps,quick.maxSpeedMps)}),
+   target:Object.freeze({x:Math.min(51.99,Math.max(-51.99,player.x+Math.cos(heading)*distance)),y:Math.min(33.49,Math.max(-33.49,player.y+Math.sin(heading)*distance))})});
+ }
+ // Same requested speed under the stopping-distance law of the free mover.
+ const scale=pace.brakingMps2/configuration.brakingMps2;
+ return Object.freeze({...motion,configuration:Object.freeze(configuration),
+  target:Object.freeze({x:player.x+(motion.target.x-player.x)*scale,y:player.y+(motion.target.y-player.y)*scale})});
+}
 export function planNativeOpenCarryMotion({player,ball,velocity,tick=null,opponent=null,phase=null,previousPhase=null,attackPolarity=1,playerAttributes=uniformSoloCarryAttributes(50),sprintLeadM=0.25,historicalFixedCarry=false,previousCycle=null,witnessTick=null,carryIntent=null,priorBrakeApproach=false,pendingReversal=false,runWithPassingBall=false,afterControl=false}={}){
  const requested=validateCarryMovementIntent(carryIntent);
  if(requested&&historicalFixedCarry)throw new TypeError('Explicit Carry intent is current physics only');

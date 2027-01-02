@@ -152,6 +152,7 @@ const laneClear=(from,to,opponents,width)=>{
   return along<=0||along>=length+1||Math.abs((q.x-from.x)*uy-(q.y-from.y)*ux)>=width;
  });
 };
+const TAKER_FORWARD_COS=.7;
 // The taker's choice: a free team-mate nearby, or a long ball. It only picks a
 // real team-mate to aim at; the flight and what follows stay physical.
 export function chooseRestartDelivery({placement,players:everybody,attackPolarity=1}={}){
@@ -170,8 +171,11 @@ export function chooseRestartDelivery({placement,players:everybody,attackPolarit
   const square=near(5,26,4).filter(p=>Math.abs(p.y)>=Math.abs(p.x));
   return deliver('short',pick(square.length?square.slice(0,2):near(5,26,4).slice(0,1)));
  }
+ // The taker runs straight up the pitch: a ball played too much across him
+ // comes back off his own legs, which is a second touch.
+ const clearOfTaker=p=>(p.x-spot.x)*dir>=TAKER_FORWARD_COS*gap(p,spot);
  if(kind==='goal-kick'){
-  const short=near(7,24,8)[0]??null;
+  const short=near(7,24,8).filter(clearOfTaker)[0]??null;
   const long=pick(mates.filter(p=>gap(p,spot)>=27&&gap(p,spot)<=47&&(p.x-spot.x)*dir>=20));
   return short&&(mix>>>4)%2===0||!long?deliver('short',short):deliver('long',long);
  }
@@ -183,7 +187,8 @@ export function chooseRestartDelivery({placement,players:everybody,attackPolarit
  if(kind==='indirect-free-kick'){
   const ahead=pick(mates.filter(p=>gap(p,spot)>=27&&gap(p,spot)<=47&&(p.x-spot.x)*dir>=15));
   // Never without a team-mate to aim at: somebody else must touch it next.
-  return deliver('short',near(5,26,4)[0]??null)??deliver('long',ahead)??
+  const free=near(5,26,4);
+  return deliver('short',free.find(clearOfTaker)??free[0]??null)??deliver('long',ahead)??
    deliver('short',mates.filter(p=>gap(p,spot)>=5).sort((a,b)=>gap(a,spot)-gap(b,spot)||byId(a,b))[0]??null);
  }
  if(kind==='throw-in'){

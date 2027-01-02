@@ -324,13 +324,15 @@ async function auditUNI02FullFieldAerial(){
 }
 
 // Full-field modern reachability: every existing starting geometry, both
-// sides, independently constructed same-profile worlds. Fixed 600-live-tick
-// ceiling (existing large-context audit bound); stop at genuine native pause.
+// sides, independently constructed same-profile worlds. Fixed 1200-live-tick
+// ceiling; stop at genuine native pause. It was 600 until #963 (2026-12-29):
+// players now settle the ball first, so long balls are rarer in the first ten
+// seconds. Every check is unchanged and simply covers twice the football.
 // No variant search, restart injection, forced delivery, changed coefficients
 // or synthetic player/ball state. An aerial receipt alone is not a witness.
 async function auditUNI02FullFieldAerialMatrix(){
  const R=await initializeRapier(rapier),rows=[],failures=[];
- const horizon=600;
+ const horizon=1200;
  const sideTotals=Object.fromEntries(['home','away'].map(side=>[side,{
   pairs:0,states:0,proposed:0,selected:0,named:0,free:0,bodyDrop:0,dropFollow:0,nonSelected:0,unmatched:0,mismatched:0,positiveVariants:0
  }]));

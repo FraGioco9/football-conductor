@@ -553,7 +553,8 @@ export function createEngine(RAPIER, input = {}, {
      previousPass?.action==='pass'&&previousPass.tick===tick?previousPass:null,
      previousReception?.tick===tick?previousReception:null);
     if(smallBodyGuard)smallBodyGuard.prepare(playerFrame,tick+1,preStepBall,restarting);
-    for(const controller of keeperDives)controller.prepare(playerFrame,tick+1,preStepBall,actionExecutor?.actionSnapshot(),restarting,nativeAttackPolarity);
+    const handsBarred=nativeMatchReferee&&playerFrame?.players.length===22?nativeMatchReferee.handsBarredIds():null;
+    for(const controller of keeperDives)controller.prepare(playerFrame,tick+1,preStepBall,actionExecutor?.actionSnapshot(),restarting,nativeAttackPolarity,handsBarred);
     if(restarting&&nativeThrowHands)nativeThrowHands.prepare(playerFrame,tick+1);
     // User forces are persistent in Rapier. Clear the previous tick's drag
     // BEFORE computing this tick's force, and never apply it on the grass.
