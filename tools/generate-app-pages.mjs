@@ -534,13 +534,12 @@ writeOutput("assets/match-public-context.mjs",renderMatchPublicContext(clubData,
  writeOutput('matches/index.html',html);
 }
 
-// Keep Explore on the standalone 404 in sync with the canonical sidebar.
+// Keep Explore and sidebar bootstrap on the standalone 404 in sync with the canonical sidebar.
 {
  const read=path=>readFileSync(new URL('../'+path,import.meta.url),'utf8').replace(/\r\n/g,'\n');
  const group=/<section class="fc-shell-nav-group" aria-labelledby="nav01-world-title">[\s\S]*?<\/section>/;
  const source=read('dashboard/index.html').match(group);
  if(!source||!group.test(read('404.html')))throw Error('Missing Explore navigation');
- writeOutput('404.html',read('404.html').replace(group,()=>source[0])
-  .replace(/const lang=\{en:\['World'[^\n]+/,read('assets/sidebar-first-paint.js').match(/const lang=\{en:\['World'[^\n]+/)[0]));
+ writeOutput('404.html',renderSidebar(read('404.html').replace(group,()=>source[0])));
 }
 

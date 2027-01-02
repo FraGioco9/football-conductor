@@ -5,6 +5,10 @@ const rankingTable = (scope, title) => `<section class="app-world-standings coef
     ${'<th scope="col">—</th>'.repeat(5)}<th scope="col" class="coefficient-active">Coefficient</th>
    </tr></thead><tbody></tbody></table>
   </div>
+  <div class="app-world-compact coefficient-compact" data-coefficient-compact="${scope}">
+   <div class="coefficient-mobile-sort" data-coefficient-mobile-sort hidden></div>
+   <ol class="app-world-mobile-list coefficient-mobile-list" aria-label="${title}"></ol>
+  </div>
  </section>`;
 
 // First paint must set the coefficient view/scope before the shell paints, so the

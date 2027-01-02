@@ -1,15 +1,5 @@
-.nav01-row{display:flex;gap:2px;align-items:center;min-width:0}.nav01-row>.fc-shell-link{min-width:0;flex:1}.nav01-expand{width:29px;min-width:29px;height:34px;display:grid;place-items:center;background:transparent;border:1px solid transparent;border-radius:8px;color:inherit;cursor:pointer}.nav01-expand .language-chevron{color:inherit}.nav01-expand[aria-expanded=true] .language-chevron{transform:rotate(180deg)}.nav01-children{display:grid;gap:2px;padding-left:18px}.nav01-children[hidden]{display:none}.nav01-children a{display:flex;align-items:center;gap:8px;color:inherit;text-decoration:none;padding:9px 7px;font-size:11px;border-radius:8px}.nav01-children .fc-icon{flex:none}.nav01-children a:focus-visible,.nav01-expand:focus-visible{outline:2px solid var(--focus);outline-offset:2px}.fc-shell-nav{overflow-y:auto;scrollbar-width:thin}
+.fc-shell-nav{overflow-y:auto;scrollbar-width:thin}
 .nav01-competition-section{min-width:0;margin-top:var(--app-page-section-gap)}.nav01-competition-section>h2{margin:0 0 14px;font-size:20px}.nav01-competition-section>.app-world-countries{margin-top:0}
-
-/* Match the existing sidebar link hover; no submenu-specific movement. */
-.nav01-children a{transition:background-color 150ms ease,color 150ms ease}
-@media(min-width:721px) and (hover:hover) and (pointer:fine){.nav01-children a:not(.is-active):not([aria-current]):not([aria-disabled=true]):hover{background:#1b3838;color:#e5f5ed}}
-@media(min-width:721px) and (hover:hover) and (pointer:fine){html[data-theme="light"] .nav01-children a:not(.is-active):not([aria-current]):not([aria-disabled=true]):hover{background:#EAF2ED;color:#17664E}}
-@media(prefers-reduced-motion:reduce){.nav01-children a{transition:none}}
-
-
-/* Height animation must clip child links until the submenu has revealed them. */
-.nav01-children.nav01-is-animating{overflow:hidden}
 
 /* The shared drawer leaves the entire phone viewport available to page content.
    Explicit entrance keyframes also run when visibility and focus change in
@@ -49,13 +39,10 @@
  }
  #shell-menu,.shell-close{display:grid;place-items:center;min-width:36px;height:40px;flex:none}
  .shell-close{margin-left:auto;font-size:22px}
- #shell-sidebar .fc-shell-link,#shell-sidebar .nav01-children a{width:100%;justify-content:flex-start;padding-inline:12px;gap:9px}
- #shell-sidebar .fc-shell-link span,#shell-sidebar .nav01-children a span,#shell-sidebar .app-brand-copy{display:inline}
+ #shell-sidebar .fc-shell-link{width:100%;justify-content:flex-start;padding-inline:12px;gap:9px}
+ #shell-sidebar .fc-shell-link span,#shell-sidebar .app-brand-copy{display:inline}
  #shell-sidebar .fc-shell-link{font-size:13px;line-height:16px}
- #shell-sidebar .nav01-children a{font-size:13px;line-height:16px;height:34px;padding-block:0;box-sizing:border-box}
  #shell-sidebar .fc-shell-nav-group-title{font-size:11px;line-height:18px;height:20px;border:0;margin:3px 0}
- #shell-sidebar .nav01-row{display:flex}
- #shell-sidebar .nav01-expand{display:inline-flex}
  .shell-wallet-menu{position:relative;font-size:11px}
  .shell-wallet-menu>span{position:absolute;right:0;top:100%;background:var(--panel);width:max-content}
 }
@@ -110,7 +97,7 @@ html[data-theme="light"] .fc-shell-sidebar[data-club-colors]{
    identical primary tint. The foreground contrast works on either theme,
    including white, black and near-identical crest palettes. */
 @media(min-width:721px) and (hover:hover) and (pointer:fine){
-html .fc-shell-sidebar[data-club-colors] :is(.fc-shell-link,.nav01-children a):not(.is-active):not([aria-current]):not([aria-disabled=true]):hover{
+html .fc-shell-sidebar[data-club-colors] .fc-shell-link:not(.is-active):not([aria-current]):not([aria-disabled=true]):hover{
  background:color-mix(in srgb,var(--text) 18%,transparent);
  color:var(--text)!important;
  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--text) 30%,transparent)
@@ -128,7 +115,7 @@ html[data-theme="light"] .fc-shell-sidebar[data-club-colors] .fc-shell-link.is-a
 /* White or very bright club colours can lighten the dark shell gradient.
    Use the canonical high-contrast foreground instead of petrol-specific muted
    navigation colours. The same foreground also works on the Light gradient. */
-html .fc-shell-sidebar[data-club-colors] :is(.fc-shell-nav-group-title,.app-brand-copy,.app-brand-copy b,.app-brand-copy small,.nav01-children a,.nav01-expand),
+html .fc-shell-sidebar[data-club-colors] :is(.fc-shell-nav-group-title,.app-brand-copy,.app-brand-copy b,.app-brand-copy small),
 html .fc-shell-topbar[data-club-colors] :is(.fc-shell-time,.fc-shell-time .fc-icon){color:var(--text)}
 html .fc-shell-sidebar[data-club-colors] .fc-shell-link,
 html .fc-shell-topbar[data-club-colors] .fc-shell-link{color:var(--text)!important}
