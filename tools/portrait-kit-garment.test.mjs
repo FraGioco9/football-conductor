@@ -1208,7 +1208,7 @@ test('motif size scales all full-torso motifs proportionally in both dimensions'
   const tileScale = w => (0.55 + 0.50 * w / 100);
   const scale = w => (0.78 + 0.72 * w / 100);
   for (const name of ['staircase', 'floral', 'lion', 'bear', 'redeemer', 'oak', 'pine', 'mountains', 'sail', 'railway', 'river', 'steelwork', 'millwheel']) {
-    const sc = name === 'lion' ? (w => 0.45 + 0.60 * w / 100) : name === 'floral' ? floralScale : name === 'mountains' ? mountainsScale : name === 'sail' ? sailScale : name === 'staircase' ? staircaseScale : name === 'railway' ? railwayScale : name === 'river' ? riverScale : ['steelwork', 'millwheel'].includes(name) ? tileScale : scale;
+    const sc = name === 'lion' ? (w => 0.45 + 0.60 * w / 100) : name === 'floral' ? floralScale : name === 'mountains' ? mountainsScale : ['sail', 'staircase', 'millwheel'].includes(name) ? sailScale : name === 'railway' ? railwayScale : name === 'river' ? riverScale : name === 'steelwork' ? tileScale : scale;
     const cx = name === 'lion' ? s.half * 1.40 : 0, cy = name === 'lion' ? s.length * 0.025 : 0;
     const a=patterns[name](s,{width:small}), b=patterns[name](s,{width:large});
     let hits=0;
