@@ -62,6 +62,7 @@ export const ACCOUNT_ROUTE_METHODS=Object.freeze({
   "/api/account/session": "GET",
   "/api/account/sessions": "GET",
   "/api/account/permissions": "GET",
+  "/api/account/player-market/preview": "POST",
   "/api/account/player-renewals/preview": "POST",
   "/api/account/player-renewals/sign": "POST",
   "/api/account/recent-searches": "GET",
@@ -299,6 +300,13 @@ export const API_ROUTE_INVENTORY=Object.freeze([
   {
     "path": "/api/account/password-reset/request",
     "example": "/api/account/password-reset/request",
+    "method": "POST",
+    "access": "account",
+    "query": "none"
+  },
+  {
+    "path": "/api/account/player-market/preview",
+    "example": "/api/account/player-market/preview",
     "method": "POST",
     "access": "account",
     "query": "none"

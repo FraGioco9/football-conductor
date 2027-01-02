@@ -1,3 +1,4 @@
+import {previewMarketOffer} from './player-market-preview.ts';
 import {projectCcContractQuote} from './cc-read-projection.mjs';
 import {previewPresidentRenewal,signPresidentRenewal} from './player-contract-renewals.ts';
 import {requestPlayerEmailChange} from './player-email-change.ts';
@@ -95,6 +96,11 @@ export async function handlePlayer(request:Request,env:PlayerEnv):Promise<Respon
    if(unexpectedQuery)throw new ApiError(400,'invalid_training_request');
    const input=parseTrainingSaveRequest(await readJsonBody(request,TRAINING_SAVE_MAX_BYTES),request.headers.get('Idempotency-Key'));
    return json(200,await savePrivateTraining(db,session,training[1],now,input));
+  }
+  if(path==='/api/account/player-market/preview'){
+   if(!['local','preview'].includes(env.PLAYER_MODE??''))throw new ApiError(403,'permission_denied');
+   await playerRequireCsrf(session.csrfDigest,request.headers.get('X-CSRF-Token'));
+   return json(200,await previewMarketOffer(db,session,await readJsonBody(request),now));
   }
   if(path==='/api/account/player-renewals/preview'||path==='/api/account/player-renewals/sign'){
    if(!['local','preview'].includes(env.PLAYER_MODE??''))throw new ApiError(403,'permission_denied');

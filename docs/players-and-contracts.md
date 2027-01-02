@@ -115,6 +115,18 @@ require an authenticated session and CSRF token. A change to the club
 license invalidates the quote. Repeating the same successful confirmation
 returns the original signed contract while the caller still has club authority.
 
+### Market offer preview
+
+In a local or preview world, the current verified president can call
+`POST /api/account/player-market/preview` with `buyerClub`, `playerId`, `kind`
+(`transfer` or `loan`), `offerCc`, `expectedGeneration` and `expectedRevision`.
+The private read requires an authenticated session and CSRF token. It shows
+the CC offer rounded once using the approved scale and the player's current
+affiliation status. An active world reports the current sporting-day window,
+with exclusive closing days 13 and 35. The preview does not create an offer,
+reserve cash or certify that a transaction can execute. Binding commands still
+need UTC cutoff enforcement, bilateral consent, funding and settlement.
+
 ## Between two seasons
 
 After day 56 every active player gets one year older, expired contracts close and retiring players leave. This happens once, in the same operation that prepares the new season. Missing players are not replaced automatically.
