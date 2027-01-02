@@ -382,7 +382,7 @@ test('each canonical club gets a stable manufacturer without overwriting saved c
 });
 
 test('only approved patterns are accepted', () => {
-  assert.deepEqual(SHORTS_PATTERNS, ['solid', 'vertical', 'horizontal', 'halves', 'quarters', 'checks', 'diagonal', 'graded', 'stepped', 'gradient', 'halftone', 'fleur', 'anchor', 'hive', 'fishnet', 'oak', 'pine', 'mountains', 'railway', 'river', 'steelwork', 'ropes', 'tiles', 'prism', 'bricks', 'diamonds', 'diagonalDiamonds']);
+  assert.deepEqual(SHORTS_PATTERNS, ['solid', 'vertical', 'horizontal', 'halves', 'quarters', 'checks', 'diagonal', 'graded', 'stepped', 'gradient', 'halftone', 'fleur', 'hive', 'fishnet', 'oak', 'pine', 'mountains', 'railway', 'river', 'steelwork', 'ropes', 'tiles', 'prism', 'bricks', 'diamonds', 'diagonalDiamonds']);
   assert.deepEqual(PATTERNS.slice(0, 4), ['solid', 'vertical', 'split2', 'split3']);
   assert.ok(!PATTERNS.includes('staggered'));
   assert.ok(!PATTERNS.includes('triangles'));
@@ -573,8 +573,8 @@ test('mirror is available for directional patterns and defaults to false for old
 });
 
 test('new motif and retro geometric patterns validate cleanly on shirts and approved shorts', () => {
-  const shortsAllowed = ['fleur', 'anchor', 'oak', 'pine', 'mountains', 'railway', 'river', 'steelwork', 'ropes', 'tiles', 'prism', 'bricks', 'diagonalDiamonds'];
-  for (const pattern of ['waves', 'floral', 'lion', 'bear', 'oak', 'pine', 'mountains', 'compass', 'helm', 'railway', 'river', 'steelwork', 'millwheel', 'bridge', 'ropes', 'fleur', 'anchor', 'tiles', 'prism', 'chevron3', 'mosaic', 'argyle', 'bricks', 'sunburst', 'collarRays', 'diagonalDiamonds']) {
+  const shortsAllowed = ['fleur', 'oak', 'pine', 'mountains', 'railway', 'river', 'steelwork', 'ropes', 'tiles', 'prism', 'bricks', 'diagonalDiamonds'];
+  for (const pattern of ['waves', 'floral', 'lion', 'bear', 'oak', 'pine', 'mountains', 'compass', 'helm', 'railway', 'river', 'steelwork', 'millwheel', 'bridge', 'ropes', 'fleur', 'tiles', 'prism', 'chevron3', 'mosaic', 'argyle', 'bricks', 'sunburst', 'collarRays', 'diagonalDiamonds']) {
     assert.ok(PATTERNS.includes(pattern), pattern);
     assert.equal(SHORTS_PATTERNS.includes(pattern), shortsAllowed.includes(pattern), pattern);
     const state = createState(club);
@@ -583,7 +583,7 @@ test('new motif and retro geometric patterns validate cleanly on shirts and appr
       state.change('home', 'sleevesStyle', 'solid');
     }
     state.change('home', 'pattern', pattern);
-    if (['lion', 'oak', 'pine', 'mountains', 'compass', 'helm', 'river', 'steelwork', 'millwheel', 'bridge', 'ropes', 'fleur', 'anchor', 'tiles', 'prism', 'mosaic', 'argyle', 'bricks', 'diagonalDiamonds'].includes(pattern)) {
+    if (['lion', 'oak', 'pine', 'mountains', 'compass', 'helm', 'river', 'steelwork', 'millwheel', 'bridge', 'ropes', 'fleur', 'tiles', 'prism', 'mosaic', 'argyle', 'bricks', 'diagonalDiamonds'].includes(pattern)) {
       assert.equal(toRender(state.kit('home')).sleeves, 'pattern', pattern);
     }
     if (['floral', 'lion', 'bear', 'oak', 'pine', 'mountains', 'compass', 'helm', 'railway', 'river', 'steelwork', 'millwheel', 'bridge'].includes(pattern)) {

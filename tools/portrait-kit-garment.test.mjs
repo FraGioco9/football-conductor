@@ -1204,7 +1204,7 @@ test('motif size scales all full-torso motifs proportionally in both dimensions'
   const fullScale = w => (1.02 + 0.88 * w / 100);
   const staircaseScale = w => (0.90 + 0.72 * w / 100);
   const lionScale = w => (1.24 + 0.72 * w / 100);
-  const oakScale = w => (0.562 + 0.44 * w / 100);
+  const oakScale = w => (0.88 + 0.72 * w / 100);
   const pineScale = w => (0.88 + 0.72 * w / 100);
   const bridgeScale = w => (1.04 + 0.72 * w / 100);
   const nauticalScale = w => (1.644 + 1.60 * w / 100);
@@ -1275,9 +1275,9 @@ test('maritime waves, Tudor rose, lion head, and halftone fleur-de-lis render cl
     assert.ok(Math.max(...flankHits) > 0.8, `${name} renders strongly on the lower flank`);
     assert.ok(Math.abs(right(60, sampleY, 0) - left(-60, sampleY, 0)) < 1e-6, `${name} mirrors horizontally`);
   }
-  // All-over staggered fleur-de-lis and anchor jacquards repeat across both torso and sleeves.
+  // All-over staggered fleur-de-lis jacquard repeats across both torso and sleeves.
   const unit = s.half * 2.24 / 7, rowH = unit * 0.92;
-  for (const name of ['fleur', 'anchor']) {
+  for (const name of ['fleur']) {
     const fn = patterns[name](s, { stripes: 7 }, soft);
     assert.ok(fn(0, 0, -1) > 0.8, `${name} follows onto sleeves`);
     assert.ok(fn(0, 0, 0) > 0.8, `${name} fills motif centre on even row`);
