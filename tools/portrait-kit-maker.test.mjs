@@ -558,6 +558,8 @@ test('mirror is available for directional patterns and defaults to false for old
   assert.equal(state.kit('home').mirror, false);
   const legacy = structuredClone(defaultKits(club));
   for (const slot of ['home', 'away', 'goalkeeper']) { delete legacy[slot].mirror; delete legacy[slot].shortsMirror; }
+  legacy.home.pattern = 'sail';
+  assert.equal(storedKits(club, legacy).home.pattern, 'compass');
   assert.equal(storedKits(club, legacy).home.mirror, false);
   assert.equal(storedKits(club, legacy).home.shortsMirror, false);
   for (const pattern of SHORTS_PATTERNS) assert.equal(hasShortsMirror(pattern), pattern === 'diagonalDiamonds', pattern);
