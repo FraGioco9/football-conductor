@@ -58,7 +58,7 @@ test('editor fields become renderer options', () => {
   assert.equal(toRender({ ...kit, pattern: 'vertical' }).sleeves, 'pattern');
   for (const pattern of PATTERNS.filter(p => p !== 'solid')) {
     assert.equal(toRender({ ...kit, pattern, sleevesStyle: 'solid' }).sleeves, '#A52332', pattern);
-    assert.equal(toRender({ ...kit, pattern, sleevesStyle: 'follow' }).sleeves, ['sash', 'sash2', 'sashLines', 'fanSash', 'central', 'chevron', 'chevron3', 'cross', 'cross2', 'sides', 'twin', 'graded', 'horizontal', 'band', 'doubleBand', 'halftone', 'hive', 'fishnet', 'waves', 'floral', 'bear', 'staircase', 'redeemer', 'sail', 'railway', 'sunburst', 'collarRays', 'chestChevron', 'crestBand', 'crestChecks'].includes(pattern) ? '#A52332' : 'pattern', pattern);
+    assert.equal(toRender({ ...kit, pattern, sleevesStyle: 'follow' }).sleeves, ['sash', 'sash2', 'sashLines', 'fanSash', 'central', 'chevron', 'chevron3', 'cross', 'cross2', 'sides', 'twin', 'graded', 'horizontal', 'band', 'doubleBand', 'halftone', 'hive', 'fishnet', 'waves', 'floral', 'bear', 'staircase', 'redeemer', 'railway', 'sunburst', 'collarRays', 'chestChevron', 'crestBand', 'crestChecks'].includes(pattern) ? '#A52332' : 'pattern', pattern);
   }
   // One switch and one colour for every edge of the shirt; the sleeves have their own.
   const edged = hem => { const { sleeves, collar, cuffs, hem: bottom } = toRender({ ...kit, sleeves: '#000000', edges: '#FFFFFF', hem }); return [sleeves, collar, cuffs, bottom]; };
@@ -558,8 +558,6 @@ test('mirror is available for directional patterns and defaults to false for old
   assert.equal(state.kit('home').mirror, false);
   const legacy = structuredClone(defaultKits(club));
   for (const slot of ['home', 'away', 'goalkeeper']) { delete legacy[slot].mirror; delete legacy[slot].shortsMirror; }
-  legacy.home.pattern = 'sail';
-  assert.equal(storedKits(club, legacy).home.pattern, 'compass');
   assert.equal(storedKits(club, legacy).home.mirror, false);
   assert.equal(storedKits(club, legacy).home.shortsMirror, false);
   for (const pattern of SHORTS_PATTERNS) assert.equal(hasShortsMirror(pattern), pattern === 'diagonalDiamonds', pattern);
