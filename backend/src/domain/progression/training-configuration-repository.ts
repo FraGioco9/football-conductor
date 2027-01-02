@@ -3,7 +3,7 @@ import {readDeterministicGenerationDomains,type DeterministicDomainVersion} from
  * No HTTP/scheduler. F4 must establish whole-event authority and dependency
  * barrier; this module does not certify official admission or advance time. */
 import type {Database,Statement} from '../../database.ts';
-import {CURRENT_PLAYER_CONTRACTS_SQL} from '../../effective-player-contracts.mjs';
+import {CURRENT_SPORTING_ROSTER_SQL} from '../../effective-player-contracts.mjs';
 import {abortUnless} from '../../atomic-guard.ts';
 import {readWorld} from '../../world-repository.ts';
 import type {ClubSessionIdentity} from '../../club-role-authority.ts';
@@ -208,6 +208,6 @@ export async function readFrozenTrainingInput(db:Database,clubKey:string,playerI
  const assignment=c.assignments.find(a=>a.playerId===playerId),group=c.groups.find(g=>g.id===assignment?.groupId);
  if(!assignment||!group||assignment.affiliationEpisode!==member.affiliationEpisode)throw Error('invalid frozen training assignment');
  const input:FrozenTrainingInput={kind:'eligible',program:group.program,individual:assignment.individual};
- const guards=[abortUnless(db,'SELECT 1 FROM club_training_frozen_sessions WHERE generation=? AND club_key=? AND season=? AND day=? AND world_revision=? AND config_revision=? AND members_json=? AND freeze_hash=?',[f.generation,f.club_key,f.season,f.day,f.world_revision,f.config_revision,f.members_json,f.freeze_hash]),abortUnless(db,`SELECT 1 FROM ${CURRENT_PLAYER_CONTRACTS_SQL} a WHERE a.player_id=? AND a.club_key=? AND a.contract_id=?`,[playerId,clubKey,member.contractId])];
+ const guards=[abortUnless(db,'SELECT 1 FROM club_training_frozen_sessions WHERE generation=? AND club_key=? AND season=? AND day=? AND world_revision=? AND config_revision=? AND members_json=? AND freeze_hash=?',[f.generation,f.club_key,f.season,f.day,f.world_revision,f.config_revision,f.members_json,f.freeze_hash]),abortUnless(db,`SELECT 1 FROM ${CURRENT_SPORTING_ROSTER_SQL} a WHERE a.player_id=? AND a.club_key=? AND a.contract_id=?`,[playerId,clubKey,member.contractId])];
  return {input,member,freezeHash:f.freeze_hash,guards,link:(eventId:string)=>db.prepare('INSERT INTO player_training_applied_sessions(player_id,event_id,generation,club_key,season,day,freeze_hash) VALUES(?,?,?,?,?,?,?)').bind(playerId,eventId,f.generation,f.club_key,f.season,f.day,f.freeze_hash)};
 }

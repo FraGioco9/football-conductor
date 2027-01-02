@@ -16,7 +16,7 @@ import {prepareCalibratedDailyEvent,calibratedDailyRulesHash} from './daily-allo
 import {PROGRESSION_RULESET_VERSION,type GrowthSlowdownAge} from './numerical-rules.ts';
 import {readFrozenTrainingInput,prepareDestinationTrainingInput,prepareDestinationTrainingClub,destinationTrainingMember} from './training-configuration-repository.ts';
 import {prepareNaturalOnlyEligibilityGuards} from './training-authority.ts';
-import {NEXT_MATCH_PLAYER_CONTRACTS_SQL} from '../../effective-player-contracts.mjs';
+import {NEXT_SPORTING_ROSTER_SQL} from '../../effective-player-contracts.mjs';
 import {readDailyAdmissionPage,readDailyAdmissionEvidence} from './daily-event-admission.ts';
 import {classifyDailyUnit,nextDailyBoundary,type ObservedUnit,type FrozenDailyUnit} from './daily-event-policy.ts';
 import type {WorldV1} from '../../types.ts';
@@ -121,8 +121,8 @@ async function destinationEvidence(db:Database,playerId:number,source:WorldV1,co
  // Recheck the exact XP and payload rows; admission is reread to detect
  // affiliation/canonical scope drift. This is still not an atomic world freeze.
  const guards=[abortUnless(db,'SELECT 1 FROM generated_players p JOIN world_state w ON w.id=1 WHERE p.id=? AND p.payload_json=? AND w.generation=? AND w.revision=? AND w.season_number=? AND w.day=? AND w.phase=?',[playerId,snapshot.first.payload_json,source.generation,source.revision,source.seasonNumber,source.day,source.phase]),exactXpGuard(db,playerId,stored.state),...(cutoff?.guards??[]),
- abortUnless(db,`SELECT 1 WHERE (SELECT COUNT(*) FROM ${NEXT_MATCH_PLAYER_CONTRACTS_SQL} a WHERE a.player_id=?)=?
- AND (? IS NULL OR EXISTS(SELECT 1 FROM ${NEXT_MATCH_PLAYER_CONTRACTS_SQL} a WHERE a.player_id=? AND a.contract_id=? AND a.club_key=?))`,[playerId,member.contractId===null?0:1,member.contractId,playerId,member.contractId,member.clubKey]),
+ abortUnless(db,`SELECT 1 WHERE (SELECT COUNT(*) FROM ${NEXT_SPORTING_ROSTER_SQL} a WHERE a.player_id=?)=?
+ AND (? IS NULL OR EXISTS(SELECT 1 FROM ${NEXT_SPORTING_ROSTER_SQL} a WHERE a.player_id=? AND a.contract_id=? AND a.club_key=?))`,[playerId,member.contractId===null?0:1,member.contractId,playerId,member.contractId,member.clubKey]),
  abortUnless(db,'SELECT 1 WHERE (SELECT COALESCE(MAX(event_sequence),0) FROM player_progression_event_receipts WHERE player_id=?)=?',[playerId,last?.event_sequence??0])];
  if(!shared){
   await db.batch(guards);

@@ -57,7 +57,16 @@ Approved seasonal supply (`E3-A`): **5 candidates per active club per season** (
 
 ## Contracts
 
-A signed contract is the **only** link between a player and a club. No contract means free agent, which does not mean the player is for sale.
+The signed contract identifies the club that holds the player's term and
+wage obligation. A player without a contract is a free agent.
+
+The sporting roster uses the club holding the contract by default. A
+time-bounded sporting registration assigns the player to a different
+club for matches and Training as of its first tick. At the end tick, the
+player returns to the contract club if the term is still effective. All
+existing signed terms work without a separate registration row. The roster
+and Training use the sporting club. Contract and payroll reads retain the
+signed term. Loan offers, payment and execution commands are tracked in #1068.
 
 - A contract lasts 1 to 3 seasons and always ends on day 56.
 - The minimum annual salary is 40,000 CC in the first division and 20,000 CC in the second. A promotion raises lower salaries to the new minimum from then on, never backwards.

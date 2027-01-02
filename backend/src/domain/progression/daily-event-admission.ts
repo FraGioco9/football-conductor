@@ -4,7 +4,7 @@
 import type {Database} from '../../database.ts';
 import {readWorld} from '../../world-repository.ts';
 import type {WorldV1} from '../../types.ts';
-import {NEXT_MATCH_PLAYER_CONTRACTS_SQL} from '../../effective-player-contracts.mjs';
+import {NEXT_SPORTING_ROSTER_SQL} from '../../effective-player-contracts.mjs';
 import {loadSeasonSnapshotAuthority} from '../../season-snapshot-authority.ts';
 import {canonicalHash} from '../../catalogue-snapshot.ts';
 import {abortUnless} from '../../atomic-guard.ts';
@@ -39,7 +39,7 @@ export async function readDailyAdmissionEvidence(db:Database,source:WorldV1,cont
   db.prepare(`SELECT p.id AS player_id,p.world_generation AS origin,p.entry_season,p.payload_json,a.contract_id,a.club_key,
    h.player_id AS initialized_id,h.ruleset_version,h.draw_key_version,h.key_check,h.ruleset_hash
    FROM generated_players p JOIN world_state w ON w.id=1
-   LEFT JOIN ${NEXT_MATCH_PLAYER_CONTRACTS_SQL} a ON a.player_id=p.id
+   LEFT JOIN ${NEXT_SPORTING_ROSTER_SQL} a ON a.player_id=p.id
    LEFT JOIN player_progression_state h ON h.player_id=p.id
    WHERE p.id>? AND p.entry_season<=w.season_number AND json_extract(p.payload_json,'$.career_status')='active'
    ORDER BY p.id LIMIT ?`).bind(afterPlayerId,limit+1)

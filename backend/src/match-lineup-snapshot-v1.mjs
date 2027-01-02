@@ -2,7 +2,7 @@
  * No HTTP/world-command entrypoint imports this module. No database batch executed here.
  */
 import {ATTRIBUTES} from './players-generator-core.mjs';
-import {NEXT_MATCH_PLAYER_CONTRACTS_SQL} from './effective-player-contracts.mjs';
+import {NEXT_SPORTING_ROSTER_SQL} from './effective-player-contracts.mjs';
 import {simulateMatchV1,attachTestRatingsV1,buildCandidateMatchReceiptV1,LINEUP_SIMULATOR_VERSION} from './temporary-lineup-v1.mjs';
 import {planRecordedMatchTimelineV2} from './match-recorded-events-v1.mjs';
 import {sealMatchMvpV1} from './match-mvp-v1.mjs';
@@ -13,7 +13,7 @@ const hex64=/^[0-9a-f]{64}$/;
 const roles=new Set('GK RB CB LB RWB LWB DM CM AM RM LM RW LW ST'.split(' '));
 const fail=(reason)=>{throw new TypeError('Invalid lineup snapshot: '+reason)};
 const validId=value=>Number.isSafeInteger(value)&&value>0;
-const rosterSql=`SELECT p.id,p.payload_json,a.club_key,a.contract_id FROM ${NEXT_MATCH_PLAYER_CONTRACTS_SQL} a JOIN generated_players p ON p.id=a.player_id WHERE a.club_key IN (?,?) ORDER BY a.club_key ASC,p.id ASC`;
+const rosterSql=`SELECT p.id,p.payload_json,a.club_key,a.contract_id FROM ${NEXT_SPORTING_ROSTER_SQL} a JOIN generated_players p ON p.id=a.player_id WHERE a.club_key IN (?,?) ORDER BY a.club_key ASC,p.id ASC`;
 const worldSql='SELECT generation,revision,season_number AS seasonNumber,day,phase FROM world_state WHERE id=1';
 const sentinel='00000000-0000-4000-8000-000000000000';
 
@@ -81,10 +81,10 @@ export async function readFrozenMatchRostersV1(db,{homeClubId,awayClubId,world})
  const guards=[
   guard(db,'SELECT 1 FROM world_state WHERE id=1 AND generation=? AND revision=? AND season_number=? AND day=? AND phase=?',
    [world.generation,world.revision,world.seasonNumber,world.day,world.phase]),
-  guard(db,`SELECT 1 WHERE (SELECT COUNT(*) FROM ${NEXT_MATCH_PLAYER_CONTRACTS_SQL} WHERE club_key IN (?,?))=?`,
+  guard(db,`SELECT 1 WHERE (SELECT COUNT(*) FROM ${NEXT_SPORTING_ROSTER_SQL} WHERE club_key IN (?,?))=?`,
    [homeClubId,awayClubId,rows.length]),
   ...source.map(([id,club,payload,contractId])=>guard(db,
-   `SELECT 1 FROM ${NEXT_MATCH_PLAYER_CONTRACTS_SQL} a JOIN generated_players p ON p.id=a.player_id WHERE p.id=? AND a.club_key=? AND p.payload_json=? AND a.contract_id=?`,
+   `SELECT 1 FROM ${NEXT_SPORTING_ROSTER_SQL} a JOIN generated_players p ON p.id=a.player_id WHERE p.id=? AND a.club_key=? AND p.payload_json=? AND a.contract_id=?`,
    [id,club,payload,contractId]))
  ];
  return {homeRoster,awayRoster,guards,playerCount:rows.length,
