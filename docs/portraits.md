@@ -90,10 +90,6 @@ These are pixel estimates. Shadows, colour casts, unusual framing or fingers ble
 | **FAIL** | Clear contradiction of face, complexion or build, wrong anatomy or wrong format. |
 | **INCOMPLETE** | The real image could not be examined. |
 
-## Local kit review proposals
-
-The local Kit Editor offers **Load proposal** for clubs 1–16 in Spain, France, Italy, the Netherlands and Portugal. Loading replaces the current editor contents as one undoable edit. A saved version stays current until an administrator explicitly saves a new one. Use the club picker or a direct route such as `/dev/kit-editor/es/1`.
-
 ## Kit Editor shirt sponsor
 
 New kits start with the Football Conductor commercial sponsor in white or charcoal, chosen for contrast with the starting shirt. The editor offers three fictional sponsors from each of the eight countries, available to clubs in any country. The selector lists None, Football Conductor, then the remaining names alphabetically, without country labels. The commercial sponsor choice is shared by all kits, including the optional third, while each kit keeps its own sponsor colour. Resetting a kit restores its saved sponsor and manufacturer for all kits. Existing kits with differing sponsors remain readable; a common sponsor must be chosen before the next save. The sponsor can be removed or its colour changed to a club colour or an approved neutral. The choice is saved with each kit version; older kits open without a sponsor. The editor and club page preserve transparent details in sponsor artwork when changing its colour and use the shared garment renderer: the crest sits high on the wearer’s left chest, and the sponsor sits below it, sized to leave room for the crest. Check contrast against the selected shirt and pattern when choosing the variant.

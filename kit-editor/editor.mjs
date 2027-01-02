@@ -1,6 +1,6 @@
 import { sponsorById, sponsorLogo } from '/assets/sponsor-catalog.mjs';
 /** Admin Kit Editor: choose a club, edit its kits on a real player photo and save them. */
-import { MANUFACTURERS, SPONSORS, PATTERNS, RANGES, SHORTS_PATTERNS, SIDE_STYLES, sleeveChoices, createState, countLabel, hasCount, hasMirror, hasOpacity, hasReviewKits, hasShortsMirror, hasSleevesChoice, hasWidth, isPlain, keeperColors, languages, neutrals, opacityOf, palette, patchChoices, sleevesStyle, toRender, translate } from './kit-model.mjs';
+import { MANUFACTURERS, SPONSORS, PATTERNS, RANGES, SHORTS_PATTERNS, SIDE_STYLES, sleeveChoices, createState, countLabel, hasCount, hasMirror, hasOpacity, hasShortsMirror, hasSleevesChoice, hasWidth, isPlain, keeperColors, languages, neutrals, opacityOf, palette, patchChoices, sleevesStyle, toRender, translate } from './kit-model.mjs';
 import { engineLoop } from '/assets/kit-worker.mjs';
 import { segment } from '/assets/kit-garment.mjs';
 import { manufacturerLogo, logoPixels, photoPixels } from '/assets/kit-images.mjs';
@@ -358,7 +358,6 @@ function showSection(name) {
 }
 function refresh() {
   const kit = state.kit(slot);
-  $('loadProposal').hidden = !hasReviewKits(club); $('loadProposal').disabled = working;
   for (const b of $('slots').children) { const active = b.dataset.slot === slot; b.setAttribute('aria-pressed', String(active)); b.classList.toggle('is-active', active); }
   $('third-tools').hidden = slot !== 'third'; $('create').hidden = !!kit; $('remove').hidden = !kit; $('reset').disabled = !kit || working;
   $('create').disabled = $('remove').disabled = working;
@@ -482,7 +481,6 @@ $('player').addEventListener('change', () => {
 $('competition').addEventListener('change', () => { patch = $('competition').value || null; refresh(); });
 $('create').addEventListener('click', () => { state.createThird(); buildFields(); edited(); });
 $('remove').addEventListener('click', () => { state.removeThird(); buildFields(); edited(); });
-$('loadProposal').addEventListener('click', () => { if (state.dirty() && !confirm(t('leave'))) return; state.loadProposal(); slot = 'home'; buildFields(); edited(); });
 $('reset').addEventListener('click', () => { state.reset(slot); buildFields(); edited(); });
 for (const step of ['undo', 'redo']) $(step).addEventListener('click', () => travel(step));
 // The usual shortcuts; inside a number box they keep correcting what is being typed.

@@ -3,7 +3,6 @@ export interface Kit { manufacturer: string | null; sponsor: string; sponsorColo
 export interface ClubKits { home: Kit; away: Kit; third: Kit | null; goalkeeper: Kit }
 export function defaultManufacturer(club: KitClub): string;
 export function defaultKits(club: KitClub): ClubKits;
-export function reviewKits(club: KitClub): ClubKits;
 export function hasMirror(pattern: string): boolean;
 /** The kit as the shared renderer reads it. */
 export function toRender(kit: Kit): Record<string, unknown>;
