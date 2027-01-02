@@ -38,4 +38,8 @@ test('Coefficients view ships compact mobile markup and responsive CSS without f
   assert.match(css, /\.coefficient-mobile-summary\{/);
   assert.match(css, /\.coefficient-mobile-stats\{/);
   assert.match(css, /\.coefficient-subviews \.app-players-group\{/);
+
+  const script = read('assets/competition-coefficient-views.mjs');
+  assert.match(script, /revealMobileSort/);
+  assert.match(script, /mobileSort\.scrollTo\(/);
 });

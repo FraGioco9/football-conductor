@@ -18,6 +18,7 @@ export function mountCompetitionCoefficientViews(root){
  const england = {en:'England',it:'Inghilterra',de:'England',es:'Inglaterra',fr:'Angleterre'};
  let pending, current, data, failed, identity, requestedKey;
  let publicRevision=0;
+ let revealMobileSort=false;
  const sorting=new Map();
 
  function viewUrl(view, scope) {
@@ -245,12 +246,13 @@ export function mountCompetitionCoefficientViews(root){
   if (mobileSort) {
    mobileSort.hidden = !sortableSeasons.length;
    if (sortableSeasons.length) {
+    const previousScrollLeft = mobileSort.scrollLeft;
     const sortButtons = document.createDocumentFragment();
     const totalBtn = element('button',t.coefficient);
     totalBtn.type = 'button';
     totalBtn.className = 'coefficient-mobile-sort-btn';
     totalBtn.setAttribute('aria-pressed',String(!currentSort));
-    totalBtn.addEventListener('click',()=>{sorting.delete(current.scope);paint();});
+    totalBtn.addEventListener('click',()=>{revealMobileSort=true;sorting.delete(current.scope);paint();});
     sortButtons.append(totalBtn);
     for (const season of sortableSeasons) {
      const selected = currentSort?.season===season;
@@ -261,11 +263,36 @@ export function mountCompetitionCoefficientViews(root){
      if (selected) btn.dataset.sortDir = currentSort.ascending ? 'ascending' : 'descending';
      btn.append(element('span',t.season+' '+season));
      if (selected) btn.append(createSortChevron());
-     btn.addEventListener('click',()=>toggleSeasonSort(season));
+     btn.addEventListener('click',()=>{revealMobileSort=true;toggleSeasonSort(season);});
      sortButtons.append(btn);
     }
     mobileSort.replaceChildren(sortButtons);
+    mobileSort.scrollLeft = previousScrollLeft;
+    if (revealMobileSort) {
+     revealMobileSort = false;
+     const activeBtn = mobileSort.querySelector('[aria-pressed="true"]');
+     if (activeBtn) {
+      const barRect = mobileSort.getBoundingClientRect();
+      const btnRect = activeBtn.getBoundingClientRect();
+      if (barRect.width > 0 && btnRect.width > 0) {
+       const pad = 10;
+       let delta = 0;
+       if (btnRect.left < barRect.left + pad) delta = btnRect.left - (barRect.left + pad);
+       else if (btnRect.right > barRect.right - pad) delta = btnRect.right - (barRect.right - pad);
+       if (Math.abs(delta) > 0.5) {
+        const target = Math.max(0, mobileSort.scrollLeft + delta);
+        const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+        if (typeof mobileSort.scrollTo === 'function') {
+         mobileSort.scrollTo({ left: target, behavior: reduced ? 'instant' : 'smooth' });
+        } else {
+         mobileSort.scrollLeft = target;
+        }
+       }
+      }
+     }
+    }
    } else {
+    revealMobileSort = false;
     mobileSort.replaceChildren();
    }
   }
