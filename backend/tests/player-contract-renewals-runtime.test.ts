@@ -3,6 +3,9 @@ import {env} from 'cloudflare:workers';
 import {applyD1Migrations} from 'cloudflare:test';
 import clubs from '../../data/clubs.json' with {type:'json'};
 import {seedUnifiedAdminHttp} from './fixtures/unified-admin-http.ts';
+import {handlePlayer} from '../src/http-player.ts';
+import {playerCsrfFor} from '../src/player-auth.ts';
+import {digestOpaqueToken} from '../src/session-tokens.ts';
 import {handleAdmin} from '../src/http-admin.ts';
 import type {Database} from '../src/database.ts';
 import type {WorldV1} from '../src/types.ts';
@@ -31,7 +34,7 @@ vi.mock('../src/season-snapshot-authority.ts',async (original)=>{
  }};
 });
 
-it('renews at expiry with the relegated rate, proven funding and a single successor',async()=>{
+it('renews at expiry for AI clubs and authorized Presidents with proven funding and a single successor each',async()=>{
  const bindings=env as any,db=bindings.DB as Database;
  const now=Math.floor(Date.now()/1000),origin='http://app.localhost:2000';
  const actor='renewal-operator',email='renewals@example.invalid',token='8'.repeat(64);
@@ -142,4 +145,50 @@ it('renews at expiry with the relegated rate, proven funding and a single succes
   {startTick:112,endTick:224,wage:1_400_000,close_reason:null}]);
  expect(planContractClaims(rows[0],3,28,1_400_000)).toEqual([]);
  expect(planContractClaims(rows[1],3,28,rows[1].wage)).toMatchObject([{fromTick:112,toTick:140,dueBaseCc:700_000}]);
+
+ const president='renewal-president',presidentToken='7'.repeat(64),presidentCsrf=await playerCsrfFor(presidentToken);
+ await db.prepare(`INSERT INTO player_accounts
+  (id,email_normalized,password_verifier,credential_version,email_verified_at,status,created_at,updated_at)
+  VALUES(?,?,?,1,?,'active',?,?)`).bind(president,'president@example.invalid','fixture-no-login',now,now,now).run();
+ await db.prepare(`INSERT INTO player_sessions
+  (token_digest,account_id,credential_version,csrf_digest,created_at,last_seen_at,expires_at)
+  VALUES(?,?,1,?,?,?,?)`).bind(await digestOpaqueToken(presidentToken),president,await digestOpaqueToken(presidentCsrf),now,now,now+3600).run();
+ const licenseSql='UPDATE club_license_state SET account_id=?,version=? WHERE club_key=?';
+ await db.prepare('INSERT INTO club_license_state(club_key,account_id,version,updated_at,updated_by) VALUES(?,?,1,?,?)')
+  .bind('IT-2',president,now,actor).run();
+ async function presidentCall(path:string,payload:unknown,key?:string,csrfToken=presidentCsrf){
+  const res=await handlePlayer(new Request(origin+'/api/account/player-renewals/'+path,{
+   method:'POST',headers:{Cookie:'fc_player_local='+presidentToken,Origin:origin,'Content-Type':'application/json',
+    'X-CSRF-Token':csrfToken,...(key?{'Idempotency-Key':key}:{})},body:JSON.stringify(payload)
+  }),service);
+  return {status:res.status,data:await res.json() as any};
+ }
+ const presidentTerms={playerId:4,clubKey:'IT-2',durationSeasons:2,expectedGeneration:generation,expectedRevision:revision+1};
+ expect(await presidentCall('preview',{...presidentTerms,playerId:1,clubKey:'IT-1'}))
+  .toMatchObject({status:403,data:{error:{code:'club_role_forbidden'}}});
+ expect(await presidentCall('preview',presidentTerms,undefined,'bad')).toMatchObject({status:403});
+ expect(await presidentCall('preview',{...presidentTerms,playerId:2}))
+  .toMatchObject({status:409,data:{error:{code:'contract_insufficient_cash_proof'}}});
+ const formerQuote=await presidentCall('preview',presidentTerms);
+ expect(formerQuote).toMatchObject({status:200,data:{renewalOfContractId:4,minimumCc:1_000_000,annualSalaryCc:1_000_000,signable:true}});
+ const formerRequest={...presidentTerms,quoteHash:formerQuote.data.quoteHash};
+ await db.prepare(licenseSql).bind(null,2,'IT-2').run();
+ expect(await presidentCall('sign',formerRequest,'president-authorization-test'))
+  .toMatchObject({status:403,data:{error:{code:'club_role_forbidden'}}});
+ await db.prepare(licenseSql).bind(president,3,'IT-2').run();
+ expect(await presidentCall('sign',formerRequest,'president-authorization-test'))
+  .toMatchObject({status:409,data:{error:{code:'contract_quote_changed'}}});
+ const newQuote=await presidentCall('preview',presidentTerms);
+ expect(newQuote).toMatchObject({status:200});
+ const presidentRequest={...presidentTerms,quoteHash:newQuote.data.quoteHash};
+ const key='president-renewal-fixture';
+ const [first,second]=await Promise.all([presidentCall('sign',presidentRequest,key),presidentCall('sign',presidentRequest,key)]);
+ expect(first).toMatchObject({status:200,data:{playerId:4,clubKey:'IT-2',startTick:112,endTick:224,annualSalaryCc:1_000_000}});
+ expect(second).toEqual(first);
+ expect(await presidentCall('sign',presidentRequest,key)).toEqual(first);
+ expect(await presidentCall('sign',{...presidentRequest,durationSeasons:1},key))
+  .toMatchObject({status:409,data:{error:{code:'idempotency_conflict'}}});
+ expect(await readWorld(db)).toMatchObject({revision:revision+2});
+ expect(await db.prepare('SELECT COUNT(*) AS n FROM player_signed_contracts WHERE player_id=4').first()).toEqual({n:2});
+
 },120000);
