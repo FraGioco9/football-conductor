@@ -118,7 +118,7 @@ export async function prepareClubCapabilityGuard(db:Database,session:ClubSession
  const proof=await readClubAuthority(db,clubKey,now);
  const capabilities=capabilitiesFor(proof.authority,session.actor.id);
  if(!capabilities.includes(capability))throw denied();
- return {world:proof.world,capabilities,guards:[clubSessionGuard(db,session,now),...proof.membership,
+ return {world:proof.world,capabilities,licenseVersion:proof.row.license_version,guards:[clubSessionGuard(db,session,now),...proof.membership,
   exactEvidenceGuard(db,clubKey,proof.row)]};
 }
 

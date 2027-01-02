@@ -93,6 +93,19 @@ income plus the available cash spread over the requested term. Until the market
 provides a relegation-risk ranking, D1 clubs use the lower league guarantee for
 funding. Cup awards are outside this first renewal flow.
 
+### President renewals
+
+In a local or preview Economy V2 world, the current verified president can
+use the private `POST /api/account/player-renewals/preview` and
+`POST /api/account/player-renewals/sign` endpoints. They use the same opening
+window, expiring salary and funding rules as Admin renewals. Preview takes
+`clubKey`, `playerId`, `durationSeasons`, `expectedGeneration` and
+`expectedRevision`. The server finds the expired contract. To sign, send the same terms
+with the returned `quoteHash` and an `Idempotency-Key` header. Both calls
+require an authenticated session and CSRF token. A change to the club
+license invalidates the quote. Repeating the same successful confirmation
+returns the original signed contract while the caller still has club authority.
+
 ## Between two seasons
 
 After day 56 every active player gets one year older, expired contracts close and retiring players leave. This happens once, in the same operation that prepares the new season. Missing players are not replaced automatically.
