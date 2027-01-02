@@ -4,4 +4,4 @@ export function planContractClaims(contract:PayrollContract,season:number,day:28
 export function allocateClubPayroll(clubKey:string,claims:readonly PayrollClaim[],cashBaseCc:number,season:number,day:28|56,generation:string):{clubKey:string;generation:string;season:number;day:28|56;cashBaseCc:number;remainingCashBaseCc:number;dueBaseCc:number;paidBaseCc:number;arrearsBaseCc:number;allocations:(PayrollClaim&{paidBaseCc:number;arrearsBaseCc:number})[]};
 export function nextPaydayAffordability(input:{uncommittedCash:number;uncreditedGuaranteedParticipation:number;committedUncoveredWages:number;arrears:number;newDue:number}):{signable:boolean;requiredBaseCc:number;additionalCashHoldBaseCc:number};
 
-export function guaranteedParticipationForClub(bindings:readonly {competitionId:string;clubIds:readonly string[]}[],clubKey:string,day:28|56):number;
+export function guaranteedParticipationForClub(bindings:readonly {competitionId:string;clubIds:readonly string[]}[],clubKey:string,day:28|56,rewardVersion?:string):number;

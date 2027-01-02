@@ -65,7 +65,33 @@ A signed contract is the **only** link between a player and a club. No contract 
 - Contract terms are public on the player page. Negotiations and unpaid salaries are private.
 - Transfers and contract negotiation between users are not available yet.
 
-Economy V2 may change these values: see [Economy](economy.md).
+For an Economy V2 opening, the initial wage uses the player's primary
+position suitability, the signed term and a deterministic seasonal factor.
+The server applies the [approved CC scale](cc-rounding.md) once after those
+adjustments. The funding preview and actual signing use the same calculation.
+
+Economy V2 contracts signed in D1 pay 70% of the original signed salary while
+the club plays in D2. The reduction is rounded half-up to a whole CC and the
+full salary resumes in D1. A D2 signing keeps its agreed rate. Both payroll
+and the displayed current salary use the authoritative membership for that
+season. Signed terms and prior payroll receipts stay intact.
+
+### Admin renewals at season opening
+
+In a local or preview Economy V2 world, an authorized Admin can renew an
+AI-managed club's player during day 0 of season preparation. Use the existing
+contract preview and signing endpoints with `renewalOfContractId`. The current
+season and world revision are checked on both calls. The old term must have
+expired naturally with the same club. The new term starts at that exact tick
+and its rounded salary request is at least the effective wage of the expiring
+season. Signing requires a fresh quote and is idempotent.
+
+The club must have completed prior payroll and have no arrears. First-season
+wages, including existing commitments, must fit in cash plus the funded day-28
+league guarantee. The renewal also has to fit in same-division expected prize
+income plus the available cash spread over the requested term. Until the market
+provides a relegation-risk ranking, D1 clubs use the lower league guarantee for
+funding. Cup awards are outside this first renewal flow.
 
 ## Between two seasons
 

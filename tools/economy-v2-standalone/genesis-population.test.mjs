@@ -30,7 +30,7 @@ test('D07/D01A checks all 320 opening ranks, status brackets and active membersh
   const active=clubs.filter(club=>club.active&&club.country===country);
   for(const division of [1,2])assert.equal(active.filter(club=>club.division===division).length,16);
  }
- assert.equal(clubs.reduce((sum,club)=>sum+club.cash,0n),4960000000n);
+ assert.equal(clubs.reduce((sum,club)=>sum+club.cash,0n),0n);
 });
 
 test('D07/D02A-D02D checks all opening role, age and tier quotas',async()=>{
@@ -49,7 +49,7 @@ test('D07/D02A-D02D checks all opening role, age and tier quotas',async()=>{
    assert.equal(roster.filter(slot=>slot.role===role).length,count,club.id+'/'+role);
   }
  }
- const ages=[236,236,236,235,235,448,448,447,447,447,354,353,353,353,353,151,151,147,140,51,39,21,6,1];
+ const ages=[90,195,255,301,301,301,301,301,301,301,301,300,300,300,300,300,300,294,280,246,185,102,30,3];
  assert.deepEqual(ages.map((_,i)=>slots.filter(slot=>slot.age===16+i).length),ages);
  const tiers=[[331,37,0,0,0],[22,662,52,0,0],[0,44,1325,103,0],[0,0,66,1987,155],[0,0,0,55,1049]];
  for(const [status,row] of tiers.entries()){
@@ -125,11 +125,11 @@ test('D07/D02G checks opening contract durations and unsponsored salary anchors'
   }
   assert.deepEqual(shares.map(({index})=>group.filter(slot=>slot.term===index+1).length),shares.map(share=>share.whole));
  }
- for(const [index,annual] of [20000n,21000n,22000n].entries()){
+ for(const [index,annual] of [17750n,18750n,19500n].entries()){
   const term=index+1;
   assert.equal(C.salaryRequest({suitability:'45',factor:'1',kind:'genesis',term}),annual);
   assert.deepEqual(globalThis.ECOV2_WORLD.contract(annual,{season:1,day:1},term),
-   {annual,startSeason:1,startDay:1,endSeason:term,term});
+   {annual,startSeason:1,startDay:1,endSeason:term,term,relegationClause:false});
  }
  const f=await seasonalFactor(seed,'fixture-player',1);
  assert.ok(Number(f)>=0.85&&Number(f)<=1.15);

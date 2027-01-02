@@ -13,9 +13,9 @@ beforeAll(async()=>{await applyD1Migrations(db,binding.TEST_MIGRATIONS);});
 it('resumes and seals a plan with 64 unfunded inactive treasuries',async()=>{
  const snapshot=await loadApprovedSnapshot();
  const active=new Set(snapshot.bindings.filter(b=>!b.competitionId.startsWith('int-')).flatMap(b=>[...b.clubIds]));
- const mixed={version:'synthetic-inactive-genesis',freeReserveBaseCc:1000,issuanceLimitBaseCc:3000000,clubs:clubs.map(c=>{
+ const mixed={version:'synthetic-inactive-genesis',freeReserveBaseCc:1000000,issuanceLimitBaseCc:3000000000,clubs:clubs.map(c=>{
   const clubKey=c.countryId+'-'+c.clubId;
-  return {clubKey,amountBaseCc:active.has(clubKey)?1000:0};
+  return {clubKey,amountBaseCc:active.has(clubKey)?1000000:0};
  })};
  const world=await readWorld(db);
  const prepared=await prepareEconomicGenesis(db,mixed,'fixture',access(),now);

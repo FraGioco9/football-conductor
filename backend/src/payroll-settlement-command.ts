@@ -220,8 +220,8 @@ export async function settleNextPayrollBatch(db:Database,session:AdminSession,no
  * finance authority to the caller. Its world mutation must include every guard. */
 export async function preparePayrollCalendarGuards(db:Database,world:WorldV1,day:28|56,afterArchive=false):Promise<Statement[]>{
  const rewardGuards=await prepareRewardPayrollGuards(db,world,day,false);
- const hold=annualRewardHoldId(world.generation,world.seasonNumber);
- const enrolled="EXISTS(SELECT 1 FROM season_admin_events WHERE season_number=? AND kind='settle-rewards') OR EXISTS(SELECT 1 FROM economic_holds WHERE id=?)";
+ const hold=annualRewardHoldId(world.generation,world.seasonNumber,'%');
+ const enrolled="EXISTS(SELECT 1 FROM season_admin_events WHERE season_number=? AND kind='settle-rewards') OR EXISTS(SELECT 1 FROM economic_holds WHERE id LIKE ?)";
  const args=[world.seasonNumber,hold];
  if(!await db.prepare('SELECT 1 WHERE '+enrolled).bind(...args).first())
   return [...rewardGuards,economicAssert(db,'SELECT 1 WHERE NOT ('+enrolled+')',args)];

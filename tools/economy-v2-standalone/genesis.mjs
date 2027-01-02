@@ -4,7 +4,7 @@ import clubsCatalog from '../../data/clubs.json' with {type:'json'};
 import participants from '../../backend/catalogues/season-1.participants.json' with {type:'json'};
 import {ATTRIBUTES,COUNTRIES,calculatePositionSuitability} from '../../backend/src/players-generator-core.mjs';
 import {initializeProgression,applyAttributeXP} from '../../backend/src/domain/progression/attribute-xp.ts';
-import {createNumericalProgressionRuleset} from '../../backend/src/domain/progression/numerical-rules.ts';
+import {createNumericalProgressionRuleset,selectGrowthSlowdownAge,GROWTH_SLOWDOWN_AGES} from '../../backend/src/domain/progression/numerical-rules.ts';
 import {planSportingExperience} from './neutral-maturation-adapter.ts';
 import {planDailyProgressionAllocations} from './daily-adapter.ts';
 import approval from '../../backend/catalogues/season-1.approval.json' with {type:'json'};
@@ -39,7 +39,7 @@ export function bootstrapClubs(){
  const out=[];
  for(let n=1;n<=40;n++)for(const country of nationOrder){
   const id=country+'-'+n;need(keys.has(id),'catalog identity');const rank=(n-1)*8+nationOrder.indexOf(country)+1,status=statusOf(rank),division=map.get(id)??null,active=division!==null;
-  out.push({id,country,division,active,rank,status,management:'AI',cash:active?BigInt(cfg.economy.cashByStatus[status]):0n,held:0n,debt:0n,nextActive:active,academyCounters:{season:1,free:false,extra:0}});
+  out.push({id,country,division,active,rank,status,management:'AI',cash:0n,held:0n,debt:0n,nextActive:active,academyCounters:{season:1,free:false,extra:0}});
  }
  return out;
 }
@@ -67,7 +67,9 @@ async function validateInventory(inventory){
 }
 async function targetFor(seed,slot){const [lo,hi]=cfg.economy.tierBounds[slot.tier-1],n=hi-lo+1;let draw=await C.bounded(seed,'genesis-tier-target',[slot.id],0,n*(n+1)/2);for(let v=lo;v<=hi;v++){draw-=hi-v+1;if(draw<0)return v;}throw Error('tier draw');}
 const suitability=p=>calculatePositionSuitability(p.attributes,p.primaryRole,'70-30');
-const career=p=>({playerId:p.numericId,careerStatus:'active',age:p.age,primaryPosition:p.primaryRole,secondaryPositions:p.secondaryRoles,developmentAptitude:p.developmentAptitude,attributes:p.attributes});
+const career=p=>({playerId:p.numericId,careerStatus:'active',age:p.age,primaryPosition:p.primaryRole,secondaryPositions:p.secondaryRoles,developmentAptitude:p.developmentAptitude,growthSlowdownAge:slowdownAge(p),attributes:p.attributes});
+// Private age at which growth slows (26-29), drawn once per player: never a silent default.
+function slowdownAge(p){if(!GROWTH_SLOWDOWN_AGES.includes(p.growthSlowdownAge))throw Error('missing growth slowdown age');return p.growthSlowdownAge;}
 function fromCanonical(p,slot,id,numericId,age){
  return {scope,id,numericId,age,firstName:p.first_name,lastName:p.last_name,nationality:p.nationality,secondaryNationality:p.secondary_nationality??null,birthplace:p.birthplace,formationClubId:p.formationClubId,foot:p.preferred_foot,height:p.height_cm,primaryRole:p.primary_position,secondaryRoles:p.secondary_positions,attributes:p.attributes,developmentAptitude:p.development_aptitude,originTier:slot.tier,active:true,owner:null,sportingClub:null,contract:null,loan:null,registered:false,available:true,everContract:false,academy:null,rehireBan:{},soldBy:[]};
 }
@@ -79,6 +81,7 @@ export async function matureReference(seed,slot,numericId,target){
  const seedText=hex(await C.streamDigest(seed,'maturation-reference',[slot.id],0));
  const raw=generateC01Age16(slot,target,seedText);
  let p=fromCanonical(raw,slot,'maturity:'+slot.id,numericId,16);
+ p.growthSlowdownAge=selectGrowthSlowdownAge(await C.uniform(seed,'growth-slowdown-age',[numericId],0));
  const initial=suitability(p),identity={originGeneration:'synthetic-maturation:'+seed,playerId:numericId},draw=syntheticDraw(seed,'maturation-progression'),rules=createNumericalProgressionRuleset();
  let xp=await initializeProgression(p.attributes,identity,rules,draw);
  // This reference has no real player events, costs, or historical grants.
@@ -101,7 +104,7 @@ export async function matureReference(seed,slot,numericId,target){
   aptitude:p.developmentAptitude,nationality:p.nationality,secondaryNationality:p.secondaryNationality,
   profileDigest:await digest(profile),referenceOnly:true,
  });
- referenceProfiles.set(reference,{seed,profile});
+ referenceProfiles.set(reference,{seed,profile,growthSlowdownAge:p.growthSlowdownAge});
  return reference;
 }
 export async function prepareNewPlayer(seed,slot,numericId,generation,reference){
@@ -112,6 +115,7 @@ export async function prepareNewPlayer(seed,slot,numericId,generation,reference)
  const identity=generateC01Age16(slot,reference.generationTarget,seedText,reference.aptitude);
  const raw={...identity,...structuredClone(observed.profile)};
  const p=fromCanonical(raw,slot,'synthetic:'+generation+':'+numericId,numericId,slot.age);
+ p.growthSlowdownAge=observed.growthSlowdownAge;
  need(attrsValid(p.attributes,slot.age===16?95:99)&&naturalValid(p)&&p.birthplace&&p.formationClubId&&
   Math.round(suitability(p))===reference.target,'canonical generated profile');
  p.initialSuitability=suitability(p);p.progressionIdentity=generation+':'+numericId;
@@ -123,7 +127,22 @@ export async function prepareNewPlayer(seed,slot,numericId,generation,reference)
 }
 function openingParticipation(club){
  return {id:'S1:participation:'+club.id,club:club.id,season:1,kind:'participation',
-  amount:club.division===1?7500000n:1500000n,irrevocable:true,credited:false};
+  amount:C.participation(club.division),irrevocable:true,credited:false};
+}
+// Fund once from signed opening wages, not from status-wide worst-case reserves.
+// A negative grant is infeasible: never clip, withhold a right or create debt.
+export function initializeOpeningCash(clubs,players){
+ need(clubs.every(c=>c.cash===0n&&c.held===0n&&c.debt===0n),'opening funding requires unfunded clubs');
+ const wages=new Map(clubs.map(c=>[c.id,0n]));
+ for(const p of players){
+  need(wages.has(p.owner)&&typeof p.contract?.annual==='bigint'&&p.contract.annual>0n,'opening wage authority');
+  wages.set(p.owner,wages.get(p.owner)+p.contract.annual);
+ }
+ const grants=clubs.map(c=>({id:c.id,amount:c.active?C.openingCash(c.status,c.division,wages.get(c.id)):0n}));
+ const invalid=grants.find(g=>g.amount<0n);
+ if(invalid)return {status:'HOLD',reason:'negative individualized opening grant',club:invalid.id};
+ for(const [j,c] of clubs.entries())c.cash=grants[j].amount;
+ return {status:'FUNDED'};
 }
 export function auditGenesisFinance({clubs,players,rights}){
  need(clubs.length===320&&players.length===5888&&rights.length===256,'S0 financial inventory cardinality');
@@ -149,17 +168,25 @@ export function auditGenesisFinance({clubs,players,rights}){
  }
  const inputs=clubs.map(c=>{
   need(c.held===0n&&c.debt===0n,'S0 opening hold/debt');
-  if(c.active)need(guaranteed.has(c.id)&&c.cash===BigInt(cfg.economy.cashByStatus[c.status]),'S0 individual initial cash');
+  const total=totals.get(c.id)??{rosterCount:0,O0:0n,O1:0n};
+  if(c.active)need(guaranteed.has(c.id)&&c.cash===C.openingCash(c.status,c.division,total.O0)&&c.cash>=0n,'S0 individual initial cash');
   return {id:c.id,active:c.active,division:c.division,C:c.cash,H:c.held,debt:c.debt,
-   ...(totals.get(c.id)??{rosterCount:0,O0:0n,O1:0n}),G0:guaranteed.get(c.id)??0n,G1:c.active?1500000n:0n,prefixes:[]};
+   ...total,G0:guaranteed.get(c.id)??0n,G1:c.active?C.participation(2):0n,prefixes:[]};
  });
  const admission=C.genesisAdmission(inputs);
  const byId=new Map(inputs.map(row=>[row.id,row]));
- const rows=admission.rows.map(row=>({...byId.get(row.id),...row}));
+ const statusById=new Map(clubs.map(c=>[c.id,c.status]));
+ const rows=admission.rows.map(row=>{
+  const input=byId.get(row.id),openingSpendable=input.C+input.G0-input.O0;
+  need(openingSpendable===BigInt(cfg.economy.freeBudgetByStatus[statusById.get(row.id)]),'S0 equal post-credit budget');
+  return {...input,...row,openingSpendable};
+ });
  return {status:admission.status,rows,activeClubs:rows.length,
   coveredClubs:rows.filter(row=>row.status==='COVERED').length,
   deficitClubs:rows.filter(row=>row.deficit>0n).map(row=>row.id),
-  sumDeficit:rows.reduce((total,row)=>total+row.deficit,0n)};
+  sumDeficit:rows.reduce((total,row)=>total+row.deficit,0n),
+  forecastStressClubs:rows.filter(row=>row.forecastDeficit>0n).map(row=>row.id),
+  sumForecastDeficit:rows.reduce((total,row)=>total+row.forecastDeficit,0n)};
 }
 
 // Synthetic fixtures and marker coverage are derived from the same pinned
@@ -177,6 +204,7 @@ export async function openingSport(seed){
 
 export async function prepareGenesis(seed,inventory,registration){
  const retained=await validateInventory(inventory),clubs=bootstrapClubs(),planned=await E.planSlots(seed,clubs);
+ const clubById=new Map(clubs.map(c=>[c.id,c]));
  const sortedSlots=[...planned.slots].sort((a,b)=>cmp(a.id,b.id));
  need(registration?.scope===scope&&Array.isArray(registration.slotIds)&&new Set(registration.slotIds).size===registration.slotIds.length,'explicit synthetic registration snapshot');
  const regs=new Set(registration.slotIds),allSlots=new Set(sortedSlots.map(s=>s.id));
@@ -201,7 +229,7 @@ export async function prepareGenesis(seed,inventory,registration){
   maturedAboveAge16GeneratorTarget:observations.filter(row=>row.age>16&&row.target>maximumPrimaryTarget).length,
   digest:await digest(observations),assignmentDigest:await digest([...references].map(([id,row])=>[id,row.observation.id])),
   strata:[...strata].map(([key,rows])=>({key,count:rows.length}))};
- const generation='ECOV2-CC-SYN-v1:'+seed,players=[],slots=[],maxId=Math.max(0,...retained.map(p=>p.numericId));let nextId=maxId;
+ const generation=(cfg.generationVersion??cfg.version)+':'+seed,players=[],slots=[],maxId=Math.max(0,...retained.map(p=>p.numericId));let nextId=maxId;
  for(const slot of match.slots){
   let p;
   if(slot.source==='retained'){
@@ -212,10 +240,12 @@ export async function prepareGenesis(seed,inventory,registration){
   }
   p.salaryFactor=await seasonalFactor(seed,p.id,1);
   const annual=C.salaryRequest({suitability:String(suitability(p)),factor:p.salaryFactor,term:slot.term,kind:'genesis'});
-  p.contract=W.contract(annual,{season:1,day:1},slot.term);p.owner=slot.club;p.sportingClub=slot.club;p.everContract=true;p.registered=regs.has(slot.id);p.continuity={id:p.id+':S0',club:slot.club,from:{season:1,day:1}};p.introduced={season:1,day:1};
+  p.contract=W.contract(annual,{season:1,day:1},slot.term,clubById.get(slot.club).division===1);p.owner=slot.club;p.sportingClub=slot.club;p.everContract=true;p.registered=regs.has(slot.id);p.continuity={id:p.id+':S0',club:slot.club,from:{season:1,day:1}};p.introduced={season:1,day:1};
   players.push(p);slots.push({id:slot.id,club:slot.club,role:slot.role,age:slot.age,plannedTier:slot.tier,originTier:p.originTier,source:slot.source,referenceDigest:await digest(references.get(slot.id).observation),playerId:p.id,term:slot.term,annual});
  }
  const rights=clubs.filter(c=>c.active).map(openingParticipation);
+ const funding=initializeOpeningCash(clubs,players);
+ if(funding.status!=='FUNDED')return {...funding,stage:'ADMISSION',cohortEvidence};
  const admission=auditGenesisFinance({clubs,players,rights});
  const missing=players.filter(p=>!p.portraitRef||!p.identityDigest||!p.provenanceDigest).map(p=>p.id);
  const {fixtures,coverageByDay}=await openingSport(seed);
@@ -272,12 +302,14 @@ export async function verifyPopulationBindings(seed,planned,observations,invento
 export async function verifyGenesisAuthority(body){
  const {seed}=body;
  need(body.scope===scope&&body.version===cfg.version&&
-  body.generation===`ECOV2-CC-SYN-v1:${seed}`,'S0 scope or generation');
+  body.generation===`${cfg.generationVersion??cfg.version}:${seed}`,'S0 scope or generation');
  const ledgerOnly=body.fixtureKind==='ledger-only';
  need(!ledgerOnly||body.cohortObservations===undefined&&body.retainedInventory===undefined,'ledger-only fixture scope');
  need(ledgerOnly||body.fixtureKind===undefined&&body.cohortEvidence?.observations===5888&&body.cohortEvidence.maximumAge16GeneratorTarget===85&&body.missingPortraitAuthority?.length===0,'S0 generated population authority');
  need(E.serialize(body.sourcePins)===E.serialize(cfg.pins),'S0 source pins');
  const clubs=bootstrapClubs();
+ const openingDivisions=new Map(clubs.map(c=>[c.id,c.division]));
+ need(initializeOpeningCash(clubs,body.players).status==='FUNDED','S0 individual opening funding');
  need(Array.isArray(body.clubs)&&body.clubs.length===clubs.length,'S0 club count');
  const expectedClubs=new Map(clubs.map(c=>[c.id,c]));
  for(const club of body.clubs){
@@ -312,7 +344,7 @@ export async function verifyGenesisAuthority(body){
    slot.source==='new'&&player.id===`synthetic:${body.generation}:${player.numericId}`&&
    player.originTier===slot.plannedTier,'S0 source binding: '+slot.id);
   if(ledgerOnly){
-   need(slot.source==='new'&&player.contract.annual===55000n&&player.attributes===undefined,'ledger-only fixture profile');
+   need(slot.source==='new'&&player.contract.annual===400000n&&player.attributes===undefined,'ledger-only fixture profile');
   }else{
    need(attrsValid(player.attributes,slot.source==='new'&&player.age===16?95:99)&&naturalValid(player)&&
     whole(player.developmentAptitude,1,99)&&player.portraitRef&&player.identityPayload&&player.provenancePayload,'S0 career and provenance authority');
@@ -322,7 +354,8 @@ export async function verifyGenesisAuthority(body){
    if(slot.source==='new')need(player.provenancePayload.slot===slot.id&&player.provenancePayload.seed===seed&&
     player.provenancePayload.maturationDigest===slot.referenceDigest&&player.initialSuitability===suitability(player),'S0 maturation binding');
    const factor=await seasonalFactor(seed,player.id,1);
-   need(player.salaryFactor===factor&&player.contract.annual===C.salaryRequest({suitability:String(suitability(player)),factor,term:slot.term,kind:'genesis'}),'S0 ordinary salary authority');
+   need(player.contract.relegationClause===(openingDivisions.get(slot.club)===1)&&
+    player.salaryFactor===factor&&player.contract.annual===C.salaryRequest({suitability:String(suitability(player)),factor,term:slot.term,kind:'genesis'}),'S0 ordinary salary authority');
    need(player.privateProgression?.identity?.playerId===player.numericId&&player.progressionIdentity===player.privateProgression.identity.originGeneration+':'+player.numericId,'S0 progression identity');
   }
   if(player.registered)registered.push(slot.id);

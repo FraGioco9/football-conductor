@@ -187,9 +187,47 @@ jobs:
           git config --global --add safe.directory "$GITHUB_WORKSPACE"
           node --experimental-strip-types tools/ci-general-browser.mjs
 
+  s0:
+    name: Economy V2 S0 (${{ matrix.seed }})
+    if: github.event.pull_request.number == 1078
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      EXPECTED_SHA: ${{ github.event.pull_request.head.sha }}
+    strategy:
+      fail-fast: false
+      matrix:
+        seed: [52841542, 3943702941, 1268400334, 1100082976]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - name: Verify exact source
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          test "$(git rev-parse HEAD)" = "$EXPECTED_SHA"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+      - run: npm --prefix backend ci --prefer-offline --no-audit --no-fund
+      - name: Economy V2 S0 structural preflight
+        env:
+          S0_SEED: ${{ matrix.seed }}
+        run: node tools/economy-v2-standalone/verify-s0-preflight.mjs "$S0_SEED" "$EXPECTED_SHA" "$RUNNER_TEMP/ecov2-s0-$S0_SEED.json"
+      - uses: actions/upload-artifact@v4
+        if: ${{ always() }}
+        with:
+          name: ecov2-s0-${{ matrix.seed }}
+          path: ${{ runner.temp }}/ecov2-s0-${{ matrix.seed }}.json
+          if-no-files-found: error
+          retention-days: 7
+
   result:
     name: CI Result
-    needs: [changes, site, backend, runtime, engine, browser]
+    needs: [changes, site, backend, runtime, engine, browser, s0]
     if: always()
     runs-on: ubuntu-24.04
     timeout-minutes: 5
@@ -213,4 +251,9 @@ jobs:
           check_lane runtime "${{ needs.changes.outputs.runtime }}" "${{ needs.runtime.result }}"
           check_lane engine "${{ needs.changes.outputs.engine }}" "${{ needs.engine.result }}"
           check_lane browser "${{ needs.changes.outputs.browser }}" "${{ needs.browser.result }}"
+          s0_required=false
+          if [[ "${{ github.event_name }}" == "pull_request" && "${{ github.event.pull_request.number }}" == "1078" ]]; then
+            s0_required=true
+          fi
+          check_lane s0 "$s0_required" "${{ needs.s0.result }}"
           echo "All required CI checks passed."

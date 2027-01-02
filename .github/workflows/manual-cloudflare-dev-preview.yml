@@ -84,16 +84,27 @@ jobs:
               const direct = api(prefix + 'runs/' + latest.id);
               if (!exact(direct, wf) || rank(direct, latest) !== 0 || !successful(direct)) fail('direct run mismatch');
               {
-                // Check the actual ten jobs from the exact successful attempt, not merely a green workflow.
+                // All seven main-push jobs must pass. GitHub can also report the
+                // PR-only matrix as a single skipped job with its unexpanded name.
                 const evidence = api(prefix + 'runs/' + direct.id + '/attempts/' + direct.run_attempt + '/jobs?per_page=100');
                 const jobs = evidence?.jobs;
-                if (!Array.isArray(jobs) || evidence.total_count !== generalJobs.length || jobs.length !== generalJobs.length)
+                if (!Array.isArray(jobs) || evidence.total_count !== jobs.length ||
+                    ![generalJobs.length, generalJobs.length + 1].includes(jobs.length))
                   fail('incomplete general job evidence');
+                const sameAttempt = job => positive(job.id) && job.run_id === direct.id &&
+                  job.run_attempt === direct.run_attempt && job.head_sha === sha;
+                if (jobs.length > generalJobs.length) {
+                  const extra = jobs.filter(job => !generalJobs.includes(job?.name));
+                  // Keep the literal matrix expression out of Actions expression evaluation.
+                  const skippedMatrix = 'Economy V2 S0 ($' + '{{ matrix.seed }})';
+                  if (extra.length !== 1 || extra[0]?.name !== skippedMatrix || !sameAttempt(extra[0]) ||
+                      extra[0].status !== 'completed' || extra[0].conclusion !== 'skipped')
+                    fail('incomplete general job evidence: unexpected job');
+                }
                 for (const name of generalJobs) {
                   const matches = jobs.filter(job => job?.name === name);
-                  if (matches.length !== 1 || !positive(matches[0].id) || matches[0].run_id !== direct.id ||
-                      matches[0].run_attempt !== direct.run_attempt || matches[0].head_sha !== sha ||
-                      !successful(matches[0])) fail('general job not successful: ' + name);
+                  if (matches.length !== 1 || !sameAttempt(matches[0]) || !successful(matches[0]))
+                    fail('general job not successful: ' + name);
                 }
                 // Refuse an attempt that changed while its job evidence was read.
                 const confirmed = api(prefix + 'runs/' + direct.id);

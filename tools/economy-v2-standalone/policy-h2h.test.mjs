@@ -72,15 +72,33 @@ test('D07/D03B freezes the ordinary transfer salary with its previous-wage floor
  const offered=await apply(state,'TRANSFER_OFFER','buyer',{price:100000n,days:2});
  const accepted=await apply(offered,'ACCEPT_PRICE','seller',{offer:'salary:TRANSFER_OFFER'});
  const quoted=await apply(accepted,'OPEN_NEGOTIATION','buyer',{offer:'salary:TRANSFER_OFFER',requestKind:'transfer'});
- // At suitability 45 the ordinary anchor is 20,000 CC. Duration factors
- // give 20,000 / 21,000 / 22,000 / 24,000 / 26,000 before the wage floor.
- assert.deepEqual(quoted.negotiations[0].requests,{'1':20500n,'2':21000n,'3':22000n,'4':24000n,'5':26000n});
+ // The signed 20,500 CC floor exceeds the approved one-, two- and three-season requests.
+ assert.deepEqual(quoted.negotiations[0].requests,{'1':20500n,'2':20500n,'3':20500n,'4':21250n,'5':23000n});
  const changed=structuredClone(quoted);
  changed.players[0].salaryFactor='1.15';
  const confirmed=await apply(changed,'CONFIRM_TRANSFER','buyer',{offer:'salary:TRANSFER_OFFER',term:2});
- assert.equal(confirmed.pending[0].contract.annual,21000n);
+ assert.equal(confirmed.pending[0].contract.annual,20500n);
  assert.equal(confirmed.players[0].contract.annual,20500n);
  assert.equal(confirmed.players[0].owner,'seller');
+});
+
+test('a relegated selling club quotes the wage in force without altering the signed salary',async()=>{
+ const {state,clock}=fixture(),player=state.players[0];
+ player.attributes=Object.fromEntries(ATTRIBUTES.map(key=>[key,45]));
+ player.contract.annual=100000n;
+ player.contract.relegationClause=true;
+ state.clubs.find(c=>c.id==='seller').division=2;
+ const run=async (snapshot,id,kind,club,fields={})=>{
+  const result=await dispatchSynthetic(snapshot,{scope:snapshot.scope,seed:snapshot.seed,id,kind,
+   actor:'HUMAN',club,player:player.id,at:clock.at,order:snapshot.lastOrder+1,expectedRevision:snapshot.revision,...fields});
+  assert.equal(result.status,'APPLIED');
+  return result.state;
+ };
+ const offered=await run(state,'relegation-offer','TRANSFER_OFFER','buyer',{price:100000n,days:2});
+ const accepted=await run(offered,'relegation-accept','ACCEPT_PRICE','seller',{offer:'relegation-offer'});
+ const quoted=await run(accepted,'relegation-quote','OPEN_NEGOTIATION','buyer',{offer:'relegation-offer',requestKind:'transfer'});
+ assert.deepEqual(Object.values(quoted.negotiations[0].requests),Array(5).fill(70000n));
+ assert.equal(quoted.players[0].contract.annual,100000n);
 });
 
 test('D07/D06G only books a beneficial exit with existing positional cover',async()=>{
@@ -440,7 +458,17 @@ test('D07/D07E managed day stops on missing sporting authority and replays lawfu
  assert.match(hold.reason,/calendar marker authority/);
  const played=structuredClone(state);played.fixtures=[{id:'ordinary',scope:state.scope,season:1,day:20,home:'seller',away:'buyer',mode:'regulation'}];
  const roster=played.players.slice(0,11).map((p,i)=>({...structuredClone(p),id:'buyer-'+i,numericId:100+i,owner:'buyer',sportingClub:'buyer'}));played.players.push(...roster);
- const blocked=await recordManagedFixtures(played,at);assert.equal(blocked.status,'BLOCKED');assert.match(blocked.reason,/A3 deferred/);assert.equal(blocked.state.results.length,0);
+ const before=await digest(played);
+ const blocked=await recordManagedFixtures(played,at);
+ assert.equal(blocked.status,'BLOCKED');
+ assert.match(blocked.reason,/ordinary Sporting A3 deferred/);
+ assert.deepEqual(blocked.commands,[]);
+ assert.equal(await digest(blocked.state),before);
+ const day=await advanceManagedDay(played);
+ assert.equal(day.status,'BLOCKED');
+ assert.match(day.reason,/scheduled result evidence incomplete/);
+ assert.deepEqual(day.commands,[]);
+ assert.equal(await digest(day.state),before);
 });
 
 

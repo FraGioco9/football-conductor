@@ -189,7 +189,7 @@ export async function prepareNextSeason(state,close){
    loanEnding:p.loan!==null&&p.loan.endSeason<season,exercisedOption:p.loan?.option?.exercised===true};
  }));
  const participation=bindings.filter(binding=>!binding.competitionId.startsWith('int-')).flatMap(binding=>
-  binding.clubIds.map(club=>({club,amount:binding.competitionId.endsWith('-1')?7500000n:1500000n})));
+  binding.clubIds.map(club=>({club,amount:globalThis.ECOV2.participation(Number(binding.competitionId.at(-1)))})));
  const body={scope,season,source:close.digest,membership,participantsHash,calendarHash:calendar.calendarHash,
   schedule,coverageByDay,participation,tenure,status:'PROJECTED',activation:'REQUIRES_OPEN_SEASON'};
  return {...body,digest:await digest(body)};

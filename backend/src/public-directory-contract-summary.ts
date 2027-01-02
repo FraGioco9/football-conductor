@@ -46,5 +46,5 @@ export function projectDirectoryContractSummary(row:Partial<DirectoryContractSum
  if(typeof row.summary_term_id!=='number'||!Number.isSafeInteger(row.summary_term_id)||row.summary_term_id<1||
   (row.summary_pending!==0&&row.summary_pending!==1))throw new ApiError(503,'players_unavailable');
  return {status:row.summary_pending===1?'signed_pending' as const:'under_contract' as const,
-  ...publicRosterContractFacts(row.summary_start_tick,row.summary_end_tick,row.summary_salary_raw,row.summary_policy_version)};
+  ...publicRosterContractFacts(row.summary_start_tick,row.summary_end_tick,row.summary_salary_raw)};
 }

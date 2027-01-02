@@ -1,5 +1,5 @@
 import type {LedgerIntent,EconomicHold} from './economic-ledger.ts';
-export type GenesisInput={version:string;clubs:readonly {clubKey:string;amountBaseCc:number}[];freeReserveBaseCc:number;issuanceLimitBaseCc:number};
+export type GenesisInput={version:string;rewardVersion?:string;clubs:readonly {clubKey:string;amountBaseCc:number}[];freeReserveBaseCc:number;issuanceLimitBaseCc:number};
 export type GenesisPlan=Readonly<{
  version:string;status:'draft';clubs:readonly Readonly<{clubKey:string;amountBaseCc:number}>[];
  clubCapitalBaseCc:number;freeReserveBaseCc:number;annualRewardsBaseCc:number;rewardVersion:string;

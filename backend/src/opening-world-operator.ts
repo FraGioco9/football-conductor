@@ -2,6 +2,9 @@
 import type {Database} from './database.ts';
 import {loadApprovedSnapshot,serverCanonicalCatalogue} from './approved-season-one.ts';
 import {loadRuntimePlayerCatalog} from './players-catalog.mjs';
+import {generateOpeningCandidateWithCatalog} from './players-generator-core.mjs';
+import {economyV2OpeningSalary} from './economy-v2-salaries.mjs';
+import {economyV2OpeningCapital} from './economy-v2-opening-cash.ts';
 import {readWorld} from './world-repository.ts';
 import type {WorldV1} from './types.ts';
 import type {AdminSession} from './auth.ts';
@@ -14,7 +17,7 @@ import {signStagedOpeningContract,readOpeningSalaryAuthority} from './player-clu
 import {readLocalOpeningInventory,type RetainedOpeningInput} from './opening-world-inventory.ts';
 import {rebaseLocalRetainedPlayers,captureRetainedOpeningEvidence} from './opening-world-retained.ts';
 import {beginLocalOpeningRun,commitLocalOpeningBatch,readLocalOpeningJournal,readOpeningObservation} from './opening-world-store.ts';
-import {clubCountryToNationality,planApprovedReference,reserveRetainedFirst,manifestDigest,REFERENCE_PROFILE_VERSION,type OpeningClub} from '../../tools/world-bootstrap-791/planner.mjs';
+import {clubCountryToNationality,planApprovedReference,planYouthReuse,reserveRetainedFirst,manifestDigest,REFERENCE_PROFILE_VERSION,type OpeningClub} from '../../tools/world-bootstrap-791/planner.mjs';
 import {createCertifiedOpeningPersistenceRun,inspectOpeningProgress,prepareOpeningBatchIntents,reconcileCompletedOpening,prepareOpeningContractHandoff,inspectOpeningContractHandoff,type OpeningContractHandoff,type OpeningSignedRow,type OpeningInventory,type OpeningRoot} from '../../tools/world-bootstrap-791/persistence.mjs';
 
 const assert=(ok:unknown,msg:string)=>{if(!ok)throw Error(msg)};
@@ -93,6 +96,38 @@ export function createOpeningRehearsal(db:Database,store:{read:()=>Promise<Openi
    assert(!await db.prepare('SELECT 1 FROM club_license_state WHERE account_id IS NOT NULL AND club_key IN (SELECT value FROM json_each(?)) LIMIT 1').bind(JSON.stringify(plan.root.contractClubs)).first(),'opening requires AI-managed active clubs');
    return {runKey:plan.root.runKey,reused:plan.root.baseline.length,newPlayers:plan.root.slotCount-plan.root.baseline.length};
   },
+  async previewEconomyV2OpeningCapital(){
+   const {plan,manifest,world}=await verifiedPlan();
+   checkWorld(world);
+   const observation=await readOpeningObservation(db);
+   assert(same(observation.world,world)&&observation.idHighWater===plan.root.initialHighWater&&
+    same(observation.rows,plan.root.baseline),'opening wage inventory changed');
+   const reuse=planYouthReuse(manifest,plan.inventory);
+   assert(!reuse.requiresReconciliation,'opening wage allocation changed');
+   const retained=new Map(observation.rawRows.map(row=>[row.id,row.payload_json]));
+   const catalogue=loadRuntimePlayerCatalog(),wages=new Map<string,number>();
+   let lastId=observation.idHighWater;
+   for(const [index,slot] of manifest.slots.entries()){
+    const assignment=reuse.assignments[index];
+    assert(assignment.slotKey===slot.slotKey,'opening wage slot changed');
+    const id=assignment.kind==='reuse'?assignment.playerId:++lastId;
+    const player=assignment.kind==='reuse'?JSON.parse(retained.get(id)!):
+     generateOpeningCandidateWithCatalog(slot,catalogue);
+    const wage=economyV2OpeningSalary(player,slot.intendedTermSeasons,plan.root.runKey,id);
+    wages.set(slot.clubKey,(wages.get(slot.clubKey)??0)+wage);
+   }
+   const snapshot=await loadApprovedSnapshot();
+   const capital=economyV2OpeningCapital(serverCanonicalCatalogue().clubIds,snapshot,wages);
+   const sourceRows=JSON.stringify(observation.rawRows.map(row=>({id:row.id,payload:row.payload_json})));
+   const guards=[abortUnless(db,`SELECT 1 WHERE COALESCE((SELECT seq FROM sqlite_sequence WHERE name='generated_players'),0)=?
+    AND (SELECT COUNT(*) FROM generated_players)=json_array_length(?) AND NOT EXISTS(
+     SELECT 1 FROM json_each(?) j WHERE NOT EXISTS(SELECT 1 FROM generated_players p
+      WHERE p.id=json_extract(j.value,'$.id') AND p.payload_json=json_extract(j.value,'$.payload')))`,
+    [observation.idHighWater,sourceRows,sourceRows])];
+   return {capital,guards,openingContracts:{schema:'opening-contract-schedule-v2' as const,
+    worldGeneration:world.generation,participantsHash:snapshot.participantsHash,
+    rulesHash:snapshot.rulesHash,runKey:plan.root.runKey}};
+  },
   async start(session:AdminSession,now:number){
    const {plan}=await verifiedPlan();
    // A lost start response must not cause inventory recertification against
@@ -108,7 +143,7 @@ export function createOpeningRehearsal(db:Database,store:{read:()=>Promise<Openi
    assert(!await db.prepare('SELECT 1 FROM club_license_state WHERE account_id IS NOT NULL AND club_key IN (SELECT value FROM json_each(?)) LIMIT 1').bind(JSON.stringify(plan.root.contractClubs)).first(),'opening requires AI-managed active clubs');
    const fresh=await readLocalOpeningInventory(db,plan.retained);
    assert(same(fresh,plan.inventory),'opening inventory changed since prepare');
-   const forecast=await readOpeningSalaryAuthority(db,await readWorld(db),plan.root.contractClubs[0]);
+   const forecast=await readOpeningSalaryAuthority(db,await readWorld(db),plan.root.contractClubs[0],plan.root.runKey);
    await db.batch([sessionGuard(db,session,now),requireEconomicGenesisGuard(db,plan.root.worldGeneration),...forecast.guards]);
    await beginLocalOpeningRun(db,session,plan.root,now);
    return (await progress()).progress;
@@ -166,6 +201,14 @@ export function createOpeningRehearsal(db:Database,store:{read:()=>Promise<Openi
    const financeSql="SELECT active_version,posting_enabled,(SELECT COUNT(*) FROM economic_transactions) AS transactions,(SELECT COUNT(*) FROM economic_entries) AS entries,(SELECT COUNT(*) FROM economic_holds) AS holds,(SELECT COUNT(*) FROM economic_hold_releases) AS releases FROM economic_control WHERE id=1";
    const finance=await db.prepare(financeSql).first<{active_version:string;posting_enabled:number;transactions:number;entries:number;holds:number;releases:number}>();
    assert(finance?.posting_enabled===1,'opening finance unavailable');
+   const forecast=await readOpeningSalaryAuthority(db,world,plan.root.contractClubs[0],handoff.runKey);
+   if(forecast.kind==='economy-v2'){
+    const wages=new Map<string,number>();
+    for(const contract of current.signed)wages.set(contract.club_key,(wages.get(contract.club_key)??0)+contract.annual_salary_arc);
+    const capital=economyV2OpeningCapital(serverCanonicalCatalogue().clubIds,await loadApprovedSnapshot(),wages);
+    const amounts=JSON.stringify(Object.fromEntries(capital.sort((a,b)=>a.clubKey<b.clubKey?-1:1).map(row=>[row.clubKey,row.amountBaseCc])));
+    await db.batch([...forecast.guards,abortUnless(db,'SELECT 1 FROM economic_policy_versions WHERE version=? AND club_opening_json=?',[finance!.active_version,amounts])]);
+   }
    await verifyOpeningPayrollAffordability(db,world,plan.root.contractClubs);
    const coachCohortGuards=await verifyOpeningCoachCommitments(db,world,plan.root.contractClubs);
    const f=finance!;

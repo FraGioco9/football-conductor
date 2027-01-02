@@ -36,7 +36,7 @@ function buildPlan(input,keys,budget){
   policy:Object.freeze({genesisReserveBaseCc:grossGenesisBaseCc,issuanceLimitBaseCc:input.issuanceLimitBaseCc,
    clubOpeningJson:JSON.stringify(Object.fromEntries(clubs.map(c=>[c.clubKey,c.amountBaseCc]))),
    // Frozen V1 policy keys remain byte-identical to applied migration guards.
-   rulesJson:JSON.stringify({draft:true,genesisProtocol:1,rewardVersion:budget.version,annualRewardsArc:budget.annual,freeReserveArc:input.freeReserveBaseCc})}),
+   rulesJson:JSON.stringify({draft:true,genesisProtocol:1,rewardVersion:budget.version,annualRewardsCc:budget.annual,freeReserveCc:input.freeReserveBaseCc})}),
   intents:Object.freeze(intents)});
 }
 function inspectReceipts(plan,receipts){
@@ -52,7 +52,7 @@ function inspectReceipts(plan,receipts){
     typeof r.request_hash!=="string"||!/^[0-9a-f]{64}$/.test(r.request_hash))fail("receipt_mismatch");
   let lines;try{lines=JSON.parse(r.lines_json)}catch{fail("receipt_mismatch")}
   if(!Array.isArray(lines)||lines.length!==i.lines.length||
-    lines.some((l,n)=>!l||l.accountId!==i.lines[n].accountId||l.amountArc!==i.lines[n].amountCc))fail("receipt_mismatch");
+    lines.some((l,n)=>!l||l.accountId!==i.lines[n].accountId||l.amountCc!==i.lines[n].amountCc))fail("receipt_mismatch");
   seen.add(r.business_key);ids.add(r.id);
   if(i.purpose==="GENESIS_RESERVE")genesisPosted=true;
   else fundedBaseCc+=i.lines.find(l=>l.amountCc>0).amountCc;
@@ -72,6 +72,6 @@ function rewardHold(plan,generation,season){
 }
 const keys=Object.freeze(clubs.map(c=>c.countryId+'-'+c.clubId));
 export function planEconomicGenesis(input){
- return buildPlan(input,keys,rewardCalendarBudget());
+ return buildPlan(input,keys,rewardCalendarBudget(input?.rewardVersion));
 }
 export {inspectReceipts as inspectGenesisReceipts,rewardHold as planGenesisRewardHold};

@@ -1,6 +1,6 @@
 /** #777 — inert contract rules; only trusted server adapters may supply reference/authority/funding inputs. */
 export const CONTRACT_POLICY=Object.freeze({
- version:'contract-draft-v1', floors:Object.freeze({1:40,2:20}),
+ version:'contract-whole-cc-v1', floors:Object.freeze({1:40_000,2:20_000}),
  ceilingMultiple:2, aiNumerator:5, aiDenominator:4, earningDays:56,
  offerLifetimeMs:7*24*60*60*1000,
 });
@@ -17,9 +17,9 @@ export function salaryBounds(division:Division,rawReference:number):SalaryBounds
  if(division!==1&&division!==2)throw new RangeError('invalid_division');
  if(!Number.isFinite(rawReference)||rawReference<0||rawReference>LIMIT/2)throw new RangeError('invalid_salary_reference');
  const minimum=CONTRACT_POLICY.floors[division];
- const reference=Math.max(minimum,Math.ceil(rawReference));
+ const reference=Math.max(minimum,Math.ceil(rawReference/1000)*1000);
  return {minimum,reference,maximum:reference*CONTRACT_POLICY.ceilingMultiple,
-  aiDemand:Math.ceil(reference*CONTRACT_POLICY.aiNumerator/CONTRACT_POLICY.aiDenominator)};
+  aiDemand:Math.ceil(reference*CONTRACT_POLICY.aiNumerator/(1000*CONTRACT_POLICY.aiDenominator))*1000};
 }
 export function validAnnualSalary(wage:number,bounds:SalaryBounds):boolean {
  return integer(wage,bounds.minimum,bounds.maximum)&&wage===bounds.aiDemand;
@@ -34,7 +34,7 @@ export function contractEnd(start:SportingDate,duration:number):SportingDate {
 /** Cumulative rounding; subtract consecutive cumulative amounts rather than rounding each installment. */
 export function accruedSalary(wage:number,elapsedDays:number):number {
  requireInt(wage,0,LIMIT);requireInt(elapsedDays,0,CONTRACT_POLICY.earningDays);
- return Math.floor(wage*elapsedDays/CONTRACT_POLICY.earningDays);
+ return Number(BigInt(wage)*BigInt(elapsedDays)/BigInt(CONTRACT_POLICY.earningDays));
 }
 export function earnedBetween(wage:number,fromElapsed:number,toElapsed:number):number {
  if(fromElapsed>toElapsed)throw new RangeError('invalid_earning_interval');
@@ -67,12 +67,12 @@ export function offerExpiresAt(createdAt:number):number {
  return createdAt+CONTRACT_POLICY.offerLifetimeMs;
 }
 
-/** #779: trusted payroll SQL for the original signed rate or its prospective
- * season-specific promotion floor. The view is derived from immutable approved snapshots.
+/** Trusted payroll SQL for the signed rate or the applicable seasonal adjustment.
+ * The view derives promotions and relegations from immutable approved snapshots.
  * No caller-controlled SQL; contract history and previous payroll receipts stay intact. */
 export function payrollAnnualSalarySql(season:number):string {
  if(!Number.isSafeInteger(season)||season<1)throw new RangeError('invalid_payroll_season');
  return season>=2
-  ? `COALESCE((SELECT annual_salary_cc FROM player_contract_promotion_boundaries WHERE contract_id=player_signed_contracts.id AND effective_season<=${season}),annual_salary_cc)`
+  ? `COALESCE((SELECT annual_salary_cc FROM player_contract_salary_adjustments WHERE contract_id=player_signed_contracts.id AND effective_season<=${season} AND (last_season IS NULL OR last_season=${season})),annual_salary_cc)`
   : 'annual_salary_cc';
 }

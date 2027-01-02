@@ -11,3 +11,5 @@ export function manifestDigest(value:unknown):string;
 export function fitOpeningYouthSlots(manifest:OpeningManifest,inventory:unknown):OpeningManifest;
 
 export function reserveRetainedFirst(manifest:OpeningManifest,inventory:unknown):OpeningManifest;
+
+export function planYouthReuse(manifest:OpeningManifest,inventory:unknown):{requiresReconciliation:boolean;assignments:Array<{slotKey:string;kind:'reuse';playerId:number}|{slotKey:string;kind:'generate'}>};

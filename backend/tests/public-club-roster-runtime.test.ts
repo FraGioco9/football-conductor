@@ -19,7 +19,7 @@ function fixture(count:number,clubKey='IT-1'){
  const queries:{sql:string;args:unknown[]}[]=[];
  let worldGeneration=generation,advanceDuringRead=false;
  const rows=Array.from({length:count},(_,i)=>({
-  id:i+1,club_key:clubKey,payload_json:JSON.stringify(footballer(i+1)),start_tick:0,end_tick:112,effective_salary_cc:125
+  id:i+1,club_key:clubKey,payload_json:JSON.stringify(footballer(i+1)),start_tick:0,end_tick:112,effective_salary_cc:125000
  }));
  const db={
   prepare(sql:string){
@@ -114,7 +114,7 @@ test('public Worker roster route rejects query/pagination/mutations and unknown 
  const modern=await call('/api/clubs/IT-1/roster?denomination=cc2');
  assert.equal(modern.status,422);
  const base=await readPublicClubRoster(db,'IT-1');
- assert.deepEqual(payload.players,base.players.map(({marketValueBaseCc,...p})=>({...p,market_value_cc:marketValueBaseCc===null?null:marketValueBaseCc*1000})));
+ assert.deepEqual(payload.players,base.players.map(({marketValueBaseCc,...p})=>({...p,market_value_cc:marketValueBaseCc})));
  for(const query of ['?denomination=arc2','?denomination=arc1','?denomination=cc2&denomination=cc2','?denomination=cc2&season=0','?denomination=%63c2']){
   assert.equal((await call('/api/clubs/IT-1/roster'+query)).status,422);
  }
@@ -143,12 +143,12 @@ test('Stats defaults to the canonical season, retains every current member and d
  assert.equal((await get('?season=2&season=1')).status,422);
 });
 
-test('#1159 Contracts roster keeps provisional salaries distinct from base units',async()=>{
+test('Contracts roster reads migrated opening salaries in the same unit',async()=>{
  const {db,rows}=fixture(2);
- Object.assign(rows[1],{policy_version:'C1-genesis-provisional',effective_salary_cc:20500});
+ Object.assign(rows[1],{policy_version:'contract-whole-cc-v1',effective_salary_cc:20500});
  const result=await readPublicClubRosterContracts(db,'IT-1');
  assert.deepEqual(result.players.map(player=>player.contract),[
-  {expiresSeason:2,currentSeasonalSalaryBaseCc:125},{expiresSeason:2,currentSeasonalSalaryProvisionalCc:20500}]);
+  {expiresSeason:2,currentSeasonalSalaryBaseCc:125000},{expiresSeason:2,currentSeasonalSalaryBaseCc:20500}]);
 });
 
 test('public Contracts roster adds only actual seasonal wage and expiry to canonical rows',async()=>{
@@ -157,9 +157,9 @@ test('public Contracts roster adds only actual seasonal wage and expiry to canon
  const result=await readPublicClubRosterContracts(db,'IT-1');
  assert.equal(result.count,3);
  assert.deepEqual(result.players.map(p=>p.contract),[
-  {expiresSeason:2,currentSeasonalSalaryBaseCc:125},
+  {expiresSeason:2,currentSeasonalSalaryBaseCc:125000},
   {expiresSeason:1,currentSeasonalSalaryBaseCc:300},
-  {expiresSeason:2,currentSeasonalSalaryBaseCc:125}
+  {expiresSeason:2,currentSeasonalSalaryBaseCc:125000}
  ]);
  const sql=queries.find(q=>q.sql.includes('FROM player_signed_contracts'))!.sql;
  assert.match(sql,/c.id=a.contract_id/);assert.match(sql,/player_contract_promotion_salary/);
