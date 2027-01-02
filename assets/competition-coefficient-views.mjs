@@ -66,14 +66,80 @@ export function mountCompetitionCoefficientViews(root){
   const wrapper = tableViews.find(view=>!view.hidden);
   wrapper.hidden = !entries.length || failed;
   const table = wrapper.querySelector('table');
-  for (const node of [wrapper.firstElementChild,table]) node.setAttribute('aria-label',t[current.scope]);
+  const compact = wrapper.querySelector('.coefficient-compact');
+  const mobileSort = compact?.querySelector('[data-coefficient-mobile-sort]');
+  const mobileList = compact?.querySelector('.coefficient-mobile-list');
+  for (const node of [wrapper.firstElementChild,table,mobileList]) node?.setAttribute('aria-label',t[current.scope]);
   const displayNames = new Intl.DisplayNames(language,{type:'region'});
   const countryName = id=>id==='ENG'?(england[language]??england.en):countryTags.has(id)?displayNames.of(id):id;
+
+  const createSortChevron = () => {
+   const ns='http://www.w3.org/2000/svg';
+   const chevron=document.createElementNS(ns,'svg');
+   chevron.classList.add('app-players-sort-chevron');
+   chevron.setAttribute('viewBox','0 0 20 20');
+   chevron.setAttribute('aria-hidden','true');
+   const stroke=document.createElementNS(ns,'path');
+   stroke.setAttribute('d','m5 7 5 5 5-5');
+   stroke.setAttribute('fill','none');
+   stroke.setAttribute('stroke','currentColor');
+   stroke.setAttribute('stroke-width','1.75');
+   stroke.setAttribute('stroke-linecap','round');
+   stroke.setAttribute('stroke-linejoin','round');
+   chevron.append(stroke);
+   return chevron;
+  };
+  const createIdentity = (entry, stopLinkPropagation) => {
+   const identityHost=element('span');
+   identityHost.className='app-world-club-identity';
+   if (isClub) {
+    const [country,id] = entry.id.split('-');
+    const link = element('a',identity?.get(entry.id)?.primaryName??entry.id);
+    link.className = 'app-world-club-name app-world-standing-club-link';
+    const href = window.fcRoutesRegistry.buildRoute({kind:'club',country:country.toLowerCase(),id:Number(id),view:'overview'});
+    link.href = window.fcAppHref?.(href) ?? href;
+    if (stopLinkPropagation) {
+     link.addEventListener('click',event=>event.stopPropagation());
+     link.addEventListener('keydown',event=>event.stopPropagation());
+    }
+    const crest=element('span');
+    crest.className='app-world-club-crest-placeholder';
+    crest.dataset.clubCrest=entry.id;
+    crest.setAttribute('aria-hidden','true');
+    identityHost.append(crest,link);
+   } else {
+    const code=entry.id==='ENG'?'gb-eng':countryTags.has(entry.id)?entry.id.toLowerCase():null;
+    if(code){
+     const flag=element('img');
+     flag.className='app-world-flag';
+     flag.alt='';
+     flag.src='/assets/flags/'+code+'.svg';
+     const frame=element('span');
+     frame.className='app-world-flag-frame';
+     frame.append(flag);
+     identityHost.append(frame);
+    }
+    const label=element('span',countryName(entry.id));
+    label.className='app-world-club-name';
+    identityHost.append(label);
+   }
+   return identityHost;
+  };
 
   panel.setAttribute('aria-busy',String(data===undefined&&!failed));
   status.textContent = failed ? t.error : empty ? t.empty : '';
   status.hidden = !status.textContent;
   const seasons = Array.from({length:5},(_,index)=>Math.max(0,(data?.season??0)-4+index));
+  const sortableSeasons = seasons.filter(season=>{
+   const index=season>0?data?.seasons.indexOf(season)??-1:-1;
+   return index>=0&&entries.some(entry=>entry.seasonPoints[index]);
+  });
+  const toggleSeasonSort = season => {
+   const selected=currentSort?.season===season;
+   if(selected&&currentSort.ascending)sorting.delete(current.scope);
+   else sorting.set(current.scope,{season,ascending:selected});
+   paint();
+  };
   const currentSort=sorting.get(current.scope);
   const sortIndex=currentSort?data?.seasons.indexOf(currentSort.season)??-1:-1;
   const ordered=sortIndex<0?entries:[...entries].sort((a,b)=>{
@@ -95,8 +161,7 @@ export function mountCompetitionCoefficientViews(root){
   header(isClub?t.club:t.country);
   for (const season of seasons) {
    const label=season>0?t.season+' '+season:'—';
-   const index=season>0?data?.seasons.indexOf(season)??-1:-1;
-   if(index<0||!entries.some(entry=>entry.seasonPoints[index])){
+   if(!sortableSeasons.includes(season)){
     header(label);
     continue;
    }
@@ -110,72 +175,26 @@ export function mountCompetitionCoefficientViews(root){
    button.dataset.sortSeason=String(season);
    const caption=element('span',label);
    caption.className='app-players-sort-label';
-   const ns='http://www.w3.org/2000/svg';
-   const chevron=document.createElementNS(ns,'svg');
-   chevron.classList.add('app-players-sort-chevron');
-   chevron.setAttribute('viewBox','0 0 20 20');
-   chevron.setAttribute('aria-hidden','true');
-   const stroke=document.createElementNS(ns,'path');
-   stroke.setAttribute('d','m5 7 5 5 5-5');
-   stroke.setAttribute('fill','none');
-   stroke.setAttribute('stroke','currentColor');
-   stroke.setAttribute('stroke-width','1.75');
-   stroke.setAttribute('stroke-linecap','round');
-   stroke.setAttribute('stroke-linejoin','round');
-   chevron.append(stroke);
-   caption.append(chevron);
+   caption.append(createSortChevron());
    button.append(caption);
-   button.addEventListener('click',()=>{
-    if(selected&&currentSort.ascending)sorting.delete(current.scope);
-    else sorting.set(current.scope,{season,ascending:selected});
-    paint();
-   });
+   button.addEventListener('click',()=>toggleSeasonSort(season));
    th.append(button);
    head.append(th);
   }
   header(t.coefficient,'coefficient-active');
   table.tHead.replaceChildren(head);
   if(focusedSeason)head.querySelector('[data-sort-season="'+focusedSeason+'"]')?.focus({preventScroll:true});
+  const openIds = new Set(mobileList ? [...mobileList.querySelectorAll('details[open]')].map(node=>node.dataset.entryId) : []);
   const rows = document.createDocumentFragment();
+  const mobileRows = document.createDocumentFragment();
   for (const entry of ordered) {
    const row = element('tr');
    row.append(element('td',entry.rank));
    const name = element('th');
    name.scope = 'row';
-   if (isClub) {
-    const [country,id] = entry.id.split('-');
-    const link = element('a',identity?.get(entry.id)?.primaryName??entry.id);
-    link.className = 'app-world-club-name app-world-standing-club-link';
-    const href = window.fcRoutesRegistry.buildRoute({kind:'club',country:country.toLowerCase(),id:Number(id),view:'overview'});
-    link.href = window.fcAppHref?.(href) ?? href;
-    const identityHost=element('span');
-    identityHost.className='app-world-club-identity';
-    const crest=element('span');
-    crest.className='app-world-club-crest-placeholder';
-    crest.dataset.clubCrest=entry.id;
-    crest.setAttribute('aria-hidden','true');
-    identityHost.append(crest,link);
-    name.append(identityHost);
-   } else {
-    const identityHost=element('span');
-    identityHost.className='app-world-club-identity';
-    const code=entry.id==='ENG'?'gb-eng':countryTags.has(entry.id)?entry.id.toLowerCase():null;
-    if(code){
-     const flag=element('img');
-     flag.className='app-world-flag';
-     flag.alt='';
-     flag.src='/assets/flags/'+code+'.svg';
-     const frame=element('span');
-     frame.className='app-world-flag-frame';
-     frame.append(flag);
-     identityHost.append(frame);
-    }
-    const label=element('span',countryName(entry.id));
-    label.className='app-world-club-name';
-    identityHost.append(label);
-    name.append(identityHost);
-   }
-   const active = element('td',formatCoefficient(entry.points,language));
+   name.append(createIdentity(entry,false));
+   const formattedTotal = formatCoefficient(entry.points,language);
+   const active = element('td',formattedTotal);
    active.className = 'coefficient-active';
    row.append(name);
    for (const season of seasons) {
@@ -184,8 +203,73 @@ export function mountCompetitionCoefficientViews(root){
    }
    row.append(active);
    rows.append(row);
+
+   if (mobileList) {
+    const li = element('li');
+    li.className = 'app-world-mobile-item';
+    const details = element('details');
+    details.className = 'app-world-mobile-details';
+    details.dataset.entryId = entry.id;
+    if (openIds.has(entry.id)) details.open = true;
+    const summary = element('summary');
+    summary.className = 'app-world-mobile-summary coefficient-mobile-summary';
+    const pos = element('span',entry.rank);
+    pos.className = 'app-world-mobile-position';
+    const identityCell = element('span');
+    identityCell.className = 'app-world-mobile-name coefficient-mobile-name';
+    identityCell.append(createIdentity(entry,true));
+    const total = element('span',formattedTotal);
+    total.className = 'app-world-mobile-points coefficient-mobile-points';
+    summary.append(pos,identityCell,total);
+    const body = element('div');
+    body.className = 'app-world-mobile-panel';
+    const stats = element('dl');
+    stats.className = 'app-world-mobile-stats coefficient-mobile-stats';
+    for (const season of seasons) {
+     const item = element('div');
+     item.className = 'app-world-mobile-stat' + (currentSort?.season===season?' is-sorted':'');
+     const points = entry.seasonPoints[data.seasons.indexOf(season)];
+     item.append(
+      element('dt',season>0?t.season+' '+season:'—'),
+      element('dd',points?formatCoefficient(points,language):'—'),
+     );
+     stats.append(item);
+    }
+    body.append(stats);
+    details.append(summary,body);
+    li.append(details);
+    mobileRows.append(li);
+   }
   }
   table.tBodies[0].replaceChildren(rows);
+  if (mobileSort) {
+   mobileSort.hidden = !sortableSeasons.length;
+   if (sortableSeasons.length) {
+    const sortButtons = document.createDocumentFragment();
+    const totalBtn = element('button',t.coefficient);
+    totalBtn.type = 'button';
+    totalBtn.className = 'coefficient-mobile-sort-btn';
+    totalBtn.setAttribute('aria-pressed',String(!currentSort));
+    totalBtn.addEventListener('click',()=>{sorting.delete(current.scope);paint();});
+    sortButtons.append(totalBtn);
+    for (const season of sortableSeasons) {
+     const selected = currentSort?.season===season;
+     const btn = element('button');
+     btn.type = 'button';
+     btn.className = 'coefficient-mobile-sort-btn';
+     btn.setAttribute('aria-pressed',String(selected));
+     if (selected) btn.dataset.sortDir = currentSort.ascending ? 'ascending' : 'descending';
+     btn.append(element('span',t.season+' '+season));
+     if (selected) btn.append(createSortChevron());
+     btn.addEventListener('click',()=>toggleSeasonSort(season));
+     sortButtons.append(btn);
+    }
+    mobileSort.replaceChildren(sortButtons);
+   } else {
+    mobileSort.replaceChildren();
+   }
+  }
+  mobileList?.replaceChildren(mobileRows);
  }
 
  const debugMode = () => window.fcDevPreviewMode===true&&window.fcDebugEnabled===true;

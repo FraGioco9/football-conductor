@@ -58,7 +58,7 @@ export function sidebarFromAppPage(html) {
   if (!range) throw new Error('Canonical generated sidebar unavailable');
   const aside = html.slice(range.start, range.end);
   if (!aside.includes('data-nav01-static') || !aside.includes('data-nav01-bootstrap') ||
-      !aside.includes('id="app-nav-settings"') || !aside.includes('id="nav01-children"'))
+      !aside.includes('id="app-nav-settings"') || !aside.includes('id="app-nav-world-history"'))
     throw new Error('Canonical sidebar structure incomplete');
   return aside;
 }
