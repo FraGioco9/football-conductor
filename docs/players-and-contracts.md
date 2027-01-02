@@ -66,7 +66,7 @@ club for matches and Training as of its first tick. At the end tick, the
 player returns to the contract club if the term is still effective. All
 existing signed terms work without a separate registration row. The roster
 and Training use the sporting club. Contract and payroll reads retain the
-signed term. Loan offers, payment and execution commands are tracked in #1068.
+signed term. See **Loan negotiation** and **Loan execution** below.
 
 - A contract lasts 1 to 3 seasons and always ends on day 56.
 - The minimum annual salary is 40,000 CC in the first division and 20,000 CC in the second. A promotion raises lower salaries to the new minimum from then on, never backwards.
@@ -159,8 +159,21 @@ season funding. It uses the approved lower league amount for D1 funding
 until the opening risk ranking is available. The fee is reserved in the same
 transaction as the agreement. The buyer's wage share is recorded in exact
 units for future settlement. Repeating confirmation returns the existing
-agreement. The loan is scheduled for the next sporting snapshot. Execution,
-sporting registration and salary settlement are separate D7 work.
+agreement. The loan is scheduled for the next sporting snapshot.
+
+### Loan execution
+
+A confirmed loan is executed on the day it was agreed, before the next day's
+lineups and Training are frozen. An internal command, with no public route or
+schedule, handles one due loan at a time. It pays the reserved fee to the
+seller, registers the player with the buyer until day 56 and saves a receipt,
+all in one transaction. If any part fails, nothing changes. Repeating the
+command never pays or registers twice. The seller's signed contract is unchanged.
+
+The calendar cannot move to the next day while an agreement is still waiting.
+A loan whose day has passed is refused, because a registration cannot be
+backdated. The operator action that starts the command, cancellation, the
+buyer's wage share, early return and purchase options are tracked in #1068.
 
 ## Between two seasons
 

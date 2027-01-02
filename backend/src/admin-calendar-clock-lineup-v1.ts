@@ -7,6 +7,7 @@ import {parsePrepareRequest,parseIdempotencyKey,type PrepareRequest} from './com
 import {abortUnless,sessionGuard,replay,type Outcome} from './command-guards.ts';
 import {readWorld} from './world-repository.ts';
 import {proposeAdministrativeMilestones,proposeEndSeasonMilestones,proposeRewardMilestones,assertAdministrativeDayComplete} from './domain/calendar/admin-calendar-policy.ts';
+import {prepareMarketCalendarGuards} from './player-market-calendar-guards.ts';
 import {planAdministrativeAdvanceLineupV1,type AdvanceEventRow} from './admin-calendar-advance-plan-lineup-v1.ts';
 
 export async function advanceAdministrativeClockLineupV1(db:Database,session:AdminSession,action:'start'|'advance',input:PrepareRequest,keyInput:string,now:number):Promise<Outcome>{
@@ -29,6 +30,7 @@ export async function advanceAdministrativeClockLineupV1(db:Database,session:Adm
     await db.prepare('SELECT public_match_id FROM match_lineup_result_receipts WHERE generation=? AND season_number=? LIMIT 1').bind(world.generation,world.seasonNumber).first()||
     await db.prepare('SELECT tie_id FROM season_knockout_ties WHERE season_number=? LIMIT 1').bind(world.seasonNumber).first())throw new ApiError(409,'calendar_event_prerequisites');
  assertAdministrativeDayComplete(events,world.day);
+ const marketGuards=await prepareMarketCalendarGuards(db,world);
  const plan=await planAdministrativeAdvanceLineupV1(db,world,rows,world.day+1,now);
  const after={...world,phase:'active' as const,day:world.day+1,revision:world.revision+1};
  const operationId=crypto.randomUUID(),result:Outcome={world:after,operationId};
@@ -42,6 +44,7 @@ export async function advanceAdministrativeClockLineupV1(db:Database,session:Adm
    abortUnless(db,'SELECT 1 WHERE (SELECT count(*) FROM season_lineup_day_outcomes WHERE season_number=?)=0',[world.seasonNumber]),
    abortUnless(db,'SELECT 1 WHERE (SELECT count(*) FROM match_lineup_result_receipts WHERE generation=? AND season_number=?)=0',[world.generation,world.seasonNumber]),
    abortUnless(db,'SELECT 1 WHERE (SELECT count(*) FROM season_knockout_ties WHERE season_number=?)=0',[world.seasonNumber]),
+   ...marketGuards,
    ...plan.guards,
    ...plan.writes,
    db.prepare('UPDATE world_state SET phase=?,day=?,revision=revision+1 WHERE id=1 AND generation=? AND revision=?').bind(after.phase,after.day,world.generation,world.revision),

@@ -43,14 +43,14 @@ async function parties(db:Database,session:ClubSessionIdentity,actingClub:string
 
 // The roster must still be the owning club's own registration, and the term
 // must cover the loan through season end. Options need the following season.
-const loanTermSql=`SELECT r.contract_id FROM ${CURRENT_SPORTING_ROSTER_SQL} r
+export const loanTermSql=`SELECT r.contract_id FROM ${CURRENT_SPORTING_ROSTER_SQL} r
  JOIN player_signed_contracts t ON t.id=r.contract_id JOIN generated_players p ON p.id=r.player_id
  WHERE r.player_id=? AND r.club_key=? AND r.registration_id IS NULL
   AND p.world_generation=? AND p.entry_season<=? AND COALESCE(t.closed_tick,t.scheduled_end_tick)>=?`;
 const pendingSql=`NOT EXISTS(SELECT 1 FROM player_market_agreements a JOIN player_market_offers o ON o.id=a.offer_id
  WHERE o.generation=? AND o.player_id=? AND NOT EXISTS(SELECT 1 FROM player_market_receipts r WHERE r.offer_id=a.offer_id))`;
 
-function termArgs(world:WorldV1,playerId:number,sellerClub:string,optionPriceCc:number|null){
+export function termArgs(world:WorldV1,playerId:number,sellerClub:string,optionPriceCc:number|null){
  return [playerId,sellerClub,world.generation,world.seasonNumber,world.seasonNumber*56+Number(optionPriceCc!==null)];
 }
 
@@ -59,7 +59,7 @@ function openGuard(db:Database,now:number,expiresAt:number){
  return abortUnless(db,'SELECT 1 WHERE unixepoch()>=? AND unixepoch()<?',[midnight,Math.min(midnight+86400,expiresAt)]);
 }
 
-type LoanOffer={id:string;generation:string;player_id:number;seller_contract_id:number;buyer_club:string;seller_club:string;
+export type LoanOffer={id:string;generation:string;player_id:number;seller_contract_id:number;buyer_club:string;seller_club:string;
  price_cc:number;created_at:number;expires_at:number;buyer_license_version:number;seller_license_version:number;
  loan_wage_twentieths:number;loan_option_cc:number|null;accepted_at:number|null};
 const offerSql=`SELECT o.*,a.accepted_at FROM player_market_offers o LEFT JOIN player_market_offer_acceptances a ON a.offer_id=o.id

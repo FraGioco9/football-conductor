@@ -101,7 +101,9 @@ function sealedInsert(db:Database,i:ReturnType<typeof normalize>,hash:string,id:
 async function outgoingCoachGuards(db:Database,intents:readonly ReturnType<typeof normalize>[]):Promise<Statement[]>{
  const debits=new Map<string,bigint>();
  for(const i of intents){
-  if(i.purpose==='PAYROLL_AI')continue;
+  // Held cash already left the available balance, and its reservation proved
+  // Coach cover for it: consuming the hold must not count the amount twice.
+  if(i.purpose==='PAYROLL_AI'||i.holdId!==null)continue;
   for(const line of i.lines)if(line.amountCc<0&&line.accountId.startsWith('club:')){
    const club=line.accountId.slice(5);
    if(clubTreasuryId(club)!==line.accountId)throw invalid();

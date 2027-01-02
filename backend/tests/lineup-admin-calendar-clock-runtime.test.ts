@@ -15,6 +15,7 @@ import {loadSeasonSportingEvidence} from '../src/season-sporting-evidence.ts';
 import {replayLineupSeasonV1} from '../src/lineup-season-replay.ts';
 import {readWorld} from '../src/world-repository.ts';
 import {loadApprovedSnapshot} from '../src/approved-season-one.ts';
+import clubs from '../../data/clubs.json' with {type:'json'};
 import type {AdminSession} from '../src/auth.ts';
 
 const bindings=env as any,db=bindings.DB,now=Math.floor(Date.now()/1000);
@@ -31,6 +32,30 @@ beforeEach(async()=>{
   await loadApprovedSnapshot(),now)).world;
  world=(await initializeAdministrativeEvents(db,session,cmd(),'lineup-auto-init-0001',now)).world;
 });
+/** A confirmed zero-fee loan due today. Its clubs are not in the season, so
+ * the fixture exercises the calendar gate without changing any lineup. */
+async function dueMarketAgreement(id:string,playerId:number){
+ const batch=crypto.randomUUID(),tick=(world.seasonNumber-1)*56+world.day;
+ const active=new Set((await loadApprovedSnapshot()).bindings.flatMap(b=>b.clubIds));
+ const [seller,buyer]=clubs.map(c=>c.countryId+'-'+c.clubId).filter(c=>!active.has(c));
+ const q=(sql:string,...args:unknown[])=>db.prepare(sql).bind(...args);
+ await db.batch([
+  q(`INSERT INTO player_generation_drafts(id,world_generation,season_number,account_id,options_json,candidates_json,count,seed,status,created_at,expires_at,committed_at)
+   VALUES(?,?,0,'market-fixture','{}','[]',1,'fixture','committed',1,3,2)`,batch,world.generation),
+  q('INSERT INTO generated_players(id,batch_id,world_generation,entry_season,payload_json,created_at) VALUES(?,?,?,1,?,2)',playerId,batch,world.generation,
+   JSON.stringify({first_name:'Test',last_name:'Player',nationality:'ITA',age:18,initial_age:18,retirement_age:39,career_status:'active',attributes:{speed:50}})),
+  q(`INSERT INTO player_signed_contracts(player_id,world_generation,club_key,signed_at_ms,start_tick,duration_seasons,scheduled_end_tick,
+   annual_salary_cc,minimum_cc,reference_cc,maximum_cc,policy_version,ai_demand_cc,signing_key)
+   VALUES(?,?,?,1800000000000,0,1,56,125,40,100,200,'contract-draft-v1',125,?)`,playerId,world.generation,seller,'market-'+id),
+  q(`INSERT INTO player_market_offers(id,generation,player_id,seller_contract_id,buyer_club,seller_club,kind,price_cc,
+   buyer_license_version,seller_license_version,loan_wage_twentieths,created_at,expires_at)
+   SELECT ?,?,player_id,id,?,?,'loan',0,1,1,0,10,20 FROM player_signed_contracts WHERE player_id=?`,id,world.generation,buyer,seller,playerId),
+  q('INSERT INTO player_market_offer_acceptances(offer_id,accepted_at,confirm_by) VALUES(?,11,20)',id),
+  q("INSERT INTO player_market_agreements(offer_id,confirmed_at,execution_tick,hold_id,agreed_terms_json) VALUES(?,12,?,NULL,'{}')",id,tick)
+ ]);
+ // The gate only needs a receipt; loan execution has its own test.
+ return ()=>q("INSERT INTO player_market_receipts VALUES(?,'execution',?,12,'cancelled',NULL)",id,tick).run();
+}
 describe('#613 one-authority administrative clock and sporting handoff',()=>{
  it('requires explicit calendar publication, then hands off to the real V2 daily command',async()=>{
   world=(await advanceAdministrativeClockLineupV1(
@@ -42,7 +67,13 @@ describe('#613 one-authority administrative clock and sporting handoff',()=>{
   world=(await advanceAdministrativeClockLineupV1(
    db,session,'advance',cmd(),'lineup-auto-day2-0001',now)).world;
   expect(world.day).toBe(2);
+  // #1068: neither calendar command may leave a day with a due agreement.
   world=(await stageDomesticCalendar(db,session,cmd(),'lineup-auto-domestic-0001',now)).world;
+  const settleAdministrative=await dueMarketAgreement('administrative',9001);
+  await expect(advanceAdministrativeClockLineupV1(
+   db,session,'advance',cmd(),'lineup-auto-day3-0001',now)).rejects.toMatchObject({status:409,code:'market_execution_pending'});
+  expect(await readWorld(db)).toEqual(world);
+  await settleAdministrative();
   world=(await advanceAdministrativeClockLineupV1(
    db,session,'advance',cmd(),'lineup-auto-day3-0001',now)).world;
   world=(await executeInternationalDraw(db,session,cmd(),'lineup-auto-draw-0001',now)).world;
@@ -83,7 +114,12 @@ describe('#613 one-authority administrative clock and sporting handoff',()=>{
   expect(replay.progression.lastDay).toBe(3);
   expect(replay.resultCount).toBe(0);
 
-  const start=cmd();
+  const start=cmd(),settleSporting=await dueMarketAgreement('sporting',9002);
+  await expect(executeLineupLifecycleV1(
+   db,session,'advance',start,'lineup-auto-sporting-day4',now
+  )).rejects.toMatchObject({status:409,code:'market_execution_pending'});
+  expect(await count('season_lineup_day_outcomes')).toBe(3);
+  await settleSporting();
   const next=await executeLineupLifecycleV1(
    db,session,'advance',start,'lineup-auto-sporting-day4',now
   );

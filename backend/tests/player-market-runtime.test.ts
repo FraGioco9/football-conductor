@@ -1,7 +1,4 @@
 import {expect,it} from 'vitest';
-import {env} from 'cloudflare:workers';
-import {applyD1Migrations,type D1Migration} from 'cloudflare:test';
-import {loadApprovedSnapshot} from '../src/approved-season-one.ts';
 import type {Database} from '../src/database.ts';
 import {handlePlayer} from '../src/http-player.ts';
 import {playerCsrfFor} from '../src/player-auth.ts';
@@ -10,24 +7,7 @@ import {readWorld} from '../src/world-repository.ts';
 import {economicAssert,postEconomicOperation,provisionClubAccounts,releaseEconomicFunds,reserveEconomicFunds,type LedgerIntent} from '../src/economic-ledger.ts';
 import {PLAYER_PAYROLL_TREASURY_SQL} from '../src/player-payroll-treasury.ts';
 import {LOAN_CAPACITY_SQL} from '../src/player-market-loan-capacity.ts';
-import {setupDailyProgressionFixture} from './fixtures/daily-progression.ts';
-
-async function setup(){
- const bindings=env as any,db=bindings.DB as Database;
- const migrations=bindings.TEST_MIGRATIONS as D1Migration[];
- const marketMigration=migrations.findIndex(m=>m.name==='0085_player_market.sql');
- expect(marketMigration).toBeGreaterThan(0);
- await applyD1Migrations(db,migrations.slice(0,marketMigration));
- const {world,club:sellerClub}=await setupDailyProgressionFixture(db);
- const active=(await loadApprovedSnapshot()).bindings.filter(b=>!b.competitionId.startsWith('int-')).flatMap(b=>b.clubIds);
- const buyerClub=active.find(c=>c!==sellerClub)!;
- const readTerms=()=>db.prepare('SELECT * FROM player_signed_contracts ORDER BY id').all();
- const terms=await readTerms();
- await applyD1Migrations(db,migrations);
- expect((await readTerms()).results).toEqual(terms.results);
- expect(await readWorld(db)).toEqual(world);
- return {db,sellerClub,buyerClub,generation:world.generation};
-}
+import {setupPlayerMarketFixture as setup} from './fixtures/player-market.ts';
 
 it('preserves contracts on upgrade, previews offers privately, and guards agreement and receipt identities',async()=>{
  const {db,sellerClub,buyerClub,generation}=await setup();
