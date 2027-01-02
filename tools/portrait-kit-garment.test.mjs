@@ -1204,9 +1204,9 @@ test('motif size scales all full-torso motifs proportionally in both dimensions'
   const fullScale = w => (1.062 + 0.72 * w / 100);
   const staircaseScale = w => (0.90 + 0.72 * w / 100);
   const lionScale = w => (1.24 + 0.72 * w / 100);
-  const oakScale = w => (0.80 + 0.72 * w / 100);
+  const oakScale = w => (0.72 + 0.72 * w / 100);
   const pineScale = w => (0.88 + 0.72 * w / 100);
-  const bridgeScale = w => (1.16 + 0.72 * w / 100);
+  const bridgeScale = w => (1.04 + 0.72 * w / 100);
   const nauticalScale = w => (1.644 + 1.60 * w / 100);
   const mountainsScale = w => (0.584 + 0.36 * w / 100);
   const floralScale = w => (0.92 + 0.60 * w / 100);
@@ -1216,8 +1216,8 @@ test('motif size scales all full-torso motifs proportionally in both dimensions'
   const scale = w => (0.78 + 0.72 * w / 100);
   for (const name of ['staircase', 'floral', 'lion', 'bear', 'redeemer', 'oak', 'pine', 'mountains', 'compass', 'helm', 'railway', 'river', 'steelwork', 'millwheel', 'bridge']) {
     const sc = name === 'floral' ? floralScale : name === 'mountains' ? mountainsScale : ['compass', 'helm'].includes(name) ? nauticalScale : name === 'staircase' ? staircaseScale : name === 'lion' ? lionScale : name === 'oak' ? oakScale : name === 'pine' ? pineScale : name === 'bridge' ? bridgeScale : name === 'millwheel' ? fullScale : name === 'railway' ? railwayScale : name === 'river' ? riverScale : name === 'steelwork' ? tileScale : scale;
-    const cx = name === 'lion' ? s.half * 0.64 : ['compass', 'helm'].includes(name) ? s.half * 0.82 : 0;
-    const cy = name === 'lion' ? -s.length * 0.16 : ['compass', 'helm'].includes(name) ? -s.length * 0.14 : 0;
+    const cx = name === 'lion' ? s.half * 0.80 : name === 'millwheel' ? s.half * 0.34 : ['compass', 'helm'].includes(name) ? s.half * 0.82 : 0;
+    const cy = name === 'lion' ? -s.length * 0.06 : name === 'millwheel' ? -s.length * 0.22 : ['compass', 'helm'].includes(name) ? -s.length * 0.14 : 0;
     const a=patterns[name](s,{width:small}), b=patterns[name](s,{width:large});
     let hits=0;
     for(let x=-70;x<=70;x+=10) for(let y=-100;y<=0;y+=10) {
