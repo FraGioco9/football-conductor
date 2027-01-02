@@ -765,16 +765,24 @@ export const patterns = Object.freeze({
     }
     const rx = Math.max(s.half * 1.06, s.length * 0.405) * (0.562 + 0.44 * width / 100);
     const ry = rx * (520 / 360), base = (s.hemBand ?? 0) * 0.5;
+    const wrap = t => (((t % 2) + 3) % 2) - 1;
+    const wrap01 = t => ((t % 1) + 1) % 1;
     return (u, v, part, i) => {
       const fu = s.FX && i != null ? s.FX[i] : u, fv = s.FY && i != null ? s.FY[i] : v;
-      const x = reflectCoord(fu / rx), y = -1 - (fv + base) / ry;
+      const rawX = fu / rx, y = -1 - (fv + base) / ry;
       if (y < -1) return 0;
-      let sy = y;
-      if (y > 1) {
-        const phase = (((y - 1) / 0.65) % 2 + 2) % 2;
-        sy = 1 - 0.65 * (phase <= 1 ? phase : 2 - phase);
+      if (rawX >= -1 && rawX <= 1 && y <= 1) return sampleStencil(mask, 360, 520, rawX, y);
+      // Outside the main tree horizontally: keep clean open space beside the trunk,
+      // continue roots seamlessly along the hem, and tile organic oak foliage (non-mirrored) across canopy & sleeves.
+      if (y <= -0.62) return sampleStencil(mask, 360, 520, wrap(rawX), y);
+      if (y < 0.24) {
+        const sideX = 0.48 + 0.52 * wrap01(Math.abs(rawX) - 1);
+        return sampleStencil(mask, 360, 520, rawX < 0 ? -sideX : sideX, y);
       }
-      return sampleStencil(mask, 360, 520, x, sy);
+      const col = Math.floor((rawX + 1) * 0.5);
+      const sx = wrap(rawX);
+      const sy = 0.24 + 0.72 * wrap01((y - 0.24) / 0.72 + (col & 1) * 0.37);
+      return sampleStencil(mask, 360, 520, sx, sy);
     };
   },
   // Layered alpine pine forest transitioning into geometric pine-needle chevrons on shirts; exact 1:1 upright upper chevron/contour motif on shorts (excluding trees).
@@ -856,14 +864,18 @@ export const patterns = Object.freeze({
     const mask = decodeStencil('millwheel', MILLWHEEL_ART_RLE, 360, 520);
     const sign = mirror ? -1 : 1, rx = s.half * (1.02 + 0.88 * width / 100), ry = rx * (520 / 360);
     const ax = s.half * 0.44, ay = -s.length * 0.24;
+    const triBand = (val, lo, hi) => {
+      const span = hi - lo, p = (((val - lo) / span) % 2 + 2) % 2;
+      return lo + span * (p <= 1 ? p : 2 - p);
+    };
     return (u, v, part, i) => {
       const fu = s.FX && i != null ? s.FX[i] : u, fv = s.FY && i != null ? s.FY[i] : v;
       const rawSx = (sign * fu - ax) / rx + 0.40, rawSy = (ay - fv) / ry - 0.52;
       if (rawSx >= -1 && rawSx <= 1 && rawSy >= -1 && rawSy <= 1) return sampleStencil(mask, 360, 520, rawSx, rawSy);
-      // Smooth continuous mirror continuation along the nearest edge strictly within the upper river-wave zone (never duplicates mill or roof on sleeves)
-      const sx = rawSx > 1 ? 1 - (rawSx - 1) * 0.5 : reflectCoord(rawSx);
-      const sy = rawSy > 0.12 ? reflectCoord(rawSy) : 0.12 + 0.88 * Math.min(1, Math.abs(rawSy - 0.12));
-      return sampleStencil(mask, 360, 520, clamp(sx, -1, 1), clamp(sy, 0.12, 1));
+      // Exact 1:1 isometric continuation (zero clamping/stretching at size 5): lower water below hem, upper woodcut waves on sleeves & top
+      const sx = reflectCoord(rawSx);
+      const sy = rawSy < -1 ? triBand(rawSy, -1, -0.78) : triBand(rawSy, 0.16, 1);
+      return sampleStencil(mask, 360, 520, sx, sy);
     };
   },
   // Pure vector-clean Art Deco suspension bridge tower in the lower-right torso with sweeping catenary cables, horizontal deck truss, and exact 9-deg upper cable rays extending seamlessly at all sizes (5-95), mirrorable.
